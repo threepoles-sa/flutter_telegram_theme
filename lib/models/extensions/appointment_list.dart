@@ -1,6 +1,6 @@
 import '../../utilities/date_time_utils.dart';
 import '../appointment.dart';
-import '../appointment_filter.dart';
+import '../order_filter.dart';
 import '../specialist.dart';
 
 extension AppointmentList on List<Appointment> {
@@ -30,7 +30,8 @@ extension AppointmentList on List<Appointment> {
   }
 
   /// Filter list based on payment method
-  List<Appointment> paymentMethodsFilter(List<PaymentMethod> paymentMethods) {
+  List<Appointment> paymentMethodsFilter(
+      List<OrderFilterPaymentMethod> paymentMethods) {
     return where((appointment) => paymentMethods
         .where(
             (paymentMethod) => paymentMethod.name == appointment.paymentMethod)
@@ -108,27 +109,4 @@ extension AppointmentList on List<Appointment> {
 
     return specialistDetails;
   }
-
-  List<Appointment> applyDateFilter(DateTime startDate, DateTime endDate) =>
-      where((appointment) {
-        return appointment.startTime.isAfter(startDate) &&
-            appointment.startTime
-                .isBefore(endDate.add(const Duration(days: 1)));
-      }).toList();
-
-  void sortByStartTime({bool startFromNewer = true}) {
-    startFromNewer
-        ? sort((appointment1, appointment2) =>
-            appointment2.startTime.compareTo(appointment1.startTime))
-        : sort((appointment1, appointment2) =>
-            appointment1.startTime.compareTo(appointment2.startTime));
-  }
-
-  List<Appointment> getInactiveAppointments() =>
-      where((appointment) => !appointment.active).toList();
-
-
-  List<Appointment> getActiveAppointments() =>
-      where((appointment) => appointment.active).toList();
-
 }

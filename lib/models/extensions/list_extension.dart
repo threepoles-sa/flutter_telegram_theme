@@ -1,0 +1,14 @@
+extension ListExtension<T> on List<T> {
+  /// Returns the different items between two lists
+  List<T> getDifference(List<T> comparativeList) {
+    final differentList = <T>[];
+
+    forEach((element) {
+      if (!comparativeList.contains(element)) {
+        differentList.add(element);
+      }
+    });
+
+    return differentList;
+  }
+}
