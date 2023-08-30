@@ -63,9 +63,8 @@ class TimeSlots {
     return result.toSet().toList();
   }
 
-  /**
-   * compare time slot to appointments and return if to continue compare next one or not
-   * */
+  /// compare time slot to appointments and return if to continue compare next one or not
+  ///
   bool checkWithAppointments() {
     for (var appointment in sortedBookedAppointments) {
       /**

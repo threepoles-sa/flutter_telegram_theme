@@ -36,11 +36,7 @@ class PlaceGeometry {
     List<Placemark> placemarks = await placemarkFromCoordinates(
         latitude, longitude,
         localeIdentifier: 'en');
-    address = (placemarks)[0].subLocality! +
-        ", " +
-        (placemarks)[0].thoroughfare! +
-        ", " +
-        (placemarks)[0].subThoroughfare!;
+    address = "${(placemarks)[0].subLocality!}, ${(placemarks)[0].thoroughfare!}, ${(placemarks)[0].subThoroughfare!}";
 
     return address;
   }
@@ -68,10 +64,10 @@ class PlaceGeometry {
 
   Map<String, dynamic> toMap() {
     return {
-      'geohash': this.geohash,
-      'address': this.address,
-      'latitude': this.latitude,
-      'longitude': this.longitude,
+      'geohash': geohash,
+      'address': address,
+      'latitude': latitude,
+      'longitude': longitude,
     };
   }
 
