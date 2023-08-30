@@ -1,4 +1,5 @@
 import 'package:equatable/equatable.dart';
+
 import 'service.dart';
 
 class ServicesGroup extends Equatable {

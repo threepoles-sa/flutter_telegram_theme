@@ -1,5 +1,5 @@
 import 'package:equatable/equatable.dart';
-import '../utilities/date_time_utils.dart';
+import '../../utilities/date_time_utils.dart';
 
 class AppointmentPeriod extends Equatable {
   final DateTime? from;

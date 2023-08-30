@@ -1,4 +1,4 @@
-import '../utilities/date_time_utils.dart';
+import '../../utilities/date_time_utils.dart';
 import 'appointment_period.dart';
 import 'booked_appointment.dart';
 

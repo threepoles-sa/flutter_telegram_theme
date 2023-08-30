@@ -1,7 +1,7 @@
 import '../../utilities/date_time_utils.dart';
-import '../appointment.dart';
-import '../order_filter.dart';
-import '../specialist.dart';
+import '../models/appointment.dart';
+import '../models/order_filter.dart';
+import '../models/specialist.dart';
 
 extension AppointmentList on List<Appointment> {
   /// This method responsible to return list separated based on their start time.

@@ -1,8 +1,8 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
-import 'package:salon_template/models/salon.dart';
 import '../constants/app_constants.dart';
-import '../models/specialist.dart';
+import '../data/models/salon.dart';
+import '../data/models/specialist.dart';
 import 'custom_animated_bottom_bar.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 

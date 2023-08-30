@@ -1,5 +1,5 @@
-import '../AppSettings.dart';
-import '../services_group.dart';
+import '../models/app_settings.dart';
+import '../models/services_group.dart';
 
 extension AppointmentList on List<ServicesGroup> {
   /// This method is responsible to add a services package if it does not exist, and removing it if exists before.

@@ -3,9 +3,10 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 
-import '../models/app_settings.dart';
-import '../models/appointment_period.dart';
-import '../models/booked_appointment.dart';
+import '../data/models/app_settings.dart';
+import '../data/models/appointment_period.dart';
+import '../data/models/booked_appointment.dart';
+
 
 class DateTimeUtilities {
   static final appSettings = AppSettings();

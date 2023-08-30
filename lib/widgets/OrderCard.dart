@@ -3,8 +3,8 @@ import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 import 'package:salon_template/utilities/date_time_utils.dart';
 
 import '../constants/app_constants.dart';
+import '../data/models/appointment.dart';
 import '../helper/direction_helper.dart';
-import '../models/appointment.dart';
 
 class OrderCard extends StatelessWidget {
   final Appointment appointment;

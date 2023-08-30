@@ -1,12 +1,11 @@
-
 import 'package:flutter/material.dart';
-import 'package:salon_template/models/extensions/currency_double.dart';
+import 'package:salon_template/data/extensions/currency_double.dart';
 import 'package:salon_template/utilities/date_time_utils.dart';
-
-import '../models/appointment.dart';
-import '../models/service.dart';
-import '../models/services_group.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+
+import '../data/models/appointment.dart';
+import '../data/models/service.dart';
+import '../data/models/services_group.dart';
 
 class AppointmentDetails extends StatelessWidget {
   final Appointment appointment;

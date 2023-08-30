@@ -1,7 +1,7 @@
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../app_settings.dart';
-import '../../cache/app_settings_cache.dart';
+import '../cache/app_settings_cache.dart';
+import '../models/app_settings.dart';
 
 class CacheBase {
   SharedPreferences? _prefs;

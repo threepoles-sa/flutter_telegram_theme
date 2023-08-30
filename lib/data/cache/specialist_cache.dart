@@ -1,5 +1,5 @@
+import '../base/cache_base.dart';
 import '../models/specialist.dart';
-import '../models/base/cache_base.dart';
 
 class SpecialistDataCache {
   late CacheBase _cacheService;

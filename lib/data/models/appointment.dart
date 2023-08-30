@@ -2,9 +2,9 @@ import 'dart:convert';
 
 import 'package:equatable/equatable.dart';
 import 'package:flutter/foundation.dart';
-import 'package:salon_template/models/service.dart';
-import '../utilities/date_time_utils.dart';
+import '../../utilities/date_time_utils.dart';
 import 'place_geometry.dart';
+import 'service.dart';
 import 'services_group.dart';
 
 class Appointment extends Equatable {

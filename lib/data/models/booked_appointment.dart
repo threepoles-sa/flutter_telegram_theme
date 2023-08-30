@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'package:equatable/equatable.dart';
 
-import '../utilities/date_time_utils.dart';
+import '../../utilities/date_time_utils.dart';
 
 class BookedAppointment extends Equatable {
   final int appointmentId;

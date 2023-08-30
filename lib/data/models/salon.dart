@@ -1,6 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:json_annotation/json_annotation.dart';
-import '../constants/app_strings.dart';
+import '../../constants/app_strings.dart';
 import 'appointment_week_day.dart';
 import 'place_geometry.dart';
 import 'week_day.dart';
