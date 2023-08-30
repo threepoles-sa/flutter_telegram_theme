@@ -1,0 +1,33 @@
+/// Here are all enumerations for application settings
+/// Supported application languages
+/// Time formats
+/// Date format
+
+enum Language {
+  ar('ar'),
+  en('en');
+
+  const Language(this.value);
+
+  final String value;
+}
+
+enum TimeFormats {
+  h12('h:mm a'),
+  h24('HH:mm');
+
+  const TimeFormats(this.value);
+
+  final String value;
+}
+
+enum DateFormats {
+  yyyyMMdd('yyyy-MM-dd'),
+  MMddyyyy('MM/dd/yyyy'),
+  MMMdyyyy('MMM d, yyyy'),
+  ddMMyyyy('dd-MM-yyyy');
+
+  const DateFormats(this.value);
+
+  final String value;
+}

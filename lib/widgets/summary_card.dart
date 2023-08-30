@@ -1,0 +1,69 @@
+import 'package:flutter/material.dart';
+
+import '../../constants/app_constants.dart';
+
+class SummaryCard extends StatelessWidget {
+  final String title;
+  final String? description;
+  final Color? backgroundColor;
+  final BoxConstraints? boxConstraint;
+  final Widget? icon;
+
+  /// Padding of the container, and also space between the title and description.
+  final double spacing;
+
+  const SummaryCard(
+      {super.key,
+      required this.title,
+      this.description,
+      this.backgroundColor,
+      this.boxConstraint,
+      this.spacing = 22,
+      this.icon});
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+
+    final isIconExist = icon != null;
+    final isDescriptionExist = description != null;
+
+    return Container(
+      padding: EdgeInsets.all(spacing),
+      constraints: boxConstraint,
+      decoration: BoxDecoration(
+          color: backgroundColor ?? kPrimaryColorBrighter,
+          borderRadius: kDefaultRadius),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        crossAxisAlignment: CrossAxisAlignment.center,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (isIconExist)
+            Padding(
+              padding:
+                  EdgeInsets.only(bottom: isDescriptionExist ? 10 : spacing),
+              child: icon ?? const SizedBox(),
+            ),
+          if (isDescriptionExist)
+            Padding(
+              padding: EdgeInsets.only(bottom: spacing),
+              child: Text(
+                description ?? '',
+                softWrap: true,
+                textAlign: TextAlign.center,
+                style: textTheme.titleMedium,
+              ),
+            ),
+          FittedBox(
+            child: Text(
+              title,
+              style: textTheme.headlineSmall
+                  ?.copyWith(fontWeight: FontWeight.bold),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

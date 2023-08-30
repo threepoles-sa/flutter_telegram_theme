@@ -1,0 +1,223 @@
+import 'package:flutter/cupertino.dart';
+import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+
+import '../models/app_settings.dart';
+import '../models/appointment_period.dart';
+import '../models/booked_appointment.dart';
+
+class DateTimeUtilities {
+  static final appSettings = AppSettings();
+  static DateFormat timeFormat = DateFormat(appSettings.timeFormat);
+  static DateFormat dateFormat = DateFormat(appSettings.dateFormat);
+
+  static DateTime dateTimeAsIs(DateTime? dateTime) => dateTime as DateTime;
+
+  /// Sunday = 0, Monday = 1, Tuesday = 2 ...
+  static int getCurrentWeekDayIndex() {
+    int currentWeekIndex = DateTime.now().weekday;
+
+    if (currentWeekIndex == 7) {
+      currentWeekIndex = 0;
+    }
+
+    return currentWeekIndex;
+  }
+
+  static String formatDateToHoursMinutes(DateTime date) {
+    return timeFormat.format(date);
+  }
+
+  DateTime nearestValue(DateTime val, int roundValue) {
+    return DateTime(val.year, val.month, val.day, val.hour,
+        [0, 30, 60][(val.minute / roundValue).round()]);
+  }
+
+  /// Used to compare time regardless of the date
+  static int getDifferenceInMinutes(DateTime firstDate, DateTime secondDate) {
+    int difference = 0;
+    firstDate = DateTime(2022, 11, isLateNight(hour: firstDate.hour) ? 30 : 29,
+        firstDate.hour, firstDate.minute, firstDate.second);
+    secondDate = DateTime(
+        2022,
+        11,
+        isLateNight(hour: secondDate.hour) ? 30 : 29,
+        secondDate.hour,
+        secondDate.minute,
+        secondDate.second);
+
+    difference = firstDate.difference(secondDate).inMinutes;
+
+    return difference;
+  }
+
+  static bool isLateNight({required int hour}) {
+    if (hour < 5) {
+      return true;
+    } else {
+      return false;
+    }
+  }
+
+  /// Used to compare time regardless of the date
+  static bool isBeforeInTime(DateTime firstDate, DateTime secondDate,
+      {int ignoreMinutes = 0}) {
+    bool isBefore = false;
+
+    firstDate = DateTime(2022, 11, isLateNight(hour: firstDate.hour) ? 30 : 29,
+        firstDate.hour, firstDate.minute - ignoreMinutes, firstDate.second);
+    secondDate = DateTime(
+        2022,
+        11,
+        isLateNight(hour: secondDate.hour) ? 30 : 29,
+        secondDate.hour,
+        secondDate.minute,
+        secondDate.second);
+
+    isBefore = firstDate.isBefore(secondDate);
+
+    return isBefore;
+  }
+
+  /// Used to compare time regardless of the date
+  static bool isAfterInTime(DateTime firstDate, DateTime secondDate) {
+    bool isAfter = false;
+    firstDate = DateTime(2022, 11, isLateNight(hour: firstDate.hour) ? 30 : 29,
+        firstDate.hour, firstDate.minute, firstDate.second);
+    secondDate = DateTime(
+        2022,
+        11,
+        isLateNight(hour: secondDate.hour) ? 30 : 29,
+        secondDate.hour,
+        secondDate.minute,
+        secondDate.second);
+
+    isAfter = firstDate.isAfter(secondDate);
+
+    return isAfter;
+  }
+
+  static String formatDateToNumbersType(DateTime date) {
+    return '${date.year}/${date.month}/${date.day}';
+  }
+
+  static DateTime convertStringToDate(String dateString) {
+    final hoursString = dateString.split(':')[0];
+    final minutesString = dateString.split(':')[1];
+
+    DateTime date = DateTime(DateTime.now().year, DateTime.now().month,
+        DateTime.now().day, int.parse(hoursString), int.parse(minutesString));
+
+    return date;
+  }
+
+  static List<String> generateBookedTimeslots(
+      List<BookedAppointment> appointments, int interval) {
+    List<String> timeslots = [];
+    for (int i = 0; i < appointments.length; i++) {
+      if (i < appointments.length - 1) {
+        if (getDifferenceInMinutes(
+                appointments[i + 1].startTime!, appointments[i].finishTime!) <
+            interval) {
+          timeslots.add(formatDateToHoursMinutes(appointments[i].finishTime!));
+          timeslots
+              .add(formatDateToHoursMinutes(appointments[i + 1].startTime!));
+        }
+      } else {
+        timeslots.add(formatDateToHoursMinutes(appointments.last.startTime!));
+      }
+    }
+
+    return timeslots;
+  }
+
+  static List<AppointmentPeriod> getSpacesPeriods(List<String> timeSlots) {
+    List<AppointmentPeriod> periods = [];
+
+    for (int i = 0; i < timeSlots.length; i++) {
+      if (i < timeSlots.length - 1) {
+        periods.add(AppointmentPeriod(
+            from: convertStringToDate(timeSlots[i]),
+            to: convertStringToDate(timeSlots[i + 1])));
+      }
+    }
+
+    return periods;
+  }
+
+  /// Returns month name of dateTime object
+  static String getMonthName(DateTime dateTime) {
+    return DateFormat('MMMM').format(dateTime);
+  }
+
+  static List<BookedAppointment> sortBookedAppointmentsByDate(
+      List<BookedAppointment> booked) {
+    booked.sort(
+      (a, b) => a.startTime!.compareTo(b.startTime!),
+    );
+
+    return booked;
+  }
+
+  /// Compares two DateTime objects by month, and year
+  static bool areTheyInSameMonth(
+      DateTime firstDate,
+      DateTime secondDate,
+      ) {
+    return firstDate.year == secondDate.year &&
+        firstDate.month == secondDate.month;
+  }
+
+  /// Compares two DateTime objects by hour, day, month, and year
+  static bool areTheyInSameDay(
+    DateTime firstDate,
+    DateTime secondDate,
+  ) {
+    return firstDate.day == secondDate.day &&
+        firstDate.month == secondDate.month &&
+        firstDate.year == secondDate.year;
+  }
+
+  /// Compares two DateTime objects by minute, hour, day, month, and year
+  static bool areTheyInSameMoment(
+    DateTime firstDate,
+    DateTime secondDate,
+  ) {
+    return firstDate.minute == secondDate.minute &&
+        firstDate.hour == secondDate.hour &&
+        firstDate.day == secondDate.day &&
+        firstDate.month == secondDate.month &&
+        firstDate.year == secondDate.year;
+  }
+
+  static TimeOfDay convertStringToTimeofDay(String value) {
+    final hoursAndMinutes = value.split(":");
+    return TimeOfDay(
+      hour:
+          int.parse(hoursAndMinutes[0].substring(0, hoursAndMinutes[0].length)),
+      minute: int.parse(hoursAndMinutes[1].substring(0, 2)),
+    );
+  }
+
+  static String formatTimeofDay(BuildContext context, TimeOfDay value) {
+    return value.format(context);
+  }
+
+  static String formatDate(DateTime date) {
+    return dateFormat.format(date);
+  }
+
+  static String formatDateToTime(BuildContext context, DateTime date) {
+    return timeFormat
+        .format(date)
+        .replaceFirst('AM', AppLocalizations.of(context).am)
+        .replaceFirst('PM', AppLocalizations.of(context).pm);
+  }
+
+  static String translateAMandPM(String time, context) {
+    return time
+        .replaceFirst('AM', AppLocalizations.of(context).am)
+        .replaceFirst('PM', AppLocalizations.of(context).pm);
+  }
+}
