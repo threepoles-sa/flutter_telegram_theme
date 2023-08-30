@@ -1,119 +1,108 @@
 import 'dart:convert';
+import 'package:equatable/equatable.dart';
 
-class Service {
-  final String id;
-  String name;
-  String? nameAr;
-  String? nameEn;
+class Service extends Equatable {
+  final String serviceId;
+  final String docId;
+  String arName;
+  String enName;
   double time;
   double price;
   bool isAvailable;
+  bool deleted;
+  int orderCount;
+  int order;
+
+  String getName(String languageCode) => languageCode == 'ar' ? arName : enName;
 
   Service({
-    required this.id,
-    required this.name,
-    this.nameAr,
-    this.nameEn,
+    required this.serviceId,
+    required this.docId,
+    required this.arName,
+    required this.enName,
     required this.time,
     required this.price,
     required this.isAvailable,
+    this.deleted = false,
+    required this.orderCount,
+    this.order = -1, // -1 means unordered
   });
 
   Service copyWith({
-    String? id,
-    String? name,
-    String? nameAr,
-    String? nameEn,
+    String? serviceId,
+    String? docId,
+    String? arName,
+    String? enName,
     double? time,
     double? price,
     bool? isAvailable,
+    int? orderCount,
+    int? order,
+    bool? deleted,
   }) {
     return Service(
-      id: id ?? this.id,
-      name: name ?? this.name,
-      nameAr: nameAr ?? this.nameAr,
-      nameEn: nameEn ?? this.nameEn,
+      serviceId: serviceId ?? this.serviceId,
+      docId: docId ?? this.docId,
+      arName: arName ?? this.arName,
+      enName: enName ?? this.enName,
       time: time ?? this.time,
       price: price ?? this.price,
       isAvailable: isAvailable ?? this.isAvailable,
+      deleted: deleted ?? this.deleted,
+      orderCount: orderCount ?? this.orderCount,
+      order: order ?? this.order,
     );
   }
 
   Map<String, dynamic> toMap() {
     return {
-      'id': id,
-      'name': name,
-      'name_ar': nameAr,
-      'name_en': nameEn,
+      'id': serviceId,
+      'doc_id': docId,
+      'ar_name': arName,
+      'en_name': enName,
       'time': time,
       'price': price,
       'is_available': isAvailable,
+      'deleted': deleted,
+      'order_count': orderCount,
+      'order': order,
     };
   }
-
 
   factory Service.fromMap(Map<String, dynamic> map) {
     return Service(
-      id: map['id'] ?? '',
-      name: map['name'] ?? '',
-      nameAr: map['name_ar'] ?? '',
-      nameEn: map['name_en'] ?? '',
+      serviceId: map['id'] ?? '',
+      docId: map['doc_id'] ?? '',
+      arName: map['ar_name'],
+      enName: map['en_name'],
       time: double.tryParse(map['time'].toString()) ?? 0.0,
       price: double.tryParse(map['price'].toString()) ?? 0.0,
       isAvailable: map['is_available'] ?? true,
+      deleted: map['deleted'] ?? false,
+      orderCount: map['order_count'] ?? 0,
+      order: map['order'] ?? -1,
     );
-  }
-
-  Map<String, dynamic> toJson() {
-    return {
-      'id': id,
-      'price': price,
-      'time': time,
-      'name': name,
-      'name_ar': nameAr,
-      'name_en': nameEn,
-      'isAvailable': isAvailable,
-    };
   }
 
   factory Service.fromJson(String source) =>
       Service.fromMap(json.decode(source));
 
-  bool isBelongTo(List<Service> servicesList) {
-    return servicesList.any((element) => element.id == id);
-  }
-
-  String getTranslatedName(String local) {
-    return local == 'ar' ? nameAr ?? name : nameEn ?? name;
-  }
-
   @override
   String toString() {
-    return 'Service{id: $id, name: $name, nameAr: $nameAr, nameEn: $nameEn, time: $time, price: $price, isAvailable: $isAvailable}';
+    return 'Service{serviceId: $serviceId, docId: $docId, arName: $arName, enName: $enName, time: $time, price: $price, isAvailable: $isAvailable, deleted: $deleted, orderCount: $orderCount, order: $order}';
   }
 
   @override
-  bool operator ==(Object other) {
-    if (identical(this, other)) return true;
-
-    return other is Service &&
-        other.id == id &&
-        other.name == name &&
-        other.nameAr == nameAr &&
-        other.nameEn == nameEn &&
-        other.time == time &&
-        other.price == price &&
-        other.isAvailable == isAvailable;
-  }
-
-  @override
-  int get hashCode {
-    return id.hashCode ^
-        name.hashCode ^
-        nameAr.hashCode ^
-        nameEn.hashCode ^
-        time.hashCode ^
-        price.hashCode ^
-        isAvailable.hashCode;
-  }
+  List<Object?> get props => [
+        serviceId,
+        docId,
+        arName,
+        enName,
+        time,
+        price,
+        // isAvailable,
+        // deleted
+        // order,
+        // orderCount,
+      ];
 }

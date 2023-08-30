@@ -1,6 +1,4 @@
 import 'dart:convert';
-
-
 import 'period.dart';
 
 class WeekDay {
@@ -52,13 +50,17 @@ class WeekDay {
       name: map['name'] ?? '',
       periods: List<Period>.from(
         List.from(map['periods']).map(
-          (e) => Period.fromMapLocal(e),
+          (e) => Period.fromMapLocal(jsonDecode(e) as Map<String, dynamic>),
         ),
       ),
     );
   }
 
-  String toJson() => json.encode(toMap());
+  String toJson() => jsonEncode({
+        'index': index,
+        'name': name,
+        'periods': periods.map((e) => e.toJson()).toList(),
+      });
 
   factory WeekDay.fromJson(String source) => WeekDay.fromMapLocal(json.decode(
         source,

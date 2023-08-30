@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:equatable/equatable.dart';
+
 import 'appointment_period.dart';
 import 'booked_appointment.dart';
 
@@ -24,18 +25,15 @@ class AppointmentWeekDay extends Equatable {
               : [],
           name: data['name'],
           periodsList: (data['periods'] as List<dynamic>?)
-              ?.map(
-                  (e) => AppointmentPeriod.fromMap(e as Map<String, dynamic>))
+              ?.map((e) => AppointmentPeriod.fromMap(e as Map<String, dynamic>))
               .toList());
 
   factory AppointmentWeekDay.fromMapLocal(Map<String, dynamic>? data) =>
       AppointmentWeekDay(
           bookedAppointments: data!['booked_appointments'] != null
-              ? (data['booked_appointments'] as List<dynamic>?)
-                  ?.map((e) {
-                    return BookedAppointment.fromMapLocal(e);
-                  })
-                  .toList()
+              ? (data['booked_appointments'] as List<dynamic>?)?.map((e) {
+                  return BookedAppointment.fromMapLocal(e);
+                }).toList()
               : [],
           name: data['name'],
           periodsList: (data['periods'] as List<dynamic>?)
@@ -45,6 +43,15 @@ class AppointmentWeekDay extends Equatable {
 
   factory AppointmentWeekDay.fromJson(String data) =>
       AppointmentWeekDay.fromMapLocal(jsonDecode(data));
+
+  Map<String, dynamic> toMap() {
+    return {
+      'booked_appointments':
+          bookedAppointments?.map((e) => e.toJson()).toList(),
+      'name': name,
+      'periods': periodsList?.map((e) => e.toMap()).toList()
+    };
+  }
 
   Map<String, dynamic> toJson() {
     return {

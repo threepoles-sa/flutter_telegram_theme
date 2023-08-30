@@ -26,6 +26,9 @@ Salon _$SalonFromJson(Map<String, dynamic> json) => Salon(
       lastOrder: json['lastOrder'] as int,
       isUserSetup: json['isUserSetup'] as bool,
       birthday: json['birthday'] as String?,
+      salonSettings: (json['salonSettings'] as Map<String, dynamic>?)?.map(
+        (k, e) => MapEntry(k, e as bool),
+      ),
     );
 
 Map<String, dynamic> _$SalonToJson(Salon instance) => <String, dynamic>{
@@ -42,4 +45,5 @@ Map<String, dynamic> _$SalonToJson(Salon instance) => <String, dynamic>{
       'lastOrder': instance.lastOrder,
       'isUserSetup': instance.isUserSetup,
       'birthday': instance.birthday,
+      'salonSettings': instance.salonSettings,
     };

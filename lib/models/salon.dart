@@ -1,6 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:json_annotation/json_annotation.dart';
-
+import '../constants/app_strings.dart';
 import 'appointment_week_day.dart';
 import 'place_geometry.dart';
 import 'week_day.dart';
@@ -22,51 +22,64 @@ class Salon {
   final int lastOrder;
   final bool isUserSetup;
   final String? birthday;
+  Map<String, bool>? salonSettings;
 
-  const Salon(
-      {this.id,
-      required this.name,
-      required this.imagePath,
-      required this.isAvailable,
-      required this.phoneNumber,
-      required this.placeGeometry,
-      required this.specialists,
-      required this.weekDays,
-      required this.appointmentWeekDays,
-      required this.commercialRegisterUrl,
-      required this.lastOrder,
-      required this.isUserSetup,
-      this.birthday});
+  Salon({
+    this.id,
+    required this.name,
+    required this.imagePath,
+    required this.isAvailable,
+    required this.phoneNumber,
+    required this.placeGeometry,
+    required this.specialists,
+    required this.weekDays,
+    required this.appointmentWeekDays,
+    required this.commercialRegisterUrl,
+    required this.lastOrder,
+    required this.isUserSetup,
+    this.birthday,
+    Map<String, bool>? salonSettings,
+  }) {
+    this.salonSettings = salonSettings ??
+        <String, bool>{
+          AppStrings.disableCustomerInfoInputKey: false,
+          AppStrings.bookWithoutServiceKey: true,
+        };
+  }
 
-  Salon copyWith(
-      {String? id,
-      String? name,
-      String? imagePath,
-      bool? isAvailable,
-      String? phoneNumber,
-      String? commercialRegisterUrl,
-      PlaceGeometry? placeGeometry,
-      List<String>? specialists,
-      List<WeekDay>? weekDays,
-      List<AppointmentWeekDay>? appointmentWeekDays,
-      bool? isUserSetup,
-      int? lastOrder,
-      String? birthday}) {
+  Salon copyWith({
+    String? id,
+    String? name,
+    String? imagePath,
+    bool? isAvailable,
+    String? phoneNumber,
+    String? commercialRegisterUrl,
+    PlaceGeometry? placeGeometry,
+    List<String>? specialists,
+    List<WeekDay>? weekDays,
+    List<AppointmentWeekDay>? appointmentWeekDays,
+    bool? isUserSetup,
+    int? lastOrder,
+    String? birthday,
+    Map<String, bool>? salonSettings,
+  }) {
     return Salon(
-        id: id ?? this.id,
-        name: name ?? this.name,
-        imagePath: imagePath ?? this.imagePath,
-        isAvailable: isAvailable ?? this.isAvailable,
-        phoneNumber: phoneNumber ?? this.phoneNumber,
-        placeGeometry: placeGeometry ?? this.placeGeometry,
-        specialists: specialists ?? this.specialists,
-        weekDays: weekDays ?? this.weekDays,
-        appointmentWeekDays: appointmentWeekDays ?? this.appointmentWeekDays,
-        commercialRegisterUrl:
-            commercialRegisterUrl ?? this.commercialRegisterUrl,
-        isUserSetup: isUserSetup ?? this.isUserSetup,
-        birthday: birthday ?? this.birthday,
-        lastOrder: lastOrder ?? this.lastOrder);
+      id: id ?? this.id,
+      name: name ?? this.name,
+      imagePath: imagePath ?? this.imagePath,
+      isAvailable: isAvailable ?? this.isAvailable,
+      phoneNumber: phoneNumber ?? this.phoneNumber,
+      placeGeometry: placeGeometry ?? this.placeGeometry,
+      specialists: specialists ?? this.specialists,
+      weekDays: weekDays ?? this.weekDays,
+      appointmentWeekDays: appointmentWeekDays ?? this.appointmentWeekDays,
+      commercialRegisterUrl:
+          commercialRegisterUrl ?? this.commercialRegisterUrl,
+      isUserSetup: isUserSetup ?? this.isUserSetup,
+      birthday: birthday ?? this.birthday,
+      lastOrder: lastOrder ?? this.lastOrder,
+      salonSettings: salonSettings ?? this.salonSettings,
+    );
   }
 
   Map<String, dynamic> toMap() {
@@ -81,7 +94,8 @@ class Salon {
       'commercial_register_url': commercialRegisterUrl,
       'last_order': lastOrder,
       'is_user_setup': isUserSetup,
-      'birthday': birthday
+      'birthday': birthday,
+      'salon_settings': salonSettings,
     };
   }
 
@@ -90,31 +104,41 @@ class Salon {
     Map<String, dynamic>? map,
   ) {
     return Salon(
-        id: id,
-        name: map?['name'] ?? '',
-        imagePath: map?['image_path'] ?? '',
-        isAvailable: map?['is_available'] ?? true,
-        phoneNumber: map?['phone_number'] ?? '',
-        commercialRegisterUrl: map?['commercial_register_url'] ?? '',
-        placeGeometry: PlaceGeometry.fromMap(map?['place_geometry']),
-        specialists:
-            List<String>.from(map?['specialists'] ?? const Iterable.empty()),
-        lastOrder: map?['last_order'] ?? 0,
-        weekDays: List<WeekDay>.from(
-            map?['week_days']?.map((x) => WeekDay.fromMap(x)) ??
-                const Iterable.empty()),
-        appointmentWeekDays: List<AppointmentWeekDay>.from(map?['week_days']
-                ?.map((e) => AppointmentWeekDay.fromMap(e))
-                .toList() ??
-            const Iterable.empty()),
-        isUserSetup: map?['is_user_setup'] ?? false,
-        birthday: map?['birthday']);
+      id: id,
+      name: map?['name'] ?? '',
+      imagePath: map?['image_path'] ?? '',
+      isAvailable: map?['is_available'] ?? true,
+      phoneNumber: map?['phone_number'] ?? '',
+      commercialRegisterUrl: map?['commercial_register_url'] ?? '',
+      placeGeometry: PlaceGeometry.fromMap(map?['place_geometry']),
+      specialists:
+          List<String>.from(map?['specialists'] ?? const Iterable.empty()),
+      lastOrder: map?['last_order'] ?? 0,
+      weekDays: List<WeekDay>.from(
+          map?['week_days']?.map((x) => WeekDay.fromMap(x)) ??
+              const Iterable.empty()),
+      appointmentWeekDays: List<AppointmentWeekDay>.from(map?['week_days']
+              ?.map((e) => AppointmentWeekDay.fromMap(e))
+              .toList() ??
+          const Iterable.empty()),
+      isUserSetup: map?['is_user_setup'] ?? false,
+      birthday: map?['birthday'],
+      salonSettings: map?['salon_settings'] != null
+          ? Map.from(map?['salon_settings'])
+          : null,
+    );
   }
 
   Map<String, dynamic> toJson() => _$SalonToJson(this);
 
   factory Salon.fromJson(Map<String, dynamic> source) =>
       _$SalonFromJson(source);
+
+  bool get enableBookWithoutService =>
+      salonSettings![AppStrings.bookWithoutServiceKey] ?? true;
+
+  bool get disableCustomerInfoInput =>
+      salonSettings![AppStrings.disableCustomerInfoInputKey] ?? false;
 
   @override
   String toString() {
@@ -131,6 +155,8 @@ class Salon {
         other.isAvailable == isAvailable &&
         other.phoneNumber == phoneNumber &&
         other.placeGeometry == placeGeometry &&
+        other.salonSettings == salonSettings &&
+        other.lastOrder == lastOrder &&
         listEquals(other.specialists, specialists) &&
         listEquals(other.weekDays, weekDays);
   }
@@ -143,6 +169,8 @@ class Salon {
         phoneNumber.hashCode ^
         placeGeometry.hashCode ^
         specialists.hashCode ^
+        lastOrder.hashCode ^
+        salonSettings.hashCode ^
         weekDays.hashCode;
   }
 }

@@ -27,8 +27,8 @@ class Period {
   }
 
   factory Period.fromMap(Map<String, dynamic> map) {
-    var from = map['from'];
-    var to = map['to'];
+    final from = map['from'];
+    final to = map['to'];
     return Period(
       from: from,
       to: to,
@@ -44,7 +44,10 @@ class Period {
     );
   }
 
-  String toJson() => json.encode(toMap());
+  String toJson() => json.encode({
+        'from': from.toString(),
+        'to': to.toString(),
+      });
 
   factory Period.fromJson(String source) => Period.fromMap(json.decode(source));
 

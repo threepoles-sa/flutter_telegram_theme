@@ -1,23 +1,31 @@
+import 'package:equatable/equatable.dart';
 import 'service.dart';
 
-class ServicesGroup {
+class ServicesGroup extends Equatable {
   final String? id;
   String nameEn;
   String nameAr;
   double price;
-  bool enable;
+  bool enabled;
+  bool deleted;
+  int orderCount;
+  int order;
   final List<Service> services;
 
-  ServicesGroup(
-      {this.id,
-      required this.nameEn,
-      required this.nameAr,
-      required this.price,
-      required this.enable,
-      required this.services});
+  ServicesGroup({
+    this.id,
+    required this.nameEn,
+    required this.nameAr,
+    required this.price,
+    required this.enabled,
+    this.deleted = false,
+    required this.orderCount,
+    required this.services,
+    this.order = -1, // -1 means unordered
+  });
 
-  String getServicesGroupName(String local) {
-    return local == 'ar'
+  String getServicesGroupName(String languageCode) {
+    return languageCode == 'ar'
         ? nameAr.isNotEmpty
             ? nameAr
             : nameEn
@@ -31,16 +39,23 @@ class ServicesGroup {
     String? nameEn,
     String? nameAr,
     double? price,
-    bool? enable,
+    bool? enabled,
+    int? orderCount,
+    int? order,
     List<Service>? services,
+    bool? deleted,
   }) =>
       ServicesGroup(
-          id: id ?? this.id,
-          nameEn: nameEn ?? this.nameEn,
-          nameAr: nameAr ?? this.nameAr,
-          price: price ?? this.price,
-          enable: enable ?? this.enable,
-          services: services ?? this.services);
+        id: id ?? this.id,
+        nameEn: nameEn ?? this.nameEn,
+        nameAr: nameAr ?? this.nameAr,
+        price: price ?? this.price,
+        enabled: enabled ?? this.enabled,
+        deleted: deleted ?? this.deleted,
+        orderCount: orderCount ?? this.orderCount,
+        services: services ?? this.services,
+        order: order ?? this.order,
+      );
 
   double getTime() {
     double value = 0;
@@ -56,7 +71,10 @@ class ServicesGroup {
       'name_en': nameEn,
       'name_ar': nameAr,
       'price': price,
-      'enable': enable,
+      'enable': enabled,
+      'deleted': deleted,
+      'order_count': orderCount,
+      'order': order,
       'services': services.map((x) => x.toMap()).toList(),
     };
   }
@@ -69,35 +87,29 @@ class ServicesGroup {
         nameEn: map['name_en'] ?? '',
         nameAr: map['name_ar'] ?? '',
         price: map['price'].toDouble() ?? 0.0,
-        enable: map['enable'] ?? true,
+        enabled: map['enable'] ?? true,
+        deleted: map['deleted'] ?? false,
+        orderCount: map['order_count'] ?? 0,
+        order: map['order'] ?? -1,
         services:
             List<Service>.from(map['services']?.map((x) => Service.fromMap(x))),
       );
 
   @override
   String toString() {
-    return 'ServicesGroup{id: $id, nameEn: $nameEn, nameAr: $nameAr, price: $price, enable: $enable, services: $services}';
+    return 'ServicesGroup{id: $id, nameEn: $nameEn, nameAr: $nameAr, price: $price, enabled: $enabled, deleted: $deleted, orderCount: $orderCount, order: $order, services: $services}';
   }
 
   @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is ServicesGroup &&
-          runtimeType == other.runtimeType &&
-          id == other.id &&
-          nameEn == other.nameEn &&
-          nameAr == other.nameAr &&
-          price == other.price &&
-          enable == other.enable;
-
-  // services == other.services;
-
-  @override
-  int get hashCode =>
-      id.hashCode ^
-      nameEn.hashCode ^
-      nameAr.hashCode ^
-      price.hashCode ^
-      enable.hashCode ^
-      services.hashCode;
+  List<Object?> get props => [
+        id,
+        nameAr,
+        nameEn,
+        price,
+        // enabled,
+        services,
+        // deleted,
+        // order,
+        // orderCount,
+      ];
 }

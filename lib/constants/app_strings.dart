@@ -1,4 +1,6 @@
 class AppStrings {
+  AppStrings._();
+
   static const salonsCollection = "Salones";
   static const appointmentsCollection = "Appointments";
   static const servicesCollection = "Services";
@@ -19,4 +21,8 @@ class AppStrings {
   static const salonBlackPlaceholder =
       'assets/images/salon_black_placeholder.png';
   static const servicePlaceholder = 'assets/images/service_placeholder.png';
+
+  // Salon settings keys
+  static const disableCustomerInfoInputKey = 'disable_customer_info_input';
+  static const bookWithoutServiceKey = 'book_without_service';
 }

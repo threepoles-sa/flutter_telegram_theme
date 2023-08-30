@@ -5,38 +5,35 @@ class User extends Equatable {
   final String? birthday;
   final String? name;
   final String? phoneNumber;
-  final List<String>? favoriteSalones;
+  final List<String>? favoriteSalons;
 
   const User(
       {this.id = "",
       this.birthday = "",
       this.name = "",
-      this.favoriteSalones = const [],
+      this.favoriteSalons = const [],
       this.phoneNumber = ""});
 
-  factory User.fromFirestore(Map<String, dynamic> map) {
-    return User(
-        id: map['id'],
-        favoriteSalones: map['favorite_salons'] != null
-            ? (map['favorite_salons'] as List<dynamic>)
-                .map((e) => e.toString())
-                .toList()
-            : [],
-        // birthday: doc['birthDay'],
-        name: map['name'],
-        phoneNumber: map['phone_number']);
-  }
-
-  Map<String, dynamic> toJson() {
+  Map<String, dynamic> toMap() {
     return {
       'id': id,
-      'birthDay': birthday,
+      'birthday': birthday,
       'name': name,
-      'phone_number': phoneNumber,
+      'phoneNumber': phoneNumber,
+      'favoriteSalons': favoriteSalons,
     };
   }
 
+  factory User.fromMap(Map<String, dynamic> map) {
+    return User(
+      id: map['id'] as String,
+      birthday: map['birthday'] as String,
+      name: map['name'] as String,
+      phoneNumber: map['phoneNumber'] as String,
+      favoriteSalons: map['favoriteSalons'] as List<String>,
+    );
+  }
+
   @override
-  // TODO: implement props
   List<Object?> get props => [id, birthday, name, phoneNumber];
 }

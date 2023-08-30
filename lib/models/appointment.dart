@@ -2,10 +2,9 @@ import 'dart:convert';
 
 import 'package:equatable/equatable.dart';
 import 'package:flutter/foundation.dart';
-
+import 'package:salon_template/models/service.dart';
 import '../utilities/date_time_utils.dart';
 import 'place_geometry.dart';
-import 'service.dart';
 import 'services_group.dart';
 
 class Appointment extends Equatable {
@@ -14,7 +13,7 @@ class Appointment extends Equatable {
   final String salonId;
   final String salonImage;
   final String salonName;
-  final PlaceGeometry salonPosition;
+  final PlaceGeometry salonPos;
   final String specialistId;
   final String userPhoneNumber;
   final String closingCause;
@@ -42,7 +41,7 @@ class Appointment extends Equatable {
     required this.salonId,
     required this.salonImage,
     required this.salonName,
-    required this.salonPosition,
+    required this.salonPos,
     required this.specialistId,
     required this.closingCause,
     required this.totalPrice,
@@ -70,9 +69,10 @@ class Appointment extends Equatable {
     String? salonId,
     String? salonImage,
     String? salonName,
-    PlaceGeometry? salonPosition,
+    PlaceGeometry? salonPos,
     String? specialistId,
     String? userPhoneNumber,
+    // String? userId,
     String? userName,
     String? closingCause,
     double? totalPriceCredit,
@@ -96,9 +96,10 @@ class Appointment extends Equatable {
       salonId: salonId ?? this.salonId,
       salonImage: salonImage ?? this.salonImage,
       salonName: salonName ?? this.salonName,
-      salonPosition: salonPosition ?? this.salonPosition,
+      salonPos: salonPos ?? this.salonPos,
       specialistId: specialistId ?? this.specialistId,
       userPhoneNumber: userPhoneNumber ?? this.userPhoneNumber,
+      // userId: userId ?? this.userId,
       userName: userName ?? this.userName,
       closingCause: closingCause ?? this.closingCause,
       totalPriceCredit: totalPriceCredit ?? this.totalPriceCredit,
@@ -125,7 +126,7 @@ class Appointment extends Equatable {
       'salon_id': salonId,
       'salon_image': salonImage,
       'salon_name': salonName,
-      'salon_pos': salonPosition.toMap(),
+      'salon_pos': salonPos.toMap(),
       'specialist_id': specialistId,
       'user_phone_number': userPhoneNumber,
       // 'user_id': userId,
@@ -155,7 +156,7 @@ class Appointment extends Equatable {
       salonId: map['salon_id'] ?? '',
       salonImage: map['salon_image'] ?? '',
       salonName: map['salon_name'] ?? '',
-      salonPosition: PlaceGeometry.fromMap(map['salon_pos']),
+      salonPos: PlaceGeometry.fromMap(map['salon_pos']),
       specialistId: map['specialist_id'] ?? '',
       userPhoneNumber: map['user_phone_number'] ?? '',
       // userId: map['user_id'] ?? '',
@@ -194,7 +195,7 @@ class Appointment extends Equatable {
 
   @override
   String toString() {
-    return 'Appointment{id: $id, appointmentId: $appointmentId, salonId: $salonId, salonImage: $salonImage, salonName: $salonName, salonPos: $salonPosition, specialistId: $specialistId, userPhoneNumber: $userPhoneNumber, closingCause: $closingCause, totalPriceCredit: $totalPriceCredit, totalPriceCash: $totalPriceCash, totalPrice: $totalPrice, startTime: $startTime, finishTime: $finishTime, date: $date, active: $active, isAccepted: $isAccepted,\nservicesGroup: $servicesGroup, timeCreated: $timeCreated, paymentMethod: $paymentMethod\nservices: $services,}';
+    return 'Appointment{id: $id, appointmentId: $appointmentId, salonId: $salonId, salonImage: $salonImage, salonName: $salonName, salonPos: $salonPos, specialistId: $specialistId, userPhoneNumber: $userPhoneNumber, closingCause: $closingCause, totalPriceCredit: $totalPriceCredit, totalPriceCash: $totalPriceCash, totalPrice: $totalPrice, startTime: $startTime, finishTime: $finishTime, date: $date, active: $active, isAccepted: $isAccepted,\nservicesGroup: $servicesGroup, timeCreated: $timeCreated, paymentMethod: $paymentMethod\nservices: $services,}';
   }
 
   @override
@@ -207,7 +208,7 @@ class Appointment extends Equatable {
         other.salonId == salonId &&
         other.salonImage == salonImage &&
         other.salonName == salonName &&
-        other.salonPosition == salonPosition &&
+        other.salonPos == salonPos &&
         other.specialistId == specialistId &&
         other.userPhoneNumber == userPhoneNumber &&
         // other.userId == userId &&
@@ -238,7 +239,7 @@ class Appointment extends Equatable {
         salonImage.hashCode ^
         id.hashCode ^
         salonName.hashCode ^
-        salonPosition.hashCode ^
+        salonPos.hashCode ^
         specialistId.hashCode ^
         userPhoneNumber.hashCode ^
         closingCause.hashCode ^
@@ -258,7 +259,6 @@ class Appointment extends Equatable {
   }
 
   @override
-  // TODO: implement props
   List<Object?> get props => [
         active,
         totalPrice,
@@ -277,7 +277,7 @@ class Appointment extends Equatable {
         id,
         salonImage,
         salonName,
-        salonPosition,
+        salonPos,
         paymentMethod,
         servicesGroup
       ];
