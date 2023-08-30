@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:progress_state_button/progress_button.dart';
 
-import '../../constants/app_constants.dart';
+import '../constants/app_constants.dart';
 
 class IndicatorButton extends StatelessWidget {
   final Function() onPressed;
@@ -9,6 +9,7 @@ class IndicatorButton extends StatelessWidget {
   final String text;
   final Alignment? alignment;
   bool isEnabled = true;
+  final double buttonRadius;
 
   IndicatorButton(
       {Key? key,
@@ -16,7 +17,8 @@ class IndicatorButton extends StatelessWidget {
       required this.isLoading,
       required this.text,
       this.alignment,
-      this.isEnabled = true})
+      this.isEnabled = true,
+      this.buttonRadius = 10})
       : super(key: key);
 
   @override
@@ -24,7 +26,9 @@ class IndicatorButton extends StatelessWidget {
     return Align(
       alignment: alignment ?? Alignment.center,
       child: Theme(
-        data: ThemeData(shadowColor: Colors.transparent,),
+        data: ThemeData(
+          shadowColor: Colors.transparent,
+        ),
         child: ProgressButton(
           progressIndicatorAlignment: MainAxisAlignment.center,
           progressIndicator:
@@ -55,7 +59,7 @@ class IndicatorButton extends StatelessWidget {
           minWidth: 50,
           height: 50,
           animationDuration: const Duration(milliseconds: 150),
-          radius: isLoading ? 100 : 10,
+          radius: isLoading ? 100 : buttonRadius,
           onPressed: !isEnabled || isLoading ? () {} : onPressed,
           state: isEnabled
               ? (isLoading ? ButtonState.loading : ButtonState.idle)

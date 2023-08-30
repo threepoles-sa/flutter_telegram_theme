@@ -1,10 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/widgets.dart';
 
-import '../../constants/app_constants.dart';
+import '../constants/app_constants.dart';
 
 class CustomAnimatedBottomBar extends StatelessWidget {
-  CustomAnimatedBottomBar({
+  const CustomAnimatedBottomBar({
     Key? key,
     this.selectedIndex = 0,
     this.showElevation = true,

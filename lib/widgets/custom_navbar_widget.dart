@@ -1,37 +1,54 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
-import '../../constants/app_constants.dart';
+import 'package:salon_template/models/salon.dart';
+import '../constants/app_constants.dart';
+import '../models/specialist.dart';
 import 'custom_animated_bottom_bar.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 
 class CustomSalonNavBarWidget extends StatelessWidget {
-  int currentIndex;
-  final String accountImageUrl;
-  final bool isUserSpecialist;
+  final Specialist? specialist;
+  final Salon? salon;
   final PageController pageController;
+  final String accountImageUrl;
+  int currentIndex;
+  late final bool isUserSpecialist;
 
   CustomSalonNavBarWidget(
       {Key? key,
       required this.currentIndex,
       required this.pageController,
       required this.accountImageUrl,
-      required this.isUserSpecialist})
-      : super(key: key);
+      this.specialist,
+      this.salon})
+      : super(key: key) {
+    isUserSpecialist = specialist != null;
+  }
 
   Widget? getAccountImage() {
-    return accountImageUrl.isNotEmpty
-        ? CachedNetworkImage(
-            imageUrl: accountImageUrl,
-            imageBuilder: (context, imageProvider) => CircleAvatar(
-                  backgroundImage: imageProvider,
-                ))
-        : null;
+    return isUserSpecialist
+        ? specialist?.imageUrl != null
+            ? CachedNetworkImage(
+                imageUrl: specialist!.imageUrl!,
+                imageBuilder: (context, imageProvider) => CircleAvatar(
+                      backgroundImage: imageProvider,
+                    ))
+            : null
+        : salon!.imagePath.isNotEmpty
+            ? CachedNetworkImage(
+                imageUrl: salon!.imagePath,
+                imageBuilder: (context, imageProvider) => CircleAvatar(
+                      backgroundImage: imageProvider,
+                    ))
+            : null;
   }
 
   @override
   Widget build(BuildContext context) {
-    const _inactiveColor = kBlackColor;
-    const _activeColor = kPrimaryColor;
+    final locale = AppLocalizations.of(context);
+
+    const inactiveColor = kBlackColor;
+    const activeColor = kPrimaryColor;
 
     return CustomAnimatedBottomBar(
       containerHeight: 53,
@@ -47,30 +64,39 @@ class CustomSalonNavBarWidget extends StatelessWidget {
       mainAxisAlignment: MainAxisAlignment.spaceEvenly,
       animationDuration: const Duration(milliseconds: 200),
       onItemSelected: (index) {
+        // final navController = Get.find<NavContainerSalonController>();
+        if (index == 0 &&
+            // navController.navigatorDepth > 0 &&
+            currentIndex == index) {
+          // navController.backToHomePage();
+        }
         currentIndex = index;
         pageController.jumpToPage(index);
       },
+      // onActionItemSelected: () {
+      //     Get.toNamed(Routes.SCAN_QR);
+      // },
       items: <BottomNavyBarItem>[
         BottomNavyBarItem(
           icon: Icon(isUserSpecialist ? Icons.person : Icons.store_rounded),
           salonImage: getAccountImage(),
-          title: Text(AppLocalizations.of(context).the_account),
-          activeColor: _activeColor,
-          inactiveColor: _inactiveColor,
+          title: Text(locale.the_account),
+          activeColor: activeColor,
+          inactiveColor: inactiveColor,
           textAlign: TextAlign.center,
         ),
         BottomNavyBarItem(
           icon: const Icon(Icons.history),
-          title: Text(AppLocalizations.of(context).history),
-          activeColor: _activeColor,
-          inactiveColor: _inactiveColor,
+          title: Text(locale.history),
+          activeColor: activeColor,
+          inactiveColor: inactiveColor,
           textAlign: TextAlign.center,
         ),
         BottomNavyBarItem(
           icon: const Icon(Icons.emoji_people),
-          title: Text(AppLocalizations.of(context).appointments),
-          activeColor: _activeColor,
-          inactiveColor: _inactiveColor,
+          title: Text(locale.appointments),
+          activeColor: activeColor,
+          inactiveColor: inactiveColor,
           textAlign: TextAlign.center,
         ),
       ],

@@ -1,12 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
-import 'package:salon_template/models/extensions/currency_double.dart';
+import 'package:salon_template/utilities/date_time_utils.dart';
 
-import '../../constants/app_constants.dart';
-
+import '../constants/app_constants.dart';
 import '../helper/direction_helper.dart';
 import '../models/appointment.dart';
-import '../utilities/date_time_utils.dart';
 
 class OrderCard extends StatelessWidget {
   final Appointment appointment;
@@ -25,66 +23,67 @@ class OrderCard extends StatelessWidget {
   final horizontalPadding = const EdgeInsets.symmetric(horizontal: 8.0);
   final defaultPadding = const EdgeInsets.all(8.0);
 
+  Widget getServicesTitle(String languageCode, AppLocalizations locale) {
+    String result = "";
+    int servicesCounter = 0;
+
+    // First count appointment services packages(ServicesGroup)
+    for (int index = 0; index < appointment.servicesGroup.length; index++) {
+      index == 0
+          ? result = appointment.servicesGroup[index]
+              .getServicesGroupName(languageCode)
+          : servicesCounter++;
+    }
+
+    // First count appointment services
+    for (int index = 0; index < appointment.services.length; index++) {
+      index == 0 && appointment.servicesGroup.isEmpty
+          ? result = appointment.services[index].getName(languageCode)
+          : servicesCounter++;
+    }
+
+    return Padding(
+      padding: horizontalPadding,
+      child: Center(
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisAlignment: MainAxisAlignment.start,
+          children: [
+            Flexible(
+              child: Text(
+                result,
+                overflow: TextOverflow.ellipsis,
+                softWrap: false,
+                style: const TextStyle(fontWeight: FontWeight.bold),
+              ),
+            ),
+            if (servicesCounter != 0)
+              Flexible(
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    " (+$servicesCounter ${locale.services})",
+                    overflow: TextOverflow.ellipsis,
+                    softWrap: false,
+                    style: TextStyle(
+                      color: kBlackColor.withOpacity(0.6),
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final bool isLtr =
         DirectionHelper.getTextDirection(context) == TextDirection.ltr;
     final locale = AppLocalizations.of(context);
-
-    Widget getServicesTitle() {
-      String result = "";
-      int servicesCounter = 0;
-
-      // First count appointment services packages(ServicesGroup)
-      for (int index = 0; index < appointment.servicesGroup.length; index++) {
-        index == 0
-            ? result = appointment.servicesGroup[index].getServicesGroupName(
-                Localizations.localeOf(context).languageCode)
-            : servicesCounter++;
-      }
-
-      // Second count appointment services
-      for (int index = 0; index < appointment.services.length; index++) {
-        index == 0 && appointment.servicesGroup.isEmpty
-            ? result = appointment.services[index]
-                .getName(Localizations.localeOf(context).languageCode)
-            : servicesCounter++;
-      }
-
-      return Padding(
-        padding: horizontalPadding,
-        child: Center(
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisAlignment: MainAxisAlignment.start,
-            children: [
-              Flexible(
-                child: Text(
-                  result,
-                  overflow: TextOverflow.ellipsis,
-                  softWrap: false,
-                  style: const TextStyle(fontWeight: FontWeight.bold),
-                ),
-              ),
-              if (servicesCounter != 0)
-                Flexible(
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: Text(
-                      " (+$servicesCounter ${locale.services})",
-                      overflow: TextOverflow.ellipsis,
-                      softWrap: false,
-                      style: TextStyle(
-                        color: kBlackColor.withOpacity(0.6),
-                      ),
-                    ),
-                  ),
-                ),
-            ],
-          ),
-        ),
-      );
-    }
+    final languageCode = WidgetsBinding.instance.platformDispatcher.views.first
+        .platformDispatcher.locale.languageCode;
 
     // badge variables
     Color badgeColor = kPrimaryColorBrighter;
@@ -122,7 +121,7 @@ class OrderCard extends StatelessWidget {
           constraints: BoxConstraints(
             minHeight: kMinCardHeight - 15,
             maxHeight: kMinCardHeight - 15,
-            maxWidth: context.size!.width - 16,
+            maxWidth: MediaQuery.of(context).size.width - 16,
           ),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -205,20 +204,27 @@ class OrderCard extends StatelessWidget {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                getServicesTitle(),
-                                Padding(
-                                  padding: horizontalPadding,
-                                  child: Row(
-                                    children: [
-                                      Text(
-                                          "${DateTimeUtilities.formatDateToTime(context, appointment.startTime)} | "),
-                                      Text(
-                                        DateTimeUtilities.formatDate(
-                                            appointment.startTime),
+                                getServicesTitle(languageCode, locale),
+                                appointment.startTime != null
+                                    ? Padding(
+                                        padding: horizontalPadding,
+                                        child: Row(
+                                          children: [
+                                            Text(
+                                                "${DateTimeUtilities.formatDateToTime(locale, appointment.startTime)} | "),
+                                            Text(
+                                              DateTimeUtilities.formatDate(
+                                                  appointment.startTime),
+                                            ),
+                                          ],
+                                        ),
+                                      )
+                                    : Padding(
+                                        padding: horizontalPadding,
+                                        child: Text(
+                                            DateTimeUtilities.formatDate(
+                                                appointment.date)),
                                       ),
-                                    ],
-                                  ),
-                                )
                               ],
                             ),
                           ),
@@ -282,9 +288,9 @@ class OrderCard extends StatelessWidget {
                               //                   Radius.circular(40))),
                               //           child: Text(
                               //             appointment.isAccepted
-                              //                 ? local
+                              //                 ? locale
                               //                     .completed.capitalizeFirst!
-                              //                 : local
+                              //                 : locale
                               //                     .cancelled.capitalizeFirst!,
                               //             style: TextStyle(
                               //                 color: appointment.isAccepted
@@ -305,7 +311,7 @@ class OrderCard extends StatelessWidget {
                                         color: kBlackColor.withOpacity(0.6)),
                                   ),
                                   Text(
-                                    "${appointment.totalPrice.toCurrency} ${locale.sar}",
+                                    "${kCurrencyFormat.format(appointment.totalPrice)} ${locale.sar}",
                                     style: const TextStyle(
                                         fontWeight: FontWeight.bold,
                                         color: kPrimaryColor),

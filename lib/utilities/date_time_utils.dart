@@ -208,11 +208,11 @@ class DateTimeUtilities {
     return dateFormat.format(date);
   }
 
-  static String formatDateToTime(BuildContext context, DateTime date) {
+  static String formatDateToTime(AppLocalizations locale, DateTime date) {
     return timeFormat
         .format(date)
-        .replaceFirst('AM', AppLocalizations.of(context).am)
-        .replaceFirst('PM', AppLocalizations.of(context).pm);
+        .replaceFirst('AM', locale.am)
+        .replaceFirst('PM', locale.pm);
   }
 
   static String translateAMandPM(String time, context) {

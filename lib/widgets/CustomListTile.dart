@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../constants/app_constants.dart';
-
+import '../constants/app_constants.dart';
 
 class CustomListTile extends StatelessWidget {
   final bool selected;
@@ -13,7 +12,7 @@ class CustomListTile extends StatelessWidget {
   final Widget? subTitle1;
   final Widget? subTitle2;
   final Function()? onPress;
-  final double? elevation;
+  final double elevation;
   final Color? elevationColor;
   final int? leadingFlex;
   final int? titleFlex;
@@ -42,7 +41,7 @@ class CustomListTile extends StatelessWidget {
     this.title,
     this.subTitle1,
     this.onPress,
-    this.elevation,
+    this.elevation = 0,
     this.padding,
     this.borderRadius,
     this.textDirection,
@@ -87,10 +86,8 @@ class CustomListTile extends StatelessWidget {
                   shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(18),
                       side: BorderSide(
-                          color: selected
-                              ? kPrimaryColor
-                              : kCardBorderColor)),
-                  elevation: elevation ?? 0,
+                          color: selected ? kPrimaryColor : kCardBorderColor)),
+                  elevation: elevation,
                   shadowColor: elevationColor ?? Colors.transparent,
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.center,
@@ -295,9 +292,8 @@ class CustomListTile extends StatelessWidget {
                   color: backgroundColor,
                   shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(18),
-                      side: BorderSide(
-                          color: borderColor ?? kCardBorderColor)),
-                  elevation: elevation ?? 1,
+                      side: BorderSide(color: borderColor ?? kCardBorderColor)),
+                  elevation: elevation,
                   shadowColor: elevationColor ?? Colors.transparent,
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.center,

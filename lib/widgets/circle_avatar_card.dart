@@ -1,89 +1,106 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
-
-import '../../constants/app_constants.dart';
+import '../constants/app_constants.dart';
+import '../helper/direction_helper.dart';
 
 class CircleAvatarCard extends StatelessWidget {
   final String? imageURL;
   final Widget title;
   final Widget? subtitle;
   final bool selected;
-  final int index;
-  final Function()? onTab;
 
   const CircleAvatarCard(
       {Key? key,
-      required this.index,
       required this.imageURL,
       required this.title,
       required this.selected,
-      this.subtitle,
-      this.onTab})
+      this.subtitle})
       : super(key: key);
+
+  final cardConstraints = const BoxConstraints(minWidth: 130);
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTab,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 12),
-        child: Material(
-          shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(18),
-              side: BorderSide(
-                  width: 1.6, color: selected ? kPrimaryColor : kGrayColor)),
-          shadowColor: kPrimaryColor,
-          elevation: 0,
-          child: Stack(
-            children: [
-              Padding(
-                padding: const EdgeInsets.all(8.0),
-                child: Column(
+    final isLTR = Directionality.of(context) == TextDirection.ltr;
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 10),
+      child: Container(
+        decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(
+                width: 1.6, color: selected ? kPrimaryColor : kGrayColor)),
+        constraints: cardConstraints,
+        child: Center(
+          child: Container(
+            padding: const EdgeInsets.all(6.0),
+            constraints: cardConstraints,
+            child: Row(
+              mainAxisSize: MainAxisSize.max,
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Row(
+                  mainAxisSize: MainAxisSize.max,
+                  mainAxisAlignment: MainAxisAlignment.start,
                   children: [
-                    CircleAvatar(
-                      radius: 30.0,
-                      backgroundImage: imageURL != null
-                          ? CachedNetworkImageProvider(imageURL!)
-                          : personPlaceholder.image,
-                      backgroundColor: kPrimaryColorBrighter,
+                    Stack(
+                      alignment:
+                          isLTR ? Alignment.bottomRight : Alignment.bottomLeft,
+                      children: [
+                        Center(
+                          child: CircleAvatar(
+                            radius: 20.0,
+                            backgroundImage: imageURL != null
+                                ? CachedNetworkImageProvider(imageURL!)
+                                : personPlaceholder.image,
+                            backgroundColor: kPrimaryColorBrighter,
+                          ),
+                        ),
+                        Align(
+                          alignment: isLTR
+                              ? Alignment.bottomRight
+                              : Alignment.bottomLeft,
+                          child: Padding(
+                            padding: const EdgeInsets.all(4),
+                            child: Stack(
+                              children: [
+                                CircleAvatar(
+                                  radius: 6,
+                                  backgroundColor: selected
+                                      ? null
+                                      : kGrayColor.withOpacity(0.5),
+                                  child: const CircleAvatar(
+                                      radius: 4.0,
+                                      backgroundColor: kPrimaryColorBrighter),
+                                ),
+                                if (selected)
+                                  const Icon(
+                                    Icons.check_circle,
+                                    size: 12,
+                                  ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                     const SizedBox(
-                      height: kDefaultPadding / 3,
+                      width: kDefaultPadding / 3,
                     ),
                     title,
-                    if (subtitle != null)
-                      Column(
-                        children: [
-                          const SizedBox(
-                            height: kDefaultPadding / 3,
-                          ),
-                          subtitle!,
-                        ],
-                      ),
                   ],
                 ),
-              ),
-              Align(
-                alignment: Directionality.of(context) == TextDirection.ltr
-                    ? Alignment.bottomRight
-                    : Alignment.bottomLeft,
-                child: Padding(
-                  padding: const EdgeInsets.all(6),
-                  child: Stack(
-                    alignment: Alignment.center,
+                if (subtitle != null)
+                  Row(
                     children: [
-                      const CircleAvatar(
-                          radius: 10.0, backgroundColor: kPrimaryColorBrighter),
-                      if (selected)
-                        const Icon(
-                          Icons.check_circle,
-                          size: 18,
-                        ),
+                      const SizedBox(
+                        width: kDefaultPadding / 3,
+                      ),
+                      subtitle!,
                     ],
                   ),
-                ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
