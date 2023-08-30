@@ -1,5 +1,5 @@
 import '../models/app_settings.dart';
-import 'cache_base.dart';
+import '../models/base/cache_base.dart';
 
 class AppSettingsCache {
   late CacheBase _cacheService;

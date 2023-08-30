@@ -1,7 +1,7 @@
 import 'dart:convert';
 
 import '../models/salon.dart';
-import 'cache_base.dart';
+import '../models/base/cache_base.dart';
 
 class SalonDataCache {
   late CacheBase _cacheService;

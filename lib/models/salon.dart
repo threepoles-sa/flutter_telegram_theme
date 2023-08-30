@@ -1,5 +1,3 @@
-import 'dart:convert';
-
 import 'package:flutter/foundation.dart';
 import 'package:json_annotation/json_annotation.dart';
 
@@ -7,7 +5,7 @@ import 'appointment_week_day.dart';
 import 'place_geometry.dart';
 import 'week_day.dart';
 
-part 'salon.g.dart';
+part 'generator_json/salon.g.dart';
 
 @JsonSerializable()
 class Salon {

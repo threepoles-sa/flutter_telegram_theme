@@ -1,0 +1,45 @@
+// GENERATED CODE - DO NOT MODIFY BY HAND
+
+part of '../salon.dart';
+
+// **************************************************************************
+// JsonSerializableGenerator
+// **************************************************************************
+
+Salon _$SalonFromJson(Map<String, dynamic> json) => Salon(
+      id: json['id'] as String?,
+      name: json['name'] as String,
+      imagePath: json['imagePath'] as String,
+      isAvailable: json['isAvailable'] as bool,
+      phoneNumber: json['phoneNumber'] as String,
+      placeGeometry: PlaceGeometry.fromJson(json['placeGeometry'] as String),
+      specialists: (json['specialists'] as List<dynamic>)
+          .map((e) => e as String)
+          .toList(),
+      weekDays: (json['weekDays'] as List<dynamic>)
+          .map((e) => WeekDay.fromJson(e as String))
+          .toList(),
+      appointmentWeekDays: (json['appointmentWeekDays'] as List<dynamic>?)
+          ?.map((e) => AppointmentWeekDay.fromJson(e as String))
+          .toList(),
+      commercialRegisterUrl: json['commercialRegisterUrl'] as String,
+      lastOrder: json['lastOrder'] as int,
+      isUserSetup: json['isUserSetup'] as bool,
+      birthday: json['birthday'] as String?,
+    );
+
+Map<String, dynamic> _$SalonToJson(Salon instance) => <String, dynamic>{
+      'id': instance.id,
+      'name': instance.name,
+      'imagePath': instance.imagePath,
+      'isAvailable': instance.isAvailable,
+      'phoneNumber': instance.phoneNumber,
+      'commercialRegisterUrl': instance.commercialRegisterUrl,
+      'placeGeometry': instance.placeGeometry,
+      'specialists': instance.specialists,
+      'weekDays': instance.weekDays,
+      'appointmentWeekDays': instance.appointmentWeekDays,
+      'lastOrder': instance.lastOrder,
+      'isUserSetup': instance.isUserSetup,
+      'birthday': instance.birthday,
+    };

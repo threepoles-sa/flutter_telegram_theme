@@ -4,7 +4,7 @@ import 'dart:io';
 
 import 'package:http/http.dart' as http;
 
-import 'error_handler/app_exceptions.dart';
+import '../../services/error_handler/app_exceptions.dart';
 
 class ApiBaseHelper {
   final String _dns = 'api.publicapis.org';
