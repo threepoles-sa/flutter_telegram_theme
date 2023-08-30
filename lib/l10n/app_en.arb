@@ -274,6 +274,36 @@
     "order_tooltip": "*Payment method: the way the customer paid for this order.\n*Cash: the total that the customer paid via cash.\n*Credit card: the total that the customer paid via credit card.\n*Total: the total cost the customer paid for this order.\n*Discount: the amount of discount on this order.\n*Actual price: the sum of services cost.\n*Is active: refers to if the order is still in progress or not.\n*Is accepted: refers to if the order is accepted or canceled.",
     "alert": "Alert",
     "start_date": "Start date",
-    "expected_end_time": "Expected end time"
-
+    "expected_end_time": "Expected end time",
+    "exit_app": "Exit app",
+    "do_want_really_exit": "Do you really want to exit the app?",
+    "salon_settings": "Salon settings",
+    "force_select_service":
+        "The possibility of booking without specifying a service",
+    "enable_enter_customer_info":
+        "Hide the customer information field when booking a new appointment",
+    "you_should_select_service":
+        "To continue, you should select at least one service.",
+    "package": "Package",
+    "most_selling": "Most selling",
+    "way_to_arrange_services": "The way to arrange services",
+    "empty_service_package_message":
+        "The package contains multiple services from your salon at a special price.",
+    "create_new_package": "Create new package",
+    "cost": "Cost",
+    "appointment_summary": "Appointment summary",
+    "old": "Old",
+    "close": "Close",
+    "are_want_to_update_package_cost": "List of service groups that have this updated service Do you want to apply the current change as well and recalculate the package price?\n(You can manually adjust the package price later)",
+    "packages_depends_on_service":
+        "The following packages depend on this service:",
+    "are_sure_to_remove_service": "Are you sure to delete this service?",
+    "are_sure_to_remove_package": "Are you sure to delete this package?",
+    "yes_im_sure": "Yes I'm sure",
+    "delete": "Delete",
+    "deleted": "Deleted",
+    "package_successfully_deleted": "Package successfully deleted",
+    "service_successfully_deleted": "Service successfully deleted",
+    "select_your_birthday": "Select your birthday",
+    "edit_package": "Edit package"
 }
