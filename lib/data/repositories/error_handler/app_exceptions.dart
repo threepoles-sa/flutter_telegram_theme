@@ -34,3 +34,23 @@ class NoInternetConnection extends ApiException {
   NoInternetConnection({required String message, String? url})
       : super(message, "No Internet Connection", url);
 }
+
+class NotFoundException extends ApiException {
+  NotFoundException({required String message, String? url})
+      : super(message, "No Internet Connection", url);
+}
+
+class ConflictException extends ApiException {
+  ConflictException({required String message, String? url})
+      : super(message, "No Internet Connection", url);
+}
+
+class InternalServerErrorException extends ApiException {
+  InternalServerErrorException({required String message, String? url})
+      : super(message, "No Internet Connection", url);
+}
+
+class TimeoutException extends ApiException {
+  TimeoutException({required String message, String? url})
+      : super(message, "Timeout Exception", url);
+}

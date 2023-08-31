@@ -9,9 +9,9 @@ import 'package:salon_template/data/base/api_base.dart';
 
 void main() {
   group('Api base helper', () {
-    ApiBaseHelper apiBaseHelper = ApiBaseHelper();
     test('Get test', () async {
-      await apiBaseHelper.get('random').then((value) {
+      ApiBaseHelper apiBaseHelper = await ApiBaseHelper.instance();
+      await apiBaseHelper.get('comments').then((value) {
         print(value.toString());
       });
     });

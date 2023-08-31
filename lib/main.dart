@@ -6,6 +6,7 @@ import 'routes/app_router.dart';
 import 'themes/app_theme.dart';
 
 void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
   runApp(const MyApp());
 }
 
