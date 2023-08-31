@@ -88,7 +88,7 @@ class OrderCard extends StatelessWidget {
     // badge variables
     Color badgeColor = kPrimaryColorBrighter;
     Color badgeTextColor = kPrimaryColor;
-    String badgeString = locale.completed;
+    String badgeString = locale!.completed;
     bool hideOrderStatus = false;
 
     if (appointment.active) {

@@ -14,7 +14,7 @@ class CustomSnackBar {
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
       content: ListTile(
           title: Text(
-            title ?? locale.error,
+            title ?? locale!.error,
             style: const TextStyle(color: kPrimaryColor),
           ),
           subtitle: Text(message)),

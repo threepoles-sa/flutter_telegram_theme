@@ -217,7 +217,7 @@ class DateTimeUtilities {
 
   static String translateAMandPM(String time, context) {
     return time
-        .replaceFirst('AM', AppLocalizations.of(context).am)
-        .replaceFirst('PM', AppLocalizations.of(context).pm);
+        .replaceFirst('AM', AppLocalizations.of(context)!.am)
+        .replaceFirst('PM', AppLocalizations.of(context)!.pm);
   }
 }

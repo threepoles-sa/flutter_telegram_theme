@@ -14,7 +14,7 @@ class DialogHelper {
         builder: (BuildContext context) => SimpleDialog(
               // middleText: message ?? '',
               title: Text(
-                title ?? AppLocalizations.of(context).alert,
+                title ?? AppLocalizations.of(context)!.alert,
                 style: Theme.of(context).textTheme.headlineSmall,
               ),
               children: [Text(message ?? '')],
@@ -40,7 +40,7 @@ class DialogHelper {
                   [
                     TextButton(
                         onPressed: () => Navigator.of(context).pop(),
-                        child: Text(AppLocalizations.of(context).ok))
+                        child: Text(AppLocalizations.of(context)!.ok))
                   ],
             ));
   }

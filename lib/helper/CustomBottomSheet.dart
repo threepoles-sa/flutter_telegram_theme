@@ -84,7 +84,7 @@ class CustomBottomSheet {
                                       () {
                                         Navigator.pop(context);
                                       },
-                                  child: Text(cancelText ?? appStrings.cancel,
+                                  child: Text(cancelText ?? appStrings!.cancel,
                                       softWrap: false, style: kTextButtonStyle),
                                 ),
                               )
@@ -104,7 +104,7 @@ class CustomBottomSheet {
                       padding: actionPadding,
                       child: IndicatorButton(
                         onPressed: onConfirm ?? () {},
-                        text: confirmText ?? appStrings.confirm,
+                        text: confirmText ?? appStrings!.confirm,
                         isLoading: isConfirmButtonLoadin ?? false,
                       ),
                     )

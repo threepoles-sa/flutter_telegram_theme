@@ -31,7 +31,7 @@ class AppointmentDetails extends StatelessWidget {
           // Appointment time
           verticalSpace,
           Text(
-            locale.time,
+            locale!.time,
             style: textTitleStyle,
           ),
           verticalSpace,

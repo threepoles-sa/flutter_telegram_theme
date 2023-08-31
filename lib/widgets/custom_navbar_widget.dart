@@ -80,7 +80,7 @@ class CustomSalonNavBarWidget extends StatelessWidget {
         BottomNavyBarItem(
           icon: Icon(isUserSpecialist ? Icons.person : Icons.store_rounded),
           salonImage: getAccountImage(),
-          title: Text(locale.the_account),
+          title: Text(locale!.the_account),
           activeColor: activeColor,
           inactiveColor: inactiveColor,
           textAlign: TextAlign.center,
