@@ -16,10 +16,7 @@ class ApiBaseHelper {
   ApiBaseHelper._(String dir) {
     _dio.interceptors.add(DioCacheInterceptor(
         options: CacheOptions(
-      store: BackupCacheStore(
-          // 40,000,000 byte = 40 MB
-          primary: MemCacheStore(maxSize: 40000000, maxEntrySize: 512000),
-          secondary: HiveCacheStore(dir)),
+      store: HiveCacheStore(dir),
       policy: CachePolicy.forceCache,
     )));
   }
