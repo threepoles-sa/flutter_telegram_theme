@@ -5,3 +5,7 @@ targets:
         options:
           build_extensions:
             '^lib/data/models/{{}}.dart': 'lib/data/models/generator_json/{{}}.g.dart'
+      freezed:
+        options:
+          build_extensions:
+            '^lib/data/models/{{}}.dart': 'lib/data/models/freezed/{{}}.freezed.dart'
