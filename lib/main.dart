@@ -17,6 +17,7 @@ void main() async {
   await SentryFlutter.init(
     (options) {
       options.dsn = AppKeys.sentryUrl;
+      options.tracesSampleRate = 1.0;
     },
     // Init your App.
     appRunner: () => runApp(const MyApp()),
