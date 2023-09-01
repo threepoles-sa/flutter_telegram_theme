@@ -7,6 +7,6 @@ class OrderManagementView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Text('OrderManagementView');
+    return const Text('OrderManagementView');
   }
 }

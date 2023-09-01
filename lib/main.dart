@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 
@@ -7,6 +8,10 @@ import 'themes/app_theme.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+
+  // Initializing .env file, which contains all app keys
+  await dotenv.load(fileName: ".env");
+
   runApp(const MyApp());
 }
 
@@ -18,9 +23,7 @@ class MyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-
     final appRouter = AppRouter();
-
 
     // Glue the SettingsController to the MaterialApp.
     //

@@ -1,10 +1,8 @@
 import 'package:equatable/equatable.dart';
-import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:salon_template/data/models/abstracts/abstract_service.dart';
 
 import 'service.dart';
 
-@freezed
 class ServicesPackage extends AbstractService with EquatableMixin {
   final List<Service> services;
 

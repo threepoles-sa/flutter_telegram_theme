@@ -22,7 +22,6 @@ extension AppointmentList on List<ServicesPackage> {
   /// Sorting service based on most order.
   /// If the service order equals 0 the sort will based on saved order on the database.
   List<ServicesPackage> customSort(AppSettings appSettings) {
-
     if (appSettings.orderOption == OrderOption.custom) {
       if (appSettings.servicePackageOrder.isEmpty) {
         // Sorting based on the salon services arrangement saved on the database
@@ -63,14 +62,16 @@ extension AppointmentList on List<ServicesPackage> {
     final output = <String, int>{};
 
     for (int i = 0; i < length; i++) {
-      output[this[i].id ?? 'null'] = i;
+      output[this[i].id] = i;
     }
 
     return output;
   }
 
-  List<ServicesPackage> getActive({List<String>? exceptIds}) => (exceptIds != null
-          ? where((service) => service.enabled || exceptIds.contains(service.id))
+  List<ServicesPackage> getActive({List<String>? exceptIds}) => (exceptIds !=
+              null
+          ? where(
+              (service) => service.enabled || exceptIds.contains(service.id))
           : where((service) => service.enabled))
       .toList();
 }
