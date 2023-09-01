@@ -1,7 +1,7 @@
 import 'package:equatable/equatable.dart';
 import 'package:salon_template/utilities/date_time_utils.dart';
 import 'service.dart';
-import 'services_group.dart';
+import 'services_package.dart';
 
 class Appointment_Removed extends Equatable {
   final bool? active;
@@ -29,7 +29,7 @@ class Appointment_Removed extends Equatable {
   final String? salonImage;
   final Map<String, dynamic>? salonPos;
   final String? paymentMethod;
-  List<ServicesGroup>? servicesGroup;
+  List<ServicesPackage>? servicesGroup;
 
   Appointment_Removed(
       {this.active,

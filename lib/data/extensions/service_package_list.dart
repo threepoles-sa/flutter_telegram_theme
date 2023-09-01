@@ -1,9 +1,9 @@
 import '../models/app_settings.dart';
-import '../models/services_group.dart';
+import '../models/services_package.dart';
 
-extension AppointmentList on List<ServicesGroup> {
+extension AppointmentList on List<ServicesPackage> {
   /// This method is responsible to add a services package if it does not exist, and removing it if exists before.
-  void selectServiceGroup(ServicesGroup servicePackage) {
+  void selectServiceGroup(ServicesPackage servicePackage) {
     if (contains(servicePackage)) {
       remove(servicePackage);
     } else {
@@ -21,7 +21,7 @@ extension AppointmentList on List<ServicesGroup> {
 
   /// Sorting service based on most order.
   /// If the service order equals 0 the sort will based on saved order on the database.
-  List<ServicesGroup> customSort(AppSettings appSettings) {
+  List<ServicesPackage> customSort(AppSettings appSettings) {
 
     if (appSettings.orderOption == OrderOption.custom) {
       if (appSettings.servicePackageOrder.isEmpty) {
@@ -39,8 +39,8 @@ extension AppointmentList on List<ServicesGroup> {
       return this;
     } else {
       // Create two separate lists to hold items with counter > 0 and counter <= 0
-      List<ServicesGroup> greaterThanZero = [];
-      List<ServicesGroup> lessThanOrEqualZero = [];
+      List<ServicesPackage> greaterThanZero = [];
+      List<ServicesPackage> lessThanOrEqualZero = [];
 
       // Separate items based on counter value
       for (var item in this) {
@@ -69,7 +69,7 @@ extension AppointmentList on List<ServicesGroup> {
     return output;
   }
 
-  List<ServicesGroup> getActive({List<String>? exceptIds}) => (exceptIds != null
+  List<ServicesPackage> getActive({List<String>? exceptIds}) => (exceptIds != null
           ? where((service) => service.enabled || exceptIds.contains(service.id))
           : where((service) => service.enabled))
       .toList();

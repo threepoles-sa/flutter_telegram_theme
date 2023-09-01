@@ -5,7 +5,7 @@ import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 
 import '../data/models/appointment.dart';
 import '../data/models/service.dart';
-import '../data/models/services_group.dart';
+import '../data/models/services_package.dart';
 
 class AppointmentDetails extends StatelessWidget {
   final Appointment appointment;
@@ -60,12 +60,12 @@ class AppointmentDetails extends StatelessWidget {
                   style: textTitleStyle,
                 ),
                 // Services packages
-                for (ServicesGroup servicesGroup in appointment.servicesGroup)
+                for (ServicesPackage servicesGroup in appointment.servicesGroup)
                   Column(
                     children: [
                       verticalSpace,
                       Text(
-                        "- ${servicesGroup.getServicesGroupName(languageCode)}",
+                        "- ${servicesGroup.getName(languageCode)}",
                         style: textBodyStyle,
                       ),
                     ],

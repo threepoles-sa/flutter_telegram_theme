@@ -30,8 +30,7 @@ class OrderCard extends StatelessWidget {
     // First count appointment services packages(ServicesGroup)
     for (int index = 0; index < appointment.servicesGroup.length; index++) {
       index == 0
-          ? result = appointment.servicesGroup[index]
-              .getServicesGroupName(languageCode)
+          ? result = appointment.servicesGroup[index].getName(languageCode)
           : servicesCounter++;
     }
 

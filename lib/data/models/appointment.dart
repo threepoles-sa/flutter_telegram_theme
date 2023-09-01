@@ -5,7 +5,7 @@ import 'package:flutter/foundation.dart';
 import '../../utilities/date_time_utils.dart';
 import 'place_geometry.dart';
 import 'service.dart';
-import 'services_group.dart';
+import 'services_package.dart';
 
 class Appointment extends Equatable {
   final String id;
@@ -28,7 +28,7 @@ class Appointment extends Equatable {
   final bool active;
   final bool isAccepted;
   final List<Service> services;
-  final List<ServicesGroup> servicesGroup;
+  final List<ServicesPackage> servicesGroup;
   final DateTime timeCreated;
   final String paymentMethod;
 
@@ -88,7 +88,7 @@ class Appointment extends Equatable {
     List<Service>? services,
     DateTime? timeCreated,
     String? paymentMethod,
-    List<ServicesGroup>? servicesGroup,
+    List<ServicesPackage>? servicesGroup,
   }) {
     return Appointment(
       id: id ?? this.id,
@@ -178,8 +178,8 @@ class Appointment extends Equatable {
       timeCreated: map['create_time'].toDate(),
       services:
           List<Service>.from(map['services']?.map((x) => Service.fromMap(x))),
-      servicesGroup: List<ServicesGroup>.from(
-          map['services_group']?.map((x) => ServicesGroup.fromMap(x)) ?? []),
+      servicesGroup: List<ServicesPackage>.from(
+          map['services_group']?.map((x) => ServicesPackage.fromMap(x)) ?? []),
       paymentMethod: map['payment_method'] ?? 'cash',
     );
   }

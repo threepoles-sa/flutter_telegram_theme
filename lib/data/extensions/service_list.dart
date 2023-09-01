@@ -29,8 +29,8 @@ extension AppointmentList on List<Service> {
       } else {
         // Sorting based on the saved arrangement in local storage
         sort((a, b) {
-          final int aOrder = appSettings.serviceOrder[a.serviceId] ?? 0;
-          final int bOrder = appSettings.serviceOrder[b.serviceId] ?? 0;
+          final int aOrder = appSettings.serviceOrder[a.id] ?? 0;
+          final int bOrder = appSettings.serviceOrder[b.id] ?? 0;
 
           return aOrder - bOrder;
         });
@@ -62,7 +62,7 @@ extension AppointmentList on List<Service> {
     final output = <String, int>{};
 
     for (int i = 0; i < length; i++) {
-      output[this[i].serviceId] = i;
+      output[this[i].id] = i;
     }
 
     return output;
@@ -70,7 +70,7 @@ extension AppointmentList on List<Service> {
 
   List<Service> getActive({List<String>? exceptIds}) => (exceptIds != null
           ? where((service) =>
-              service.isAvailable || exceptIds.contains(service.serviceId))
-          : where((service) => service.isAvailable))
+              service.enabled || exceptIds.contains(service.id))
+          : where((service) => service.enabled))
       .toList();
 }

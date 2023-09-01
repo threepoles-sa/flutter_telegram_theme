@@ -1,41 +1,26 @@
 import 'package:equatable/equatable.dart';
+import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:salon_template/data/models/abstracts/abstract_service.dart';
 
 import 'service.dart';
 
-class ServicesGroup extends Equatable {
-  final String? id;
-  String nameEn;
-  String nameAr;
-  double price;
-  bool enabled;
-  bool deleted;
-  int orderCount;
-  int order;
+@freezed
+class ServicesPackage extends AbstractService with EquatableMixin {
   final List<Service> services;
 
-  ServicesGroup({
-    this.id,
-    required this.nameEn,
-    required this.nameAr,
-    required this.price,
-    required this.enabled,
-    this.deleted = false,
-    required this.orderCount,
+  ServicesPackage({
+    required super.id,
+    required super.nameEn,
+    required super.nameAr,
+    required super.price,
+    required super.orderCount,
     required this.services,
-    this.order = -1, // -1 means unordered
+    super.enabled = true,
+    super.deleted = false,
+    super.order = -1, // -1 means unordered
   });
 
-  String getServicesGroupName(String languageCode) {
-    return languageCode == 'ar'
-        ? nameAr.isNotEmpty
-            ? nameAr
-            : nameEn
-        : nameEn.isNotEmpty
-            ? nameEn
-            : nameAr;
-  }
-
-  ServicesGroup copyWith({
+  ServicesPackage copyWith({
     String? id,
     String? nameEn,
     String? nameAr,
@@ -46,7 +31,7 @@ class ServicesGroup extends Equatable {
     List<Service>? services,
     bool? deleted,
   }) =>
-      ServicesGroup(
+      ServicesPackage(
         id: id ?? this.id,
         nameEn: nameEn ?? this.nameEn,
         nameAr: nameAr ?? this.nameAr,
@@ -66,6 +51,7 @@ class ServicesGroup extends Equatable {
     return value;
   }
 
+  @override
   Map<String, dynamic> toMap() {
     return {
       'id': id,
@@ -80,10 +66,10 @@ class ServicesGroup extends Equatable {
     };
   }
 
-  factory ServicesGroup.fromMap(
+  factory ServicesPackage.fromMap(
     Map<String, dynamic> map,
   ) =>
-      ServicesGroup(
+      ServicesPackage(
         id: map['id'] ?? '',
         nameEn: map['name_en'] ?? '',
         nameAr: map['name_ar'] ?? '',
@@ -113,4 +99,25 @@ class ServicesGroup extends Equatable {
         // order,
         // orderCount,
       ];
+
+// @override
+// bool operator ==(Object other) =>
+//     identical(this, other) ||
+//     other is ServicesGroup &&
+//         runtimeType == other.runtimeType &&
+//         services == other.services;
+//
+// @override
+// int get hashCode {
+//   return services.hashCode ^
+//       id.hashCode ^
+//       nameAr.hashCode ^
+//       nameEn.hashCode ^
+//       price.hashCode ^
+//       enabled.hashCode ^
+//       services.hashCode ^
+//       deleted.hashCode ^
+//       order.hashCode ^
+//       orderCount.hashCode;
+// }
 }

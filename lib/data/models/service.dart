@@ -1,68 +1,60 @@
 import 'dart:convert';
 import 'package:equatable/equatable.dart';
+import 'package:salon_template/data/models/abstracts/abstract_service.dart';
 
-class Service extends Equatable {
-  final String serviceId;
-  final String docId;
-  String arName;
-  String enName;
-  double time;
-  double price;
-  bool isAvailable;
-  bool deleted;
-  int orderCount;
-  int order;
-
-  String getName(String languageCode) => languageCode == 'ar' ? arName : enName;
+class Service extends AbstractService with EquatableMixin {
+  final double time;
+  final String stageServiceId;
 
   Service({
-    required this.serviceId,
-    required this.docId,
-    required this.arName,
-    required this.enName,
-    required this.time,
-    required this.price,
-    required this.isAvailable,
-    this.deleted = false,
-    required this.orderCount,
-    this.order = -1, // -1 means unordered
+    required this.stageServiceId,
+    required super.id,
+    required super.nameEn,
+    required super.nameAr,
+    required super.price,
+    required super.orderCount,
+    super.enabled = true,
+    super.deleted = false,
+    super.order = -1, // -1 means unordered
+    this.time = 0,
   });
 
   Service copyWith({
-    String? serviceId,
-    String? docId,
-    String? arName,
-    String? enName,
-    double? time,
+    String? stageServiceId,
+    String? id,
+    String? nameEn,
+    String? nameAr,
     double? price,
-    bool? isAvailable,
+    bool? enabled,
     int? orderCount,
     int? order,
     bool? deleted,
+    double? time,
   }) {
     return Service(
-      serviceId: serviceId ?? this.serviceId,
-      docId: docId ?? this.docId,
-      arName: arName ?? this.arName,
-      enName: enName ?? this.enName,
-      time: time ?? this.time,
+      stageServiceId: stageServiceId ?? this.stageServiceId,
+      id: id ?? this.id,
+      nameEn: nameEn ?? this.nameEn,
+      nameAr: nameAr ?? this.nameAr,
       price: price ?? this.price,
-      isAvailable: isAvailable ?? this.isAvailable,
+      enabled: enabled ?? this.enabled,
       deleted: deleted ?? this.deleted,
       orderCount: orderCount ?? this.orderCount,
       order: order ?? this.order,
+      time: time ?? this.time,
     );
   }
 
+  @override
   Map<String, dynamic> toMap() {
     return {
-      'id': serviceId,
-      'doc_id': docId,
-      'ar_name': arName,
-      'en_name': enName,
+      'stage_service_id': stageServiceId,
+      'id': id,
+      'name_ar': nameAr,
+      'name_en': nameEn,
       'time': time,
       'price': price,
-      'is_available': isAvailable,
+      'enabled': enabled,
       'deleted': deleted,
       'order_count': orderCount,
       'order': order,
@@ -71,13 +63,13 @@ class Service extends Equatable {
 
   factory Service.fromMap(Map<String, dynamic> map) {
     return Service(
-      serviceId: map['id'] ?? '',
-      docId: map['doc_id'] ?? '',
-      arName: map['ar_name'],
-      enName: map['en_name'],
+      id: map['id'] ?? '',
+      stageServiceId: map['stage_service_id'] ?? '',
+      nameAr: map['name_ar'],
+      nameEn: map['name_en'],
       time: double.tryParse(map['time'].toString()) ?? 0.0,
       price: double.tryParse(map['price'].toString()) ?? 0.0,
-      isAvailable: map['is_available'] ?? true,
+      enabled: map['is_available'] ?? true,
       deleted: map['deleted'] ?? false,
       orderCount: map['order_count'] ?? 0,
       order: map['order'] ?? -1,
@@ -89,18 +81,18 @@ class Service extends Equatable {
 
   @override
   String toString() {
-    return 'Service{serviceId: $serviceId, docId: $docId, arName: $arName, enName: $enName, time: $time, price: $price, isAvailable: $isAvailable, deleted: $deleted, orderCount: $orderCount, order: $order}';
+    return 'Service{serviceId: $stageServiceId, docId: $id, arName: $nameAr, enName: $nameEn, time: $time, price: $price, enabled: $enabled, deleted: $deleted, orderCount: $orderCount, order: $order}';
   }
 
   @override
   List<Object?> get props => [
-        serviceId,
-        docId,
-        arName,
-        enName,
+        id,
+        stageServiceId,
+        nameAr,
+        nameEn,
         time,
         price,
-        // isAvailable,
+        enabled,
         // deleted
         // order,
         // orderCount,
