@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:sentry_flutter/sentry_flutter.dart';
 
+import 'constants/app_keys.dart';
 import 'routes/app_router.dart';
 import 'themes/app_theme.dart';
 
@@ -12,7 +14,13 @@ void main() async {
   // Initializing .env file, which contains all app keys
   await dotenv.load(fileName: ".env");
 
-  runApp(const MyApp());
+  await SentryFlutter.init(
+    (options) {
+      options.dsn = AppKeys.sentryUrl;
+    },
+    // Init your App.
+    appRunner: () => runApp(const MyApp()),
+  );
 }
 
 /// The Widget that configures your application.
