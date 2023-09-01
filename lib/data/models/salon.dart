@@ -5,7 +5,7 @@ import 'appointment_week_day.dart';
 import 'place_geometry.dart';
 import 'week_day.dart';
 
-part 'generator_json/salon.g.dart';
+part 'salon.g.dart';
 
 @JsonSerializable()
 class Salon {

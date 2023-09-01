@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 
-part of '../salon.dart';
+part of 'salon.dart';
 
 // **************************************************************************
 // JsonSerializableGenerator

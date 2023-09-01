@@ -1,22 +1,18 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:salon_template/constants/env.dart';
 import 'package:sentry_flutter/sentry_flutter.dart';
 
-import 'constants/app_keys.dart';
 import 'routes/app_router.dart';
 import 'themes/app_theme.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  // Initializing .env file, which contains all app keys
-  await dotenv.load(fileName: ".env");
-
   await SentryFlutter.init(
     (options) {
-      options.dsn = AppKeys.sentryUrl;
+      options.dsn = Env.sentryUrl;
       options.tracesSampleRate = 1.0;
     },
     // Init your App.
