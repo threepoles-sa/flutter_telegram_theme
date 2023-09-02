@@ -51,7 +51,7 @@ class CircleAvatarCard extends StatelessWidget {
                             radius: 20.0,
                             backgroundImage: imageURL != null
                                 ? CachedNetworkImageProvider(imageURL!)
-                                : personPlaceholder.image,
+                                : kPersonPlaceholder.image,
                             backgroundColor: kPrimaryColorBrighter,
                           ),
                         ),

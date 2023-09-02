@@ -152,7 +152,7 @@ class OrderCard extends StatelessWidget {
                           width: 100,
                           decoration: BoxDecoration(
                             image: DecorationImage(
-                              image: servicePlaceholder.image,
+                              image: kServicePlaceholder.image,
                               colorFilter: kImageDecorationColorFilter,
                               // CachedNetworkImageProvider(
                               //   appointment.salonImage.isNotEmpty

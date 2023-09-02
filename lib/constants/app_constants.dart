@@ -257,6 +257,7 @@ Widget kFlightShuttleBuilder(
   );
 }
 
+/// This list for determining the available countries in IntlPhoneField
 const List<Country> kCountries = [
   Country(
     name: "Saudi Arabia",
@@ -305,17 +306,17 @@ final kListViewBuilderOptionsRGL = ListViewBuilderOptions(
 const kImageDecorationColorFilter =
     ColorFilter.mode(kPrimaryColorBrighter, BlendMode.dstATop);
 
-final personPlaceholder =
+final kPersonPlaceholder =
     Image.asset(AppStrings.personPlaceholder, fit: BoxFit.cover);
 final salonPlaceholder = Image.asset(
   AppStrings.salonPlaceholder,
   fit: BoxFit.cover,
 );
-final salonBlackPlaceholder = Image.asset(
+final kSalonBlackPlaceholder = Image.asset(
   AppStrings.salonBlackPlaceholder,
   fit: BoxFit.cover,
 );
-final servicePlaceholder =
+final kServicePlaceholder =
     Image.asset(AppStrings.servicePlaceholder, fit: BoxFit.cover);
 
 final kBottomSheetTopLine = Center(
