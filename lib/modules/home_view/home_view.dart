@@ -15,15 +15,15 @@ class HomeView extends StatelessWidget {
     return Center(
         child: TextButton(
             onPressed: () async {
-              try {
-                throw FetchDataException(
-                    message: 'test message', url: 'https://test:');
-              } catch (exception, stackTrace) {
-                await Sentry.captureException(
-                  exception,
-                  stackTrace: stackTrace,
-                );
-              }
+              // try {
+              // throw FetchDataException(
+              //     message: 'test message', url: 'https://test:');
+              // } catch (exception, stackTrace) {
+              //   await Sentry.captureException(
+              //     exception,
+              //     stackTrace: stackTrace,
+              //   );
+              // }
               appRouter.push(const OrderManagementRoute());
             },
             child: const Text('Home')));

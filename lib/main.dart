@@ -14,9 +14,17 @@ void main() async {
     (options) {
       options.dsn = Env.sentryUrl;
       options.tracesSampleRate = 1.0;
+      options.enableTracing = true;
+      options.tracesSampler = (samplingContext) => 1;
+      options.enableAutoPerformanceTracing = true;
     },
     // Init your App.
-    appRunner: () => runApp(const MyApp()),
+    appRunner: () => runApp(
+      DefaultAssetBundle(
+        bundle: SentryAssetBundle(),
+        child: const MyApp(),
+      ),
+    ),
   );
 }
 
@@ -68,7 +76,14 @@ class MyApp extends StatelessWidget {
       theme: AppTheme.basic,
       // Define a function to handle named routes in order to support
       // Flutter web url navigation and deep linking
-      routerConfig: appRouter.config(),
+      routerConfig: appRouter.config(
+        navigatorObservers: () => [
+          SentryNavigatorObserver(
+            autoFinishAfter: Duration(seconds: 5),
+            setRouteNameAsTransaction: true,
+          )
+        ],
+      ),
     );
   }
 }
