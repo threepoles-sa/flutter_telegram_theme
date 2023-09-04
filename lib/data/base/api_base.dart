@@ -5,13 +5,15 @@ import 'package:dio/dio.dart';
 import 'package:dio_cache_interceptor/dio_cache_interceptor.dart';
 import 'package:dio_cache_interceptor_hive_store/dio_cache_interceptor_hive_store.dart';
 import 'package:path_provider/path_provider.dart';
+import 'package:salon_template/constants/env.dart';
+import 'package:sentry_flutter/sentry_flutter.dart';
 import '../repositories/error_handler/app_exceptions.dart';
 
 enum RequestMethod { post, get, delete, put }
 
 class ApiBaseHelper {
   final Dio _dio = Dio();
-  final String _baseUrl = 'https://jsonplaceholder.typicode.com/';
+  final String _baseUrl = Env.apiUrl;
 
   ApiBaseHelper._(String dir) {
     _dio.interceptors.add(DioCacheInterceptor(
@@ -80,37 +82,78 @@ class ApiBaseHelper {
     Map<String, dynamic>? queryParams,
     dynamic data,
   }) async {
+    final hub = Sentry.clone();
+    final transaction = Sentry.startTransaction(
+      endpoint,
+      method.name,
+      bindToScope: true,
+      startTimestamp: DateTime.now(),
+      description: 'API request',
+    );
+
     try {
       final response = await _dio.request(_baseUrl + endpoint,
           data: data,
           queryParameters: queryParams,
           options: Options(method: method.name));
+
+      await transaction.finish(
+          endTimestamp: DateTime.now(), status: const SpanStatus.ok());
+
+      print(transaction.finished);
+
       return response;
-    } on DioException catch (error) {
+    } on DioException catch (error, stackTrace) {
+      await hub.captureException(
+        error,
+        stackTrace: stackTrace,
+      );
+      // transaction.finish(endTimestamp: DateTime.now());
+
       switch (error.type) {
         case DioExceptionType.connectionTimeout:
+          ;
         case DioExceptionType.sendTimeout:
         case DioExceptionType.receiveTimeout:
           throw (error.requestOptions);
         case DioExceptionType.badResponse:
           switch (error.response?.statusCode) {
             case 400:
+              await transaction.finish(
+                  endTimestamp: DateTime.now(),
+                  status: const SpanStatus.invalidArgument());
               throw BadRequestException(
                   message:
                       error.response?.requestOptions.toString() ?? 'error');
+
             case 401:
+              await transaction.finish(
+                  endTimestamp: DateTime.now(),
+                  status: const SpanStatus.unauthenticated());
               throw UnauthorizedException(
                   message:
                       error.response?.requestOptions.toString() ?? 'error');
+
             case 404:
+              await transaction.finish(
+                  endTimestamp: DateTime.now(),
+                  status: const SpanStatus.notFound());
               throw NotFoundException(
                   message:
                       error.response?.requestOptions.toString() ?? 'error');
+
             case 409:
+              await transaction.finish(
+                  endTimestamp: DateTime.now(),
+                  status: const SpanStatus.alreadyExists());
               throw ConflictException(
                   message:
                       error.response?.requestOptions.toString() ?? 'error');
+
             case 500:
+              await transaction.finish(
+                  endTimestamp: DateTime.now(),
+                  status: const SpanStatus.unauthenticated());
               throw InternalServerErrorException(
                   message:
                       error.response?.requestOptions.toString() ?? 'error');
@@ -121,6 +164,9 @@ class ApiBaseHelper {
         case DioExceptionType.connectionError:
         case DioExceptionType.badCertificate:
         case DioExceptionType.unknown:
+          await transaction.finish(
+              endTimestamp: DateTime.now(),
+              status: const SpanStatus.internalError());
           throw NoInternetConnection(
               message: error.response?.requestOptions.toString() ?? 'error');
       }

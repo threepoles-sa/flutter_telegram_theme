@@ -15,7 +15,7 @@ class OrderManagementView extends StatelessWidget {
     // });
     return ListView(
       children: [
-        Image.asset('assets/images/person_placeholder.png'),
+        // Image.asset('assets/images/person_placeholder.png'),
         FutureBuilder(
             future: ApiBaseHelper.instance(),
             builder: ((context, value) {

@@ -17,6 +17,7 @@ void main() async {
       options.enableTracing = true;
       options.tracesSampler = (samplingContext) => 1;
       options.enableAutoPerformanceTracing = true;
+      options.enableAutoSessionTracking = true;
     },
     // Init your App.
     appRunner: () => runApp(
@@ -79,7 +80,7 @@ class MyApp extends StatelessWidget {
       routerConfig: appRouter.config(
         navigatorObservers: () => [
           SentryNavigatorObserver(
-            autoFinishAfter: Duration(seconds: 5),
+            // autoFinishAfter: const Duration(seconds: 5),
             setRouteNameAsTransaction: true,
           )
         ],

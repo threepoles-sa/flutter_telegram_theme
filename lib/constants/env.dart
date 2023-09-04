@@ -9,4 +9,7 @@ final class Env {
 
   @EnviedField(varName: 'SENTRY_URL')
   static String sentryUrl = _Env.sentryUrl;
+
+  @EnviedField(varName: 'API_URL')
+  static String apiUrl = _Env.apiUrl;
 }
