@@ -1,13 +1,16 @@
 final class AppStrings {
   AppStrings._();
 
+  static const appId='com.example.salon_template';
   static const sunday = "Sunday";
   static const monday = "Monday";
   static const tuesday = "Tuesday";
   static const wednesday = "Wednesday";
   static const thursday = "Thursday";
   static const saturday = "Saturday";
-  static const apiKey = '';
+
+
+  // Assets
   static const personPlaceholder = 'assets/images/person_placeholder.png';
   static const salonPlaceholder = 'assets/images/salon_placeholder.png';
   static const salonBlackPlaceholder =
