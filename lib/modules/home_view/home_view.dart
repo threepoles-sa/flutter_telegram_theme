@@ -1,9 +1,6 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'package:salon_template/routes/app_router.dart';
-import 'package:sentry_flutter/sentry_flutter.dart';
-
-import '../../data/repositories/error_handler/app_exceptions.dart';
 
 @RoutePage()
 class HomeView extends StatelessWidget {
