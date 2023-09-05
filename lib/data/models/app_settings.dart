@@ -28,14 +28,10 @@ class AppSettings {
   late Map<String, int> serviceCounter;
   late Map<String, int> servicePackageCounter;
 
-  static const languageKey = 'language';
-  static const dateFormatKey = 'date_format';
-  static const timeFormatKey = 'time_format';
-  static const orderOptionKey = 'order_option';
-  static const serviceOrderKey = 'service_order';
-  static const servicePackageOrderKey = 'service_package_order';
-  static const servicePackageCounterKey = 'service_package_counter';
-  static const serviceCounterKey = 'service_counter';
+  /// This variable for check if the user see all showcases in the application
+  /// Key is page route name : Value referees to if the user saw showcase or not
+  Map<String, bool>? showcasesCheck;
+
 
   AppSettings({
     this.language = 'ar',
@@ -46,6 +42,7 @@ class AppSettings {
     Map<String, int>? servicePackageOrder,
     Map<String, int>? serviceCounter,
     Map<String, int>? servicePackageCounter,
+    Map<String, bool>? showcasesCheck,
   }) {
     // Services order variables
     this.serviceOrder = serviceOrder ?? {};
@@ -77,31 +74,58 @@ class AppSettings {
 
   Map<String, dynamic> toMap() {
     return {
-      languageKey: language,
-      dateFormatKey: dateFormat,
-      timeFormatKey: timeFormat,
-      orderOptionKey: orderOption.value,
-      serviceOrderKey: serviceOrder,
-      servicePackageOrderKey: servicePackageOrder,
-      serviceCounterKey: serviceCounter,
-      servicePackageCounterKey: servicePackageCounter,
+      'language': language,
+      'dateFormat': dateFormat,
+      'timeFormat': timeFormat,
+      'orderOption': orderOption,
+      'serviceOrder': serviceOrder,
+      'servicePackageOrder': servicePackageOrder,
+      'serviceCounter': serviceCounter,
+      'servicePackageCounter': servicePackageCounter,
+      'showcasesCheck': showcasesCheck,
     };
   }
 
   factory AppSettings.fromMap(Map<String, dynamic> map) {
     return AppSettings(
-      language: map[languageKey] as String,
-      dateFormat: map[dateFormatKey] as String,
-      timeFormat: map[timeFormatKey] as String,
-      orderOption: map[orderOptionKey] == 'custom'
-          ? OrderOption.custom
-          : OrderOption.mostSelling,
-      serviceOrder: Map.from(map[serviceOrderKey] ?? {}),
-      servicePackageOrder: Map.from(map[servicePackageOrderKey] ?? {}),
-      serviceCounter: Map.from(map[serviceCounterKey] ?? {}),
-      servicePackageCounter: Map.from(map[servicePackageCounterKey] ?? {}),
+      language: map['language'] as String,
+      dateFormat: map['dateFormat'] as String,
+      timeFormat: map['timeFormat'] as String,
+      orderOption: map['orderOption'] as OrderOption,
+      serviceOrder: map['serviceOrder'] as Map<String, int>,
+      servicePackageOrder: map['servicePackageOrder'] as Map<String, int>,
+      serviceCounter: map['serviceCounter'] as Map<String, int>,
+      servicePackageCounter: map['servicePackageCounter'] as Map<String, int>,
+      showcasesCheck: map['showcasesCheck'] as Map<String, bool>,
     );
   }
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is AppSettings &&
+          runtimeType == other.runtimeType &&
+          language == other.language &&
+          dateFormat == other.dateFormat &&
+          timeFormat == other.timeFormat &&
+          orderOption == other.orderOption &&
+          serviceOrder == other.serviceOrder &&
+          servicePackageOrder == other.servicePackageOrder &&
+          serviceCounter == other.serviceCounter &&
+          servicePackageCounter == other.servicePackageCounter &&
+          showcasesCheck == other.showcasesCheck;
+
+  @override
+  int get hashCode =>
+      language.hashCode ^
+      dateFormat.hashCode ^
+      timeFormat.hashCode ^
+      orderOption.hashCode ^
+      serviceOrder.hashCode ^
+      servicePackageOrder.hashCode ^
+      serviceCounter.hashCode ^
+      servicePackageCounter.hashCode ^
+      showcasesCheck.hashCode;
 
   AppSettings copyWith({
     String? language,
@@ -112,6 +136,7 @@ class AppSettings {
     Map<String, int>? servicePackageOrder,
     Map<String, int>? serviceCounter,
     Map<String, int>? servicePackageCounter,
+    Map<String, bool>? showcasesCheck,
   }) {
     return AppSettings(
       language: language ?? this.language,
@@ -123,6 +148,7 @@ class AppSettings {
       serviceCounter: serviceCounter ?? this.serviceCounter,
       servicePackageCounter:
           servicePackageCounter ?? this.servicePackageCounter,
+      showcasesCheck: showcasesCheck ?? this.showcasesCheck,
     );
   }
 }
