@@ -12,4 +12,7 @@ final class Env {
 
   @EnviedField(varName: 'API_URL')
   static String apiUrl = _Env.apiUrl;
+
+  @EnviedField(varName: 'ONE_SIGNAL_KEY')
+  static String oneSignalKey = _Env.oneSignalKey;
 }

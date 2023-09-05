@@ -112,7 +112,6 @@ class ApiBaseHelper {
 
       switch (error.type) {
         case DioExceptionType.connectionTimeout:
-          ;
         case DioExceptionType.sendTimeout:
         case DioExceptionType.receiveTimeout:
           throw (error.requestOptions);

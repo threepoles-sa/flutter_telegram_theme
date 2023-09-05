@@ -47,6 +47,7 @@ dependencies:
   # Services
   sentry_flutter: ^7.9.0
   envied: ^0.3.0
+  onesignal_flutter: ^5.0.0
 
 
 dev_dependencies:
