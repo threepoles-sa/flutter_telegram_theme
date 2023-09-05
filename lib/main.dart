@@ -2,10 +2,13 @@ import 'package:appsflyer_sdk/appsflyer_sdk.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:get_it/get_it.dart';
 import 'package:onesignal_flutter/onesignal_flutter.dart';
 import 'package:responsive_framework/responsive_framework.dart';
 import 'package:salon_template/constants/app_strings.dart';
 import 'package:salon_template/constants/env.dart';
+import 'package:salon_template/data/models/app_services.dart';
+import 'package:salon_template/data/models/app_settings.dart';
 import 'package:sentry_flutter/sentry_flutter.dart';
 
 import 'routes/app_router.dart';
@@ -42,6 +45,11 @@ void main() async {
   //     registerOnAppOpenAttributionCallback: true,
   //     registerOnDeepLinkingCallback: true);
 
+  
+  GetIt.I.registerSingletonAsync<AppServices>(
+      () async => await AppServicesImplementation.init(),);
+
+
   await SentryFlutter.init(
     (options) {
       options.dsn = Env.sentryUrl;
@@ -52,12 +60,15 @@ void main() async {
       options.enableAutoSessionTracking = true;
     },
     // Init your App.
-    appRunner: () => runApp(
-      DefaultAssetBundle(
-        bundle: SentryAssetBundle(),
-        child: const MyApp(),
-      ),
-    ),
+    appRunner: () {
+      print("Test salonId ${GetIt.instance<AppServices>().salonId}");
+      runApp(
+        DefaultAssetBundle(
+          bundle: SentryAssetBundle(),
+          child: const MyApp(),
+        ),
+      );
+    },
   );
 }
 

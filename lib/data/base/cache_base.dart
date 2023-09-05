@@ -58,12 +58,8 @@ class CacheBase {
     await _prefs?.remove(key);
   }
 
-  Future<void> removeCacheData(AppSettings appSettings) async {
+  Future<void> removeAllCacheData() async {
     // Clear all key
     await _prefs?.clear();
-
-    // Save app settings
-    await AppSettingsCache.instance()
-        .then((value) => value.updateAppSettings(appSettings));
   }
 }
