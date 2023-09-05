@@ -41,6 +41,7 @@ dependencies:
   image_picker: ^1.0.4
   flutter_offline: ^3.0.0
   showcaseview: ^2.0.3
+  responsive_framework: ^1.1.0
 
   # Networking Libraries
   dio: ^5.3.2

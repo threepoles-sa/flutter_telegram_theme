@@ -1,5 +1,7 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
+import 'package:responsive_framework/responsive_framework.dart';
+import 'package:salon_template/helper/responsive_helper.dart';
 import 'package:salon_template/routes/app_router.dart';
 
 @RoutePage()
@@ -9,20 +11,48 @@ class HomeView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final appRouter = AutoRouter.of(context);
-    return Center(
-        child: TextButton(
-            onPressed: () async {
-              // try {
-              // throw FetchDataException(
-              //     message: 'test message', url: 'https://test:');
-              // } catch (exception, stackTrace) {
-              //   await Sentry.captureException(
-              //     exception,
-              //     stackTrace: stackTrace,
-              //   );
-              // }
-              appRouter.push(const OrderManagementRoute());
-            },
-            child: const Text('Home')));
+    return Scaffold(
+      body: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(8.0),
+          child: Center(
+            child: ResponsiveRowColumn(
+              columnCrossAxisAlignment: CrossAxisAlignment.center,
+              columnMainAxisAlignment: MainAxisAlignment.center,
+              layout: ResponsiveBreakpoints.of(context).largerThan(MOBILE)
+                  ? ResponsiveRowColumnType.COLUMN
+                  : ResponsiveRowColumnType.ROW,
+              children: [
+                ResponsiveRowColumnItem(
+                    child: Text(
+                  'isTablet: ${ResponsiveBreakpoints.of(context).isTablet}',
+                  style: TextStyle(
+                      fontSize: ResponsiveHelper.getSmallTitleSize(context)),
+                )),
+                ResponsiveRowColumnItem(
+                    child: Text(
+                        'isMobile: ${ResponsiveBreakpoints.of(context).isMobile}')),
+                ResponsiveRowColumnItem(
+                  child: TextButton(
+                      onPressed: () async {
+                        // try {
+                        // throw FetchDataException(
+                        //     message: 'test message', url: 'https://test:');
+                        // } catch (exception, stackTrace) {
+                        //   await Sentry.captureException(
+                        //     exception,
+                        //     stackTrace: stackTrace,
+                        //   );
+                        // }
+                        appRouter.push(const OrderManagementRoute());
+                      },
+                      child: const Text('Home')),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
   }
 }

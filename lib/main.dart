@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:onesignal_flutter/onesignal_flutter.dart';
+import 'package:responsive_framework/responsive_framework.dart';
 import 'package:salon_template/constants/app_strings.dart';
 import 'package:salon_template/constants/env.dart';
 import 'package:sentry_flutter/sentry_flutter.dart';
@@ -113,7 +114,21 @@ class MyApp extends StatelessWidget {
           SentryNavigatorObserver(
             // autoFinishAfter: const Duration(seconds: 5),
             setRouteNameAsTransaction: true,
-          )
+          ),
+        ],
+      ),
+
+      builder: (context, child) => ResponsiveBreakpoints.builder(
+        child: ClampingScrollWrapper.builder(context, child!),
+        breakpoints: [
+          const Breakpoint(start: 0, end: 450, name: MOBILE),
+          const Breakpoint(
+            start: 451,
+            end: 800,
+            name: TABLET,
+          ),
+          const Breakpoint(start: 801, end: 1920, name: DESKTOP),
+          const Breakpoint(start: 1921, end: double.infinity, name: '4K'),
         ],
       ),
     );
