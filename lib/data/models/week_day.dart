@@ -28,7 +28,7 @@ class WeekDay {
     return {
       'index': index,
       'name': name,
-      'periods': periods.map((e) => e.toMap()).toList(),
+      'periods': periods.map((e) => e.toJson()).toList(),
     };
   }
 
@@ -38,7 +38,7 @@ class WeekDay {
       name: map['name'] ?? '',
       periods: List<Period>.from(
         List.from(map['periods']).map(
-          (e) => Period.fromMap(e),
+          (e) => Period.fromJson(e),
         ),
       ),
     );
@@ -50,7 +50,7 @@ class WeekDay {
       name: map['name'] ?? '',
       periods: List<Period>.from(
         List.from(map['periods']).map(
-          (e) => Period.fromMapLocal(jsonDecode(e) as Map<String, dynamic>),
+          (e) => Period.fromJson(jsonDecode(e) as Map<String, dynamic>),
         ),
       ),
     );

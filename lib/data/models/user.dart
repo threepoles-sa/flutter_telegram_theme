@@ -1,39 +1,19 @@
-import 'package:equatable/equatable.dart';
+import 'package:freezed_annotation/freezed_annotation.dart';
 
-class User extends Equatable {
-  final String? id;
-  final String? birthday;
-  final String? name;
-  final String? phoneNumber;
-  final List<String>? favoriteSalons;
+part 'freezed/user.freezed.dart';
 
-  const User(
-      {this.id = "",
-      this.birthday = "",
-      this.name = "",
-      this.favoriteSalons = const [],
-      this.phoneNumber = ""});
+part 'user.g.dart';
 
-  Map<String, dynamic> toMap() {
-    return {
-      'id': id,
-      'birthday': birthday,
-      'name': name,
-      'phoneNumber': phoneNumber,
-      'favoriteSalons': favoriteSalons,
-    };
-  }
+@freezed
+class User with _$User {
 
-  factory User.fromMap(Map<String, dynamic> map) {
-    return User(
-      id: map['id'] as String,
-      birthday: map['birthday'] as String,
-      name: map['name'] as String,
-      phoneNumber: map['phoneNumber'] as String,
-      favoriteSalons: map['favoriteSalons'] as List<String>,
-    );
-  }
+  const factory User({
+    String? id,
+    String? birthday,
+    String? name,
+    List<String>? favoriteSalons,
+    String? phoneNumber,
+  }) = _User;
 
-  @override
-  List<Object?> get props => [id, birthday, name, phoneNumber];
+  factory User.fromJson(Map<String, Object?> json) => _$UserFromJson(json);
 }

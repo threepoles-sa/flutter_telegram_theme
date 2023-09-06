@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import '../base/cache_base.dart';
 import '../models/specialist.dart';
 
@@ -13,10 +15,12 @@ class SpecialistDataCache {
   }
 
   Specialist getSpecialist() {
-    return Specialist.fromJson(_cacheService.getString('specialist'));
+    return Specialist.fromJson(
+        jsonDecode(_cacheService.getString('specialist')));
   }
 
   Future<void> putSpecialist(Specialist specialist) async {
-    return _cacheService.putString('specialist', specialist.toJson());
+    return _cacheService.putString(
+        'specialist', jsonEncode(specialist.toJson()));
   }
 }

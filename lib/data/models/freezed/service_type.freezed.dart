@@ -1,0 +1,189 @@
+// coverage:ignore-file
+// GENERATED CODE - DO NOT MODIFY BY HAND
+// ignore_for_file: type=lint
+// ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
+
+part of '../service_type.dart';
+
+// **************************************************************************
+// FreezedGenerator
+// **************************************************************************
+
+T _$identity<T>(T value) => value;
+
+final _privateConstructorUsedError = UnsupportedError(
+    'It seems like you constructed your class using `MyClass._()`. This constructor is only meant to be used by freezed and you are not supposed to need it nor use it.\nPlease check the documentation here for more information: https://github.com/rrousselGit/freezed#custom-getters-and-methods');
+
+ServiceType _$ServiceTypeFromJson(Map<String, dynamic> json) {
+  return _ServiceType.fromJson(json);
+}
+
+/// @nodoc
+mixin _$ServiceType {
+  String get id => throw _privateConstructorUsedError;
+  String get arName => throw _privateConstructorUsedError;
+  String get enName => throw _privateConstructorUsedError;
+
+  Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
+  @JsonKey(ignore: true)
+  $ServiceTypeCopyWith<ServiceType> get copyWith =>
+      throw _privateConstructorUsedError;
+}
+
+/// @nodoc
+abstract class $ServiceTypeCopyWith<$Res> {
+  factory $ServiceTypeCopyWith(
+          ServiceType value, $Res Function(ServiceType) then) =
+      _$ServiceTypeCopyWithImpl<$Res, ServiceType>;
+  @useResult
+  $Res call({String id, String arName, String enName});
+}
+
+/// @nodoc
+class _$ServiceTypeCopyWithImpl<$Res, $Val extends ServiceType>
+    implements $ServiceTypeCopyWith<$Res> {
+  _$ServiceTypeCopyWithImpl(this._value, this._then);
+
+  // ignore: unused_field
+  final $Val _value;
+  // ignore: unused_field
+  final $Res Function($Val) _then;
+
+  @pragma('vm:prefer-inline')
+  @override
+  $Res call({
+    Object? id = null,
+    Object? arName = null,
+    Object? enName = null,
+  }) {
+    return _then(_value.copyWith(
+      id: null == id
+          ? _value.id
+          : id // ignore: cast_nullable_to_non_nullable
+              as String,
+      arName: null == arName
+          ? _value.arName
+          : arName // ignore: cast_nullable_to_non_nullable
+              as String,
+      enName: null == enName
+          ? _value.enName
+          : enName // ignore: cast_nullable_to_non_nullable
+              as String,
+    ) as $Val);
+  }
+}
+
+/// @nodoc
+abstract class _$$_ServiceTypeCopyWith<$Res>
+    implements $ServiceTypeCopyWith<$Res> {
+  factory _$$_ServiceTypeCopyWith(
+          _$_ServiceType value, $Res Function(_$_ServiceType) then) =
+      __$$_ServiceTypeCopyWithImpl<$Res>;
+  @override
+  @useResult
+  $Res call({String id, String arName, String enName});
+}
+
+/// @nodoc
+class __$$_ServiceTypeCopyWithImpl<$Res>
+    extends _$ServiceTypeCopyWithImpl<$Res, _$_ServiceType>
+    implements _$$_ServiceTypeCopyWith<$Res> {
+  __$$_ServiceTypeCopyWithImpl(
+      _$_ServiceType _value, $Res Function(_$_ServiceType) _then)
+      : super(_value, _then);
+
+  @pragma('vm:prefer-inline')
+  @override
+  $Res call({
+    Object? id = null,
+    Object? arName = null,
+    Object? enName = null,
+  }) {
+    return _then(_$_ServiceType(
+      id: null == id
+          ? _value.id
+          : id // ignore: cast_nullable_to_non_nullable
+              as String,
+      arName: null == arName
+          ? _value.arName
+          : arName // ignore: cast_nullable_to_non_nullable
+              as String,
+      enName: null == enName
+          ? _value.enName
+          : enName // ignore: cast_nullable_to_non_nullable
+              as String,
+    ));
+  }
+}
+
+/// @nodoc
+@JsonSerializable()
+class _$_ServiceType extends _ServiceType {
+  const _$_ServiceType(
+      {required this.id, required this.arName, required this.enName})
+      : super._();
+
+  factory _$_ServiceType.fromJson(Map<String, dynamic> json) =>
+      _$$_ServiceTypeFromJson(json);
+
+  @override
+  final String id;
+  @override
+  final String arName;
+  @override
+  final String enName;
+
+  @override
+  String toString() {
+    return 'ServiceType(id: $id, arName: $arName, enName: $enName)';
+  }
+
+  @override
+  bool operator ==(dynamic other) {
+    return identical(this, other) ||
+        (other.runtimeType == runtimeType &&
+            other is _$_ServiceType &&
+            (identical(other.id, id) || other.id == id) &&
+            (identical(other.arName, arName) || other.arName == arName) &&
+            (identical(other.enName, enName) || other.enName == enName));
+  }
+
+  @JsonKey(ignore: true)
+  @override
+  int get hashCode => Object.hash(runtimeType, id, arName, enName);
+
+  @JsonKey(ignore: true)
+  @override
+  @pragma('vm:prefer-inline')
+  _$$_ServiceTypeCopyWith<_$_ServiceType> get copyWith =>
+      __$$_ServiceTypeCopyWithImpl<_$_ServiceType>(this, _$identity);
+
+  @override
+  Map<String, dynamic> toJson() {
+    return _$$_ServiceTypeToJson(
+      this,
+    );
+  }
+}
+
+abstract class _ServiceType extends ServiceType {
+  const factory _ServiceType(
+      {required final String id,
+      required final String arName,
+      required final String enName}) = _$_ServiceType;
+  const _ServiceType._() : super._();
+
+  factory _ServiceType.fromJson(Map<String, dynamic> json) =
+      _$_ServiceType.fromJson;
+
+  @override
+  String get id;
+  @override
+  String get arName;
+  @override
+  String get enName;
+  @override
+  @JsonKey(ignore: true)
+  _$$_ServiceTypeCopyWith<_$_ServiceType> get copyWith =>
+      throw _privateConstructorUsedError;
+}

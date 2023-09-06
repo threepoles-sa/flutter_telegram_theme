@@ -88,7 +88,7 @@ class Salon {
       'image_path': imagePath,
       'is_available': isAvailable,
       'phone_number': phoneNumber,
-      'place_geometry': placeGeometry.toMap(),
+      'place_geometry': placeGeometry.toJson(),
       'specialists': specialists,
       'week_days': weekDays.map((x) => x.toMap()).toList(),
       'commercial_register_url': commercialRegisterUrl,
@@ -110,7 +110,7 @@ class Salon {
       isAvailable: map?['is_available'] ?? true,
       phoneNumber: map?['phone_number'] ?? '',
       commercialRegisterUrl: map?['commercial_register_url'] ?? '',
-      placeGeometry: PlaceGeometry.fromMap(map?['place_geometry']),
+      placeGeometry: PlaceGeometry.fromJson(map?['place_geometry']),
       specialists:
           List<String>.from(map?['specialists'] ?? const Iterable.empty()),
       lastOrder: map?['last_order'] ?? 0,
