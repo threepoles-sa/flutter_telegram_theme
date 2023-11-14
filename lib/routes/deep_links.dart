@@ -3,4 +3,5 @@ final class DeepLinks {
 
   static const String home = '/home';
   static const String orderManagement = '/order_management';
+  static const String navigationBar = '/navigation_bar';
 }

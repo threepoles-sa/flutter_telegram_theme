@@ -1,6 +1,7 @@
 import 'package:auto_route/auto_route.dart';
 
 import '../modules/home_view/home_view.dart';
+import '../modules/navigation_bar/navigation_bar_view.dart';
 import '../modules/order_management/order_management_view.dart';
 import 'deep_links.dart';
 
@@ -10,8 +11,12 @@ part 'app_router.gr.dart';
 class AppRouter extends _$AppRouter {
   @override
   List<AutoRoute> get routes => [
-        AutoRoute(page: HomeRoute.page, initial: true, path: DeepLinks.home),
-
-        AutoRoute(page: OrderManagementRoute.page, path:  DeepLinks.orderManagement),
+        AutoRoute(page: HomeRoute.page, path: DeepLinks.home),
+        AutoRoute(
+            page: OrderManagementRoute.page, path: DeepLinks.orderManagement),
+        AutoRoute(
+            page: NavigationBarRoute.page,
+            initial: true,
+            path: DeepLinks.navigationBar),
       ];
 }
