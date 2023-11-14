@@ -6,12 +6,13 @@ part of 'period.dart';
 // JsonSerializableGenerator
 // **************************************************************************
 
-_$_Period _$$_PeriodFromJson(Map<String, dynamic> json) => _$_Period(
+_$PeriodImpl _$$PeriodImplFromJson(Map<String, dynamic> json) => _$PeriodImpl(
       from: DateTime.parse(json['from'] as String),
       to: DateTime.parse(json['to'] as String),
     );
 
-Map<String, dynamic> _$$_PeriodToJson(_$_Period instance) => <String, dynamic>{
+Map<String, dynamic> _$$PeriodImplToJson(_$PeriodImpl instance) =>
+    <String, dynamic>{
       'from': instance.from.toIso8601String(),
       'to': instance.to.toIso8601String(),
     };

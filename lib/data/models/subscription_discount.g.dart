@@ -6,9 +6,9 @@ part of 'subscription_discount.dart';
 // JsonSerializableGenerator
 // **************************************************************************
 
-_$_SubscriptionDiscount _$$_SubscriptionDiscountFromJson(
+_$SubscriptionDiscountImpl _$$SubscriptionDiscountImplFromJson(
         Map<String, dynamic> json) =>
-    _$_SubscriptionDiscount(
+    _$SubscriptionDiscountImpl(
       discountCode: json['discountCode'] as String,
       type: json['type'] as String,
       freeDays: json['freeDays'] as int?,
@@ -17,8 +17,8 @@ _$_SubscriptionDiscount _$$_SubscriptionDiscountFromJson(
       endDate: DateTime.parse(json['endDate'] as String),
     );
 
-Map<String, dynamic> _$$_SubscriptionDiscountToJson(
-        _$_SubscriptionDiscount instance) =>
+Map<String, dynamic> _$$SubscriptionDiscountImplToJson(
+        _$SubscriptionDiscountImpl instance) =>
     <String, dynamic>{
       'discountCode': instance.discountCode,
       'type': instance.type,

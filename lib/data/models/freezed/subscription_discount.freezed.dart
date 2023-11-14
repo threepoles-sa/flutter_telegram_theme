@@ -101,11 +101,11 @@ class _$SubscriptionDiscountCopyWithImpl<$Res,
 }
 
 /// @nodoc
-abstract class _$$_SubscriptionDiscountCopyWith<$Res>
+abstract class _$$SubscriptionDiscountImplCopyWith<$Res>
     implements $SubscriptionDiscountCopyWith<$Res> {
-  factory _$$_SubscriptionDiscountCopyWith(_$_SubscriptionDiscount value,
-          $Res Function(_$_SubscriptionDiscount) then) =
-      __$$_SubscriptionDiscountCopyWithImpl<$Res>;
+  factory _$$SubscriptionDiscountImplCopyWith(_$SubscriptionDiscountImpl value,
+          $Res Function(_$SubscriptionDiscountImpl) then) =
+      __$$SubscriptionDiscountImplCopyWithImpl<$Res>;
   @override
   @useResult
   $Res call(
@@ -118,11 +118,11 @@ abstract class _$$_SubscriptionDiscountCopyWith<$Res>
 }
 
 /// @nodoc
-class __$$_SubscriptionDiscountCopyWithImpl<$Res>
-    extends _$SubscriptionDiscountCopyWithImpl<$Res, _$_SubscriptionDiscount>
-    implements _$$_SubscriptionDiscountCopyWith<$Res> {
-  __$$_SubscriptionDiscountCopyWithImpl(_$_SubscriptionDiscount _value,
-      $Res Function(_$_SubscriptionDiscount) _then)
+class __$$SubscriptionDiscountImplCopyWithImpl<$Res>
+    extends _$SubscriptionDiscountCopyWithImpl<$Res, _$SubscriptionDiscountImpl>
+    implements _$$SubscriptionDiscountImplCopyWith<$Res> {
+  __$$SubscriptionDiscountImplCopyWithImpl(_$SubscriptionDiscountImpl _value,
+      $Res Function(_$SubscriptionDiscountImpl) _then)
       : super(_value, _then);
 
   @pragma('vm:prefer-inline')
@@ -135,7 +135,7 @@ class __$$_SubscriptionDiscountCopyWithImpl<$Res>
     Object? startDate = null,
     Object? endDate = null,
   }) {
-    return _then(_$_SubscriptionDiscount(
+    return _then(_$SubscriptionDiscountImpl(
       discountCode: null == discountCode
           ? _value.discountCode
           : discountCode // ignore: cast_nullable_to_non_nullable
@@ -166,8 +166,8 @@ class __$$_SubscriptionDiscountCopyWithImpl<$Res>
 
 /// @nodoc
 @JsonSerializable()
-class _$_SubscriptionDiscount extends _SubscriptionDiscount {
-  const _$_SubscriptionDiscount(
+class _$SubscriptionDiscountImpl extends _SubscriptionDiscount {
+  const _$SubscriptionDiscountImpl(
       {required this.discountCode,
       required this.type,
       required this.freeDays,
@@ -176,8 +176,8 @@ class _$_SubscriptionDiscount extends _SubscriptionDiscount {
       required this.endDate})
       : super._();
 
-  factory _$_SubscriptionDiscount.fromJson(Map<String, dynamic> json) =>
-      _$$_SubscriptionDiscountFromJson(json);
+  factory _$SubscriptionDiscountImpl.fromJson(Map<String, dynamic> json) =>
+      _$$SubscriptionDiscountImplFromJson(json);
 
   @override
   final String discountCode;
@@ -203,7 +203,7 @@ class _$_SubscriptionDiscount extends _SubscriptionDiscount {
   bool operator ==(dynamic other) {
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
-            other is _$_SubscriptionDiscount &&
+            other is _$SubscriptionDiscountImpl &&
             (identical(other.discountCode, discountCode) ||
                 other.discountCode == discountCode) &&
             (identical(other.type, type) || other.type == type) &&
@@ -224,13 +224,14 @@ class _$_SubscriptionDiscount extends _SubscriptionDiscount {
   @JsonKey(ignore: true)
   @override
   @pragma('vm:prefer-inline')
-  _$$_SubscriptionDiscountCopyWith<_$_SubscriptionDiscount> get copyWith =>
-      __$$_SubscriptionDiscountCopyWithImpl<_$_SubscriptionDiscount>(
-          this, _$identity);
+  _$$SubscriptionDiscountImplCopyWith<_$SubscriptionDiscountImpl>
+      get copyWith =>
+          __$$SubscriptionDiscountImplCopyWithImpl<_$SubscriptionDiscountImpl>(
+              this, _$identity);
 
   @override
   Map<String, dynamic> toJson() {
-    return _$$_SubscriptionDiscountToJson(
+    return _$$SubscriptionDiscountImplToJson(
       this,
     );
   }
@@ -243,11 +244,11 @@ abstract class _SubscriptionDiscount extends SubscriptionDiscount {
       required final int? freeDays,
       required final DateTime createdAt,
       required final DateTime startDate,
-      required final DateTime endDate}) = _$_SubscriptionDiscount;
+      required final DateTime endDate}) = _$SubscriptionDiscountImpl;
   const _SubscriptionDiscount._() : super._();
 
   factory _SubscriptionDiscount.fromJson(Map<String, dynamic> json) =
-      _$_SubscriptionDiscount.fromJson;
+      _$SubscriptionDiscountImpl.fromJson;
 
   @override
   String get discountCode;
@@ -263,6 +264,6 @@ abstract class _SubscriptionDiscount extends SubscriptionDiscount {
   DateTime get endDate;
   @override
   @JsonKey(ignore: true)
-  _$$_SubscriptionDiscountCopyWith<_$_SubscriptionDiscount> get copyWith =>
-      throw _privateConstructorUsedError;
+  _$$SubscriptionDiscountImplCopyWith<_$SubscriptionDiscountImpl>
+      get copyWith => throw _privateConstructorUsedError;
 }

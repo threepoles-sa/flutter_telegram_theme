@@ -112,11 +112,11 @@ class _$SpecialistCopyWithImpl<$Res, $Val extends Specialist>
 }
 
 /// @nodoc
-abstract class _$$_SpecialistCopyWith<$Res>
+abstract class _$$SpecialistImplCopyWith<$Res>
     implements $SpecialistCopyWith<$Res> {
-  factory _$$_SpecialistCopyWith(
-          _$_Specialist value, $Res Function(_$_Specialist) then) =
-      __$$_SpecialistCopyWithImpl<$Res>;
+  factory _$$SpecialistImplCopyWith(
+          _$SpecialistImpl value, $Res Function(_$SpecialistImpl) then) =
+      __$$SpecialistImplCopyWithImpl<$Res>;
   @override
   @useResult
   $Res call(
@@ -131,11 +131,11 @@ abstract class _$$_SpecialistCopyWith<$Res>
 }
 
 /// @nodoc
-class __$$_SpecialistCopyWithImpl<$Res>
-    extends _$SpecialistCopyWithImpl<$Res, _$_Specialist>
-    implements _$$_SpecialistCopyWith<$Res> {
-  __$$_SpecialistCopyWithImpl(
-      _$_Specialist _value, $Res Function(_$_Specialist) _then)
+class __$$SpecialistImplCopyWithImpl<$Res>
+    extends _$SpecialistCopyWithImpl<$Res, _$SpecialistImpl>
+    implements _$$SpecialistImplCopyWith<$Res> {
+  __$$SpecialistImplCopyWithImpl(
+      _$SpecialistImpl _value, $Res Function(_$SpecialistImpl) _then)
       : super(_value, _then);
 
   @pragma('vm:prefer-inline')
@@ -150,7 +150,7 @@ class __$$_SpecialistCopyWithImpl<$Res>
     Object? salonId = null,
     Object? imageUrl = freezed,
   }) {
-    return _then(_$_Specialist(
+    return _then(_$SpecialistImpl(
       name: null == name
           ? _value.name
           : name // ignore: cast_nullable_to_non_nullable
@@ -189,8 +189,8 @@ class __$$_SpecialistCopyWithImpl<$Res>
 
 /// @nodoc
 @JsonSerializable()
-class _$_Specialist implements _Specialist {
-  _$_Specialist(
+class _$SpecialistImpl implements _Specialist {
+  _$SpecialistImpl(
       {required this.name,
       required this.id,
       required this.nationality,
@@ -200,8 +200,8 @@ class _$_Specialist implements _Specialist {
       required this.salonId,
       this.imageUrl});
 
-  factory _$_Specialist.fromJson(Map<String, dynamic> json) =>
-      _$$_SpecialistFromJson(json);
+  factory _$SpecialistImpl.fromJson(Map<String, dynamic> json) =>
+      _$$SpecialistImplFromJson(json);
 
   @override
   final String name;
@@ -229,7 +229,7 @@ class _$_Specialist implements _Specialist {
   bool operator ==(dynamic other) {
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
-            other is _$_Specialist &&
+            other is _$SpecialistImpl &&
             (identical(other.name, name) || other.name == name) &&
             (identical(other.id, id) || other.id == id) &&
             (identical(other.nationality, nationality) ||
@@ -252,12 +252,12 @@ class _$_Specialist implements _Specialist {
   @JsonKey(ignore: true)
   @override
   @pragma('vm:prefer-inline')
-  _$$_SpecialistCopyWith<_$_Specialist> get copyWith =>
-      __$$_SpecialistCopyWithImpl<_$_Specialist>(this, _$identity);
+  _$$SpecialistImplCopyWith<_$SpecialistImpl> get copyWith =>
+      __$$SpecialistImplCopyWithImpl<_$SpecialistImpl>(this, _$identity);
 
   @override
   Map<String, dynamic> toJson() {
-    return _$$_SpecialistToJson(
+    return _$$SpecialistImplToJson(
       this,
     );
   }
@@ -272,10 +272,10 @@ abstract class _Specialist implements Specialist {
       required final String phoneNumber,
       required final bool active,
       required final String salonId,
-      final String? imageUrl}) = _$_Specialist;
+      final String? imageUrl}) = _$SpecialistImpl;
 
   factory _Specialist.fromJson(Map<String, dynamic> json) =
-      _$_Specialist.fromJson;
+      _$SpecialistImpl.fromJson;
 
   @override
   String get name;
@@ -295,6 +295,6 @@ abstract class _Specialist implements Specialist {
   String? get imageUrl;
   @override
   @JsonKey(ignore: true)
-  _$$_SpecialistCopyWith<_$_Specialist> get copyWith =>
+  _$$SpecialistImplCopyWith<_$SpecialistImpl> get copyWith =>
       throw _privateConstructorUsedError;
 }

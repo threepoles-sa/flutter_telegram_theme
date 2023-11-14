@@ -6,8 +6,8 @@ part of 'specialist.dart';
 // JsonSerializableGenerator
 // **************************************************************************
 
-_$_Specialist _$$_SpecialistFromJson(Map<String, dynamic> json) =>
-    _$_Specialist(
+_$SpecialistImpl _$$SpecialistImplFromJson(Map<String, dynamic> json) =>
+    _$SpecialistImpl(
       name: json['name'] as String,
       id: json['id'] as String,
       nationality: json['nationality'] as String,
@@ -18,7 +18,7 @@ _$_Specialist _$$_SpecialistFromJson(Map<String, dynamic> json) =>
       imageUrl: json['imageUrl'] as String?,
     );
 
-Map<String, dynamic> _$$_SpecialistToJson(_$_Specialist instance) =>
+Map<String, dynamic> _$$SpecialistImplToJson(_$SpecialistImpl instance) =>
     <String, dynamic>{
       'name': instance.name,
       'id': instance.id,

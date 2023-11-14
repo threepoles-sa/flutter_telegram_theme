@@ -85,11 +85,11 @@ class _$PlaceGeometryCopyWithImpl<$Res, $Val extends PlaceGeometry>
 }
 
 /// @nodoc
-abstract class _$$_PlaceGeometryCopyWith<$Res>
+abstract class _$$PlaceGeometryImplCopyWith<$Res>
     implements $PlaceGeometryCopyWith<$Res> {
-  factory _$$_PlaceGeometryCopyWith(
-          _$_PlaceGeometry value, $Res Function(_$_PlaceGeometry) then) =
-      __$$_PlaceGeometryCopyWithImpl<$Res>;
+  factory _$$PlaceGeometryImplCopyWith(
+          _$PlaceGeometryImpl value, $Res Function(_$PlaceGeometryImpl) then) =
+      __$$PlaceGeometryImplCopyWithImpl<$Res>;
   @override
   @useResult
   $Res call(
@@ -97,11 +97,11 @@ abstract class _$$_PlaceGeometryCopyWith<$Res>
 }
 
 /// @nodoc
-class __$$_PlaceGeometryCopyWithImpl<$Res>
-    extends _$PlaceGeometryCopyWithImpl<$Res, _$_PlaceGeometry>
-    implements _$$_PlaceGeometryCopyWith<$Res> {
-  __$$_PlaceGeometryCopyWithImpl(
-      _$_PlaceGeometry _value, $Res Function(_$_PlaceGeometry) _then)
+class __$$PlaceGeometryImplCopyWithImpl<$Res>
+    extends _$PlaceGeometryCopyWithImpl<$Res, _$PlaceGeometryImpl>
+    implements _$$PlaceGeometryImplCopyWith<$Res> {
+  __$$PlaceGeometryImplCopyWithImpl(
+      _$PlaceGeometryImpl _value, $Res Function(_$PlaceGeometryImpl) _then)
       : super(_value, _then);
 
   @pragma('vm:prefer-inline')
@@ -112,7 +112,7 @@ class __$$_PlaceGeometryCopyWithImpl<$Res>
     Object? longitude = null,
     Object? address = freezed,
   }) {
-    return _then(_$_PlaceGeometry(
+    return _then(_$PlaceGeometryImpl(
       geohash: null == geohash
           ? _value.geohash
           : geohash // ignore: cast_nullable_to_non_nullable
@@ -135,16 +135,16 @@ class __$$_PlaceGeometryCopyWithImpl<$Res>
 
 /// @nodoc
 @JsonSerializable()
-class _$_PlaceGeometry extends _PlaceGeometry {
-  _$_PlaceGeometry(
+class _$PlaceGeometryImpl extends _PlaceGeometry {
+  _$PlaceGeometryImpl(
       {required this.geohash,
       required this.latitude,
       required this.longitude,
       this.address})
       : super._();
 
-  factory _$_PlaceGeometry.fromJson(Map<String, dynamic> json) =>
-      _$$_PlaceGeometryFromJson(json);
+  factory _$PlaceGeometryImpl.fromJson(Map<String, dynamic> json) =>
+      _$$PlaceGeometryImplFromJson(json);
 
   @override
   String geohash;
@@ -163,12 +163,12 @@ class _$_PlaceGeometry extends _PlaceGeometry {
   @JsonKey(ignore: true)
   @override
   @pragma('vm:prefer-inline')
-  _$$_PlaceGeometryCopyWith<_$_PlaceGeometry> get copyWith =>
-      __$$_PlaceGeometryCopyWithImpl<_$_PlaceGeometry>(this, _$identity);
+  _$$PlaceGeometryImplCopyWith<_$PlaceGeometryImpl> get copyWith =>
+      __$$PlaceGeometryImplCopyWithImpl<_$PlaceGeometryImpl>(this, _$identity);
 
   @override
   Map<String, dynamic> toJson() {
-    return _$$_PlaceGeometryToJson(
+    return _$$PlaceGeometryImplToJson(
       this,
     );
   }
@@ -179,11 +179,11 @@ abstract class _PlaceGeometry extends PlaceGeometry {
       {required String geohash,
       required double latitude,
       required double longitude,
-      String? address}) = _$_PlaceGeometry;
+      String? address}) = _$PlaceGeometryImpl;
   _PlaceGeometry._() : super._();
 
   factory _PlaceGeometry.fromJson(Map<String, dynamic> json) =
-      _$_PlaceGeometry.fromJson;
+      _$PlaceGeometryImpl.fromJson;
 
   @override
   String get geohash;
@@ -199,6 +199,6 @@ abstract class _PlaceGeometry extends PlaceGeometry {
   set address(String? value);
   @override
   @JsonKey(ignore: true)
-  _$$_PlaceGeometryCopyWith<_$_PlaceGeometry> get copyWith =>
+  _$$PlaceGeometryImplCopyWith<_$PlaceGeometryImpl> get copyWith =>
       throw _privateConstructorUsedError;
 }

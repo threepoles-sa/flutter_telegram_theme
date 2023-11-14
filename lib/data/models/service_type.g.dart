@@ -6,14 +6,14 @@ part of 'service_type.dart';
 // JsonSerializableGenerator
 // **************************************************************************
 
-_$_ServiceType _$$_ServiceTypeFromJson(Map<String, dynamic> json) =>
-    _$_ServiceType(
+_$ServiceTypeImpl _$$ServiceTypeImplFromJson(Map<String, dynamic> json) =>
+    _$ServiceTypeImpl(
       id: json['id'] as String,
       arName: json['arName'] as String,
       enName: json['enName'] as String,
     );
 
-Map<String, dynamic> _$$_ServiceTypeToJson(_$_ServiceType instance) =>
+Map<String, dynamic> _$$ServiceTypeImplToJson(_$ServiceTypeImpl instance) =>
     <String, dynamic>{
       'id': instance.id,
       'arName': instance.arName,
