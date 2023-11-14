@@ -1,11 +1,11 @@
 import 'package:flutter/cupertino.dart';
 
 extension ScrollControllerExtension on ScrollController {
-  void animateToLast() {
+  void animateToLast({Duration duration = const Duration(seconds: 2)}) {
     if (hasClients) {
       animateTo(
         position.maxScrollExtent,
-        duration: const Duration(seconds: 2),
+        duration: duration,
         curve: Curves.fastOutSlowIn,
       );
     }

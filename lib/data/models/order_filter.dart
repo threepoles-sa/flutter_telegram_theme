@@ -1,6 +1,6 @@
 enum OrderFilterPaymentMethod {
   cash,
-  credit,
+  credit_card,
   cash_and_credit,
 }
 
@@ -11,12 +11,15 @@ class OrderFilter {
   late List<String> servicesIds;
   late List<String> servicesGroupIds;
 
+  bool isSalonSelected;
+
   OrderFilter({
     String? name,
     List<OrderFilterPaymentMethod>? orderFilterPaymentMethods,
     List<String>? specialistsIds,
     List<String>? servicesIds,
     List<String>? servicesGroupIds,
+    this.isSalonSelected = false,
   }) {
     this.name = name ?? '';
     this.orderFilterPaymentMethods = orderFilterPaymentMethods ?? [];
@@ -30,21 +33,26 @@ class OrderFilter {
           List<OrderFilterPaymentMethod>? orderFilterPaymentMethods,
           List<String>? specialistsIds,
           List<String>? servicesIds,
-          List<String>? servicesGroupIds}) =>
+          List<String>? servicesGroupIds,
+          bool? isSalonSelected}) =>
       OrderFilter(
-          name: name ?? this.name,
-          orderFilterPaymentMethods:
-              orderFilterPaymentMethods ?? this.orderFilterPaymentMethods,
-          specialistsIds: specialistsIds ?? this.specialistsIds,
-          servicesIds: servicesIds ?? this.servicesIds,
-          servicesGroupIds: servicesGroupIds ?? this.servicesGroupIds);
+        name: name ?? this.name,
+        orderFilterPaymentMethods:
+            orderFilterPaymentMethods ?? this.orderFilterPaymentMethods,
+        specialistsIds: specialistsIds ?? this.specialistsIds,
+        servicesIds: servicesIds ?? this.servicesIds,
+        servicesGroupIds: servicesGroupIds ?? this.servicesGroupIds,
+        isSalonSelected: isSalonSelected ?? this.isSalonSelected,
+      );
 
   OrderFilter clone() => OrderFilter(
-      name: name.toString(),
-      orderFilterPaymentMethods: orderFilterPaymentMethods.toList(),
-      specialistsIds: specialistsIds.toList(),
-      servicesIds: servicesIds.toList(),
-      servicesGroupIds: servicesGroupIds.toList());
+        name: name.toString(),
+        orderFilterPaymentMethods: orderFilterPaymentMethods.toList(),
+        specialistsIds: specialistsIds.toList(),
+        servicesIds: servicesIds.toList(),
+        servicesGroupIds: servicesGroupIds.toList(),
+        isSalonSelected: isSalonSelected,
+      );
 
   void onSelectPaymentMethod(
       OrderFilterPaymentMethod orderFilterPaymentMethod) {
@@ -76,14 +84,16 @@ class OrderFilter {
     return orderFilterPaymentMethods.isEmpty &&
         specialistsIds.isEmpty &&
         servicesIds.isEmpty &&
-        servicesGroupIds.isEmpty;
+        servicesGroupIds.isEmpty &&
+        !isSalonSelected;
   }
 
   bool isNotEmpty() {
     return orderFilterPaymentMethods.isNotEmpty ||
         specialistsIds.isNotEmpty ||
         servicesIds.isNotEmpty ||
-        servicesGroupIds.isNotEmpty;
+        servicesGroupIds.isNotEmpty ||
+        isSalonSelected;
   }
 
   // Clear all filters
@@ -92,5 +102,6 @@ class OrderFilter {
     specialistsIds.clear();
     servicesIds.clear();
     servicesGroupIds.clear();
+    isSalonSelected = false;
   }
 }

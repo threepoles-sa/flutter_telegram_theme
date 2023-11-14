@@ -11,4 +11,7 @@ extension ListExtension<T> on List<T> {
 
     return differentList;
   }
+
+  void onSelect(T element) =>
+      contains(element) ? remove(element) : add(element);
 }

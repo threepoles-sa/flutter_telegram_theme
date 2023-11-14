@@ -1,0 +1,118 @@
+import 'package:collection/collection.dart';
+import '../../utilities/date_time_utils.dart';
+import '../../utilities/functions.dart';
+import '../models/order_filter.dart';
+import '../models/purchase.dart';
+import '../models/salon.dart';
+import '../models/specialist.dart';
+
+extension PurchasesInvoiceList on List<Purchase> {
+  /// This method responsible to return list separated based on their start time.
+  /// Key => String of day
+  /// Value => purchase starts in this day
+  Map<String, List<Purchase>> groupIntoDays() {
+    Map<String, List<Purchase>> daysGroups = {};
+
+    for (int index = 0; index < length; index++) {
+      final currentPurchase = this[(length - 1) - index];
+      final String currentDay =
+          DateTimeUtilities.formatDate(currentPurchase.boughtAt);
+
+      // Insert purchase to their start time
+      if (daysGroups.containsKey(currentDay)) {
+        daysGroups[currentDay]?.add(currentPurchase);
+      } else {
+        daysGroups[currentDay] = [currentPurchase];
+      }
+    }
+
+    // Returning map sorted by start date
+    return Map.fromEntries(daysGroups.entries.toList()
+      ..sort((purchase1, purchase2) => purchase2.key.compareTo(purchase1.key)));
+  }
+
+  /// Filter list based on payment method
+  List<Purchase> paymentMethodsFilter(
+      List<OrderFilterPaymentMethod> paymentMethods) {
+    return where((purchase) => paymentMethods
+        .where((paymentMethod) => paymentMethod.name == purchase.paymentMethod)
+        .isNotEmpty).toList();
+  }
+
+  /// Filter list based on specialist IDs
+  List<Purchase> userFilter({
+    required List<String> specialistsIds,
+    String? salonId = '',
+  }) {
+    return where(
+      (purchase) =>
+          specialistsIds.any((id) => id == purchase.forWhoId) ||
+          purchase.forWhoId == salonId,
+    ).toList();
+  }
+
+  /// Get details of total income of specialists
+  /// Key is the specialist
+  /// In the inner map the key is the type of income either cash or credit, and the total of them
+  Map<dynamic, Map<String, double>> getSpecialistsSpendsDetails(
+      {required List<Specialist> specialistList, required Salon salon}) {
+    Map<dynamic, Map<String, double>> specialistDetails = {};
+
+    isNotEmpty
+        ? forEach((purchase) {
+            if (!purchase.isCanceled) {
+              // Get the specialist of the purchase
+              final dynamic user = specialistList.firstWhereOrNull(
+                      (specialist) => specialist.id == purchase.forWhoId) ??
+                  salon;
+
+              // Insert the specialist into the map variable with their income
+              if (specialistDetails.containsKey(user)) {
+                // Add income based on the type of payment either is via credit card, cash or both of them
+
+                // Add total income
+                specialistDetails[user]?['total'] =
+                    specialistDetails[user]!['total']! + purchase.totalPrice;
+
+                // Add total income from credit
+                specialistDetails[user]!['credit'] =
+                    specialistDetails[user]!['credit']! +
+                        purchase.totalPriceCredit;
+
+                // Add total income from credit
+                specialistDetails[user]!['cash'] =
+                    specialistDetails[user]!['cash']! + purchase.totalPriceCash;
+              } else {
+                // Assign values in first time
+                specialistDetails[user] = <String, double>{
+                  'total': purchase.totalPrice,
+                  'credit': purchase.totalPriceCredit,
+                  'cash': purchase.totalPriceCash
+                };
+              }
+            }
+          })
+        : specialistList.forEach((specialist) =>
+            //If the purchase filter is empty, will insert all specialist with 0 income
+            specialistDetails[specialist] = <String, double>{
+              'total': 0,
+              'credit': 0,
+              'cash': 0
+            });
+
+    // Add specialists who didn't have any purchases in the purchase list
+    specialistList
+        .where((element) => !specialistDetails.containsKey(element))
+        .forEach((specialist) => specialistDetails[specialist] =
+            <String, double>{'total': 0, 'credit': 0, 'cash': 0});
+
+    /*
+    * Sort details lit based on total income
+    * */
+    final values = specialistDetails.entries.toList();
+    values.sort((a, b) =>
+        (b.value['total']?.toInt() ?? 0) - (a.value['total']?.toInt() ?? 1));
+
+    return Map.fromEntries(values);
+  }
+}
