@@ -1,35 +1,53 @@
 import 'package:flutter/material.dart';
+import 'package:salon_template/data/extensions/build_context_x.dart';
 
 import '../constants/app_constants.dart';
 
 class CustomTooltip extends StatelessWidget {
-  final String message;
+  final String? message;
   final Duration? showDuration;
-  final Color? backgroundColor;
+  final Color backgroundColor;
+  final double? size;
+  final bool preferBelow;
+  final Widget? icon;
+  final InlineSpan? messageChild;
+  final EdgeInsets margin;
 
-  const CustomTooltip(
-      {super.key,
-      required this.message,
-      this.showDuration,
-      this.backgroundColor});
+  const CustomTooltip({
+    super.key,
+    this.message,
+    this.messageChild,
+    this.showDuration,
+    this.backgroundColor = kPrimaryColorBrighter,
+    this.preferBelow = true,
+    this.size,
+    this.icon,
+    this.margin = const EdgeInsets.symmetric(
+      horizontal: 20,
+    ),
+  });
 
   @override
   Widget build(BuildContext context) {
+    final appTextTheme = context.appTheme.textTheme;
+
     return Tooltip(
       triggerMode: TooltipTriggerMode.tap,
-      preferBelow: true,
+      preferBelow: preferBelow,
       showDuration: showDuration,
-      margin: const EdgeInsets.symmetric(horizontal: 20,),
+      margin: margin,
       decoration: BoxDecoration(
-          color: backgroundColor ?? kPrimaryColorBrighter,
+          color: backgroundColor,
           border: Border.all(color: kCardBorderColor),
           borderRadius: const BorderRadius.all(Radius.circular(10))),
-      richMessage:
-          TextSpan(style: const TextStyle(color: kBlackColor), text: message),
-      child: const Icon(
-        Icons.help_outline,
-        color: Colors.grey,
-      ),
+      richMessage: messageChild ??
+          TextSpan(style: appTextTheme.bodyMedium, text: message),
+      child: icon ??
+          Icon(
+            Icons.info_outline,
+            size: size,
+            color: Colors.grey,
+          ),
     );
   }
 }

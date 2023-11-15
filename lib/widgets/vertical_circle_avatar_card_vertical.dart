@@ -1,0 +1,93 @@
+import 'package:cached_network_image/cached_network_image.dart';
+import 'package:flutter/material.dart';
+import 'package:salon_template/data/extensions/build_context_x.dart';
+
+import '../constants/app_constants.dart';
+
+class VerticalCircleAvatarCard extends StatelessWidget {
+  final String? imageURL;
+  final Widget title;
+  final Widget? subtitle;
+  final bool selected;
+
+  const VerticalCircleAvatarCard({
+    super.key,
+    required this.imageURL,
+    required this.title,
+    required this.selected,
+    this.subtitle,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    const double width = 110;
+    const cardConstraints =
+        BoxConstraints(minHeight: width, maxWidth: width, minWidth: width);
+    return Container(
+      width: width,
+      decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(
+              width: 1.6, color: selected ? kPrimaryColor : kGrayColor)),
+      constraints: cardConstraints,
+      child: Center(
+        child: Container(
+          height: width * 1.66,
+          padding: const EdgeInsets.all(6.0),
+          constraints: cardConstraints,
+          child: Column(
+            mainAxisSize: MainAxisSize.max,
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              const Spacer(
+                flex: 3,
+              ),
+              Center(
+                child: CircleAvatar(
+                  radius: 30.0,
+                  backgroundImage: imageURL != null
+                      ? CachedNetworkImageProvider(imageURL!)
+                      : personPlaceholder.image,
+                  backgroundColor: kPrimaryColorBrighter,
+                  child: Align(
+                    alignment: context.direction == TextDirection.ltr
+                        ? Alignment.bottomRight
+                        : Alignment.bottomLeft,
+                    child: Padding(
+                      padding: const EdgeInsets.all(4),
+                      child: Stack(
+                        children: [
+                          CircleAvatar(
+                            radius: 6,
+                            backgroundColor:
+                                selected ? null : kGrayColor.withOpacity(0.5),
+                            child: const CircleAvatar(
+                                radius: 4.0,
+                                backgroundColor: kPrimaryColorBrighter),
+                          ),
+                          if (selected)
+                            const Icon(
+                              Icons.check_circle,
+                              size: 12,
+                              color: kPrimaryColor,
+                            ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              const Spacer(
+                flex: 1,
+              ),
+              Center(child: title),
+              const Spacer(
+                flex: 3,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

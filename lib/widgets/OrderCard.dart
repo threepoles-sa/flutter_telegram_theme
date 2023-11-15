@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/utilities/date_time_utils.dart';
 
 import '../constants/app_constants.dart';
 import '../data/models/appointment.dart';
-import '../helper/direction_helper.dart';
 
 class OrderCard extends StatelessWidget {
   final Appointment appointment;
@@ -78,8 +78,7 @@ class OrderCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final bool isLtr =
-        DirectionHelper.getTextDirection(context) == TextDirection.ltr;
+    final bool isLtr = context.direction == TextDirection.ltr;
     final locale = AppLocalizations.of(context);
     final languageCode = WidgetsBinding.instance.platformDispatcher.views.first
         .platformDispatcher.locale.languageCode;

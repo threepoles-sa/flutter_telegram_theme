@@ -11,6 +11,7 @@ import 'package:pinput/pinput.dart';
 import 'package:responsive_grid_list/responsive_grid_list.dart';
 import 'app_strings.dart';
 
+const kAppFont = 'Cairo';
 const kEmailDomain = "@salon.com";
 const kBorderRadius = 16.0;
 const kRadius = 25.0;
@@ -319,6 +320,16 @@ final kSalonBlackPlaceholder = Image.asset(
 final kServicePlaceholder =
     Image.asset(AppStrings.servicePlaceholder, fit: BoxFit.cover);
 
+final personPlaceholder =
+    Image.asset(AppStrings.personPlaceholder, fit: BoxFit.cover);
+
+final salonBlackPlaceholder = Image.asset(
+  AppStrings.salonBlackPlaceholder,
+  fit: BoxFit.cover,
+);
+final servicePlaceholder =
+    Image.asset(AppStrings.servicePlaceholder, fit: BoxFit.cover);
+
 final kBottomSheetTopLine = Center(
   child: Padding(
     padding: const EdgeInsets.only(top: 13),
@@ -340,3 +351,16 @@ const kDefaultTimeFormat = 'h:mm a'; // 12:59 PM
 
 const kBodyTitle =
     TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: kBlackColor);
+const kSheetPadding = EdgeInsets.symmetric(horizontal: 15, vertical: 8);
+
+const kTagTextStyle = TextStyle(
+  color: kPrimaryColor,
+  fontSize: 10,
+  fontWeight: FontWeight.w600,
+  fontFamily: kAppFont,
+);
+
+const kEmptyIcon = Icon(
+  Icons.horizontal_rule,
+  color: kGrayColor,
+);
