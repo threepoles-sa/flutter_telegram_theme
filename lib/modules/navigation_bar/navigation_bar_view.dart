@@ -19,30 +19,28 @@ class NavigationBarView extends StatelessWidget {
     final AppLocalizations l10n = context.l10n;
 
     return BlocProvider(
-      create: (context) {
-        return NavigationBarBloc();
-      },
+      create: (context) => NavigationBarBloc(),
       child: Scaffold(
         body: BlocBuilder<NavigationBarBloc, NavigationBarState>(
+          buildWhen: (previous, next) => previous == next,
           builder: (context, state) {
-            Widget body;
-
-            switch (state.currentPage) {
-              case 0:
-                body = const HomeView();
-                break;
-              case 1:
-                body = const OrderManagementView();
-                break;
-
-              default:
-                body = const HomeView();
-            }
-
-            return body;
+            return PageView(
+              physics: const NeverScrollableScrollPhysics(),
+              padEnds: true,
+              controller: context.read<NavigationBarBloc>().pageController,
+              children: const [
+                HomeView(),
+                OrderManagementView(),
+              ],
+              onPageChanged: (index) =>
+                  context.read<NavigationBarBloc>().add(NavigateToPageEvent(
+                        page: index,
+                      )),
+            );
           },
         ),
         bottomNavigationBar: BlocBuilder<NavigationBarBloc, NavigationBarState>(
+          buildWhen: (previous, next) => previous == next,
           builder: (context, state) {
             return BottomNavigationBar(
               currentIndex: state.currentPage,
@@ -52,9 +50,10 @@ class NavigationBarView extends StatelessWidget {
                 BottomNavigationBarItem(
                     icon: const Icon(Icons.settings), label: l10n.settings),
               ],
-              onTap: (index) => context
-                  .read<NavigationBarBloc>()
-                  .add(NavigateToPageEvent(page: index)),
+              onTap: (index) =>
+                  context.read<NavigationBarBloc>().add(NavigateToPageEvent(
+                        page: index,
+                      )),
             );
           },
         ),

@@ -1,17 +1,27 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'package:responsive_framework/responsive_framework.dart';
+import 'package:salon_template/global.dart';
 import 'package:salon_template/helper/responsive_helper.dart';
 import 'package:salon_template/routes/app_router.dart';
 
 import '../../widgets/animated_widget.dart';
 
 @RoutePage()
-class HomeView extends StatelessWidget {
+class HomeView extends StatefulWidget {
   const HomeView({super.key});
 
   @override
+  State<HomeView> createState() => _HomeViewState();
+}
+
+class _HomeViewState extends State<HomeView> with AutomaticKeepAliveClientMixin {
+  @override
   Widget build(BuildContext context) {
+    super.build(context);
+
+    logger.i('home view');
+
     final appRouter = AutoRouter.of(context);
     AnimationController controller = AnimationController(
       duration: const Duration(seconds: 1),
@@ -82,4 +92,7 @@ class HomeView extends StatelessWidget {
       ),
     );
   }
+
+  @override
+  bool get wantKeepAlive => true;
 }
