@@ -1,6 +1,8 @@
 import 'package:auto_route/annotations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:salon_template/global.dart';
+import 'package:salon_template/l10n/l10n_extension.dart';
 import 'package:salon_template/modules/home_view/home_view.dart';
 import 'package:salon_template/modules/navigation_bar/bloc/navigation_event.dart';
 import 'package:salon_template/modules/order_management/order_management_view.dart';
@@ -14,42 +16,48 @@ class NavigationBarView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final NavigationBarBloc navigationBarBloc = NavigationBarBloc();
-    return Scaffold(
-      body: BlocBuilder<NavigationBarBloc, NavigationBarState>(
-        bloc: navigationBarBloc,
-        builder: (context, state) {
-          Widget body;
+    final AppLocalizations l10n = context.l10n;
 
-          switch (state.currentPage) {
-            case 0:
-              body = const HomeView();
-              break;
-            case 1:
-              body = const OrderManagementView();
-              break;
+    return BlocProvider(
+      create: (context) {
+        return NavigationBarBloc();
+      },
+      child: Scaffold(
+        body: BlocBuilder<NavigationBarBloc, NavigationBarState>(
+          builder: (context, state) {
+            Widget body;
 
-            default:
-              body = const HomeView();
-          }
+            switch (state.currentPage) {
+              case 0:
+                body = const HomeView();
+                break;
+              case 1:
+                body = const OrderManagementView();
+                break;
 
-          return body;
-        },
-      ),
-      bottomNavigationBar: BlocBuilder<NavigationBarBloc, NavigationBarState>(
-        bloc: navigationBarBloc,
-        builder: (context, state) {
-          return BottomNavigationBar(
-            currentIndex: state.currentPage,
-            items: const [
-              BottomNavigationBarItem(icon: Icon(Icons.home), label: 'Home'),
-              BottomNavigationBarItem(
-                  icon: Icon(Icons.settings), label: 'Settings'),
-            ],
-            onTap: (index) =>
-                navigationBarBloc.add(NavigateToPageEvent(page: index)),
-          );
-        },
+              default:
+                body = const HomeView();
+            }
+
+            return body;
+          },
+        ),
+        bottomNavigationBar: BlocBuilder<NavigationBarBloc, NavigationBarState>(
+          builder: (context, state) {
+            return BottomNavigationBar(
+              currentIndex: state.currentPage,
+              items: [
+                BottomNavigationBarItem(
+                    icon: const Icon(Icons.home), label: l10n.history),
+                BottomNavigationBarItem(
+                    icon: const Icon(Icons.settings), label: l10n.settings),
+              ],
+              onTap: (index) => context
+                  .read<NavigationBarBloc>()
+                  .add(NavigateToPageEvent(page: index)),
+            );
+          },
+        ),
       ),
     );
   }
