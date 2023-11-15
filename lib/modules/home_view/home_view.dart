@@ -1,9 +1,10 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'package:responsive_framework/responsive_framework.dart';
-import 'package:salon_template/global.dart';
 import 'package:salon_template/helper/responsive_helper.dart';
 import 'package:salon_template/routes/app_router.dart';
+
+import '../../widgets/animated_widget.dart';
 
 @RoutePage()
 class HomeView extends StatelessWidget {
@@ -12,6 +13,16 @@ class HomeView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final appRouter = AutoRouter.of(context);
+    AnimationController controller = AnimationController(
+      duration: const Duration(seconds: 1),
+      vsync: Scaffold.of(context),
+      value: 1,
+    );
+    Animation<double> opacityAnimation = Tween<double>(
+      begin: 0.0,
+      end: 1.0,
+    ).animate(controller);
+
     return Scaffold(
       body: SafeArea(
         child: Padding(
@@ -31,8 +42,23 @@ class HomeView extends StatelessWidget {
                       fontSize: ResponsiveHelper.getSmallTitleSize(context)),
                 )),
                 ResponsiveRowColumnItem(
-                    child: Text(
-                        'isMobile: ${ResponsiveBreakpoints.of(context).isMobile}')),
+                  child: CustomAnimatedWidget(
+                    controller: controller,
+                    animation: opacityAnimation,
+                    animationType: AnimationType.slide,
+                    child: GestureDetector(
+                      onTap: () {
+                        if (controller.value == 1) {
+                          controller.animateTo(0.5);
+                        } else {
+                          controller.animateTo(1);
+                        }
+                      },
+                      child: Text(
+                          'isMobile: ${ResponsiveBreakpoints.of(context).isMobile}'),
+                    ),
+                  ),
+                ),
                 ResponsiveRowColumnItem(
                   child: TextButton(
                       onPressed: () async {
