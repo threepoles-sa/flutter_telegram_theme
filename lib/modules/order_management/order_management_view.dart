@@ -17,11 +17,6 @@ class _OrderManagementViewState extends State<OrderManagementView>
   @override
   Widget build(BuildContext context) {
     super.build(context);
-    // ApiBaseHelper apiBaseHelper = await;
-    //  apiBaseHelper.get('comments').then((value) {
-    //   print(value.toString());
-    // });
-    logger.i('build OrderManagementView');
     return ListView(
       children: [
         // Image.asset('assets/images/person_placeholder.png'),

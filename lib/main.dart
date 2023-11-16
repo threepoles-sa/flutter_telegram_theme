@@ -60,15 +60,12 @@ void main() async {
       options.enableAutoSessionTracking = true;
     },
     // Init your App.
-    appRunner: () {
-      print("Test salonId ${GetIt.instance<AppServices>().salonId}");
-      runApp(
+    appRunner: () => runApp(
         DefaultAssetBundle(
           bundle: SentryAssetBundle(),
           child: const MyApp(),
         ),
-      );
-    },
+      ),
   );
 }
 

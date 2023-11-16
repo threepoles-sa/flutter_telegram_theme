@@ -1,4 +1,5 @@
 import 'package:auto_route/auto_route.dart';
+import 'package:salon_template/global.dart';
 
 import '../modules/home_view/home_view.dart';
 import '../modules/navigation_bar/navigation_bar_view.dart';

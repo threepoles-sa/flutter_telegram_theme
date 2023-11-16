@@ -1,6 +1,7 @@
 import 'package:auto_route/annotations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 import 'package:salon_template/global.dart';
 import 'package:salon_template/l10n/l10n_extension.dart';
 import 'package:salon_template/modules/home_view/home_view.dart';
@@ -17,7 +18,6 @@ class NavigationBarView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = context.l10n;
-
     return BlocProvider(
       create: (context) => NavigationBarBloc(),
       child: Scaffold(
