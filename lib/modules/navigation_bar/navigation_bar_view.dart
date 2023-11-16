@@ -22,7 +22,6 @@ class NavigationBarView extends StatelessWidget {
       create: (context) => NavigationBarBloc(),
       child: Scaffold(
         body: BlocBuilder<NavigationBarBloc, NavigationBarState>(
-          buildWhen: (previous, next) => previous == next,
           builder: (context, state) {
             return PageView(
               physics: const NeverScrollableScrollPhysics(),
@@ -40,7 +39,6 @@ class NavigationBarView extends StatelessWidget {
           },
         ),
         bottomNavigationBar: BlocBuilder<NavigationBarBloc, NavigationBarState>(
-          buildWhen: (previous, next) => previous == next,
           builder: (context, state) {
             return BottomNavigationBar(
               currentIndex: state.currentPage,
