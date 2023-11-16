@@ -23,15 +23,6 @@ class _HomeViewState extends State<HomeView>
     super.build(context);
 
     final appRouter = AutoRouter.of(context);
-    AnimationController controller = AnimationController(
-      duration: const Duration(seconds: 1),
-      vsync: Scaffold.of(context),
-      value: 1,
-    );
-    Animation<double> opacityAnimation = Tween<double>(
-      begin: 0.0,
-      end: 1.0,
-    ).animate(controller);
 
     return Scaffold(
       body: SafeArea(
@@ -56,22 +47,8 @@ class _HomeViewState extends State<HomeView>
                               ResponsiveHelper.getSmallTitleSize(context)),
                     )),
                     ResponsiveRowColumnItem(
-                      child: CustomAnimatedWidget(
-                        controller: controller,
-                        animation: opacityAnimation,
-                        animationType: AnimationType.scale,
-                        child: GestureDetector(
-                          onTap: () {
-                            if (controller.value == 1) {
-                              controller.animateTo(0.5);
-                            } else {
-                              controller.animateTo(1);
-                            }
-                          },
-                          child: Text(
-                              'isMobile: ${ResponsiveBreakpoints.of(context).isMobile}'),
-                        ),
-                      ),
+                      child: Text(
+                          'isMobile: ${ResponsiveBreakpoints.of(context).isMobile}'),
                     ),
                     ResponsiveRowColumnItem(
                       child: TextButton(

@@ -5,8 +5,10 @@ import 'app_settings.dart';
 import 'salon.dart';
 import 'service_type.dart';
 import 'specialist.dart';
+import 'user.dart';
 
 abstract class AppServices {
+  User? user;
   String salonId = "";
   Salon? currentSalon;
   Specialist? currentSpecialist;

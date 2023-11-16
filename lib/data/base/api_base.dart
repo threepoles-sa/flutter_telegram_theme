@@ -7,7 +7,7 @@ import 'package:dio_cache_interceptor_hive_store/dio_cache_interceptor_hive_stor
 import 'package:path_provider/path_provider.dart';
 import 'package:salon_template/constants/env.dart';
 import 'package:sentry_flutter/sentry_flutter.dart';
-import '../repositories/error_handler/app_exceptions.dart';
+import '../repositories/error_handler/api_exceptions.dart';
 
 enum RequestMethod { post, get, delete, put }
 
