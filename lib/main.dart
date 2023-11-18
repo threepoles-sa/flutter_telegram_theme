@@ -1,5 +1,6 @@
 import 'package:appsflyer_sdk/appsflyer_sdk.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:get_it/get_it.dart';
@@ -11,11 +12,13 @@ import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/models/app_settings.dart';
 import 'package:sentry_flutter/sentry_flutter.dart';
 
+import 'helper/bloc_observer.dart';
 import 'routes/app_router.dart';
 import 'themes/app_theme.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  Bloc.observer = SimpleBlocObserver();
 
   // if (kDebugMode) {
   //   //Remove this method to stop OneSignal Debugging
@@ -45,10 +48,9 @@ void main() async {
   //     registerOnAppOpenAttributionCallback: true,
   //     registerOnDeepLinkingCallback: true);
 
-  
   GetIt.I.registerSingletonAsync<AppServices>(
-      () async => await AppServicesImplementation.init(),);
-
+    () async => await AppServicesImplementation.init(),
+  );
 
   await SentryFlutter.init(
     (options) {
@@ -61,11 +63,11 @@ void main() async {
     },
     // Init your App.
     appRunner: () => runApp(
-        DefaultAssetBundle(
-          bundle: SentryAssetBundle(),
-          child: const MyApp(),
-        ),
+      DefaultAssetBundle(
+        bundle: SentryAssetBundle(),
+        child: const MyApp(),
       ),
+    ),
   );
 }
 
