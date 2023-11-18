@@ -1,29 +1,105 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import 'package:salon_template/data/extensions/build_context_x.dart';
+import 'package:salon_template/global.dart';
+import 'package:salon_template/l10n/l10n_extension.dart';
 
 import '../../constants/app_constants.dart';
+
+enum SnackPosition { TOP, BOTTOM }
 
 class CustomSnackBar {
   static void show({
     required BuildContext context,
-    String? title,
     required String message,
-    Duration? duration,
+    Icon? icon,
+    Duration duration = const Duration(seconds: 2),
+    SnackPosition snackPosition = SnackPosition.TOP,
+    Color backgroundColor = kPrimaryColorBrighter,
+    Color messageColor = kBlackColor,
   }) {
-    final locale = AppLocalizations.of(context);
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-      content: ListTile(
-          title: Text(
-            title ?? locale!.error,
-            style: const TextStyle(color: kPrimaryColor),
+    final ScaffoldMessengerState scaffoldManager =
+        ScaffoldMessenger.of(context);
+    final bool isBottom = snackPosition == SnackPosition.BOTTOM;
+    const EdgeInsets margin = EdgeInsets.all(8);
+
+    scaffoldManager.showSnackBar(SnackBar(
+      content: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Padding(
+            padding: const EdgeInsetsDirectional.only(end: 14),
+            child: icon,
           ),
-          subtitle: Text(message)),
+          Flexible(
+              child: Text(
+            message,
+            style: context.textTheme.bodyMedium?.copyWith(color: messageColor),
+            softWrap: true,
+          )),
+        ],
+      ),
       behavior: SnackBarBehavior.floating,
-      backgroundColor: kPrimaryColorBrighter,
-      duration: duration ?? const Duration(seconds: 2),
+      backgroundColor: backgroundColor,
+      duration: duration,
+      dismissDirection: DismissDirection.up,
       // borderRadius: kBorderRadius,
-      shape: const CircleBorder(),
-      margin: const EdgeInsets.all(8),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
+      margin: isBottom
+          ? margin
+          : margin.copyWith(bottom: scaffoldManager.context.size!.height - 100),
     ));
   }
+
+  static void error(
+    BuildContext context, {
+    String? message,
+    Duration duration = const Duration(seconds: 6),
+    SnackPosition? snackPosition,
+  }) =>
+      show(
+        context: context,
+        message: message ?? context.l10n.error_happend,
+        backgroundColor: const Color(0xFFFAEFEB),
+        duration: duration,
+        icon: const Icon(
+          FontAwesomeIcons.xmark,
+          color: kRedColor,
+        ),
+      );
+
+  static void successful(
+    BuildContext context, {
+    required String message,
+    Duration duration = const Duration(seconds: 6),
+    SnackPosition? snackPosition,
+  }) =>
+      show(
+        context: context,
+        message: message,
+        backgroundColor: const Color(0xFFF1F9F4),
+        duration: duration,
+        icon: const Icon(
+          FontAwesomeIcons.check,
+          color: kGreenColor,
+        ),
+      );
+
+  static void warning(
+    BuildContext context, {
+    required String message,
+    Duration duration = const Duration(seconds: 3),
+    SnackPosition? snackPosition,
+  }) =>
+      show(
+        context: context,
+        message: message,
+        backgroundColor: const Color(0xFFFEF7EA),
+        duration: duration,
+        icon: const Icon(
+          FontAwesomeIcons.triangleExclamation,
+          color: kYellow,
+        ),
+      );
 }
