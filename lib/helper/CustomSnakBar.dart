@@ -21,8 +21,8 @@ class CustomSnackBar {
   }) {
     final ScaffoldMessengerState scaffoldManager =
         ScaffoldMessenger.of(context);
-    final bool isBottom = snackPosition == SnackPosition.BOTTOM;
-    const EdgeInsets margin = EdgeInsets.all(8);
+    // final bool isBottom = snackPosition == SnackPosition.BOTTOM;
+    const EdgeInsets margin = EdgeInsets.all(14);
 
     scaffoldManager.showSnackBar(SnackBar(
       content: Row(
@@ -43,12 +43,13 @@ class CustomSnackBar {
       behavior: SnackBarBehavior.floating,
       backgroundColor: backgroundColor,
       duration: duration,
-      dismissDirection: DismissDirection.up,
+      dismissDirection: DismissDirection.down,
       // borderRadius: kBorderRadius,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
-      margin: isBottom
-          ? margin
-          : margin.copyWith(bottom: scaffoldManager.context.size!.height - 100),
+      margin: margin,
+      // margin: isBottom
+      //     ? margin
+      //     : margin.copyWith(bottom: scaffoldManager.context.size!.height - 100),
     ));
   }
 

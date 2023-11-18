@@ -35,22 +35,32 @@ const kFontColorPallets = [
   Color.fromRGBO(108, 107, 112, 1),
   Color.fromRGBO(173, 178, 188, 1),
 ];
+
 const kNavBarHeight = 56.0;
 const kSlideWidgetHeight = 110.0;
 const kBlackColor = Color(0xFF101010);
 const kSecondaryColor = Color(0xFF8B94BC);
-const kGreenColor = Color(0xFF6AC259);
+const kGreenColor = Color(0xFF51DC6B);
+const kLightGreenColor = Color(0xFFE9FFC2);
 const kRedColor = Color(0xFFE92E30);
 const kRedBrighter = Color(0xB0FFB6B6);
+const kPinkColor = Color(0xFFDA0C81);
 const kGrayColor = Color(0xFF989898);
 const kDarkGrayColor = Color(0xFF7F7F7F);
 const kLightGrayColor = Color(0xFFC8C7C7);
 const kItemBackgroundColor = Color(0XFFF4F4F4);
 const kCardBorderColor = Color(0xFFEEEDED);
-
+const kInputBorderColor = Color(0x5516677a);
+const kYellow = Color(0xFFFEBF21);
+const kLightYellow = Color(0xFFFFFFD0);
 const kPrimaryColor = Color(0xFF16677a);
 const kPrimaryColorBrighterOld = Color(0xFFE3F6FA);
 const kPrimaryColorBrighter = Color(0xFFEFF5F6);
+const kBrownColor = Color(0xFF3F2305);
+const kBrownColorBrighter = Color(0xFFF2EAD3);
+const kBlueColor = Color(0xFF00A9FF);
+
+
 const kTabBarViewProperties = TabBarViewProperties(
   physics: BouncingScrollPhysics(),
 );
@@ -364,3 +374,9 @@ const kEmptyIcon = Icon(
   Icons.horizontal_rule,
   color: kGrayColor,
 );
+
+final List<TextInputFormatter> kPhoneNumberFormatter = <TextInputFormatter>[
+  FilteringTextInputFormatter.allow(RegExp('[0-9]')),
+];
+
+const EdgeInsets kScaffoldPadding = EdgeInsets.all(14);

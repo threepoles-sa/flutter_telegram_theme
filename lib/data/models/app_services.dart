@@ -34,7 +34,7 @@ class AppServicesImplementation extends AppServices {
   AppServicesImplementation._();
 
   static Future<AppServicesImplementation> init() async {
-    final instance = AppServicesImplementation._();
+    final AppServicesImplementation instance = AppServicesImplementation._();
     await instance.loadAppSettings();
 
     return instance;

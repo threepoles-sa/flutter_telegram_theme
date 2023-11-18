@@ -15,7 +15,7 @@ class NavigationBarBloc extends Bloc<NavigationBarEvent, NavigationBarState> {
   }
 
   void _changePage(
-      NavigateToPageEvent event, Emitter<NavigationBarState> emitter) {
+      NavigateToPageEvent event, Emitter<NavigationBarState> emit) {
     pageController.jumpToPage(event.page);
     emit(NavigationBarState(
       currentPage: event.page,

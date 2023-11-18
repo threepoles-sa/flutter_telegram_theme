@@ -459,5 +459,6 @@
   "go_to_the_latest_change": "Go to the latest change",
   "contract_change": "Contract change",
   "or_you_can_use": "Or you can use",
-  "password": "password"
+  "password": "password",
+  "welcome_back": "Welcome back"
 }

@@ -102,7 +102,8 @@ class MyApp extends StatelessWidget {
         GlobalCupertinoLocalizations.delegate,
       ],
       supportedLocales: const [
-        Locale('en', ''), // English, no country code
+        Locale('ar', ''),
+        // Locale('en', ''),
       ],
 
       // Use AppLocalizations to configure the correct application title
