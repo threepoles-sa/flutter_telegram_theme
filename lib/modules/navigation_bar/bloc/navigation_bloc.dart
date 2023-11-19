@@ -6,7 +6,6 @@ import 'navigation_state.dart';
 class NavigationBarBloc extends Bloc<NavigationBarEvent, NavigationBarState> {
   final pageController = PageController(initialPage: 0);
 
-
   NavigationBarBloc()
       : super(const NavigationBarState(
           currentPage: 0,

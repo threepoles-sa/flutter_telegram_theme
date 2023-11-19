@@ -60,7 +60,6 @@ const kBrownColor = Color(0xFF3F2305);
 const kBrownColorBrighter = Color(0xFFF2EAD3);
 const kBlueColor = Color(0xFF00A9FF);
 
-
 const kTabBarViewProperties = TabBarViewProperties(
   physics: BouncingScrollPhysics(),
 );

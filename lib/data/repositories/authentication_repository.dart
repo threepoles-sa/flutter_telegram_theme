@@ -20,7 +20,6 @@ class AuthenticationRepository {
     return AuthenticationRepository._(await ApiBaseHelper.instance());
   }
 
-
   Future<Either<dynamic, User>> logIn({
     required String username,
     required String password,

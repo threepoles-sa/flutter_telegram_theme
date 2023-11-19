@@ -73,7 +73,8 @@ class _HomeViewState extends State<HomeView>
                   builder:
                       (BuildContext context, AsyncSnapshot<dynamic> snapshot) {
                     return snapshot.hasData
-                        ? Text("Updated to 2: ${(snapshot.data as PackageInfo).version}")
+                        ? Text(
+                            "Updated to 2: ${(snapshot.data as PackageInfo).version}")
                         : Text('Loading');
                   },
                 ),

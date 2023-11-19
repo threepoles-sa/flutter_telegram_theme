@@ -32,7 +32,6 @@ class AppSettings {
   /// Key is page route name : Value referees to if the user saw showcase or not
   Map<String, bool>? showcasesCheck;
 
-
   AppSettings({
     this.language = 'ar',
     this.dateFormat = kDefaultDateTimeFormat,

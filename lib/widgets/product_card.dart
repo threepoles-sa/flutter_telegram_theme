@@ -13,7 +13,8 @@ class ProductCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final AppLocalizations l10n = context.l10n;    final String locale = context.locale.languageCode;
+    final AppLocalizations l10n = context.l10n;
+    final String locale = context.locale.languageCode;
 
     final appTextTheme = Theme.of(context).textTheme;
 

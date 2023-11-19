@@ -27,13 +27,13 @@ class Tag extends StatelessWidget {
     final appTextTheme = context.appTheme.textTheme;
 
     return Container(
-        padding: padding ?? const EdgeInsets.all( 6),
+        padding: padding ?? const EdgeInsets.all(6),
         margin: margin ?? const EdgeInsets.all(6),
         decoration: BoxDecoration(
           color: backgroundColor,
           borderRadius: BorderRadius.circular(40),
         ),
-        constraints: const BoxConstraints(minWidth:  70, maxHeight: 30),
+        constraints: const BoxConstraints(minWidth: 70, maxHeight: 30),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           crossAxisAlignment: CrossAxisAlignment.center,

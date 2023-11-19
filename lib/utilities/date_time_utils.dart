@@ -6,7 +6,6 @@ import '../data/models/app_settings.dart';
 import '../data/models/appointment_period.dart';
 import '../data/models/booked_appointment.dart';
 
-
 class DateTimeUtilities {
   static final appSettings = AppSettings();
   static DateFormat timeFormat = DateFormat(appSettings.timeFormat);
@@ -162,9 +161,9 @@ class DateTimeUtilities {
 
   /// Compares two DateTime objects by month, and year
   static bool areTheyInSameMonth(
-      DateTime firstDate,
-      DateTime secondDate,
-      ) {
+    DateTime firstDate,
+    DateTime secondDate,
+  ) {
     return firstDate.year == secondDate.year &&
         firstDate.month == secondDate.month;
   }

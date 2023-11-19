@@ -6,7 +6,6 @@ part 'user.g.dart';
 
 @freezed
 class User with _$User {
-
   const factory User({
     String? id,
     String? birthday,

@@ -1,5 +1,3 @@
-
-
 import 'product.dart';
 import 'supplier.dart';
 

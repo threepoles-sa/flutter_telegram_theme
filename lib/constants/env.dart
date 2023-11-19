@@ -18,5 +18,4 @@ final class Env {
 
   @EnviedField(varName: 'APPSFLYER_KEY')
   static String appsFlyerKey = _Env.appsFlyerKey;
-
 }

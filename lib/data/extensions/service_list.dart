@@ -69,8 +69,8 @@ extension AppointmentList on List<Service> {
   }
 
   List<Service> getActive({List<String>? exceptIds}) => (exceptIds != null
-          ? where((service) =>
-              service.enabled || exceptIds.contains(service.id))
+          ? where(
+              (service) => service.enabled || exceptIds.contains(service.id))
           : where((service) => service.enabled))
       .toList();
 }

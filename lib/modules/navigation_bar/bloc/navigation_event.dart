@@ -5,8 +5,12 @@ abstract class NavigationBarEvent extends Equatable {}
 class NavigateToPageEvent extends NavigationBarEvent {
   final int page;
 
-  NavigateToPageEvent( {required this.page, });
+  NavigateToPageEvent({
+    required this.page,
+  });
 
   @override
-  List<Object?> get props => [page, ];
+  List<Object?> get props => [
+        page,
+      ];
 }
