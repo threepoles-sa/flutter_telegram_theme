@@ -1,18 +1,45 @@
-import 'package:flutter/cupertino.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:get_it/get_it.dart';
+import 'package:salon_template/data/models/user.dart';
 
+import '../../../../data/models/app_services.dart';
+import '../../../../data/repositories/authentication_repository.dart';
 import 'login_event.dart';
 import 'login_state.dart';
 
 class LoginBloc extends Bloc<LoginEvent, LoginState> {
-  LoginBloc() : super(const LoginState.empty()) {
+  final AuthenticationRepository _authenticationRepository;
+
+  LoginBloc(this._authenticationRepository) : super(const LoginState.empty()) {
     on<StartLoginEvent>(_startLogin);
+    on<ChangeAccountTypeEvent>(_changeAccountType);
   }
 
-  void _startLogin(LoginEvent event, Emitter<LoginState> emit) =>
-      emit(LoginState(
-        loginStatus: LoginStatus.loading,
-        isUserSpecialist: state.isUserSpecialist,
-        phoneNumber: state.phoneNumber,
-      ));
+  Future<void> _changeAccountType(
+      ChangeAccountTypeEvent event, Emitter<LoginState> emit) async {
+    final LoginState loginState = state.copyWith(
+      isUserSpecialist: event.isUserSpecialist,
+    );
+
+    emit(loginState);
+  }
+
+  Future<void> _startLogin(
+      StartLoginEvent event, Emitter<LoginState> emit) async {
+    LoginState loginState = state.copyWith(
+      loginStatus: LoginStatus.loading,
+      phoneNumber: event.phoneNumber,
+    );
+    emit(loginState);
+
+    try {
+      await Future.delayed(const Duration(seconds: 2));
+
+      // Updating locale data
+      GetIt.I<AppServices>().user=const User();
+      emit(loginState.copyWith(loginStatus: LoginStatus.success));
+    } on Exception catch (e) {
+      emit(loginState.copyWith(loginStatus: LoginStatus.failure));
+    }
+  }
 }

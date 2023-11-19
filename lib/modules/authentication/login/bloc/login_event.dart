@@ -10,17 +10,27 @@ class InitLoginEvent extends LoginEvent {
 }
 
 class StartLoginEvent extends LoginEvent {
-  final bool isUserSpecialist;
   final String phoneNumber;
 
   StartLoginEvent({
-    required this.isUserSpecialist,
     required this.phoneNumber,
   });
 
   @override
   List<Object?> get props => [
-        isUserSpecialist,
         phoneNumber,
+      ];
+}
+
+class ChangeAccountTypeEvent extends LoginEvent {
+  final bool isUserSpecialist;
+
+  ChangeAccountTypeEvent({
+    required this.isUserSpecialist,
+  });
+
+  @override
+  List<Object?> get props => [
+        isUserSpecialist,
       ];
 }

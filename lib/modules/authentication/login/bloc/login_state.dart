@@ -21,6 +21,18 @@ class LoginState extends Equatable {
     this.phoneNumber = '',
   });
 
+  LoginState copyWith({
+    LoginStatus? loginStatus,
+    bool? isUserSpecialist,
+    String? phoneNumber,
+  }) {
+    return LoginState(
+      loginStatus: loginStatus ?? this.loginStatus,
+      isUserSpecialist: isUserSpecialist ?? this.isUserSpecialist,
+      phoneNumber: phoneNumber ?? this.phoneNumber,
+    );
+  }
+
   @override
   List<Object?> get props => [
         loginStatus,

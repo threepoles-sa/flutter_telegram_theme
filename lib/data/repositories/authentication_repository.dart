@@ -14,11 +14,7 @@ class AuthenticationRepository {
   final StreamController<AuthenticationStatus> _controller =
       StreamController<AuthenticationStatus>();
 
-  AuthenticationRepository._(this._apiBaseHelper);
-
-  static Future<AuthenticationRepository> instance() async {
-    return AuthenticationRepository._(await ApiBaseHelper.instance());
-  }
+  AuthenticationRepository(this._apiBaseHelper);
 
   Future<Either<dynamic, User>> logIn({
     required String username,

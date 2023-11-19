@@ -12,6 +12,7 @@ import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/models/app_settings.dart';
 import 'package:sentry_flutter/sentry_flutter.dart';
 
+import 'data/base/api_base.dart';
 import 'helper/bloc_observer.dart';
 import 'routes/app_router.dart';
 import 'themes/app_theme.dart';
@@ -51,6 +52,7 @@ void main() async {
   GetIt.I.registerSingletonAsync<AppServices>(
     () async => await AppServicesImplementation.init(),
   );
+  final ApiBaseHelper apiBaseHelper = await ApiBaseHelper.instance();
 
   await SentryFlutter.init(
     (options) {
@@ -65,7 +67,8 @@ void main() async {
     appRunner: () => runApp(
       DefaultAssetBundle(
         bundle: SentryAssetBundle(),
-        child: const MyApp(),
+        child: RepositoryProvider(
+            create: (context) => apiBaseHelper, child: const MyApp()),
       ),
     ),
   );
