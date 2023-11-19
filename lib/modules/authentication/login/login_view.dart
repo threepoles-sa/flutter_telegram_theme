@@ -170,7 +170,7 @@ class _LoginViewState extends State<LoginView> {
               BlocBuilder<LoginBloc, LoginState>(
                 buildWhen: (previous, current) {
                   if (current.loginStatus == LoginStatus.success) {
-                    appRouter.push(const NavigationBarRoute());
+                    appRouter.push(OtpRoute(phoneNumber: phoneNumber));
                   }
 
                   return previous.loginStatus != current.loginStatus;
