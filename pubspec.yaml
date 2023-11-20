@@ -28,8 +28,8 @@ dependencies:
   equatable: ^2.0.5
   geocoding: ^2.1.1
   geolocator: ^10.1.0
-  envied: ^0.5.1
-  collection: ^1.17.2
+  envied: ^0.5.2
+  collection: ^1.18.0
   package_info_plus: ^4.2.0
 
 
@@ -43,7 +43,7 @@ dependencies:
   contained_tab_bar_view: ^0.8.0
   animations: ^2.0.8
   image_picker: ^1.0.4
-  flutter_offline: ^3.0.0
+  flutter_offline: ^3.0.1
   showcaseview: ^2.0.3
   responsive_framework: ^1.1.1
 
@@ -66,7 +66,7 @@ dev_dependencies:
   json_serializable: ^6.7.1
   auto_route_generator: ^7.3.2
   freezed: ^2.4.5
-  envied_generator: ^0.5.1
+  envied_generator: ^0.5.2
   source_gen: ^1.4.0
   logger: ^2.0.2+1
 

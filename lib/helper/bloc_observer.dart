@@ -28,6 +28,6 @@ class SimpleBlocObserver extends BlocObserver {
   void onError(BlocBase bloc, Object error, StackTrace stackTrace) {
     super.onError(bloc, error, stackTrace);
 
-    logger.f("Bloc onError", error: error, stackTrace: stackTrace);
+    logger.e("Bloc onError", error: error, stackTrace: stackTrace);
   }
 }

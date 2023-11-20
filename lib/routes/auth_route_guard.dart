@@ -12,9 +12,12 @@ class AuthRouteGuard extends AutoRouteGuard {
       // if we do not have a user yet, we resume navigation to the sign in page
       // with path: '/'
       resolver.next(true);
+      logger.i('message');
     } else {
+      logger.i('1-message');
       // if we already have a logged in user, we push them to our home page
       resolver.redirect(const LoginRoute());
+
     }
   }
 }

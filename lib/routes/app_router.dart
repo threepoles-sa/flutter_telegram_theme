@@ -28,6 +28,6 @@ class AppRouter extends _$AppRouter {
         AutoRoute(
             page: OrderManagementRoute.page, path: DeepLinks.orderManagement),
         AutoRoute(page: LoginRoute.page, path: DeepLinks.login),
-        AutoRoute(page: OtpRoute.page, path: DeepLinks.login),
+        AutoRoute(page: OtpRoute.page, path: DeepLinks.otp),
       ];
 }

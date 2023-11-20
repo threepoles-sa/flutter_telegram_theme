@@ -55,6 +55,8 @@ void main() async {
   );
   final ApiBaseHelper apiBaseHelper = await ApiBaseHelper.instance();
 
+  final AppRouter appRouter = AppRouter();
+
   await SentryFlutter.init(
     (SentryFlutterOptions options) {
       options.dsn = Env.sentryUrl;
@@ -69,7 +71,10 @@ void main() async {
       DefaultAssetBundle(
         bundle: SentryAssetBundle(),
         child: RepositoryProvider(
-            create: (context) => apiBaseHelper, child: const MyApp()),
+            create: (context) => apiBaseHelper,
+            child: MyApp(
+              appRouter: appRouter,
+            )),
       ),
     ),
   );
@@ -77,8 +82,11 @@ void main() async {
 
 /// The Widget that configures your application.
 class MyApp extends StatelessWidget {
+  final AppRouter appRouter;
+
   const MyApp({
     super.key,
+    required this.appRouter,
   });
 
   @override
@@ -121,7 +129,7 @@ class MyApp extends StatelessWidget {
       theme: AppTheme.basic,
       // Define a function to handle named routes in order to support
       // Flutter web url navigation and deep linking
-      routerConfig: AppRouter().config(
+      routerConfig: appRouter.config(
         navigatorObservers: () => [
           SentryNavigatorObserver(
             // autoFinishAfter: const Duration(seconds: 5),
