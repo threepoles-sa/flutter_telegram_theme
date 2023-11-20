@@ -1,4 +1,4 @@
-import 'package:equatable/equatable.dart';
+part of 'navigation_bloc.dart';
 
 class NavigationBarState extends Equatable {
   final int currentPage;

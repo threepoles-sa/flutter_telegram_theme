@@ -27,6 +27,10 @@ abstract class AppServices {
 
   Future<void> updateAppSettings(AppSettings newAppSettings);
 
+  /// Method to update user object
+  Future<void> signIn({required User user});
+
+  /// Method to clear signed user
   Future<void> signOut();
 }
 
@@ -98,4 +102,7 @@ class AppServicesImplementation extends AppServices {
     // await currentSalon.stream.first;
     // log("${currentSalon.value}");
   }
+
+  @override
+  Future<void> signIn({required User user}) async => this.user = user;
 }

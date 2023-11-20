@@ -1,15 +1,10 @@
 import 'package:auto_route/annotations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:package_info_plus/package_info_plus.dart';
-import 'package:salon_template/global.dart';
 import 'package:salon_template/l10n/l10n_extension.dart';
 import 'package:salon_template/modules/home_view/home_view.dart';
-import 'package:salon_template/modules/navigation_bar/bloc/navigation_event.dart';
 import 'package:salon_template/modules/order_management/order_management_view.dart';
-
 import 'bloc/navigation_bloc.dart';
-import 'bloc/navigation_state.dart';
 
 @RoutePage()
 class NavigationBarView extends StatelessWidget {

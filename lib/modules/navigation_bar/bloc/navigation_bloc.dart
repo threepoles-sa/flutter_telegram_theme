@@ -1,7 +1,8 @@
+import 'package:equatable/equatable.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'navigation_event.dart';
-import 'navigation_state.dart';
+part 'navigation_event.dart';
+part 'navigation_state.dart';
 
 class NavigationBarBloc extends Bloc<NavigationBarEvent, NavigationBarState> {
   final pageController = PageController(initialPage: 0);

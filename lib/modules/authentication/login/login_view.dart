@@ -11,7 +11,6 @@ import 'package:salon_template/data/extensions/bloc_x.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/global.dart';
 import 'package:salon_template/helper/CustomSnakBar.dart';
-import 'package:salon_template/modules/authentication/login/bloc/login_event.dart';
 import 'package:salon_template/routes/app_router.dart';
 import 'package:salon_template/utilities/app_functions.dart';
 import 'package:salon_template/widgets/IndicatorButton.dart';
@@ -20,7 +19,6 @@ import '../../../constants/app_constants.dart';
 import '../../../data/repositories/authentication_repository.dart';
 import '../../../l10n/l10n_extension.dart';
 import 'bloc/login_bloc.dart';
-import 'bloc/login_state.dart';
 
 @RoutePage()
 class LoginView extends StatefulWidget {

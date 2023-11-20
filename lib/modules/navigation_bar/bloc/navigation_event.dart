@@ -1,4 +1,4 @@
-import 'package:equatable/equatable.dart';
+part of 'navigation_bloc.dart';
 
 abstract class NavigationBarEvent extends Equatable {}
 

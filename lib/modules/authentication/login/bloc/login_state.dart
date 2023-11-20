@@ -1,4 +1,4 @@
-import 'package:equatable/equatable.dart';
+part of 'login_bloc.dart';
 
 enum LoginStatus { initial, loading, success, failure }
 
