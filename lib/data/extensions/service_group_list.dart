@@ -1,4 +1,5 @@
 import '../models/app_settings.dart';
+import '../models/app_settings_enumerate.dart';
 import '../models/services_package.dart';
 
 extension AppointmentList on List<ServicesPackage> {
@@ -22,7 +23,7 @@ extension AppointmentList on List<ServicesPackage> {
   /// Sorting service based on most order.
   /// If the service order equals 0 the sort will based on saved order on the database.
   List<ServicesPackage> customSort(AppSettings appSettings) {
-    if (appSettings.orderOption == OrderOption.custom) {
+    if (appSettings.servicesOrderOption == ServicesOrderOption.custom) {
       if (appSettings.servicePackageOrder.isEmpty) {
         // Sorting based on the salon services arrangement saved on the database
         sort((a, b) => a.order - b.order);

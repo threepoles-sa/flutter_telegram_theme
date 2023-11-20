@@ -1,3 +1,5 @@
+import 'package:salon_template/data/models/user_preferences.dart';
+
 import '../../constants/app_strings.dart';
 import '../base/cache_base.dart';
 import '../cache/app_settings_cache.dart';
@@ -18,6 +20,8 @@ abstract class AppServices {
 
   late AppSettingsCache appSettingsCache;
   AppSettings appSettings = AppSettings();
+  final UserPreferences userPreferences = const UserPreferences();
+
   Map<String, bool> salonSettings = {
     AppStrings.disableCustomerInfoInputKey: false,
     AppStrings.bookWithoutServiceKey: true,

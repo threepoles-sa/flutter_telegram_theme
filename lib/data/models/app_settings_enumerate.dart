@@ -1,7 +1,17 @@
 /// Here are all enumerations for application settings
+/// Services order options
 /// Supported application languages
 /// Time formats
 /// Date format
+
+enum ServicesOrderOption {
+  mostSelling('most_selling'),
+  custom('custom');
+
+  const ServicesOrderOption(this.value);
+
+  final String value;
+}
 
 enum Language {
   ar('ar'),

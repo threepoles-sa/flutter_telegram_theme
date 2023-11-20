@@ -56,11 +56,11 @@ void main() async {
   final ApiBaseHelper apiBaseHelper = await ApiBaseHelper.instance();
 
   await SentryFlutter.init(
-    (options) {
+    (SentryFlutterOptions options) {
       options.dsn = Env.sentryUrl;
       options.tracesSampleRate = 1.0;
       options.enableTracing = true;
-      options.tracesSampler = (samplingContext) => 1;
+      options.tracesSampler = (SentrySamplingContext samplingContext) => 1;
       options.enableAutoPerformanceTracing = true;
       options.enableAutoSessionTracking = true;
     },

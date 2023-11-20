@@ -1,23 +1,8 @@
-import 'dart:convert';
-
-import '../../constants/app_constants.dart';
-
-enum OrderOption {
-  mostSelling('most_selling'),
-  custom('custom');
-
-  const OrderOption(this.value);
-
-  final String value;
-}
+import 'app_settings_enumerate.dart';
 
 class AppSettings {
-  final String language;
-  final String dateFormat;
-  final String timeFormat;
-
   // This settings for customize service order and service packages
-  final OrderOption orderOption;
+  final ServicesOrderOption servicesOrderOption;
 
   /// String => id of service
   /// Int => index of service
@@ -33,15 +18,12 @@ class AppSettings {
   Map<String, bool>? showcasesCheck;
 
   AppSettings({
-    this.language = 'ar',
-    this.dateFormat = kDefaultDateTimeFormat,
-    this.timeFormat = kDefaultTimeFormat,
-    this.orderOption = OrderOption.mostSelling,
+    this.servicesOrderOption = ServicesOrderOption.mostSelling,
     Map<String, int>? serviceOrder,
     Map<String, int>? servicePackageOrder,
     Map<String, int>? serviceCounter,
     Map<String, int>? servicePackageCounter,
-    Map<String, bool>? showcasesCheck,
+    this.showcasesCheck,
   }) {
     // Services order variables
     this.serviceOrder = serviceOrder ?? {};
@@ -52,31 +34,54 @@ class AppSettings {
     this.servicePackageCounter = servicePackageCounter ?? {};
   }
 
-  String toJson() => jsonEncode(toMap());
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is AppSettings &&
+          runtimeType == other.runtimeType &&
+          servicesOrderOption == other.servicesOrderOption &&
+          serviceOrder == other.serviceOrder &&
+          servicePackageOrder == other.servicePackageOrder &&
+          serviceCounter == other.serviceCounter &&
+          servicePackageCounter == other.servicePackageCounter &&
+          showcasesCheck == other.showcasesCheck);
 
-  factory AppSettings.fromJson(String data) {
-    if (data.isNotEmpty) {
-      return AppSettings.fromMap(jsonDecode(data));
-    } else {
-      return AppSettings(
-        language: kDefaultLanguage,
-        dateFormat: kDefaultDateTimeFormat,
-        timeFormat: kDefaultTimeFormat,
-      );
-    }
-  }
+  @override
+  int get hashCode =>
+      servicesOrderOption.hashCode ^
+      serviceOrder.hashCode ^
+      servicePackageOrder.hashCode ^
+      serviceCounter.hashCode ^
+      servicePackageCounter.hashCode ^
+      showcasesCheck.hashCode;
 
   @override
   String toString() {
-    return 'AppSettings{language: $language, dateFormat: $dateFormat, timeFormat: $timeFormat, orderOption: $orderOption, serviceOrder: $serviceOrder, servicePackageOrder: $servicePackageOrder}';
+    return 'AppSettings{ servicesOrderOption: $servicesOrderOption, serviceOrder: $serviceOrder, servicePackageOrder: $servicePackageOrder, serviceCounter: $serviceCounter, servicePackageCounter: $servicePackageCounter, showcasesCheck: $showcasesCheck,}';
+  }
+
+  AppSettings copyWith({
+    ServicesOrderOption? servicesOrderOption,
+    Map<String, int>? serviceOrder,
+    Map<String, int>? servicePackageOrder,
+    Map<String, int>? serviceCounter,
+    Map<String, int>? servicePackageCounter,
+    Map<String, bool>? showcasesCheck,
+  }) {
+    return AppSettings(
+      servicesOrderOption: servicesOrderOption ?? this.servicesOrderOption,
+      serviceOrder: serviceOrder ?? this.serviceOrder,
+      servicePackageOrder: servicePackageOrder ?? this.servicePackageOrder,
+      serviceCounter: serviceCounter ?? this.serviceCounter,
+      servicePackageCounter:
+          servicePackageCounter ?? this.servicePackageCounter,
+      showcasesCheck: showcasesCheck ?? this.showcasesCheck,
+    );
   }
 
   Map<String, dynamic> toMap() {
     return {
-      'language': language,
-      'dateFormat': dateFormat,
-      'timeFormat': timeFormat,
-      'orderOption': orderOption,
+      'servicesOrderOption': servicesOrderOption,
       'serviceOrder': serviceOrder,
       'servicePackageOrder': servicePackageOrder,
       'serviceCounter': serviceCounter,
@@ -87,10 +92,7 @@ class AppSettings {
 
   factory AppSettings.fromMap(Map<String, dynamic> map) {
     return AppSettings(
-      language: map['language'] as String,
-      dateFormat: map['dateFormat'] as String,
-      timeFormat: map['timeFormat'] as String,
-      orderOption: map['orderOption'] as OrderOption,
+      servicesOrderOption: map['servicesOrderOption'] as ServicesOrderOption,
       serviceOrder: map['serviceOrder'] as Map<String, int>,
       servicePackageOrder: map['servicePackageOrder'] as Map<String, int>,
       serviceCounter: map['serviceCounter'] as Map<String, int>,
@@ -99,55 +101,5 @@ class AppSettings {
     );
   }
 
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is AppSettings &&
-          runtimeType == other.runtimeType &&
-          language == other.language &&
-          dateFormat == other.dateFormat &&
-          timeFormat == other.timeFormat &&
-          orderOption == other.orderOption &&
-          serviceOrder == other.serviceOrder &&
-          servicePackageOrder == other.servicePackageOrder &&
-          serviceCounter == other.serviceCounter &&
-          servicePackageCounter == other.servicePackageCounter &&
-          showcasesCheck == other.showcasesCheck;
-
-  @override
-  int get hashCode =>
-      language.hashCode ^
-      dateFormat.hashCode ^
-      timeFormat.hashCode ^
-      orderOption.hashCode ^
-      serviceOrder.hashCode ^
-      servicePackageOrder.hashCode ^
-      serviceCounter.hashCode ^
-      servicePackageCounter.hashCode ^
-      showcasesCheck.hashCode;
-
-  AppSettings copyWith({
-    String? language,
-    String? dateFormat,
-    String? timeFormat,
-    OrderOption? orderOption,
-    Map<String, int>? serviceOrder,
-    Map<String, int>? servicePackageOrder,
-    Map<String, int>? serviceCounter,
-    Map<String, int>? servicePackageCounter,
-    Map<String, bool>? showcasesCheck,
-  }) {
-    return AppSettings(
-      language: language ?? this.language,
-      dateFormat: dateFormat ?? this.dateFormat,
-      timeFormat: timeFormat ?? this.timeFormat,
-      orderOption: orderOption ?? this.orderOption,
-      serviceOrder: serviceOrder ?? this.serviceOrder,
-      servicePackageOrder: servicePackageOrder ?? this.servicePackageOrder,
-      serviceCounter: serviceCounter ?? this.serviceCounter,
-      servicePackageCounter:
-          servicePackageCounter ?? this.servicePackageCounter,
-      showcasesCheck: showcasesCheck ?? this.showcasesCheck,
-    );
-  }
+//</editor-fold>
 }

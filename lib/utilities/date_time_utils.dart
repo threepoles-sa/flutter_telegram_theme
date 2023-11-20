@@ -1,22 +1,22 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+import 'package:salon_template/data/models/user_preferences.dart';
 
 import '../data/models/app_settings.dart';
 import '../data/models/appointment_period.dart';
 import '../data/models/booked_appointment.dart';
 
 class DateTimeUtilities {
-  static final appSettings = AppSettings();
-  static DateFormat timeFormat = DateFormat(appSettings.timeFormat);
-  static DateFormat dateFormat = DateFormat(appSettings.dateFormat);
+  static const UserPreferences userPreferences = UserPreferences();
+  static DateFormat timeFormat = DateFormat(userPreferences.timeFormat);
+  static DateFormat dateFormat = DateFormat(userPreferences.dateFormat);
 
   static DateTime dateTimeAsIs(DateTime? dateTime) => dateTime as DateTime;
 
   /// Sunday = 0, Monday = 1, Tuesday = 2 ...
   static int getCurrentWeekDayIndex() {
     int currentWeekIndex = DateTime.now().weekday;
-
     if (currentWeekIndex == 7) {
       currentWeekIndex = 0;
     }
