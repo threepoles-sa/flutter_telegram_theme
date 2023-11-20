@@ -1,3 +1,5 @@
+import 'package:salon_template/global.dart';
+
 import 'app_settings_enumerate.dart';
 
 class AppSettings {
@@ -92,12 +94,13 @@ class AppSettings {
 
   factory AppSettings.fromMap(Map<String, dynamic> map) {
     return AppSettings(
-      servicesOrderOption: map['servicesOrderOption'] as ServicesOrderOption,
-      serviceOrder: map['serviceOrder'] as Map<String, int>,
-      servicePackageOrder: map['servicePackageOrder'] as Map<String, int>,
-      serviceCounter: map['serviceCounter'] as Map<String, int>,
-      servicePackageCounter: map['servicePackageCounter'] as Map<String, int>,
-      showcasesCheck: map['showcasesCheck'] as Map<String, bool>,
+      servicesOrderOption:
+          map['servicesOrderOption'] ?? ServicesOrderOption.mostSelling,
+      serviceOrder: Map.from(map['serviceOrder'] ?? {}),
+      servicePackageOrder: Map.from(map['servicePackageOrder'] ?? {}),
+      serviceCounter: Map.from(map['serviceCounter'] ?? {}),
+      servicePackageCounter: Map.from(map['servicePackageCounter'] ?? {}),
+      showcasesCheck: map['showcasesCheck'],
     );
   }
 
