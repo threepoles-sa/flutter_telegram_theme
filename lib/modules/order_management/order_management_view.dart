@@ -1,8 +1,16 @@
 import 'package:auto_route/annotations.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:salon_template/constants/app_constants.dart';
+import 'package:salon_template/data/extensions/bloc_x.dart';
+import 'package:salon_template/data/extensions/build_context_x.dart';
+import 'package:salon_template/data/models/request_status.dart';
 import 'package:salon_template/global.dart';
+import 'package:salon_template/l10n/l10n_extension.dart';
+import 'package:salon_template/modules/order_management/bloc/order_management_bloc.dart';
 
 import '../../data/base/api_base.dart';
+import '../../widgets/IndicatorButton.dart';
 
 @RoutePage()
 class OrderManagementView extends StatefulWidget {
@@ -17,32 +25,70 @@ class _OrderManagementViewState extends State<OrderManagementView>
   @override
   Widget build(BuildContext context) {
     super.build(context);
-    return ListView(
-      children: [
-        // Image.asset('assets/images/person_placeholder.png'),
-        FutureBuilder(
-            future: ApiBaseHelper.instance(),
-            builder: ((context, value) {
-              if (value.data != null) {
-                final apiResponse = value.data?.get('comments');
 
-                return FutureBuilder(
-                    future: apiResponse,
-                    builder: ((context, value) {
-                      return Center(
-                        child: Text(
-                          value.data.toString(),
-                          style: Theme.of(context).textTheme.bodyMedium,
-                        ),
-                      );
-                    }));
-              } else {
-                return const Center(
-                  child: Text('NULL'),
-                );
-              }
-            })),
-      ],
+    final AppLocalizations l10n = context.l10n;
+    final TextTheme textTheme = context.textTheme;
+    final Size size = context.mediaQuery.size;
+
+    return Scaffold(
+      body: Container(
+        margin: kScaffoldPadding,
+        child: BlocProvider(
+          create: (context) => OrderManagementBloc(context.apiBaseHelper),
+          child: ListView(
+            physics: const BouncingScrollPhysics(),
+            children: [
+              // Refresh button
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 20.0),
+                child: BlocBuilder<OrderManagementBloc, OrderManagementState>(
+                  buildWhen: (previous, current) =>
+                      previous.buttonStatus != current.buttonStatus,
+                  builder: (context, state) => IndicatorButton(
+                    onPressed: () => context
+                        .read<OrderManagementBloc>()
+                        .add(const RequestData(RequestType.reloading)),
+                    isLoading: state.buttonStatus.isLoading,
+                    text: 'get',
+                  ),
+                ),
+              ),
+              BlocBuilder<OrderManagementBloc, OrderManagementState>(
+                buildWhen: (previous, current) =>
+                    current.values != previous.values,
+                builder: (context, state) {
+                  final String? values = state.values;
+
+                  if (state.requestStatus.isLoading ||
+                      state.requestStatus.isInitializing) {
+                    context
+                        .read<OrderManagementBloc>()
+                        .add(const RequestData(RequestType.initial));
+
+                    return const Center(
+                      child: CircularProgressIndicator(),
+                    );
+                  } else if (values != null) {
+                    return Center(
+                      child: Text(
+                        values.toString(),
+                        style: textTheme.bodyMedium,
+                      ),
+                    );
+                  } else {
+                    return Center(
+                      child: Text(
+                        l10n.not_exist,
+                        style: textTheme.titleMedium,
+                      ),
+                    );
+                  }
+                },
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 
