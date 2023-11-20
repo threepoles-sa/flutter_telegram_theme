@@ -50,6 +50,9 @@ class AppServicesImplementation extends AppServices {
   }
 
   @override
+  Future<void> signIn({required User user}) async => this.user = user;
+
+  @override
   Future<void> signOut() async {
     //Remove old data
     final CacheBase prefs = await CacheBase.instance();
@@ -102,7 +105,4 @@ class AppServicesImplementation extends AppServices {
     // await currentSalon.stream.first;
     // log("${currentSalon.value}");
   }
-
-  @override
-  Future<void> signIn({required User user}) async => this.user = user;
 }

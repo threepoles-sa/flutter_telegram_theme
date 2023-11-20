@@ -10,6 +10,7 @@ import 'package:salon_template/constants/app_strings.dart';
 import 'package:salon_template/constants/env.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/models/app_settings.dart';
+import 'package:salon_template/l10n/l10n_extension.dart';
 import 'package:sentry_flutter/sentry_flutter.dart';
 
 import 'data/base/api_base.dart';
@@ -63,7 +64,7 @@ void main() async {
       options.enableAutoPerformanceTracing = true;
       options.enableAutoSessionTracking = true;
     },
-    // Init your App.
+    // Init App.
     appRunner: () => runApp(
       DefaultAssetBundle(
         bundle: SentryAssetBundle(),
@@ -82,8 +83,6 @@ class MyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final appRouter = AppRouter();
-
     // Glue the SettingsController to the MaterialApp.
     //
     // The AnimatedBuilder Widget listens to the SettingsController for changes.
@@ -114,8 +113,7 @@ class MyApp extends StatelessWidget {
       //
       // The appTitle is defined in .arb files found in the localization
       // directory.
-      onGenerateTitle: (BuildContext context) =>
-          AppLocalizations.of(context)!.appTitle,
+      onGenerateTitle: (BuildContext context) => context.l10n.appTitle,
 
       // Define a light and dark color theme. Then, read the user's
       // preferred ThemeMode (light, dark, or system default) from the
@@ -123,7 +121,7 @@ class MyApp extends StatelessWidget {
       theme: AppTheme.basic,
       // Define a function to handle named routes in order to support
       // Flutter web url navigation and deep linking
-      routerConfig: appRouter.config(
+      routerConfig: AppRouter().config(
         navigatorObservers: () => [
           SentryNavigatorObserver(
             // autoFinishAfter: const Duration(seconds: 5),
