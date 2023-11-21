@@ -49,16 +49,21 @@ class AppServicesImplementation extends AppServices {
   }
 
   Future<void> loadAppSettings() async {
-    appSettingsCache = await AppSettingsCache.instance();
+    appSettingsCache = await AppSettingsCache.instance(userId: user?.id ?? '');
     appSettings = appSettingsCache.getAppSettings();
   }
 
   @override
-  Future<void> signIn({required User user}) async => this.user = user;
+  Future<void> signIn({required User user}) async {
+    this.user = user;
+
+    // Updating user id in cache object
+    appSettingsCache = await AppSettingsCache.instance(userId: user.id ?? '');
+  }
 
   @override
   Future<void> signOut() async {
-    //Remove old data
+    // Remove old data
     final CacheBase prefs = await CacheBase.instance();
     await prefs.removeAllCacheData();
   }

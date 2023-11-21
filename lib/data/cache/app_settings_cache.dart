@@ -1,13 +1,22 @@
+import 'dart:convert';
+
+import 'package:salon_template/data/models/user_preferences.dart';
+
 import '../base/cache_base.dart';
 import '../models/app_settings.dart';
+import '../models/switch_account_settings.dart';
 
 class AppSettingsCache {
-  late CacheBase _cacheService;
+  late final String _userId;
 
-  AppSettingsCache._();
+  late final CacheBase _cacheService;
 
-  static Future<AppSettingsCache> instance() async {
-    final AppSettingsCache instance = AppSettingsCache._();
+  AppSettingsCache._({required String userId}) {
+    _userId = userId;
+  }
+
+  static Future<AppSettingsCache> instance({String userId = ''}) async {
+    final AppSettingsCache instance = AppSettingsCache._(userId: userId);
     instance._cacheService = await CacheBase.instance();
     return instance;
   }
@@ -18,8 +27,30 @@ class AppSettingsCache {
       _cacheService.putBool('is_user_specialist', isUserSpecialist);
 
   AppSettings getAppSettings() =>
-      AppSettings.fromMap(_cacheService.getMap('app_settings'));
+      AppSettings.fromMap(_cacheService.getMap('$_userId-app_settings'));
 
   Future<void> updateAppSettings(AppSettings appSettings) async =>
-      await _cacheService.putMap('app_settings', appSettings.toMap());
+      await _cacheService.putMap('$_userId-app_settings', appSettings.toMap());
+
+  AppSettings getUserPreferences() =>
+      AppSettings.fromMap(_cacheService.getMap('user_preferences'));
+
+  Future<void> updateUserPreferences(UserPreferences userPreferences) async =>
+      await _cacheService.putMap('user_preferences', userPreferences.toJson());
+
+  SwitchAccountSettings? get getSwitchSettings {
+    String value = _cacheService.getString('switch_settings');
+
+    return value.isNotEmpty
+        ? SwitchAccountSettings.fromJson(jsonDecode(value))
+        : null;
+  }
+
+  Future<void> putSwitchSettings(
+          SwitchAccountSettings switchAccountSettings) async =>
+      await _cacheService.putString(
+          'switch_settings', jsonEncode(switchAccountSettings.toJson()));
+
+  Future<void> clearSwitchSettings() async =>
+      await _cacheService.removeKey('switch_settings');
 }
