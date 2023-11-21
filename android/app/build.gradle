@@ -72,5 +72,4 @@ dependencies {
     implementation "org.jetbrains.kotlin:kotlin-stdlib-jdk7:$kotlin_version"
 
     // Services
-    implementation 'com.appsflyer:af-android-sdk:6.12.2'
 }
