@@ -1,4 +1,3 @@
-import 'package:appsflyer_sdk/appsflyer_sdk.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
@@ -23,7 +22,7 @@ void main() async {
   Bloc.observer = SimpleBlocObserver();
 
   // if (kDebugMode) {
-  //   //Remove this method to stop OneSignal Debugging
+  //   // Remove this method to stop OneSignal Debugging
   //   OneSignal.Debug.setLogLevel(OSLogLevel.verbose);
   // }
 
@@ -31,24 +30,6 @@ void main() async {
   // OneSignal.initialize(Env.oneSignalKey);
   // // The promptForPushNotificationsWithUserResponse function will show the iOS or Android push notification prompt. We recommend removing the following code and instead using an In-App Message to prompt for notification permission
   // OneSignal.Notifications.requestPermission(true);
-
-  /* Initializing AppsFlyer */
-  // AppsFlyerOptions appsFlyerOptions = AppsFlyerOptions(
-  //   afDevKey: Env.appsFlyerKey,
-  //   appId: AppStrings.appId,
-  //   showDebug: true,
-  //   timeToWaitForATTUserAuthorization: 50,
-  //   // for iOS 14.5
-  //   // appInviteOneLink: oneLinkID, // Optional field
-  //   disableAdvertisingIdentifier: false,
-  //   // Optional field
-  //   disableCollectASA: false,
-  // ); // Optional field
-  // AppsflyerSdk appsflyerSdk = AppsflyerSdk(appsFlyerOptions);
-  // await appsflyerSdk.initSdk(
-  //     registerConversionDataCallback: true,
-  //     registerOnAppOpenAttributionCallback: true,
-  //     registerOnDeepLinkingCallback: true);
 
   GetIt.I.registerSingletonAsync<AppServices>(
     () async => await AppServicesImplementation.init(),

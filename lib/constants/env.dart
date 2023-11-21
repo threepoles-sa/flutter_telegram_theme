@@ -15,7 +15,4 @@ final class Env {
 
   @EnviedField(varName: 'ONE_SIGNAL_KEY')
   static String oneSignalKey = _Env.oneSignalKey;
-
-  @EnviedField(varName: 'APPSFLYER_KEY')
-  static String appsFlyerKey = _Env.appsFlyerKey;
 }
