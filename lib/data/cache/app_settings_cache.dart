@@ -26,17 +26,21 @@ class AppSettingsCache {
   Future<void> putUserType({required bool isUserSpecialist}) async =>
       _cacheService.putBool('is_user_specialist', isUserSpecialist);
 
-  AppSettings getAppSettings() =>
-      AppSettings.fromMap(_cacheService.getMap('$_userId-app_settings'));
+  AppSettings getAppSettings({String? userId}) => AppSettings.fromMap(
+      _cacheService.getMap('${userId ?? _userId}-app_settings'));
 
-  Future<void> updateAppSettings(AppSettings appSettings) async =>
-      await _cacheService.putMap('$_userId-app_settings', appSettings.toMap());
+  Future<void> updateAppSettings(AppSettings appSettings,
+          {String? userId}) async =>
+      await _cacheService.putMap(
+          '${userId ?? _userId}-app_settings', appSettings.toMap());
 
-  AppSettings getUserPreferences() =>
-      AppSettings.fromMap(_cacheService.getMap('user_preferences'));
+  AppSettings getUserPreferences({String? userId}) => AppSettings.fromMap(
+      _cacheService.getMap('${userId ?? _userId}-user_preferences'));
 
-  Future<void> updateUserPreferences(UserPreferences userPreferences) async =>
-      await _cacheService.putMap('user_preferences', userPreferences.toJson());
+  Future<void> updateUserPreferences(UserPreferences userPreferences,
+          {String? userId}) async =>
+      await _cacheService.putMap(
+          '${userId ?? _userId}-user_preferences', userPreferences.toJson());
 
   SwitchAccountSettings? get getSwitchSettings {
     String value = _cacheService.getString('switch_settings');

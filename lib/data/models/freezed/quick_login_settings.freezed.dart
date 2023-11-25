@@ -21,11 +21,18 @@ QuickLoginSettings _$QuickLoginSettingsFromJson(Map<String, dynamic> json) {
 /// @nodoc
 mixin _$QuickLoginSettings {
   String get salonId => throw _privateConstructorUsedError;
-  bool get isUserSpecialist => throw _privateConstructorUsedError;
-  bool get isMainAccountLogged => throw _privateConstructorUsedError;
-  bool get isQuickLoginEnable => throw _privateConstructorUsedError;
   String? get phoneNumber => throw _privateConstructorUsedError;
   String? get specialistId => throw _privateConstructorUsedError;
+  bool get isUserSpecialist => throw _privateConstructorUsedError;
+
+  /// The user who enabled the quick login feature on the device
+  bool get isMainAccountLogged => throw _privateConstructorUsedError;
+
+  /// Is there any account logged either a main account or a switched account
+  bool get isOtherAccountsLogged => throw _privateConstructorUsedError;
+
+  /// Is the quick login feature enabled on this device
+  bool get isQuickLoginEnable => throw _privateConstructorUsedError;
 
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
   @JsonKey(ignore: true)
@@ -41,11 +48,12 @@ abstract class $QuickLoginSettingsCopyWith<$Res> {
   @useResult
   $Res call(
       {String salonId,
+      String? phoneNumber,
+      String? specialistId,
       bool isUserSpecialist,
       bool isMainAccountLogged,
-      bool isQuickLoginEnable,
-      String? phoneNumber,
-      String? specialistId});
+      bool isOtherAccountsLogged,
+      bool isQuickLoginEnable});
 }
 
 /// @nodoc
@@ -62,29 +70,18 @@ class _$QuickLoginSettingsCopyWithImpl<$Res, $Val extends QuickLoginSettings>
   @override
   $Res call({
     Object? salonId = null,
-    Object? isUserSpecialist = null,
-    Object? isMainAccountLogged = null,
-    Object? isQuickLoginEnable = null,
     Object? phoneNumber = freezed,
     Object? specialistId = freezed,
+    Object? isUserSpecialist = null,
+    Object? isMainAccountLogged = null,
+    Object? isOtherAccountsLogged = null,
+    Object? isQuickLoginEnable = null,
   }) {
     return _then(_value.copyWith(
       salonId: null == salonId
           ? _value.salonId
           : salonId // ignore: cast_nullable_to_non_nullable
               as String,
-      isUserSpecialist: null == isUserSpecialist
-          ? _value.isUserSpecialist
-          : isUserSpecialist // ignore: cast_nullable_to_non_nullable
-              as bool,
-      isMainAccountLogged: null == isMainAccountLogged
-          ? _value.isMainAccountLogged
-          : isMainAccountLogged // ignore: cast_nullable_to_non_nullable
-              as bool,
-      isQuickLoginEnable: null == isQuickLoginEnable
-          ? _value.isQuickLoginEnable
-          : isQuickLoginEnable // ignore: cast_nullable_to_non_nullable
-              as bool,
       phoneNumber: freezed == phoneNumber
           ? _value.phoneNumber
           : phoneNumber // ignore: cast_nullable_to_non_nullable
@@ -93,6 +90,22 @@ class _$QuickLoginSettingsCopyWithImpl<$Res, $Val extends QuickLoginSettings>
           ? _value.specialistId
           : specialistId // ignore: cast_nullable_to_non_nullable
               as String?,
+      isUserSpecialist: null == isUserSpecialist
+          ? _value.isUserSpecialist
+          : isUserSpecialist // ignore: cast_nullable_to_non_nullable
+              as bool,
+      isMainAccountLogged: null == isMainAccountLogged
+          ? _value.isMainAccountLogged
+          : isMainAccountLogged // ignore: cast_nullable_to_non_nullable
+              as bool,
+      isOtherAccountsLogged: null == isOtherAccountsLogged
+          ? _value.isOtherAccountsLogged
+          : isOtherAccountsLogged // ignore: cast_nullable_to_non_nullable
+              as bool,
+      isQuickLoginEnable: null == isQuickLoginEnable
+          ? _value.isQuickLoginEnable
+          : isQuickLoginEnable // ignore: cast_nullable_to_non_nullable
+              as bool,
     ) as $Val);
   }
 }
@@ -107,11 +120,12 @@ abstract class _$$QuickLoginSettingsImplCopyWith<$Res>
   @useResult
   $Res call(
       {String salonId,
+      String? phoneNumber,
+      String? specialistId,
       bool isUserSpecialist,
       bool isMainAccountLogged,
-      bool isQuickLoginEnable,
-      String? phoneNumber,
-      String? specialistId});
+      bool isOtherAccountsLogged,
+      bool isQuickLoginEnable});
 }
 
 /// @nodoc
@@ -126,29 +140,18 @@ class __$$QuickLoginSettingsImplCopyWithImpl<$Res>
   @override
   $Res call({
     Object? salonId = null,
-    Object? isUserSpecialist = null,
-    Object? isMainAccountLogged = null,
-    Object? isQuickLoginEnable = null,
     Object? phoneNumber = freezed,
     Object? specialistId = freezed,
+    Object? isUserSpecialist = null,
+    Object? isMainAccountLogged = null,
+    Object? isOtherAccountsLogged = null,
+    Object? isQuickLoginEnable = null,
   }) {
     return _then(_$QuickLoginSettingsImpl(
       salonId: null == salonId
           ? _value.salonId
           : salonId // ignore: cast_nullable_to_non_nullable
               as String,
-      isUserSpecialist: null == isUserSpecialist
-          ? _value.isUserSpecialist
-          : isUserSpecialist // ignore: cast_nullable_to_non_nullable
-              as bool,
-      isMainAccountLogged: null == isMainAccountLogged
-          ? _value.isMainAccountLogged
-          : isMainAccountLogged // ignore: cast_nullable_to_non_nullable
-              as bool,
-      isQuickLoginEnable: null == isQuickLoginEnable
-          ? _value.isQuickLoginEnable
-          : isQuickLoginEnable // ignore: cast_nullable_to_non_nullable
-              as bool,
       phoneNumber: freezed == phoneNumber
           ? _value.phoneNumber
           : phoneNumber // ignore: cast_nullable_to_non_nullable
@@ -157,6 +160,22 @@ class __$$QuickLoginSettingsImplCopyWithImpl<$Res>
           ? _value.specialistId
           : specialistId // ignore: cast_nullable_to_non_nullable
               as String?,
+      isUserSpecialist: null == isUserSpecialist
+          ? _value.isUserSpecialist
+          : isUserSpecialist // ignore: cast_nullable_to_non_nullable
+              as bool,
+      isMainAccountLogged: null == isMainAccountLogged
+          ? _value.isMainAccountLogged
+          : isMainAccountLogged // ignore: cast_nullable_to_non_nullable
+              as bool,
+      isOtherAccountsLogged: null == isOtherAccountsLogged
+          ? _value.isOtherAccountsLogged
+          : isOtherAccountsLogged // ignore: cast_nullable_to_non_nullable
+              as bool,
+      isQuickLoginEnable: null == isQuickLoginEnable
+          ? _value.isQuickLoginEnable
+          : isQuickLoginEnable // ignore: cast_nullable_to_non_nullable
+              as bool,
     ));
   }
 }
@@ -166,11 +185,12 @@ class __$$QuickLoginSettingsImplCopyWithImpl<$Res>
 class _$QuickLoginSettingsImpl implements _QuickLoginSettings {
   const _$QuickLoginSettingsImpl(
       {required this.salonId,
+      this.phoneNumber,
+      this.specialistId,
       required this.isUserSpecialist,
       required this.isMainAccountLogged,
-      this.isQuickLoginEnable = true,
-      this.phoneNumber,
-      this.specialistId});
+      this.isOtherAccountsLogged = true,
+      this.isQuickLoginEnable = true});
 
   factory _$QuickLoginSettingsImpl.fromJson(Map<String, dynamic> json) =>
       _$$QuickLoginSettingsImplFromJson(json);
@@ -178,20 +198,29 @@ class _$QuickLoginSettingsImpl implements _QuickLoginSettings {
   @override
   final String salonId;
   @override
-  final bool isUserSpecialist;
-  @override
-  final bool isMainAccountLogged;
-  @override
-  @JsonKey()
-  final bool isQuickLoginEnable;
-  @override
   final String? phoneNumber;
   @override
   final String? specialistId;
+  @override
+  final bool isUserSpecialist;
+
+  /// The user who enabled the quick login feature on the device
+  @override
+  final bool isMainAccountLogged;
+
+  /// Is there any account logged either a main account or a switched account
+  @override
+  @JsonKey()
+  final bool isOtherAccountsLogged;
+
+  /// Is the quick login feature enabled on this device
+  @override
+  @JsonKey()
+  final bool isQuickLoginEnable;
 
   @override
   String toString() {
-    return 'QuickLoginSettings(salonId: $salonId, isUserSpecialist: $isUserSpecialist, isMainAccountLogged: $isMainAccountLogged, isQuickLoginEnable: $isQuickLoginEnable, phoneNumber: $phoneNumber, specialistId: $specialistId)';
+    return 'QuickLoginSettings(salonId: $salonId, phoneNumber: $phoneNumber, specialistId: $specialistId, isUserSpecialist: $isUserSpecialist, isMainAccountLogged: $isMainAccountLogged, isOtherAccountsLogged: $isOtherAccountsLogged, isQuickLoginEnable: $isQuickLoginEnable)';
   }
 
   @override
@@ -200,22 +229,31 @@ class _$QuickLoginSettingsImpl implements _QuickLoginSettings {
         (other.runtimeType == runtimeType &&
             other is _$QuickLoginSettingsImpl &&
             (identical(other.salonId, salonId) || other.salonId == salonId) &&
+            (identical(other.phoneNumber, phoneNumber) ||
+                other.phoneNumber == phoneNumber) &&
+            (identical(other.specialistId, specialistId) ||
+                other.specialistId == specialistId) &&
             (identical(other.isUserSpecialist, isUserSpecialist) ||
                 other.isUserSpecialist == isUserSpecialist) &&
             (identical(other.isMainAccountLogged, isMainAccountLogged) ||
                 other.isMainAccountLogged == isMainAccountLogged) &&
+            (identical(other.isOtherAccountsLogged, isOtherAccountsLogged) ||
+                other.isOtherAccountsLogged == isOtherAccountsLogged) &&
             (identical(other.isQuickLoginEnable, isQuickLoginEnable) ||
-                other.isQuickLoginEnable == isQuickLoginEnable) &&
-            (identical(other.phoneNumber, phoneNumber) ||
-                other.phoneNumber == phoneNumber) &&
-            (identical(other.specialistId, specialistId) ||
-                other.specialistId == specialistId));
+                other.isQuickLoginEnable == isQuickLoginEnable));
   }
 
   @JsonKey(ignore: true)
   @override
-  int get hashCode => Object.hash(runtimeType, salonId, isUserSpecialist,
-      isMainAccountLogged, isQuickLoginEnable, phoneNumber, specialistId);
+  int get hashCode => Object.hash(
+      runtimeType,
+      salonId,
+      phoneNumber,
+      specialistId,
+      isUserSpecialist,
+      isMainAccountLogged,
+      isOtherAccountsLogged,
+      isQuickLoginEnable);
 
   @JsonKey(ignore: true)
   @override
@@ -235,11 +273,12 @@ class _$QuickLoginSettingsImpl implements _QuickLoginSettings {
 abstract class _QuickLoginSettings implements QuickLoginSettings {
   const factory _QuickLoginSettings(
       {required final String salonId,
+      final String? phoneNumber,
+      final String? specialistId,
       required final bool isUserSpecialist,
       required final bool isMainAccountLogged,
-      final bool isQuickLoginEnable,
-      final String? phoneNumber,
-      final String? specialistId}) = _$QuickLoginSettingsImpl;
+      final bool isOtherAccountsLogged,
+      final bool isQuickLoginEnable}) = _$QuickLoginSettingsImpl;
 
   factory _QuickLoginSettings.fromJson(Map<String, dynamic> json) =
       _$QuickLoginSettingsImpl.fromJson;
@@ -247,15 +286,23 @@ abstract class _QuickLoginSettings implements QuickLoginSettings {
   @override
   String get salonId;
   @override
-  bool get isUserSpecialist;
-  @override
-  bool get isMainAccountLogged;
-  @override
-  bool get isQuickLoginEnable;
-  @override
   String? get phoneNumber;
   @override
   String? get specialistId;
+  @override
+  bool get isUserSpecialist;
+  @override
+
+  /// The user who enabled the quick login feature on the device
+  bool get isMainAccountLogged;
+  @override
+
+  /// Is there any account logged either a main account or a switched account
+  bool get isOtherAccountsLogged;
+  @override
+
+  /// Is the quick login feature enabled on this device
+  bool get isQuickLoginEnable;
   @override
   @JsonKey(ignore: true)
   _$$QuickLoginSettingsImplCopyWith<_$QuickLoginSettingsImpl> get copyWith =>

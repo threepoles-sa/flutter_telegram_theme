@@ -49,5 +49,17 @@ class CacheBase {
   Future<void> removeKey(String key) async => await _prefs?.remove(key);
 
   /// Clear all key
-  Future<void> removeAllCacheData() async => await _prefs?.clear();
+  /// Expect quick_login_settings
+  Future<void> removeAllCacheData() async {
+    /*
+    * Expect
+    * quick_login_settings
+    * */
+    final String quickLoginSettings = getString('quick_login_settings');
+
+    // Clear all key
+    await _prefs?.clear();
+
+    await putString('quick_login_settings', quickLoginSettings);
+  }
 }
