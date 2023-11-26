@@ -145,8 +145,8 @@ class DateTimeUtilities {
     return periods;
   }
 
-  /// Returns month name of dateTime object
-  static String getMonthName(DateTime dateTime) {
+  /// Returns month name from DateTime object
+  static String getMonthNameFromDT(DateTime dateTime) {
     return DateFormat('MMMM').format(dateTime);
   }
 
@@ -219,4 +219,46 @@ class DateTimeUtilities {
         .replaceFirst('AM', AppLocalizations.of(context)!.am)
         .replaceFirst('PM', AppLocalizations.of(context)!.pm);
   }
+
+  static String? getMonthName({required String local, required String month}) {
+    return local == 'ar' ? arMonths[month] : enMonths[month];
+  }
+
+  static String? getMonthNameFromIndex(
+      {required String local, required int month}) {
+    final int monthIndex = month++;
+    return local == 'ar'
+        ? arMonths.values.toList()[monthIndex]
+        : enMonths.values.toList()[monthIndex];
+  }
+
+  static final Map<String, String> arMonths = {
+    "January": "يناير",
+    "February": "فبراير",
+    "March": "مارس",
+    "April": "أبريل",
+    "May": "مايو",
+    "June": "يونيو",
+    "July": "يوليو",
+    "August": "أغسطس",
+    "September": "سبتمبر",
+    "October": "أكتوبر",
+    "November": "نوفمبر",
+    "December": "ديسمبر",
+  };
+
+  static final Map<String, String> enMonths = {
+    "January": "January",
+    "February": "February",
+    "March": "March",
+    "April": "April",
+    "May": "May",
+    "June": "June",
+    "July": "July",
+    "August": "August",
+    "September": "September",
+    "October": "October",
+    "November": "November",
+    "December": "December",
+  };
 }
