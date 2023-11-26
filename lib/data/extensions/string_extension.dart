@@ -1,4 +1,15 @@
+import '../../utilities/string_utils.dart';
+
 extension StringExtension on String {
+  /// capitalize the String
+  String get capitalize => StringUtils.capitalize(this);
+
+  /// Capitalize the first letter of the String
+  String get capitalizeFirst => StringUtils.capitalizeFirst(this);
+
+  /// remove all whitespace from the String
+  String get removeAllWhitespace => StringUtils.removeAllWhitespace(this);
+
   String get formatPhoneNumber {
     int removeExtra = 0;
 
