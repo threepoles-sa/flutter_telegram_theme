@@ -7,8 +7,8 @@ class SalonDataCache {
   late CacheBase _cacheService;
 
   /// Class keys
-  final String salonKey = 'salon';
-  final String idKey = 'salon_id';
+  final String _salonKey = 'salon';
+  final String _idKey = 'salon_id';
 
   SalonDataCache._();
 
@@ -19,32 +19,32 @@ class SalonDataCache {
   }
 
   Salon getSalon() {
-    return Salon.fromJson(jsonDecode(_cacheService.getString(salonKey)));
+    return Salon.fromJson(jsonDecode(_cacheService.getString(_salonKey)));
   }
 
   Future<void> putSalon(Salon salon) async {
     putSalonId(salon.id ?? '');
 
     return _cacheService.putString(
-        salonKey,
+        _salonKey,
         jsonEncode(
           salon.toJson(),
         ));
   }
 
   bool isSalonExist() {
-    return _cacheService.isKeyExist(salonKey);
+    return _cacheService.isKeyExist(_salonKey);
   }
 
   bool isSalonIdExist() {
-    return _cacheService.isKeyExist(idKey);
+    return _cacheService.isKeyExist(_idKey);
   }
 
   String getSalonId() {
-    return _cacheService.getString(idKey);
+    return _cacheService.getString(_idKey);
   }
 
   Future<void> putSalonId(String id) async {
-    return _cacheService.putString(idKey, id);
+    return _cacheService.putString(_idKey, id);
   }
 }

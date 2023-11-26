@@ -74,7 +74,7 @@ class AppServicesImplementation extends AppServices {
     appSettings = newAppSettings;
 
     // Updating in cache
-    await appSettingsCache.updateAppSettings(appSettings);
+    await appSettingsCache.putAppSettings(appSettings);
   }
 
   @override

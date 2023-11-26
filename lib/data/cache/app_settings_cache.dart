@@ -29,7 +29,7 @@ class AppSettingsCache {
   AppSettings getAppSettings({String? userId}) => AppSettings.fromMap(
       _cacheService.getMap('${userId ?? _userId}-app_settings'));
 
-  Future<void> updateAppSettings(AppSettings appSettings,
+  Future<void> putAppSettings(AppSettings appSettings,
           {String? userId}) async =>
       await _cacheService.putMap(
           '${userId ?? _userId}-app_settings', appSettings.toMap());
@@ -37,7 +37,7 @@ class AppSettingsCache {
   AppSettings getUserPreferences({String? userId}) => AppSettings.fromMap(
       _cacheService.getMap('${userId ?? _userId}-user_preferences'));
 
-  Future<void> updateUserPreferences(UserPreferences userPreferences,
+  Future<void> putUserPreferences(UserPreferences userPreferences,
           {String? userId}) async =>
       await _cacheService.putMap(
           '${userId ?? _userId}-user_preferences', userPreferences.toJson());
