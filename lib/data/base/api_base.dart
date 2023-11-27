@@ -6,6 +6,7 @@ import 'package:dio_cache_interceptor/dio_cache_interceptor.dart';
 import 'package:dio_cache_interceptor_hive_store/dio_cache_interceptor_hive_store.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:salon_template/constants/env.dart';
+import 'package:salon_template/global.dart';
 import 'package:sentry_flutter/sentry_flutter.dart';
 import '../repositories/error_handler/api_exceptions.dart';
 
@@ -82,8 +83,8 @@ class ApiBaseHelper {
     Map<String, dynamic>? queryParams,
     dynamic data,
   }) async {
-    final hub = Sentry.clone();
-    final transaction = Sentry.startTransaction(
+    final Hub hub = Sentry.clone();
+    final ISentrySpan transaction = Sentry.startTransaction(
       endpoint,
       method.name,
       bindToScope: true,
@@ -106,6 +107,12 @@ class ApiBaseHelper {
     } on DioException catch (error, stackTrace) {
       await hub.captureException(
         error,
+        stackTrace: stackTrace,
+      );
+
+      logger.e(
+        'Message: ${error.message}\n${error.response}',
+        error: error,
         stackTrace: stackTrace,
       );
       // transaction.finish(endTimestamp: DateTime.now());
