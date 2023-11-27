@@ -61,7 +61,7 @@ class AppServicesImplementation extends AppServices {
 
   @override
   Future<void> updateAppSettings(AppSettings newAppSettings) async {
-    // Updating in app service
+    // Updating in locale
     appSettings = newAppSettings;
 
     // Updating in cache

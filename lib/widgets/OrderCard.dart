@@ -14,11 +14,11 @@ class OrderCard extends StatelessWidget {
   final radius = const BorderRadius.all(Radius.circular(kRadius));
 
   const OrderCard({
-    Key? key,
+    super.key,
     this.onPress,
     required this.appointment,
     required this.specialistName,
-  }) : super(key: key);
+  });
 
   final horizontalPadding = const EdgeInsets.symmetric(horizontal: 8.0);
   final defaultPadding = const EdgeInsets.all(8.0);
@@ -110,9 +110,9 @@ class OrderCard extends StatelessWidget {
       child: Material(
         // color: kItemBackgroundColor,
         elevation: 0,
-        shape: RoundedRectangleBorder(
+        shape: const RoundedRectangleBorder(
           borderRadius: radius,
-          side: const BorderSide(color: kCardBorderColor, width: 1),
+          side: BorderSide(color: kCardBorderColor, width: 1),
         ),
         child: Container(
           // padding: const EdgeInsets.all(8.0),

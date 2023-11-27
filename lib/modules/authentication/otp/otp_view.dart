@@ -1,4 +1,3 @@
-import 'package:auto_route/annotations.dart';
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -12,7 +11,6 @@ import 'package:salon_template/modules/authentication/otp/bloc/otp_bloc.dart';
 import 'package:salon_template/routes/app_router.dart';
 
 import '../../../constants/app_constants.dart';
-import '../../../helper/CustomSnakBar.dart';
 import '../../../l10n/l10n_extension.dart';
 import '../../../widgets/IndicatorButton.dart';
 

@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
-import 'package:salon_template/global.dart';
 import 'package:salon_template/l10n/l10n_extension.dart';
 
 import '../../constants/app_constants.dart';

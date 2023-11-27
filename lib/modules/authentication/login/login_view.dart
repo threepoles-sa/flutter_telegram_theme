@@ -1,15 +1,11 @@
-import 'package:auto_route/annotations.dart';
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl_phone_field/countries.dart';
 import 'package:intl_phone_field/intl_phone_field.dart';
 import 'package:intl_phone_field/phone_number.dart';
-import 'package:salon_template/data/base/api_base.dart';
 import 'package:salon_template/data/extensions/bloc_build_context_x.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
-import 'package:salon_template/global.dart';
 import 'package:salon_template/helper/CustomSnakBar.dart';
 import 'package:salon_template/routes/app_router.dart';
 import 'package:salon_template/utilities/app_functions.dart';

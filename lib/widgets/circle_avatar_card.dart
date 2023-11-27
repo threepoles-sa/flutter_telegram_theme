@@ -9,12 +9,11 @@ class CircleAvatarCard extends StatelessWidget {
   final bool selected;
 
   const CircleAvatarCard(
-      {Key? key,
+      {super.key,
       required this.imageURL,
       required this.title,
       required this.selected,
-      this.subtitle})
-      : super(key: key);
+      this.subtitle});
 
   final cardConstraints = const BoxConstraints(minWidth: 130);
 

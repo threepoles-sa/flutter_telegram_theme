@@ -1,5 +1,3 @@
-import 'package:salon_template/global.dart';
-
 import 'app_settings_enumerate.dart';
 
 class AppSettings {

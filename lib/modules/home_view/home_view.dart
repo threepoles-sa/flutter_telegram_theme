@@ -3,11 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:responsive_framework/responsive_framework.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
-import 'package:salon_template/global.dart';
 import 'package:salon_template/helper/responsive_helper.dart';
 import 'package:salon_template/routes/app_router.dart';
-
-import '../../widgets/animated_widget.dart';
 
 @RoutePage()
 class HomeView extends StatefulWidget {
@@ -76,7 +73,7 @@ class _HomeViewState extends State<HomeView>
                     return snapshot.hasData
                         ? Text(
                             "Updated to 2: ${(snapshot.data as PackageInfo).version}")
-                        : Text('Loading');
+                        : const Text('Loading');
                   },
                 ),
               ],

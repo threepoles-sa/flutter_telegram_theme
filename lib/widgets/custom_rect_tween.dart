@@ -5,9 +5,9 @@ import 'package:flutter/material.dart';
 class CustomRectTween extends RectTween {
   /// {@macro custom_rect_tween}
   CustomRectTween({
-    Rect? begin,
-    Rect? end,
-  }) : super(begin: begin, end: end);
+    super.begin,
+    super.end,
+  });
 
   @override
   Rect lerp(double t) {

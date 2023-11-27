@@ -35,7 +35,7 @@ class OtpBloc extends Bloc<OtpEvent, OtpState> {
       // Updating locale data
       await GetIt.I<AppServices>().signIn(user: const User());
       emit(otpSate.copyWith(requestStatus: RequestStatus.success));
-    } on Exception catch (e) {
+    } on Exception {
       emit(otpSate.copyWith(requestStatus: RequestStatus.failure));
     }
   }

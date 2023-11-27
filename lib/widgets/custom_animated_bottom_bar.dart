@@ -4,7 +4,7 @@ import '../constants/app_constants.dart';
 
 class CustomAnimatedBottomBar extends StatelessWidget {
   const CustomAnimatedBottomBar({
-    Key? key,
+    super.key,
     this.selectedIndex = 0,
     this.showElevation = true,
     this.iconSize = 24,
@@ -18,8 +18,7 @@ class CustomAnimatedBottomBar extends StatelessWidget {
     this.curve = Curves.linear,
     this.onActionItemSelected,
     this.decoration,
-  })  : assert(items.length >= 2 && items.length <= 5),
-        super(key: key);
+  }) : assert(items.length >= 2 && items.length <= 5);
 
   final int selectedIndex;
   final double iconSize;
@@ -90,7 +89,6 @@ class _ItemWidget extends StatelessWidget {
   final Widget? salonImage;
 
   const _ItemWidget({
-    Key? key,
     required this.item,
     required this.isSelected,
     required this.backgroundColor,
@@ -100,7 +98,7 @@ class _ItemWidget extends StatelessWidget {
     this.curve = Curves.linear,
     this.salonImage,
     required this.isActionButton,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {

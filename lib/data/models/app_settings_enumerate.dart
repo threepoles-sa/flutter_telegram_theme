@@ -3,6 +3,7 @@
 /// Supported application languages
 /// Time formats
 /// Date format
+library;
 
 enum ServicesOrderOption {
   mostSelling('most_selling'),

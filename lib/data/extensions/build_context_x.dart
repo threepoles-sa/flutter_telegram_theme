@@ -1,7 +1,6 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'package:responsive_framework/responsive_breakpoints.dart';
-import 'package:salon_template/data/base/api_base.dart';
 
 extension BuildContextX on BuildContext {
   ThemeData get appTheme => Theme.of(this);

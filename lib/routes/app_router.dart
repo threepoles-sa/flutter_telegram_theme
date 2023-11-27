@@ -1,6 +1,5 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
-import 'package:salon_template/global.dart';
 
 import '../modules/authentication/login/login_view.dart';
 import '../modules/authentication/otp/otp_view.dart';

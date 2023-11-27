@@ -11,14 +11,13 @@ class ItemCard extends StatelessWidget {
   final Color? borderColor;
 
   const ItemCard(
-      {Key? key,
+      {super.key,
       required this.selected,
       required this.title,
       this.available = true,
       this.selectedColor,
       this.selectedTextColor,
-      this.borderColor})
-      : super(key: key);
+      this.borderColor});
 
   @override
   Widget build(BuildContext context) {

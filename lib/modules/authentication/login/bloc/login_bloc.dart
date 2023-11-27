@@ -41,7 +41,7 @@ class LoginBloc extends Bloc<LoginEvent, LoginState> {
       // Updating locale data
       GetIt.I<AppServices>().user = const User();
       emit(loginState.copyWith(loginStatus: LoginStatus.success));
-    } on Exception catch (e) {
+    } on Exception {
       emit(loginState.copyWith(loginStatus: LoginStatus.failure));
     }
   }

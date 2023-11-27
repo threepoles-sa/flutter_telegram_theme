@@ -9,7 +9,7 @@ class Failure extends Equatable {
 }
 
 class ServerFailure extends Failure {
-  const ServerFailure({required String message}) : super(message: message);
+  const ServerFailure({required super.message});
 } // for remote data
 
 class EmptyFailure extends Failure {
@@ -17,5 +17,5 @@ class EmptyFailure extends Failure {
 } // for remote data
 
 class LocationFailure extends Failure {
-  const LocationFailure({required String message}) : super(message: message);
+  const LocationFailure({required super.message});
 } // for location failures

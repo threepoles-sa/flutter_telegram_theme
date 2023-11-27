@@ -3,10 +3,7 @@ import 'dart:async';
 import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
 import 'package:salon_template/data/base/api_base.dart';
-import 'package:salon_template/global.dart';
-import 'package:salon_template/modules/authentication/login/bloc/login_bloc.dart';
 
-import '../../../data/models/request_status.dart';
 import '../../../data/models/request_status.dart';
 
 part 'order_management_event.dart';

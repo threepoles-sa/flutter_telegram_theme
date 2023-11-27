@@ -12,14 +12,13 @@ class IndicatorButton extends StatelessWidget {
   final double buttonRadius;
 
   IndicatorButton(
-      {Key? key,
+      {super.key,
       required this.onPressed,
       required this.isLoading,
       required this.text,
       this.alignment,
       this.isEnabled = true,
-      this.buttonRadius = 10})
-      : super(key: key);
+      this.buttonRadius = 10});
 
   @override
   Widget build(BuildContext context) {

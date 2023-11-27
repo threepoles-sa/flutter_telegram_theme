@@ -1,15 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:get_it/get_it.dart';
-import 'package:onesignal_flutter/onesignal_flutter.dart';
 import 'package:responsive_framework/responsive_framework.dart';
-import 'package:salon_template/constants/app_strings.dart';
 import 'package:salon_template/constants/env.dart';
 import 'package:salon_template/data/base/cache_base.dart';
 import 'package:salon_template/data/models/app_services.dart';
-import 'package:salon_template/data/models/app_settings.dart';
 import 'package:salon_template/l10n/l10n_extension.dart';
 import 'package:sentry_flutter/sentry_flutter.dart';
 

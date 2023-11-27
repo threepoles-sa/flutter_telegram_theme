@@ -35,7 +35,7 @@ class CustomListTile extends StatelessWidget {
   final Alignment? titleAlignment;
 
   const CustomListTile({
-    Key? key,
+    super.key,
     this.leading,
     this.trailing,
     this.title,
@@ -66,7 +66,7 @@ class CustomListTile extends StatelessWidget {
     this.leadingPadding,
     this.image,
     this.titleAlignment,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {
