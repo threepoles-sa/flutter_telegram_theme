@@ -2,6 +2,7 @@ import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:responsive_framework/responsive_framework.dart';
+import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/global.dart';
 import 'package:salon_template/helper/responsive_helper.dart';
 import 'package:salon_template/routes/app_router.dart';
@@ -22,7 +23,7 @@ class _HomeViewState extends State<HomeView>
   Widget build(BuildContext context) {
     super.build(context);
 
-    final appRouter = AutoRouter.of(context);
+    final StackRouter appRouter = context.appRouter;
 
     return Scaffold(
       body: SafeArea(
@@ -41,7 +42,7 @@ class _HomeViewState extends State<HomeView>
                   children: [
                     ResponsiveRowColumnItem(
                         child: Text(
-                      'isTablet: ${ResponsiveBreakpoints.of(context).isTablet}',
+                      'isTablet: ${context.isTablet}',
                       style: TextStyle(
                           fontSize:
                               ResponsiveHelper.getSmallTitleSize(context)),

@@ -3,7 +3,7 @@ import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:pinput/pinput.dart';
-import 'package:salon_template/data/extensions/bloc_x.dart';
+import 'package:salon_template/data/extensions/bloc_build_context_x.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/extensions/string_extension.dart';
 import 'package:salon_template/data/models/request_status.dart';

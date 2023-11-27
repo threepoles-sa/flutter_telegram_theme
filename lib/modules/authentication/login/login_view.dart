@@ -7,7 +7,7 @@ import 'package:intl_phone_field/countries.dart';
 import 'package:intl_phone_field/intl_phone_field.dart';
 import 'package:intl_phone_field/phone_number.dart';
 import 'package:salon_template/data/base/api_base.dart';
-import 'package:salon_template/data/extensions/bloc_x.dart';
+import 'package:salon_template/data/extensions/bloc_build_context_x.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/global.dart';
 import 'package:salon_template/helper/CustomSnakBar.dart';
