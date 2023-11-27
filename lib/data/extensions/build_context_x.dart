@@ -18,6 +18,9 @@ extension BuildContextX on BuildContext {
 
   StackRouter get appRouter => AutoRouter.of(this);
 
+  ResponsiveBreakpointsData get responsiveBreakpoints =>
+      ResponsiveBreakpoints.of(this);
+
   /// Is the current device a mobile?
   bool get isMobile => ResponsiveBreakpoints.of(this).isMobile;
 
