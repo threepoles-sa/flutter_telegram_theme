@@ -4,19 +4,13 @@ import '../base/cache_base.dart';
 import '../models/salon.dart';
 
 class SalonDataCache {
-  late CacheBase _cacheService;
+  final CacheBase _cacheService;
 
   /// Class keys
   final String _salonKey = 'salon';
   final String _idKey = 'salon_id';
 
-  SalonDataCache._();
-
-  static Future<SalonDataCache> instance() async {
-    final instance = SalonDataCache._();
-    instance._cacheService = await CacheBase.instance();
-    return instance;
-  }
+  const SalonDataCache(this._cacheService);
 
   Salon getSalon() {
     return Salon.fromJson(jsonDecode(_cacheService.getString(_salonKey)));

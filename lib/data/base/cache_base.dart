@@ -11,7 +11,7 @@ class CacheBase {
   CacheBase._();
 
   static Future<CacheBase> instance() async {
-    var instance = CacheBase._();
+    final CacheBase instance = CacheBase._();
     await instance._load();
     return instance;
   }

@@ -1,6 +1,5 @@
 part of 'order_management_bloc.dart';
 
-
 abstract class OrderManagementEvent extends Equatable {
   const OrderManagementEvent();
 }

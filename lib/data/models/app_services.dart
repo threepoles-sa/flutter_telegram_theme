@@ -39,17 +39,8 @@ abstract class AppServices {
 }
 
 class AppServicesImplementation extends AppServices {
-  AppServicesImplementation._();
-
-  static Future<AppServicesImplementation> init() async {
-    final AppServicesImplementation instance = AppServicesImplementation._();
-    await instance.loadAppSettings();
-
-    return instance;
-  }
-
-  Future<void> loadAppSettings() async {
-    appSettingsCache = await AppSettingsCache.instance(userId: user?.id ?? '');
+  AppServicesImplementation(CacheBase cacheBase) {
+    appSettingsCache = AppSettingsCache(cacheBase, userId: user?.id ?? '');
     appSettings = appSettingsCache.getAppSettings();
   }
 
@@ -58,7 +49,7 @@ class AppServicesImplementation extends AppServices {
     this.user = user;
 
     // Updating user id in cache object
-    appSettingsCache = await AppSettingsCache.instance(userId: user.id ?? '');
+    appSettingsCache = appSettingsCache.copyWith(userId: user.id ?? '');
   }
 
   @override

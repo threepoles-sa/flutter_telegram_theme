@@ -7,6 +7,7 @@ import 'package:onesignal_flutter/onesignal_flutter.dart';
 import 'package:responsive_framework/responsive_framework.dart';
 import 'package:salon_template/constants/app_strings.dart';
 import 'package:salon_template/constants/env.dart';
+import 'package:salon_template/data/base/cache_base.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/models/app_settings.dart';
 import 'package:salon_template/l10n/l10n_extension.dart';
@@ -31,10 +32,12 @@ void main() async {
   // // The promptForPushNotificationsWithUserResponse function will show the iOS or Android push notification prompt. We recommend removing the following code and instead using an In-App Message to prompt for notification permission
   // OneSignal.Notifications.requestPermission(true);
 
-  GetIt.I.registerSingletonAsync<AppServices>(
-    () async => await AppServicesImplementation.init(),
-  );
   final ApiBaseHelper apiBaseHelper = await ApiBaseHelper.instance();
+  final CacheBase cacheBase = await CacheBase.instance();
+
+  GetIt.I.registerSingleton<AppServices>(
+    AppServicesImplementation(cacheBase),
+  );
 
   final AppRouter appRouter = AppRouter();
 
@@ -51,8 +54,15 @@ void main() async {
     appRunner: () => runApp(
       DefaultAssetBundle(
         bundle: SentryAssetBundle(),
-        child: RepositoryProvider(
-            create: (context) => apiBaseHelper,
+        child: MultiRepositoryProvider(
+            providers: [
+              RepositoryProvider<ApiBaseHelper>(
+                create: (context) => apiBaseHelper,
+              ),
+              RepositoryProvider<CacheBase>(
+                create: (context) => cacheBase,
+              ),
+            ],
             child: MyApp(
               appRouter: appRouter,
             )),

@@ -7,18 +7,22 @@ import '../models/app_settings.dart';
 import '../models/switch_account_settings.dart';
 
 class AppSettingsCache {
-  late final String _userId;
+  final String _userId;
 
-  late final CacheBase _cacheService;
+  final CacheBase _cacheService;
 
-  AppSettingsCache._({required String userId}) {
-    _userId = userId;
-  }
+  AppSettingsCache(
+    this._cacheService, {
+    String userId = '',
+  }) : _userId = userId;
 
-  static Future<AppSettingsCache> instance({String userId = ''}) async {
-    final AppSettingsCache instance = AppSettingsCache._(userId: userId);
-    instance._cacheService = await CacheBase.instance();
-    return instance;
+  AppSettingsCache copyWith({
+    String? userId,
+  }) {
+    return AppSettingsCache(
+      _cacheService,
+      userId: userId ?? _userId,
+    );
   }
 
   bool isUserSpecialist() => _cacheService.getBool('is_user_specialist');

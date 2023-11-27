@@ -4,15 +4,9 @@ import '../base/cache_base.dart';
 import '../models/quick_login_settings.dart';
 
 class QuickLoginCache {
-  late CacheBase _cacheService;
+  final CacheBase _cacheService;
 
-  QuickLoginCache._();
-
-  static Future<QuickLoginCache> instance() async {
-    final instance = QuickLoginCache._();
-    instance._cacheService = await CacheBase.instance();
-    return instance;
-  }
+  const QuickLoginCache(this._cacheService);
 
   QuickLoginSettings? get getQuickLoginSettings => QuickLoginSettings.fromJson(
       jsonDecode(_cacheService.getString('quick_login_settings')));
