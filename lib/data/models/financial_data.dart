@@ -75,7 +75,6 @@ class FinancialData {
     return value;
   }
 
-//<editor-fold desc="Data Methods">
   FinancialData({
     required this.userId,
     this.contractType,
@@ -180,6 +179,4 @@ class FinancialData {
         deduction: map['deduction'] as double,
         extraNetIncome: map['extraNetIncome'] as double,
       );
-
-//</editor-fold>
 }

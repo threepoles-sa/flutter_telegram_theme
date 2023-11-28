@@ -7,7 +7,6 @@ part 'place_geometry.g.dart';
 
 @unfreezed
 class PlaceGeometry with _$PlaceGeometry {
-
   factory PlaceGeometry({
     required String geohash,
     required double latitude,
@@ -20,7 +19,7 @@ class PlaceGeometry with _$PlaceGeometry {
       _$PlaceGeometryFromJson(json);
 
   Future<String?> getReadableAddress() async {
-    if (address != "") {
+    if (address != '') {
       return address;
     }
 
@@ -30,7 +29,7 @@ class PlaceGeometry with _$PlaceGeometry {
       localeIdentifier: 'en',
     );
     address =
-        "${(placemarks)[0].subLocality!}, ${(placemarks)[0].thoroughfare!}, ${(placemarks)[0].subThoroughfare!}";
+        '${(placemarks)[0].subLocality!}, ${(placemarks)[0].thoroughfare!}, ${(placemarks)[0].subThoroughfare!}';
 
     return address;
   }

@@ -35,12 +35,12 @@ class AppointmentDetails extends StatelessWidget {
           ),
           verticalSpace,
           Text(
-            "${locale.start_date}: ${DateTimeUtilities.formatDate(appointment.startTime)}",
+            '${locale.start_date}: ${DateTimeUtilities.formatDate(appointment.startTime)}',
             style: textBodyStyle,
           ),
           verticalSpace,
           Text(
-            "${locale.start_time}: ${DateTimeUtilities.formatDateToTime(locale, appointment.startTime)}",
+            '${locale.start_time}: ${DateTimeUtilities.formatDateToTime(locale, appointment.startTime)}',
             style: textBodyStyle,
           ),
 
@@ -64,7 +64,7 @@ class AppointmentDetails extends StatelessWidget {
                     children: <Widget>[
                       verticalSpace,
                       Text(
-                        "- ${servicesGroup.getName(languageCode)}",
+                        '- ${servicesGroup.getName(languageCode)}',
                         style: textBodyStyle,
                       ),
                     ],
@@ -76,7 +76,7 @@ class AppointmentDetails extends StatelessWidget {
                     children: <Widget>[
                       verticalSpace,
                       Text(
-                        "- ${service.getName(locale.app_language)}",
+                        '- ${service.getName(locale.app_language)}',
                         style: textBodyStyle,
                       ),
                     ],
@@ -94,7 +94,7 @@ class AppointmentDetails extends StatelessWidget {
           ),
           verticalSpace,
           Text(
-            "${locale.total}: ${appointment.totalPrice.toCurrency()} ${locale.sar}",
+            '${locale.total}: ${appointment.totalPrice.toCurrency()} ${locale.sar}',
             style: textBodyStyle,
           ),
           verticalSpace,
@@ -102,7 +102,7 @@ class AppointmentDetails extends StatelessWidget {
             Column(
               children: <Widget>[
                 Text(
-                  "${locale.discount}: ${appointment.discount.toCurrency()} ${locale.sar}",
+                  '${locale.discount}: ${appointment.discount.toCurrency()} ${locale.sar}',
                   style: textBodyStyle,
                 ),
                 verticalSpace,

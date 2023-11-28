@@ -8,26 +8,26 @@ class SimpleBlocObserver extends BlocObserver {
   void onChange(BlocBase<dynamic> bloc, Change<dynamic> change) {
     super.onChange(bloc, change);
 
-    logger.t("Bloc onChange \nBloc: $bloc\nChange: $change");
+    logger.t('Bloc onChange \nBloc: $bloc\nChange: $change');
   }
 
   @override
   void onCreate(BlocBase<dynamic> bloc) {
     super.onCreate(bloc);
 
-    logger.t("Bloc onCreate \nBloc: $bloc\n");
+    logger.t('Bloc onCreate \nBloc: $bloc\n');
   }
 
   @override
   void onTransition(Bloc bloc, Transition transition) {
     super.onTransition(bloc, transition);
-    logger.t("Bloc onTransition \nBloc: $bloc\nTransition: $transition");
+    logger.t('Bloc onTransition \nBloc: $bloc\nTransition: $transition');
   }
 
   @override
   void onError(BlocBase bloc, Object error, StackTrace stackTrace) {
     super.onError(bloc, error, stackTrace);
 
-    logger.e("Bloc onError", error: error, stackTrace: stackTrace);
+    logger.e('Bloc onError', error: error, stackTrace: stackTrace);
   }
 }

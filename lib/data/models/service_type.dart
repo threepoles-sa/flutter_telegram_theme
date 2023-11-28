@@ -6,7 +6,6 @@ part 'service_type.g.dart';
 
 @freezed
 class ServiceType with _$ServiceType {
-
   const factory ServiceType({
     required String id,
     required String arName,

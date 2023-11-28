@@ -3,6 +3,20 @@ import 'package:flutter/material.dart';
 import 'package:salon_template/constants/app_constants.dart';
 
 class CustomAnimatedBottomBar extends StatelessWidget {
+  final int selectedIndex;
+  final double iconSize;
+  final Color? backgroundColor;
+  final bool showElevation;
+  final Duration animationDuration;
+  final List<BottomNavyBarItem> items;
+  final ValueChanged<int> onItemSelected;
+  final Function()? onActionItemSelected;
+  final MainAxisAlignment mainAxisAlignment;
+  final double itemCornerRadius;
+  final double containerHeight;
+  final Curve curve;
+  final Decoration? decoration;
+
   const CustomAnimatedBottomBar({
     super.key,
     this.selectedIndex = 0,
@@ -19,20 +33,6 @@ class CustomAnimatedBottomBar extends StatelessWidget {
     this.onActionItemSelected,
     this.decoration,
   }) : assert(items.length >= 2 && items.length <= 5);
-
-  final int selectedIndex;
-  final double iconSize;
-  final Color? backgroundColor;
-  final bool showElevation;
-  final Duration animationDuration;
-  final List<BottomNavyBarItem> items;
-  final ValueChanged<int> onItemSelected;
-  final Function()? onActionItemSelected;
-  final MainAxisAlignment mainAxisAlignment;
-  final double itemCornerRadius;
-  final double containerHeight;
-  final Curve curve;
-  final Decoration? decoration;
 
   @override
   Widget build(BuildContext context) {

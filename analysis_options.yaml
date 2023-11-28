@@ -22,31 +22,36 @@ linter:
   # `// ignore_for_file: name_of_lint` syntax on the line or in the file
   # producing the lint.
   rules:
-    # avoid_print: false  # Uncomment to disable the `avoid_print` rule
-    # prefer_single_quotes: true  # Uncomment to enable the `prefer_single_quotes` rule
-    - directives_ordering
     - always_declare_return_types
+    - always_put_control_body_on_new_line
+    - always_specify_types
+    - always_use_package_imports
+    - avoid_annotating_with_dynamic
+    - avoid_multiple_declarations_per_line
+    - avoid_print
+    - avoid_void_async
     - cancel_subscriptions
     - close_sinks
     - combinators_ordering
     - comment_references
+    - curly_braces_in_flow_control_structures
+    - directives_ordering
+    - implicit_reopen
     - invalid_case_patterns
     - library_annotations
-    - one_member_abstracts
     - only_throw_errors
-    - sort_child_properties_last
-    - slash_for_doc_comments
-    - type_annotate_public_apis
-    - always_specify_types
-    - avoid_annotating_with_dynamic
-    - require_trailing_commas
-    - always_use_package_imports
-    - unnecessary_await_in_return
-    - prefer_if_elements_to_conditional_expressions
+    - one_member_abstracts
+    - prefer_const_constructors
     - prefer_expression_function_bodies
-    - implicit_reopen
+    - prefer_if_elements_to_conditional_expressions
+    - prefer_single_quotes
+    - require_trailing_commas
+    - slash_for_doc_comments
+    - sort_child_properties_last
     - sort_unnamed_constructors_first
-    - curly_braces_in_flow_control_structures
+    - type_annotate_public_apis
+    - unnecessary_await_in_return
+    - unrelated_type_equality_checks
 
 # Additional information about this file can be found at
 # https://dart.dev/guides/language/analysis-options

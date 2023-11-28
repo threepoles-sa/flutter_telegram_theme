@@ -2,12 +2,12 @@ final class AppStrings {
   AppStrings._();
 
   static const String appId = 'com.example.salon_template';
-  static const String sunday = "Sunday";
-  static const String monday = "Monday";
-  static const String tuesday = "Tuesday";
-  static const String wednesday = "Wednesday";
-  static const String thursday = "Thursday";
-  static const String saturday = "Saturday";
+  static const String sunday = 'Sunday';
+  static const String monday = 'Monday';
+  static const String tuesday = 'Tuesday';
+  static const String wednesday = 'Wednesday';
+  static const String thursday = 'Thursday';
+  static const String saturday = 'Saturday';
 
   // Assets
   static const String personPlaceholder =

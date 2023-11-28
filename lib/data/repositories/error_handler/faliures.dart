@@ -13,7 +13,7 @@ class ServerFailure extends Failure {
 } // for remote data
 
 class EmptyFailure extends Failure {
-  const EmptyFailure() : super(message: "");
+  const EmptyFailure() : super(message: '');
 } // for remote data
 
 class LocationFailure extends Failure {

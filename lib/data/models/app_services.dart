@@ -13,7 +13,7 @@ import 'package:salon_template/data/models/user_preferences.dart';
 /// `AppServicesImplementation` is the concrete implementation of `AppServices` and provides the actual implementation for the methods.
 abstract class AppServices {
   User? user;
-  String salonId = "";
+  String salonId = '';
   Salon? currentSalon;
   Specialist? currentSpecialist;
   bool isUserSpecialist = false;
@@ -57,7 +57,7 @@ class AppServicesImplementation extends AppServices {
   @override
   Future<void> signOut() async {
     // Remove old data
-    final CacheBase prefs = await CacheBase.instance();
+    final CacheBase prefs = await CacheBase.getInstance();
     await prefs.removeAllCacheData();
 
     user = null;

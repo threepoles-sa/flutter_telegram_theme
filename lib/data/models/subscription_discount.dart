@@ -6,7 +6,6 @@ part 'subscription_discount.g.dart';
 
 @freezed
 class SubscriptionDiscount with _$SubscriptionDiscount {
-
   const factory SubscriptionDiscount({
     required String discountCode,
     required String

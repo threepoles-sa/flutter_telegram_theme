@@ -22,7 +22,7 @@ class PurchaseCard extends StatelessWidget {
     /*
     * Build card title
     * */
-    String result = "";
+    String result = '';
     int servicesCounter = 0;
 
     if (purchase.products.isNotEmpty) {
@@ -73,7 +73,7 @@ class PurchaseCard extends StatelessWidget {
                           child: FittedBox(
                             fit: BoxFit.scaleDown,
                             child: Text(
-                              " (+$servicesCounter ${l10n.products})",
+                              ' (+$servicesCounter ${l10n.products})',
                               overflow: TextOverflow.ellipsis,
                               softWrap: false,
                               style: appTextTheme.bodyMedium?.copyWith(

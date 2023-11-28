@@ -3,15 +3,17 @@ import 'package:progress_state_button/progress_button.dart';
 
 import 'package:salon_template/constants/app_constants.dart';
 
+@immutable
 class IndicatorButton extends StatelessWidget {
   final Function() onPressed;
   final bool isLoading;
   final String text;
   final Alignment? alignment;
-  bool isEnabled = true;
+  final bool isEnabled;
+
   final double buttonRadius;
 
-  IndicatorButton({
+  const IndicatorButton({
     super.key,
     required this.onPressed,
     required this.isLoading,

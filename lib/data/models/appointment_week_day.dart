@@ -12,7 +12,7 @@ class AppointmentWeekDay extends Equatable {
 
   const AppointmentWeekDay({
     this.bookedAppointments = const <BookedAppointment>[],
-    this.name = "",
+    this.name = '',
     this.periodsList = const <AppointmentPeriod>[],
   });
 

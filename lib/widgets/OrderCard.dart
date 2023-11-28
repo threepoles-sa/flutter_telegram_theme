@@ -24,7 +24,7 @@ class OrderCard extends StatelessWidget {
   final EdgeInsets defaultPadding = const EdgeInsets.all(8.0);
 
   Widget getServicesTitle(String languageCode, AppLocalizations locale) {
-    String result = "";
+    String result = '';
     int servicesCounter = 0;
 
     // First count appointment services packages(ServicesGroup)
@@ -61,7 +61,7 @@ class OrderCard extends StatelessWidget {
                 child: FittedBox(
                   fit: BoxFit.scaleDown,
                   child: Text(
-                    " (+$servicesCounter ${locale.services})",
+                    ' (+$servicesCounter ${locale.services})',
                     overflow: TextOverflow.ellipsis,
                     softWrap: false,
                     style: TextStyle(
@@ -212,7 +212,7 @@ class OrderCard extends StatelessWidget {
                                   child: Row(
                                     children: <Widget>[
                                       Text(
-                                        "${DateTimeUtilities.formatDateToTime(locale, appointment.startTime)} | ",
+                                        '${DateTimeUtilities.formatDateToTime(locale, appointment.startTime)} | ',
                                       ),
                                       Text(
                                         DateTimeUtilities.formatDate(
@@ -309,13 +309,13 @@ class OrderCard extends StatelessWidget {
                                     MainAxisAlignment.spaceBetween,
                                 children: <Widget>[
                                   Text(
-                                    "${locale.specialist}: $specialistName",
+                                    '${locale.specialist}: $specialistName',
                                     style: TextStyle(
                                       color: kBlackColor.withOpacity(0.6),
                                     ),
                                   ),
                                   Text(
-                                    "${kCurrencyFormat.format(appointment.totalPrice)} ${locale.sar}",
+                                    '${kCurrencyFormat.format(appointment.totalPrice)} ${locale.sar}',
                                     style: const TextStyle(
                                       fontWeight: FontWeight.bold,
                                       color: kPrimaryColor,

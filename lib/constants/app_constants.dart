@@ -12,7 +12,7 @@ import 'package:responsive_grid_list/responsive_grid_list.dart';
 import 'package:salon_template/constants/app_strings.dart';
 
 const String kAppFont = 'Cairo';
-const String kEmailDomain = "@salon.com";
+const String kEmailDomain = '@salon.com';
 const double kBorderRadius = 16.0;
 const double kRadius = 25.0;
 const double kTimeBorderRadius = 10.0;
@@ -127,39 +127,39 @@ const MaterialColor kPrimarySwatch = MaterialColor(0xFFF04E23, <int, Color>{
   900: Color(0xFF16677a),
 });
 const Color kCanvasColor = Colors.white;
-const kAppBarTheme = AppBarTheme(
-      backgroundColor: Colors.white,
-      titleTextStyle: TextStyle(
-        color: Colors.black,
-        fontSize: kFontSize,
-        fontWeight: FontWeight.bold,
-      ),
-      elevation: 0,
-      scrolledUnderElevation: 0,
-      systemOverlayStyle: SystemUiOverlayStyle(
-        statusBarColor: kPrimaryColor,
-        statusBarIconBrightness: Brightness.light,
-        statusBarBrightness: Brightness.light,
-      ),
-      iconTheme: IconThemeData(
-        color: Colors.black, //change your color here
-      ),
-    ),
-    kInputDecorationTheme = InputDecorationTheme(
-      fillColor: Colors.transparent,
-      // contentPadding: EdgeInsets.symmetric(vertical: 10.0, horizontal: 20.0),
-      border: OutlineInputBorder(
-        borderRadius: BorderRadius.all(Radius.circular(kBorderRadius)),
-      ),
-      enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.all(Radius.circular(kBorderRadius)),
-      ),
-      focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.all(Radius.circular(kBorderRadius)),
-      ),
-      // fillColor: Color.fromRGBO(246, 246, 246, 1),
-      labelStyle: TextStyle(color: kBlackColor),
-    );
+const AppBarTheme kAppBarTheme = AppBarTheme(
+  backgroundColor: Colors.white,
+  titleTextStyle: TextStyle(
+    color: Colors.black,
+    fontSize: kFontSize,
+    fontWeight: FontWeight.bold,
+  ),
+  elevation: 0,
+  scrolledUnderElevation: 0,
+  systemOverlayStyle: SystemUiOverlayStyle(
+    statusBarColor: kPrimaryColor,
+    statusBarIconBrightness: Brightness.light,
+    statusBarBrightness: Brightness.light,
+  ),
+  iconTheme: IconThemeData(
+    color: Colors.black, //change your color here
+  ),
+);
+const InputDecorationTheme kInputDecorationTheme = InputDecorationTheme(
+  fillColor: Colors.transparent,
+  // contentPadding: EdgeInsets.symmetric(vertical: 10.0, horizontal: 20.0),
+  border: OutlineInputBorder(
+    borderRadius: BorderRadius.all(Radius.circular(kBorderRadius)),
+  ),
+  enabledBorder: OutlineInputBorder(
+    borderRadius: BorderRadius.all(Radius.circular(kBorderRadius)),
+  ),
+  focusedBorder: OutlineInputBorder(
+    borderRadius: BorderRadius.all(Radius.circular(kBorderRadius)),
+  ),
+  // fillColor: Color.fromRGBO(246, 246, 246, 1),
+  labelStyle: TextStyle(color: kBlackColor),
+);
 
 const IconThemeData kIconTheme = IconThemeData(
   color: kPrimaryColor,
@@ -279,34 +279,34 @@ Widget kFlightShuttleBuilder(
 /// This list for determining the available countries in IntlPhoneField
 const List<Country> kCountries = <Country>[
   Country(
-    name: "Saudi Arabia",
+    name: 'Saudi Arabia',
     nameTranslations: <String, String>{
-      "sk": "Saudská Arábia",
-      "se": "Saudi-Arábia",
-      "pl": "Arabia Saudyjska",
-      "no": "Saudi-Arabia",
-      "ja": "サウジアラビア",
-      "it": "Arabia Saudita",
-      "zh": "沙特阿拉伯",
-      "nl": "Saoedi-Arabië",
-      "de": "Saudi-Arabien",
-      "fr": "Arabie saoudite",
-      "es": "Arabia Saudí",
-      "en": "Saudi Arabia",
-      "pt_BR": "Arábia Saudita",
-      "sr-Cyrl": "Саудијска Арабија",
-      "sr-Latn": "Saudijska Arabija",
-      "zh_TW": "沙烏地阿拉",
-      "tr": "Suudi Arabistan",
-      "ro": "Arabia Saudită",
-      "ar": "السعودية",
-      "fa": "عربستان سعودی",
-      "yue": "沙地阿拉伯",
+      'sk': 'Saudská Arábia',
+      'se': 'Saudi-Arábia',
+      'pl': 'Arabia Saudyjska',
+      'no': 'Saudi-Arabia',
+      'ja': 'サウジアラビア',
+      'it': 'Arabia Saudita',
+      'zh': '沙特阿拉伯',
+      'nl': 'Saoedi-Arabië',
+      'de': 'Saudi-Arabien',
+      'fr': 'Arabie saoudite',
+      'es': 'Arabia Saudí',
+      'en': 'Saudi Arabia',
+      'pt_BR': 'Arábia Saudita',
+      'sr-Cyrl': 'Саудијска Арабија',
+      'sr-Latn': 'Saudijska Arabija',
+      'zh_TW': '沙烏地阿拉',
+      'tr': 'Suudi Arabistan',
+      'ro': 'Arabia Saudită',
+      'ar': 'السعودية',
+      'fa': 'عربستان سعودی',
+      'yue': '沙地阿拉伯',
     },
     // flag: "🇸🇦",
     flag: '',
-    code: "SA",
-    dialCode: "966",
+    code: 'SA',
+    dialCode: '966',
     minLength: 9,
     maxLength: 9,
   ),

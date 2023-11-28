@@ -14,5 +14,5 @@ class ServerException extends Equatable implements Exception {
 
 class PlatformDataException extends ServerException {
   const PlatformDataException([message])
-      : super("Error in platform communication");
+      : super('Error in platform communication');
 }

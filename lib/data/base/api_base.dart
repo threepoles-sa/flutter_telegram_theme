@@ -1,3 +1,11 @@
+/// This is a Dart code file named api_base.dart.
+/// It contains a class ApiBaseHelper that provides methods for making HTTP requests using the Dio library.
+/// The class has methods for performing GET, POST, PUT, and DELETE requests.
+/// It also includes error handling for different types of exceptions that may occur during the requests.
+/// The ApiBaseHelper class uses the DioCacheInterceptor library for caching responses and the Sentry library for error tracking.
+/// The code is organized into different methods for each type of request, making it easy to use and maintain.
+library;
+
 import 'dart:async';
 import 'dart:developer';
 import 'dart:io';
@@ -17,6 +25,7 @@ class ApiBaseHelper {
   final Dio _dio = Dio();
   final String _baseUrl = Env.apiUrl;
 
+  /// Constructor
   ApiBaseHelper._(String dir) {
     _dio.interceptors.add(
       DioCacheInterceptor(
@@ -28,29 +37,29 @@ class ApiBaseHelper {
     );
   }
 
+  /// Create a singleton instance of ApiBaseHelper
   static Future<ApiBaseHelper> instance() async {
     final Directory dir = await getTemporaryDirectory();
-
     ApiBaseHelper instance = ApiBaseHelper._(dir.path);
     return instance;
   }
 
+  /// GET request
   Future<dynamic> get(String endpoint) async {
     log('Api Get, endpoint $endpoint');
-
     try {
       return await _request(method: RequestMethod.get, endpoint: endpoint);
     } on SocketException {
       throw FetchDataException(
-        message: "No Internet connection",
+        message: 'No Internet connection',
         url: endpoint,
       );
     }
   }
 
+  /// POST request
   Future<dynamic> post(String endpoint, body) async {
     log('Api Post, endpoint $endpoint');
-
     try {
       return await _request(
         method: RequestMethod.post,
@@ -59,15 +68,15 @@ class ApiBaseHelper {
       );
     } on SocketException {
       throw FetchDataException(
-        message: "No Internet connection",
+        message: 'No Internet connection',
         url: endpoint,
       );
     }
   }
 
+  /// PUT request
   Future<dynamic> put(String endpoint, body) async {
     log('Api put, endpoint $endpoint');
-
     try {
       return await _request(
         method: RequestMethod.put,
@@ -76,25 +85,26 @@ class ApiBaseHelper {
       );
     } on SocketException {
       throw FetchDataException(
-        message: "No Internet connection",
+        message: 'No Internet connection',
         url: endpoint,
       );
     }
   }
 
+  /// DELETE request
   Future<dynamic> delete(String endpoint, body) async {
     log('Api delete, endpoint $endpoint');
-
     try {
       return await _request(method: RequestMethod.delete, endpoint: endpoint);
     } on SocketException {
       throw FetchDataException(
-        message: "No Internet connection",
+        message: 'No Internet connection',
         url: endpoint,
       );
     }
   }
 
+  /// Perform the HTTP request
   FutureOr<Response?> _request({
     required RequestMethod method,
     required String endpoint,
@@ -109,7 +119,6 @@ class ApiBaseHelper {
       startTimestamp: DateTime.now(),
       description: 'API request',
     );
-
     try {
       final Response response = await _dio.request(
         _baseUrl + endpoint,
@@ -117,27 +126,21 @@ class ApiBaseHelper {
         queryParameters: queryParams,
         options: Options(method: method.name),
       );
-
       await transaction.finish(
         endTimestamp: DateTime.now(),
         status: const SpanStatus.ok(),
       );
-
-
       return response;
     } on DioException catch (error, stackTrace) {
       await hub.captureException(
         error,
         stackTrace: stackTrace,
       );
-
       logger.e(
         'Message: ${error.message}\n${error.response}',
         error: error,
         stackTrace: stackTrace,
       );
-      // transaction.finish(endTimestamp: DateTime.now());
-
       switch (error.type) {
         case DioExceptionType.connectionTimeout:
         case DioExceptionType.sendTimeout:
@@ -153,7 +156,6 @@ class ApiBaseHelper {
               throw BadRequestException(
                 message: error.response?.requestOptions.toString() ?? 'error',
               );
-
             case 401:
               await transaction.finish(
                 endTimestamp: DateTime.now(),
@@ -162,7 +164,6 @@ class ApiBaseHelper {
               throw UnauthorizedException(
                 message: error.response?.requestOptions.toString() ?? 'error',
               );
-
             case 404:
               await transaction.finish(
                 endTimestamp: DateTime.now(),
@@ -171,7 +172,6 @@ class ApiBaseHelper {
               throw NotFoundException(
                 message: error.response?.requestOptions.toString() ?? 'error',
               );
-
             case 409:
               await transaction.finish(
                 endTimestamp: DateTime.now(),
@@ -180,7 +180,6 @@ class ApiBaseHelper {
               throw ConflictException(
                 message: error.response?.requestOptions.toString() ?? 'error',
               );
-
             case 500:
               await transaction.finish(
                 endTimestamp: DateTime.now(),
