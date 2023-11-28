@@ -1,4 +1,5 @@
 /// Dart code for date and time utilities
+library;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
@@ -268,32 +269,32 @@ class DateTimeUtilities {
   }
 
   static final Map<String, String> arMonths = <String, String>{
-    "January": "يناير",
-    "February": "فبراير",
-    "March": "مارس",
-    "April": "أبريل",
-    "May": "مايو",
-    "June": "يونيو",
-    "July": "يوليو",
-    "August": "أغسطس",
-    "September": "سبتمبر",
-    "October": "أكتوبر",
-    "November": "نوفمبر",
-    "December": "ديسمبر",
+    'January': 'يناير',
+    'February': 'فبراير',
+    'March': 'مارس',
+    'April': 'أبريل',
+    'May': 'مايو',
+    'June': 'يونيو',
+    'July': 'يوليو',
+    'August': 'أغسطس',
+    'September': 'سبتمبر',
+    'October': 'أكتوبر',
+    'November': 'نوفمبر',
+    'December': 'ديسمبر',
   };
 
   static final Map<String, String> enMonths = <String, String>{
-    "January": "January",
-    "February": "February",
-    "March": "March",
-    "April": "April",
-    "May": "May",
-    "June": "June",
-    "July": "July",
-    "August": "August",
-    "September": "September",
-    "October": "October",
-    "November": "November",
-    "December": "December",
+    'January': 'January',
+    'February': 'February',
+    'March': 'March',
+    'April': 'April',
+    'May': 'May',
+    'June': 'June',
+    'July': 'July',
+    'August': 'August',
+    'September': 'September',
+    'October': 'October',
+    'November': 'November',
+    'December': 'December',
   };
 }

@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:showcaseview/showcaseview.dart';
 
 class AdvancedShowCase extends StatelessWidget {
+  @override
   final GlobalKey key;
   final double? height;
   final double? width;

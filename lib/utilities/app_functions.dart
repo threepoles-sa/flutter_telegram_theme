@@ -1,4 +1,5 @@
 /// This file contains the implementation of various utility functions for the app.
+library;
 import 'dart:async';
 import 'package:geocoding/geocoding.dart';
 import 'package:intl_phone_field/countries.dart';

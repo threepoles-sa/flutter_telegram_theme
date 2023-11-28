@@ -149,7 +149,7 @@ class Appointment extends Equatable {
 
   factory Appointment.fromMap(Map<String, dynamic> map, String id) =>
       Appointment(
-        id: id ?? '',
+        id: id,
         appointmentId: int.tryParse(map['appointment_id'].toString()) ?? 0,
         salonId: map['salon_id'] ?? '',
         salonImage: map['salon_image'] ?? '',
