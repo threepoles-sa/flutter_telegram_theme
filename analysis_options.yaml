@@ -45,6 +45,8 @@ linter:
     - prefer_if_elements_to_conditional_expressions
     - prefer_expression_function_bodies
     - implicit_reopen
+    - sort_unnamed_constructors_first
+    - curly_braces_in_flow_control_structures
 
 # Additional information about this file can be found at
 # https://dart.dev/guides/language/analysis-options

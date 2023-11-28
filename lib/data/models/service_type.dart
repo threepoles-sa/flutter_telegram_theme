@@ -6,13 +6,13 @@ part 'service_type.g.dart';
 
 @freezed
 class ServiceType with _$ServiceType {
-  const ServiceType._();
 
   const factory ServiceType({
     required String id,
     required String arName,
     required String enName,
   }) = _ServiceType;
+  const ServiceType._();
 
   String getName(String languageCode) => languageCode == 'ar' ? arName : enName;
 

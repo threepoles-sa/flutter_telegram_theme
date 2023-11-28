@@ -6,7 +6,6 @@ part 'subscription_discount.g.dart';
 
 @freezed
 class SubscriptionDiscount with _$SubscriptionDiscount {
-  const SubscriptionDiscount._();
 
   const factory SubscriptionDiscount({
     required String discountCode,
@@ -18,6 +17,7 @@ class SubscriptionDiscount with _$SubscriptionDiscount {
     required DateTime startDate,
     required DateTime endDate,
   }) = _SubscriptionDiscount;
+  const SubscriptionDiscount._();
 
   factory SubscriptionDiscount.fromJson(Map<String, Object?> json) =>
       _$SubscriptionDiscountFromJson(json);

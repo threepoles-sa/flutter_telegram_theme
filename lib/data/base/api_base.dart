@@ -123,7 +123,6 @@ class ApiBaseHelper {
         status: const SpanStatus.ok(),
       );
 
-      print(transaction.finished);
 
       return response;
     } on DioException catch (error, stackTrace) {
@@ -143,7 +142,7 @@ class ApiBaseHelper {
         case DioExceptionType.connectionTimeout:
         case DioExceptionType.sendTimeout:
         case DioExceptionType.receiveTimeout:
-          throw (error.requestOptions);
+          throw TimeoutException(message: error.requestOptions.toString());
         case DioExceptionType.badResponse:
           switch (error.response?.statusCode) {
             case 400:

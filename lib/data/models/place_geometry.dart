@@ -7,7 +7,6 @@ part 'place_geometry.g.dart';
 
 @unfreezed
 class PlaceGeometry with _$PlaceGeometry {
-  const PlaceGeometry._();
 
   factory PlaceGeometry({
     required String geohash,
@@ -15,6 +14,7 @@ class PlaceGeometry with _$PlaceGeometry {
     required double longitude,
     String? address,
   }) = _PlaceGeometry;
+  const PlaceGeometry._();
 
   factory PlaceGeometry.fromJson(Map<String, Object?> json) =>
       _$PlaceGeometryFromJson(json);
