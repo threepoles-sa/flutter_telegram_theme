@@ -1,13 +1,11 @@
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
+import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/models/user.dart';
-
-import '../../../../data/models/app_services.dart';
-import '../../../../data/repositories/authentication_repository.dart';
+import 'package:salon_template/data/repositories/authentication_repository.dart';
 
 part 'login_event.dart';
-
 part 'login_state.dart';
 
 class LoginBloc extends Bloc<LoginEvent, LoginState> {
@@ -19,7 +17,9 @@ class LoginBloc extends Bloc<LoginEvent, LoginState> {
   }
 
   Future<void> _changeAccountType(
-      ChangeAccountTypeEvent event, Emitter<LoginState> emit) async {
+    ChangeAccountTypeEvent event,
+    Emitter<LoginState> emit,
+  ) async {
     final LoginState loginState = state.copyWith(
       isUserSpecialist: event.isUserSpecialist,
     );
@@ -28,7 +28,9 @@ class LoginBloc extends Bloc<LoginEvent, LoginState> {
   }
 
   Future<void> _startLogin(
-      StartLoginEvent event, Emitter<LoginState> emit) async {
+    StartLoginEvent event,
+    Emitter<LoginState> emit,
+  ) async {
     LoginState loginState = state.copyWith(
       loginStatus: LoginStatus.loading,
       phoneNumber: event.phoneNumber,

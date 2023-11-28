@@ -26,35 +26,30 @@ class PurchaseInvoiceCategory {
   int get hashCode => arName.hashCode ^ enName.hashCode ^ icon.hashCode;
 
   @override
-  String toString() {
-    return 'PurchaseInvoiceCategory{ arName: $arName, enName: $enName, icon: $icon,}';
-  }
+  String toString() =>
+      'PurchaseInvoiceCategory{ arName: $arName, enName: $enName, icon: $icon,}';
 
   PurchaseInvoiceCategory copyWith({
     String? arName,
     String? enName,
     IconData? icon,
-  }) {
-    return PurchaseInvoiceCategory(
-      arName: arName ?? this.arName,
-      enName: enName ?? this.enName,
-      icon: icon ?? this.icon,
-    );
-  }
+  }) =>
+      PurchaseInvoiceCategory(
+        arName: arName ?? this.arName,
+        enName: enName ?? this.enName,
+        icon: icon ?? this.icon,
+      );
 
-  Map<String, dynamic> toMap() {
-    return {
-      'arName': arName,
-      'enName': enName,
-      'icon': icon,
-    };
-  }
+  Map<String, dynamic> toMap() => <String, dynamic>{
+        'arName': arName,
+        'enName': enName,
+        'icon': icon,
+      };
 
-  factory PurchaseInvoiceCategory.fromMap(Map<String, dynamic> map) {
-    return PurchaseInvoiceCategory(
-      arName: map['arName'] as String,
-      enName: map['enName'] as String,
-      icon: IconData(map['icon'], fontFamily: 'MaterialIcons'),
-    );
-  }
+  factory PurchaseInvoiceCategory.fromMap(Map<String, dynamic> map) =>
+      PurchaseInvoiceCategory(
+        arName: map['arName'] as String,
+        enName: map['enName'] as String,
+        icon: IconData(map['icon'], fontFamily: 'MaterialIcons'),
+      );
 }

@@ -1,10 +1,9 @@
 import 'dart:convert';
 
+import 'package:salon_template/data/base/cache_base.dart';
+import 'package:salon_template/data/models/app_settings.dart';
+import 'package:salon_template/data/models/switch_account_settings.dart';
 import 'package:salon_template/data/models/user_preferences.dart';
-
-import '../base/cache_base.dart';
-import '../models/app_settings.dart';
-import '../models/switch_account_settings.dart';
 
 class AppSettingsCache {
   final String _userId;
@@ -18,12 +17,11 @@ class AppSettingsCache {
 
   AppSettingsCache copyWith({
     String? userId,
-  }) {
-    return AppSettingsCache(
-      _cacheService,
-      userId: userId ?? _userId,
-    );
-  }
+  }) =>
+      AppSettingsCache(
+        _cacheService,
+        userId: userId ?? _userId,
+      );
 
   bool isUserSpecialist() => _cacheService.getBool('is_user_specialist');
 
@@ -31,20 +29,30 @@ class AppSettingsCache {
       _cacheService.putBool('is_user_specialist', isUserSpecialist);
 
   AppSettings getAppSettings({String? userId}) => AppSettings.fromMap(
-      _cacheService.getMap('${userId ?? _userId}-app_settings'));
+        _cacheService.getMap('${userId ?? _userId}-app_settings'),
+      );
 
-  Future<void> putAppSettings(AppSettings appSettings,
-          {String? userId}) async =>
+  Future<void> putAppSettings(
+    AppSettings appSettings, {
+    String? userId,
+  }) async =>
       await _cacheService.putMap(
-          '${userId ?? _userId}-app_settings', appSettings.toMap());
+        '${userId ?? _userId}-app_settings',
+        appSettings.toMap(),
+      );
 
   AppSettings getUserPreferences({String? userId}) => AppSettings.fromMap(
-      _cacheService.getMap('${userId ?? _userId}-user_preferences'));
+        _cacheService.getMap('${userId ?? _userId}-user_preferences'),
+      );
 
-  Future<void> putUserPreferences(UserPreferences userPreferences,
-          {String? userId}) async =>
+  Future<void> putUserPreferences(
+    UserPreferences userPreferences, {
+    String? userId,
+  }) async =>
       await _cacheService.putMap(
-          '${userId ?? _userId}-user_preferences', userPreferences.toJson());
+        '${userId ?? _userId}-user_preferences',
+        userPreferences.toJson(),
+      );
 
   SwitchAccountSettings? get getSwitchSettings {
     String value = _cacheService.getString('switch_settings');
@@ -55,9 +63,12 @@ class AppSettingsCache {
   }
 
   Future<void> putSwitchSettings(
-          SwitchAccountSettings switchAccountSettings) async =>
+    SwitchAccountSettings switchAccountSettings,
+  ) async =>
       await _cacheService.putString(
-          'switch_settings', jsonEncode(switchAccountSettings.toJson()));
+        'switch_settings',
+        jsonEncode(switchAccountSettings.toJson()),
+      );
 
   Future<void> clearSwitchSettings() async =>
       await _cacheService.removeKey('switch_settings');

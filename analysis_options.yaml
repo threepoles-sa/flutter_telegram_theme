@@ -24,6 +24,27 @@ linter:
   rules:
     # avoid_print: false  # Uncomment to disable the `avoid_print` rule
     # prefer_single_quotes: true  # Uncomment to enable the `prefer_single_quotes` rule
+    - directives_ordering
+    - always_declare_return_types
+    - cancel_subscriptions
+    - close_sinks
+    - combinators_ordering
+    - comment_references
+    - invalid_case_patterns
+    - library_annotations
+    - one_member_abstracts
+    - only_throw_errors
+    - sort_child_properties_last
+    - slash_for_doc_comments
+    - type_annotate_public_apis
+    - always_specify_types
+    - avoid_annotating_with_dynamic
+    - require_trailing_commas
+    - always_use_package_imports
+    - unnecessary_await_in_return
+    - prefer_if_elements_to_conditional_expressions
+    - prefer_expression_function_bodies
+    - implicit_reopen
 
 # Additional information about this file can be found at
 # https://dart.dev/guides/language/analysis-options

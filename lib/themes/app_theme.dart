@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/helper/app_transition.dart';
-
-import '../../constants/app_constants.dart';
 
 /// all custom application theme
 class AppTheme {
@@ -61,17 +60,21 @@ class AppTheme {
         // ),
 
         iconButtonTheme: IconButtonThemeData(
-            style: ButtonStyle(
-          overlayColor:
-              MaterialStateColor.resolveWith((states) => Colors.transparent),
-          splashFactory: NoSplash.splashFactory,
-        )),
+          style: ButtonStyle(
+            overlayColor: MaterialStateColor.resolveWith(
+              (Set<MaterialState> states) => Colors.transparent,
+            ),
+            splashFactory: NoSplash.splashFactory,
+          ),
+        ),
         elevatedButtonTheme: ElevatedButtonThemeData(
           style: ButtonStyle(
             shape: MaterialStateProperty.all<RoundedRectangleBorder>(
-                RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(10.0),
-                    side: const BorderSide(color: Colors.transparent))),
+              RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(10.0),
+                side: const BorderSide(color: Colors.transparent),
+              ),
+            ),
             backgroundColor: MaterialStateProperty.all<Color>(
               kPrimaryColor,
             ),
@@ -84,11 +87,13 @@ class AppTheme {
         ),
 
         // Application transition
-        pageTransitionsTheme: PageTransitionsTheme(builders: {
-          TargetPlatform.iOS: AppTransitions(),
-          TargetPlatform.android: AppTransitions(),
-          TargetPlatform.windows: AppTransitions()
-        }),
+        pageTransitionsTheme: PageTransitionsTheme(
+          builders: <TargetPlatform, PageTransitionsBuilder>{
+            TargetPlatform.iOS: AppTransitions(),
+            TargetPlatform.android: AppTransitions(),
+            TargetPlatform.windows: AppTransitions(),
+          },
+        ),
       );
 
 // you can add other custom theme in this class like  light theme, dark theme ,etc.

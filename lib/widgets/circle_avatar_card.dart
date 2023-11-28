@@ -1,6 +1,6 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
-import '../constants/app_constants.dart';
+import 'package:salon_template/constants/app_constants.dart';
 
 class CircleAvatarCard extends StatelessWidget {
   final String? imageURL;
@@ -8,26 +8,30 @@ class CircleAvatarCard extends StatelessWidget {
   final Widget? subtitle;
   final bool selected;
 
-  const CircleAvatarCard(
-      {super.key,
-      required this.imageURL,
-      required this.title,
-      required this.selected,
-      this.subtitle});
+  const CircleAvatarCard({
+    super.key,
+    required this.imageURL,
+    required this.title,
+    required this.selected,
+    this.subtitle,
+  });
 
-  final cardConstraints = const BoxConstraints(minWidth: 130);
+  final BoxConstraints cardConstraints = const BoxConstraints(minWidth: 130);
 
   @override
   Widget build(BuildContext context) {
-    final isLTR = Directionality.of(context) == TextDirection.ltr;
+    final bool isLTR = Directionality.of(context) == TextDirection.ltr;
 
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 10),
       child: Container(
         decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(18),
-            border: Border.all(
-                width: 1.6, color: selected ? kPrimaryColor : kGrayColor)),
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(
+            width: 1.6,
+            color: selected ? kPrimaryColor : kGrayColor,
+          ),
+        ),
         constraints: cardConstraints,
         child: Center(
           child: Container(
@@ -36,15 +40,15 @@ class CircleAvatarCard extends StatelessWidget {
             child: Row(
               mainAxisSize: MainAxisSize.max,
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
+              children: <Widget>[
                 Row(
                   mainAxisSize: MainAxisSize.max,
                   mainAxisAlignment: MainAxisAlignment.start,
-                  children: [
+                  children: <Widget>[
                     Stack(
                       alignment:
                           isLTR ? Alignment.bottomRight : Alignment.bottomLeft,
-                      children: [
+                      children: <Widget>[
                         Center(
                           child: CircleAvatar(
                             radius: 20.0,
@@ -61,15 +65,16 @@ class CircleAvatarCard extends StatelessWidget {
                           child: Padding(
                             padding: const EdgeInsets.all(4),
                             child: Stack(
-                              children: [
+                              children: <Widget>[
                                 CircleAvatar(
                                   radius: 6,
                                   backgroundColor: selected
                                       ? null
                                       : kGrayColor.withOpacity(0.5),
                                   child: const CircleAvatar(
-                                      radius: 4.0,
-                                      backgroundColor: kPrimaryColorBrighter),
+                                    radius: 4.0,
+                                    backgroundColor: kPrimaryColorBrighter,
+                                  ),
                                 ),
                                 if (selected)
                                   const Icon(
@@ -90,7 +95,7 @@ class CircleAvatarCard extends StatelessWidget {
                 ),
                 if (subtitle != null)
                   Row(
-                    children: [
+                    children: <Widget>[
                       const SizedBox(
                         width: kDefaultPadding / 3,
                       ),

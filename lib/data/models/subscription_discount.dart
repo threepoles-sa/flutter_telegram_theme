@@ -22,7 +22,5 @@ class SubscriptionDiscount with _$SubscriptionDiscount {
   factory SubscriptionDiscount.fromJson(Map<String, Object?> json) =>
       _$SubscriptionDiscountFromJson(json);
 
-  bool isDiscountValid() {
-    return DateTime.now().isBefore(endDate);
-  }
+  bool isDiscountValid() => DateTime.now().isBefore(endDate);
 }

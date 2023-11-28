@@ -8,13 +8,18 @@ class SimpleShowCase extends StatelessWidget {
   final String? description;
   final Widget child;
 
-  const SimpleShowCase(
-      {required this.key, this.title, this.description, required this.child})
-      : super(key: key);
+  const SimpleShowCase({
+    required this.key,
+    this.title,
+    this.description,
+    required this.child,
+  }) : super(key: key);
 
   @override
-  Widget build(BuildContext context) {
-    return Showcase(
-        key: key, title: title, description: description, child: child);
-  }
+  Widget build(BuildContext context) => Showcase(
+        key: key,
+        title: title,
+        description: description,
+        child: child,
+      );
 }

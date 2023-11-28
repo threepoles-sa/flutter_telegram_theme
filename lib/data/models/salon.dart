@@ -1,9 +1,9 @@
 import 'package:flutter/foundation.dart';
 import 'package:json_annotation/json_annotation.dart';
-import '../../constants/app_strings.dart';
-import 'appointment_week_day.dart';
-import 'place_geometry.dart';
-import 'week_day.dart';
+import 'package:salon_template/constants/app_strings.dart';
+import 'package:salon_template/data/models/appointment_week_day.dart';
+import 'package:salon_template/data/models/place_geometry.dart';
+import 'package:salon_template/data/models/week_day.dart';
 
 part 'salon.g.dart';
 
@@ -62,72 +62,71 @@ class Salon {
     int? lastOrder,
     String? birthday,
     Map<String, bool>? salonSettings,
-  }) {
-    return Salon(
-      id: id ?? this.id,
-      name: name ?? this.name,
-      imagePath: imagePath ?? this.imagePath,
-      isAvailable: isAvailable ?? this.isAvailable,
-      phoneNumber: phoneNumber ?? this.phoneNumber,
-      placeGeometry: placeGeometry ?? this.placeGeometry,
-      specialists: specialists ?? this.specialists,
-      weekDays: weekDays ?? this.weekDays,
-      appointmentWeekDays: appointmentWeekDays ?? this.appointmentWeekDays,
-      commercialRegisterUrl:
-          commercialRegisterUrl ?? this.commercialRegisterUrl,
-      isUserSetup: isUserSetup ?? this.isUserSetup,
-      birthday: birthday ?? this.birthday,
-      lastOrder: lastOrder ?? this.lastOrder,
-      salonSettings: salonSettings ?? this.salonSettings,
-    );
-  }
+  }) =>
+      Salon(
+        id: id ?? this.id,
+        name: name ?? this.name,
+        imagePath: imagePath ?? this.imagePath,
+        isAvailable: isAvailable ?? this.isAvailable,
+        phoneNumber: phoneNumber ?? this.phoneNumber,
+        placeGeometry: placeGeometry ?? this.placeGeometry,
+        specialists: specialists ?? this.specialists,
+        weekDays: weekDays ?? this.weekDays,
+        appointmentWeekDays: appointmentWeekDays ?? this.appointmentWeekDays,
+        commercialRegisterUrl:
+            commercialRegisterUrl ?? this.commercialRegisterUrl,
+        isUserSetup: isUserSetup ?? this.isUserSetup,
+        birthday: birthday ?? this.birthday,
+        lastOrder: lastOrder ?? this.lastOrder,
+        salonSettings: salonSettings ?? this.salonSettings,
+      );
 
-  Map<String, dynamic> toMap() {
-    return {
-      'name': name,
-      'image_path': imagePath,
-      'is_available': isAvailable,
-      'phone_number': phoneNumber,
-      'place_geometry': placeGeometry.toJson(),
-      'specialists': specialists,
-      'week_days': weekDays.map((x) => x.toMap()).toList(),
-      'commercial_register_url': commercialRegisterUrl,
-      'last_order': lastOrder,
-      'is_user_setup': isUserSetup,
-      'birthday': birthday,
-      'salon_settings': salonSettings,
-    };
-  }
+  Map<String, dynamic> toMap() => <String, dynamic>{
+        'name': name,
+        'image_path': imagePath,
+        'is_available': isAvailable,
+        'phone_number': phoneNumber,
+        'place_geometry': placeGeometry.toJson(),
+        'specialists': specialists,
+        'week_days': weekDays.map((WeekDay x) => x.toMap()).toList(),
+        'commercial_register_url': commercialRegisterUrl,
+        'last_order': lastOrder,
+        'is_user_setup': isUserSetup,
+        'birthday': birthday,
+        'salon_settings': salonSettings,
+      };
 
   factory Salon.fromMap(
     String id,
     Map<String, dynamic>? map,
-  ) {
-    return Salon(
-      id: id,
-      name: map?['name'] ?? '',
-      imagePath: map?['image_path'] ?? '',
-      isAvailable: map?['is_available'] ?? true,
-      phoneNumber: map?['phone_number'] ?? '',
-      commercialRegisterUrl: map?['commercial_register_url'] ?? '',
-      placeGeometry: PlaceGeometry.fromJson(map?['place_geometry']),
-      specialists:
-          List<String>.from(map?['specialists'] ?? const Iterable.empty()),
-      lastOrder: map?['last_order'] ?? 0,
-      weekDays: List<WeekDay>.from(
+  ) =>
+      Salon(
+        id: id,
+        name: map?['name'] ?? '',
+        imagePath: map?['image_path'] ?? '',
+        isAvailable: map?['is_available'] ?? true,
+        phoneNumber: map?['phone_number'] ?? '',
+        commercialRegisterUrl: map?['commercial_register_url'] ?? '',
+        placeGeometry: PlaceGeometry.fromJson(map?['place_geometry']),
+        specialists:
+            List<String>.from(map?['specialists'] ?? const Iterable.empty()),
+        lastOrder: map?['last_order'] ?? 0,
+        weekDays: List<WeekDay>.from(
           map?['week_days']?.map((x) => WeekDay.fromMap(x)) ??
-              const Iterable.empty()),
-      appointmentWeekDays: List<AppointmentWeekDay>.from(map?['week_days']
-              ?.map((e) => AppointmentWeekDay.fromMap(e))
-              .toList() ??
-          const Iterable.empty()),
-      isUserSetup: map?['is_user_setup'] ?? false,
-      birthday: map?['birthday'],
-      salonSettings: map?['salon_settings'] != null
-          ? Map.from(map?['salon_settings'])
-          : null,
-    );
-  }
+              const Iterable.empty(),
+        ),
+        appointmentWeekDays: List<AppointmentWeekDay>.from(
+          map?['week_days']
+                  ?.map((e) => AppointmentWeekDay.fromMap(e))
+                  .toList() ??
+              const Iterable.empty(),
+        ),
+        isUserSetup: map?['is_user_setup'] ?? false,
+        birthday: map?['birthday'],
+        salonSettings: map?['salon_settings'] != null
+            ? Map.from(map?['salon_settings'])
+            : null,
+      );
 
   Map<String, dynamic> toJson() => _$SalonToJson(this);
 
@@ -141,9 +140,8 @@ class Salon {
       salonSettings![AppStrings.disableCustomerInfoInputKey] ?? false;
 
   @override
-  String toString() {
-    return 'Salon(\nname: $name,\n imagePath: $imagePath,\n isAvailable: $isAvailable,\n phoneNumber: $phoneNumber,\n placeGeometry: $placeGeometry,\n specialists: $specialists,\n weekDays: ${weekDays.map((e) => "$e\n")}\n)';
-  }
+  String toString() =>
+      'Salon(\nname: $name,\n imagePath: $imagePath,\n isAvailable: $isAvailable,\n phoneNumber: $phoneNumber,\n placeGeometry: $placeGeometry,\n specialists: $specialists,\n weekDays: ${weekDays.map((WeekDay e) => "$e\n")}\n)';
 
   @override
   bool operator ==(Object other) {
@@ -162,15 +160,14 @@ class Salon {
   }
 
   @override
-  int get hashCode {
-    return name.hashCode ^
-        imagePath.hashCode ^
-        isAvailable.hashCode ^
-        phoneNumber.hashCode ^
-        placeGeometry.hashCode ^
-        specialists.hashCode ^
-        lastOrder.hashCode ^
-        salonSettings.hashCode ^
-        weekDays.hashCode;
-  }
+  int get hashCode =>
+      name.hashCode ^
+      imagePath.hashCode ^
+      isAvailable.hashCode ^
+      phoneNumber.hashCode ^
+      placeGeometry.hashCode ^
+      specialists.hashCode ^
+      lastOrder.hashCode ^
+      salonSettings.hashCode ^
+      weekDays.hashCode;
 }

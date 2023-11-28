@@ -9,21 +9,20 @@ class AdvancedShowCase extends StatelessWidget {
   final Widget showCaseWidget;
   final Widget child;
 
-  const AdvancedShowCase(
-      {required this.key,
-      this.height,
-      this.width,
-      required this.showCaseWidget,
-      required this.child})
-      : super(key: key);
+  const AdvancedShowCase({
+    required this.key,
+    this.height,
+    this.width,
+    required this.showCaseWidget,
+    required this.child,
+  }) : super(key: key);
 
   @override
-  Widget build(BuildContext context) {
-    return Showcase.withWidget(
+  Widget build(BuildContext context) => Showcase.withWidget(
         key: key,
         height: height,
         width: width,
         container: showCaseWidget,
-        child: child);
-  }
+        child: child,
+      );
 }

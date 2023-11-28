@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../constants/app_constants.dart';
+import 'package:salon_template/constants/app_constants.dart';
 
 class CustomAnimatedBottomBar extends StatelessWidget {
   const CustomAnimatedBottomBar({
@@ -36,7 +36,8 @@ class CustomAnimatedBottomBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final bgColor = backgroundColor ?? Theme.of(context).bottomAppBarColor;
+    final Color bgColor =
+        backgroundColor ?? Theme.of(context).bottomAppBarColor;
 
     return Material(
       elevation: showElevation ? 10 : 0,
@@ -49,8 +50,8 @@ class CustomAnimatedBottomBar extends StatelessWidget {
         padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 8),
         child: Row(
           mainAxisAlignment: mainAxisAlignment,
-          children: items.map((item) {
-            var index = items.indexOf(item);
+          children: items.map((BottomNavyBarItem item) {
+            int index = items.indexOf(item);
             return GestureDetector(
               onTap: () => item.actionButton
                   ? onActionItemSelected!()
@@ -101,99 +102,99 @@ class _ItemWidget extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
-    return isActionButton
-        ? Semantics(
-            container: true,
-            selected: true,
-            child: Container(
-              decoration: const BoxDecoration(
-                borderRadius: BorderRadius.all(
-                  Radius.circular(12),
-                ),
-                color: kPrimaryColor,
+  Widget build(BuildContext context) => isActionButton
+      ? Semantics(
+          container: true,
+          selected: true,
+          child: Container(
+            decoration: const BoxDecoration(
+              borderRadius: BorderRadius.all(
+                Radius.circular(12),
               ),
-              width: 70,
-              height: 70,
-              padding: const EdgeInsets.symmetric(horizontal: 8),
-              child: Row(
-                mainAxisSize: MainAxisSize.max,
-                mainAxisAlignment: MainAxisAlignment.center,
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: <Widget>[
-                  salonImage == null
-                      ? IconTheme(
-                          data: IconThemeData(
-                            size: iconSize + 8,
-                            color: Colors.white,
-                          ),
-                          child: item.icon,
-                        )
-                      : salonImage as Widget,
-                ],
-              ),
+              color: kPrimaryColor,
             ),
-          )
-        : Semantics(
-            container: true,
-            selected: isSelected,
-            child: AnimatedContainer(
-              width: isSelected ? 110 : 50,
-              height: 40,
-              duration: animationDuration,
-              curve: curve,
-              decoration: BoxDecoration(
-                color: isSelected
-                    ? item.activeColor.withOpacity(0.2)
-                    : backgroundColor,
-                borderRadius: BorderRadius.circular(itemCornerRadius),
-              ),
-              child: SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                physics: const NeverScrollableScrollPhysics(),
-                child: Container(
-                  width: isSelected ? 110 : 50,
-                  padding: const EdgeInsets.symmetric(horizontal: 8),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.max,
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    crossAxisAlignment: CrossAxisAlignment.center,
-                    children: <Widget>[
-                      salonImage == null
-                          ? IconTheme(
-                              data: IconThemeData(
-                                size: iconSize,
-                                color: isSelected
-                                    ? item.activeColor.withOpacity(1)
-                                    : item.inactiveColor ?? item.activeColor,
-                              ),
-                              child: item.icon,
-                            )
-                          : Expanded(flex: 1, child: salonImage as Widget),
-                      if (isSelected)
-                        // if (false)
-                        Expanded(
-                          flex: 3,
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 4),
-                            child: DefaultTextStyle.merge(
-                              style: TextStyle(
-                                color: item.activeColor,
-                                fontWeight: FontWeight.bold,
-                              ),
-                              maxLines: 1,
-                              textAlign: item.textAlign,
-                              child: item.title,
+            width: 70,
+            height: 70,
+            padding: const EdgeInsets.symmetric(horizontal: 8),
+            child: Row(
+              mainAxisSize: MainAxisSize.max,
+              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: <Widget>[
+                if (salonImage == null)
+                  IconTheme(
+                    data: IconThemeData(
+                      size: iconSize + 8,
+                      color: Colors.white,
+                    ),
+                    child: item.icon,
+                  )
+                else
+                  salonImage as Widget,
+              ],
+            ),
+          ),
+        )
+      : Semantics(
+          container: true,
+          selected: isSelected,
+          child: AnimatedContainer(
+            width: isSelected ? 110 : 50,
+            height: 40,
+            duration: animationDuration,
+            curve: curve,
+            decoration: BoxDecoration(
+              color: isSelected
+                  ? item.activeColor.withOpacity(0.2)
+                  : backgroundColor,
+              borderRadius: BorderRadius.circular(itemCornerRadius),
+            ),
+            child: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              physics: const NeverScrollableScrollPhysics(),
+              child: Container(
+                width: isSelected ? 110 : 50,
+                padding: const EdgeInsets.symmetric(horizontal: 8),
+                child: Row(
+                  mainAxisSize: MainAxisSize.max,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: <Widget>[
+                    if (salonImage == null)
+                      IconTheme(
+                        data: IconThemeData(
+                          size: iconSize,
+                          color: isSelected
+                              ? item.activeColor.withOpacity(1)
+                              : item.inactiveColor ?? item.activeColor,
+                        ),
+                        child: item.icon,
+                      )
+                    else
+                      Expanded(flex: 1, child: salonImage as Widget),
+                    if (isSelected)
+                      // if (false)
+                      Expanded(
+                        flex: 3,
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 4),
+                          child: DefaultTextStyle.merge(
+                            style: TextStyle(
+                              color: item.activeColor,
+                              fontWeight: FontWeight.bold,
                             ),
+                            maxLines: 1,
+                            textAlign: item.textAlign,
+                            child: item.title,
                           ),
                         ),
-                    ],
-                  ),
+                      ),
+                  ],
                 ),
               ),
             ),
-          );
-  }
+          ),
+        );
 }
 
 class BottomNavyBarItem {
@@ -205,12 +206,13 @@ class BottomNavyBarItem {
   final TextAlign? textAlign;
   final Widget? salonImage;
 
-  BottomNavyBarItem(
-      {this.actionButton = false,
-      required this.icon,
-      required this.title,
-      this.activeColor = Colors.blue,
-      this.textAlign,
-      this.inactiveColor,
-      this.salonImage});
+  BottomNavyBarItem({
+    this.actionButton = false,
+    required this.icon,
+    required this.title,
+    this.activeColor = Colors.blue,
+    this.textAlign,
+    this.inactiveColor,
+    this.salonImage,
+  });
 }

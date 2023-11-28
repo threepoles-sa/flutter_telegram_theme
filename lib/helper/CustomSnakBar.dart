@@ -1,9 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/l10n/l10n_extension.dart';
-
-import '../../constants/app_constants.dart';
 
 enum SnackPosition { TOP, BOTTOM }
 
@@ -22,33 +21,37 @@ class CustomSnackBar {
     // final bool isBottom = snackPosition == SnackPosition.BOTTOM;
     const EdgeInsets margin = EdgeInsets.all(14);
 
-    scaffoldManager.showSnackBar(SnackBar(
-      content: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Padding(
-            padding: const EdgeInsetsDirectional.only(end: 14),
-            child: icon,
-          ),
-          Flexible(
+    scaffoldManager.showSnackBar(
+      SnackBar(
+        content: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            Padding(
+              padding: const EdgeInsetsDirectional.only(end: 14),
+              child: icon,
+            ),
+            Flexible(
               child: Text(
-            message,
-            style: context.textTheme.bodyMedium?.copyWith(color: messageColor),
-            softWrap: true,
-          )),
-        ],
+                message,
+                style:
+                    context.textTheme.bodyMedium?.copyWith(color: messageColor),
+                softWrap: true,
+              ),
+            ),
+          ],
+        ),
+        behavior: SnackBarBehavior.floating,
+        backgroundColor: backgroundColor,
+        duration: duration,
+        dismissDirection: DismissDirection.down,
+        // borderRadius: kBorderRadius,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
+        margin: margin,
+        // margin: isBottom
+        //     ? margin
+        //     : margin.copyWith(bottom: scaffoldManager.context.size!.height - 100),
       ),
-      behavior: SnackBarBehavior.floating,
-      backgroundColor: backgroundColor,
-      duration: duration,
-      dismissDirection: DismissDirection.down,
-      // borderRadius: kBorderRadius,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
-      margin: margin,
-      // margin: isBottom
-      //     ? margin
-      //     : margin.copyWith(bottom: scaffoldManager.context.size!.height - 100),
-    ));
+    );
   }
 
   static void error(

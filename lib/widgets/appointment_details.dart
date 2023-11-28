@@ -1,11 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:salon_template/data/extensions/currency_double.dart';
-import 'package:salon_template/utilities/date_time_utils.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
-
-import '../data/models/appointment.dart';
-import '../data/models/service.dart';
-import '../data/models/services_package.dart';
+import 'package:salon_template/data/extensions/currency_double.dart';
+import 'package:salon_template/data/models/appointment.dart';
+import 'package:salon_template/data/models/service.dart';
+import 'package:salon_template/data/models/services_package.dart';
+import 'package:salon_template/utilities/date_time_utils.dart';
 
 class AppointmentDetails extends StatelessWidget {
   final Appointment appointment;
@@ -14,20 +13,20 @@ class AppointmentDetails extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final locale = AppLocalizations.of(context);
-    final languageCode = WidgetsBinding.instance.platformDispatcher.views.first
-        .platformDispatcher.locale.languageCode;
-    final textTheme = Theme.of(context).textTheme;
-    final textTitleStyle = textTheme.titleLarge;
-    final textBodyStyle = textTheme.bodyMedium;
-    const verticalSpace = SizedBox(height: 10);
+    final AppLocalizations? locale = AppLocalizations.of(context);
+    final String languageCode = WidgetsBinding.instance.platformDispatcher.views
+        .first.platformDispatcher.locale.languageCode;
+    final TextTheme textTheme = Theme.of(context).textTheme;
+    final TextStyle? textTitleStyle = textTheme.titleLarge;
+    final TextStyle? textBodyStyle = textTheme.bodyMedium;
+    const SizedBox verticalSpace = SizedBox(height: 10);
 
     return SingleChildScrollView(
       physics: const BouncingScrollPhysics(),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
+        children: <Widget>[
           // Appointment time
           verticalSpace,
           Text(
@@ -53,7 +52,7 @@ class AppointmentDetails extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisAlignment: MainAxisAlignment.start,
-              children: [
+              children: <Widget>[
                 verticalSpace,
                 Text(
                   locale.services,
@@ -62,7 +61,7 @@ class AppointmentDetails extends StatelessWidget {
                 // Services packages
                 for (ServicesPackage servicesGroup in appointment.servicesGroup)
                   Column(
-                    children: [
+                    children: <Widget>[
                       verticalSpace,
                       Text(
                         "- ${servicesGroup.getName(languageCode)}",
@@ -74,7 +73,7 @@ class AppointmentDetails extends StatelessWidget {
                 // Services
                 for (Service service in appointment.services)
                   Column(
-                    children: [
+                    children: <Widget>[
                       verticalSpace,
                       Text(
                         "- ${service.getName(locale.app_language)}",
@@ -101,7 +100,7 @@ class AppointmentDetails extends StatelessWidget {
           verticalSpace,
           if (appointment.discount > 0)
             Column(
-              children: [
+              children: <Widget>[
                 Text(
                   "${locale.discount}: ${appointment.discount.toCurrency()} ${locale.sar}",
                   style: textBodyStyle,

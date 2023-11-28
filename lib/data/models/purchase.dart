@@ -1,5 +1,5 @@
-import 'product.dart';
-import 'supplier.dart';
+import 'package:salon_template/data/models/product.dart';
+import 'package:salon_template/data/models/supplier.dart';
 
 class Purchase {
   final String? id;
@@ -115,9 +115,8 @@ class Purchase {
       categoryEn.hashCode;
 
   @override
-  String toString() {
-    return 'Purchase{ id: $id, salonId: $salonId, creatorId: $creatorId, isCreatorSpecialist: $isCreatorSpecialist, isForSpecialist: $isForSpecialist, forWhoId: $forWhoId, sourceInvoiceId: $sourceInvoiceId, products: $products, supplier: $supplier, totalPriceCredit: $totalPriceCredit, totalPriceCash: $totalPriceCash, totalPrice: $totalPrice, actualPrice: $actualPrice, discount: $discount, totalTax: $totalTax, tax: $tax, paymentMethod: $paymentMethod, localInvoiceId: $localInvoiceId, createdAt: $createdAt, boughtAt: $boughtAt, isCanceled: $isCanceled, causeCancel: $causeCancel, categoryAr: $categoryAr, categoryEn: $categoryEn,}';
-  }
+  String toString() =>
+      'Purchase{ id: $id, salonId: $salonId, creatorId: $creatorId, isCreatorSpecialist: $isCreatorSpecialist, isForSpecialist: $isForSpecialist, forWhoId: $forWhoId, sourceInvoiceId: $sourceInvoiceId, products: $products, supplier: $supplier, totalPriceCredit: $totalPriceCredit, totalPriceCash: $totalPriceCash, totalPrice: $totalPrice, actualPrice: $actualPrice, discount: $discount, totalTax: $totalTax, tax: $tax, paymentMethod: $paymentMethod, localInvoiceId: $localInvoiceId, createdAt: $createdAt, boughtAt: $boughtAt, isCanceled: $isCanceled, causeCancel: $causeCancel, categoryAr: $categoryAr, categoryEn: $categoryEn,}';
 
   Purchase copyWith({
     String? id,
@@ -144,94 +143,89 @@ class Purchase {
     String? causeCancel,
     String? categoryAr,
     String? categoryEn,
-  }) {
-    return Purchase(
-      id: id ?? this.id,
-      salonId: salonId ?? this.salonId,
-      creatorId: creatorId ?? this.creatorId,
-      isCreatorSpecialist: isCreatorSpecialist ?? this.isCreatorSpecialist,
-      isForSpecialist: isForSpecialist ?? this.isForSpecialist,
-      forWhoId: forWhoId ?? this.forWhoId,
-      sourceInvoiceId: sourceInvoiceId ?? this.sourceInvoiceId,
-      products: products ?? this.products,
-      supplier: supplier ?? this.supplier,
-      totalPriceCredit: totalPriceCredit ?? this.totalPriceCredit,
-      totalPriceCash: totalPriceCash ?? this.totalPriceCash,
-      totalPrice: totalPrice ?? this.totalPrice,
-      actualPrice: actualPrice ?? this.actualPrice,
-      discount: discount ?? this.discount,
-      totalTax: totalTax ?? this.totalTax,
-      tax: tax ?? this.tax,
-      paymentMethod: paymentMethod ?? this.paymentMethod,
-      localInvoiceId: localInvoiceId ?? this.localInvoiceId,
-      createdAt: createdAt ?? this.createdAt,
-      boughtAt: boughtAt ?? this.boughtAt,
-      isCanceled: isCanceled ?? this.isCanceled,
-      causeCancel: causeCancel ?? this.causeCancel,
-      categoryAr: categoryAr ?? this.categoryAr,
-      categoryEn: categoryEn ?? this.categoryEn,
-    );
-  }
+  }) =>
+      Purchase(
+        id: id ?? this.id,
+        salonId: salonId ?? this.salonId,
+        creatorId: creatorId ?? this.creatorId,
+        isCreatorSpecialist: isCreatorSpecialist ?? this.isCreatorSpecialist,
+        isForSpecialist: isForSpecialist ?? this.isForSpecialist,
+        forWhoId: forWhoId ?? this.forWhoId,
+        sourceInvoiceId: sourceInvoiceId ?? this.sourceInvoiceId,
+        products: products ?? this.products,
+        supplier: supplier ?? this.supplier,
+        totalPriceCredit: totalPriceCredit ?? this.totalPriceCredit,
+        totalPriceCash: totalPriceCash ?? this.totalPriceCash,
+        totalPrice: totalPrice ?? this.totalPrice,
+        actualPrice: actualPrice ?? this.actualPrice,
+        discount: discount ?? this.discount,
+        totalTax: totalTax ?? this.totalTax,
+        tax: tax ?? this.tax,
+        paymentMethod: paymentMethod ?? this.paymentMethod,
+        localInvoiceId: localInvoiceId ?? this.localInvoiceId,
+        createdAt: createdAt ?? this.createdAt,
+        boughtAt: boughtAt ?? this.boughtAt,
+        isCanceled: isCanceled ?? this.isCanceled,
+        causeCancel: causeCancel ?? this.causeCancel,
+        categoryAr: categoryAr ?? this.categoryAr,
+        categoryEn: categoryEn ?? this.categoryEn,
+      );
 
-  Map<String, dynamic> toMap() {
-    return {
-      'id': id,
-      'salonId': salonId,
-      'creatorId': creatorId,
-      'isCreatorSpecialist': isCreatorSpecialist,
-      'isForSpecialist': isForSpecialist,
-      'forWhoId': forWhoId,
-      'sourceInvoiceId': sourceInvoiceId,
-      'products': products.map((x) => x?.toMap()).toList(),
-      'supplier': supplier?.toJson(),
-      'totalPriceCredit': totalPriceCredit,
-      'totalPriceCash': totalPriceCash,
-      'totalPrice': totalPrice,
-      'actualPrice': actualPrice,
-      'discount': discount,
-      'totalTax': totalTax,
-      'tax': tax,
-      'paymentMethod': paymentMethod,
-      'localInvoiceId': localInvoiceId,
-      'createdAt': createdAt,
-      'boughtAt': boughtAt,
-      'isCanceled': isCanceled,
-      'causeCancel': causeCancel,
-      'categoryAr': categoryAr,
-      'categoryEn': categoryEn,
-    };
-  }
+  Map<String, dynamic> toMap() => <String, dynamic>{
+        'id': id,
+        'salonId': salonId,
+        'creatorId': creatorId,
+        'isCreatorSpecialist': isCreatorSpecialist,
+        'isForSpecialist': isForSpecialist,
+        'forWhoId': forWhoId,
+        'sourceInvoiceId': sourceInvoiceId,
+        'products': products.map((Product? x) => x?.toMap()).toList(),
+        'supplier': supplier?.toJson(),
+        'totalPriceCredit': totalPriceCredit,
+        'totalPriceCash': totalPriceCash,
+        'totalPrice': totalPrice,
+        'actualPrice': actualPrice,
+        'discount': discount,
+        'totalTax': totalTax,
+        'tax': tax,
+        'paymentMethod': paymentMethod,
+        'localInvoiceId': localInvoiceId,
+        'createdAt': createdAt,
+        'boughtAt': boughtAt,
+        'isCanceled': isCanceled,
+        'causeCancel': causeCancel,
+        'categoryAr': categoryAr,
+        'categoryEn': categoryEn,
+      };
 
-  factory Purchase.fromMap(Map<String, dynamic> map) {
-    return Purchase(
-      id: map['id'] as String?,
-      salonId: map['salonId'] as String,
-      creatorId: map['creatorId'] as String,
-      isCreatorSpecialist: map['isCreatorSpecialist'] as bool,
-      isForSpecialist: map['isForSpecialist'] as bool,
-      forWhoId: map['forWhoId'] as String,
-      sourceInvoiceId: map['sourceInvoiceId'] as String?,
-      products:
-          List<Product>.from(map['products']?.map((x) => Product.fromMap(x))),
-      supplier:
-          map['supplier'] != null ? Supplier.fromJson(map['supplier']) : null,
-      totalPriceCredit: map['totalPriceCredit'] as double,
-      totalPriceCash: map['totalPriceCash'] as double,
-      totalPrice: map['totalPrice'] as double,
-      actualPrice: map['actualPrice'] as double,
-      discount: map['discount'] as double,
-      totalTax: map['totalTax'] as double,
-      tax: map['tax'] as double,
-      paymentMethod: map['paymentMethod'] as String,
-      localInvoiceId: map['localInvoiceId'] as int,
-      createdAt: map['createdAt'].toDate(),
-      boughtAt: map['boughtAt'].toDate(),
-      isCanceled: map['isCanceled'] as bool,
-      causeCancel: map['causeCancel'] as String?,
-      categoryAr: map['categoryAr'] as String?,
-      categoryEn: map['categoryEn'] as String?,
-    );
-  }
+  factory Purchase.fromMap(Map<String, dynamic> map) => Purchase(
+        id: map['id'] as String?,
+        salonId: map['salonId'] as String,
+        creatorId: map['creatorId'] as String,
+        isCreatorSpecialist: map['isCreatorSpecialist'] as bool,
+        isForSpecialist: map['isForSpecialist'] as bool,
+        forWhoId: map['forWhoId'] as String,
+        sourceInvoiceId: map['sourceInvoiceId'] as String?,
+        products:
+            List<Product>.from(map['products']?.map((x) => Product.fromMap(x))),
+        supplier:
+            map['supplier'] != null ? Supplier.fromJson(map['supplier']) : null,
+        totalPriceCredit: map['totalPriceCredit'] as double,
+        totalPriceCash: map['totalPriceCash'] as double,
+        totalPrice: map['totalPrice'] as double,
+        actualPrice: map['actualPrice'] as double,
+        discount: map['discount'] as double,
+        totalTax: map['totalTax'] as double,
+        tax: map['tax'] as double,
+        paymentMethod: map['paymentMethod'] as String,
+        localInvoiceId: map['localInvoiceId'] as int,
+        createdAt: map['createdAt'].toDate(),
+        boughtAt: map['boughtAt'].toDate(),
+        isCanceled: map['isCanceled'] as bool,
+        causeCancel: map['causeCancel'] as String?,
+        categoryAr: map['categoryAr'] as String?,
+        categoryEn: map['categoryEn'] as String?,
+      );
 
 //</editor-fold>
 }

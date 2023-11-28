@@ -1,7 +1,7 @@
 import 'dart:convert';
 
-import '../base/cache_base.dart';
-import '../models/salon.dart';
+import 'package:salon_template/data/base/cache_base.dart';
+import 'package:salon_template/data/models/salon.dart';
 
 class SalonDataCache {
   final CacheBase _cacheService;
@@ -12,33 +12,26 @@ class SalonDataCache {
 
   const SalonDataCache(this._cacheService);
 
-  Salon getSalon() {
-    return Salon.fromJson(jsonDecode(_cacheService.getString(_salonKey)));
-  }
+  Salon getSalon() =>
+      Salon.fromJson(jsonDecode(_cacheService.getString(_salonKey)));
 
   Future<void> putSalon(Salon salon) async {
     putSalonId(salon.id ?? '');
 
     return _cacheService.putString(
-        _salonKey,
-        jsonEncode(
-          salon.toJson(),
-        ));
+      _salonKey,
+      jsonEncode(
+        salon.toJson(),
+      ),
+    );
   }
 
-  bool isSalonExist() {
-    return _cacheService.isKeyExist(_salonKey);
-  }
+  bool isSalonExist() => _cacheService.isKeyExist(_salonKey);
 
-  bool isSalonIdExist() {
-    return _cacheService.isKeyExist(_idKey);
-  }
+  bool isSalonIdExist() => _cacheService.isKeyExist(_idKey);
 
-  String getSalonId() {
-    return _cacheService.getString(_idKey);
-  }
+  String getSalonId() => _cacheService.getString(_idKey);
 
-  Future<void> putSalonId(String id) async {
-    return _cacheService.putString(_idKey, id);
-  }
+  Future<void> putSalonId(String id) async =>
+      _cacheService.putString(_idKey, id);
 }

@@ -1,6 +1,6 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 
-import '../../constants/app_constants.dart';
+import 'package:salon_template/constants/app_constants.dart';
 
 part 'freezed/user_preferences.freezed.dart';
 

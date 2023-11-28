@@ -6,7 +6,7 @@ class InitLoginEvent extends LoginEvent {
   InitLoginEvent();
 
   @override
-  List<Object?> get props => [];
+  List<Object?> get props => <Object?>[];
 }
 
 class StartLoginEvent extends LoginEvent {
@@ -17,7 +17,7 @@ class StartLoginEvent extends LoginEvent {
   });
 
   @override
-  List<Object?> get props => [
+  List<Object?> get props => <Object?>[
         phoneNumber,
       ];
 }
@@ -30,7 +30,7 @@ class ChangeAccountTypeEvent extends LoginEvent {
   });
 
   @override
-  List<Object?> get props => [
+  List<Object?> get props => <Object?>[
         isUserSpecialist,
       ];
 }

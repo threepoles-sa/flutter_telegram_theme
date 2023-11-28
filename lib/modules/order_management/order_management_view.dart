@@ -8,7 +8,7 @@ import 'package:salon_template/data/models/request_status.dart';
 import 'package:salon_template/l10n/l10n_extension.dart';
 import 'package:salon_template/modules/order_management/bloc/order_management_bloc.dart';
 
-import '../../widgets/IndicatorButton.dart';
+import 'package:salon_template/widgets/IndicatorButton.dart';
 
 @RoutePage()
 class OrderManagementView extends StatefulWidget {
@@ -32,17 +32,22 @@ class _OrderManagementViewState extends State<OrderManagementView>
       body: Container(
         margin: kScaffoldPadding,
         child: BlocProvider(
-          create: (context) => OrderManagementBloc(context.apiBaseHelper),
+          create: (BuildContext context) =>
+              OrderManagementBloc(context.apiBaseHelper),
           child: ListView(
             physics: const BouncingScrollPhysics(),
-            children: [
+            children: <Widget>[
               // Refresh button
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 20.0),
                 child: BlocBuilder<OrderManagementBloc, OrderManagementState>(
-                  buildWhen: (previous, current) =>
+                  buildWhen: (
+                    OrderManagementState previous,
+                    OrderManagementState current,
+                  ) =>
                       previous.buttonStatus != current.buttonStatus,
-                  builder: (context, state) => IndicatorButton(
+                  builder: (BuildContext context, OrderManagementState state) =>
+                      IndicatorButton(
                     onPressed: () => context
                         .read<OrderManagementBloc>()
                         .add(const RequestData(RequestType.reloading)),
@@ -52,9 +57,12 @@ class _OrderManagementViewState extends State<OrderManagementView>
                 ),
               ),
               BlocBuilder<OrderManagementBloc, OrderManagementState>(
-                buildWhen: (previous, current) =>
+                buildWhen: (
+                  OrderManagementState previous,
+                  OrderManagementState current,
+                ) =>
                     current.values != previous.values,
-                builder: (context, state) {
+                builder: (BuildContext context, OrderManagementState state) {
                   final String? values = state.values;
 
                   if (state.requestStatus.isLoading ||

@@ -17,14 +17,15 @@ class AccountSubscription {
     required this.endDate,
   });
 
-  AccountSubscription copyWith(
-          {String? id,
-          String? salonId,
-          String? discountCode,
-          double? price,
-          String? type,
-          DateTime? startDate,
-          DateTime? endDate}) =>
+  AccountSubscription copyWith({
+    String? id,
+    String? salonId,
+    String? discountCode,
+    double? price,
+    String? type,
+    DateTime? startDate,
+    DateTime? endDate,
+  }) =>
       AccountSubscription(
         id: id ?? this.id,
         discountCode: discountCode ?? this.discountCode,
@@ -35,17 +36,15 @@ class AccountSubscription {
         endDate: endDate ?? this.endDate,
       );
 
-  Map<String, dynamic> toMap() {
-    return {
-      'id': id,
-      'salon_id': salonId,
-      'price': price,
-      'discount_code': discountCode,
-      'type': type,
-      'start_date': startDate,
-      'end_date': endDate,
-    };
-  }
+  Map<String, dynamic> toMap() => <String, dynamic>{
+        'id': id,
+        'salon_id': salonId,
+        'price': price,
+        'discount_code': discountCode,
+        'type': type,
+        'start_date': startDate,
+        'end_date': endDate,
+      };
 
   factory AccountSubscription.fromMap(
     Map<String, dynamic> map,
@@ -60,12 +59,9 @@ class AccountSubscription {
         endDate: map['end_date'] ?? DateTime.now(),
       );
 
-  bool isSubscriptionValid() {
-    return DateTime.now().isBefore(endDate);
-  }
+  bool isSubscriptionValid() => DateTime.now().isBefore(endDate);
 
   @override
-  String toString() {
-    return 'AccountSubscription{id: $id, salonId: $salonId, discountCode: $discountCode, price: $price, type: $type, startDate: $startDate, endDate: $endDate}';
-  }
+  String toString() =>
+      'AccountSubscription{id: $id, salonId: $salonId, discountCode: $discountCode, price: $price, type: $type, startDate: $startDate, endDate: $endDate}';
 }

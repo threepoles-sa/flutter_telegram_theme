@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import 'l10n_extension.dart';
+import 'package:salon_template/l10n/l10n_extension.dart';
 
 export 'package:flutter_gen/gen_l10n/app_localizations.dart';
 

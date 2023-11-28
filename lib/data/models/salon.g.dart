@@ -28,7 +28,7 @@ Salon _$SalonFromJson(Map<String, dynamic> json) => Salon(
       isUserSetup: json['isUserSetup'] as bool,
       birthday: json['birthday'] as String?,
       salonSettings: (json['salonSettings'] as Map<String, dynamic>?)?.map(
-        (k, e) => MapEntry(k, e as bool),
+        (String k, e) => MapEntry(k, e as bool),
       ),
     );
 

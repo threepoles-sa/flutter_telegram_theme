@@ -4,7 +4,7 @@ import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
 import 'package:salon_template/data/base/api_base.dart';
 
-import '../../../data/models/request_status.dart';
+import 'package:salon_template/data/models/request_status.dart';
 
 part 'order_management_event.dart';
 
@@ -20,21 +20,27 @@ class OrderManagementBloc
   }
 
   Future<void> _loadData(
-      RequestData event, Emitter<OrderManagementState> emit) async {
+    RequestData event,
+    Emitter<OrderManagementState> emit,
+  ) async {
     String? values;
-    emit(state.copyWith(
-      requestStatus: RequestStatus.loading,
-      buttonStatus:
-          event.requestType.isReloading ? RequestStatus.loading : null,
-    ));
+    emit(
+      state.copyWith(
+        requestStatus: RequestStatus.loading,
+        buttonStatus:
+            event.requestType.isReloading ? RequestStatus.loading : null,
+      ),
+    );
 
     values = await fetchData();
 
-    emit(state.copyWith(
-      requestStatus: RequestStatus.success,
-      buttonStatus: RequestStatus.success,
-      values: values,
-    ));
+    emit(
+      state.copyWith(
+        requestStatus: RequestStatus.success,
+        buttonStatus: RequestStatus.success,
+        values: values,
+      ),
+    );
   }
 
   Future<String> fetchData() async => await apiBaseHelper

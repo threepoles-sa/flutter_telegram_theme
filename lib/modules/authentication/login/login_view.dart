@@ -4,17 +4,16 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl_phone_field/countries.dart';
 import 'package:intl_phone_field/intl_phone_field.dart';
 import 'package:intl_phone_field/phone_number.dart';
+import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/extensions/bloc_build_context_x.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
+import 'package:salon_template/data/repositories/authentication_repository.dart';
 import 'package:salon_template/helper/CustomSnakBar.dart';
+import 'package:salon_template/l10n/l10n_extension.dart';
+import 'package:salon_template/modules/authentication/login/bloc/login_bloc.dart';
 import 'package:salon_template/routes/app_router.dart';
 import 'package:salon_template/utilities/app_functions.dart';
 import 'package:salon_template/widgets/IndicatorButton.dart';
-
-import '../../../constants/app_constants.dart';
-import '../../../data/repositories/authentication_repository.dart';
-import '../../../l10n/l10n_extension.dart';
-import 'bloc/login_bloc.dart';
 
 @RoutePage()
 class LoginView extends StatefulWidget {
@@ -31,8 +30,10 @@ class _LoginViewState extends State<LoginView> {
   void _submitForm(BuildContext context) {
     final AppLocalizations l10n = context.l10n;
     if (phoneNumber.length < 9) {
-      return CustomSnackBar.warning(this.context,
-          message: l10n.you_must_enter_the_phone_number_correctly);
+      return CustomSnackBar.warning(
+        this.context,
+        message: l10n.you_must_enter_the_phone_number_correctly,
+      );
     }
 
     if (formKey.currentState?.validate() ?? false) {
@@ -60,12 +61,12 @@ class _LoginViewState extends State<LoginView> {
       body: Container(
         margin: kScaffoldPadding,
         child: BlocProvider(
-          create: (context) =>
+          create: (BuildContext context) =>
               LoginBloc(AuthenticationRepository(context.apiBaseHelper)),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisAlignment: MainAxisAlignment.center,
-            children: [
+            children: <Widget>[
               // Page title
               const Spacer(),
               Text(l10n.welcome_back, style: textTheme.titleLarge),
@@ -77,14 +78,16 @@ class _LoginViewState extends State<LoginView> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.center,
                   mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
+                  children: <Widget>[
                     Directionality(
                       textDirection: TextDirection.ltr,
                       child: IntlPhoneField(
                         textInputAction: TextInputAction.next,
                         initialCountryCode: 'SA',
                         decoration: kMainTextFieldDecoration.copyWith(
-                            counterText: '', hintText: l10n.phone_number),
+                          counterText: '',
+                          hintText: l10n.phone_number,
+                        ),
                         invalidNumberMessage: l10n.invalid_mobile_number,
                         showDropdownIcon: false,
                         dropdownTextStyle:
@@ -102,7 +105,9 @@ class _LoginViewState extends State<LoginView> {
                         ),
                         onCountryChanged: (Country country) => phoneNumber =
                             AppFunctions.onIntlPhoneFieldCountryChanged(
-                                country: country, phoneNumber: phoneNumber),
+                          country: country,
+                          phoneNumber: phoneNumber,
+                        ),
                         onSubmitted: (String value) {
                           Focus.of(context).unfocus();
                         },
@@ -115,64 +120,69 @@ class _LoginViewState extends State<LoginView> {
 
               // Account type
               BlocBuilder<LoginBloc, LoginState>(
-                buildWhen: (previous, current) =>
+                buildWhen: (LoginState previous, LoginState current) =>
                     previous.isUserSpecialist != current.isUserSpecialist,
-                builder: (context, state) => Center(
+                builder: (BuildContext context, LoginState state) => Center(
                   child: ToggleButtons(
-                      borderRadius: const BorderRadius.all(Radius.circular(10)),
-                      constraints: BoxConstraints(minWidth: size.width * 0.40),
-                      onPressed: (selected) =>
-                          _changeAccountType(context, selected == 1),
-                      fillColor: kPrimaryColor,
-                      isSelected: [
-                        // Manager
-                        !state.isUserSpecialist,
+                    borderRadius: const BorderRadius.all(Radius.circular(10)),
+                    constraints: BoxConstraints(minWidth: size.width * 0.40),
+                    onPressed: (int selected) =>
+                        _changeAccountType(context, selected == 1),
+                    fillColor: kPrimaryColor,
+                    isSelected: <bool>[
+                      // Manager
+                      !state.isUserSpecialist,
 
-                        // Specialist
-                        state.isUserSpecialist,
-                      ],
-                      children: [
-                        // Manager
-                        Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 12.0),
-                          child: Text(l10n.manager,
-                              style: textTheme.bodyMedium?.copyWith(
-                                color: !state.isUserSpecialist
-                                    ? Colors.white
-                                    : kPrimaryColor,
-                              )),
-                        ),
-
-                        // Specialist
-                        Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 12.0),
-                          child: Text(
-                            l10n.specialist,
-                            style: textTheme.bodyMedium?.copyWith(
-                              color: state.isUserSpecialist
-                                  ? Colors.white
-                                  : kPrimaryColor,
-                            ),
+                      // Specialist
+                      state.isUserSpecialist,
+                    ],
+                    children: <Widget>[
+                      // Manager
+                      Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 12.0),
+                        child: Text(
+                          l10n.manager,
+                          style: textTheme.bodyMedium?.copyWith(
+                            color: !state.isUserSpecialist
+                                ? Colors.white
+                                : kPrimaryColor,
                           ),
                         ),
-                      ]),
+                      ),
+
+                      // Specialist
+                      Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 12.0),
+                        child: Text(
+                          l10n.specialist,
+                          style: textTheme.bodyMedium?.copyWith(
+                            color: state.isUserSpecialist
+                                ? Colors.white
+                                : kPrimaryColor,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
               const Spacer(),
 
               // Login button
               BlocBuilder<LoginBloc, LoginState>(
-                buildWhen: (previous, current) {
+                buildWhen: (LoginState previous, LoginState current) {
                   if (current.loginStatus == LoginStatus.success) {
                     appRouter.push(OtpRoute(phoneNumber: phoneNumber));
                   }
 
                   return previous.loginStatus != current.loginStatus;
                 },
-                builder: (context, state) => IndicatorButton(
-                    onPressed: () => _submitForm(context),
-                    isLoading: state.isLoading,
-                    text: l10n.login),
+                builder: (BuildContext context, LoginState state) =>
+                    IndicatorButton(
+                  onPressed: () => _submitForm(context),
+                  isLoading: state.isLoading,
+                  text: l10n.login,
+                ),
               ),
               const Spacer(),
             ],

@@ -6,12 +6,10 @@ class ServerException extends Equatable implements Exception {
   const ServerException([this.message]);
 
   @override
-  List<Object?> get props => [message];
+  List<Object?> get props => <Object?>[message];
 
   @override
-  String toString() {
-    return '$message';
-  }
+  String toString() => '$message';
 }
 
 class PlatformDataException extends ServerException {

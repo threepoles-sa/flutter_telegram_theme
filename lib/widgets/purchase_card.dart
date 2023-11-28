@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/extensions/string_extension.dart';
+import 'package:salon_template/data/models/purchase.dart';
 import 'package:salon_template/l10n/l10n_extension.dart';
-import '../constants/app_constants.dart';
-import '../data/models/purchase.dart';
-import 'CustomListTile.dart';
+import 'package:salon_template/widgets/CustomListTile.dart';
 
 class PurchaseCard extends StatelessWidget {
   final Purchase purchase;
@@ -14,7 +14,7 @@ class PurchaseCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final appTextTheme = Theme.of(context).textTheme;
+    final TextTheme appTextTheme = Theme.of(context).textTheme;
 
     final AppLocalizations l10n = context.l10n;
     final String locale = context.locale.languageCode;
@@ -37,7 +37,7 @@ class PurchaseCard extends StatelessWidget {
 
     return Stack(
       alignment: AlignmentDirectional.topStart,
-      children: [
+      children: <Widget>[
         CustomListTile(
           selectable: false,
           leadingHeight: 85,
@@ -48,7 +48,7 @@ class PurchaseCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisAlignment: MainAxisAlignment.center,
-              children: [
+              children: <Widget>[
                 const Spacer(
                   flex: 1,
                 ),
@@ -58,7 +58,7 @@ class PurchaseCard extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     mainAxisAlignment: MainAxisAlignment.start,
                     mainAxisSize: MainAxisSize.min,
-                    children: [
+                    children: <Widget>[
                       Flexible(
                         child: Text(
                           result,
@@ -88,7 +88,7 @@ class PurchaseCard extends StatelessWidget {
                 const Spacer(
                   flex: 1,
                 ),
-                if (purchase.supplier != null) ...[
+                if (purchase.supplier != null) ...<Widget>[
                   Expanded(
                     flex: 8,
                     child: Text(
@@ -97,7 +97,7 @@ class PurchaseCard extends StatelessWidget {
                           appTextTheme.titleSmall?.copyWith(color: kGrayColor),
                     ),
                   ),
-                ]
+                ],
               ],
             ),
           ),
@@ -110,42 +110,44 @@ class PurchaseCard extends StatelessWidget {
 
         // Purchase local id
         Container(
-            decoration: const BoxDecoration(
-                color: kPrimaryColor,
-                borderRadius: BorderRadius.all(Radius.circular(50))),
-            margin: const EdgeInsets.symmetric(vertical: 9, horizontal: 4),
-            width: 30,
-            height: 30,
-            padding: const EdgeInsets.all(6),
-            child: FittedBox(
-              fit: BoxFit.scaleDown,
-              child: Text(
-                purchase.localInvoiceId.toString(),
-                textAlign: TextAlign.center,
-                style: appTextTheme.bodySmall?.copyWith(color: Colors.white),
-              ),
-            )),
+          decoration: const BoxDecoration(
+            color: kPrimaryColor,
+            borderRadius: BorderRadius.all(Radius.circular(50)),
+          ),
+          margin: const EdgeInsets.symmetric(vertical: 9, horizontal: 4),
+          width: 30,
+          height: 30,
+          padding: const EdgeInsets.all(6),
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              purchase.localInvoiceId.toString(),
+              textAlign: TextAlign.center,
+              style: appTextTheme.bodySmall?.copyWith(color: Colors.white),
+            ),
+          ),
+        ),
 
         // Purchases status
         Align(
           alignment: AlignmentDirectional.topEnd,
           child: Container(
-              padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 13),
-              margin: const EdgeInsets.symmetric(vertical: 13, horizontal: 6),
-              decoration: BoxDecoration(
-                  color: purchase.isCanceled
-                      ? kRedBrighter
-                      : kPrimaryColorBrighter,
-                  borderRadius: const BorderRadius.all(Radius.circular(40))),
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Text(
-                  purchase.isCanceled ? l10n.cancelled : l10n.confirmed,
-                  style: kTagTextStyle.copyWith(
-                    color: purchase.isCanceled ? kRedColor : kPrimaryColor,
-                  ),
+            padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 13),
+            margin: const EdgeInsets.symmetric(vertical: 13, horizontal: 6),
+            decoration: BoxDecoration(
+              color: purchase.isCanceled ? kRedBrighter : kPrimaryColorBrighter,
+              borderRadius: const BorderRadius.all(Radius.circular(40)),
+            ),
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                purchase.isCanceled ? l10n.cancelled : l10n.confirmed,
+                style: kTagTextStyle.copyWith(
+                  color: purchase.isCanceled ? kRedColor : kPrimaryColor,
                 ),
-              )),
+              ),
+            ),
+          ),
         ),
       ],
     );

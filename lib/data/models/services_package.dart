@@ -1,7 +1,7 @@
 import 'package:equatable/equatable.dart';
 import 'package:salon_template/data/models/abstracts/abstract_service.dart';
 
-import 'service.dart';
+import 'package:salon_template/data/models/service.dart';
 
 class ServicesPackage extends AbstractService with EquatableMixin {
   final List<Service> services;
@@ -43,26 +43,24 @@ class ServicesPackage extends AbstractService with EquatableMixin {
 
   double getTime() {
     double value = 0;
-    for (var service in services) {
+    for (Service service in services) {
       value += service.time;
     }
     return value;
   }
 
   @override
-  Map<String, dynamic> toMap() {
-    return {
-      'id': id,
-      'name_en': nameEn,
-      'name_ar': nameAr,
-      'price': price,
-      'enable': enabled,
-      'deleted': deleted,
-      'order_count': orderCount,
-      'order': order,
-      'services': services.map((x) => x.toMap()).toList(),
-    };
-  }
+  Map<String, dynamic> toMap() => <String, dynamic>{
+        'id': id,
+        'name_en': nameEn,
+        'name_ar': nameAr,
+        'price': price,
+        'enable': enabled,
+        'deleted': deleted,
+        'order_count': orderCount,
+        'order': order,
+        'services': services.map((Service x) => x.toMap()).toList(),
+      };
 
   factory ServicesPackage.fromMap(
     Map<String, dynamic> map,
@@ -81,12 +79,11 @@ class ServicesPackage extends AbstractService with EquatableMixin {
       );
 
   @override
-  String toString() {
-    return 'ServicesGroup{id: $id, nameEn: $nameEn, nameAr: $nameAr, price: $price, enabled: $enabled, deleted: $deleted, orderCount: $orderCount, order: $order, services: $services}';
-  }
+  String toString() =>
+      'ServicesGroup{id: $id, nameEn: $nameEn, nameAr: $nameAr, price: $price, enabled: $enabled, deleted: $deleted, orderCount: $orderCount, order: $order, services: $services}';
 
   @override
-  List<Object?> get props => [
+  List<Object?> get props => <Object?>[
         id,
         nameAr,
         nameEn,

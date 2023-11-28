@@ -22,13 +22,13 @@ class AppointmentFilter {
     DateTime? startDate,
     DateTime? endDate,
   }) {
-    final now = DateTime.now();
+    final DateTime now = DateTime.now();
 
     this.name = name ?? '';
-    this.paymentMethods = paymentMethods ?? [];
-    this.specialistsIds = specialistsIds ?? [];
-    this.servicesIds = servicesIds ?? [];
-    this.servicesGroupIds = servicesGroupIds ?? [];
+    this.paymentMethods = paymentMethods ?? <PaymentMethod>[];
+    this.specialistsIds = specialistsIds ?? <String>[];
+    this.servicesIds = servicesIds ?? <String>[];
+    this.servicesGroupIds = servicesGroupIds ?? <String>[];
     this.startDate = startDate ??
         DateTime(
           now.year,
@@ -43,25 +43,28 @@ class AppointmentFilter {
         ); // Default last day in the same month
   }
 
-  AppointmentFilter copyWith(
-          {String? name,
-          List<PaymentMethod>? paymentMethods,
-          List<String>? specialistsIds,
-          List<String>? servicesIds,
-          List<String>? servicesGroupIds}) =>
+  AppointmentFilter copyWith({
+    String? name,
+    List<PaymentMethod>? paymentMethods,
+    List<String>? specialistsIds,
+    List<String>? servicesIds,
+    List<String>? servicesGroupIds,
+  }) =>
       AppointmentFilter(
-          name: name ?? this.name,
-          paymentMethods: paymentMethods ?? this.paymentMethods,
-          specialistsIds: specialistsIds ?? this.specialistsIds,
-          servicesIds: servicesIds ?? this.servicesIds,
-          servicesGroupIds: servicesGroupIds ?? this.servicesGroupIds);
+        name: name ?? this.name,
+        paymentMethods: paymentMethods ?? this.paymentMethods,
+        specialistsIds: specialistsIds ?? this.specialistsIds,
+        servicesIds: servicesIds ?? this.servicesIds,
+        servicesGroupIds: servicesGroupIds ?? this.servicesGroupIds,
+      );
 
   AppointmentFilter clone() => AppointmentFilter(
-      name: name.toString(),
-      paymentMethods: paymentMethods.toList(),
-      specialistsIds: specialistsIds.toList(),
-      servicesIds: servicesIds.toList(),
-      servicesGroupIds: servicesGroupIds.toList());
+        name: name.toString(),
+        paymentMethods: paymentMethods.toList(),
+        specialistsIds: specialistsIds.toList(),
+        servicesIds: servicesIds.toList(),
+        servicesGroupIds: servicesGroupIds.toList(),
+      );
 
   void onSelectPaymentMethod(PaymentMethod paymentMethod) {
     paymentMethods.contains(paymentMethod)
@@ -88,19 +91,17 @@ class AppointmentFilter {
   }
 
   // Checking if the filter empty or not
-  bool isEmpty() {
-    return paymentMethods.isEmpty &&
-        specialistsIds.isEmpty &&
-        servicesIds.isEmpty &&
-        servicesGroupIds.isEmpty;
-  }
+  bool isEmpty() =>
+      paymentMethods.isEmpty &&
+      specialistsIds.isEmpty &&
+      servicesIds.isEmpty &&
+      servicesGroupIds.isEmpty;
 
-  bool isNotEmpty() {
-    return paymentMethods.isNotEmpty ||
-        specialistsIds.isNotEmpty ||
-        servicesIds.isNotEmpty ||
-        servicesGroupIds.isNotEmpty;
-  }
+  bool isNotEmpty() =>
+      paymentMethods.isNotEmpty ||
+      specialistsIds.isNotEmpty ||
+      servicesIds.isNotEmpty ||
+      servicesGroupIds.isNotEmpty;
 
   // Clear all filters
   void clearAll() {

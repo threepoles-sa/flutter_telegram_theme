@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
-
-import '../constants/app_constants.dart';
 
 class CustomTooltip extends StatelessWidget {
   final String? message;
@@ -29,7 +28,7 @@ class CustomTooltip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final appTextTheme = context.appTheme.textTheme;
+    final TextTheme appTextTheme = context.appTheme.textTheme;
 
     return Tooltip(
       triggerMode: TooltipTriggerMode.tap,
@@ -37,9 +36,10 @@ class CustomTooltip extends StatelessWidget {
       showDuration: showDuration,
       margin: margin,
       decoration: BoxDecoration(
-          color: backgroundColor,
-          border: Border.all(color: kCardBorderColor),
-          borderRadius: const BorderRadius.all(Radius.circular(10))),
+        color: backgroundColor,
+        border: Border.all(color: kCardBorderColor),
+        borderRadius: const BorderRadius.all(Radius.circular(10)),
+      ),
       richMessage: messageChild ??
           TextSpan(style: appTextTheme.bodyMedium, text: message),
       child: icon ??

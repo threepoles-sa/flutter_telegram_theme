@@ -1,10 +1,11 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
-import '../constants/app_constants.dart';
-import '../data/models/salon.dart';
-import '../data/models/specialist.dart';
-import 'custom_animated_bottom_bar.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+
+import 'package:salon_template/constants/app_constants.dart';
+import 'package:salon_template/data/models/salon.dart';
+import 'package:salon_template/data/models/specialist.dart';
+import 'package:salon_template/widgets/custom_animated_bottom_bar.dart';
 
 class CustomSalonNavBarWidget extends StatelessWidget {
   final Specialist? specialist;
@@ -14,40 +15,49 @@ class CustomSalonNavBarWidget extends StatelessWidget {
   int currentIndex;
   late final bool isUserSpecialist;
 
-  CustomSalonNavBarWidget(
-      {super.key,
-      required this.currentIndex,
-      required this.pageController,
-      required this.accountImageUrl,
-      this.specialist,
-      this.salon}) {
+  CustomSalonNavBarWidget({
+    super.key,
+    required this.currentIndex,
+    required this.pageController,
+    required this.accountImageUrl,
+    this.specialist,
+    this.salon,
+  }) {
     isUserSpecialist = specialist != null;
   }
 
-  Widget? getAccountImage() {
-    return isUserSpecialist
-        ? specialist?.imageUrl != null
-            ? CachedNetworkImage(
-                imageUrl: specialist!.imageUrl!,
-                imageBuilder: (context, imageProvider) => CircleAvatar(
-                      backgroundImage: imageProvider,
-                    ))
-            : null
-        : salon!.imagePath.isNotEmpty
-            ? CachedNetworkImage(
-                imageUrl: salon!.imagePath,
-                imageBuilder: (context, imageProvider) => CircleAvatar(
-                      backgroundImage: imageProvider,
-                    ))
-            : null;
-  }
+  Widget? getAccountImage() => isUserSpecialist
+      ? specialist?.imageUrl != null
+          ? CachedNetworkImage(
+              imageUrl: specialist!.imageUrl!,
+              imageBuilder: (
+                BuildContext context,
+                ImageProvider<Object> imageProvider,
+              ) =>
+                  CircleAvatar(
+                backgroundImage: imageProvider,
+              ),
+            )
+          : null
+      : salon!.imagePath.isNotEmpty
+          ? CachedNetworkImage(
+              imageUrl: salon!.imagePath,
+              imageBuilder: (
+                BuildContext context,
+                ImageProvider<Object> imageProvider,
+              ) =>
+                  CircleAvatar(
+                backgroundImage: imageProvider,
+              ),
+            )
+          : null;
 
   @override
   Widget build(BuildContext context) {
-    final locale = AppLocalizations.of(context);
+    final AppLocalizations? locale = AppLocalizations.of(context);
 
-    const inactiveColor = kBlackColor;
-    const activeColor = kPrimaryColor;
+    const Color inactiveColor = kBlackColor;
+    const Color activeColor = kPrimaryColor;
 
     return CustomAnimatedBottomBar(
       containerHeight: 53,
@@ -57,12 +67,14 @@ class CustomSalonNavBarWidget extends StatelessWidget {
       itemCornerRadius: 16,
       decoration: kContainerDecoration.copyWith(
         borderRadius: const BorderRadius.only(
-            topLeft: Radius.circular(10), topRight: Radius.circular(10)),
+          topLeft: Radius.circular(10),
+          topRight: Radius.circular(10),
+        ),
       ),
       curve: Curves.easeIn,
       mainAxisAlignment: MainAxisAlignment.spaceEvenly,
       animationDuration: const Duration(milliseconds: 200),
-      onItemSelected: (index) {
+      onItemSelected: (int index) {
         // final navController = Get.find<NavContainerSalonController>();
         if (index == 0 &&
             // navController.navigatorDepth > 0 &&

@@ -30,62 +30,56 @@ class Service extends AbstractService with EquatableMixin {
     int? order,
     bool? deleted,
     double? time,
-  }) {
-    return Service(
-      stageServiceId: stageServiceId ?? this.stageServiceId,
-      id: id ?? this.id,
-      nameEn: nameEn ?? this.nameEn,
-      nameAr: nameAr ?? this.nameAr,
-      price: price ?? this.price,
-      enabled: enabled ?? this.enabled,
-      deleted: deleted ?? this.deleted,
-      orderCount: orderCount ?? this.orderCount,
-      order: order ?? this.order,
-      time: time ?? this.time,
-    );
-  }
+  }) =>
+      Service(
+        stageServiceId: stageServiceId ?? this.stageServiceId,
+        id: id ?? this.id,
+        nameEn: nameEn ?? this.nameEn,
+        nameAr: nameAr ?? this.nameAr,
+        price: price ?? this.price,
+        enabled: enabled ?? this.enabled,
+        deleted: deleted ?? this.deleted,
+        orderCount: orderCount ?? this.orderCount,
+        order: order ?? this.order,
+        time: time ?? this.time,
+      );
 
   @override
-  Map<String, dynamic> toMap() {
-    return {
-      'stage_service_id': stageServiceId,
-      'id': id,
-      'name_ar': nameAr,
-      'name_en': nameEn,
-      'time': time,
-      'price': price,
-      'enabled': enabled,
-      'deleted': deleted,
-      'order_count': orderCount,
-      'order': order,
-    };
-  }
+  Map<String, dynamic> toMap() => <String, dynamic>{
+        'stage_service_id': stageServiceId,
+        'id': id,
+        'name_ar': nameAr,
+        'name_en': nameEn,
+        'time': time,
+        'price': price,
+        'enabled': enabled,
+        'deleted': deleted,
+        'order_count': orderCount,
+        'order': order,
+      };
 
-  factory Service.fromMap(Map<String, dynamic> map) {
-    return Service(
-      id: map['id'] ?? '',
-      stageServiceId: map['stage_service_id'] ?? '',
-      nameAr: map['name_ar'],
-      nameEn: map['name_en'],
-      time: double.tryParse(map['time'].toString()) ?? 0.0,
-      price: double.tryParse(map['price'].toString()) ?? 0.0,
-      enabled: map['is_available'] ?? true,
-      deleted: map['deleted'] ?? false,
-      orderCount: map['order_count'] ?? 0,
-      order: map['order'] ?? -1,
-    );
-  }
+  factory Service.fromMap(Map<String, dynamic> map) => Service(
+        id: map['id'] ?? '',
+        stageServiceId: map['stage_service_id'] ?? '',
+        nameAr: map['name_ar'],
+        nameEn: map['name_en'],
+        time: double.tryParse(map['time'].toString()) ?? 0.0,
+        price: double.tryParse(map['price'].toString()) ?? 0.0,
+        enabled: map['is_available'] ?? true,
+        deleted: map['deleted'] ?? false,
+        orderCount: map['order_count'] ?? 0,
+        order: map['order'] ?? -1,
+      );
 
   factory Service.fromJson(String source) =>
       Service.fromMap(json.decode(source));
 
   @override
-  String toString() {
-    return 'Service{serviceId: $stageServiceId, docId: $id, arName: $nameAr, enName: $nameEn, time: $time, price: $price, enabled: $enabled, deleted: $deleted, orderCount: $orderCount, order: $order}';
-  }
+  String toString() =>
+      'Service{serviceId: $stageServiceId, docId: $id, arName: $nameAr, enName: $nameEn, time: $time, price: $price, enabled: $enabled, deleted: $deleted, orderCount: $orderCount, order: $order}';
 
   @override
-  List<Object?> get props => [
+  List<Object?> get props => <Object?>[
         id,
         stageServiceId,
         nameAr,

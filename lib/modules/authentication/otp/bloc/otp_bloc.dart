@@ -1,14 +1,12 @@
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
+import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/models/request_status.dart';
-
-import '../../../../data/models/app_services.dart';
-import '../../../../data/models/user.dart';
-import '../../../../data/repositories/authentication_repository.dart';
+import 'package:salon_template/data/models/user.dart';
+import 'package:salon_template/data/repositories/authentication_repository.dart';
 
 part 'otp_event.dart';
-
 part 'otp_state.dart';
 
 class OtpBloc extends Bloc<OtpEvent, OtpState> {
@@ -19,7 +17,7 @@ class OtpBloc extends Bloc<OtpEvent, OtpState> {
     on<ValidateOtp>(_validateOtp);
   }
 
-  _changeButtonStatus(ChangeButtonStatus event, Emitter<OtpState> emit) =>
+  void _changeButtonStatus(ChangeButtonStatus event, Emitter<OtpState> emit) =>
       emit(state.copyWith(isButtonEnabled: event.isButtonEnabled));
 
   _validateOtp(ValidateOtp event, Emitter<OtpState> emit) async {

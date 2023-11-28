@@ -40,9 +40,8 @@ class Product {
       quantity.hashCode;
 
   @override
-  String toString() {
-    return 'Product{ arName: $arName, enName: $enName, description: $description, cost: $cost, totalCost: $totalCost, quantity: $quantity,}';
-  }
+  String toString() =>
+      'Product{ arName: $arName, enName: $enName, description: $description, cost: $cost, totalCost: $totalCost, quantity: $quantity,}';
 
   Product copyWith({
     String? arName,
@@ -51,38 +50,33 @@ class Product {
     double? cost,
     double? totalCost,
     int? quantity,
-  }) {
-    return Product(
-      arName: arName ?? this.arName,
-      enName: enName ?? this.enName,
-      description: description ?? this.description,
-      cost: cost ?? this.cost,
-      totalCost: totalCost ?? this.totalCost,
-      quantity: quantity ?? this.quantity,
-    );
-  }
+  }) =>
+      Product(
+        arName: arName ?? this.arName,
+        enName: enName ?? this.enName,
+        description: description ?? this.description,
+        cost: cost ?? this.cost,
+        totalCost: totalCost ?? this.totalCost,
+        quantity: quantity ?? this.quantity,
+      );
 
-  Map<String, dynamic> toMap() {
-    return {
-      'arName': arName,
-      'enName': enName,
-      'description': description,
-      'cost': cost,
-      'totalCost': totalCost,
-      'quantity': quantity,
-    };
-  }
+  Map<String, dynamic> toMap() => <String, dynamic>{
+        'arName': arName,
+        'enName': enName,
+        'description': description,
+        'cost': cost,
+        'totalCost': totalCost,
+        'quantity': quantity,
+      };
 
-  factory Product.fromMap(Map<String, dynamic> map) {
-    return Product(
-      arName: map['arName'] as String,
-      enName: map['enName'] as String,
-      description: map['description'] as String,
-      cost: map['cost'] as double,
-      totalCost: map['totalCost'] as double,
-      quantity: map['quantity'] as int,
-    );
-  }
+  factory Product.fromMap(Map<String, dynamic> map) => Product(
+        arName: map['arName'] as String,
+        enName: map['enName'] as String,
+        description: map['description'] as String,
+        cost: map['cost'] as double,
+        totalCost: map['totalCost'] as double,
+        quantity: map['quantity'] as int,
+      );
 
 //</editor-fold>
 }

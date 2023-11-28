@@ -122,9 +122,8 @@ class FinancialData {
       extraNetIncome.hashCode;
 
   @override
-  String toString() {
-    return 'FinancialData{ userId: $userId, contractType: $contractType, contractsTypes: $contractsTypes, salary: $salary, percentage: $percentage, percentageIncomeAmount: $percentageIncomeAmount, purchases: $purchases, income: $income, incentives: $incentives, deduction: $deduction, extraNetIncome: $extraNetIncome,}';
-  }
+  String toString() =>
+      'FinancialData{ userId: $userId, contractType: $contractType, contractsTypes: $contractsTypes, salary: $salary, percentage: $percentage, percentageIncomeAmount: $percentageIncomeAmount, purchases: $purchases, income: $income, incentives: $incentives, deduction: $deduction, extraNetIncome: $extraNetIncome,}';
 
   FinancialData copyWith({
     String? userId,
@@ -138,54 +137,49 @@ class FinancialData {
     double? incentives,
     double? deduction,
     double? extraNetIncome,
-  }) {
-    return FinancialData(
-      userId: userId ?? this.userId,
-      contractType: contractType ?? this.contractType,
-      contractsTypes: contractsTypes ?? this.contractsTypes,
-      salary: salary ?? this.salary,
-      percentage: percentage ?? this.percentage,
-      percentageIncomeAmount:
-          percentageIncomeAmount ?? this.percentageIncomeAmount,
-      purchases: purchases ?? this.purchases,
-      income: income ?? this.income,
-      incentives: incentives ?? this.incentives,
-      deduction: deduction ?? this.deduction,
-      extraNetIncome: extraNetIncome ?? this.extraNetIncome,
-    );
-  }
+  }) =>
+      FinancialData(
+        userId: userId ?? this.userId,
+        contractType: contractType ?? this.contractType,
+        contractsTypes: contractsTypes ?? this.contractsTypes,
+        salary: salary ?? this.salary,
+        percentage: percentage ?? this.percentage,
+        percentageIncomeAmount:
+            percentageIncomeAmount ?? this.percentageIncomeAmount,
+        purchases: purchases ?? this.purchases,
+        income: income ?? this.income,
+        incentives: incentives ?? this.incentives,
+        deduction: deduction ?? this.deduction,
+        extraNetIncome: extraNetIncome ?? this.extraNetIncome,
+      );
 
-  Map<String, dynamic> toMap() {
-    return {
-      'userId': userId,
-      'contractType': contractType,
-      'contractsTypes': contractsTypes,
-      'salary': salary,
-      'percentage': percentage,
-      'percentageIncomeAmount': percentageIncomeAmount,
-      'purchases': purchases,
-      'income': income,
-      'incentives': incentives,
-      'deduction': deduction,
-      'extraNetIncome': extraNetIncome,
-    };
-  }
+  Map<String, dynamic> toMap() => <String, dynamic>{
+        'userId': userId,
+        'contractType': contractType,
+        'contractsTypes': contractsTypes,
+        'salary': salary,
+        'percentage': percentage,
+        'percentageIncomeAmount': percentageIncomeAmount,
+        'purchases': purchases,
+        'income': income,
+        'incentives': incentives,
+        'deduction': deduction,
+        'extraNetIncome': extraNetIncome,
+      };
 
-  factory FinancialData.fromMap(Map<String, dynamic> map) {
-    return FinancialData(
-      userId: map['userId'] as String,
-      contractType: map['contractType'] as String,
-      contractsTypes: map['contractsTypes'] as List<String?>,
-      salary: map['salary'] as double,
-      percentage: map['percentage'] as double,
-      percentageIncomeAmount: map['percentageIncomeAmount'] as double,
-      purchases: map['purchases'] as double,
-      income: map['income'] as double,
-      incentives: map['incentives'] as double,
-      deduction: map['deduction'] as double,
-      extraNetIncome: map['extraNetIncome'] as double,
-    );
-  }
+  factory FinancialData.fromMap(Map<String, dynamic> map) => FinancialData(
+        userId: map['userId'] as String,
+        contractType: map['contractType'] as String,
+        contractsTypes: map['contractsTypes'] as List<String?>,
+        salary: map['salary'] as double,
+        percentage: map['percentage'] as double,
+        percentageIncomeAmount: map['percentageIncomeAmount'] as double,
+        purchases: map['purchases'] as double,
+        income: map['income'] as double,
+        incentives: map['incentives'] as double,
+        deduction: map['deduction'] as double,
+        extraNetIncome: map['extraNetIncome'] as double,
+      );
 
 //</editor-fold>
 }

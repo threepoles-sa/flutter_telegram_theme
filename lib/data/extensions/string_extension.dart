@@ -1,4 +1,4 @@
-import '../../utilities/string_utils.dart';
+import 'package:salon_template/utilities/string_utils.dart';
 
 extension StringExtension on String {
   /// capitalize the String
@@ -21,10 +21,10 @@ extension StringExtension on String {
       return this;
     }
 
-    final countryCode = substring(0 + removeExtra, 3 + removeExtra);
-    final areaCode = substring(3 + removeExtra, 5 + removeExtra);
-    final firstPart = substring(5 + removeExtra, 8 + removeExtra);
-    final secondPart = substring(8 + removeExtra);
+    final String countryCode = substring(0 + removeExtra, 3 + removeExtra);
+    final String areaCode = substring(3 + removeExtra, 5 + removeExtra);
+    final String firstPart = substring(5 + removeExtra, 8 + removeExtra);
+    final String secondPart = substring(8 + removeExtra);
 
     return '+$countryCode $areaCode $firstPart $secondPart';
   }

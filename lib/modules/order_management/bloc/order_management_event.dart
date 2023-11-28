@@ -9,5 +9,5 @@ class RequestData extends OrderManagementEvent {
   const RequestData(this.requestType);
 
   @override
-  List<Object> get props => [requestType];
+  List<Object> get props => <Object>[requestType];
 }

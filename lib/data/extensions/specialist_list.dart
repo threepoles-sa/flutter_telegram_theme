@@ -1,9 +1,11 @@
-import '../models/specialist.dart';
+import 'package:salon_template/data/models/specialist.dart';
 
 extension AppointmentList on List<Specialist> {
   List<Specialist> getActive({List<String>? exceptIds}) => (exceptIds != null
-          ? where((specialist) =>
-              specialist.active || exceptIds.contains(specialist.id))
-          : where((specialist) => specialist.active))
+          ? where(
+              (Specialist specialist) =>
+                  specialist.active || exceptIds.contains(specialist.id),
+            )
+          : where((Specialist specialist) => specialist.active))
       .toList();
 }

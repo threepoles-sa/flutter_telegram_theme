@@ -8,5 +8,5 @@ class NavigationBarState extends Equatable {
   });
 
   @override
-  List<Object?> get props => [currentPage];
+  List<Object?> get props => <Object?>[currentPage];
 }

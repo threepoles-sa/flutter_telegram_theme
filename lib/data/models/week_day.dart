@@ -1,5 +1,5 @@
 import 'dart:convert';
-import 'period.dart';
+import 'package:salon_template/data/models/period.dart';
 
 class WeekDay {
   int index;
@@ -16,55 +16,50 @@ class WeekDay {
     int? index,
     String? name,
     List<Period>? periods,
-  }) {
-    return WeekDay(
-      index: index ?? this.index,
-      name: name ?? this.name,
-      periods: periods ?? this.periods,
-    );
-  }
+  }) =>
+      WeekDay(
+        index: index ?? this.index,
+        name: name ?? this.name,
+        periods: periods ?? this.periods,
+      );
 
-  Map<String, dynamic> toMap() {
-    return {
-      'index': index,
-      'name': name,
-      'periods': periods.map((e) => e.toJson()).toList(),
-    };
-  }
-
-  factory WeekDay.fromMap(Map<String, dynamic> map) {
-    return WeekDay(
-      index: map['index']?.toInt() ?? 0,
-      name: map['name'] ?? '',
-      periods: List<Period>.from(
-        List.from(map['periods']).map(
-          (e) => Period.fromJson(e),
-        ),
-      ),
-    );
-  }
-
-  factory WeekDay.fromMapLocal(Map<String, dynamic> map) {
-    return WeekDay(
-      index: map['index']?.toInt() ?? 0,
-      name: map['name'] ?? '',
-      periods: List<Period>.from(
-        List.from(map['periods']).map(
-          (e) => Period.fromJson(jsonDecode(e) as Map<String, dynamic>),
-        ),
-      ),
-    );
-  }
-
-  String toJson() => jsonEncode({
+  Map<String, dynamic> toMap() => <String, dynamic>{
         'index': index,
         'name': name,
-        'periods': periods.map((e) => e.toJson()).toList(),
+        'periods': periods.map((Period e) => e.toJson()).toList(),
+      };
+
+  factory WeekDay.fromMap(Map<String, dynamic> map) => WeekDay(
+        index: map['index']?.toInt() ?? 0,
+        name: map['name'] ?? '',
+        periods: List<Period>.from(
+          List.from(map['periods']).map(
+            (e) => Period.fromJson(e),
+          ),
+        ),
+      );
+
+  factory WeekDay.fromMapLocal(Map<String, dynamic> map) => WeekDay(
+        index: map['index']?.toInt() ?? 0,
+        name: map['name'] ?? '',
+        periods: List<Period>.from(
+          List.from(map['periods']).map(
+            (e) => Period.fromJson(jsonDecode(e) as Map<String, dynamic>),
+          ),
+        ),
+      );
+
+  String toJson() => jsonEncode(<String, Object>{
+        'index': index,
+        'name': name,
+        'periods': periods.map((Period e) => e.toJson()).toList(),
       });
 
-  factory WeekDay.fromJson(String source) => WeekDay.fromMapLocal(json.decode(
-        source,
-      ));
+  factory WeekDay.fromJson(String source) => WeekDay.fromMapLocal(
+        json.decode(
+          source,
+        ),
+      );
 
   @override
   String toString() =>

@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
-import '../constants/app_constants.dart';
-import '../data/models/product.dart';
-import '../l10n/l10n_extension.dart';
-import 'CustomListTile.dart';
+import 'package:salon_template/data/models/product.dart';
+import 'package:salon_template/l10n/l10n_extension.dart';
+import 'package:salon_template/widgets/CustomListTile.dart';
 
 class ProductCard extends StatelessWidget {
   final Product product;
@@ -16,7 +16,7 @@ class ProductCard extends StatelessWidget {
     final AppLocalizations l10n = context.l10n;
     final String locale = context.locale.languageCode;
 
-    final appTextTheme = Theme.of(context).textTheme;
+    final TextTheme appTextTheme = Theme.of(context).textTheme;
 
     return CustomListTile(
       selectable: false,
@@ -26,7 +26,7 @@ class ProductCard extends StatelessWidget {
       title: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisAlignment: MainAxisAlignment.center,
-        children: [
+        children: <Widget>[
           Text(
             product.name(locale),
             style: appTextTheme.titleMedium,

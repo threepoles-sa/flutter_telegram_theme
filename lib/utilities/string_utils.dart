@@ -3,7 +3,7 @@
 /// standard dart types that contains it.
 ///
 /// This is here to for the 'DRY'
-bool? _isEmpty(dynamic value) {
+bool? _isEmpty(value) {
   if (value is String) {
     return value.toString().trim().isEmpty;
   }
@@ -17,7 +17,7 @@ final class StringUtils {
   StringUtils._();
 
   /// Checks if data is null or blank (empty or only contains whitespace).
-  static bool? isBlank(dynamic value) => _isEmpty(value);
+  static bool? isBlank(value) => _isEmpty(value);
 
   /// Capitalize each word inside string
   /// Example: your name => Your Name, your name => Your name

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../constants/app_constants.dart';
+import 'package:salon_template/constants/app_constants.dart';
 
 class SummaryCard extends StatelessWidget {
   final String title;
@@ -12,33 +12,35 @@ class SummaryCard extends StatelessWidget {
   /// Padding of the container, and also space between the title and description.
   final double spacing;
 
-  const SummaryCard(
-      {super.key,
-      required this.title,
-      this.description,
-      this.backgroundColor,
-      this.boxConstraint,
-      this.spacing = 22,
-      this.icon});
+  const SummaryCard({
+    super.key,
+    required this.title,
+    this.description,
+    this.backgroundColor,
+    this.boxConstraint,
+    this.spacing = 22,
+    this.icon,
+  });
 
   @override
   Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
+    final TextTheme textTheme = Theme.of(context).textTheme;
 
-    final isIconExist = icon != null;
-    final isDescriptionExist = description != null;
+    final bool isIconExist = icon != null;
+    final bool isDescriptionExist = description != null;
 
     return Container(
       padding: EdgeInsets.all(spacing),
       constraints: boxConstraint,
       decoration: BoxDecoration(
-          color: backgroundColor ?? kPrimaryColorBrighter,
-          borderRadius: kDefaultRadius),
+        color: backgroundColor ?? kPrimaryColorBrighter,
+        borderRadius: kDefaultRadius,
+      ),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         crossAxisAlignment: CrossAxisAlignment.center,
         mainAxisSize: MainAxisSize.min,
-        children: [
+        children: <Widget>[
           if (isIconExist)
             Padding(
               padding:

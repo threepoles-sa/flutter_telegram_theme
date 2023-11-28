@@ -2,17 +2,17 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:get_it/get_it.dart';
+import 'package:nested/nested.dart';
 import 'package:responsive_framework/responsive_framework.dart';
 import 'package:salon_template/constants/env.dart';
+import 'package:salon_template/data/base/api_base.dart';
 import 'package:salon_template/data/base/cache_base.dart';
 import 'package:salon_template/data/models/app_services.dart';
+import 'package:salon_template/helper/bloc_observer.dart';
 import 'package:salon_template/l10n/l10n_extension.dart';
+import 'package:salon_template/routes/app_router.dart';
+import 'package:salon_template/themes/app_theme.dart';
 import 'package:sentry_flutter/sentry_flutter.dart';
-
-import 'data/base/api_base.dart';
-import 'helper/bloc_observer.dart';
-import 'routes/app_router.dart';
-import 'themes/app_theme.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -51,17 +51,18 @@ void main() async {
       DefaultAssetBundle(
         bundle: SentryAssetBundle(),
         child: MultiRepositoryProvider(
-            providers: [
-              RepositoryProvider<ApiBaseHelper>(
-                create: (context) => apiBaseHelper,
-              ),
-              RepositoryProvider<CacheBase>(
-                create: (context) => cacheBase,
-              ),
-            ],
-            child: MyApp(
-              appRouter: appRouter,
-            )),
+          providers: <SingleChildWidget>[
+            RepositoryProvider<ApiBaseHelper>(
+              create: (BuildContext context) => apiBaseHelper,
+            ),
+            RepositoryProvider<CacheBase>(
+              create: (BuildContext context) => cacheBase,
+            ),
+          ],
+          child: MyApp(
+            appRouter: appRouter,
+          ),
+        ),
       ),
     ),
   );
@@ -92,13 +93,13 @@ class MyApp extends StatelessWidget {
       // Provide the generated AppLocalizations to the MaterialApp. This
       // allows descendant Widgets to display the correct translations
       // depending on the user's locale.
-      localizationsDelegates: const [
+      localizationsDelegates: const <LocalizationsDelegate>[
         AppLocalizations.delegate,
         GlobalMaterialLocalizations.delegate,
         GlobalWidgetsLocalizations.delegate,
         GlobalCupertinoLocalizations.delegate,
       ],
-      supportedLocales: const [
+      supportedLocales: const <Locale>[
         Locale('ar', ''),
         // Locale('en', ''),
       ],
@@ -117,7 +118,7 @@ class MyApp extends StatelessWidget {
       // Define a function to handle named routes in order to support
       // Flutter web url navigation and deep linking
       routerConfig: appRouter.config(
-        navigatorObservers: () => [
+        navigatorObservers: () => <NavigatorObserver>[
           SentryNavigatorObserver(
             // autoFinishAfter: const Duration(seconds: 5),
             setRouteNameAsTransaction: true,
@@ -125,9 +126,10 @@ class MyApp extends StatelessWidget {
         ],
       ),
 
-      builder: (context, child) => ResponsiveBreakpoints.builder(
+      builder: (BuildContext context, Widget? child) =>
+          ResponsiveBreakpoints.builder(
         child: ClampingScrollWrapper.builder(context, child!),
-        breakpoints: [
+        breakpoints: <Breakpoint>[
           const Breakpoint(start: 0, end: 450, name: MOBILE),
           const Breakpoint(
             start: 451,

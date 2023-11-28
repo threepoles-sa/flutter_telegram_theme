@@ -25,16 +25,15 @@ class LoginState extends Equatable {
     LoginStatus? loginStatus,
     bool? isUserSpecialist,
     String? phoneNumber,
-  }) {
-    return LoginState(
-      loginStatus: loginStatus ?? this.loginStatus,
-      isUserSpecialist: isUserSpecialist ?? this.isUserSpecialist,
-      phoneNumber: phoneNumber ?? this.phoneNumber,
-    );
-  }
+  }) =>
+      LoginState(
+        loginStatus: loginStatus ?? this.loginStatus,
+        isUserSpecialist: isUserSpecialist ?? this.isUserSpecialist,
+        phoneNumber: phoneNumber ?? this.phoneNumber,
+      );
 
   @override
-  List<Object?> get props => [
+  List<Object?> get props => <Object?>[
         loginStatus,
         isUserSpecialist,
         phoneNumber,

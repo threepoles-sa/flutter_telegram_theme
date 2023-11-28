@@ -12,7 +12,7 @@ class ChangeButtonStatus extends OtpEvent {
   });
 
   @override
-  List<Object> get props => [isButtonEnabled];
+  List<Object> get props => <Object>[isButtonEnabled];
 }
 
 class ValidateOtp extends OtpEvent {
@@ -23,5 +23,5 @@ class ValidateOtp extends OtpEvent {
   });
 
   @override
-  List<Object> get props => [otp];
+  List<Object> get props => <Object>[otp];
 }

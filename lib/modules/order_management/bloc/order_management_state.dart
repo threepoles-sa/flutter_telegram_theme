@@ -15,14 +15,13 @@ class OrderManagementState extends Equatable {
     RequestStatus? buttonStatus,
     RequestStatus? requestStatus,
     String? values,
-  }) {
-    return OrderManagementState(
-      buttonStatus: buttonStatus ?? this.buttonStatus,
-      requestStatus: requestStatus ?? this.requestStatus,
-      values: values ?? this.values,
-    );
-  }
+  }) =>
+      OrderManagementState(
+        buttonStatus: buttonStatus ?? this.buttonStatus,
+        requestStatus: requestStatus ?? this.requestStatus,
+        values: values ?? this.values,
+      );
 
   @override
-  List<Object?> get props => [requestStatus, values];
+  List<Object?> get props => <Object?>[requestStatus, values];
 }

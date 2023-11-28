@@ -2,7 +2,7 @@ import 'package:auto_route/auto_route.dart';
 import 'package:get_it/get_it.dart';
 import 'package:salon_template/data/models/app_services.dart';
 
-import 'app_router.dart';
+import 'package:salon_template/routes/app_router.dart';
 
 class AuthRouteGuard extends AutoRouteGuard {
   @override

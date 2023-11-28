@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../constants/app_constants.dart';
+import 'package:salon_template/constants/app_constants.dart';
 
 class ToggleOption extends StatelessWidget {
   final String option;
@@ -21,27 +21,26 @@ class ToggleOption extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
-    return Container(
-      constraints: BoxConstraints(minWidth: minWidth ?? 0, minHeight: 45),
-      padding: const EdgeInsets.symmetric(horizontal: 8.0),
-      decoration: BoxDecoration(
+  Widget build(BuildContext context) => Container(
+        constraints: BoxConstraints(minWidth: minWidth ?? 0, minHeight: 45),
+        padding: const EdgeInsets.symmetric(horizontal: 8.0),
+        decoration: BoxDecoration(
           color: color ?? (selected ? kPrimaryColor : Colors.white),
           borderRadius:
               borderRadius ?? const BorderRadius.all(Radius.circular(10)),
           border: enableBorder
               ? Border.all(color: selected ? kPrimaryColor : kLightGrayColor)
-              : null),
-      child: Center(
-        child: Text(
-          option,
-          textAlign: TextAlign.center,
-          style: TextStyle(
-            color: selected ? Colors.white : kBlackColor,
-            fontSize: 14,
+              : null,
+        ),
+        child: Center(
+          child: Text(
+            option,
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              color: selected ? Colors.white : kBlackColor,
+              fontSize: 14,
+            ),
           ),
         ),
-      ),
-    );
-  }
+      );
 }

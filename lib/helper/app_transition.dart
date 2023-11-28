@@ -8,19 +8,19 @@ class AppTransitions extends PageTransitionsBuilder {
 
   @override
   Widget buildTransitions<T>(
-      PageRoute<T> route,
-      BuildContext context,
-      Animation<double> animation,
-      Animation<double> secondaryAnimation,
-      Widget child) {
-    return FadeTransition(
-      opacity: animation,
-      child: SharedAxisTransition(
-        animation: animation,
-        secondaryAnimation: secondaryAnimation,
-        transitionType: transitionType ?? SharedAxisTransitionType.horizontal,
-        child: child,
-      ),
-    );
-  }
+    PageRoute<T> route,
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+    Widget child,
+  ) =>
+      FadeTransition(
+        opacity: animation,
+        child: SharedAxisTransition(
+          animation: animation,
+          secondaryAnimation: secondaryAnimation,
+          transitionType: transitionType ?? SharedAxisTransitionType.horizontal,
+          child: child,
+        ),
+      );
 }

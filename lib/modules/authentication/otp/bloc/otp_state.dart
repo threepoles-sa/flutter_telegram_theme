@@ -26,39 +26,33 @@ class OtpState extends Equatable {
       requestStatus.hashCode ^ otpCode.hashCode ^ isButtonEnabled.hashCode;
 
   @override
-  String toString() {
-    return 'OtpState{ requestStatus: $requestStatus, otpCode: $otpCode, isButtonEnabled: $isButtonEnabled,}';
-  }
+  String toString() =>
+      'OtpState{ requestStatus: $requestStatus, otpCode: $otpCode, isButtonEnabled: $isButtonEnabled,}';
 
   OtpState copyWith({
     RequestStatus? requestStatus,
     String? otpCode,
     bool? isButtonEnabled,
-  }) {
-    return OtpState(
-      requestStatus: requestStatus ?? this.requestStatus,
-      otpCode: otpCode ?? this.otpCode,
-      isButtonEnabled: isButtonEnabled ?? this.isButtonEnabled,
-    );
-  }
+  }) =>
+      OtpState(
+        requestStatus: requestStatus ?? this.requestStatus,
+        otpCode: otpCode ?? this.otpCode,
+        isButtonEnabled: isButtonEnabled ?? this.isButtonEnabled,
+      );
 
-  Map<String, dynamic> toMap() {
-    return {
-      'requestStatus': requestStatus,
-      'otpCode': otpCode,
-      'isButtonEnabled': isButtonEnabled,
-    };
-  }
+  Map<String, dynamic> toMap() => <String, dynamic>{
+        'requestStatus': requestStatus,
+        'otpCode': otpCode,
+        'isButtonEnabled': isButtonEnabled,
+      };
 
-  factory OtpState.fromMap(Map<String, dynamic> map) {
-    return OtpState(
-      requestStatus: map['requestStatus'] as RequestStatus,
-      otpCode: map['otpCode'] as String,
-      isButtonEnabled: map['isButtonEnabled'] as bool,
-    );
-  }
+  factory OtpState.fromMap(Map<String, dynamic> map) => OtpState(
+        requestStatus: map['requestStatus'] as RequestStatus,
+        otpCode: map['otpCode'] as String,
+        isButtonEnabled: map['isButtonEnabled'] as bool,
+      );
 
 //</editor-fold>
   @override
-  List<Object> get props => [requestStatus, otpCode, isButtonEnabled];
+  List<Object> get props => <Object>[requestStatus, otpCode, isButtonEnabled];
 }

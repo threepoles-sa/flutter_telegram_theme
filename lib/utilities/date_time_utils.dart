@@ -1,10 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+import 'package:intl/intl.dart';
+import 'package:salon_template/data/models/appointment_period.dart';
+import 'package:salon_template/data/models/booked_appointment.dart';
 import 'package:salon_template/data/models/user_preferences.dart';
-
-import '../data/models/appointment_period.dart';
-import '../data/models/booked_appointment.dart';
 
 class DateTimeUtilities {
   static const UserPreferences userPreferences = UserPreferences();
@@ -23,27 +22,36 @@ class DateTimeUtilities {
     return currentWeekIndex;
   }
 
-  static String formatDateToHoursMinutes(DateTime date) {
-    return timeFormat.format(date);
-  }
+  static String formatDateToHoursMinutes(DateTime date) =>
+      timeFormat.format(date);
 
-  DateTime nearestValue(DateTime val, int roundValue) {
-    return DateTime(val.year, val.month, val.day, val.hour,
-        [0, 30, 60][(val.minute / roundValue).round()]);
-  }
+  DateTime nearestValue(DateTime val, int roundValue) => DateTime(
+        val.year,
+        val.month,
+        val.day,
+        val.hour,
+        <int>[0, 30, 60][(val.minute / roundValue).round()],
+      );
 
   /// Used to compare time regardless of the date
   static int getDifferenceInMinutes(DateTime firstDate, DateTime secondDate) {
     int difference = 0;
-    firstDate = DateTime(2022, 11, isLateNight(hour: firstDate.hour) ? 30 : 29,
-        firstDate.hour, firstDate.minute, firstDate.second);
+    firstDate = DateTime(
+      2022,
+      11,
+      isLateNight(hour: firstDate.hour) ? 30 : 29,
+      firstDate.hour,
+      firstDate.minute,
+      firstDate.second,
+    );
     secondDate = DateTime(
-        2022,
-        11,
-        isLateNight(hour: secondDate.hour) ? 30 : 29,
-        secondDate.hour,
-        secondDate.minute,
-        secondDate.second);
+      2022,
+      11,
+      isLateNight(hour: secondDate.hour) ? 30 : 29,
+      secondDate.hour,
+      secondDate.minute,
+      secondDate.second,
+    );
 
     difference = firstDate.difference(secondDate).inMinutes;
 
@@ -59,19 +67,29 @@ class DateTimeUtilities {
   }
 
   /// Used to compare time regardless of the date
-  static bool isBeforeInTime(DateTime firstDate, DateTime secondDate,
-      {int ignoreMinutes = 0}) {
+  static bool isBeforeInTime(
+    DateTime firstDate,
+    DateTime secondDate, {
+    int ignoreMinutes = 0,
+  }) {
     bool isBefore = false;
 
-    firstDate = DateTime(2022, 11, isLateNight(hour: firstDate.hour) ? 30 : 29,
-        firstDate.hour, firstDate.minute - ignoreMinutes, firstDate.second);
+    firstDate = DateTime(
+      2022,
+      11,
+      isLateNight(hour: firstDate.hour) ? 30 : 29,
+      firstDate.hour,
+      firstDate.minute - ignoreMinutes,
+      firstDate.second,
+    );
     secondDate = DateTime(
-        2022,
-        11,
-        isLateNight(hour: secondDate.hour) ? 30 : 29,
-        secondDate.hour,
-        secondDate.minute,
-        secondDate.second);
+      2022,
+      11,
+      isLateNight(hour: secondDate.hour) ? 30 : 29,
+      secondDate.hour,
+      secondDate.minute,
+      secondDate.second,
+    );
 
     isBefore = firstDate.isBefore(secondDate);
 
@@ -81,42 +99,57 @@ class DateTimeUtilities {
   /// Used to compare time regardless of the date
   static bool isAfterInTime(DateTime firstDate, DateTime secondDate) {
     bool isAfter = false;
-    firstDate = DateTime(2022, 11, isLateNight(hour: firstDate.hour) ? 30 : 29,
-        firstDate.hour, firstDate.minute, firstDate.second);
+    firstDate = DateTime(
+      2022,
+      11,
+      isLateNight(hour: firstDate.hour) ? 30 : 29,
+      firstDate.hour,
+      firstDate.minute,
+      firstDate.second,
+    );
     secondDate = DateTime(
-        2022,
-        11,
-        isLateNight(hour: secondDate.hour) ? 30 : 29,
-        secondDate.hour,
-        secondDate.minute,
-        secondDate.second);
+      2022,
+      11,
+      isLateNight(hour: secondDate.hour) ? 30 : 29,
+      secondDate.hour,
+      secondDate.minute,
+      secondDate.second,
+    );
 
     isAfter = firstDate.isAfter(secondDate);
 
     return isAfter;
   }
 
-  static String formatDateToNumbersType(DateTime date) {
-    return '${date.year}/${date.month}/${date.day}';
-  }
+  static String formatDateToNumbersType(DateTime date) =>
+      '${date.year}/${date.month}/${date.day}';
 
   static DateTime convertStringToDate(String dateString) {
-    final hoursString = dateString.split(':')[0];
-    final minutesString = dateString.split(':')[1];
+    final String hoursString = dateString.split(':')[0];
+    final String minutesString = dateString.split(':')[1];
 
-    DateTime date = DateTime(DateTime.now().year, DateTime.now().month,
-        DateTime.now().day, int.parse(hoursString), int.parse(minutesString));
+    DateTime date = DateTime(
+      DateTime.now().year,
+      DateTime.now().month,
+      DateTime.now().day,
+      int.parse(hoursString),
+      int.parse(minutesString),
+    );
 
     return date;
   }
 
   static List<String> generateBookedTimeslots(
-      List<BookedAppointment> appointments, int interval) {
-    List<String> timeslots = [];
+    List<BookedAppointment> appointments,
+    int interval,
+  ) {
+    List<String> timeslots = <String>[];
     for (int i = 0; i < appointments.length; i++) {
       if (i < appointments.length - 1) {
         if (getDifferenceInMinutes(
-                appointments[i + 1].startTime!, appointments[i].finishTime!) <
+              appointments[i + 1].startTime!,
+              appointments[i].finishTime!,
+            ) <
             interval) {
           timeslots.add(formatDateToHoursMinutes(appointments[i].finishTime!));
           timeslots
@@ -131,13 +164,16 @@ class DateTimeUtilities {
   }
 
   static List<AppointmentPeriod> getSpacesPeriods(List<String> timeSlots) {
-    List<AppointmentPeriod> periods = [];
+    List<AppointmentPeriod> periods = <AppointmentPeriod>[];
 
     for (int i = 0; i < timeSlots.length; i++) {
       if (i < timeSlots.length - 1) {
-        periods.add(AppointmentPeriod(
+        periods.add(
+          AppointmentPeriod(
             from: convertStringToDate(timeSlots[i]),
-            to: convertStringToDate(timeSlots[i + 1])));
+            to: convertStringToDate(timeSlots[i + 1]),
+          ),
+        );
       }
     }
 
@@ -145,14 +181,15 @@ class DateTimeUtilities {
   }
 
   /// Returns month name from DateTime object
-  static String getMonthNameFromDT(DateTime dateTime) {
-    return DateFormat('MMMM').format(dateTime);
-  }
+  static String getMonthNameFromDT(DateTime dateTime) =>
+      DateFormat('MMMM').format(dateTime);
 
   static List<BookedAppointment> sortBookedAppointmentsByDate(
-      List<BookedAppointment> booked) {
+    List<BookedAppointment> booked,
+  ) {
     booked.sort(
-      (a, b) => a.startTime!.compareTo(b.startTime!),
+      (BookedAppointment a, BookedAppointment b) =>
+          a.startTime!.compareTo(b.startTime!),
     );
 
     return booked;
@@ -162,35 +199,31 @@ class DateTimeUtilities {
   static bool areTheyInSameMonth(
     DateTime firstDate,
     DateTime secondDate,
-  ) {
-    return firstDate.year == secondDate.year &&
-        firstDate.month == secondDate.month;
-  }
+  ) =>
+      firstDate.year == secondDate.year && firstDate.month == secondDate.month;
 
   /// Compares two DateTime objects by hour, day, month, and year
   static bool areTheyInSameDay(
     DateTime firstDate,
     DateTime secondDate,
-  ) {
-    return firstDate.day == secondDate.day &&
-        firstDate.month == secondDate.month &&
-        firstDate.year == secondDate.year;
-  }
+  ) =>
+      firstDate.day == secondDate.day &&
+      firstDate.month == secondDate.month &&
+      firstDate.year == secondDate.year;
 
   /// Compares two DateTime objects by minute, hour, day, month, and year
   static bool areTheyInSameMoment(
     DateTime firstDate,
     DateTime secondDate,
-  ) {
-    return firstDate.minute == secondDate.minute &&
-        firstDate.hour == secondDate.hour &&
-        firstDate.day == secondDate.day &&
-        firstDate.month == secondDate.month &&
-        firstDate.year == secondDate.year;
-  }
+  ) =>
+      firstDate.minute == secondDate.minute &&
+      firstDate.hour == secondDate.hour &&
+      firstDate.day == secondDate.day &&
+      firstDate.month == secondDate.month &&
+      firstDate.year == secondDate.year;
 
   static TimeOfDay convertStringToTimeofDay(String value) {
-    final hoursAndMinutes = value.split(":");
+    final List<String> hoursAndMinutes = value.split(":");
     return TimeOfDay(
       hour:
           int.parse(hoursAndMinutes[0].substring(0, hoursAndMinutes[0].length)),
@@ -198,40 +231,35 @@ class DateTimeUtilities {
     );
   }
 
-  static String formatTimeofDay(BuildContext context, TimeOfDay value) {
-    return value.format(context);
-  }
+  static String formatTimeofDay(BuildContext context, TimeOfDay value) =>
+      value.format(context);
 
-  static String formatDate(DateTime date) {
-    return dateFormat.format(date);
-  }
+  static String formatDate(DateTime date) => dateFormat.format(date);
 
-  static String formatDateToTime(AppLocalizations locale, DateTime date) {
-    return timeFormat
-        .format(date)
-        .replaceFirst('AM', locale.am)
-        .replaceFirst('PM', locale.pm);
-  }
+  static String formatDateToTime(AppLocalizations locale, DateTime date) =>
+      timeFormat
+          .format(date)
+          .replaceFirst('AM', locale.am)
+          .replaceFirst('PM', locale.pm);
 
-  static String translateAMandPM(String time, context) {
-    return time
-        .replaceFirst('AM', AppLocalizations.of(context)!.am)
-        .replaceFirst('PM', AppLocalizations.of(context)!.pm);
-  }
+  static String translateAMandPM(String time, context) => time
+      .replaceFirst('AM', AppLocalizations.of(context)!.am)
+      .replaceFirst('PM', AppLocalizations.of(context)!.pm);
 
-  static String? getMonthName({required String local, required String month}) {
-    return local == 'ar' ? arMonths[month] : enMonths[month];
-  }
+  static String? getMonthName({required String local, required String month}) =>
+      local == 'ar' ? arMonths[month] : enMonths[month];
 
-  static String? getMonthNameFromIndex(
-      {required String local, required int month}) {
+  static String? getMonthNameFromIndex({
+    required String local,
+    required int month,
+  }) {
     final int monthIndex = month++;
     return local == 'ar'
         ? arMonths.values.toList()[monthIndex]
         : enMonths.values.toList()[monthIndex];
   }
 
-  static final Map<String, String> arMonths = {
+  static final Map<String, String> arMonths = <String, String>{
     "January": "يناير",
     "February": "فبراير",
     "March": "مارس",
@@ -246,7 +274,7 @@ class DateTimeUtilities {
     "December": "ديسمبر",
   };
 
-  static final Map<String, String> enMonths = {
+  static final Map<String, String> enMonths = <String, String>{
     "January": "January",
     "February": "February",
     "March": "March",

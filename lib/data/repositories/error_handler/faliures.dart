@@ -5,7 +5,7 @@ class Failure extends Equatable {
 
   const Failure({required this.message});
   @override
-  List<Object?> get props => [message];
+  List<Object?> get props => <Object?>[message];
 }
 
 class ServerFailure extends Failure {

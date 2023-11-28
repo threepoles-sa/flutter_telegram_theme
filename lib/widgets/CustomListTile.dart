@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../constants/app_constants.dart';
+import 'package:salon_template/constants/app_constants.dart';
 
 class CustomListTile extends StatelessWidget {
   final bool selected;
@@ -84,29 +84,32 @@ class CustomListTile extends StatelessWidget {
                 child: Material(
                   color: backgroundColor,
                   shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(18),
-                      side: BorderSide(
-                          color: selected ? kPrimaryColor : kCardBorderColor)),
+                    borderRadius: BorderRadius.circular(18),
+                    side: BorderSide(
+                      color: selected ? kPrimaryColor : kCardBorderColor,
+                    ),
+                  ),
                   elevation: elevation,
                   shadowColor: elevationColor ?? Colors.transparent,
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.center,
-                    children: [
+                    children: <Widget>[
                       Expanded(
                         flex: 1,
                         child: Stack(
                           alignment: defaultTextDirection == TextDirection.ltr
                               ? Alignment.bottomRight
                               : Alignment.bottomLeft,
-                          children: [
+                          children: <Widget>[
                             if (image != null)
                               Container(
                                 padding: const EdgeInsets.all(0),
                                 // height: leadingHeight ?? 70,
                                 constraints: BoxConstraints(
-                                    maxHeight: leadingHeight ?? 120,
-                                    minHeight: leadingHeight ?? 50,
-                                    minWidth: double.infinity),
+                                  maxHeight: leadingHeight ?? 120,
+                                  minHeight: leadingHeight ?? 50,
+                                  minWidth: double.infinity,
+                                ),
                                 // height: leadingHeight ?? 100,
                                 child: ClipRRect(
                                   borderRadius: BorderRadius.horizontal(
@@ -149,15 +152,16 @@ class CustomListTile extends StatelessWidget {
                               padding: const EdgeInsets.only(bottom: 3.0),
                               child: Stack(
                                 alignment: Alignment.center,
-                                children: [
+                                children: <Widget>[
                                   CircleAvatar(
                                     radius: 12,
                                     backgroundColor: selected
                                         ? null
                                         : kGrayColor.withOpacity(0.5),
                                     child: const CircleAvatar(
-                                        radius: 10.0,
-                                        backgroundColor: kPrimaryColorBrighter),
+                                      radius: 10.0,
+                                      backgroundColor: kPrimaryColorBrighter,
+                                    ),
                                   ),
                                   if (selected)
                                     const Icon(
@@ -174,7 +178,7 @@ class CustomListTile extends StatelessWidget {
                         flex: titleFlex ?? 4,
                         child: Stack(
                           alignment: titleAlignment ?? Alignment.center,
-                          children: [
+                          children: <Widget>[
                             Padding(
                               padding:
                                   titlePadding ?? const EdgeInsets.all(12.0),
@@ -186,14 +190,15 @@ class CustomListTile extends StatelessWidget {
                                 child: Column(
                                   mainAxisAlignment: MainAxisAlignment.center,
                                   crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
+                                  children: <Widget>[
                                     if (title != null)
                                       Expanded(
                                         child: DefaultTextStyle(
                                           style: titleTextStyle ??
                                               const TextStyle(
-                                                  color: kBlackColor,
-                                                  fontSize: 16),
+                                                color: kBlackColor,
+                                                fontSize: 16,
+                                              ),
                                           child: title!,
                                         ),
                                       ),
@@ -201,10 +206,11 @@ class CustomListTile extends StatelessWidget {
                                       DefaultTextStyle(
                                         style: subTitleTextStyle ??
                                             TextStyle(
-                                                color: kBlackColor
-                                                    .withOpacity(0.66)),
+                                              color:
+                                                  kBlackColor.withOpacity(0.66),
+                                            ),
                                         child: Row(
-                                          children: [
+                                          children: <Widget>[
                                             Expanded(child: subTitle1!),
                                           ],
                                         ),
@@ -213,10 +219,11 @@ class CustomListTile extends StatelessWidget {
                                       DefaultTextStyle(
                                         style: subTitleTextStyle ??
                                             TextStyle(
-                                                color: kBlackColor
-                                                    .withOpacity(0.66)),
+                                              color:
+                                                  kBlackColor.withOpacity(0.66),
+                                            ),
                                         child: Row(
-                                          children: [
+                                          children: <Widget>[
                                             Expanded(child: subTitle2!),
                                           ],
                                         ),
@@ -231,23 +238,27 @@ class CustomListTile extends StatelessWidget {
                                       left: trailingMargin ?? 16,
                                       // top: 16,
                                       child: DefaultTextStyle(
-                                          style: titleTextStyle ??
-                                              const TextStyle(
-                                                  color: kBlackColor,
-                                                  fontSize: 16,
-                                                  fontWeight: FontWeight.bold),
-                                          child: trailing!),
+                                        style: titleTextStyle ??
+                                            const TextStyle(
+                                              color: kBlackColor,
+                                              fontSize: 16,
+                                              fontWeight: FontWeight.bold,
+                                            ),
+                                        child: trailing!,
+                                      ),
                                     )
                                   : Positioned(
                                       right: trailingMargin ?? 16,
                                       // top: 16,
                                       child: DefaultTextStyle(
-                                          style: titleTextStyle ??
-                                              const TextStyle(
-                                                  color: kBlackColor,
-                                                  fontSize: 16,
-                                                  fontWeight: FontWeight.bold),
-                                          child: trailing!),
+                                        style: titleTextStyle ??
+                                            const TextStyle(
+                                              color: kBlackColor,
+                                              fontSize: 16,
+                                              fontWeight: FontWeight.bold,
+                                            ),
+                                        child: trailing!,
+                                      ),
                                     ),
                             if (topCorner != null)
                               defaultTextDirection == TextDirection.rtl
@@ -255,23 +266,27 @@ class CustomListTile extends StatelessWidget {
                                       left: 0,
                                       top: 0,
                                       child: DefaultTextStyle(
-                                          style: titleTextStyle ??
-                                              const TextStyle(
-                                                  color: kBlackColor,
-                                                  fontSize: 16,
-                                                  fontWeight: FontWeight.bold),
-                                          child: topCorner!),
+                                        style: titleTextStyle ??
+                                            const TextStyle(
+                                              color: kBlackColor,
+                                              fontSize: 16,
+                                              fontWeight: FontWeight.bold,
+                                            ),
+                                        child: topCorner!,
+                                      ),
                                     )
                                   : Positioned(
                                       right: 0,
                                       top: 0,
                                       child: DefaultTextStyle(
-                                          style: titleTextStyle ??
-                                              const TextStyle(
-                                                  color: kBlackColor,
-                                                  fontSize: 16,
-                                                  fontWeight: FontWeight.bold),
-                                          child: topCorner!),
+                                        style: titleTextStyle ??
+                                            const TextStyle(
+                                              color: kBlackColor,
+                                              fontSize: 16,
+                                              fontWeight: FontWeight.bold,
+                                            ),
+                                        child: topCorner!,
+                                      ),
                                     ),
                           ],
                         ),
@@ -291,13 +306,14 @@ class CustomListTile extends StatelessWidget {
                 child: Material(
                   color: backgroundColor,
                   shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(18),
-                      side: BorderSide(color: borderColor ?? kCardBorderColor)),
+                    borderRadius: BorderRadius.circular(18),
+                    side: BorderSide(color: borderColor ?? kCardBorderColor),
+                  ),
                   elevation: elevation,
                   shadowColor: elevationColor ?? Colors.transparent,
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.center,
-                    children: [
+                    children: <Widget>[
                       if (image != null)
                         Expanded(
                           flex: 1,
@@ -338,7 +354,7 @@ class CustomListTile extends StatelessWidget {
                             alignment: defaultTextDirection == TextDirection.ltr
                                 ? Alignment.bottomRight
                                 : Alignment.bottomCenter,
-                            children: [
+                            children: <Widget>[
                               Container(
                                 padding: leadingPadding ??
                                     const EdgeInsets.all(kDefaultPadding / 4),
@@ -361,7 +377,7 @@ class CustomListTile extends StatelessWidget {
                         flex: titleFlex ?? 4,
                         child: Stack(
                           alignment: titleAlignment ?? Alignment.center,
-                          children: [
+                          children: <Widget>[
                             Padding(
                               padding:
                                   titlePadding ?? const EdgeInsets.all(12.0),
@@ -373,16 +389,17 @@ class CustomListTile extends StatelessWidget {
                                 child: Column(
                                   mainAxisAlignment: MainAxisAlignment.center,
                                   crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
+                                  children: <Widget>[
                                     if (title != null)
                                       Expanded(
                                         child: DefaultTextStyle(
                                           style: titleTextStyle ??
                                               const TextStyle(
-                                                  color: kBlackColor,
-                                                  fontSize: 16),
+                                                color: kBlackColor,
+                                                fontSize: 16,
+                                              ),
                                           child: Row(
-                                            children: [
+                                            children: <Widget>[
                                               title!,
                                             ],
                                           ),
@@ -392,10 +409,11 @@ class CustomListTile extends StatelessWidget {
                                       DefaultTextStyle(
                                         style: subTitleTextStyle ??
                                             TextStyle(
-                                                color: kBlackColor
-                                                    .withOpacity(0.66)),
+                                              color:
+                                                  kBlackColor.withOpacity(0.66),
+                                            ),
                                         child: Row(
-                                          children: [
+                                          children: <Widget>[
                                             Expanded(child: subTitle1!),
                                           ],
                                         ),
@@ -404,10 +422,11 @@ class CustomListTile extends StatelessWidget {
                                       DefaultTextStyle(
                                         style: subTitleTextStyle ??
                                             TextStyle(
-                                                color: kBlackColor
-                                                    .withOpacity(0.66)),
+                                              color:
+                                                  kBlackColor.withOpacity(0.66),
+                                            ),
                                         child: Row(
-                                          children: [
+                                          children: <Widget>[
                                             Expanded(child: subTitle2!),
                                           ],
                                         ),
@@ -422,23 +441,27 @@ class CustomListTile extends StatelessWidget {
                                       left: trailingMargin ?? 16,
                                       // top: 16,
                                       child: DefaultTextStyle(
-                                          style: titleTextStyle ??
-                                              const TextStyle(
-                                                  color: kBlackColor,
-                                                  fontSize: 16,
-                                                  fontWeight: FontWeight.bold),
-                                          child: trailing!),
+                                        style: titleTextStyle ??
+                                            const TextStyle(
+                                              color: kBlackColor,
+                                              fontSize: 16,
+                                              fontWeight: FontWeight.bold,
+                                            ),
+                                        child: trailing!,
+                                      ),
                                     )
                                   : Positioned(
                                       right: trailingMargin ?? 16,
                                       // top: 16,
                                       child: DefaultTextStyle(
-                                          style: titleTextStyle ??
-                                              const TextStyle(
-                                                  color: kBlackColor,
-                                                  fontSize: 16,
-                                                  fontWeight: FontWeight.bold),
-                                          child: trailing!),
+                                        style: titleTextStyle ??
+                                            const TextStyle(
+                                              color: kBlackColor,
+                                              fontSize: 16,
+                                              fontWeight: FontWeight.bold,
+                                            ),
+                                        child: trailing!,
+                                      ),
                                     ),
                             if (topCorner != null)
                               defaultTextDirection == TextDirection.rtl
@@ -446,23 +469,27 @@ class CustomListTile extends StatelessWidget {
                                       left: 0,
                                       top: 0,
                                       child: DefaultTextStyle(
-                                          style: titleTextStyle ??
-                                              const TextStyle(
-                                                  color: kBlackColor,
-                                                  fontSize: 16,
-                                                  fontWeight: FontWeight.bold),
-                                          child: topCorner!),
+                                        style: titleTextStyle ??
+                                            const TextStyle(
+                                              color: kBlackColor,
+                                              fontSize: 16,
+                                              fontWeight: FontWeight.bold,
+                                            ),
+                                        child: topCorner!,
+                                      ),
                                     )
                                   : Positioned(
                                       right: 0,
                                       top: 0,
                                       child: DefaultTextStyle(
-                                          style: titleTextStyle ??
-                                              const TextStyle(
-                                                  color: kBlackColor,
-                                                  fontSize: 16,
-                                                  fontWeight: FontWeight.bold),
-                                          child: topCorner!),
+                                        style: titleTextStyle ??
+                                            const TextStyle(
+                                              color: kBlackColor,
+                                              fontSize: 16,
+                                              fontWeight: FontWeight.bold,
+                                            ),
+                                        child: topCorner!,
+                                      ),
                                     ),
                           ],
                         ),

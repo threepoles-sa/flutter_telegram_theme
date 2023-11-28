@@ -1,4 +1,4 @@
-import 'app_settings_enumerate.dart';
+import 'package:salon_template/data/models/app_settings_enumerate.dart';
 
 class AppSettings {
   // This settings for customize service order and service packages
@@ -26,12 +26,12 @@ class AppSettings {
     this.showcasesCheck,
   }) {
     // Services order variables
-    this.serviceOrder = serviceOrder ?? {};
-    this.servicePackageOrder = servicePackageOrder ?? {};
+    this.serviceOrder = serviceOrder ?? <String, int>{};
+    this.servicePackageOrder = servicePackageOrder ?? <String, int>{};
 
     // Services counter variables
-    this.serviceCounter = serviceCounter ?? {};
-    this.servicePackageCounter = servicePackageCounter ?? {};
+    this.serviceCounter = serviceCounter ?? <String, int>{};
+    this.servicePackageCounter = servicePackageCounter ?? <String, int>{};
   }
 
   @override
@@ -56,9 +56,8 @@ class AppSettings {
       showcasesCheck.hashCode;
 
   @override
-  String toString() {
-    return 'AppSettings{ servicesOrderOption: $servicesOrderOption, serviceOrder: $serviceOrder, servicePackageOrder: $servicePackageOrder, serviceCounter: $serviceCounter, servicePackageCounter: $servicePackageCounter, showcasesCheck: $showcasesCheck,}';
-  }
+  String toString() =>
+      'AppSettings{ servicesOrderOption: $servicesOrderOption, serviceOrder: $serviceOrder, servicePackageOrder: $servicePackageOrder, serviceCounter: $serviceCounter, servicePackageCounter: $servicePackageCounter, showcasesCheck: $showcasesCheck,}';
 
   AppSettings copyWith({
     ServicesOrderOption? servicesOrderOption,
@@ -67,40 +66,37 @@ class AppSettings {
     Map<String, int>? serviceCounter,
     Map<String, int>? servicePackageCounter,
     Map<String, bool>? showcasesCheck,
-  }) {
-    return AppSettings(
-      servicesOrderOption: servicesOrderOption ?? this.servicesOrderOption,
-      serviceOrder: serviceOrder ?? this.serviceOrder,
-      servicePackageOrder: servicePackageOrder ?? this.servicePackageOrder,
-      serviceCounter: serviceCounter ?? this.serviceCounter,
-      servicePackageCounter:
-          servicePackageCounter ?? this.servicePackageCounter,
-      showcasesCheck: showcasesCheck ?? this.showcasesCheck,
-    );
-  }
+  }) =>
+      AppSettings(
+        servicesOrderOption: servicesOrderOption ?? this.servicesOrderOption,
+        serviceOrder: serviceOrder ?? this.serviceOrder,
+        servicePackageOrder: servicePackageOrder ?? this.servicePackageOrder,
+        serviceCounter: serviceCounter ?? this.serviceCounter,
+        servicePackageCounter:
+            servicePackageCounter ?? this.servicePackageCounter,
+        showcasesCheck: showcasesCheck ?? this.showcasesCheck,
+      );
 
-  Map<String, dynamic> toMap() {
-    return {
-      'servicesOrderOption': servicesOrderOption,
-      'serviceOrder': serviceOrder,
-      'servicePackageOrder': servicePackageOrder,
-      'serviceCounter': serviceCounter,
-      'servicePackageCounter': servicePackageCounter,
-      'showcasesCheck': showcasesCheck,
-    };
-  }
+  Map<String, dynamic> toMap() => <String, dynamic>{
+        'servicesOrderOption': servicesOrderOption,
+        'serviceOrder': serviceOrder,
+        'servicePackageOrder': servicePackageOrder,
+        'serviceCounter': serviceCounter,
+        'servicePackageCounter': servicePackageCounter,
+        'showcasesCheck': showcasesCheck,
+      };
 
-  factory AppSettings.fromMap(Map<String, dynamic> map) {
-    return AppSettings(
-      servicesOrderOption:
-          map['servicesOrderOption'] ?? ServicesOrderOption.mostSelling,
-      serviceOrder: Map.from(map['serviceOrder'] ?? {}),
-      servicePackageOrder: Map.from(map['servicePackageOrder'] ?? {}),
-      serviceCounter: Map.from(map['serviceCounter'] ?? {}),
-      servicePackageCounter: Map.from(map['servicePackageCounter'] ?? {}),
-      showcasesCheck: map['showcasesCheck'],
-    );
-  }
+  factory AppSettings.fromMap(Map<String, dynamic> map) => AppSettings(
+        servicesOrderOption:
+            map['servicesOrderOption'] ?? ServicesOrderOption.mostSelling,
+        serviceOrder: Map.from(map['serviceOrder'] ?? <String, int>{}),
+        servicePackageOrder:
+            Map.from(map['servicePackageOrder'] ?? <String, int>{}),
+        serviceCounter: Map.from(map['serviceCounter'] ?? <String, int>{}),
+        servicePackageCounter:
+            Map.from(map['servicePackageCounter'] ?? <String, int>{}),
+        showcasesCheck: map['showcasesCheck'],
+      );
 
 //</editor-fold>
 }

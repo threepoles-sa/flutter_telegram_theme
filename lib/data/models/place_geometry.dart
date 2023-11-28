@@ -25,8 +25,10 @@ class PlaceGeometry with _$PlaceGeometry {
     }
 
     List<Placemark> placemarks = await placemarkFromCoordinates(
-        latitude, longitude,
-        localeIdentifier: 'en');
+      latitude,
+      longitude,
+      localeIdentifier: 'en',
+    );
     address =
         "${(placemarks)[0].subLocality!}, ${(placemarks)[0].thoroughfare!}, ${(placemarks)[0].subThoroughfare!}";
 

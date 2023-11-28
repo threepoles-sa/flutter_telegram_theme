@@ -22,19 +22,21 @@ class OrderFilter {
     this.isSalonSelected = false,
   }) {
     this.name = name ?? '';
-    this.orderFilterPaymentMethods = orderFilterPaymentMethods ?? [];
-    this.specialistsIds = specialistsIds ?? [];
-    this.servicesIds = servicesIds ?? [];
-    this.servicesGroupIds = servicesGroupIds ?? [];
+    this.orderFilterPaymentMethods =
+        orderFilterPaymentMethods ?? <OrderFilterPaymentMethod>[];
+    this.specialistsIds = specialistsIds ?? <String>[];
+    this.servicesIds = servicesIds ?? <String>[];
+    this.servicesGroupIds = servicesGroupIds ?? <String>[];
   }
 
-  OrderFilter copyWith(
-          {String? name,
-          List<OrderFilterPaymentMethod>? orderFilterPaymentMethods,
-          List<String>? specialistsIds,
-          List<String>? servicesIds,
-          List<String>? servicesGroupIds,
-          bool? isSalonSelected}) =>
+  OrderFilter copyWith({
+    String? name,
+    List<OrderFilterPaymentMethod>? orderFilterPaymentMethods,
+    List<String>? specialistsIds,
+    List<String>? servicesIds,
+    List<String>? servicesGroupIds,
+    bool? isSalonSelected,
+  }) =>
       OrderFilter(
         name: name ?? this.name,
         orderFilterPaymentMethods:
@@ -55,7 +57,8 @@ class OrderFilter {
       );
 
   void onSelectPaymentMethod(
-      OrderFilterPaymentMethod orderFilterPaymentMethod) {
+    OrderFilterPaymentMethod orderFilterPaymentMethod,
+  ) {
     orderFilterPaymentMethods.contains(orderFilterPaymentMethod)
         ? orderFilterPaymentMethods.remove(orderFilterPaymentMethod)
         : orderFilterPaymentMethods.add(orderFilterPaymentMethod);
@@ -80,21 +83,19 @@ class OrderFilter {
   }
 
   // Checking if the filter empty or not
-  bool isEmpty() {
-    return orderFilterPaymentMethods.isEmpty &&
-        specialistsIds.isEmpty &&
-        servicesIds.isEmpty &&
-        servicesGroupIds.isEmpty &&
-        !isSalonSelected;
-  }
+  bool isEmpty() =>
+      orderFilterPaymentMethods.isEmpty &&
+      specialistsIds.isEmpty &&
+      servicesIds.isEmpty &&
+      servicesGroupIds.isEmpty &&
+      !isSalonSelected;
 
-  bool isNotEmpty() {
-    return orderFilterPaymentMethods.isNotEmpty ||
-        specialistsIds.isNotEmpty ||
-        servicesIds.isNotEmpty ||
-        servicesGroupIds.isNotEmpty ||
-        isSalonSelected;
-  }
+  bool isNotEmpty() =>
+      orderFilterPaymentMethods.isNotEmpty ||
+      specialistsIds.isNotEmpty ||
+      servicesIds.isNotEmpty ||
+      servicesGroupIds.isNotEmpty ||
+      isSalonSelected;
 
   // Clear all filters
   void clearAll() {

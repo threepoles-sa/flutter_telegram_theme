@@ -1,6 +1,6 @@
-import '../../utilities/date_time_utils.dart';
-import 'appointment_period.dart';
-import 'booked_appointment.dart';
+import 'package:salon_template/data/models/appointment_period.dart';
+import 'package:salon_template/data/models/booked_appointment.dart';
+import 'package:salon_template/utilities/date_time_utils.dart';
 
 class TimeSlots {
   DateTime startTime;
@@ -8,13 +8,17 @@ class TimeSlots {
   DateTime closeTime;
   List<BookedAppointment> sortedBookedAppointments;
   int interval;
-  List<String> result = [];
-  List<AppointmentPeriod> exceptionalResult = [];
+  List<String> result = <String>[];
+  List<AppointmentPeriod> exceptionalResult = <AppointmentPeriod>[];
   int ignoreMinutes;
 
-  TimeSlots(this.startTime, this.closeTime, this.sortedBookedAppointments,
-      this.interval,
-      {this.ignoreMinutes = 0});
+  TimeSlots(
+    this.startTime,
+    this.closeTime,
+    this.sortedBookedAppointments,
+    this.interval, {
+    this.ignoreMinutes = 0,
+  });
 
   List<String> generateSalonTimeSlots() {
     if (DateTimeUtilities.isBeforeInTime(closeTime, DateTime.now())) {
@@ -66,22 +70,26 @@ class TimeSlots {
   /// compare time slot to appointments and return if to continue compare next one or not
   ///
   bool checkWithAppointments() {
-    for (var appointment in sortedBookedAppointments) {
+    for (BookedAppointment appointment in sortedBookedAppointments) {
       /**
        * stop when time reach close time
        * */
       if (DateTimeUtilities.getDifferenceInMinutes(closeTime, startTime) >
           interval) {
         bool isFinishBeforeStart = DateTimeUtilities.isBeforeInTime(
-            finishTime!, appointment.startTime!,
-            ignoreMinutes: ignoreMinutes);
+          finishTime!,
+          appointment.startTime!,
+          ignoreMinutes: ignoreMinutes,
+        );
         bool isStartAfterFinish =
             DateTimeUtilities.isAfterInTime(startTime, appointment.finishTime!);
 
         // for exceptionalTimes
         bool isStartBeforeStartAndLessThanEnough =
             DateTimeUtilities.getDifferenceInMinutes(
-                    startTime, appointment.startTime!) <
+                  startTime,
+                  appointment.startTime!,
+                ) <
                 (interval - ignoreMinutes);
 
         /**
@@ -101,11 +109,15 @@ class TimeSlots {
          * */
         if (isStartAfterFinish &&
             DateTimeUtilities.isBeforeInTime(
-                appointment.finishTime!.add(const Duration(minutes: 1)),
-                closeTime,
-                ignoreMinutes: ignoreMinutes)) {
-          result.add(DateTimeUtilities.formatDateToHoursMinutes(
-              appointment.finishTime!));
+              appointment.finishTime!.add(const Duration(minutes: 1)),
+              closeTime,
+              ignoreMinutes: ignoreMinutes,
+            )) {
+          result.add(
+            DateTimeUtilities.formatDateToHoursMinutes(
+              appointment.finishTime!,
+            ),
+          );
           startTime = appointment.finishTime!;
           finishTime = appointment.finishTime!.add(Duration(minutes: interval));
           return false;
@@ -116,12 +128,17 @@ class TimeSlots {
          * **/
         if (isStartBeforeStartAndLessThanEnough) {
           int localInterval = DateTimeUtilities.getDifferenceInMinutes(
-              appointment.startTime!, startTime);
+            appointment.startTime!,
+            startTime,
+          );
           if (localInterval > 0) {
-            exceptionalResult.add(AppointmentPeriod(
+            exceptionalResult.add(
+              AppointmentPeriod(
                 from: startTime,
                 to: startTime.add(Duration(minutes: localInterval)),
-                duration: Duration(minutes: localInterval)));
+                duration: Duration(minutes: localInterval),
+              ),
+            );
           }
         }
 

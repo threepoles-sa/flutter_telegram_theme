@@ -10,7 +10,7 @@ class NavigateToPageEvent extends NavigationBarEvent {
   });
 
   @override
-  List<Object?> get props => [
+  List<Object?> get props => <Object?>[
         page,
       ];
 }

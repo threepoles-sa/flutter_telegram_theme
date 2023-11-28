@@ -11,7 +11,7 @@ class CustomRectTween extends RectTween {
 
   @override
   Rect lerp(double t) {
-    final elasticCurveValue = Curves.easeOut.transform(t);
+    final double elasticCurveValue = Curves.easeOut.transform(t);
     return Rect.fromLTRB(
       lerpDouble(begin?.left, end?.left, elasticCurveValue)!,
       lerpDouble(begin?.top, end?.top, elasticCurveValue)!,
@@ -32,9 +32,8 @@ class ConstrainedView extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
-    return LayoutBuilder(
-        builder: (context, constraints) =>
-            constraints.maxWidth < width ? const Text('') : child);
-  }
+  Widget build(BuildContext context) => LayoutBuilder(
+        builder: (BuildContext context, BoxConstraints constraints) =>
+            constraints.maxWidth < width ? const Text('') : child,
+      );
 }

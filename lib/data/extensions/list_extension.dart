@@ -1,9 +1,9 @@
 extension ListExtension<T> on List<T> {
   /// Returns the different items between two lists
   List<T> getDifference(List<T> comparativeList) {
-    final differentList = <T>[];
+    final List<T> differentList = <T>[];
 
-    forEach((element) {
+    forEach((final T element) {
       if (!comparativeList.contains(element)) {
         differentList.add(element);
       }

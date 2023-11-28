@@ -1,5 +1,5 @@
-import 'appointment.dart';
-import 'specialist.dart';
+import 'package:salon_template/data/models/appointment.dart';
+import 'package:salon_template/data/models/specialist.dart';
 
 class InvoiceData {
   final String salonName;
@@ -15,25 +15,20 @@ class InvoiceData {
   });
 
   @override
-  String toString() {
-    return 'InvoiceData{salonName: $salonName, creatorName: $creatorName, appointment: $appointment, specialist: $specialist}';
-  }
+  String toString() =>
+      'InvoiceData{salonName: $salonName, creatorName: $creatorName, appointment: $appointment, specialist: $specialist}';
 
-  Map<String, dynamic> toMap() {
-    return {
-      'salonName': salonName,
-      'creatorName': creatorName,
-      'appointment': appointment,
-      'specialist': specialist,
-    };
-  }
+  Map<String, dynamic> toMap() => <String, dynamic>{
+        'salonName': salonName,
+        'creatorName': creatorName,
+        'appointment': appointment,
+        'specialist': specialist,
+      };
 
-  factory InvoiceData.fromMap(Map<String, dynamic> map) {
-    return InvoiceData(
-      salonName: map['salonName'] as String,
-      creatorName: map['creatorName'] as String,
-      appointment: map['appointment'] as Appointment,
-      specialist: map['specialist'] as Specialist,
-    );
-  }
+  factory InvoiceData.fromMap(Map<String, dynamic> map) => InvoiceData(
+        salonName: map['salonName'] as String,
+        creatorName: map['creatorName'] as String,
+        appointment: map['appointment'] as Appointment,
+        specialist: map['specialist'] as Specialist,
+      );
 }

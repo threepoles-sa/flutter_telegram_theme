@@ -1,6 +1,6 @@
-import '../models/app_settings.dart';
-import '../models/app_settings_enumerate.dart';
-import '../models/services_package.dart';
+import 'package:salon_template/data/models/app_settings.dart';
+import 'package:salon_template/data/models/app_settings_enumerate.dart';
+import 'package:salon_template/data/models/services_package.dart';
 
 extension AppointmentList on List<ServicesPackage> {
   /// This method is responsible to add a services package if it does not exist, and removing it if exists before.
@@ -14,7 +14,7 @@ extension AppointmentList on List<ServicesPackage> {
 
   double getTotalPrice() {
     double total = 0;
-    for (var servicePackage in this) {
+    for (ServicesPackage servicePackage in this) {
       total += servicePackage.price;
     }
     return total;
@@ -26,10 +26,10 @@ extension AppointmentList on List<ServicesPackage> {
     if (appSettings.servicesOrderOption == ServicesOrderOption.custom) {
       if (appSettings.servicePackageOrder.isEmpty) {
         // Sorting based on the salon services arrangement saved on the database
-        sort((a, b) => a.order - b.order);
+        sort((ServicesPackage a, ServicesPackage b) => a.order - b.order);
       } else {
         // Sorting based on the saved arrangement in local storage
-        sort((a, b) {
+        sort((ServicesPackage a, ServicesPackage b) {
           final int aOrder = appSettings.servicePackageOrder[a.id] ?? 0;
           final int bOrder = appSettings.servicePackageOrder[b.id] ?? 0;
 
@@ -39,11 +39,11 @@ extension AppointmentList on List<ServicesPackage> {
       return this;
     } else {
       // Create two separate lists to hold items with counter > 0 and counter <= 0
-      List<ServicesPackage> greaterThanZero = [];
-      List<ServicesPackage> lessThanOrEqualZero = [];
+      List<ServicesPackage> greaterThanZero = <ServicesPackage>[];
+      List<ServicesPackage> lessThanOrEqualZero = <ServicesPackage>[];
 
       // Separate items based on counter value
-      for (var item in this) {
+      for (ServicesPackage item in this) {
         if (item.orderCount > 0) {
           greaterThanZero.add(item);
         } else {
@@ -52,15 +52,18 @@ extension AppointmentList on List<ServicesPackage> {
       }
 
       // Sort the list with counter > 0 in descending order of counter
-      greaterThanZero.sort((a, b) => b.orderCount.compareTo(a.orderCount));
+      greaterThanZero.sort(
+        (ServicesPackage a, ServicesPackage b) =>
+            b.orderCount.compareTo(a.orderCount),
+      );
 
       // Merge the lists to get the final ordered list
-      return [...greaterThanZero, ...lessThanOrEqualZero];
+      return <ServicesPackage>[...greaterThanZero, ...lessThanOrEqualZero];
     }
   }
 
   Map<String, int> getOrderMap() {
-    final output = <String, int>{};
+    final Map<String, int> output = <String, int>{};
 
     for (int i = 0; i < length; i++) {
       output[this[i].id] = i;
@@ -69,10 +72,12 @@ extension AppointmentList on List<ServicesPackage> {
     return output;
   }
 
-  List<ServicesPackage> getActive({List<String>? exceptIds}) => (exceptIds !=
-              null
-          ? where(
-              (service) => service.enabled || exceptIds.contains(service.id))
-          : where((service) => service.enabled))
-      .toList();
+  List<ServicesPackage> getActive({List<String>? exceptIds}) =>
+      (exceptIds != null
+              ? where(
+                  (ServicesPackage service) =>
+                      service.enabled || exceptIds.contains(service.id),
+                )
+              : where((ServicesPackage service) => service.enabled))
+          .toList();
 }

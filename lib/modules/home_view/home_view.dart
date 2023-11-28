@@ -29,52 +29,55 @@ class _HomeViewState extends State<HomeView>
           child: Center(
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
-              children: [
+              children: <Widget>[
                 ResponsiveRowColumn(
                   columnCrossAxisAlignment: CrossAxisAlignment.center,
                   columnMainAxisAlignment: MainAxisAlignment.center,
                   layout: ResponsiveBreakpoints.of(context).largerThan(MOBILE)
                       ? ResponsiveRowColumnType.COLUMN
                       : ResponsiveRowColumnType.ROW,
-                  children: [
-                    ResponsiveRowColumnItem(
-                        child: Text(
-                      'isTablet: ${context.isTablet}',
-                      style: TextStyle(
-                          fontSize:
-                              ResponsiveHelper.getSmallTitleSize(context)),
-                    )),
+                  children: <ResponsiveRowColumnItem>[
                     ResponsiveRowColumnItem(
                       child: Text(
-                          'isMobile: ${ResponsiveBreakpoints.of(context).isMobile}'),
+                        'isTablet: ${context.isTablet}',
+                        style: TextStyle(
+                          fontSize: ResponsiveHelper.getSmallTitleSize(context),
+                        ),
+                      ),
+                    ),
+                    ResponsiveRowColumnItem(
+                      child: Text(
+                        'isMobile: ${ResponsiveBreakpoints.of(context).isMobile}',
+                      ),
                     ),
                     ResponsiveRowColumnItem(
                       child: TextButton(
-                          onPressed: () async {
-                            // try {
-                            // throw FetchDataException(
-                            //     message: 'test message', url: 'https://test:');
-                            // } catch (exception, stackTrace) {
-                            //   await Sentry.captureException(
-                            //     exception,
-                            //     stackTrace: stackTrace,
-                            //   );
-                            // }
-                            appRouter.push(const OrderManagementRoute());
-                          },
-                          child: const Text('Home')),
+                        onPressed: () async {
+                          // try {
+                          // throw FetchDataException(
+                          //     message: 'test message', url: 'https://test:');
+                          // } catch (exception, stackTrace) {
+                          //   await Sentry.captureException(
+                          //     exception,
+                          //     stackTrace: stackTrace,
+                          //   );
+                          // }
+                          appRouter.push(const OrderManagementRoute());
+                        },
+                        child: const Text('Home'),
+                      ),
                     ),
                   ],
                 ),
                 FutureBuilder(
                   future: PackageInfo.fromPlatform(),
                   builder:
-                      (BuildContext context, AsyncSnapshot<dynamic> snapshot) {
-                    return snapshot.hasData
-                        ? Text(
-                            "Updated to 2: ${(snapshot.data as PackageInfo).version}")
-                        : const Text('Loading');
-                  },
+                      (BuildContext context, AsyncSnapshot<dynamic> snapshot) =>
+                          snapshot.hasData
+                              ? Text(
+                                  "Updated to 2: ${(snapshot.data as PackageInfo).version}",
+                                )
+                              : const Text('Loading'),
                 ),
               ],
             ),

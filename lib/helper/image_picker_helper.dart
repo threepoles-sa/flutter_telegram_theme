@@ -6,9 +6,10 @@ class ImagePickerHelper {
   ImagePickerHelper._();
 
   static Future<File?> pickImage() async {
-    final xfile = await ImagePicker().pickImage(source: ImageSource.gallery);
+    final XFile? xfile =
+        await ImagePicker().pickImage(source: ImageSource.gallery);
     if (xfile != null) {
-      final file = File(xfile.path);
+      final File file = File(xfile.path);
       return file;
     }
     return null;

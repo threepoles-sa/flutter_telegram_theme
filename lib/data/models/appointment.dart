@@ -2,10 +2,10 @@ import 'dart:convert';
 
 import 'package:equatable/equatable.dart';
 import 'package:flutter/foundation.dart';
-import '../../utilities/date_time_utils.dart';
-import 'place_geometry.dart';
-import 'service.dart';
-import 'services_package.dart';
+import 'package:salon_template/data/models/place_geometry.dart';
+import 'package:salon_template/data/models/service.dart';
+import 'package:salon_template/data/models/services_package.dart';
+import 'package:salon_template/utilities/date_time_utils.dart';
 
 class Appointment extends Equatable {
   final String id;
@@ -89,114 +89,110 @@ class Appointment extends Equatable {
     DateTime? timeCreated,
     String? paymentMethod,
     List<ServicesPackage>? servicesGroup,
-  }) {
-    return Appointment(
-      id: id ?? this.id,
-      appointmentId: appointmentId ?? this.appointmentId,
-      salonId: salonId ?? this.salonId,
-      salonImage: salonImage ?? this.salonImage,
-      salonName: salonName ?? this.salonName,
-      salonPos: salonPos ?? this.salonPos,
-      specialistId: specialistId ?? this.specialistId,
-      userPhoneNumber: userPhoneNumber ?? this.userPhoneNumber,
-      // userId: userId ?? this.userId,
-      userName: userName ?? this.userName,
-      closingCause: closingCause ?? this.closingCause,
-      totalPriceCredit: totalPriceCredit ?? this.totalPriceCredit,
-      totalPriceCash: totalPriceCash ?? this.totalPriceCash,
-      totalPrice: totalPrice ?? this.totalPrice,
-      actualPrice: actualPrice ?? this.actualPrice,
-      startTime: startTime ?? this.startTime,
-      finishTime: finishTime ?? this.finishTime,
-      date: date ?? this.date,
-      active: active ?? this.active,
-      isAccepted: isAccepted ?? this.isAccepted,
-      services: services ?? this.services,
-      servicesGroup: servicesGroup ?? this.servicesGroup,
-      timeCreated: timeCreated ?? this.timeCreated,
-      paymentMethod: paymentMethod ?? this.paymentMethod,
-      discount: discount ?? this.discount,
-    );
-  }
+  }) =>
+      Appointment(
+        id: id ?? this.id,
+        appointmentId: appointmentId ?? this.appointmentId,
+        salonId: salonId ?? this.salonId,
+        salonImage: salonImage ?? this.salonImage,
+        salonName: salonName ?? this.salonName,
+        salonPos: salonPos ?? this.salonPos,
+        specialistId: specialistId ?? this.specialistId,
+        userPhoneNumber: userPhoneNumber ?? this.userPhoneNumber,
+        // userId: userId ?? this.userId,
+        userName: userName ?? this.userName,
+        closingCause: closingCause ?? this.closingCause,
+        totalPriceCredit: totalPriceCredit ?? this.totalPriceCredit,
+        totalPriceCash: totalPriceCash ?? this.totalPriceCash,
+        totalPrice: totalPrice ?? this.totalPrice,
+        actualPrice: actualPrice ?? this.actualPrice,
+        startTime: startTime ?? this.startTime,
+        finishTime: finishTime ?? this.finishTime,
+        date: date ?? this.date,
+        active: active ?? this.active,
+        isAccepted: isAccepted ?? this.isAccepted,
+        services: services ?? this.services,
+        servicesGroup: servicesGroup ?? this.servicesGroup,
+        timeCreated: timeCreated ?? this.timeCreated,
+        paymentMethod: paymentMethod ?? this.paymentMethod,
+        discount: discount ?? this.discount,
+      );
 
-  Map<String, dynamic> toMap() {
-    return {
-      'id': id,
-      'appointment_id': appointmentId,
-      'salon_id': salonId,
-      'salon_image': salonImage,
-      'salon_name': salonName,
-      'salon_pos': salonPos.toJson(),
-      'specialist_id': specialistId,
-      'user_phone_number': userPhoneNumber,
-      // 'user_id': userId,
-      'user_name': userName,
-      'closing_cause': closingCause,
-      'total_price_cash': totalPriceCash,
-      'total_price_credit': totalPriceCredit,
-      'total_price': totalPrice,
-      'actual_price': actualPrice,
-      'discount': discount,
-      'start_time': startTime,
-      'finish_time': finishTime,
-      'date': DateTimeUtilities.dateTimeAsIs(date),
-      'active': active,
-      'is_accepted': isAccepted,
-      'create_time': timeCreated,
-      'services': services.map((x) => x.toMap()).toList(),
-      'services_group': servicesGroup.map((x) => x.toMap()).toList(),
-      'payment_method': paymentMethod,
-    };
-  }
+  Map<String, dynamic> toMap() => <String, dynamic>{
+        'id': id,
+        'appointment_id': appointmentId,
+        'salon_id': salonId,
+        'salon_image': salonImage,
+        'salon_name': salonName,
+        'salon_pos': salonPos.toJson(),
+        'specialist_id': specialistId,
+        'user_phone_number': userPhoneNumber,
+        // 'user_id': userId,
+        'user_name': userName,
+        'closing_cause': closingCause,
+        'total_price_cash': totalPriceCash,
+        'total_price_credit': totalPriceCredit,
+        'total_price': totalPrice,
+        'actual_price': actualPrice,
+        'discount': discount,
+        'start_time': startTime,
+        'finish_time': finishTime,
+        'date': DateTimeUtilities.dateTimeAsIs(date),
+        'active': active,
+        'is_accepted': isAccepted,
+        'create_time': timeCreated,
+        'services': services.map((Service x) => x.toMap()).toList(),
+        'services_group':
+            servicesGroup.map((ServicesPackage x) => x.toMap()).toList(),
+        'payment_method': paymentMethod,
+      };
 
-  factory Appointment.fromMap(Map<String, dynamic> map, String id) {
-    return Appointment(
-      id: id ?? '',
-      appointmentId: int.tryParse(map['appointment_id'].toString()) ?? 0,
-      salonId: map['salon_id'] ?? '',
-      salonImage: map['salon_image'] ?? '',
-      salonName: map['salon_name'] ?? '',
-      salonPos: PlaceGeometry.fromJson(map['salon_pos']),
-      specialistId: map['specialist_id'] ?? '',
-      userPhoneNumber: map['user_phone_number'] ?? '',
-      // userId: map['user_id'] ?? '',
-      userName: map['user_name'] ?? '',
-      closingCause: map['closing_cause'] ?? '',
-      totalPriceCredit: map['total_price_credit']?.toDouble() ?? 0.0,
-      totalPriceCash:
-          (map['total_price_cash'] ?? map['total_price'] ?? map['avg_price'])
-                  .toDouble() ??
-              0.0,
-      discount: map['discount']?.toDouble() ?? 0.0,
-      totalPrice: (map['total_price'] ?? map['avg_price']).toDouble() ?? 0.0,
-      actualPrice: map['actual_price']?.toDouble() ?? 0.0,
-      startTime: map['start_time'].toDate(),
-      finishTime: map['finish_time'].toDate(),
-      date: map['date'].toDate(),
-      active: map['active'] ?? false,
-      isAccepted: map['is_accepted'] ?? false,
-      timeCreated: map['create_time'].toDate(),
-      services:
-          List<Service>.from(map['services']?.map((x) => Service.fromMap(x))),
-      servicesGroup: List<ServicesPackage>.from(
-          map['services_group']?.map((x) => ServicesPackage.fromMap(x)) ?? []),
-      paymentMethod: map['payment_method'] ?? 'cash',
-    );
-  }
+  factory Appointment.fromMap(Map<String, dynamic> map, String id) =>
+      Appointment(
+        id: id ?? '',
+        appointmentId: int.tryParse(map['appointment_id'].toString()) ?? 0,
+        salonId: map['salon_id'] ?? '',
+        salonImage: map['salon_image'] ?? '',
+        salonName: map['salon_name'] ?? '',
+        salonPos: PlaceGeometry.fromJson(map['salon_pos']),
+        specialistId: map['specialist_id'] ?? '',
+        userPhoneNumber: map['user_phone_number'] ?? '',
+        // userId: map['user_id'] ?? '',
+        userName: map['user_name'] ?? '',
+        closingCause: map['closing_cause'] ?? '',
+        totalPriceCredit: map['total_price_credit']?.toDouble() ?? 0.0,
+        totalPriceCash:
+            (map['total_price_cash'] ?? map['total_price'] ?? map['avg_price'])
+                    .toDouble() ??
+                0.0,
+        discount: map['discount']?.toDouble() ?? 0.0,
+        totalPrice: (map['total_price'] ?? map['avg_price']).toDouble() ?? 0.0,
+        actualPrice: map['actual_price']?.toDouble() ?? 0.0,
+        startTime: map['start_time'].toDate(),
+        finishTime: map['finish_time'].toDate(),
+        date: map['date'].toDate(),
+        active: map['active'] ?? false,
+        isAccepted: map['is_accepted'] ?? false,
+        timeCreated: map['create_time'].toDate(),
+        services:
+            List<Service>.from(map['services']?.map((x) => Service.fromMap(x))),
+        servicesGroup: List<ServicesPackage>.from(
+          map['services_group']?.map((x) => ServicesPackage.fromMap(x)) ??
+              <ServicesPackage>[],
+        ),
+        paymentMethod: map['payment_method'] ?? 'cash',
+      );
 
   String toJson() => json.encode(toMap());
 
-  bool isLate() {
-    return startTime.isBefore(DateTime.now());
-  }
+  bool isLate() => startTime.isBefore(DateTime.now());
 
 // factory Appointment.fromJson(String source) =>
   //     Appointment.fromMap(json.decode(source,));
 
   @override
-  String toString() {
-    return 'Appointment{id: $id, appointmentId: $appointmentId, salonId: $salonId, salonImage: $salonImage, salonName: $salonName, salonPos: $salonPos, specialistId: $specialistId, userPhoneNumber: $userPhoneNumber, closingCause: $closingCause, totalPriceCredit: $totalPriceCredit, totalPriceCash: $totalPriceCash, totalPrice: $totalPrice, startTime: $startTime, finishTime: $finishTime, date: $date, active: $active, isAccepted: $isAccepted,\nservicesGroup: $servicesGroup, timeCreated: $timeCreated, paymentMethod: $paymentMethod\nservices: $services,}';
-  }
+  String toString() =>
+      'Appointment{id: $id, appointmentId: $appointmentId, salonId: $salonId, salonImage: $salonImage, salonName: $salonName, salonPos: $salonPos, specialistId: $specialistId, userPhoneNumber: $userPhoneNumber, closingCause: $closingCause, totalPriceCredit: $totalPriceCredit, totalPriceCash: $totalPriceCash, totalPrice: $totalPrice, startTime: $startTime, finishTime: $finishTime, date: $date, active: $active, isAccepted: $isAccepted,\nservicesGroup: $servicesGroup, timeCreated: $timeCreated, paymentMethod: $paymentMethod\nservices: $services,}';
 
   @override
   bool operator ==(Object other) {
@@ -232,34 +228,33 @@ class Appointment extends Equatable {
   }
 
   @override
-  int get hashCode {
-    return appointmentId.hashCode ^
-        salonId.hashCode ^
-        id.hashCode ^
-        salonImage.hashCode ^
-        id.hashCode ^
-        salonName.hashCode ^
-        salonPos.hashCode ^
-        specialistId.hashCode ^
-        userPhoneNumber.hashCode ^
-        closingCause.hashCode ^
-        totalPrice.hashCode ^
-        totalPriceCash.hashCode ^
-        totalPriceCredit.hashCode ^
-        actualPrice.hashCode ^
-        startTime.hashCode ^
-        finishTime.hashCode ^
-        date.hashCode ^
-        active.hashCode ^
-        isAccepted.hashCode ^
-        timeCreated.hashCode ^
-        paymentMethod.hashCode ^
-        services.hashCode ^
-        servicesGroup.hashCode;
-  }
+  int get hashCode =>
+      appointmentId.hashCode ^
+      salonId.hashCode ^
+      id.hashCode ^
+      salonImage.hashCode ^
+      id.hashCode ^
+      salonName.hashCode ^
+      salonPos.hashCode ^
+      specialistId.hashCode ^
+      userPhoneNumber.hashCode ^
+      closingCause.hashCode ^
+      totalPrice.hashCode ^
+      totalPriceCash.hashCode ^
+      totalPriceCredit.hashCode ^
+      actualPrice.hashCode ^
+      startTime.hashCode ^
+      finishTime.hashCode ^
+      date.hashCode ^
+      active.hashCode ^
+      isAccepted.hashCode ^
+      timeCreated.hashCode ^
+      paymentMethod.hashCode ^
+      services.hashCode ^
+      servicesGroup.hashCode;
 
   @override
-  List<Object?> get props => [
+  List<Object?> get props => <Object?>[
         active,
         totalPrice,
         // userId,
@@ -279,6 +274,6 @@ class Appointment extends Equatable {
         salonName,
         salonPos,
         paymentMethod,
-        servicesGroup
+        servicesGroup,
       ];
 }

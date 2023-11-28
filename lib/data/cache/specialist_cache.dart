@@ -1,20 +1,20 @@
 import 'dart:convert';
 
-import '../base/cache_base.dart';
-import '../models/specialist.dart';
+import 'package:salon_template/data/base/cache_base.dart';
+import 'package:salon_template/data/models/specialist.dart';
 
 class SpecialistDataCache {
   final CacheBase _cacheService;
 
   SpecialistDataCache(this._cacheService);
 
-  Specialist getSpecialist() {
-    return Specialist.fromJson(
-        jsonDecode(_cacheService.getString('specialist')));
-  }
+  Specialist getSpecialist() => Specialist.fromJson(
+        jsonDecode(_cacheService.getString('specialist')),
+      );
 
-  Future<void> putSpecialist(Specialist specialist) async {
-    return _cacheService.putString(
-        'specialist', jsonEncode(specialist.toJson()));
-  }
+  Future<void> putSpecialist(Specialist specialist) async =>
+      _cacheService.putString(
+        'specialist',
+        jsonEncode(specialist.toJson()),
+      );
 }

@@ -1,43 +1,45 @@
+import 'package:salon_template/constants/app_strings.dart';
+import 'package:salon_template/data/base/cache_base.dart';
+import 'package:salon_template/data/cache/app_settings_cache.dart';
+import 'package:salon_template/data/models/app_settings.dart';
+import 'package:salon_template/data/models/salon.dart';
+import 'package:salon_template/data/models/service_type.dart';
+import 'package:salon_template/data/models/specialist.dart';
+import 'package:salon_template/data/models/user.dart';
 import 'package:salon_template/data/models/user_preferences.dart';
 
-import '../../constants/app_strings.dart';
-import '../base/cache_base.dart';
-import '../cache/app_settings_cache.dart';
-import 'app_settings.dart';
-import 'salon.dart';
-import 'service_type.dart';
-import 'specialist.dart';
-import 'user.dart';
-
+/// This file contains the abstract class `AppServices` and its implementation `AppServicesImplementation`.
+/// `AppServices` defines the methods and properties required for managing the application services.
+/// `AppServicesImplementation` is the concrete implementation of `AppServices` and provides the actual implementation for the methods.
 abstract class AppServices {
   User? user;
   String salonId = "";
   Salon? currentSalon;
   Specialist? currentSpecialist;
   bool isUserSpecialist = false;
-
-  List<ServiceType> stageServices = [];
-
+  List<ServiceType> stageServices = <ServiceType>[];
   late AppSettingsCache appSettingsCache;
   AppSettings appSettings = AppSettings();
   final UserPreferences userPreferences = const UserPreferences();
-
-  Map<String, bool> salonSettings = {
+  Map<String, bool> salonSettings = <String, bool>{
     AppStrings.disableCustomerInfoInputKey: false,
     AppStrings.bookWithoutServiceKey: true,
   };
 
+  /// Initializes the application data.
   Future<void> initializeAppData(bool isUSerSpecialist);
 
+  /// Updates the application settings with the provided new settings.
   Future<void> updateAppSettings(AppSettings newAppSettings);
 
-  /// Method to update user object
+  /// Signs in the user with the provided user object.
   Future<void> signIn({required User user});
 
-  /// Method to clear signed user
+  /// Clears the signed user.
   Future<void> signOut();
 }
 
+/// The concrete implementation of `AppServices`.
 class AppServicesImplementation extends AppServices {
   AppServicesImplementation(CacheBase cacheBase) {
     appSettingsCache = AppSettingsCache(cacheBase, userId: user?.id ?? '');
@@ -57,6 +59,8 @@ class AppServicesImplementation extends AppServices {
     // Remove old data
     final CacheBase prefs = await CacheBase.instance();
     await prefs.removeAllCacheData();
+
+    user = null;
   }
 
   @override
@@ -70,28 +74,6 @@ class AppServicesImplementation extends AppServices {
 
   @override
   Future<void> initializeAppData(bool isUSerSpecialist) async {
-    /* Load all stage services */
-    // await SalonRepository.instance
-    //     .getStageServices()
-    //     .then((value) => value.fold((l) => null, (r) {
-    //           return stageServices = r;
-    //         }));
-
-    /* Load salon data */
-    // currentSalon.bindStream(SalonRepository.instance.getCurrentSalon());
-    // currentSalon.listen((salonData) {
-    //   // Set salon privileges
-    //   salonSettings = salonData!.salonSettings!;
-    //   log(salonData.toString(), name: "Salon Stream");
-    // });
-
-    /* Get app settings */
-    // if (appSettings.language.isEmpty) {
-    //   appSettings = appSettings.copyWith(
-    //       language: Get.deviceLocale?.languageCode ?? 'ar');
-    //   appSettingsCache.updateAppSettings(appSettings);
-    // }
-
     /* Load specialist data */
     if (isUserSpecialist) {
       // currentSpecialist
@@ -100,9 +82,5 @@ class AppServicesImplementation extends AppServices {
       //   log(p0.toString(), name: "Specialist Stream");
       // });
     }
-
-    // salonId = salonID;
-    // await currentSalon.stream.first;
-    // log("${currentSalon.value}");
   }
 }

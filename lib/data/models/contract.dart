@@ -45,9 +45,8 @@ class Contract {
       percentage.hashCode;
 
   @override
-  String toString() {
-    return 'Contract{ id: $id, salonId: $salonId, specialistId: $specialistId, createdTime: $createdTime, type: $type, salary: $salary, percentage: $percentage,}';
-  }
+  String toString() =>
+      'Contract{ id: $id, salonId: $salonId, specialistId: $specialistId, createdTime: $createdTime, type: $type, salary: $salary, percentage: $percentage,}';
 
   Contract copyWith({
     String? id,
@@ -57,41 +56,36 @@ class Contract {
     String? type,
     double? salary,
     double? percentage,
-  }) {
-    return Contract(
-      id: id ?? this.id,
-      salonId: salonId ?? this.salonId,
-      specialistId: specialistId ?? this.specialistId,
-      createdTime: createdTime ?? this.createdTime,
-      type: type ?? this.type,
-      salary: salary ?? this.salary,
-      percentage: percentage ?? this.percentage,
-    );
-  }
+  }) =>
+      Contract(
+        id: id ?? this.id,
+        salonId: salonId ?? this.salonId,
+        specialistId: specialistId ?? this.specialistId,
+        createdTime: createdTime ?? this.createdTime,
+        type: type ?? this.type,
+        salary: salary ?? this.salary,
+        percentage: percentage ?? this.percentage,
+      );
 
-  Map<String, dynamic> toMap() {
-    return {
-      'id': id,
-      'salonId': salonId,
-      'specialistId': specialistId,
-      'createdTime': createdTime,
-      'type': type,
-      'salary': salary,
-      'percentage': percentage,
-    };
-  }
+  Map<String, dynamic> toMap() => <String, dynamic>{
+        'id': id,
+        'salonId': salonId,
+        'specialistId': specialistId,
+        'createdTime': createdTime,
+        'type': type,
+        'salary': salary,
+        'percentage': percentage,
+      };
 
-  factory Contract.fromMap(Map<String, dynamic> map) {
-    return Contract(
-      id: map['salonId'] ?? '',
-      salonId: map['salonId'] as String,
-      specialistId: map['specialistId'] as String,
-      createdTime: map['createdTime'].toDate(),
-      type: map['type'] as String?,
-      salary: map['salary'] as double?,
-      percentage: map['percentage'] as double?,
-    );
-  }
+  factory Contract.fromMap(Map<String, dynamic> map) => Contract(
+        id: map['salonId'] ?? '',
+        salonId: map['salonId'] as String,
+        specialistId: map['specialistId'] as String,
+        createdTime: map['createdTime'].toDate(),
+        type: map['type'] as String?,
+        salary: map['salary'] as double?,
+        percentage: map['percentage'] as double?,
+      );
 
 //</editor-fold>
 }

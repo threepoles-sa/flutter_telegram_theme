@@ -1,8 +1,7 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
+import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
-
-import '../constants/app_constants.dart';
 
 class VerticalCircleAvatarCard extends StatelessWidget {
   final String? imageURL;
@@ -21,14 +20,17 @@ class VerticalCircleAvatarCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     const double width = 110;
-    const cardConstraints =
+    const BoxConstraints cardConstraints =
         BoxConstraints(minHeight: width, maxWidth: width, minWidth: width);
     return Container(
       width: width,
       decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(18),
-          border: Border.all(
-              width: 1.6, color: selected ? kPrimaryColor : kGrayColor)),
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(
+          width: 1.6,
+          color: selected ? kPrimaryColor : kGrayColor,
+        ),
+      ),
       constraints: cardConstraints,
       child: Center(
         child: Container(
@@ -38,7 +40,7 @@ class VerticalCircleAvatarCard extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.max,
             mainAxisAlignment: MainAxisAlignment.center,
-            children: [
+            children: <Widget>[
               const Spacer(
                 flex: 3,
               ),
@@ -56,14 +58,15 @@ class VerticalCircleAvatarCard extends StatelessWidget {
                     child: Padding(
                       padding: const EdgeInsets.all(4),
                       child: Stack(
-                        children: [
+                        children: <Widget>[
                           CircleAvatar(
                             radius: 6,
                             backgroundColor:
                                 selected ? null : kGrayColor.withOpacity(0.5),
                             child: const CircleAvatar(
-                                radius: 4.0,
-                                backgroundColor: kPrimaryColorBrighter),
+                              radius: 4.0,
+                              backgroundColor: kPrimaryColorBrighter,
+                            ),
                           ),
                           if (selected)
                             const Icon(

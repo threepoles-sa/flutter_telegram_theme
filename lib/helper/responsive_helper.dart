@@ -6,11 +6,12 @@ final class ResponsiveHelper {
 
   // Text fonts sizes
   static double getSmallTitleSize(BuildContext context) {
-    final defaultValue = Theme.of(context).textTheme.titleSmall?.fontSize ?? 20;
+    final double defaultValue =
+        Theme.of(context).textTheme.titleSmall?.fontSize ?? 20;
     return ResponsiveValue(
           context,
           defaultValue: defaultValue,
-          conditionalValues: [
+          conditionalValues: <Condition<double>>[
             Condition.smallerThan(
               name: MOBILE,
               value: defaultValue,
@@ -18,7 +19,7 @@ final class ResponsiveHelper {
             Condition.largerThan(
               name: TABLET,
               value: defaultValue + 10,
-            )
+            ),
           ],
         ).value ??
         defaultValue;
