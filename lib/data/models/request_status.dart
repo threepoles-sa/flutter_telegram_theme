@@ -1,3 +1,11 @@
+/// This code defines two enums: [RequestStatus] and [RequestType].
+/// [RequestStatus] represents the status of a request, with possible values:
+///   - [initial]: Represents the initial state of a request.
+///   - [loading]: Represents the state when a request is being loaded.
+///   - [success]: Represents the state when a request is successful.
+///   - [failure]: Represents the state when a request fails.
+/// It also provides helper methods to check the current status of a request.
+///
 enum RequestStatus {
   initial,
   loading,
@@ -13,6 +21,11 @@ enum RequestStatus {
   bool get isFailure => this == RequestStatus.failure;
 }
 
+/// [RequestType] represents the type of a request, with possible values:
+///   - [initial]: Represents the initial type of a request.
+///   - [reloading]: Represents the type when a request is being reloaded.
+/// It also provides helper methods to check the current type of a request.
+///
 enum RequestType {
   initial,
   reloading;
