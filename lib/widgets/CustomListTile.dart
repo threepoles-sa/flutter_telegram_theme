@@ -72,7 +72,9 @@ class CustomListTile extends StatelessWidget {
   Widget build(BuildContext context) {
     TextDirection? defaultTextDirection = Directionality.of(context);
     final bool isLtr = defaultTextDirection == TextDirection.ltr;
-    if (textDirection != null) defaultTextDirection = textDirection;
+    if (textDirection != null) {
+      defaultTextDirection = textDirection;
+    }
 
     return selectable
         ? Directionality(

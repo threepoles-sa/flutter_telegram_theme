@@ -21,7 +21,7 @@ class AppointmentPeriod extends Equatable {
         to: DateTime.parse(data['to']),
       );
 
-  factory AppointmentPeriod.fromJson(data) =>
+  factory AppointmentPeriod.fromJson(Map<String, dynamic> data) =>
       AppointmentPeriod.fromMapLocal(data);
 
   Map<String, DateTime> toMap() => <String, DateTime>{

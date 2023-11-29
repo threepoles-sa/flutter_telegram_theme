@@ -88,7 +88,7 @@ class MyApp extends StatelessWidget {
         // Provide the generated AppLocalizations to the MaterialApp. This
         // allows descendant Widgets to display the correct translations
         // depending on the user's locale.
-        localizationsDelegates: const <LocalizationsDelegate>[
+        localizationsDelegates: const <LocalizationsDelegate<dynamic>>[
           AppLocalizations.delegate,
           GlobalMaterialLocalizations.delegate,
           GlobalWidgetsLocalizations.delegate,
@@ -125,14 +125,26 @@ class MyApp extends StatelessWidget {
             ResponsiveBreakpoints.builder(
           child: ClampingScrollWrapper.builder(context, child!),
           breakpoints: <Breakpoint>[
-            const Breakpoint(start: 0, end: 450, name: MOBILE),
+            const Breakpoint(
+              start: 0,
+              end: 450,
+              name: MOBILE,
+            ),
             const Breakpoint(
               start: 451,
               end: 800,
               name: TABLET,
             ),
-            const Breakpoint(start: 801, end: 1920, name: DESKTOP),
-            const Breakpoint(start: 1921, end: double.infinity, name: '4K'),
+            const Breakpoint(
+              start: 801,
+              end: 1920,
+              name: DESKTOP,
+            ),
+            const Breakpoint(
+              start: 1921,
+              end: double.infinity,
+              name: '4K',
+            ),
           ],
         ),
       );

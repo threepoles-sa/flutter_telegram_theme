@@ -3,6 +3,7 @@ import 'package:json_annotation/json_annotation.dart';
 import 'package:salon_template/constants/app_strings.dart';
 import 'package:salon_template/data/models/appointment_week_day.dart';
 import 'package:salon_template/data/models/place_geometry.dart';
+import 'package:salon_template/data/models/specialist.dart';
 import 'package:salon_template/data/models/week_day.dart';
 
 part 'salon.g.dart';
@@ -108,23 +109,23 @@ class Salon {
         phoneNumber: map?['phone_number'] ?? '',
         commercialRegisterUrl: map?['commercial_register_url'] ?? '',
         placeGeometry: PlaceGeometry.fromJson(map?['place_geometry']),
-        specialists:
-            List<String>.from(map?['specialists'] ?? const Iterable.empty()),
+        specialists: List<String>.from(
+            map?['specialists'] ?? const Iterable<Specialist>.empty()),
         lastOrder: map?['last_order'] ?? 0,
         weekDays: List<WeekDay>.from(
           map?['week_days']?.map((x) => WeekDay.fromMap(x)) ??
-              const Iterable.empty(),
+              const Iterable<WeekDay>.empty(),
         ),
         appointmentWeekDays: List<AppointmentWeekDay>.from(
           map?['week_days']
                   ?.map((e) => AppointmentWeekDay.fromMap(e))
                   .toList() ??
-              const Iterable.empty(),
+              const Iterable<AppointmentWeekDay>.empty(),
         ),
         isUserSetup: map?['is_user_setup'] ?? false,
         birthday: map?['birthday'],
         salonSettings: map?['salon_settings'] != null
-            ? Map.from(map?['salon_settings'])
+            ? Map<String, bool>.from(map?['salon_settings'])
             : null,
       );
 
@@ -145,7 +146,9 @@ class Salon {
 
   @override
   bool operator ==(Object other) {
-    if (identical(this, other)) return true;
+    if (identical(this, other)) {
+      return true;
+    }
 
     return other is Salon &&
         other.name == name &&

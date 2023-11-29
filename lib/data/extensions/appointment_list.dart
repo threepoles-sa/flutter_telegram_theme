@@ -26,7 +26,7 @@ extension AppointmentList on List<Appointment> {
     }
 
     // Returning map sorted by start date
-    return Map.fromEntries(
+    return Map<String,List<Appointment>>.fromEntries(
       daysGroups.entries.toList()
         ..sort(
           (

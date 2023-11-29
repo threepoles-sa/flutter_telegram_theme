@@ -174,10 +174,15 @@ class Appointment extends Equatable {
         active: map['active'] ?? false,
         isAccepted: map['is_accepted'] ?? false,
         timeCreated: map['create_time'].toDate(),
-        services:
-            List<Service>.from(map['services']?.map((x) => Service.fromMap(x))),
+        services: List<Service>.from(
+          map['services']?.map(
+            (Map<String, dynamic> x) => Service.fromMap(x),
+          ),
+        ),
         servicesGroup: List<ServicesPackage>.from(
-          map['services_group']?.map((x) => ServicesPackage.fromMap(x)) ??
+          map['services_group']?.map(
+                (Map<String, dynamic> x) => ServicesPackage.fromMap(x),
+              ) ??
               <ServicesPackage>[],
         ),
         paymentMethod: map['payment_method'] ?? 'cash',

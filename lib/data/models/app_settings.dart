@@ -89,12 +89,14 @@ class AppSettings {
   factory AppSettings.fromMap(Map<String, dynamic> map) => AppSettings(
         servicesOrderOption:
             map['servicesOrderOption'] ?? ServicesOrderOption.mostSelling,
-        serviceOrder: Map.from(map['serviceOrder'] ?? <String, int>{}),
-        servicePackageOrder:
-            Map.from(map['servicePackageOrder'] ?? <String, int>{}),
-        serviceCounter: Map.from(map['serviceCounter'] ?? <String, int>{}),
-        servicePackageCounter:
-            Map.from(map['servicePackageCounter'] ?? <String, int>{}),
+        serviceOrder:
+            Map<String, int>.from(map['serviceOrder'] ?? <String, int>{}),
+        servicePackageOrder: Map<String, int>.from(
+            map['servicePackageOrder'] ?? <String, int>{}),
+        serviceCounter:
+            Map<String, int>.from(map['serviceCounter'] ?? <String, int>{}),
+        servicePackageCounter: Map<String, int>.from(
+            map['servicePackageCounter'] ?? <String, int>{}),
         showcasesCheck: map['showcasesCheck'],
       );
 

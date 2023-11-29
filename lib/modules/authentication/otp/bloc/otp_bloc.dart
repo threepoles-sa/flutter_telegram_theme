@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
@@ -7,6 +9,7 @@ import 'package:salon_template/data/models/user.dart';
 import 'package:salon_template/data/repositories/authentication_repository.dart';
 
 part 'otp_event.dart';
+
 part 'otp_state.dart';
 
 class OtpBloc extends Bloc<OtpEvent, OtpState> {
@@ -20,7 +23,7 @@ class OtpBloc extends Bloc<OtpEvent, OtpState> {
   void _changeButtonStatus(ChangeButtonStatus event, Emitter<OtpState> emit) =>
       emit(state.copyWith(isButtonEnabled: event.isButtonEnabled));
 
-  _validateOtp(ValidateOtp event, Emitter<OtpState> emit) async {
+  FutureOr<void> _validateOtp(ValidateOtp event, Emitter<OtpState> emit) async {
     OtpState otpSate = state.copyWith(
       requestStatus: RequestStatus.loading,
       otpCode: event.otp,
@@ -28,7 +31,9 @@ class OtpBloc extends Bloc<OtpEvent, OtpState> {
     emit(otpSate);
 
     try {
-      await Future.delayed(const Duration(seconds: 2));
+      await Future<void>.delayed(
+        const Duration(seconds: 2),
+      );
 
       // Updating locale data
       await GetIt.I<AppServices>().signIn(user: const User());

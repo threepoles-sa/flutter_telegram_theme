@@ -26,7 +26,7 @@ extension PurchasesInvoiceList on List<Purchase> {
     }
 
     // Returning map sorted by start date
-    return Map.fromEntries(
+    return Map<String, List<Purchase>>.fromEntries(
       daysGroups.entries.toList()
         ..sort(
           (

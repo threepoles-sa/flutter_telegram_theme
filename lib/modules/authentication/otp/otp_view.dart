@@ -34,7 +34,7 @@ class OtpView extends StatelessWidget {
     return Scaffold(
       body: Container(
         margin: kScaffoldPadding,
-        child: BlocProvider(
+        child: BlocProvider<OtpBloc>(
           create: (BuildContext context) =>
               OtpBloc(AuthenticationRepository(context.apiBaseHelper)),
           child: Column(
