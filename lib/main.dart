@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_native_splash/flutter_native_splash.dart';
 import 'package:get_it/get_it.dart';
 import 'package:nested/nested.dart';
 import 'package:responsive_framework/responsive_framework.dart';
@@ -15,7 +16,8 @@ import 'package:salon_template/themes/app_theme.dart';
 import 'package:sentry_flutter/sentry_flutter.dart';
 
 void main() async {
-  WidgetsFlutterBinding.ensureInitialized();
+  WidgetsBinding widgetsBinding = WidgetsFlutterBinding.ensureInitialized();
+  FlutterNativeSplash.preserve(widgetsBinding: widgetsBinding);
   Bloc.observer = SimpleBlocObserver();
 
   // if (kDebugMode) {
@@ -65,7 +67,7 @@ void main() async {
         ),
       ),
     ),
-  );
+  ).whenComplete(() => FlutterNativeSplash.remove());
 }
 
 /// The Widget that configures your application.
