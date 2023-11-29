@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:responsive_framework/responsive_framework.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
-import 'package:salon_template/helper/responsive_helper.dart';
+import 'package:salon_template/data/extensions/responsive_x.dart';
 import 'package:salon_template/routes/app_router.dart';
 
 @RoutePage()
@@ -41,7 +41,7 @@ class _HomeViewState extends State<HomeView>
                       child: Text(
                         'isTablet: ${context.isTablet}',
                         style: TextStyle(
-                          fontSize: ResponsiveHelper.getSmallTitleSize(context),
+                          fontSize: context.smallTitleSize,
                         ),
                       ),
                     ),
