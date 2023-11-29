@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 import 'package:salon_template/data/extensions/currency_double.dart';
 import 'package:salon_template/data/models/appointment.dart';
 import 'package:salon_template/data/models/service.dart';
 import 'package:salon_template/data/models/services_package.dart';
+import 'package:salon_template/l10n/l10n_extension.dart';
 import 'package:salon_template/utilities/date_time_utils.dart';
 
 class AppointmentDetails extends StatelessWidget {
@@ -13,7 +13,7 @@ class AppointmentDetails extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final AppLocalizations? locale = AppLocalizations.of(context);
+    final AppLocalizations l10n = context.l10n;
     final String languageCode = WidgetsBinding.instance.platformDispatcher.views
         .first.platformDispatcher.locale.languageCode;
     final TextTheme textTheme = Theme.of(context).textTheme;
@@ -30,23 +30,23 @@ class AppointmentDetails extends StatelessWidget {
           // Appointment time
           verticalSpace,
           Text(
-            locale!.time,
+            l10n.time,
             style: textTitleStyle,
           ),
           verticalSpace,
           Text(
-            '${locale.start_date}: ${DateTimeUtilities.formatDate(appointment.startTime)}',
+            '${l10n.start_date}: ${DateTimeUtilities.formatDate(appointment.startTime)}',
             style: textBodyStyle,
           ),
           verticalSpace,
           Text(
-            '${locale.start_time}: ${DateTimeUtilities.formatDateToTime(locale, appointment.startTime)}',
+            '${l10n.start_time}: ${DateTimeUtilities.formatDateToTime(date: appointment.startTime, l10n: l10n)}',
             style: textBodyStyle,
           ),
 
           // All services
           verticalSpace,
-          if (appointment.servicesGroup.isNotEmpty &&
+          if (appointment.servicesPackage.isNotEmpty &&
               appointment.services.isNotEmpty)
             Column(
               mainAxisSize: MainAxisSize.min,
@@ -55,11 +55,11 @@ class AppointmentDetails extends StatelessWidget {
               children: <Widget>[
                 verticalSpace,
                 Text(
-                  locale.services,
+                  l10n.services,
                   style: textTitleStyle,
                 ),
                 // Services packages
-                for (ServicesPackage servicesGroup in appointment.servicesGroup)
+                for (ServicesPackage servicesGroup in appointment.servicesPackage)
                   Column(
                     children: <Widget>[
                       verticalSpace,
@@ -76,7 +76,7 @@ class AppointmentDetails extends StatelessWidget {
                     children: <Widget>[
                       verticalSpace,
                       Text(
-                        '- ${service.getName(locale.app_language)}',
+                        '- ${service.getName(l10n.app_language)}',
                         style: textBodyStyle,
                       ),
                     ],
@@ -89,12 +89,12 @@ class AppointmentDetails extends StatelessWidget {
           // Appointment cost
           verticalSpace,
           Text(
-            locale.cost,
+            l10n.cost,
             style: textTitleStyle,
           ),
           verticalSpace,
           Text(
-            '${locale.total}: ${appointment.totalPrice.toCurrency()} ${locale.sar}',
+            '${l10n.total}: ${appointment.totalPrice.toCurrency} ${l10n.sar}',
             style: textBodyStyle,
           ),
           verticalSpace,
@@ -102,7 +102,7 @@ class AppointmentDetails extends StatelessWidget {
             Column(
               children: <Widget>[
                 Text(
-                  '${locale.discount}: ${appointment.discount.toCurrency()} ${locale.sar}',
+                  '${l10n.discount}: ${appointment.discount.toCurrency} ${l10n.sar}',
                   style: textBodyStyle,
                 ),
                 verticalSpace,

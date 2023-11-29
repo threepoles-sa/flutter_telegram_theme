@@ -241,11 +241,19 @@ class DateTimeUtilities {
   static String formatDate(DateTime date) => dateFormat.format(date);
 
   /// Formats DateTime to time string with AM/PM translated based on the given locale
-  static String formatDateToTime(AppLocalizations l10n, DateTime date) =>
-      timeFormat
-          .format(date)
-          .replaceFirst('AM', l10n.am)
-          .replaceFirst('PM', l10n.pm);
+  static String formatDateToTime(
+          {required AppLocalizations l10n,
+          required DateTime date,
+          bool onlyAr = false,}) =>
+      onlyAr
+          ? timeFormat
+              .format(date)
+              .replaceFirst('AM', 'ص')
+              .replaceFirst('PM', 'م')
+          : timeFormat
+              .format(date)
+              .replaceFirst('AM', l10n.am)
+              .replaceFirst('PM', l10n.pm);
 
   /// Translates AM and PM in the given time string based on the given context
   static String? translateAMandPM(

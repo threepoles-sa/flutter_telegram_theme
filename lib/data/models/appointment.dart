@@ -1,7 +1,4 @@
-import 'dart:convert';
-
 import 'package:equatable/equatable.dart';
-import 'package:flutter/foundation.dart';
 import 'package:salon_template/data/models/place_geometry.dart';
 import 'package:salon_template/data/models/service.dart';
 import 'package:salon_template/data/models/services_package.dart';
@@ -22,19 +19,32 @@ class Appointment extends Equatable {
   final double totalPrice;
   final double actualPrice;
   final double discount;
+  final double totalTax;
+  final double tax;
   final DateTime startTime;
   final DateTime finishTime;
   final DateTime date;
   final bool active;
   final bool isAccepted;
+
+  /// Refers to if the appointment is canceled after completion
+  final bool isDeleted;
   final List<Service> services;
-  final List<ServicesPackage> servicesGroup;
+  final List<ServicesPackage> servicesPackage;
   final DateTime timeCreated;
   final String paymentMethod;
+  final String createdBy;
 
   // final String? userId;
   final String? userName;
 
+  bool get isCreatedBySalon => createdBy == salonId || createdBy.isEmpty;
+
+  bool isLate() => startTime.isBefore(DateTime.now());
+
+  bool get isCancelled => !isAccepted && !active;
+
+//<editor-fold desc="Data Methods">
   const Appointment({
     required this.id,
     required this.appointmentId,
@@ -43,25 +53,97 @@ class Appointment extends Equatable {
     required this.salonName,
     required this.salonPos,
     required this.specialistId,
+    required this.userPhoneNumber,
     required this.closingCause,
-    required this.totalPrice,
     required this.totalPriceCredit,
     required this.totalPriceCash,
+    required this.totalPrice,
     required this.actualPrice,
     required this.discount,
+    required this.totalTax,
+    required this.tax,
     required this.startTime,
     required this.finishTime,
     required this.date,
     required this.active,
     required this.isAccepted,
+    required this.isDeleted,
     required this.services,
-    required this.servicesGroup,
+    required this.servicesPackage,
     required this.timeCreated,
     required this.paymentMethod,
-    required this.userPhoneNumber,
-    // this.userId,
+    required this.createdBy,
     this.userName,
   });
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is Appointment &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          appointmentId == other.appointmentId &&
+          salonId == other.salonId &&
+          salonImage == other.salonImage &&
+          salonName == other.salonName &&
+          salonPos == other.salonPos &&
+          specialistId == other.specialistId &&
+          userPhoneNumber == other.userPhoneNumber &&
+          closingCause == other.closingCause &&
+          totalPriceCredit == other.totalPriceCredit &&
+          totalPriceCash == other.totalPriceCash &&
+          totalPrice == other.totalPrice &&
+          actualPrice == other.actualPrice &&
+          discount == other.discount &&
+          totalTax == other.totalTax &&
+          tax == other.tax &&
+          startTime == other.startTime &&
+          finishTime == other.finishTime &&
+          date == other.date &&
+          active == other.active &&
+          isAccepted == other.isAccepted &&
+          isDeleted == other.isDeleted &&
+          services == other.services &&
+          servicesPackage == other.servicesPackage &&
+          timeCreated == other.timeCreated &&
+          paymentMethod == other.paymentMethod &&
+          createdBy == other.createdBy &&
+          userName == other.userName);
+
+  @override
+  int get hashCode =>
+      id.hashCode ^
+      appointmentId.hashCode ^
+      salonId.hashCode ^
+      salonImage.hashCode ^
+      salonName.hashCode ^
+      salonPos.hashCode ^
+      specialistId.hashCode ^
+      userPhoneNumber.hashCode ^
+      closingCause.hashCode ^
+      totalPriceCredit.hashCode ^
+      totalPriceCash.hashCode ^
+      totalPrice.hashCode ^
+      actualPrice.hashCode ^
+      discount.hashCode ^
+      totalTax.hashCode ^
+      tax.hashCode ^
+      startTime.hashCode ^
+      finishTime.hashCode ^
+      date.hashCode ^
+      active.hashCode ^
+      isAccepted.hashCode ^
+      isDeleted.hashCode ^
+      services.hashCode ^
+      servicesPackage.hashCode ^
+      timeCreated.hashCode ^
+      paymentMethod.hashCode ^
+      createdBy.hashCode ^
+      userName.hashCode;
+
+  @override
+  String toString() =>
+      'Appointment{ id: $id, appointmentId: $appointmentId, salonId: $salonId, salonImage: $salonImage, salonName: $salonName, salonPos: $salonPos, specialistId: $specialistId, userPhoneNumber: $userPhoneNumber, closingCause: $closingCause, totalPriceCredit: $totalPriceCredit, totalPriceCash: $totalPriceCash, totalPrice: $totalPrice, actualPrice: $actualPrice, discount: $discount, totalTax: $totalTax, tax: $tax, startTime: $startTime, finishTime: $finishTime, date: $date, active: $active, isAccepted: $isAccepted, isDeleted: $isDeleted, services: $services, servicesGroup: $servicesPackage, timeCreated: $timeCreated, paymentMethod: $paymentMethod, createdBy: $createdBy, userName: $userName,}';
 
   Appointment copyWith({
     String? id,
@@ -72,23 +154,26 @@ class Appointment extends Equatable {
     PlaceGeometry? salonPos,
     String? specialistId,
     String? userPhoneNumber,
-    // String? userId,
-    String? userName,
     String? closingCause,
     double? totalPriceCredit,
     double? totalPriceCash,
     double? totalPrice,
     double? actualPrice,
     double? discount,
+    double? totalTax,
+    double? tax,
     DateTime? startTime,
     DateTime? finishTime,
     DateTime? date,
     bool? active,
     bool? isAccepted,
+    bool? isDeleted,
     List<Service>? services,
+    List<ServicesPackage>? servicesGroup,
     DateTime? timeCreated,
     String? paymentMethod,
-    List<ServicesPackage>? servicesGroup,
+    String? createdBy,
+    String? userName,
   }) =>
       Appointment(
         id: id ?? this.id,
@@ -99,23 +184,26 @@ class Appointment extends Equatable {
         salonPos: salonPos ?? this.salonPos,
         specialistId: specialistId ?? this.specialistId,
         userPhoneNumber: userPhoneNumber ?? this.userPhoneNumber,
-        // userId: userId ?? this.userId,
-        userName: userName ?? this.userName,
         closingCause: closingCause ?? this.closingCause,
         totalPriceCredit: totalPriceCredit ?? this.totalPriceCredit,
         totalPriceCash: totalPriceCash ?? this.totalPriceCash,
         totalPrice: totalPrice ?? this.totalPrice,
         actualPrice: actualPrice ?? this.actualPrice,
+        discount: discount ?? this.discount,
+        totalTax: totalTax ?? this.totalTax,
+        tax: tax ?? this.tax,
         startTime: startTime ?? this.startTime,
         finishTime: finishTime ?? this.finishTime,
         date: date ?? this.date,
         active: active ?? this.active,
         isAccepted: isAccepted ?? this.isAccepted,
+        isDeleted: isDeleted ?? this.isDeleted,
         services: services ?? this.services,
-        servicesGroup: servicesGroup ?? this.servicesGroup,
+        servicesPackage: servicesGroup ?? servicesPackage,
         timeCreated: timeCreated ?? this.timeCreated,
         paymentMethod: paymentMethod ?? this.paymentMethod,
-        discount: discount ?? this.discount,
+        createdBy: createdBy ?? this.createdBy,
+        userName: userName ?? this.userName,
       );
 
   Map<String, dynamic> toMap() => <String, dynamic>{
@@ -137,19 +225,22 @@ class Appointment extends Equatable {
         'discount': discount,
         'start_time': startTime,
         'finish_time': finishTime,
+        'total_tax': totalTax,
+        'tax': tax,
         'date': DateTimeUtilities.dateTimeAsIs(date),
         'active': active,
         'is_accepted': isAccepted,
+        'is_deleted': isDeleted,
         'create_time': timeCreated,
         'services': services.map((Service x) => x.toMap()).toList(),
-        'services_group':
-            servicesGroup.map((ServicesPackage x) => x.toMap()).toList(),
+        'services_package':
+            servicesPackage.map((ServicesPackage x) => x.toMap()).toList(),
         'payment_method': paymentMethod,
+        'created_by': createdBy,
       };
 
-  factory Appointment.fromMap(Map<String, dynamic> map, String id) =>
-      Appointment(
-        id: id,
+  factory Appointment.fromMap(Map<String, dynamic> map) => Appointment(
+        id: map['id'] as String,
         appointmentId: int.tryParse(map['appointment_id'].toString()) ?? 0,
         salonId: map['salon_id'] ?? '',
         salonImage: map['salon_image'] ?? '',
@@ -165,120 +256,61 @@ class Appointment extends Equatable {
             (map['total_price_cash'] ?? map['total_price'] ?? map['avg_price'])
                     .toDouble() ??
                 0.0,
-        discount: map['discount']?.toDouble() ?? 0.0,
+        discount: (map['discount']?.toDouble() ?? 0) > 0
+            ? map['discount']?.toDouble() * -1
+            : map['discount']?.toDouble() ?? 0,
         totalPrice: (map['total_price'] ?? map['avg_price']).toDouble() ?? 0.0,
         actualPrice: map['actual_price']?.toDouble() ?? 0.0,
+        tax: map['tax'] ?? 0.15,
+        totalTax: map['total_tax'] ?? 0.0,
         startTime: map['start_time'].toDate(),
         finishTime: map['finish_time'].toDate(),
         date: map['date'].toDate(),
         active: map['active'] ?? false,
         isAccepted: map['is_accepted'] ?? false,
+        isDeleted: map['is_deleted'] ?? false,
         timeCreated: map['create_time'].toDate(),
-        services: List<Service>.from(
-          map['services']?.map(
-            (Map<String, dynamic> x) => Service.fromMap(x),
-          ),
-        ),
-        servicesGroup: List<ServicesPackage>.from(
-          map['services_group']?.map(
-                (Map<String, dynamic> x) => ServicesPackage.fromMap(x),
-              ) ??
+        services:
+            List<Service>.from(map['services']?.map((x) => Service.fromMap(x))),
+        servicesPackage: List<ServicesPackage>.from(
+          map['services_package']?.map((x) => ServicesPackage.fromMap(x)) ??
               <ServicesPackage>[],
         ),
         paymentMethod: map['payment_method'] ?? 'cash',
+        createdBy: map['created_by'] ?? '',
       );
 
-  String toJson() => json.encode(toMap());
-
-  bool isLate() => startTime.isBefore(DateTime.now());
-
-// factory Appointment.fromJson(String source) =>
-  //     Appointment.fromMap(json.decode(source,));
-
-  @override
-  String toString() =>
-      'Appointment{id: $id, appointmentId: $appointmentId, salonId: $salonId, salonImage: $salonImage, salonName: $salonName, salonPos: $salonPos, specialistId: $specialistId, userPhoneNumber: $userPhoneNumber, closingCause: $closingCause, totalPriceCredit: $totalPriceCredit, totalPriceCash: $totalPriceCash, totalPrice: $totalPrice, startTime: $startTime, finishTime: $finishTime, date: $date, active: $active, isAccepted: $isAccepted,\nservicesGroup: $servicesGroup, timeCreated: $timeCreated, paymentMethod: $paymentMethod\nservices: $services,}';
-
-  @override
-  bool operator ==(Object other) {
-    if (identical(this, other)) return true;
-
-    return other is Appointment &&
-        other.id == id &&
-        other.appointmentId == appointmentId &&
-        other.salonId == salonId &&
-        other.salonImage == salonImage &&
-        other.salonName == salonName &&
-        other.salonPos == salonPos &&
-        other.specialistId == specialistId &&
-        other.userPhoneNumber == userPhoneNumber &&
-        // other.userId == userId &&
-        other.userName == userName &&
-        other.closingCause == closingCause &&
-        other.totalPrice == totalPrice &&
-        other.totalPriceCredit == totalPriceCredit &&
-        other.totalPriceCash == totalPriceCash &&
-        other.actualPrice == actualPrice &&
-        other.discount == discount &&
-        other.startTime == startTime &&
-        other.finishTime == finishTime &&
-        other.date == date &&
-        other.timeCreated == timeCreated &&
-        other.active == active &&
-        other.isAccepted == isAccepted &&
-        other.id == id &&
-        other.paymentMethod == paymentMethod &&
-        listEquals(other.services, services) &&
-        listEquals(other.servicesGroup, servicesGroup);
-  }
-
-  @override
-  int get hashCode =>
-      appointmentId.hashCode ^
-      salonId.hashCode ^
-      id.hashCode ^
-      salonImage.hashCode ^
-      id.hashCode ^
-      salonName.hashCode ^
-      salonPos.hashCode ^
-      specialistId.hashCode ^
-      userPhoneNumber.hashCode ^
-      closingCause.hashCode ^
-      totalPrice.hashCode ^
-      totalPriceCash.hashCode ^
-      totalPriceCredit.hashCode ^
-      actualPrice.hashCode ^
-      startTime.hashCode ^
-      finishTime.hashCode ^
-      date.hashCode ^
-      active.hashCode ^
-      isAccepted.hashCode ^
-      timeCreated.hashCode ^
-      paymentMethod.hashCode ^
-      services.hashCode ^
-      servicesGroup.hashCode;
+//</editor-fold>
 
   @override
   List<Object?> get props => <Object?>[
-        active,
-        totalPrice,
-        // userId,
-        userName,
-        userPhoneNumber,
-        services,
-        salonId,
-        specialistId,
-        startTime,
-        finishTime,
-        closingCause,
-        startTime,
-        date,
-        appointmentId,
         id,
+        appointmentId,
+        salonId,
         salonImage,
         salonName,
         salonPos,
+        specialistId,
+        userPhoneNumber,
+        closingCause,
+        totalPriceCredit,
+        totalPriceCash,
+        totalPrice,
+        actualPrice,
+        discount,
+        totalTax,
+        tax,
+        startTime,
+        finishTime,
+        date,
+        active,
+        isAccepted,
+        isDeleted,
+        services,
+        servicesPackage,
+        timeCreated,
         paymentMethod,
-        servicesGroup,
+        createdBy,
+        userName,
       ];
 }

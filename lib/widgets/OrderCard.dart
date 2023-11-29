@@ -28,15 +28,15 @@ class OrderCard extends StatelessWidget {
     int servicesCounter = 0;
 
     // First count appointment services packages(ServicesGroup)
-    for (int index = 0; index < appointment.servicesGroup.length; index++) {
+    for (int index = 0; index < appointment.servicesPackage.length; index++) {
       index == 0
-          ? result = appointment.servicesGroup[index].getName(languageCode)
+          ? result = appointment.servicesPackage[index].getName(languageCode)
           : servicesCounter++;
     }
 
     // First count appointment services
     for (int index = 0; index < appointment.services.length; index++) {
-      index == 0 && appointment.servicesGroup.isEmpty
+      index == 0 && appointment.servicesPackage.isEmpty
           ? result = appointment.services[index].getName(languageCode)
           : servicesCounter++;
     }
@@ -79,21 +79,21 @@ class OrderCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final bool isLtr = context.direction == TextDirection.ltr;
-    final AppLocalizations? locale = AppLocalizations.of(context);
+    final AppLocalizations? l10n = AppLocalizations.of(context);
     final String languageCode = WidgetsBinding.instance.platformDispatcher.views
         .first.platformDispatcher.locale.languageCode;
 
     // badge variables
     Color badgeColor = kPrimaryColorBrighter;
     Color badgeTextColor = kPrimaryColor;
-    String badgeString = locale!.completed;
+    String badgeString = l10n!.completed;
     bool hideOrderStatus = false;
 
     if (appointment.active) {
       if (appointment.isLate()) {
         badgeColor = kRedBrighter;
         badgeTextColor = kRedColor;
-        badgeString = locale.late;
+        badgeString = l10n.late;
       } else {
         hideOrderStatus = true;
       }
@@ -101,7 +101,7 @@ class OrderCard extends StatelessWidget {
       if (!appointment.isAccepted) {
         badgeColor = kRedBrighter;
         badgeTextColor = kRedColor;
-        badgeString = locale.cancelled;
+        badgeString = l10n.cancelled;
       }
     }
 
@@ -206,13 +206,13 @@ class OrderCard extends StatelessWidget {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: <Widget>[
-                                getServicesTitle(languageCode, locale),
+                                getServicesTitle(languageCode, l10n),
                                 Padding(
                                   padding: horizontalPadding,
                                   child: Row(
                                     children: <Widget>[
                                       Text(
-                                        '${DateTimeUtilities.formatDateToTime(locale, appointment.startTime)} | ',
+                                        '${DateTimeUtilities.formatDateToTime(date: appointment.startTime, l10n: l10n)} | ',
                                       ),
                                       Text(
                                         DateTimeUtilities.formatDate(
@@ -309,13 +309,13 @@ class OrderCard extends StatelessWidget {
                                     MainAxisAlignment.spaceBetween,
                                 children: <Widget>[
                                   Text(
-                                    '${locale.specialist}: $specialistName',
+                                    '${l10n.specialist}: $specialistName',
                                     style: TextStyle(
                                       color: kBlackColor.withOpacity(0.6),
                                     ),
                                   ),
                                   Text(
-                                    '${kCurrencyFormat.format(appointment.totalPrice)} ${locale.sar}',
+                                    '${kCurrencyFormat.format(appointment.totalPrice)} ${l10n.sar}',
                                     style: const TextStyle(
                                       fontWeight: FontWeight.bold,
                                       color: kPrimaryColor,

@@ -66,7 +66,7 @@ extension AppointmentList on List<Appointment> {
   /// Filter list based on services packages
   List<Appointment> servicesGroupsFilter(List<String> servicesGroupIds) =>
       where(
-        (Appointment appointment) => appointment.servicesGroup.any(
+        (Appointment appointment) => appointment.servicesPackage.any(
           (ServicesPackage element) => servicesGroupIds.contains(element.id),
         ),
       ).toList();

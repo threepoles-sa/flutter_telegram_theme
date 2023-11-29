@@ -110,7 +110,7 @@ class Salon {
         commercialRegisterUrl: map?['commercial_register_url'] ?? '',
         placeGeometry: PlaceGeometry.fromJson(map?['place_geometry']),
         specialists: List<String>.from(
-            map?['specialists'] ?? const Iterable<Specialist>.empty()),
+            map?['specialists'] ?? const Iterable<Specialist>.empty(),),
         lastOrder: map?['last_order'] ?? 0,
         weekDays: List<WeekDay>.from(
           map?['week_days']?.map((x) => WeekDay.fromMap(x)) ??

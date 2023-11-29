@@ -1,0 +1,59 @@
+import 'package:flutter/material.dart';
+import 'package:get_it/get_it.dart';
+import 'package:salon_template/data/extensions/build_context_x.dart';
+import 'package:salon_template/data/models/app_services.dart';
+import 'package:salon_template/helper/CustomBottomSheet.dart';
+import 'package:salon_template/l10n/l10n_extension.dart';
+import 'package:salon_template/widgets/toggle_option.dart';
+
+abstract class LanguageSheet {
+  LanguageSheet._();
+
+  static Future<void> show(
+    BuildContext context,
+    String selectedLanguage,
+  ) async {
+    final AppLocalizations l10n = context.l10n;
+    final AppServices appServices = GetIt.I<AppServices>();
+    final Size size = context.mediaQuery.size;
+
+    await CustomBottomSheet.show(
+      context: context,
+      title: l10n.change_app_language,
+      height: 250,
+      onConfirm: () async {
+        // Update language in app and cache
+        await appServices.updateUserPreferences(
+          appServices.userPreferences.copyWith(language: selectedLanguage),
+        );
+      },
+      content: Center(
+        child: ToggleButtons(
+          isSelected: <bool>[
+            selectedLanguage == 'ar',
+            selectedLanguage == 'en',
+          ],
+          onPressed: (int selected) {
+            if (selected == 0) {
+              selectedLanguage = 'ar';
+            } else if (selected == 1) {
+              selectedLanguage = 'en';
+            }
+          },
+          children: <Widget>[
+            ToggleOption(
+              selected: selectedLanguage == 'ar',
+              option: 'العربية',
+              minWidth: size.width * .25,
+            ),
+            ToggleOption(
+              selected: selectedLanguage == 'en',
+              option: 'English',
+              minWidth: size.width * .25,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

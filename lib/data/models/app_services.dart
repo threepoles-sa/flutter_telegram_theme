@@ -32,6 +32,9 @@ abstract class AppServices {
   /// Updates the application settings with the provided new settings.
   Future<void> updateAppSettings(AppSettings newAppSettings);
 
+  /// Updates the user preferences with the provided new preferences.
+  Future<void> updateUserPreferences(UserPreferences userPreferences);
+
   /// Signs in the user with the provided user object.
   Future<void> signIn({required User user});
 
@@ -70,6 +73,12 @@ class AppServicesImplementation extends AppServices {
 
     // Updating in cache
     await appSettingsCache.putAppSettings(appSettings);
+  }
+
+  @override
+  Future<void> updateUserPreferences(UserPreferences userPreferences) async {
+    userPreferences = this.userPreferences;
+    return appSettingsCache.putUserPreferences(userPreferences);
   }
 
   @override
