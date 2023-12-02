@@ -97,9 +97,9 @@ class _LoginViewState extends State<LoginView> {
                         countries: kCountries,
                         onChanged: (PhoneNumber value) =>
                             phoneNumber = value.completeNumber.substring(1),
-                        validator: (PhoneNumber? value) =>
+                        validator: (PhoneNumber? phoneNumber) =>
                             AppFunctions.intlPhoneFieldValidator(
-                          value,
+                          phoneNumber,
                           phoneNumberErrorMessage:
                               l10n.you_must_enter_the_phone_number_correctly,
                         ),

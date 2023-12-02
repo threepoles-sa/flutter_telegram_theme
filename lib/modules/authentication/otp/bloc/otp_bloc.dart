@@ -20,9 +20,11 @@ class OtpBloc extends Bloc<OtpEvent, OtpState> {
     on<ValidateOtp>(_validateOtp);
   }
 
+  /// Changes the status of the button.
   void _changeButtonStatus(ChangeButtonStatus event, Emitter<OtpState> emit) =>
       emit(state.copyWith(isButtonEnabled: event.isButtonEnabled));
 
+  /// Validates the OTP code.
   FutureOr<void> _validateOtp(ValidateOtp event, Emitter<OtpState> emit) async {
     OtpState otpSate = state.copyWith(
       requestStatus: RequestStatus.loading,

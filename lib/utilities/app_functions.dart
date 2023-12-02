@@ -1,5 +1,6 @@
 /// This file contains the implementation of various utility functions for the app.
 library;
+
 import 'dart:async';
 import 'package:geocoding/geocoding.dart';
 import 'package:intl_phone_field/countries.dart';
@@ -29,12 +30,23 @@ class AppFunctions {
         phoneNumber.length - (phoneNumber.length - country.dialCode.length),
       );
 
-  /// Validates the phone number entered in the IntlPhoneField.
+  /// Validates the phone number in the IntlPhoneField.
+  /// explanation:
+  /// 1. if the value is null or empty or the length is less than 9, then return the error message.
+  /// 2. else return null.
+  ///
+  /// params:
+  /// - [phoneNumber]: the phone number value.
+  /// - [phoneNumberErrorMessage]: the error message to be displayed.
+  ///
+
   static FutureOr<String?> intlPhoneFieldValidator(
-    PhoneNumber? value, {
+    PhoneNumber? phoneNumber, {
     required String phoneNumberErrorMessage,
   }) {
-    if (value == null || value.number.isEmpty || value.number.length < 9) {
+    if (phoneNumber == null ||
+        phoneNumber.number.isEmpty ||
+        phoneNumber.number.length < 9) {
       return phoneNumberErrorMessage;
     }
     return null;

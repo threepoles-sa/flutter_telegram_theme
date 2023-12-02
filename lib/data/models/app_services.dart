@@ -20,7 +20,7 @@ abstract class AppServices {
   List<ServiceType> stageServices = <ServiceType>[];
   late AppSettingsCache appSettingsCache;
   AppSettings appSettings = AppSettings();
-  final UserPreferences userPreferences = const UserPreferences();
+  UserPreferences userPreferences = const UserPreferences();
   Map<String, bool> salonSettings = <String, bool>{
     AppStrings.disableCustomerInfoInputKey: false,
     AppStrings.bookWithoutServiceKey: true,
@@ -38,8 +38,12 @@ abstract class AppServices {
   /// Signs in the user with the provided user object.
   Future<void> signIn({required User user});
 
-  /// Clears the signed user.
+  /// Signs out the current user.
   Future<void> signOut();
+
+  @override
+  String toString() =>
+      'AppServices{user: $user, salonId: $salonId, currentSalon: $currentSalon, currentSpecialist: $currentSpecialist, isUserSpecialist: $isUserSpecialist, stageServices: $stageServices, appSettingsCache: $appSettingsCache, appSettings: $appSettings, userPreferences: $userPreferences, salonSettings: $salonSettings}';
 }
 
 /// The concrete implementation of `AppServices`.
@@ -77,7 +81,7 @@ class AppServicesImplementation extends AppServices {
 
   @override
   Future<void> updateUserPreferences(UserPreferences userPreferences) async {
-    userPreferences = this.userPreferences;
+    this.userPreferences = userPreferences;
     return appSettingsCache.putUserPreferences(userPreferences);
   }
 

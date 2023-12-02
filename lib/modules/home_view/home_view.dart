@@ -4,6 +4,7 @@ import 'package:package_info_plus/package_info_plus.dart';
 import 'package:responsive_framework/responsive_framework.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/extensions/responsive_x.dart';
+import 'package:salon_template/l10n/l10n_extension.dart';
 import 'package:salon_template/routes/app_router.dart';
 
 @RoutePage()
@@ -21,6 +22,7 @@ class _HomeViewState extends State<HomeView>
     super.build(context);
 
     final StackRouter appRouter = context.appRouter;
+    final AppLocalizations l10n = context.l10n;
 
     return Scaffold(
       body: SafeArea(
@@ -64,20 +66,22 @@ class _HomeViewState extends State<HomeView>
                           // }
                           appRouter.push(const OrderManagementRoute());
                         },
-                        child: const Text('Home'),
+                        child: Text(l10n.nav_buttons_home),
                       ),
                     ),
                   ],
                 ),
-                FutureBuilder(
+                FutureBuilder<PackageInfo>(
                   future: PackageInfo.fromPlatform(),
-                  builder:
-                      (BuildContext context, AsyncSnapshot<dynamic> snapshot) =>
-                          snapshot.hasData
-                              ? Text(
-                                  'Updated to 2: ${(snapshot.data as PackageInfo).version}',
-                                )
-                              : const Text('Loading'),
+                  builder: (
+                    BuildContext context,
+                    AsyncSnapshot<PackageInfo> snapshot,
+                  ) =>
+                      snapshot.hasData
+                          ? Text(
+                              'Updated to 2: ${snapshot.data?.version}',
+                            )
+                          : const Text('Loading'),
                 ),
               ],
             ),
