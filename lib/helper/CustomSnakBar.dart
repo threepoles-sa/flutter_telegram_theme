@@ -1,8 +1,9 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
-import 'package:salon_template/l10n/l10n_extension.dart';
+import 'package:salon_template/data/translations/locale_keys.g.dart';
 
 enum SnackPosition { TOP, BOTTOM }
 
@@ -62,7 +63,7 @@ class CustomSnackBar {
   }) =>
       show(
         context: context,
-        message: message ?? context.l10n.error_happend,
+        message: message ?? LocaleKeys.error_happend.tr(),
         backgroundColor: const Color(0xFFFAEFEB),
         duration: duration,
         icon: const Icon(

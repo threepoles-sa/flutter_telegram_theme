@@ -1,8 +1,10 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_native_splash/flutter_native_splash.dart';
 import 'package:get_it/get_it.dart';
 import 'package:nested/nested.dart';
+import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/constants/env.dart';
 import 'package:salon_template/data/base/api_base.dart';
 import 'package:salon_template/data/base/cache_base.dart';
@@ -19,6 +21,8 @@ import 'package:sentry_flutter/sentry_flutter.dart';
 void main() async {
   WidgetsBinding widgetsBinding = WidgetsFlutterBinding.ensureInitialized();
   FlutterNativeSplash.preserve(widgetsBinding: widgetsBinding);
+  await EasyLocalization.ensureInitialized();
+
   Bloc.observer = SimpleBlocObserver();
 
   // if (kDebugMode) {
@@ -53,17 +57,22 @@ void main() async {
     appRunner: () => runApp(
       DefaultAssetBundle(
         bundle: SentryAssetBundle(),
-        child: MultiRepositoryProvider(
-          providers: <SingleChildWidget>[
-            RepositoryProvider<ApiBaseHelper>(
-              create: (BuildContext context) => apiBaseHelper,
+        child: EasyLocalization(
+          supportedLocales: const <Locale>[kArLocale, kEnLocale],
+          fallbackLocale: kEnLocale,
+          path: 'assets/translations',
+          child: MultiRepositoryProvider(
+            providers: <SingleChildWidget>[
+              RepositoryProvider<ApiBaseHelper>(
+                create: (BuildContext context) => apiBaseHelper,
+              ),
+              RepositoryProvider<CacheBase>(
+                create: (BuildContext context) => cacheBase,
+              ),
+            ],
+            child: MyApp(
+              appRouter: appRouter,
             ),
-            RepositoryProvider<CacheBase>(
-              create: (BuildContext context) => cacheBase,
-            ),
-          ],
-          child: MyApp(
-            appRouter: appRouter,
           ),
         ),
       ),

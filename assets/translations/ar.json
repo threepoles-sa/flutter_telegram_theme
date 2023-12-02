@@ -282,13 +282,11 @@
     "salon_settings": "إعدادات الصالون",
     "force_select_service": "امكانية الحجز دون تحديد خدمة",
     "enable_enter_customer_info": "اخفاء خانة معلومات العميل عند انشاء حجز",
-    "you_should_select_service":
-        "للمتابعة ، يجب عليك تحديد خدمة واحدة على الأقل.",
+    "you_should_select_service": "للمتابعة ، يجب عليك تحديد خدمة واحدة على الأقل.",
     "package": "باقة",
     "way_to_arrange_services": "طريقة ترتيب الخدمات",
     "most_selling": "الأكثر مبيعًا",
-    "empty_service_package_message":
-        "الباقة تحتوي على خدمات متعددة من صالونك بسعر خاص.",
+    "empty_service_package_message": "الباقة تحتوي على خدمات متعددة من صالونك بسعر خاص.",
     "create_new_package": "إنشاء باقة جديدة",
     "appointment_summary": "ملخص الطلب",
     "old": "قديم",
@@ -326,23 +324,19 @@
     "your_account": "الحساب الخاص بك",
     "there_is_no_account_to_switch": "لا يوجد حساب للتبديل",
     "entered_password_is_incorrect": "كلمة المرور المدخلة غير صحيحة",
-    "you_should_enable_switch_account_feature":
-        "يجب عليك تمكين ميزة تبديل الحساب من صفحة معلومات الحساب",
+    "you_should_enable_switch_account_feature": "يجب عليك تمكين ميزة تبديل الحساب من صفحة معلومات الحساب",
     "supervisor": "مشرف",
-    "supervisor_tooltip":
-        "سيتمكن المشرف من إدارة مواعيد المتخصصين المتواجدين في الصالون ويمكنه أيضًا التحقق من سجل مواعيدهم.",
+    "supervisor_tooltip": "سيتمكن المشرف من إدارة مواعيد المتخصصين المتواجدين في الصالون ويمكنه أيضًا التحقق من سجل مواعيدهم.",
     "you_are_supervisor": "أنت مشرف",
     "created_by": "انشأ من قبل",
-    "you_signed_in_with_a_phone_account":
-        "لقد قمت بتسجيل الدخول باستخدام حساب الهاتف",
+    "you_signed_in_with_a_phone_account": "لقد قمت بتسجيل الدخول باستخدام حساب الهاتف",
     "logged_account": "الحساب المسجل",
     "font_size": "حجم الخط",
     "invoice_number": "فاتورة رقم",
     "regular": "عادي",
     "large": "كبير",
     "tax": "الضريبة",
-    "enter_tax_in_your_country":
-        "أدخل الضريبة في بلدك, إذا لم تكن هناك ضريبة أدخل 0",
+    "enter_tax_in_your_country": "أدخل الضريبة في بلدك, إذا لم تكن هناك ضريبة أدخل 0",
     "the_tax_is_not_updated": "لم يتم تحديث الضريبة",
     "the_tax_updated": "تم تحديث الضريبة في بلد صالونك",
     "the_old_tax": "الضريبة القديمة",
@@ -352,17 +346,13 @@
     "quick_login_on_this_device": "تسجيل الدخول السريع على هذا الجهاز",
     "edit_account_password": "تغيير كلمة مرور الحساب",
     "enter_account_password": "أدخل كلمة مرور الحساب",
-    "to_enable_this_choice_you_should_enable_pin_code":
-        "لتمكين هذا الاختيار، يجب عليك تمكين قفل الجهاز عبر الرمز السري أو بالبصمة",
-    "sorry_you_have_already_enabled_this_choice_another_device":
-        ".عذرًا, لقد قمت بالفعل بتمكين هذا الاختيار على جهاز آخر",
+    "to_enable_this_choice_you_should_enable_pin_code": "لتمكين هذا الاختيار، يجب عليك تمكين قفل الجهاز عبر الرمز السري أو بالبصمة",
+    "sorry_you_have_already_enabled_this_choice_another_device": ".عذرًا, لقد قمت بالفعل بتمكين هذا الاختيار على جهاز آخر",
     "authentication_required": "يستلزم المصادقة",
     "please_authenticate_to_login": "يرجى المصادقة لتسجيل الدخول",
-    "please_authenticate_to_enable_quick_login":
-        "يرجى المصادقة لتمكين تسجيل الدخول السريع",
+    "please_authenticate_to_enable_quick_login": "يرجى المصادقة لتمكين تسجيل الدخول السريع",
     "quick_login_to_main_account": "تسجيل الدخول السريع",
-    "if_you_enable_quick_login_you_will_disable_quick":
-        "إذا قمت بتمكين تسجيل الدخول السريع، فسوف تقوم بتعطيل تسجيل الدخول السريع من الجهاز الاخر.",
+    "if_you_enable_quick_login_you_will_disable_quick": "إذا قمت بتمكين تسجيل الدخول السريع، فسوف تقوم بتعطيل تسجيل الدخول السريع من الجهاز الاخر.",
     "enable": "تفعيل",
     "file_saved_successfully": "تم حفظ الملف بنجاح",
     "account_password": "كلمة سر الحساب",
@@ -372,8 +362,7 @@
     "new_purchase_invoice": "فاتورة شراء جديدة",
     "create": "إنشاء",
     "purchase_for_who": "المشتريات لمن",
-    "you_should_to_select_this_purchase_is_for_who":
-        "يجب عليك تحديد أمر الشراء هذا لمن",
+    "you_should_to_select_this_purchase_is_for_who": "يجب عليك تحديد أمر الشراء هذا لمن",
     "select_purchase_date": "أخنر تاريخ الشراء",
     "purchase_time": "وقت الشراء",
     "products": "المنتجات",
@@ -394,8 +383,7 @@
     "or_enter_product_name": "أو أدخل اسم المنتج",
     "select_purchase_product": "حدد المنتج الذي تم شراؤه",
     "enter_valid_number": "أدخل رقم صحيح",
-    "the_new_purchase_invoice_successfully_saved":
-        "تم حفظ فاتورة الشراء الجديدة بنجاح",
+    "the_new_purchase_invoice_successfully_saved": "تم حفظ فاتورة الشراء الجديدة بنجاح",
     "the_invoices": "الفواتير",
     "spends_details": "تفاصيل الإنفاق",
     "invoice_details": "تفاصيل الفاتورة",
@@ -404,8 +392,7 @@
     "the_supplier": "المورد",
     "invoice_id": "رقم الفاتورة من المورد",
     "beneficiary": "المستفيد",
-    "are_you_sure_to_cancel_this_invoice":
-        "هل أنت متأكد من إلغاء هذه الفاتورة؟",
+    "are_you_sure_to_cancel_this_invoice": "هل أنت متأكد من إلغاء هذه الفاتورة؟",
     "enter_cause_of_cancel": "أدخل سبب الإلغاء",
     "optional": "إختياري",
     "there_are_no_purchase_invoices": "لا توجد فواتير شراء",
@@ -438,15 +425,13 @@
     "contract_type": "نوع العقد",
     "percentage_only": "نسبة",
     "you_should_select_typeof_contract": "يجب عليك اختيار نوع العقد",
-    "the_financial_information_updated_successfully":
-        "تم تحديث المعلومات المالية بنجاح",
+    "the_financial_information_updated_successfully": "تم تحديث المعلومات المالية بنجاح",
     "contract_created": "تم إنشاء العقد",
     "record_contract_changes": "سجل تغييرات العقد",
     "specialists_purchases": "مشتريات الأخصائيين",
     "salaries": "الرواتب",
     "select_month": "أختر الشهر",
-    "for_who_purchase_tooltip":
-        "من سيستفيد من هذه المنتجات المشتراة وسيدفع أيضًا ثمن هذه المشتريات؟",
+    "for_who_purchase_tooltip": "من سيستفيد من هذه المنتجات المشتراة وسيدفع أيضًا ثمن هذه المشتريات؟",
     "exchange_date": "تاريخ الصرف",
     "incentive": "حافز",
     "deduction": "خصم",
@@ -463,8 +448,7 @@
     "add_incentive_or_deduction": "إضافة حافز أو خصم",
     "create_now": "إنشاء الأن",
     "the_contract_hasnt_been_created_yet": "لم يتم إنشاء العقد بعد.",
-    "the_contract_hasnt_been_created_in_this_time":
-        "لم يتم إنشاء العقد في هذا الوقت.",
+    "the_contract_hasnt_been_created_in_this_time": "لم يتم إنشاء العقد في هذا الوقت.",
     "are_you_sure_to_cancel_this_incentive": "هل أنت متأكد من الإلغاء؟",
     "cancelled_successfully": "تم الإلغاء بنجاح",
     "percentages": "النسب",

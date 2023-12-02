@@ -1,10 +1,11 @@
 import 'package:auto_route/auto_route.dart';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:responsive_framework/responsive_framework.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/extensions/responsive_x.dart';
-import 'package:salon_template/l10n/l10n_extension.dart';
+import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/routes/app_router.dart';
 
 @RoutePage()
@@ -22,7 +23,6 @@ class _HomeViewState extends State<HomeView>
     super.build(context);
 
     final StackRouter appRouter = context.appRouter;
-    final AppLocalizations l10n = context.l10n;
 
     return Scaffold(
       body: SafeArea(
@@ -66,11 +66,12 @@ class _HomeViewState extends State<HomeView>
                           // }
                           appRouter.push(const OrderManagementRoute());
                         },
-                        child: Text(l10n.nav_buttons_home),
+                        child: Text(LocaleKeys.nav_buttons_home.tr()),
                       ),
                     ),
                   ],
                 ),
+
                 FutureBuilder<PackageInfo>(
                   future: PackageInfo.fromPlatform(),
                   builder: (

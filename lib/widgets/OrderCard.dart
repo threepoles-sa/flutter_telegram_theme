@@ -1,8 +1,9 @@
+import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:flutter/material.dart';
-import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/models/appointment.dart';
+import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/utilities/date_time_utils.dart';
 
 class OrderCard extends StatelessWidget {
@@ -23,7 +24,9 @@ class OrderCard extends StatelessWidget {
       const EdgeInsets.symmetric(horizontal: 8.0);
   final EdgeInsets defaultPadding = const EdgeInsets.all(8.0);
 
-  Widget getServicesTitle(String languageCode, AppLocalizations locale) {
+  Widget getServicesTitle(
+    String languageCode,
+  ) {
     String result = '';
     int servicesCounter = 0;
 
@@ -61,7 +64,7 @@ class OrderCard extends StatelessWidget {
                 child: FittedBox(
                   fit: BoxFit.scaleDown,
                   child: Text(
-                    ' (+$servicesCounter ${locale.services})',
+                    ' (+$servicesCounter ${LocaleKeys.services.tr()})',
                     overflow: TextOverflow.ellipsis,
                     softWrap: false,
                     style: TextStyle(
@@ -79,21 +82,20 @@ class OrderCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final bool isLtr = context.direction == TextDirection.ltr;
-    final AppLocalizations? l10n = AppLocalizations.of(context);
     final String languageCode = WidgetsBinding.instance.platformDispatcher.views
         .first.platformDispatcher.locale.languageCode;
 
     // badge variables
     Color badgeColor = kPrimaryColorBrighter;
     Color badgeTextColor = kPrimaryColor;
-    String badgeString = l10n!.completed;
+    String badgeString = LocaleKeys.completed.tr();
     bool hideOrderStatus = false;
 
     if (appointment.active) {
       if (appointment.isLate()) {
         badgeColor = kRedBrighter;
         badgeTextColor = kRedColor;
-        badgeString = l10n.late;
+        badgeString = LocaleKeys.late.tr();
       } else {
         hideOrderStatus = true;
       }
@@ -101,7 +103,7 @@ class OrderCard extends StatelessWidget {
       if (!appointment.isAccepted) {
         badgeColor = kRedBrighter;
         badgeTextColor = kRedColor;
-        badgeString = l10n.cancelled;
+        badgeString = LocaleKeys.cancelled.tr();
       }
     }
 
@@ -206,13 +208,17 @@ class OrderCard extends StatelessWidget {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: <Widget>[
-                                getServicesTitle(languageCode, l10n),
+                                getServicesTitle(
+                                  languageCode,
+                                ),
                                 Padding(
                                   padding: horizontalPadding,
                                   child: Row(
                                     children: <Widget>[
                                       Text(
-                                        '${DateTimeUtilities.formatDateToTime(date: appointment.startTime, l10n: l10n)} | ',
+                                        '${DateTimeUtilities.formatDateToTime(
+                                          date: appointment.startTime,
+                                        )} | ',
                                       ),
                                       Text(
                                         DateTimeUtilities.formatDate(
@@ -309,13 +315,13 @@ class OrderCard extends StatelessWidget {
                                     MainAxisAlignment.spaceBetween,
                                 children: <Widget>[
                                   Text(
-                                    '${l10n.specialist}: $specialistName',
+                                    '${LocaleKeys.specialist.tr}: $specialistName',
                                     style: TextStyle(
                                       color: kBlackColor.withOpacity(0.6),
                                     ),
                                   ),
                                   Text(
-                                    '${kCurrencyFormat.format(appointment.totalPrice)} ${l10n.sar}',
+                                    '${kCurrencyFormat.format(appointment.totalPrice)} ${LocaleKeys.sar.tr}',
                                     style: const TextStyle(
                                       fontWeight: FontWeight.bold,
                                       color: kPrimaryColor,

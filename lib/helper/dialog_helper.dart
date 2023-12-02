@@ -1,5 +1,6 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+import 'package:salon_template/data/translations/locale_keys.g.dart';
 
 class DialogHelper {
   DialogHelper._();
@@ -14,7 +15,7 @@ class DialogHelper {
       builder: (BuildContext context) => SimpleDialog(
         // middleText: message ?? '',
         title: Text(
-          title ?? AppLocalizations.of(context)!.alert,
+          title ?? LocaleKeys.alert.tr(),
           style: Theme.of(context).textTheme.headlineSmall,
         ),
         children: <Widget>[Text(message ?? '')],
@@ -45,7 +46,7 @@ class DialogHelper {
             <Widget>[
               TextButton(
                 onPressed: () => Navigator.of(context).pop(),
-                child: Text(AppLocalizations.of(context)!.ok),
+                child: Text(LocaleKeys.ok.tr()),
               ),
             ],
       ),

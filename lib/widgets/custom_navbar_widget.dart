@@ -1,10 +1,11 @@
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/models/salon.dart';
 import 'package:salon_template/data/models/specialist.dart';
+import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/widgets/custom_animated_bottom_bar.dart';
 
 class CustomSalonNavBarWidget extends StatelessWidget {
@@ -54,8 +55,6 @@ class CustomSalonNavBarWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final AppLocalizations? locale = AppLocalizations.of(context);
-
     const Color inactiveColor = kBlackColor;
     const Color activeColor = kPrimaryColor;
 
@@ -91,21 +90,21 @@ class CustomSalonNavBarWidget extends StatelessWidget {
         BottomNavyBarItem(
           icon: Icon(isUserSpecialist ? Icons.person : Icons.store_rounded),
           salonImage: getAccountImage(),
-          title: Text(locale!.the_account),
+          title: Text(LocaleKeys.the_account.tr()),
           activeColor: activeColor,
           inactiveColor: inactiveColor,
           textAlign: TextAlign.center,
         ),
         BottomNavyBarItem(
           icon: const Icon(Icons.history),
-          title: Text(locale.history),
+          title: Text(LocaleKeys.history.tr()),
           activeColor: activeColor,
           inactiveColor: inactiveColor,
           textAlign: TextAlign.center,
         ),
         BottomNavyBarItem(
           icon: const Icon(Icons.emoji_people),
-          title: Text(locale.appointments),
+          title: Text(LocaleKeys.appointments.tr()),
           activeColor: activeColor,
           inactiveColor: inactiveColor,
           textAlign: TextAlign.center,

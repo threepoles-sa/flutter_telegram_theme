@@ -6,6 +6,7 @@
 */
 import 'dart:io' as io;
 
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
@@ -20,8 +21,8 @@ import 'package:salon_template/data/models/invoice_data.dart';
 import 'package:salon_template/data/models/order_filter.dart';
 import 'package:salon_template/data/models/service.dart';
 import 'package:salon_template/data/models/services_package.dart';
+import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/CustomSnakBar.dart';
-import 'package:salon_template/l10n/l10n_extension.dart';
 import 'package:salon_template/utilities/date_time_utils.dart';
 
 abstract class InvoiceHelper {
@@ -29,7 +30,6 @@ abstract class InvoiceHelper {
     BuildContext context, {
     required InvoiceData invoiceData,
   }) async {
-    final AppLocalizations l10n = context.l10n;
 
     /*
     * Firstly create the body of invoice page
@@ -159,7 +159,7 @@ abstract class InvoiceHelper {
                     style: textStyle,
                   ),
                   pw.Text(
-                    '${DateTimeUtilities.formatDateToTime(date: invoiceData.appointment.finishTime, l10n: l10n, onlyAr: true)} ',
+                    '${DateTimeUtilities.formatDateToTime(date: invoiceData.appointment.finishTime, onlyAr: true)} ',
                     style: textStyle,
                   ),
                 ],
@@ -397,7 +397,7 @@ abstract class InvoiceHelper {
                   .then(
                     (io.File value) => CustomSnackBar.successful(
                       context,
-                      message: l10n.file_saved_successfully,
+                      message: LocaleKeys.file_saved_successfully.tr(),
                     ),
                   );
             },

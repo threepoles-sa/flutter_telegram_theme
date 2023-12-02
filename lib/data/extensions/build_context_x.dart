@@ -9,7 +9,7 @@ extension BuildContextX on BuildContext {
 
   MediaQueryData get mediaQuery => MediaQuery.of(this);
 
-  Locale get locale => Localizations.localeOf(this);
+  // Locale get locale => Localizations.localeOf(this);
 
   String get languageCode => Localizations.localeOf(this).languageCode;
 

@@ -1,7 +1,8 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 
 import 'package:salon_template/constants/app_constants.dart';
+import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/widgets/IndicatorButton.dart';
 
 class CustomBottomSheet {
@@ -28,9 +29,8 @@ class CustomBottomSheet {
     const EdgeInsets sheetPadding =
         EdgeInsets.symmetric(horizontal: 15, vertical: 8);
     final MediaQueryData mediaQuery = MediaQuery.of(context);
-    final AppLocalizations? appStrings = AppLocalizations.of(context);
 
-    return await showModalBottomSheet(
+    return showModalBottomSheet(
       isDismissible: isDismissible ?? true,
       backgroundColor: Colors.transparent,
       elevation: 0,
@@ -88,7 +88,7 @@ class CustomBottomSheet {
                                       Navigator.pop(context);
                                     },
                                 child: Text(
-                                  cancelText ?? appStrings!.cancel,
+                                  cancelText ?? LocaleKeys.cancel.tr(),
                                   softWrap: false,
                                   style: kTextButtonStyle,
                                 ),
@@ -110,7 +110,7 @@ class CustomBottomSheet {
                     padding: actionPadding,
                     child: IndicatorButton(
                       onPressed: onConfirm ?? () {},
-                      text: confirmText ?? appStrings!.confirm,
+                      text: confirmText ?? LocaleKeys.confirm.tr(),
                       isLoading: isConfirmButtonLoadin ?? false,
                     ),
                   ),

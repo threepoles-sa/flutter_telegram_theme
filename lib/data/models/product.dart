@@ -6,7 +6,7 @@ class Product {
   final double totalCost;
   final int quantity;
 
-  String name(String locale) => locale == 'ar' ? arName : enName;
+  String name(String languageCode) => languageCode == 'ar' ? arName : enName;
 
 //<editor-fold desc="Data Methods">
   const Product({

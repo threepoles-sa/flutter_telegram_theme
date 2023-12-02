@@ -1,4 +1,5 @@
 import 'package:auto_route/auto_route.dart';
+import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl_phone_field/countries.dart';
@@ -8,8 +9,8 @@ import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/extensions/bloc_build_context_x.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/repositories/authentication_repository.dart';
+import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/CustomSnakBar.dart';
-import 'package:salon_template/l10n/l10n_extension.dart';
 import 'package:salon_template/modules/authentication/login/bloc/login_bloc.dart';
 import 'package:salon_template/routes/app_router.dart';
 import 'package:salon_template/utilities/app_functions.dart';
@@ -28,11 +29,10 @@ class _LoginViewState extends State<LoginView> {
   final GlobalKey<FormState> formKey = GlobalKey<FormState>();
 
   void _submitForm(BuildContext context) {
-    final AppLocalizations l10n = context.l10n;
     if (phoneNumber.length < 9) {
       return CustomSnackBar.warning(
         this.context,
-        message: l10n.you_must_enter_the_phone_number_correctly,
+        message: LocaleKeys.you_must_enter_the_phone_number_correctly.tr(),
       );
     }
 
@@ -52,7 +52,6 @@ class _LoginViewState extends State<LoginView> {
 
   @override
   Widget build(BuildContext context) {
-    final AppLocalizations l10n = context.l10n;
     final TextTheme textTheme = context.textTheme;
     final Size size = context.mediaQuery.size;
     final StackRouter appRouter = context.appRouter;
@@ -69,7 +68,7 @@ class _LoginViewState extends State<LoginView> {
             children: <Widget>[
               // Page title
               const Spacer(),
-              Text(l10n.welcome_back, style: textTheme.titleLarge),
+              Text(LocaleKeys.welcome_back.tr(), style: textTheme.titleLarge),
               const Spacer(),
 
               // Phone number field
@@ -86,9 +85,10 @@ class _LoginViewState extends State<LoginView> {
                         initialCountryCode: 'SA',
                         decoration: kMainTextFieldDecoration.copyWith(
                           counterText: '',
-                          hintText: l10n.phone_number,
+                          hintText: LocaleKeys.phone_number.tr(),
                         ),
-                        invalidNumberMessage: l10n.invalid_mobile_number,
+                        invalidNumberMessage:
+                            LocaleKeys.invalid_mobile_number.tr(),
                         showDropdownIcon: false,
                         dropdownTextStyle:
                             textTheme.bodyMedium?.copyWith(color: kGrayColor),
@@ -100,8 +100,9 @@ class _LoginViewState extends State<LoginView> {
                         validator: (PhoneNumber? phoneNumber) =>
                             AppFunctions.intlPhoneFieldValidator(
                           phoneNumber,
-                          phoneNumberErrorMessage:
-                              l10n.you_must_enter_the_phone_number_correctly,
+                          phoneNumberErrorMessage: LocaleKeys
+                              .you_must_enter_the_phone_number_correctly
+                              .tr(),
                         ),
                         onCountryChanged: (Country country) => phoneNumber =
                             AppFunctions.onIntlPhoneFieldCountryChanged(
@@ -141,7 +142,7 @@ class _LoginViewState extends State<LoginView> {
                       Padding(
                         padding: const EdgeInsets.symmetric(vertical: 12.0),
                         child: Text(
-                          l10n.manager,
+                          LocaleKeys.manager.tr(),
                           style: textTheme.bodyMedium?.copyWith(
                             color: !state.isUserSpecialist
                                 ? Colors.white
@@ -154,7 +155,7 @@ class _LoginViewState extends State<LoginView> {
                       Padding(
                         padding: const EdgeInsets.symmetric(vertical: 12.0),
                         child: Text(
-                          l10n.specialist,
+                          LocaleKeys.specialist.tr(),
                           style: textTheme.bodyMedium?.copyWith(
                             color: state.isUserSpecialist
                                 ? Colors.white
@@ -181,7 +182,7 @@ class _LoginViewState extends State<LoginView> {
                     IndicatorButton(
                   onPressed: () => _submitForm(context),
                   isLoading: state.isLoading,
-                  text: l10n.login,
+                  text: LocaleKeys.login.tr(),
                 ),
               ),
               const Spacer(),

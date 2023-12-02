@@ -1,9 +1,10 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/extensions/string_extension.dart';
 import 'package:salon_template/data/models/purchase.dart';
-import 'package:salon_template/l10n/l10n_extension.dart';
+import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/widgets/CustomListTile.dart';
 
 class PurchaseCard extends StatelessWidget {
@@ -16,8 +17,7 @@ class PurchaseCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final TextTheme appTextTheme = Theme.of(context).textTheme;
 
-    final AppLocalizations l10n = context.l10n;
-    final String locale = context.locale.languageCode;
+    final String languageCode = context.languageCode;
 
     /*
     * Build card title
@@ -28,11 +28,11 @@ class PurchaseCard extends StatelessWidget {
     if (purchase.products.isNotEmpty) {
       for (int index = 0; index < purchase.products.length; index++) {
         index == 0
-            ? result = purchase.products[index]?.name(locale) ?? ''
+            ? result = purchase.products[index]?.name(languageCode) ?? ''
             : servicesCounter++;
       }
     } else {
-      result = l10n.invoice;
+      result = LocaleKeys.invoice.tr();
     }
 
     return Stack(
@@ -73,7 +73,7 @@ class PurchaseCard extends StatelessWidget {
                           child: FittedBox(
                             fit: BoxFit.scaleDown,
                             child: Text(
-                              ' (+$servicesCounter ${l10n.products})',
+                              ' (+$servicesCounter ${LocaleKeys.products.tr()})',
                               overflow: TextOverflow.ellipsis,
                               softWrap: false,
                               style: appTextTheme.bodyMedium?.copyWith(
@@ -102,7 +102,7 @@ class PurchaseCard extends StatelessWidget {
             ),
           ),
           trailing: Text(
-            '${purchase.totalPrice} ${l10n.sar}',
+            '${purchase.totalPrice} ${LocaleKeys.sar.tr()}',
             style:
                 appTextTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
           ),
@@ -141,7 +141,9 @@ class PurchaseCard extends StatelessWidget {
             child: FittedBox(
               fit: BoxFit.scaleDown,
               child: Text(
-                purchase.isCanceled ? l10n.cancelled : l10n.confirmed,
+                purchase.isCanceled
+                    ? LocaleKeys.cancelled.tr()
+                    : LocaleKeys.confirmed.tr(),
                 style: kTagTextStyle.copyWith(
                   color: purchase.isCanceled ? kRedColor : kPrimaryColor,
                 ),

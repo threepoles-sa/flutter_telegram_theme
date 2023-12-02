@@ -36,6 +36,9 @@ const List<Color> kFontColorPallets = <Color>[
   Color.fromRGBO(173, 178, 188, 1),
 ];
 
+const Locale kEnLocale = Locale('en', '');
+const Locale kArLocale = Locale('ar', '');
+
 const double kNavBarHeight = 56.0;
 const double kSlideWidgetHeight = 110.0;
 const Color kBlackColor = Color(0xFF101010);

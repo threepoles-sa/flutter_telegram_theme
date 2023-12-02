@@ -1,7 +1,7 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:responsive_framework/responsive_framework.dart';
-import 'package:salon_template/l10n/l10n_extension.dart';
+import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/routes/app_router.dart';
 import 'package:salon_template/themes/app_theme.dart';
 import 'package:sentry_flutter/sentry_flutter.dart';
@@ -23,26 +23,16 @@ class MyApp extends StatelessWidget {
         // background.
         restorationScopeId: 'app',
 
-        // Provide the generated AppLocalizations to the MaterialApp. This
-        // allows descendant Widgets to display the correct translations
-        // depending on the user's locale.
-        localizationsDelegates: const <LocalizationsDelegate<dynamic>>[
-          AppLocalizations.delegate,
-          GlobalMaterialLocalizations.delegate,
-          GlobalWidgetsLocalizations.delegate,
-          GlobalCupertinoLocalizations.delegate,
-        ],
-        supportedLocales: const <Locale>[
-          Locale('en', ''),
-          // Locale('en', ''),
-        ],
+        localizationsDelegates: context.localizationDelegates,
+        supportedLocales: context.supportedLocales,
+        locale: context.locale,
 
         // Use AppLocalizations to configure the correct application title
         // depending on the user's locale.
         //
         // The appTitle is defined in .arb files found in the localization
         // directory.
-        onGenerateTitle: (BuildContext context) => context.l10n.appTitle,
+        onGenerateTitle: (BuildContext context) => LocaleKeys.appTitle.tr(),
 
         // Define a light and dark color theme. Then, read the user's
         // preferred ThemeMode (light, dark, or system default) from the

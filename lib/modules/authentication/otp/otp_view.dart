@@ -1,4 +1,5 @@
 import 'package:auto_route/auto_route.dart';
+import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:pinput/pinput.dart';
@@ -8,7 +9,7 @@ import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/extensions/string_extension.dart';
 import 'package:salon_template/data/models/request_status.dart';
 import 'package:salon_template/data/repositories/authentication_repository.dart';
-import 'package:salon_template/l10n/l10n_extension.dart';
+import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/modules/authentication/otp/bloc/otp_bloc.dart';
 import 'package:salon_template/routes/app_router.dart';
 import 'package:salon_template/widgets/IndicatorButton.dart';
@@ -26,7 +27,6 @@ class OtpView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final AppLocalizations l10n = context.l10n;
     final TextTheme textTheme = context.textTheme;
     final Size size = context.mediaQuery.size;
     final StackRouter appRouter = context.appRouter;
@@ -44,7 +44,7 @@ class OtpView extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.start,
                 children: <Widget>[
                   Text(
-                    '${l10n.phone_number}: ',
+                    '${LocaleKeys.phone_number.tr()}: ',
                   ),
                   Text(
                     phoneNumber.formatPhoneNumber,
@@ -92,7 +92,7 @@ class OtpView extends StatelessWidget {
                   onPressed: () => _submitForm(context),
                   isLoading: state.requestStatus == RequestStatus.loading,
                   isEnabled: state.isButtonEnabled,
-                  text: l10n.confirm,
+                  text: LocaleKeys.confirm.tr(),
                 ),
               ),
             ],

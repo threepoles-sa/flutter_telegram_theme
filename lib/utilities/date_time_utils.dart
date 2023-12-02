@@ -1,13 +1,13 @@
 /// Dart code for date and time utilities
 library;
 
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 import 'package:intl/intl.dart';
 import 'package:salon_template/data/models/appointment_period.dart';
 import 'package:salon_template/data/models/booked_appointment.dart';
 import 'package:salon_template/data/models/user_preferences.dart';
-import 'package:salon_template/l10n/l10n_extension.dart';
+import 'package:salon_template/data/translations/locale_keys.g.dart';
 
 class DateTimeUtilities {
   /// Class for handling date and time related operations
@@ -241,10 +241,10 @@ class DateTimeUtilities {
   static String formatDate(DateTime date) => dateFormat.format(date);
 
   /// Formats DateTime to time string with AM/PM translated based on the given locale
-  static String formatDateToTime(
-          {required AppLocalizations l10n,
-          required DateTime date,
-          bool onlyAr = false,}) =>
+  static String formatDateToTime({
+    required DateTime date,
+    bool onlyAr = false,
+  }) =>
       onlyAr
           ? timeFormat
               .format(date)
@@ -252,15 +252,16 @@ class DateTimeUtilities {
               .replaceFirst('PM', 'م')
           : timeFormat
               .format(date)
-              .replaceFirst('AM', l10n.am)
-              .replaceFirst('PM', l10n.pm);
+              .replaceFirst('AM', LocaleKeys.am.tr())
+              .replaceFirst('PM', LocaleKeys.pm.tr());
 
   /// Translates AM and PM in the given time string based on the given context
   static String? translateAMandPM(
-    AppLocalizations l10n,
     String time,
   ) =>
-      time.replaceFirst('AM', l10n.am).replaceFirst('PM', l10n.pm);
+      time
+          .replaceFirst('AM', LocaleKeys.am.tr())
+          .replaceFirst('PM', LocaleKeys.pm.tr());
 
   /// Returns the month name based on the given locale and month string
   static String? getMonthName({required String local, required String month}) =>

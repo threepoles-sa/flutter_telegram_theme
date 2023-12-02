@@ -1,8 +1,9 @@
+import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:flutter/material.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/models/product.dart';
-import 'package:salon_template/l10n/l10n_extension.dart';
+import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/widgets/CustomListTile.dart';
 
 class ProductCard extends StatelessWidget {
@@ -13,8 +14,7 @@ class ProductCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final AppLocalizations l10n = context.l10n;
-    final String locale = context.locale.languageCode;
+    final String languagesCode = context.languageCode;
 
     final TextTheme appTextTheme = Theme.of(context).textTheme;
 
@@ -28,7 +28,7 @@ class ProductCard extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.center,
         children: <Widget>[
           Text(
-            product.name(locale),
+            product.name(languagesCode),
             style: appTextTheme.titleMedium,
           ),
           Text(
@@ -39,7 +39,7 @@ class ProductCard extends StatelessWidget {
         ],
       ),
       trailing: Text(
-        '${product.totalCost} ${l10n.sar}',
+        '${product.totalCost} ${LocaleKeys.sar.tr()}',
         style: appTextTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
       ),
     );
