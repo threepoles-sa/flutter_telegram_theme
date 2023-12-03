@@ -12,6 +12,7 @@ import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/helper/bloc_observer.dart';
 import 'package:salon_template/modules/app/app.dart';
 import 'package:salon_template/routes/app_router.dart';
+import 'package:salon_template/services/app_notification/app_notification_services.dart';
 import 'package:sentry_flutter/sentry_flutter.dart';
 
 /// The main entry point of the application.
@@ -22,6 +23,7 @@ void main() async {
   WidgetsBinding widgetsBinding = WidgetsFlutterBinding.ensureInitialized();
   FlutterNativeSplash.preserve(widgetsBinding: widgetsBinding);
   await EasyLocalization.ensureInitialized();
+  await AppNotificationsServices.init();
 
   Bloc.observer = SimpleBlocObserver();
 

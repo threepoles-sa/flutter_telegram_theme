@@ -1,4 +1,5 @@
 import 'package:auto_route/auto_route.dart';
+import 'package:awesome_notifications/awesome_notifications.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:package_info_plus/package_info_plus.dart';
@@ -6,7 +7,9 @@ import 'package:responsive_framework/responsive_framework.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/extensions/responsive_x.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
-import 'package:salon_template/routes/app_router.dart';
+import 'package:salon_template/global.dart';
+import 'package:salon_template/services/app_notification/app_notification_services.dart';
+import 'package:salon_template/services/app_notification/notification_utilities.dart';
 
 @RoutePage()
 class HomeView extends StatefulWidget {
@@ -64,14 +67,36 @@ class _HomeViewState extends State<HomeView>
                           //     stackTrace: stackTrace,
                           //   );
                           // }
-                          appRouter.push(const OrderManagementRoute());
+                          // appRouter.push(const OrderManagementRoute());
+                          await AppNotificationsServices.showNotification(
+                            id: 2,
+                            schedule:
+                                NotificationUtilities.getNotificationCalendar(
+                              dateTime: DateTime.now()
+                                  .add(const Duration(seconds: 60)),
+                            ),
+                            localizations: <String, NotificationLocalization>{
+                              'ar': NotificationUtilities
+                                  .getNotificationLocalization(
+                                title: 'العنوان',
+                                body: 'المحتوى',
+                              ),
+                              'en': NotificationUtilities
+                                  .getNotificationLocalization(
+                                title: 'title',
+                                body: 'body',
+                              ),
+                            },
+                          );
+                          // final List<int> all = await NotificationUtilities
+                          //     .getLastNotificationId();
+                          // logger.i(all);
                         },
                         child: Text(LocaleKeys.nav_buttons_home.tr()),
                       ),
                     ),
                   ],
                 ),
-
                 FutureBuilder<PackageInfo>(
                   future: PackageInfo.fromPlatform(),
                   builder: (

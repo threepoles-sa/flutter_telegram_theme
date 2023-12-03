@@ -3,7 +3,6 @@ library;
 
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 import 'package:salon_template/data/models/appointment_period.dart';
 import 'package:salon_template/data/models/booked_appointment.dart';
 import 'package:salon_template/data/models/user_preferences.dart';

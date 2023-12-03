@@ -30,6 +30,11 @@ linter:
     - avoid_multiple_declarations_per_line
     - avoid_print
     - avoid_void_async
+    - always_put_required_named_parameters_first
+    - avoid_renaming_method_parameters
+    - null_check_on_nullable_type_parameter
+    - use_super_parameters
+    - parameter_assignments
     - cancel_subscriptions
     - close_sinks
     - combinators_ordering

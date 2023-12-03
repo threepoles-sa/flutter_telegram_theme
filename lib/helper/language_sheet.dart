@@ -5,6 +5,7 @@ import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/CustomBottomSheet.dart';
+import 'package:salon_template/services/app_notification/app_notification_services.dart';
 import 'package:salon_template/widgets/toggle_option.dart';
 
 abstract class LanguageSheet {
@@ -31,6 +32,9 @@ abstract class LanguageSheet {
         await appServices.updateUserPreferences(
           appServices.userPreferences.copyWith(language: selectedLanguage),
         );
+
+        // Update language in notification
+        await AppNotificationsServices.setLanguage(selectedLanguage);
       },
       content: Center(
         child: ToggleButtons(
@@ -38,13 +42,8 @@ abstract class LanguageSheet {
             selectedLanguage == 'ar',
             selectedLanguage == 'en',
           ],
-          onPressed: (int selected) {
-            if (selected == 0) {
-              selectedLanguage = 'ar';
-            } else if (selected == 1) {
-              selectedLanguage = 'en';
-            }
-          },
+          onPressed: (int selected) =>
+              selected == 0 ? selectedLanguage = 'ar' : selectedLanguage = 'en',
           children: <Widget>[
             ToggleOption(
               selected: selectedLanguage == 'ar',
