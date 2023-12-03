@@ -10,7 +10,7 @@ import 'package:salon_template/utilities/date_time_utils.dart';
 class AppointmentDetails extends StatelessWidget {
   final Appointment appointment;
 
-  const AppointmentDetails({super.key, required this.appointment});
+  const AppointmentDetails({required this.appointment, super.key});
 
   @override
   Widget build(BuildContext context) {

@@ -23,10 +23,8 @@ class AdvancedShowCase extends StatelessWidget {
   /// @param child The child widget to be displayed.
   const AdvancedShowCase({
     required this.key,
-    this.height,
+    required this.showCaseWidget, required this.child, this.height,
     this.width,
-    required this.showCaseWidget,
-    required this.child,
   }) : super(key: key);
 
   @override

@@ -10,9 +10,8 @@ class SimpleShowCase extends StatelessWidget {
 
   const SimpleShowCase({
     required this.key,
-    this.title,
+    required this.child, this.title,
     this.description,
-    required this.child,
   }) : super(key: key);
 
   @override

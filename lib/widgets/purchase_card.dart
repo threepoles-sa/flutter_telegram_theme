@@ -11,7 +11,7 @@ class PurchaseCard extends StatelessWidget {
   final Purchase purchase;
   final Function()? onPress;
 
-  const PurchaseCard({super.key, required this.purchase, this.onPress});
+  const PurchaseCard({required this.purchase, super.key, this.onPress});
 
   @override
   Widget build(BuildContext context) {

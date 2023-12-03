@@ -10,7 +10,7 @@ class ProductCard extends StatelessWidget {
   final Product product;
   final Function()? onPress;
 
-  const ProductCard({super.key, required this.product, this.onPress});
+  const ProductCard({required this.product, super.key, this.onPress});
 
   @override
   Widget build(BuildContext context) {

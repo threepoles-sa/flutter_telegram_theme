@@ -20,7 +20,7 @@ class OtpView extends StatelessWidget {
 
   final TextEditingController otpController = TextEditingController();
 
-  OtpView({super.key, required this.phoneNumber});
+  OtpView({required this.phoneNumber, super.key});
 
   void _submitForm(BuildContext context) =>
       context.read<OtpBloc>().add(ValidateOtp(otp: otpController.text));

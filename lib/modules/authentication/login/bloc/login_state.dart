@@ -10,9 +10,7 @@ class LoginState extends Equatable {
   bool get isLoading => loginStatus == LoginStatus.loading;
 
   const LoginState({
-    this.loginStatus = LoginStatus.initial,
-    required this.isUserSpecialist,
-    required this.phoneNumber,
+    required this.isUserSpecialist, required this.phoneNumber, this.loginStatus = LoginStatus.initial,
   });
 
   const LoginState.empty({

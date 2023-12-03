@@ -12,10 +12,7 @@ class Contract {
 
 //<editor-fold desc="Data Methods">
   const Contract({
-    this.id,
-    required this.salonId,
-    required this.specialistId,
-    required this.createdTime,
+    required this.salonId, required this.specialistId, required this.createdTime, this.id,
     this.type,
     this.salary,
     this.percentage,

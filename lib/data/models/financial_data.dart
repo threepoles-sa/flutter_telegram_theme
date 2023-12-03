@@ -31,12 +31,10 @@ class FinancialData {
       );
 
   double calculateNetIncome({
-    double? salary,
+    required double income, required double purchases, double? salary,
     double? percentage,
     double incentive = 0,
     double deduction = 0,
-    required double income,
-    required double purchases,
   }) {
     double value = 0;
 
@@ -55,12 +53,10 @@ class FinancialData {
   }
 
   double calculateNetIncomeWithoutPercentage({
-    double? salary,
+    required double income, required double purchases, double? salary,
     double incentive = 0,
     double deduction = 0,
     double extraNetIncome = 0,
-    required double income,
-    required double purchases,
   }) {
     double value = 0;
 
@@ -77,15 +73,9 @@ class FinancialData {
 
   FinancialData({
     required this.userId,
-    this.contractType,
+    required this.salary, required this.percentage, required this.purchases, required this.income, required this.incentives, required this.deduction, this.contractType,
     this.contractsTypes,
-    required this.salary,
-    required this.percentage,
     this.percentageIncomeAmount,
-    required this.purchases,
-    required this.income,
-    required this.incentives,
-    required this.deduction,
     this.extraNetIncome,
   });
 

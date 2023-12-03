@@ -26,9 +26,7 @@ class ConstrainedView extends StatelessWidget {
   final double width;
 
   const ConstrainedView({
-    super.key,
-    required this.child,
-    required this.width,
+    required this.child, required this.width, super.key,
   });
 
   @override

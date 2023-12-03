@@ -9,11 +9,7 @@ class CustomAnimatedWidget extends StatelessWidget {
   final AnimationType animationType;
 
   const CustomAnimatedWidget({
-    super.key,
-    required this.child,
-    required this.controller,
-    required this.animation,
-    required this.animationType,
+    required this.child, required this.controller, required this.animation, required this.animationType, super.key,
   });
 
   @override

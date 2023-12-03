@@ -10,9 +10,7 @@ class WaveBackground extends StatelessWidget {
   final EdgeInsets? margin;
 
   const WaveBackground({
-    super.key,
-    required this.child,
-    required this.color,
+    required this.child, required this.color, super.key,
     this.shape,
     this.width,
     this.height,

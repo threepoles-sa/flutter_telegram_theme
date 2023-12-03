@@ -7,7 +7,7 @@ part of 'quick_login_settings.dart';
 // **************************************************************************
 
 _$QuickLoginSettingsImpl _$$QuickLoginSettingsImplFromJson(
-        Map<String, dynamic> json) =>
+        Map<String, dynamic> json,) =>
     _$QuickLoginSettingsImpl(
       salonId: json['salonId'] as String,
       phoneNumber: json['phoneNumber'] as String?,
@@ -19,7 +19,7 @@ _$QuickLoginSettingsImpl _$$QuickLoginSettingsImplFromJson(
     );
 
 Map<String, dynamic> _$$QuickLoginSettingsImplToJson(
-        _$QuickLoginSettingsImpl instance) =>
+        _$QuickLoginSettingsImpl instance,) =>
     <String, dynamic>{
       'salonId': instance.salonId,
       'phoneNumber': instance.phoneNumber,

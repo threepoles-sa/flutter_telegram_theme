@@ -26,18 +26,7 @@ class Salon {
   Map<String, bool>? salonSettings;
 
   Salon({
-    this.id,
-    required this.name,
-    required this.imagePath,
-    required this.isAvailable,
-    required this.phoneNumber,
-    required this.placeGeometry,
-    required this.specialists,
-    required this.weekDays,
-    required this.appointmentWeekDays,
-    required this.commercialRegisterUrl,
-    required this.lastOrder,
-    required this.isUserSetup,
+    required this.name, required this.imagePath, required this.isAvailable, required this.phoneNumber, required this.placeGeometry, required this.specialists, required this.weekDays, required this.appointmentWeekDays, required this.commercialRegisterUrl, required this.lastOrder, required this.isUserSetup, this.id,
     this.birthday,
     Map<String, bool>? salonSettings,
   }) {

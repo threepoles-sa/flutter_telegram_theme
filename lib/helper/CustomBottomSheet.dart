@@ -8,9 +8,8 @@ import 'package:salon_template/widgets/IndicatorButton.dart';
 class CustomBottomSheet {
   static Future<dynamic> show({
     required BuildContext context,
-    String? title,
+    required Widget content, String? title,
     bool? isDismissible,
-    required Widget content,
     bool enableConfirmButton = false,
     Function()? onConfirm,
     bool? isConfirmButtonLoadin,
