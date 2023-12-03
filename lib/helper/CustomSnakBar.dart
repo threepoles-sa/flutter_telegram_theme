@@ -1,11 +1,13 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
+import 'package:salon_template/helper/snack_bar/snack_bar.dart';
 
-enum SnackPosition { TOP, BOTTOM }
+// enum SnackPosition { TOP, BOTTOM }
 
 class CustomSnackBar {
   static void show({
@@ -13,14 +15,21 @@ class CustomSnackBar {
     required String message,
     Icon? icon,
     Duration duration = const Duration(seconds: 2),
-    SnackPosition snackPosition = SnackPosition.TOP,
+    SnackPosition snackPosition = SnackPosition.top,
     Color backgroundColor = kPrimaryColorBrighter,
     Color messageColor = kBlackColor,
   }) {
     final ScaffoldMessengerState scaffoldManager =
         ScaffoldMessenger.of(context);
-    // final bool isBottom = snackPosition == SnackPosition.BOTTOM;
-    const EdgeInsets margin = EdgeInsets.all(14);
+    final bool isBottom = snackPosition == SnackPosition.bottom;
+    final EdgeInsets margin = isBottom
+        ? EdgeInsets.all(14)
+        : EdgeInsets.fromLTRB(
+            14,
+            14,
+            14,
+            MediaQuery.of(context).size.height - 100,
+          );
 
     scaffoldManager.showSnackBar(
       SnackBar(
@@ -44,7 +53,10 @@ class CustomSnackBar {
         behavior: SnackBarBehavior.floating,
         backgroundColor: backgroundColor,
         duration: duration,
-        dismissDirection: DismissDirection.down,
+        dismissDirection:
+            isBottom ? DismissDirection.down : DismissDirection.up,
+        elevation: 0,
+
         // borderRadius: kBorderRadius,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
         margin: margin,

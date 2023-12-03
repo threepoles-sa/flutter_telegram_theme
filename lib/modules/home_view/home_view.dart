@@ -7,6 +7,7 @@ import 'package:responsive_framework/responsive_framework.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/extensions/responsive_x.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
+import 'package:salon_template/helper/CustomSnakBar.dart';
 import 'package:salon_template/services/app_notification/app_notification_services.dart';
 import 'package:salon_template/services/app_notification/notification_utilities.dart';
 
@@ -67,29 +68,32 @@ class _HomeViewState extends State<HomeView>
                           //   );
                           // }
                           // appRouter.push(const OrderManagementRoute());
-                          await AppNotificationsServices.showNotification(
-                            id: 2,
-                            schedule:
-                                NotificationUtilities.getNotificationCalendar(
-                              dateTime: DateTime.now()
-                                  .add(const Duration(seconds: 60)),
-                            ),
-                            localizations: <String, NotificationLocalization>{
-                              'ar': NotificationUtilities
-                                  .getNotificationLocalization(
-                                title: 'العنوان',
-                                body: 'المحتوى',
-                              ),
-                              'en': NotificationUtilities
-                                  .getNotificationLocalization(
-                                title: 'title',
-                                body: 'body',
-                              ),
-                            },
-                          );
+                          // await AppNotificationsServices.showNotification(
+                          //   id: 2,
+                          //   schedule:
+                          //       NotificationUtilities.getNotificationCalendar(
+                          //     dateTime: DateTime.now()
+                          //         .add(const Duration(seconds: 60)),
+                          //   ),
+                          //   localizations: <String, NotificationLocalization>{
+                          //     'ar': NotificationUtilities
+                          //         .getNotificationLocalization(
+                          //       title: 'العنوان',
+                          //       body: 'المحتوى',
+                          //     ),
+                          //     'en': NotificationUtilities
+                          //         .getNotificationLocalization(
+                          //       title: 'title',
+                          //       body: 'body',
+                          //     ),
+                          //   },
+                          // );
                           // final List<int> all = await NotificationUtilities
                           //     .getLastNotificationId();
                           // logger.i(all);
+
+                          //   show GetSnackBar
+
                         },
                         child: Text(LocaleKeys.nav_buttons_home.tr()),
                       ),
