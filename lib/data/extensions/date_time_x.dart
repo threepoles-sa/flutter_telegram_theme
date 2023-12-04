@@ -1,0 +1,106 @@
+import 'package:get_it/get_it.dart';
+import 'package:intl/intl.dart';
+import 'package:salon_template/data/models/app_services.dart';
+import 'package:salon_template/utilities/date_time_utils.dart';
+
+extension DateTimeX on DateTime {
+  /// Returns time formatted via the user's preferred time format.
+  String get formatTime => DateFormat(GetIt.I<AppServices>().userPreferences.timeFormat).format(this);
+
+  /// Returns date formatted via the user's preferred date format.
+  String get formatDate => DateFormat(GetIt.I<AppServices>().userPreferences.dateFormat).format(this);
+
+  /// Formats the [DateTime] to a string with the format of `dd/MM/yyyy`.
+  String get formatDateToNumbersType => '$year/$month/$day';
+
+  /// Returns the month name of the current [DateTime].
+  String get getMonthName => DateFormat('MMMM').format(this);
+
+  /// Returns [int] value of the difference in minutes between two [DateTime] objects.
+  int getDifferenceInMinutes(DateTime dateTime) {
+    int difference = 0;
+    final DateTime firstValue = DateTime(
+      2022,
+      11,
+      DateTimeUtilities.isLateNight(hour: hour) ? 30 : 29,
+      hour,
+      minute,
+      second,
+    );
+    final DateTime secondValue = DateTime(
+      2022,
+      11,
+      DateTimeUtilities.isLateNight(hour: dateTime.hour) ? 30 : 29,
+      dateTime.hour,
+      dateTime.minute,
+      dateTime.second,
+    );
+
+    difference = firstValue.difference(secondValue).inMinutes;
+    return difference;
+  }
+
+  /// Check if the current [DateTime] in the same month and year as the given [dateTime].
+  bool isInSameMonthAndYear(DateTime dateTime) =>
+      year == dateTime.year && month == dateTime.month;
+
+  /// Check if the current [DateTime] in the same day, month, and year as the given [dateTime].
+  bool isInSameDayMonthAndYear(DateTime dateTime) =>
+      day == dateTime.day && month == dateTime.month && year == dateTime.year;
+
+  /// Check if the current [DateTime] in the same day, month, year, hour, and minute as the given [dateTime].
+  bool isInSameDayMonthYearHourAndMinute(DateTime dateTime) =>
+      day == dateTime.day &&
+      month == dateTime.month &&
+      year == dateTime.year &&
+      hour == dateTime.hour &&
+      minute == dateTime.minute;
+
+
+  /// Checks if the current [DateTime] is before the second [dateTime] in time.
+  bool isAfterInTime(DateTime dateTime) {
+    final DateTime firstValue = DateTime(
+      2022,
+      11,
+      DateTimeUtilities.isLateNight(hour: hour) ? 30 : 29,
+      hour,
+      minute,
+      second,
+    );
+    final DateTime secondValue = DateTime(
+      2022,
+      11,
+      DateTimeUtilities.isLateNight(hour: dateTime.hour) ? 30 : 29,
+      dateTime.hour,
+      dateTime.minute,
+      dateTime.second,
+    );
+
+    return firstValue.isAfter(secondValue);
+  }
+
+  /// Checks if the current [DateTime] is before the second [dateTime] in time.
+  bool isBeforeInTime(
+    DateTime dateTime, {
+    int ignoreMinutes = 0,
+  }) {
+    final DateTime firstValue = DateTime(
+      2022,
+      11,
+      DateTimeUtilities.isLateNight(hour: hour) ? 30 : 29,
+      hour,
+      minute - ignoreMinutes,
+      second,
+    );
+    final DateTime secondValue = DateTime(
+      2022,
+      11,
+      DateTimeUtilities.isLateNight(hour: dateTime.hour) ? 30 : 29,
+      dateTime.hour,
+      dateTime.minute,
+      dateTime.second,
+    );
+
+    return firstValue.isBefore(secondValue);
+  }
+}

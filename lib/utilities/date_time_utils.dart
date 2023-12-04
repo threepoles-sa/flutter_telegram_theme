@@ -1,8 +1,6 @@
-/// Dart code for date and time utilities
-library;
-
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:salon_template/data/extensions/date_time_x.dart';
 import 'package:salon_template/data/models/appointment_period.dart';
 import 'package:salon_template/data/models/booked_appointment.dart';
 import 'package:salon_template/data/models/user_preferences.dart';
@@ -40,29 +38,6 @@ class DateTimeUtilities {
         <int>[0, 30, 60][(val.minute / roundValue).round()],
       );
 
-  /// Calculates the difference in minutes between two DateTime objects
-  static int getDifferenceInMinutes(DateTime firstDate, DateTime secondDate) {
-    int difference = 0;
-    firstDate = DateTime(
-      2022,
-      11,
-      isLateNight(hour: firstDate.hour) ? 30 : 29,
-      firstDate.hour,
-      firstDate.minute,
-      firstDate.second,
-    );
-    secondDate = DateTime(
-      2022,
-      11,
-      isLateNight(hour: secondDate.hour) ? 30 : 29,
-      secondDate.hour,
-      secondDate.minute,
-      secondDate.second,
-    );
-    difference = firstDate.difference(secondDate).inMinutes;
-    return difference;
-  }
-
   /// Checks if the given hour is considered as late night (before 5 AM)
   static bool isLateNight({required int hour}) {
     if (hour < 5) {
@@ -71,60 +46,6 @@ class DateTimeUtilities {
       return false;
     }
   }
-
-  /// Checks if the first DateTime is before the second DateTime in time
-  static bool isBeforeInTime(
-    DateTime firstDate,
-    DateTime secondDate, {
-    int ignoreMinutes = 0,
-  }) {
-    bool isBefore = false;
-    firstDate = DateTime(
-      2022,
-      11,
-      isLateNight(hour: firstDate.hour) ? 30 : 29,
-      firstDate.hour,
-      firstDate.minute - ignoreMinutes,
-      firstDate.second,
-    );
-    secondDate = DateTime(
-      2022,
-      11,
-      isLateNight(hour: secondDate.hour) ? 30 : 29,
-      secondDate.hour,
-      secondDate.minute,
-      secondDate.second,
-    );
-    isBefore = firstDate.isBefore(secondDate);
-    return isBefore;
-  }
-
-  /// Checks if the first DateTime is after the second DateTime in time
-  static bool isAfterInTime(DateTime firstDate, DateTime secondDate) {
-    bool isAfter = false;
-    firstDate = DateTime(
-      2022,
-      11,
-      isLateNight(hour: firstDate.hour) ? 30 : 29,
-      firstDate.hour,
-      firstDate.minute,
-      firstDate.second,
-    );
-    secondDate = DateTime(
-      2022,
-      11,
-      isLateNight(hour: secondDate.hour) ? 30 : 29,
-      secondDate.hour,
-      secondDate.minute,
-      secondDate.second,
-    );
-    isAfter = firstDate.isAfter(secondDate);
-    return isAfter;
-  }
-
-  /// Formats DateTime to numbers type (yyyy/MM/dd)
-  static String formatDateToNumbersType(DateTime date) =>
-      '${date.year}/${date.month}/${date.day}';
 
   /// Converts a string to DateTime
   static DateTime convertStringToDate(String dateString) {
@@ -148,10 +69,9 @@ class DateTimeUtilities {
     List<String> timeslots = <String>[];
     for (int i = 0; i < appointments.length; i++) {
       if (i < appointments.length - 1) {
-        if (getDifferenceInMinutes(
-              appointments[i + 1].startTime!,
-              appointments[i].finishTime!,
-            ) <
+        if (appointments[i + 1].startTime!.getDifferenceInMinutes(
+                  appointments[i].finishTime!,
+                ) <
             interval) {
           timeslots.add(formatDateToHoursMinutes(appointments[i].finishTime!));
           timeslots
@@ -180,10 +100,6 @@ class DateTimeUtilities {
     return periods;
   }
 
-  /// Returns the month name from a DateTime object
-  static String getMonthNameFromDT(DateTime dateTime) =>
-      DateFormat('MMMM').format(dateTime);
-
   /// Sorts the list of booked appointments by date
   static List<BookedAppointment> sortBookedAppointmentsByDate(
     List<BookedAppointment> booked,
@@ -194,33 +110,6 @@ class DateTimeUtilities {
     );
     return booked;
   }
-
-  /// Checks if two DateTime objects are in the same month and year
-  static bool areTheyInSameMonth(
-    DateTime firstDate,
-    DateTime secondDate,
-  ) =>
-      firstDate.year == secondDate.year && firstDate.month == secondDate.month;
-
-  /// Checks if two DateTime objects are in the same day, month, and year
-  static bool areTheyInSameDay(
-    DateTime firstDate,
-    DateTime secondDate,
-  ) =>
-      firstDate.day == secondDate.day &&
-      firstDate.month == secondDate.month &&
-      firstDate.year == secondDate.year;
-
-  /// Checks if two DateTime objects are in the same moment (minute, hour, day, month, and year)
-  static bool areTheyInSameMoment(
-    DateTime firstDate,
-    DateTime secondDate,
-  ) =>
-      firstDate.minute == secondDate.minute &&
-      firstDate.hour == secondDate.hour &&
-      firstDate.day == secondDate.day &&
-      firstDate.month == secondDate.month &&
-      firstDate.year == secondDate.year;
 
   /// Converts a string to TimeOfDay
   static TimeOfDay convertStringToTimeofDay(String value) {
