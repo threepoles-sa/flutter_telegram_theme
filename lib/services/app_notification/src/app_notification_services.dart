@@ -1,14 +1,15 @@
 import 'package:awesome_notifications/awesome_notifications.dart';
 import 'package:flutter/material.dart';
-import 'package:salon_template/services/app_notification/notification_channels.dart';
-import 'package:salon_template/services/app_notification/notification_controller.dart';
+
+import 'package:salon_template/services/app_notification/src/notification_channels.dart';
+import 'package:salon_template/services/app_notification/src/notification_controller.dart';
 
 class AppNotificationsServices {
   // prevent making instance
-  AppNotificationsServices._();
+  AppNotificationsServices();
 
   // Notification lib
-  static AwesomeNotifications awesomeNotifications = AwesomeNotifications();
+  static final AwesomeNotifications _awesomeNotifications = AwesomeNotifications();
 
   /// initialize local notifications service, create channels and groups
   /// setup notifications button actions handlers
@@ -17,7 +18,7 @@ class AppNotificationsServices {
     await _initNotification();
 
     // request permission to show notifications
-    await awesomeNotifications.requestPermissionToSendNotifications();
+    await _awesomeNotifications.requestPermissionToSendNotifications();
 
     // list when user click on notifications
     await listenToActionButtons();
@@ -28,12 +29,12 @@ class AppNotificationsServices {
   /// - [languageCode] is required. Is for language code in notification.
   ///
   static Future<void> setLanguage(String languageCode) async =>
-      awesomeNotifications.setLocalization(languageCode: languageCode);
+      _awesomeNotifications.setLocalization(languageCode: languageCode);
 
   /// when user click on notification or click on button on the notification
   /// Only after at least the action method is set, the notification events are delivered
-  static Future<void> listenToActionButtons() async =>
-      awesomeNotifications.setListeners(
+  static Future<bool> listenToActionButtons() async =>
+      _awesomeNotifications.setListeners(
         onActionReceivedMethod: NotificationController.onActionReceivedMethod,
         onNotificationCreatedMethod:
             NotificationController.onNotificationCreatedMethod,
@@ -44,8 +45,8 @@ class AppNotificationsServices {
       );
 
   ///init notifications channels
-  static Future<void> _initNotification() async =>
-      awesomeNotifications.initialize(
+  static Future<bool> _initNotification() async =>
+      _awesomeNotifications.initialize(
         // null mean it will show app icon on the notification (status bar)
         null,
         <NotificationChannel>[
@@ -110,18 +111,23 @@ class AppNotificationsServices {
     String? largeIcon,
     NotificationSchedule? schedule,
   }) async =>
-      awesomeNotifications.isNotificationAllowed().then((bool isAllowed) async {
+      _awesomeNotifications
+          .isNotificationAllowed()
+          .then((bool isAllowed) async {
         if (!isAllowed) {
-          await awesomeNotifications.requestPermissionToSendNotifications();
+          await _awesomeNotifications.requestPermissionToSendNotifications();
         } else {
-          await awesomeNotifications.createNotification(
+          final NotificationLocalization firstLocalization =
+              localizations.values.first;
+
+          await _awesomeNotifications.createNotification(
             actionButtons: actionButtons,
             schedule: schedule,
             localizations: localizations,
             content: NotificationContent(
               id: id,
-              title: 'title',
-              body: 'body',
+              title: firstLocalization.title,
+              body: firstLocalization.body,
               groupKey: groupKey ?? NotificationChannels.generalGroupKey,
               channelKey: channelKey ?? NotificationChannels.generalChannelKey,
 

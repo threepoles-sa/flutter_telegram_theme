@@ -70,6 +70,7 @@ final class NotificationUtilities {
       );
 
   /// This method is for cancel notification.
+  /// [id] is required. Is for id in notification.
   static Future<void> cancelNotification(int id) async =>
       AwesomeNotifications().cancel(id);
 

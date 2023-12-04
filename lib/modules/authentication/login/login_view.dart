@@ -28,7 +28,7 @@ class _LoginViewState extends State<LoginView> {
   String phoneNumber = '';
   final GlobalKey<FormState> formKey = GlobalKey<FormState>();
 
-  void _submitForm(BuildContext context) {
+  Future<void> _submitForm(BuildContext context) async {
     if (phoneNumber.length < 9) {
       CustomSnackBar.warning(
         this.context,
