@@ -77,7 +77,7 @@ final class NotificationUtilities {
   static Future<void> cancelAllNotifications() async =>
       AwesomeNotifications().cancelAll();
 
-  /// Get last notification id.
-  // static Future<List<int>> getLastNotificationId() async =>
-  //     AwesomeNotifications().get();
+  /// Returns a list of all active notifications.
+  static Future<List<NotificationModel>> listScheduledNotifications() async =>
+      AwesomeNotifications().listScheduledNotifications();
 }

@@ -1,4 +1,5 @@
 import 'package:auto_route/auto_route.dart';
+import 'package:awesome_notifications/src/models/notification_model.dart';
 import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -10,7 +11,7 @@ import 'package:salon_template/data/extensions/bloc_build_context_x.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/repositories/authentication_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
-import 'package:salon_template/helper/custom_snak_bar.dart';
+import 'package:salon_template/helper/custom_snack_bar.dart';
 import 'package:salon_template/modules/authentication/login/bloc/login_bloc.dart';
 import 'package:salon_template/routes/app_router.dart';
 import 'package:salon_template/utilities/app_functions.dart';
@@ -60,7 +61,7 @@ class _LoginViewState extends State<LoginView> {
     return Scaffold(
       body: Container(
         margin: kScaffoldPadding,
-        child: BlocProvider(
+        child: BlocProvider<LoginBloc>(
           create: (BuildContext context) =>
               LoginBloc(AuthenticationRepository(context.apiBaseHelper)),
           child: Column(
