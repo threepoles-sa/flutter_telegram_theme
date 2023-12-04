@@ -12,8 +12,10 @@ class PasswordHelper {
     return encryptedText.toString();
   }
 
-  static bool isPasswordMatch(
-      {required String encryptedPassword, required String password,}) {
+  static bool isPasswordMatch({
+    required String encryptedPassword,
+    required String password,
+  }) {
     List<int> bytes = utf8.encode(password);
     Digest encryptedText = sha256.convert(bytes);
     return encryptedPassword == encryptedText.toString();

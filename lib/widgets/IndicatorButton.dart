@@ -14,7 +14,10 @@ class IndicatorButton extends StatelessWidget {
   final double buttonRadius;
 
   const IndicatorButton({
-    required this.onPressed, required this.isLoading, required this.text, super.key,
+    required this.onPressed,
+    required this.isLoading,
+    required this.text,
+    super.key,
     this.alignment,
     this.isEnabled = true,
     this.buttonRadius = 10,

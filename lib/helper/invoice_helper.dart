@@ -30,7 +30,6 @@ abstract class InvoiceHelper {
     BuildContext context, {
     required InvoiceData invoiceData,
   }) async {
-
     /*
     * Firstly create the body of invoice page
     * */

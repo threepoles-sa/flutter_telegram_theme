@@ -15,13 +15,13 @@ class QuickLoginCache {
   Future<void> putQuickLoginSettings(
     QuickLoginSettings quickLoginSettings,
   ) async =>
-       _cacheService.putString(
+      _cacheService.putString(
         'quick_login_settings',
         jsonEncode(quickLoginSettings.toJson()),
       );
 
   Future<void> removeQuickLoginSettings() async =>
-       _cacheService.removeKey('quick_login_settings');
+      _cacheService.removeKey('quick_login_settings');
 
   bool isQuickLoginSettingsExist() =>
       _cacheService.isKeyExist('quick_login_settings');

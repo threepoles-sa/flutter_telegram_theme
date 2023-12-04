@@ -12,7 +12,8 @@ class Tag extends StatelessWidget {
   final TextStyle? textStyle;
 
   const Tag({
-    required this.title, super.key,
+    required this.title,
+    super.key,
     this.titleColor = kPrimaryColor,
     this.backgroundColor = kPrimaryColorBrighter,
     this.margin,

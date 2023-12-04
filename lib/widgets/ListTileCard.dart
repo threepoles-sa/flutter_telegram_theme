@@ -7,7 +7,9 @@ class ListTileCard extends StatelessWidget {
   final List<Widget>? extra;
 
   const ListTileCard({
-    required this.selected, required this.title, super.key,
+    required this.selected,
+    required this.title,
+    super.key,
     this.extra,
   });
 

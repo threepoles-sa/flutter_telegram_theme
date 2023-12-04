@@ -17,7 +17,10 @@ class CustomSalonNavBarWidget extends StatelessWidget {
   late final bool isUserSpecialist;
 
   CustomSalonNavBarWidget({
-    required this.currentIndex, required this.pageController, required this.accountImageUrl, super.key,
+    required this.currentIndex,
+    required this.pageController,
+    required this.accountImageUrl,
+    super.key,
     this.specialist,
     this.salon,
   }) {

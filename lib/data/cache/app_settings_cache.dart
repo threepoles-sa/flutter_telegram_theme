@@ -36,7 +36,7 @@ class AppSettingsCache {
     AppSettings appSettings, {
     String? userId,
   }) async =>
-       _cacheService.putMap(
+      _cacheService.putMap(
         '${userId ?? _userId}-app_settings',
         appSettings.toMap(),
       );
@@ -48,7 +48,8 @@ class AppSettingsCache {
   Future<void> putUserPreferences(
     UserPreferences userPreferences, {
     String? userId,
-  }) async =>  _cacheService.putMap(
+  }) async =>
+      _cacheService.putMap(
         '${userId ?? _userId}-user_preferences',
         userPreferences.toJson(),
       );
@@ -64,11 +65,11 @@ class AppSettingsCache {
   Future<void> putSwitchSettings(
     SwitchAccountSettings switchAccountSettings,
   ) async =>
-       _cacheService.putString(
+      _cacheService.putString(
         'switch_settings',
         jsonEncode(switchAccountSettings.toJson()),
       );
 
   Future<void> clearSwitchSettings() async =>
-       _cacheService.removeKey('switch_settings');
+      _cacheService.removeKey('switch_settings');
 }

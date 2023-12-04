@@ -8,7 +8,13 @@ class AccountSubscription {
   final DateTime endDate;
 
   AccountSubscription({
-    required this.salonId, required this.discountCode, required this.price, required this.type, required this.startDate, required this.endDate, this.id,
+    required this.salonId,
+    required this.discountCode,
+    required this.price,
+    required this.type,
+    required this.startDate,
+    required this.endDate,
+    this.id,
   });
 
   AccountSubscription copyWith({

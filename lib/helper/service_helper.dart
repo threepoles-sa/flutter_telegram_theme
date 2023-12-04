@@ -8,8 +8,8 @@ class ServiceHelper {
     String serviceID,
     String languageCode,
   ) {
-    final ServiceType? serviceType =
-        stageServices.firstWhereOrNull((ServiceType element) => element.id == serviceID);
+    final ServiceType? serviceType = stageServices
+        .firstWhereOrNull((ServiceType element) => element.id == serviceID);
     return serviceType == null
         ? serviceID.replaceAll('_', ' ').capitalize
         : serviceType.getName(languageCode);
@@ -19,8 +19,8 @@ class ServiceHelper {
     List<ServiceType> stageServices,
     String serviceID,
   ) {
-    final ServiceType? serviceType =
-        stageServices.firstWhereOrNull((ServiceType element) => element.id == serviceID);
+    final ServiceType? serviceType = stageServices
+        .firstWhereOrNull((ServiceType element) => element.id == serviceID);
     return serviceType == null
         ? serviceID.replaceAll('_', ' ').capitalize
         : serviceType.arName;
@@ -30,8 +30,8 @@ class ServiceHelper {
     List<ServiceType> stageServices,
     String serviceID,
   ) {
-    final ServiceType? serviceType =
-        stageServices.firstWhereOrNull((ServiceType element) => element.id == serviceID);
+    final ServiceType? serviceType = stageServices
+        .firstWhereOrNull((ServiceType element) => element.id == serviceID);
     return serviceType == null
         ? serviceID.replaceAll('_', ' ').capitalize
         : serviceType.enName;

@@ -92,11 +92,13 @@ class AppSettings {
         serviceOrder:
             Map<String, int>.from(map['serviceOrder'] ?? <String, int>{}),
         servicePackageOrder: Map<String, int>.from(
-            map['servicePackageOrder'] ?? <String, int>{},),
+          map['servicePackageOrder'] ?? <String, int>{},
+        ),
         serviceCounter:
             Map<String, int>.from(map['serviceCounter'] ?? <String, int>{}),
         servicePackageCounter: Map<String, int>.from(
-            map['servicePackageCounter'] ?? <String, int>{},),
+          map['servicePackageCounter'] ?? <String, int>{},
+        ),
         showcasesCheck: map['showcasesCheck'],
       );
 

@@ -11,7 +11,9 @@ class ItemCard extends StatelessWidget {
   final Color? borderColor;
 
   const ItemCard({
-    required this.selected, required this.title, super.key,
+    required this.selected,
+    required this.title,
+    super.key,
     this.available = true,
     this.selectedColor,
     this.selectedTextColor,

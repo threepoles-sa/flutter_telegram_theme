@@ -10,7 +10,10 @@ class VerticalCircleAvatarCard extends StatelessWidget {
   final bool selected;
 
   const VerticalCircleAvatarCard({
-    required this.imageURL, required this.title, required this.selected, super.key,
+    required this.imageURL,
+    required this.title,
+    required this.selected,
+    super.key,
     this.subtitle,
   });
 

@@ -14,7 +14,9 @@ class OrderCard extends StatelessWidget {
   final BorderRadius radius = const BorderRadius.all(Radius.circular(kRadius));
 
   const OrderCard({
-    required this.appointment, required this.specialistName, super.key,
+    required this.appointment,
+    required this.specialistName,
+    super.key,
     this.onPress,
   });
 

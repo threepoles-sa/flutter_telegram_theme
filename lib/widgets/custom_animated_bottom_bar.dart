@@ -18,7 +18,9 @@ class CustomAnimatedBottomBar extends StatelessWidget {
   final Decoration? decoration;
 
   const CustomAnimatedBottomBar({
-    required this.items, required this.onItemSelected, super.key,
+    required this.items,
+    required this.onItemSelected,
+    super.key,
     this.selectedIndex = 0,
     this.showElevation = true,
     this.iconSize = 24,
@@ -94,7 +96,8 @@ class _ItemWidget extends StatelessWidget {
     required this.animationDuration,
     required this.itemCornerRadius,
     required this.iconSize,
-    required this.isActionButton, this.curve = Curves.linear,
+    required this.isActionButton,
+    this.curve = Curves.linear,
     this.salonImage,
   });
 
@@ -204,7 +207,9 @@ class BottomNavyBarItem {
   final Widget? salonImage;
 
   BottomNavyBarItem({
-    required this.icon, required this.title, this.actionButton = false,
+    required this.icon,
+    required this.title,
+    this.actionButton = false,
     this.activeColor = Colors.blue,
     this.textAlign,
     this.inactiveColor,

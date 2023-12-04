@@ -89,7 +89,6 @@ class _HomeViewState extends State<HomeView>
                           // logger.i(all);
 
                           //   show GetSnackBar
-
                         },
                         child: Text(LocaleKeys.nav_buttons_home.tr()),
                       ),

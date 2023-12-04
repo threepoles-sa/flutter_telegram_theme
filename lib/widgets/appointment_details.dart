@@ -40,7 +40,9 @@ class AppointmentDetails extends StatelessWidget {
           ),
           verticalSpace,
           Text(
-            '${LocaleKeys.start_time.tr()}: ${DateTimeUtilities.formatDateToTime(date: appointment.startTime,)}',
+            '${LocaleKeys.start_time.tr()}: ${DateTimeUtilities.formatDateToTime(
+              date: appointment.startTime,
+            )}',
             style: textBodyStyle,
           ),
 
@@ -59,7 +61,8 @@ class AppointmentDetails extends StatelessWidget {
                   style: textTitleStyle,
                 ),
                 // Services packages
-                for (ServicesPackage servicesGroup in appointment.servicesPackage)
+                for (ServicesPackage servicesGroup
+                    in appointment.servicesPackage)
                   Column(
                     children: <Widget>[
                       verticalSpace,

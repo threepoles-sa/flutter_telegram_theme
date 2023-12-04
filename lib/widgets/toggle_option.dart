@@ -11,7 +11,9 @@ class ToggleOption extends StatelessWidget {
   final BorderRadius? borderRadius;
 
   const ToggleOption({
-    required this.option, required this.selected, super.key,
+    required this.option,
+    required this.selected,
+    super.key,
     this.color,
     this.minWidth,
     this.enableBorder = false,

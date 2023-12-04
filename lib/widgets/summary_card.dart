@@ -13,7 +13,8 @@ class SummaryCard extends StatelessWidget {
   final double spacing;
 
   const SummaryCard({
-    required this.title, super.key,
+    required this.title,
+    super.key,
     this.description,
     this.backgroundColor,
     this.boxConstraint,
