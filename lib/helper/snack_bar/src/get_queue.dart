@@ -20,11 +20,11 @@ class GetMicrotask {
 }
 
 class GetQueue {
-  final List<_Item> _queue = [];
+  final List<_Item> _queue = <_Item>[];
   bool _active = false;
 
   Future<T> add<T>(Function job) {
-    var completer = Completer<T>();
+    Completer<T> completer = Completer<T>();
     _queue.add(_Item(completer, job));
     _check();
     return completer.future;
@@ -34,10 +34,10 @@ class GetQueue {
     _queue.clear();
   }
 
-  void _check() async {
+  Future<void> _check() async {
     if (!_active && _queue.isNotEmpty) {
       _active = true;
-      var item = _queue.removeAt(0);
+      _Item item = _queue.removeAt(0);
       try {
         item.completer.complete(await item.job());
       } on Exception catch (e) {

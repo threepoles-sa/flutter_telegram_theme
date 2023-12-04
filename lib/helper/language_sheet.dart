@@ -4,7 +4,7 @@ import 'package:get_it/get_it.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
-import 'package:salon_template/helper/CustomBottomSheet.dart';
+import 'package:salon_template/helper/custom_bottom_sheet.dart';
 import 'package:salon_template/services/app_notification/app_notification_services.dart';
 import 'package:salon_template/widgets/toggle_option.dart';
 

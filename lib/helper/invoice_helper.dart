@@ -22,7 +22,7 @@ import 'package:salon_template/data/models/order_filter.dart';
 import 'package:salon_template/data/models/service.dart';
 import 'package:salon_template/data/models/services_package.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
-import 'package:salon_template/helper/CustomSnakBar.dart';
+import 'package:salon_template/helper/custom_snak_bar.dart';
 import 'package:salon_template/utilities/date_time_utils.dart';
 
 abstract class InvoiceHelper {

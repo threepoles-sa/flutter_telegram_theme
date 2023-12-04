@@ -10,8 +10,7 @@ import 'package:salon_template/data/extensions/bloc_build_context_x.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/repositories/authentication_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
-import 'package:salon_template/helper/CustomSnakBar.dart';
-import 'package:salon_template/helper/snack_bar/snack_bar.dart';
+import 'package:salon_template/helper/custom_snak_bar.dart';
 import 'package:salon_template/modules/authentication/login/bloc/login_bloc.dart';
 import 'package:salon_template/routes/app_router.dart';
 import 'package:salon_template/utilities/app_functions.dart';
@@ -31,19 +30,10 @@ class _LoginViewState extends State<LoginView> {
 
   void _submitForm(BuildContext context) {
     if (phoneNumber.length < 9) {
-      GetSnackBar(
-        context: context,
-        messageText: Text(
-          LocaleKeys.you_must_enter_the_phone_number_correctly.tr(),
-          style: context.textTheme.bodyMedium?.copyWith(color: kBlackColor)
-        ),
-        icon: const Icon(Icons.wrap_text_outlined, color: kPrimaryColor),
-        snackPosition: SnackPosition.top,
-        backgroundColor: kPrimaryColorBrighter,
-        margin: const EdgeInsets.all(14),
-        borderRadius: 14,
-        duration: Duration(seconds: 3),
-      ).show();
+      CustomSnackBar.warning(
+        this.context,
+        message: LocaleKeys.you_must_enter_the_phone_number_correctly.tr(),
+      );
       return;
     }
 

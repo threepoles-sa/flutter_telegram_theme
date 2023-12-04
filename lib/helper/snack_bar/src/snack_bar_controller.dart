@@ -3,21 +3,20 @@ import 'dart:math';
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
-import 'package:salon_template/helper/snack_bar/snack_bar.dart';
-
-import 'get_queue.dart';
+import 'package:salon_template/helper/snack_bar/src/get_queue.dart';
+import 'package:salon_template/helper/snack_bar/src/snack_bar.dart';
 
 class SnackbarController {
-  static final _snackBarQueue = _SnackBarQueue();
+  static final _SnackBarQueue _snackBarQueue = _SnackBarQueue();
 
   static bool get isSnackbarBeingShown => _snackBarQueue._isJobInProgress;
-  final key = GlobalKey<GetSnackBarState>();
+  final GlobalKey<GetSnackBarState> key = GlobalKey<GetSnackBarState>();
 
   late Animation<double> _filterBlurAnimation;
   late Animation<Color?> _filterColorAnimation;
 
   final GetSnackBar snackbar;
-  final _transitionCompleter = Completer();
+  final Completer _transitionCompleter = Completer();
 
   late SnackbarStatusCallback? _snackbarStatus;
   late final Alignment? _initialAlignment;
@@ -40,7 +39,7 @@ class SnackbarController {
 
   SnackbarStatus? _currentStatus;
 
-  final _overlayEntries = <OverlayEntry>[];
+  final List<OverlayEntry> _overlayEntries = <OverlayEntry>[];
 
   OverlayState? _overlayState;
 
@@ -61,9 +60,7 @@ class SnackbarController {
   /// Adds GetSnackbar to a view queue.
   /// Only one GetSnackbar will be displayed at a time, and this method returns
   /// a future to when the snackbar disappears.
-  Future<void> show() {
-    return _snackBarQueue._addJob(this);
-  }
+  Future<void> show() => _snackBarQueue._addJob(this);
 
   void _cancelTimer() {
     if (_timer != null && _timer!.isActive) {
@@ -89,7 +86,7 @@ class SnackbarController {
     }
   }
 
-  bool _isTesting = false;
+  final bool _isTesting = false;
 
   void _configureOverlay() {
     _overlayState = _isTesting ? OverlayState() : Overlay.of(snackbar.context);
@@ -104,7 +101,7 @@ class SnackbarController {
 
   void _configureSnackBarDisplay() {
     assert(!_transitionCompleter.isCompleted,
-        'Cannot configure a snackbar after disposing it.');
+        'Cannot configure a snackbar after disposing it.',);
     _controller = _createAnimationController();
     _configureAlignment(snackbar.snackPosition);
     _snackbarStatus = snackbar.snackbarStatus;
@@ -134,7 +131,7 @@ class SnackbarController {
   /// `createAnimationController()`.
   Animation<Alignment> _createAnimation() {
     assert(!_transitionCompleter.isCompleted,
-        'Cannot create a animation from a disposed snackbar');
+        'Cannot create a animation from a disposed snackbar',);
     return AlignmentTween(begin: _initialAlignment, end: _endAlignment).animate(
       CurvedAnimation(
         parent: _controller,
@@ -149,7 +146,7 @@ class SnackbarController {
   /// from this one.
   AnimationController _createAnimationController() {
     assert(!_transitionCompleter.isCompleted,
-        'Cannot create a animationController from a disposed snackbar');
+        'Cannot create a animationController from a disposed snackbar',);
     assert(snackbar.animationDuration >= Duration.zero);
     return AnimationController(
       duration: snackbar.animationDuration,
@@ -158,8 +155,7 @@ class SnackbarController {
     );
   }
 
-  Animation<double> _createBlurFilterAnimation() {
-    return Tween(begin: 0.0, end: snackbar.overlayBlur).animate(
+  Animation<double> _createBlurFilterAnimation() => Tween<double>(begin: 0.0, end: snackbar.overlayBlur).animate(
       CurvedAnimation(
         parent: _controller,
         curve: const Interval(
@@ -169,11 +165,9 @@ class SnackbarController {
         ),
       ),
     );
-  }
 
-  Animation<Color?> _createColorOverlayColor() {
-    return ColorTween(
-            begin: const Color(0x00000000), end: snackbar.overlayColor)
+  Animation<Color?> _createColorOverlayColor() => ColorTween(
+            begin: const Color(0x00000000), end: snackbar.overlayColor,)
         .animate(
       CurvedAnimation(
         parent: _controller,
@@ -184,13 +178,11 @@ class SnackbarController {
         ),
       ),
     );
-  }
 
-  Iterable<OverlayEntry> _createOverlayEntries(Widget child) {
-    return <OverlayEntry>[
-      if (snackbar.overlayBlur > 0.0) ...[
+  Iterable<OverlayEntry> _createOverlayEntries(Widget child) => <OverlayEntry>[
+      if (snackbar.overlayBlur > 0.0) ...<OverlayEntry>[
         OverlayEntry(
-          builder: (context) => GestureDetector(
+          builder: (BuildContext context) => GestureDetector(
             onTap: () {
               if (snackbar.isDismissible && !_onTappedDismiss) {
                 _onTappedDismiss = true;
@@ -199,8 +191,7 @@ class SnackbarController {
             },
             child: AnimatedBuilder(
               animation: _filterBlurAnimation,
-              builder: (context, child) {
-                return BackdropFilter(
+              builder: (BuildContext context, Widget? child) => BackdropFilter(
                   filter: ImageFilter.blur(
                     sigmaX: max(0.001, _filterBlurAnimation.value),
                     sigmaY: max(0.001, _filterBlurAnimation.value),
@@ -209,8 +200,7 @@ class SnackbarController {
                     constraints: const BoxConstraints.expand(),
                     color: _filterColorAnimation.value,
                   ),
-                );
-              },
+                ),
             ),
           ),
           maintainState: false,
@@ -218,7 +208,7 @@ class SnackbarController {
         ),
       ],
       OverlayEntry(
-        builder: (context) => Semantics(
+        builder: (BuildContext context) => Semantics(
           focused: false,
           container: true,
           explicitChildNodes: true,
@@ -233,11 +223,8 @@ class SnackbarController {
         opaque: false,
       ),
     ];
-  }
 
-  Widget _getBodyWidget() {
-    return Builder(builder: (_) {
-      return MouseRegion(
+  Widget _getBodyWidget() => Builder(builder: (_) => MouseRegion(
         onEnter: (_) =>
             snackbar.onHover?.call(snackbar, SnackHoverState.entered),
         onExit: (_) => snackbar.onHover?.call(snackbar, SnackHoverState.exited),
@@ -247,9 +234,7 @@ class SnackbarController {
               : null,
           child: snackbar,
         ),
-      );
-    });
-  }
+      ),);
 
   DismissDirection _getDefaultDismissDirection() {
     if (snackbar.snackPosition == SnackPosition.top) {
@@ -258,16 +243,15 @@ class SnackbarController {
     return DismissDirection.down;
   }
 
-  Widget _getDismissibleSnack(Widget child) {
-    return Dismissible(
+  Widget _getDismissibleSnack(Widget child) => Dismissible(
       direction: snackbar.dismissDirection ?? _getDefaultDismissDirection(),
       resizeDuration: null,
       confirmDismiss: (_) {
         if (_currentStatus == SnackbarStatus.opening ||
             _currentStatus == SnackbarStatus.closing) {
-          return Future.value(false);
+          return Future<bool>.value(false);
         }
-        return Future.value(true);
+        return Future<bool>.value(true);
       },
       key: const Key('dismissible'),
       onDismissed: (_) {
@@ -276,21 +260,20 @@ class SnackbarController {
       },
       child: _getSnackbarContainer(child),
     );
-  }
 
-  Widget _getSnackbarContainer(Widget child) {
-    return Container(
+  Widget _getSnackbarContainer(Widget child) => Container(
       margin: snackbar.margin,
       child: child,
     );
-  }
 
   void _handleStatusChanged(AnimationStatus status) {
     switch (status) {
       case AnimationStatus.completed:
         _currentStatus = SnackbarStatus.open;
         _snackbarStatus?.call(_currentStatus);
-        if (_overlayEntries.isNotEmpty) _overlayEntries.first.opaque = false;
+        if (_overlayEntries.isNotEmpty) {
+          _overlayEntries.first.opaque = false;
+        }
 
         break;
       case AnimationStatus.forward:
@@ -300,7 +283,9 @@ class SnackbarController {
       case AnimationStatus.reverse:
         _currentStatus = SnackbarStatus.closing;
         _snackbarStatus?.call(_currentStatus);
-        if (_overlayEntries.isNotEmpty) _overlayEntries.first.opaque = false;
+        if (_overlayEntries.isNotEmpty) {
+          _overlayEntries.first.opaque = false;
+        }
         break;
       case AnimationStatus.dismissed:
         assert(!_overlayEntries.first.opaque);
@@ -329,13 +314,13 @@ class SnackbarController {
 
   void _removeOverlay() {
     if (!_isTesting) {
-      for (var element in _overlayEntries) {
+      for (OverlayEntry element in _overlayEntries) {
         element.remove();
       }
     }
 
     assert(!_transitionCompleter.isCompleted,
-        'Cannot remove overlay from a disposed snackbar');
+        'Cannot remove overlay from a disposed snackbar',);
     _controller.dispose();
     _overlayEntries.clear();
     _transitionCompleter.complete();
@@ -356,11 +341,13 @@ class SnackbarController {
 }
 
 class _SnackBarQueue {
-  final _queue = GetQueue();
-  final _snackbarList = <SnackbarController>[];
+  final GetQueue _queue = GetQueue();
+  final List<SnackbarController> _snackbarList = <SnackbarController>[];
 
   SnackbarController? get _currentSnackbar {
-    if (_snackbarList.isEmpty) return null;
+    if (_snackbarList.isEmpty) {
+      return null;
+    }
     return _snackbarList.first;
   }
 
@@ -380,7 +367,9 @@ class _SnackBarQueue {
   }
 
   Future<void> _closeCurrentJob() async {
-    if (_currentSnackbar == null) return;
+    if (_currentSnackbar == null) {
+      return;
+    }
     await _currentSnackbar!.close();
   }
 }

@@ -9,14 +9,14 @@ extension BuildContextX on BuildContext {
 
   MediaQueryData get mediaQuery => MediaQuery.of(this);
 
-  // Locale get locale => Localizations.localeOf(this);
-
   String get languageCode => Localizations.localeOf(this).languageCode;
 
   TextDirection get direction => Directionality.of(this);
 
+  /// Returns the [StackRouter] of the current context.
   StackRouter get appRouter => AutoRouter.of(this);
 
+  /// Returns the [ResponsiveBreakpointsData] of the current context.
   ResponsiveBreakpointsData get responsiveBreakpoints =>
       ResponsiveBreakpoints.of(this);
 
