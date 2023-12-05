@@ -2,6 +2,7 @@ import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
 import 'package:salon_template/data/models/app_services.dart';
+import 'package:salon_template/data/models/request_status.dart';
 import 'package:salon_template/data/models/user.dart';
 import 'package:salon_template/data/repositories/authentication_repository.dart';
 
@@ -32,7 +33,7 @@ class LoginBloc extends Bloc<LoginEvent, LoginState> {
     Emitter<LoginState> emit,
   ) async {
     LoginState loginState = state.copyWith(
-      loginStatus: LoginStatus.loading,
+      loginStatus: RequestStatus.loading,
       phoneNumber: event.phoneNumber,
     );
     emit(loginState);
@@ -42,9 +43,9 @@ class LoginBloc extends Bloc<LoginEvent, LoginState> {
 
       // Updating locale data
       GetIt.I<AppServices>().user = const User();
-      emit(loginState.copyWith(loginStatus: LoginStatus.success));
+      emit(loginState.copyWith(loginStatus: RequestStatus.success));
     } on Exception {
-      emit(loginState.copyWith(loginStatus: LoginStatus.failure));
+      emit(loginState.copyWith(loginStatus: RequestStatus.failure));
     }
   }
 }

@@ -1,28 +1,26 @@
 part of 'login_bloc.dart';
 
-enum LoginStatus { initial, loading, success, failure }
-
 class LoginState extends Equatable {
-  final LoginStatus loginStatus;
+  final RequestStatus loginStatus;
   final bool isUserSpecialist;
   final String phoneNumber;
 
-  bool get isLoading => loginStatus == LoginStatus.loading;
+  bool get isLoading => loginStatus == RequestStatus.loading;
 
   const LoginState({
     required this.isUserSpecialist,
     required this.phoneNumber,
-    this.loginStatus = LoginStatus.initial,
+    this.loginStatus = RequestStatus.initial,
   });
 
   const LoginState.empty({
-    this.loginStatus = LoginStatus.initial,
+    this.loginStatus = RequestStatus.initial,
     this.isUserSpecialist = false,
     this.phoneNumber = '',
   });
 
   LoginState copyWith({
-    LoginStatus? loginStatus,
+    RequestStatus? loginStatus,
     bool? isUserSpecialist,
     String? phoneNumber,
   }) =>

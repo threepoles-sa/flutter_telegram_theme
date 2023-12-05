@@ -8,6 +8,7 @@ import 'package:intl_phone_field/phone_number.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/extensions/bloc_build_context_x.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
+import 'package:salon_template/data/models/request_status.dart';
 import 'package:salon_template/data/repositories/authentication_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/custom_snack_bar.dart';
@@ -173,7 +174,7 @@ class _LoginViewState extends State<LoginView> {
               // Login button
               BlocBuilder<LoginBloc, LoginState>(
                 buildWhen: (LoginState previous, LoginState current) {
-                  if (current.loginStatus == LoginStatus.success) {
+                  if (current.loginStatus == RequestStatus.success) {
                     appRouter.push(OtpRoute(phoneNumber: phoneNumber));
                   }
 
