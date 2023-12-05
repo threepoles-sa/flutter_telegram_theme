@@ -5,7 +5,7 @@ import 'package:salon_template/data/models/services_package.dart';
 import 'package:salon_template/data/models/specialist.dart';
 import 'package:salon_template/utilities/date_time_utils.dart';
 
-extension AppointmentList on List<Appointment> {
+extension AppointmentListX on List<Appointment> {
   /// This method responsible to return list separated based on their start time.
   /// Key => String of day
   /// Value => appointment starts in this day

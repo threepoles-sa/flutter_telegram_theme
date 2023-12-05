@@ -2,8 +2,10 @@ import 'package:salon_template/data/models/app_settings.dart';
 import 'package:salon_template/data/models/app_settings_enumerate.dart';
 import 'package:salon_template/data/models/service.dart';
 
-extension AppointmentList on List<Service> {
-  /// This method is responsible to add a service if it does not exist, and removing it if exists before.
+extension ServicesListX on List<Service> {
+  /// Check if the list contains the [service].
+  /// If the [service] is already in the list, remove it.
+  /// If the [service] is not in the list, add it.
   void selectService(Service service) {
     if (contains(service)) {
       remove(service);
@@ -12,6 +14,7 @@ extension AppointmentList on List<Service> {
     }
   }
 
+  /// Return the total price of all services.
   double getTotalPrice() {
     double total = 0;
     for (Service service in this) {
@@ -21,7 +24,10 @@ extension AppointmentList on List<Service> {
   }
 
   /// Sorting service based on most order.
-  /// If the service order equals 0 the sort will based on saved order on the database.
+  /// If the [ServicesOrderOption] is [ServicesOrderOption.custom], sort the list based on the saved arrangement.
+  /// If the [ServicesOrderOption] is not [ServicesOrderOption.custom], sort the list based on the order count.
+  /// If the [ServicesOrderOption] is [ServicesOrderOption.mostSelling], sort the list in descending order of order count.
+  ///
   List<Service> customSort(AppSettings appSettings) {
     if (appSettings.servicesOrderOption == ServicesOrderOption.custom) {
       if (appSettings.serviceOrder.isEmpty) {
@@ -60,6 +66,8 @@ extension AppointmentList on List<Service> {
     }
   }
 
+  /// Get the order of each service.
+  ///
   Map<String, int> getOrderMap() {
     final Map<String, int> output = <String, int>{};
 
@@ -70,6 +78,7 @@ extension AppointmentList on List<Service> {
     return output;
   }
 
+  /// Get active services.
   List<Service> getActive({List<String>? exceptIds}) => (exceptIds != null
           ? where(
               (Service service) =>

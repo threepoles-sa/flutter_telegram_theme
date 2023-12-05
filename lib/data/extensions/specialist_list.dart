@@ -1,6 +1,6 @@
 import 'package:salon_template/data/models/specialist.dart';
 
-extension AppointmentList on List<Specialist> {
+extension SpecialistsListX on List<Specialist> {
   List<Specialist> getActive({List<String>? exceptIds}) => (exceptIds != null
           ? where(
               (Specialist specialist) =>

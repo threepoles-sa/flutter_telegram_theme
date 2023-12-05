@@ -2,7 +2,7 @@ import 'package:salon_template/data/models/app_settings.dart';
 import 'package:salon_template/data/models/app_settings_enumerate.dart';
 import 'package:salon_template/data/models/services_package.dart';
 
-extension AppointmentList on List<ServicesPackage> {
+extension ServicesPackagesX on List<ServicesPackage> {
   /// This method is responsible to add a services package if it does not exist, and removing it if exists before.
   void selectServiceGroup(ServicesPackage servicePackage) {
     if (contains(servicePackage)) {
