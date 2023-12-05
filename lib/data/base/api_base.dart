@@ -4,6 +4,8 @@
 /// It also includes error handling for different types of exceptions that may occur during the requests.
 /// The ApiBaseHelper class uses the DioCacheInterceptor library for caching responses and the Sentry library for error tracking.
 /// The code is organized into different methods for each type of request, making it easy to use and maintain.
+/// The ApiBaseHelper class is used by the ApiHelper class, which is used by the Repository class.
+///
 library;
 
 import 'dart:async';
@@ -27,6 +29,7 @@ class ApiBaseHelper {
 
   /// Constructor
   ApiBaseHelper._(String dir) {
+    // Add cache interceptor.
     _dio.interceptors.add(
       DioCacheInterceptor(
         options: CacheOptions(
@@ -39,8 +42,12 @@ class ApiBaseHelper {
 
   /// Create a singleton instance of ApiBaseHelper
   static Future<ApiBaseHelper> instance() async {
+    // Get the temporary directory using the `path_provider` plugin.
+    // This is where files from the cache are stored.
     final Directory dir = await getTemporaryDirectory();
-    ApiBaseHelper instance = ApiBaseHelper._(dir.path);
+
+    // Create a singleton instance of ApiBaseHelper
+    final ApiBaseHelper instance = ApiBaseHelper._(dir.path);
     return instance;
   }
 
@@ -111,7 +118,6 @@ class ApiBaseHelper {
     Map<String, dynamic>? queryParams,
     data,
   }) async {
-    final Hub hub = Sentry.clone();
     final ISentrySpan transaction = Sentry.startTransaction(
       endpoint,
       method.name,
@@ -132,6 +138,7 @@ class ApiBaseHelper {
       );
       return response;
     } on DioException catch (error, stackTrace) {
+      final Hub hub = Sentry.clone();
       await hub.captureException(
         error,
         stackTrace: stackTrace,

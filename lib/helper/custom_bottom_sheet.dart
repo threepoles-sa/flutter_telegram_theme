@@ -5,15 +5,39 @@ import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/widgets/IndicatorButton.dart';
 
+/// A custom bottom sheet widget that can be shown as a modal bottom sheet.
+///
+/// This widget provides a customizable bottom sheet with various options such as title,
+/// content, confirm button, cancel button, and more. It can be used to display
+/// additional information or gather user input in a modal bottom sheet.
 class CustomBottomSheet {
-  static Future<dynamic> show({
-    required BuildContext context,
-    required Widget content,
+  /// Shows the custom bottom sheet.
+  ///
+  /// parameters:
+  /// - [context] is required and specifies the build context.
+  /// - [widget] is required and specifies the widget to be displayed in the bottom sheet.
+  /// - [title] is optional and specifies the title of the bottom sheet.
+  /// - [isDismissible] is optional and specifies whether the bottom sheet can be dismissed by tapping outside.
+  /// - [enableConfirmButton] is optional and specifies whether the confirm button is enabled.
+  /// - [onConfirm] is optional and specifies the function to be called when the confirm button is pressed.
+  /// - [isConfirmButtonLoading] is optional and specifies whether the confirm button is loading.
+  /// - [confirmText] is optional and specifies the text of the confirm button.
+  /// - [onCancel] is optional and specifies the function to be called when the cancel button is pressed.
+  /// - [cancelText] is optional and specifies the text of the cancel button.
+  /// - [settings] is optional and specifies the route settings for the bottom sheet.
+  /// - [backgroundColor] is optional and specifies the background color of the bottom sheet.
+  /// - [isScrollControlled] is optional and specifies whether the bottom sheet is scroll controlled.
+  /// - [height] is optional and specifies the height of the bottom sheet.
+  ///
+  /// Returns a [Future] that resolves to the value returned by the [showModalBottomSheet] function.
+  static Future<dynamic> show(
+    BuildContext context, {
+    required Widget widget,
     String? title,
     bool? isDismissible,
     bool enableConfirmButton = false,
     Function()? onConfirm,
-    bool? isConfirmButtonLoadin,
+    bool? isConfirmButtonLoading,
     String? confirmText,
     Function()? onCancel,
     String? cancelText,
@@ -96,7 +120,7 @@ class CustomBottomSheet {
                             ),
                           ],
                         ),
-                      Expanded(child: content),
+                      Expanded(child: widget),
                     ],
                   ),
                 ),
@@ -111,7 +135,7 @@ class CustomBottomSheet {
                     child: IndicatorButton(
                       onPressed: onConfirm ?? () {},
                       text: confirmText ?? LocaleKeys.confirm.tr(),
-                      isLoading: isConfirmButtonLoadin ?? false,
+                      isLoading: isConfirmButtonLoading ?? false,
                     ),
                   ),
               ],
@@ -121,4 +145,35 @@ class CustomBottomSheet {
       ),
     );
   }
+
+  /// Shows the custom bottom sheet with full customization.
+  ///
+  /// parameters:
+  /// - [context] is required and specifies the build context.
+  /// - [widget] is required and specifies the widget to be displayed in the bottom sheet.
+  /// - [isDismissible] is optional and specifies whether the bottom sheet can be dismissed by tapping outside.
+  /// - [settings] is optional and specifies the route settings for the bottom sheet.
+  /// - [backgroundColor] is optional and specifies the background color of the bottom sheet.
+  /// - [isScrollControlled] is optional and specifies whether the bottom sheet is scroll controlled.
+  ///
+  /// Returns a [Future] that resolves to the value returned by the [showModalBottomSheet] function.
+  static Future<dynamic> showFullCustomize(
+    BuildContext context, {
+    required Widget widget,
+    bool isDismissible = true,
+    RouteSettings? settings,
+    Color? backgroundColor,
+    bool isScrollControlled = true,
+  }) async =>
+      showModalBottomSheet(
+        isDismissible: isDismissible,
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        useSafeArea: true,
+        context: context,
+        enableDrag: true,
+        isScrollControlled: isScrollControlled,
+        routeSettings: settings,
+        builder: (BuildContext context) => widget,
+      );
 }

@@ -3,6 +3,56 @@ import 'package:salon_template/data/extensions/string_extension.dart';
 
 void main() {
   group('StringExtension', () {
+    test('capitalize should capitalize each word inside string', () {
+      // Arrange
+      const String input = 'your name';
+      const String expectedOutput = 'Your Name';
+
+      // Act
+      final String result = input.capitalize;
+
+      // Assert
+      expect(result, expectedOutput);
+    });
+
+    test('capitalize should not modify string if it is blank', () {
+      // Arrange
+      const String input = '';
+      const String expectedOutput = '';
+
+      // Act
+      final String result = input.capitalize;
+
+      // Assert
+      expect(result, expectedOutput);
+    });
+
+    test(
+        'capitalizeFirst should uppercase first letter inside string and let the others lowercase',
+        () {
+      // Arrange
+      const String input = 'your name';
+      const String expectedOutput = 'Your name';
+
+      // Act
+      final String result = input.capitalizeFirst;
+
+      // Assert
+      expect(result, expectedOutput);
+    });
+
+    test('capitalizeFirst should not modify string if it is blank', () {
+      // Arrange
+      const String input = '';
+      const String expectedOutput = '';
+
+      // Act
+      final String result = input.capitalizeFirst;
+
+      // Assert
+      expect(result, expectedOutput);
+    });
+
     test('isEmail should return true for valid email', () {
       // Arrange
       const String email = 'test@example.com';

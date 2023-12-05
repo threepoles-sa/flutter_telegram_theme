@@ -2,7 +2,7 @@ import 'dart:io';
 
 import 'package:image_picker/image_picker.dart';
 
-class ImagePickerHelper {
+final class ImagePickerHelper {
   ImagePickerHelper._();
 
   static Future<File?> pickImage() async {

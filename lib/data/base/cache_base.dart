@@ -61,11 +61,13 @@ final class CacheBase {
   /// Removes the specified [key] from the cache.
   Future<void> removeKey(String key) async => await _prefs?.remove(key);
 
-  /// Clear all key
-  /// Expect quick_login_settings
+  /// Clear all key.
+  /// Expect quick_login_settings.
+  /// This method is used when the user logs out.
+  ///
   Future<void> removeAllCacheData() async {
     /*
-    * Expect
+    * Except key:
     * quick_login_settings
     * */
     final String quickLoginSettings = getString('quick_login_settings');

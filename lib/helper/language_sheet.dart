@@ -19,7 +19,7 @@ abstract class LanguageSheet {
     final Size size = context.mediaQuery.size;
 
     await CustomBottomSheet.show(
-      context: context,
+      context,
       title: LocaleKeys.change_app_language.tr(),
       height: 250,
       onConfirm: () async {
@@ -36,7 +36,7 @@ abstract class LanguageSheet {
         // Update language in notification
         await AppNotificationsServices.setLanguage(selectedLanguage);
       },
-      content: Center(
+      widget: Center(
         child: ToggleButtons(
           isSelected: <bool>[
             selectedLanguage == 'ar',
