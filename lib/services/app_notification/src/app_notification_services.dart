@@ -9,7 +9,8 @@ class AppNotificationsServices {
   AppNotificationsServices();
 
   // Notification lib
-  static final AwesomeNotifications _awesomeNotifications = AwesomeNotifications();
+  static final AwesomeNotifications _awesomeNotifications =
+      AwesomeNotifications();
 
   /// initialize local notifications service, create channels and groups
   /// setup notifications button actions handlers

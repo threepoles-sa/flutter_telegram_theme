@@ -5,10 +5,14 @@ import 'package:salon_template/utilities/date_time_utils.dart';
 
 extension DateTimeX on DateTime {
   /// Returns time formatted via the user's preferred time format.
-  String get formatTime => DateFormat(GetIt.I<AppServices>().userPreferences.timeFormat).format(this);
+  String get formatTime =>
+      DateFormat(GetIt.I<AppServices>().userPreferences.timeFormat)
+          .format(this);
 
   /// Returns date formatted via the user's preferred date format.
-  String get formatDate => DateFormat(GetIt.I<AppServices>().userPreferences.dateFormat).format(this);
+  String get formatDate =>
+      DateFormat(GetIt.I<AppServices>().userPreferences.dateFormat)
+          .format(this);
 
   /// Formats the [DateTime] to a string with the format of `dd/MM/yyyy`.
   String get formatDateToNumbersType => '$year/$month/$day';
@@ -55,7 +59,6 @@ extension DateTimeX on DateTime {
       year == dateTime.year &&
       hour == dateTime.hour &&
       minute == dateTime.minute;
-
 
   /// Checks if the current [DateTime] is before the second [dateTime] in time.
   bool isAfterInTime(DateTime dateTime) {
