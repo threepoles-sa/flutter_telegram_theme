@@ -1,4 +1,4 @@
-part of 'otp_bloc.dart';
+part of 'otp_cubit.dart';
 
 class OtpState extends Equatable {
   final RequestStatus requestStatus;

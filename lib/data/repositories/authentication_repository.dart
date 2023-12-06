@@ -24,10 +24,10 @@ class AuthenticationRepository {
         const Duration(milliseconds: 300),
         () => _controller.add(AuthenticationStatus.authenticated),
       );
-      return Right(User(name: username));
+      return Right<dynamic, User>(User(name: username));
     } catch (error) {
       logger.e(error);
-      return Left(error);
+      return Left<dynamic, User>(error);
     }
   }
 

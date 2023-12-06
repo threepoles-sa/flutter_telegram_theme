@@ -8,27 +8,22 @@ import 'package:salon_template/data/models/request_status.dart';
 import 'package:salon_template/data/models/user.dart';
 import 'package:salon_template/data/repositories/authentication_repository.dart';
 
-part 'otp_event.dart';
-
 part 'otp_state.dart';
 
-class OtpBloc extends Bloc<OtpEvent, OtpState> {
+class OtpCubit extends Cubit<OtpState> {
   final AuthenticationRepository _authenticationRepository;
 
-  OtpBloc(this._authenticationRepository) : super(const OtpState()) {
-    on<ChangeButtonStatus>(_changeButtonStatus);
-    on<ValidateOtp>(_validateOtp);
-  }
+  OtpCubit(this._authenticationRepository) : super(const OtpState());
 
   /// Changes the status of the button.
-  void _changeButtonStatus(ChangeButtonStatus event, Emitter<OtpState> emit) =>
-      emit(state.copyWith(isButtonEnabled: event.isButtonEnabled));
+  void changeButtonStatus(bool isButtonEnabled) =>
+      emit(state.copyWith(isButtonEnabled: isButtonEnabled));
 
   /// Validates the OTP code.
-  FutureOr<void> _validateOtp(ValidateOtp event, Emitter<OtpState> emit) async {
+  FutureOr<void> validateOtp(String otp) async {
     OtpState otpSate = state.copyWith(
       requestStatus: RequestStatus.loading,
-      otpCode: event.otp,
+      otpCode: otp,
     );
     emit(otpSate);
 

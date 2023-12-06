@@ -10,7 +10,7 @@ import 'package:salon_template/data/extensions/string_extension.dart';
 import 'package:salon_template/data/models/request_status.dart';
 import 'package:salon_template/data/repositories/authentication_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
-import 'package:salon_template/modules/authentication/otp/bloc/otp_bloc.dart';
+import 'package:salon_template/modules/authentication/otp/cubit/otp_cubit.dart';
 import 'package:salon_template/routes/app_router.dart';
 import 'package:salon_template/widgets/IndicatorButton.dart';
 
@@ -23,7 +23,7 @@ class OtpView extends StatelessWidget {
   OtpView({required this.phoneNumber, super.key});
 
   void _submitForm(BuildContext context) =>
-      context.read<OtpBloc>().add(ValidateOtp(otp: otpController.text));
+      context.read<OtpCubit>().validateOtp(otpController.text);
 
   @override
   Widget build(BuildContext context) {
@@ -34,9 +34,9 @@ class OtpView extends StatelessWidget {
     return Scaffold(
       body: Container(
         margin: kScaffoldPadding,
-        child: BlocProvider<OtpBloc>(
+        child: BlocProvider<OtpCubit>(
           create: (BuildContext context) =>
-              OtpBloc(AuthenticationRepository(context.apiBaseHelper)),
+              OtpCubit(AuthenticationRepository(context.apiBaseHelper)),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: <Widget>[
@@ -58,17 +58,15 @@ class OtpView extends StatelessWidget {
               Center(
                 child: Directionality(
                   textDirection: TextDirection.ltr,
-                  child: BlocBuilder<OtpBloc, OtpState>(
+                  child: BlocBuilder<OtpCubit, OtpState>(
                     buildWhen: (OtpState previous, OtpState current) => false,
                     builder: (BuildContext context, OtpState state) => Pinput(
                       submittedPinTheme: kSubmittedPinTheme,
                       focusedPinTheme: kSubmittedPinTheme,
                       // onCompleted: (value) async => await login(),
-                      onChanged: (String value) => context.read<OtpBloc>().add(
-                            ChangeButtonStatus(
-                              isButtonEnabled: value.length == 6,
-                            ),
-                          ),
+                      onChanged: (String value) => context
+                          .read<OtpCubit>()
+                          .changeButtonStatus(value.length == 6),
                       length: 6,
                       defaultPinTheme: kDefaultPinTheme,
                       controller: otpController,
@@ -78,10 +76,11 @@ class OtpView extends StatelessWidget {
               ),
               kVerticalSpace,
 
-              BlocBuilder<OtpBloc, OtpState>(
+              BlocBuilder<OtpCubit, OtpState>(
                 buildWhen: (OtpState previous, OtpState current) {
                   if (current.requestStatus == RequestStatus.success) {
-                    appRouter.push(const NavigationBarRoute());
+                    appRouter.replaceAll(
+                        <PageRouteInfo>[const NavigationBarRoute()]);
                   }
 
                   return current.isButtonEnabled != previous.isButtonEnabled ||

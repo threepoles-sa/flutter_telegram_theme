@@ -12,7 +12,7 @@ import 'package:salon_template/data/models/request_status.dart';
 import 'package:salon_template/data/repositories/authentication_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/custom_snack_bar.dart';
-import 'package:salon_template/modules/authentication/login/bloc/login_bloc.dart';
+import 'package:salon_template/modules/authentication/login/cubit/login_cubit.dart';
 import 'package:salon_template/routes/app_router.dart';
 import 'package:salon_template/utilities/app_functions.dart';
 import 'package:salon_template/widgets/IndicatorButton.dart';
@@ -39,18 +39,14 @@ class _LoginViewState extends State<LoginView> {
     }
 
     if (formKey.currentState?.validate() ?? false) {
-      context.read<LoginBloc>().add(StartLoginEvent(phoneNumber: phoneNumber));
+      context.read<LoginCubit>().startLogin(phoneNumber);
     } else {
       CustomSnackBar.error(this.context);
     }
   }
 
   void _changeAccountType(BuildContext context, bool isUserSpecialist) =>
-      context.read<LoginBloc>().add(
-            ChangeAccountTypeEvent(
-              isUserSpecialist: isUserSpecialist,
-            ),
-          );
+      context.read<LoginCubit>().changeAccountType(isUserSpecialist);
 
   @override
   Widget build(BuildContext context) {
@@ -61,9 +57,9 @@ class _LoginViewState extends State<LoginView> {
     return Scaffold(
       body: Container(
         margin: kScaffoldPadding,
-        child: BlocProvider<LoginBloc>(
+        child: BlocProvider<LoginCubit>(
           create: (BuildContext context) =>
-              LoginBloc(AuthenticationRepository(context.apiBaseHelper)),
+              LoginCubit(AuthenticationRepository(context.apiBaseHelper)),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisAlignment: MainAxisAlignment.center,
@@ -122,7 +118,7 @@ class _LoginViewState extends State<LoginView> {
               kVerticalSpace,
 
               // Account type
-              BlocBuilder<LoginBloc, LoginState>(
+              BlocBuilder<LoginCubit, LoginState>(
                 buildWhen: (LoginState previous, LoginState current) =>
                     previous.isUserSpecialist != current.isUserSpecialist,
                 builder: (BuildContext context, LoginState state) => Center(
@@ -172,7 +168,7 @@ class _LoginViewState extends State<LoginView> {
               const Spacer(),
 
               // Login button
-              BlocBuilder<LoginBloc, LoginState>(
+              BlocBuilder<LoginCubit, LoginState>(
                 buildWhen: (LoginState previous, LoginState current) {
                   if (current.loginStatus == RequestStatus.success) {
                     appRouter.push(OtpRoute(phoneNumber: phoneNumber));
