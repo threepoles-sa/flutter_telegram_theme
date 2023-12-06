@@ -7,6 +7,7 @@ import 'package:salon_template/data/models/purchase.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/widgets/CustomListTile.dart';
 
+/// The [PurchaseCard] widget represents a purchase card of a purchased invoice.
 class PurchaseCard extends StatelessWidget {
   final Purchase purchase;
   final Function()? onPress;

@@ -1,6 +1,7 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:get_it/get_it.dart';
-import 'package:intl/intl.dart';
 import 'package:salon_template/data/models/app_services.dart';
+import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/utilities/date_time_utils.dart';
 
 extension DateTimeX on DateTime {
@@ -13,6 +14,22 @@ extension DateTimeX on DateTime {
   String get formatDate =>
       DateFormat(GetIt.I<AppServices>().userPreferences.dateFormat)
           .format(this);
+
+  /// Returns date formatted via the user's preferred time format.
+  String formatDateToTime({
+    bool onlyAr = false,
+  }) {
+    final String timeFormat = GetIt.I<AppServices>().userPreferences.timeFormat;
+    return onlyAr
+        ? DateFormat(timeFormat)
+            .format(this)
+            .replaceFirst('AM', 'ص')
+            .replaceFirst('PM', 'م')
+        : DateFormat(timeFormat)
+            .format(this)
+            .replaceFirst('AM', LocaleKeys.am.tr())
+            .replaceFirst('PM', LocaleKeys.pm.tr());
+  }
 
   /// Formats the [DateTime] to a string with the format of `dd/MM/yyyy`.
   String get formatDateToNumbersType => '$year/$month/$day';

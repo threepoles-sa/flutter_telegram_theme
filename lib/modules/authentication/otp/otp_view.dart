@@ -80,7 +80,7 @@ class OtpView extends StatelessWidget {
                 buildWhen: (OtpState previous, OtpState current) {
                   if (current.requestStatus == RequestStatus.success) {
                     appRouter.replaceAll(
-                        <PageRouteInfo>[const NavigationBarRoute()]);
+                        <PageRouteInfo>[const NavigationBarRoute()],);
                   }
 
                   return current.isButtonEnabled != previous.isButtonEnabled ||

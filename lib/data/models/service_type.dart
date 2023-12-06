@@ -4,7 +4,7 @@ part 'freezed/service_type.freezed.dart';
 
 part 'service_type.g.dart';
 
-@freezed
+/// The [ServiceType] class represents the available service types on the database of the platform(Sharik).
 class ServiceType with _$ServiceType {
   const factory ServiceType({
     required String id,

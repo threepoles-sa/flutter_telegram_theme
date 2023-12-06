@@ -6,6 +6,7 @@ import 'package:salon_template/data/models/product.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/widgets/CustomListTile.dart';
 
+/// The [ProductCard] widget represents a product card of purchased products.
 class ProductCard extends StatelessWidget {
   final Product product;
   final Function()? onPress;
