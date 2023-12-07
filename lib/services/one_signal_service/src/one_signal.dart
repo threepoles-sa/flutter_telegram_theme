@@ -1,0 +1,63 @@
+import 'package:flutter/foundation.dart';
+import 'package:onesignal_flutter/onesignal_flutter.dart';
+import 'package:onesignal_flutter/src/user.dart';
+import 'package:salon_template/constants/env.dart';
+
+final class OneSignalService {
+  static final OneSignalNotifications notificationManager =
+      OneSignal.Notifications;
+  static final OneSignalUser userManager = OneSignal.User;
+
+  /// Initialize the OneSignal service.
+  static Future<void> init() async {
+    // Initialization of the OneSignal service.
+    OneSignal.initialize(Env.oneSignalKey);
+
+    // The promptForPushNotificationsWithUserResponse function will show the iOS or Android push notification prompt. We recommend removing the following code and instead using an In-App Message to prompt for notification permission
+    notificationManager.requestPermission(true);
+
+    if (kDebugMode) {
+      await OneSignal.Debug.setLogLevel(OSLogLevel.debug);
+      await loginUser('test_devices');
+      await setUserData(email: 'test@test.com', phoneNumber: '+9661234567890');
+    }
+  }
+
+  /// This method will register your device with OneSignal.
+  /// You should call this method after you get a user ID from the backend.
+  ///
+  static Future<void> loginUser(String userId) async => OneSignal.login(userId);
+
+  /// This method will unregister your device with OneSignal.
+  /// You should call this method after you logout the user.
+  ///
+  static Future<void> logoutUser() async => OneSignal.logout();
+
+  /// This method will set the user's email and phone number.
+  ///
+  static Future<void> setUserData({String? email, String? phoneNumber}) async {
+    if (email != null) {
+      await userManager.addEmail(email);
+    }
+
+    if (phoneNumber != null) {
+      await userManager.addSms(phoneNumber);
+    }
+  }
+
+  /// Set app language.
+  ///
+  static Future<void> setLanguage(String language) async {
+    await userManager.setLanguage(language);
+  }
+
+  /// Set app tags.
+  ///
+  static Future<void> addTags(Map<String, dynamic> tags) async =>
+      userManager.addTags(tags);
+
+  /// Remove app tags.
+  ///
+  static Future<void> removeTags(List<String> tags) async =>
+      userManager.removeTags(tags);
+}
