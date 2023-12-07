@@ -13,7 +13,6 @@ import 'package:salon_template/helper/bloc_observer.dart';
 import 'package:salon_template/modules/app/app.dart';
 import 'package:salon_template/routes/app_router.dart';
 import 'package:salon_template/services/app_notification/src/app_notification_services.dart';
-import 'package:salon_template/services/one_signal.dart';
 import 'package:salon_template/services/one_signal_service.dart';
 import 'package:sentry_flutter/sentry_flutter.dart';
 
