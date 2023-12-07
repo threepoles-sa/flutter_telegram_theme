@@ -7,7 +7,7 @@ import 'package:salon_template/data/models/service_type.dart';
 import 'package:salon_template/data/models/specialist.dart';
 import 'package:salon_template/data/models/user.dart';
 import 'package:salon_template/data/models/user_preferences.dart';
-import 'package:salon_template/services/one_signal.dart';
+import 'package:salon_template/services/one_signal_service.dart';
 
 /// This file contains the abstract class `AppServices` and its implementation `AppServicesImplementation`.
 /// `AppServices` defines the methods and properties required for managing the application services.

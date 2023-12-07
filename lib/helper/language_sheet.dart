@@ -7,7 +7,7 @@ import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
 import 'package:salon_template/services/app_notification/src/app_notification_services.dart';
-import 'package:salon_template/services/one_signal.dart';
+import 'package:salon_template/services/one_signal_service.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
 import 'package:salon_template/widgets/sheet_header.dart';
 import 'package:salon_template/widgets/toggle_option.dart';
