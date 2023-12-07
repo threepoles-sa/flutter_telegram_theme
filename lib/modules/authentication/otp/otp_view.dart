@@ -12,7 +12,7 @@ import 'package:salon_template/data/repositories/authentication_repository.dart'
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/modules/authentication/otp/cubit/otp_cubit.dart';
 import 'package:salon_template/routes/app_router.dart';
-import 'package:salon_template/widgets/IndicatorButton.dart';
+import 'package:salon_template/widgets/indicator_button.dart';
 
 @RoutePage()
 class OtpView extends StatelessWidget {

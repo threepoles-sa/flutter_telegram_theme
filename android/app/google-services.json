@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "348163969912",
+    "project_id": "test-project-a3fc2",
+    "storage_bucket": "test-project-a3fc2.appspot.com"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:348163969912:android:505c34cf091e1473162e8d",
+        "android_client_info": {
+          "package_name": "com.example.salon_template"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDtfF-uB-V_MCZQxek18oSMOyXttWRgsxY"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

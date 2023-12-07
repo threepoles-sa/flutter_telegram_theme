@@ -13,6 +13,7 @@ import 'package:salon_template/helper/bloc_observer.dart';
 import 'package:salon_template/modules/app/app.dart';
 import 'package:salon_template/routes/app_router.dart';
 import 'package:salon_template/services/app_notification/src/app_notification_services.dart';
+import 'package:salon_template/services/one_signal_service/src/one_signal.dart';
 import 'package:sentry_flutter/sentry_flutter.dart';
 
 /// The main entry point of the application.
@@ -25,17 +26,10 @@ void main() async {
   await EasyLocalization.ensureInitialized();
   await AppNotificationsServices.init();
 
-  Bloc.observer = SimpleBlocObserver();
-
-  // if (kDebugMode) {
-  //   // Remove this method to stop OneSignal Debugging
-  //   OneSignal.Debug.setLogLevel(OSLogLevel.verbose);
-  // }
-
   /* Initializing OneSignal */
-  // OneSignal.initialize(Env.oneSignalKey);
-  // // The promptForPushNotificationsWithUserResponse function will show the iOS or Android push notification prompt. We recommend removing the following code and instead using an In-App Message to prompt for notification permission
-  // OneSignal.Notifications.requestPermission(true);
+  OneSignalService.init();
+
+  Bloc.observer = SimpleBlocObserver();
 
   final ApiBaseHelper apiBaseHelper = await ApiBaseHelper.instance();
   final CacheBase cacheBase = await CacheBase.getInstance();

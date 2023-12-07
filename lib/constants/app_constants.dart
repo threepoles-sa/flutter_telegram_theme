@@ -356,9 +356,9 @@ final Center kBottomSheetTopLine = Center(
   child: Padding(
     padding: const EdgeInsets.only(top: 13),
     child: Container(
-      decoration: kContainerCircleDecoration.copyWith(color: kGrayColor),
+      decoration: kContainerCircleDecoration.copyWith(color: kLightGrayColor),
       height: 5,
-      width: 80,
+      width: 50,
     ),
   ),
 );

@@ -9,7 +9,7 @@ import 'package:salon_template/data/models/request_status.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/modules/order_management/bloc/order_management_bloc.dart';
 
-import 'package:salon_template/widgets/IndicatorButton.dart';
+import 'package:salon_template/widgets/indicator_button.dart';
 
 @RoutePage()
 class OrderManagementView extends StatefulWidget {

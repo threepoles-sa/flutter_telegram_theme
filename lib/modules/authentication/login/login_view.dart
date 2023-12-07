@@ -12,10 +12,11 @@ import 'package:salon_template/data/models/request_status.dart';
 import 'package:salon_template/data/repositories/authentication_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/custom_snack_bar.dart';
+import 'package:salon_template/helper/language_sheet.dart';
 import 'package:salon_template/modules/authentication/login/cubit/login_cubit.dart';
 import 'package:salon_template/routes/app_router.dart';
 import 'package:salon_template/utilities/app_functions.dart';
-import 'package:salon_template/widgets/IndicatorButton.dart';
+import 'package:salon_template/widgets/indicator_button.dart';
 
 @RoutePage()
 class LoginView extends StatefulWidget {
@@ -64,6 +65,16 @@ class _LoginViewState extends State<LoginView> {
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisAlignment: MainAxisAlignment.center,
             children: <Widget>[
+              // Language button
+              Align(
+                alignment: Alignment.topRight,
+                child: IconButton(
+                  onPressed: () =>
+                      LanguageSheet.show(context, context.languageCode),
+                  icon: const Icon(Icons.language),
+                ),
+              ),
+
               // Page title
               const Spacer(),
               Text(LocaleKeys.welcome_back.tr(), style: textTheme.titleLarge),

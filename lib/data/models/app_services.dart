@@ -7,6 +7,7 @@ import 'package:salon_template/data/models/service_type.dart';
 import 'package:salon_template/data/models/specialist.dart';
 import 'package:salon_template/data/models/user.dart';
 import 'package:salon_template/data/models/user_preferences.dart';
+import 'package:salon_template/services/one_signal_service/src/one_signal.dart';
 
 /// This file contains the abstract class `AppServices` and its implementation `AppServicesImplementation`.
 /// `AppServices` defines the methods and properties required for managing the application services.
@@ -59,6 +60,9 @@ class AppServicesImplementation extends AppServices {
 
     // Updating user id in cache object
     appSettingsCache = appSettingsCache.copyWith(userId: user.id ?? '');
+
+    // Updating user data in app services
+    OneSignalService.setUserData(phoneNumber: user.phoneNumber);
   }
 
   @override
