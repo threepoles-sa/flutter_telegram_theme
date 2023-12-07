@@ -3,7 +3,8 @@ import 'package:flutter/material.dart';
 
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
-import 'package:salon_template/widgets/IndicatorButton.dart';
+import 'package:salon_template/widgets/indicator_button.dart';
+import 'package:salon_template/widgets/sheet_header.dart';
 
 /// A custom bottom sheet widget that can be shown as a modal bottom sheet.
 ///
@@ -18,9 +19,8 @@ class CustomBottomSheet {
   /// - [widget] is required and specifies the widget to be displayed in the bottom sheet.
   /// - [title] is optional and specifies the title of the bottom sheet.
   /// - [isDismissible] is optional and specifies whether the bottom sheet can be dismissed by tapping outside.
-  /// - [enableConfirmButton] is optional and specifies whether the confirm button is enabled.
-  /// - [onConfirm] is optional and specifies the function to be called when the confirm button is pressed.
-  /// - [isConfirmButtonLoading] is optional and specifies whether the confirm button is loading.
+  /// - [onConfirm] is optional and specifies the function to be called when the confirm button is pressed. if null, the confirm button will not be displayed.
+  /// - [isConfirmButtonLoading] is optional and specifies whether the confirm button is loading. if true, the confirm button will be disabled.
   /// - [confirmText] is optional and specifies the text of the confirm button.
   /// - [onCancel] is optional and specifies the function to be called when the cancel button is pressed.
   /// - [cancelText] is optional and specifies the text of the cancel button.
@@ -35,7 +35,6 @@ class CustomBottomSheet {
     required Widget widget,
     String? title,
     bool? isDismissible,
-    bool enableConfirmButton = false,
     Function()? onConfirm,
     bool? isConfirmButtonLoading,
     String? confirmText,
@@ -83,42 +82,17 @@ class CustomBottomSheet {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.end,
               children: <Widget>[
-                kBottomSheetTopLine,
-
                 Flexible(
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: <Widget>[
                       if (title != null)
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: <Widget>[
-                            FittedBox(
-                              fit: BoxFit.scaleDown,
-                              child: Text(
-                                title,
-                                softWrap: false,
-                                style:
-                                    Theme.of(context).textTheme.headlineSmall,
-                              ),
-                            ),
-                            const Spacer(),
-                            Padding(
-                              padding: actionPadding,
-                              child: GestureDetector(
-                                onTap: onCancel ??
-                                    () {
-                                      Navigator.pop(context);
-                                    },
-                                child: Text(
-                                  cancelText ?? LocaleKeys.cancel.tr(),
-                                  softWrap: false,
-                                  style: kTextButtonStyle,
-                                ),
-                              ),
-                            ),
-                          ],
+                        SheetHeader(
+                          title: title,
+                          onCancel: onCancel,
+                          cancelText: cancelText,
+                          actionPadding: actionPadding,
                         ),
                       Expanded(child: widget),
                     ],
@@ -129,11 +103,11 @@ class CustomBottomSheet {
                 // */
                 // */
                 // if (enableConfirmButton) const Spacer(),
-                if (enableConfirmButton)
+                if (onConfirm != null)
                   Padding(
                     padding: actionPadding,
                     child: IndicatorButton(
-                      onPressed: onConfirm ?? () {},
+                      onPressed: onConfirm,
                       text: confirmText ?? LocaleKeys.confirm.tr(),
                       isLoading: isConfirmButtonLoading ?? false,
                     ),
