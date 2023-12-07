@@ -49,12 +49,12 @@ dependencies:
   responsive_grid_list: ^1.4.0
   cached_network_image: ^3.3.0
   contained_tab_bar_view: ^0.8.0
-  animations: ^2.0.8
+  animations: ^2.0.10
   image_picker: ^1.0.4
   flutter_offline: ^3.0.0
   showcaseview: ^2.0.3
   responsive_framework: ^1.1.1
-  flutter_native_splash: ^2.3.6
+  flutter_native_splash: ^2.3.8
 
   # Networking Libraries
   dio: ^5.4.0
