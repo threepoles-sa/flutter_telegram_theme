@@ -8,7 +8,7 @@ final class OneSignalService {
       OneSignal.Notifications;
   static final OneSignalUser userManager = OneSignal.User;
 
-  static const String userTypeKey = 'user_type';
+  static const String userTypeTagKey = 'user_type';
 
   /// Initialize the OneSignal service.
   static Future<void> init() async {

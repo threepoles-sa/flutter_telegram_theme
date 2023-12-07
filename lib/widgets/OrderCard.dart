@@ -11,8 +11,6 @@ class OrderCard extends StatelessWidget {
   final String specialistName;
   final Function()? onPress;
 
-  final BorderRadius radius = const BorderRadius.all(Radius.circular(kRadius));
-
   const OrderCard({
     required this.appointment,
     required this.specialistName,
@@ -84,6 +82,7 @@ class OrderCard extends StatelessWidget {
     final bool isLtr = context.direction == TextDirection.ltr;
     final String languageCode = WidgetsBinding.instance.platformDispatcher.views
         .first.platformDispatcher.locale.languageCode;
+    const BorderRadius radius = BorderRadius.all(Radius.circular(kRadius));
 
     // badge variables
     Color badgeColor = kPrimaryColorBrighter;
