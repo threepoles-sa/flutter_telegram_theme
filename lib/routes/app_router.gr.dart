@@ -44,8 +44,8 @@ abstract class _$AppRouter extends RootStackRouter {
       return AutoRoutePage<dynamic>(
         routeData: routeData,
         child: OtpView(
-          key: args.key,
           phoneNumber: args.phoneNumber,
+          key: args.key,
         ),
       );
     },
@@ -112,14 +112,14 @@ class OrderManagementRoute extends PageRouteInfo<void> {
 /// [OtpView]
 class OtpRoute extends PageRouteInfo<OtpRouteArgs> {
   OtpRoute({
-    Key? key,
     required String phoneNumber,
+    Key? key,
     List<PageRouteInfo>? children,
   }) : super(
           OtpRoute.name,
           args: OtpRouteArgs(
-            key: key,
             phoneNumber: phoneNumber,
+            key: key,
           ),
           initialChildren: children,
         );
@@ -131,16 +131,16 @@ class OtpRoute extends PageRouteInfo<OtpRouteArgs> {
 
 class OtpRouteArgs {
   const OtpRouteArgs({
-    this.key,
     required this.phoneNumber,
+    this.key,
   });
-
-  final Key? key;
 
   final String phoneNumber;
 
+  final Key? key;
+
   @override
   String toString() {
-    return 'OtpRouteArgs{key: $key, phoneNumber: $phoneNumber}';
+    return 'OtpRouteArgs{phoneNumber: $phoneNumber, key: $key}';
   }
 }

@@ -7,7 +7,6 @@ part of 'salon.dart';
 // **************************************************************************
 
 Salon _$SalonFromJson(Map<String, dynamic> json) => Salon(
-      id: json['id'] as String?,
       name: json['name'] as String,
       imagePath: json['imagePath'] as String,
       isAvailable: json['isAvailable'] as bool,
@@ -26,9 +25,10 @@ Salon _$SalonFromJson(Map<String, dynamic> json) => Salon(
       commercialRegisterUrl: json['commercialRegisterUrl'] as String,
       lastOrder: json['lastOrder'] as int,
       isUserSetup: json['isUserSetup'] as bool,
+      id: json['id'] as String?,
       birthday: json['birthday'] as String?,
       salonSettings: (json['salonSettings'] as Map<String, dynamic>?)?.map(
-        (String k, e) => MapEntry(k, e as bool),
+        (k, e) => MapEntry(k, e as bool),
       ),
     );
 

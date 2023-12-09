@@ -20,10 +20,10 @@ Supplier _$SupplierFromJson(Map<String, dynamic> json) {
 
 /// @nodoc
 mixin _$Supplier {
-  String? get id => throw _privateConstructorUsedError;
   String get name => throw _privateConstructorUsedError;
   String get phoneNumber => throw _privateConstructorUsedError;
   String get salonId => throw _privateConstructorUsedError;
+  String? get id => throw _privateConstructorUsedError;
 
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
   @JsonKey(ignore: true)
@@ -36,7 +36,7 @@ abstract class $SupplierCopyWith<$Res> {
   factory $SupplierCopyWith(Supplier value, $Res Function(Supplier) then) =
       _$SupplierCopyWithImpl<$Res, Supplier>;
   @useResult
-  $Res call({String? id, String name, String phoneNumber, String salonId});
+  $Res call({String name, String phoneNumber, String salonId, String? id});
 }
 
 /// @nodoc
@@ -52,16 +52,12 @@ class _$SupplierCopyWithImpl<$Res, $Val extends Supplier>
   @pragma('vm:prefer-inline')
   @override
   $Res call({
-    Object? id = freezed,
     Object? name = null,
     Object? phoneNumber = null,
     Object? salonId = null,
+    Object? id = freezed,
   }) {
     return _then(_value.copyWith(
-      id: freezed == id
-          ? _value.id
-          : id // ignore: cast_nullable_to_non_nullable
-              as String?,
       name: null == name
           ? _value.name
           : name // ignore: cast_nullable_to_non_nullable
@@ -74,6 +70,10 @@ class _$SupplierCopyWithImpl<$Res, $Val extends Supplier>
           ? _value.salonId
           : salonId // ignore: cast_nullable_to_non_nullable
               as String,
+      id: freezed == id
+          ? _value.id
+          : id // ignore: cast_nullable_to_non_nullable
+              as String?,
     ) as $Val);
   }
 }
@@ -86,7 +86,7 @@ abstract class _$$SupplierImplCopyWith<$Res>
       __$$SupplierImplCopyWithImpl<$Res>;
   @override
   @useResult
-  $Res call({String? id, String name, String phoneNumber, String salonId});
+  $Res call({String name, String phoneNumber, String salonId, String? id});
 }
 
 /// @nodoc
@@ -100,16 +100,12 @@ class __$$SupplierImplCopyWithImpl<$Res>
   @pragma('vm:prefer-inline')
   @override
   $Res call({
-    Object? id = freezed,
     Object? name = null,
     Object? phoneNumber = null,
     Object? salonId = null,
+    Object? id = freezed,
   }) {
     return _then(_$SupplierImpl(
-      id: freezed == id
-          ? _value.id
-          : id // ignore: cast_nullable_to_non_nullable
-              as String?,
       name: null == name
           ? _value.name
           : name // ignore: cast_nullable_to_non_nullable
@@ -122,6 +118,10 @@ class __$$SupplierImplCopyWithImpl<$Res>
           ? _value.salonId
           : salonId // ignore: cast_nullable_to_non_nullable
               as String,
+      id: freezed == id
+          ? _value.id
+          : id // ignore: cast_nullable_to_non_nullable
+              as String?,
     ));
   }
 }
@@ -130,26 +130,26 @@ class __$$SupplierImplCopyWithImpl<$Res>
 @JsonSerializable()
 class _$SupplierImpl implements _Supplier {
   const _$SupplierImpl(
-      {this.id,
-      required this.name,
+      {required this.name,
       required this.phoneNumber,
-      required this.salonId});
+      required this.salonId,
+      this.id});
 
   factory _$SupplierImpl.fromJson(Map<String, dynamic> json) =>
       _$$SupplierImplFromJson(json);
 
-  @override
-  final String? id;
   @override
   final String name;
   @override
   final String phoneNumber;
   @override
   final String salonId;
+  @override
+  final String? id;
 
   @override
   String toString() {
-    return 'Supplier(id: $id, name: $name, phoneNumber: $phoneNumber, salonId: $salonId)';
+    return 'Supplier(name: $name, phoneNumber: $phoneNumber, salonId: $salonId, id: $id)';
   }
 
   @override
@@ -157,16 +157,16 @@ class _$SupplierImpl implements _Supplier {
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is _$SupplierImpl &&
-            (identical(other.id, id) || other.id == id) &&
             (identical(other.name, name) || other.name == name) &&
             (identical(other.phoneNumber, phoneNumber) ||
                 other.phoneNumber == phoneNumber) &&
-            (identical(other.salonId, salonId) || other.salonId == salonId));
+            (identical(other.salonId, salonId) || other.salonId == salonId) &&
+            (identical(other.id, id) || other.id == id));
   }
 
   @JsonKey(ignore: true)
   @override
-  int get hashCode => Object.hash(runtimeType, id, name, phoneNumber, salonId);
+  int get hashCode => Object.hash(runtimeType, name, phoneNumber, salonId, id);
 
   @JsonKey(ignore: true)
   @override
@@ -184,22 +184,22 @@ class _$SupplierImpl implements _Supplier {
 
 abstract class _Supplier implements Supplier {
   const factory _Supplier(
-      {final String? id,
-      required final String name,
+      {required final String name,
       required final String phoneNumber,
-      required final String salonId}) = _$SupplierImpl;
+      required final String salonId,
+      final String? id}) = _$SupplierImpl;
 
   factory _Supplier.fromJson(Map<String, dynamic> json) =
       _$SupplierImpl.fromJson;
 
-  @override
-  String? get id;
   @override
   String get name;
   @override
   String get phoneNumber;
   @override
   String get salonId;
+  @override
+  String? get id;
   @override
   @JsonKey(ignore: true)
   _$$SupplierImplCopyWith<_$SupplierImpl> get copyWith =>

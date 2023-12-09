@@ -7,8 +7,7 @@ part of 'user_preferences.dart';
 // **************************************************************************
 
 _$UserPreferencesImpl _$$UserPreferencesImplFromJson(
-  Map<String, dynamic> json,
-) =>
+        Map<String, dynamic> json) =>
     _$UserPreferencesImpl(
       language: json['language'] as String? ?? 'ar',
       dateFormat: json['dateFormat'] as String? ?? kDefaultDateTimeFormat,
@@ -16,8 +15,7 @@ _$UserPreferencesImpl _$$UserPreferencesImplFromJson(
     );
 
 Map<String, dynamic> _$$UserPreferencesImplToJson(
-  _$UserPreferencesImpl instance,
-) =>
+        _$UserPreferencesImpl instance) =>
     <String, dynamic>{
       'language': instance.language,
       'dateFormat': instance.dateFormat,
