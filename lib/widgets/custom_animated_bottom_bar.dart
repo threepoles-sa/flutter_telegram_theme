@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'package:salon_template/constants/app_constants.dart';
 
+@immutable
 class CustomAnimatedBottomBar extends StatelessWidget {
   final int selectedIndex;
   final double iconSize;
@@ -36,8 +37,9 @@ class CustomAnimatedBottomBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final Color bgColor =
-        backgroundColor ?? Theme.of(context).bottomAppBarColor;
+    final Color bgColor = backgroundColor ??
+        Theme.of(context).bottomAppBarTheme.color ??
+        Colors.white;
 
     return Material(
       elevation: showElevation ? 10 : 0,

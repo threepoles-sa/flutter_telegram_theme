@@ -1,6 +1,7 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'package:responsive_framework/responsive_breakpoints.dart';
+import 'package:showcaseview/showcaseview.dart';
 
 extension BuildContextX on BuildContext {
   ThemeData get appTheme => Theme.of(this);
@@ -28,4 +29,17 @@ extension BuildContextX on BuildContext {
 
   /// Is the current device a desktop?
   bool get isDesktop => ResponsiveBreakpoints.of(this).isDesktop;
+
+  /// Start [ShowCaseWidget] with [ShowCaseWidget.of(context).startShowCase] method, the parameter is a list of [GlobalKey]s, of the widgets you want to showcase.
+  void startShowCase(List<GlobalKey> widgetKeys) =>
+      ShowCaseWidget.of(this).startShowCase(widgetKeys);
+
+  /// Show next [ShowCaseWidget] with [ShowCaseWidget.of(context).next] method.
+  void nextShowCase() => ShowCaseWidget.of(this).next();
+
+  /// Show previous [ShowCaseWidget] with [ShowCaseWidget.of(context).previous] method.
+  void previousShowCase() => ShowCaseWidget.of(this).previous();
+
+  /// Dismiss all current [ShowCaseWidget]s with [ShowCaseWidget.of(context).dismiss] method.
+  void dismissAllShowCase() => ShowCaseWidget.of(this).dismiss();
 }

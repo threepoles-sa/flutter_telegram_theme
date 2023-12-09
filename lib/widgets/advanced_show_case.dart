@@ -9,9 +9,17 @@ import 'package:showcaseview/showcaseview.dart';
 class AdvancedShowCase extends StatelessWidget {
   @override
   final GlobalKey key;
+
+  /// The height of the showcase view.
   final double? height;
+
+  /// The width of the showcase view.
   final double? width;
+
+  /// The custom widget to be showcased.
   final Widget showCaseWidget;
+
+  /// The child widget to be displayed.
   final Widget child;
 
   /// Constructs an AdvancedShowCase instance.

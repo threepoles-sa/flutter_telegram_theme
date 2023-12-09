@@ -1,3 +1,4 @@
+import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/models/app_settings_enumerate.dart';
 
 class AppSettings {
@@ -15,7 +16,7 @@ class AppSettings {
 
   /// This variable for check if the user see all showcases in the application
   /// Key is page route name : Value referees to if the user saw showcase or not
-  Map<String, bool>? showcasesCheck;
+  final Map<String, Map<String, bool>> showcasesCheck;
 
   AppSettings({
     this.servicesOrderOption = ServicesOrderOption.mostSelling,
@@ -23,7 +24,7 @@ class AppSettings {
     Map<String, int>? servicePackageOrder,
     Map<String, int>? serviceCounter,
     Map<String, int>? servicePackageCounter,
-    this.showcasesCheck,
+    this.showcasesCheck = kShowCases,
   }) {
     // Services order variables
     this.serviceOrder = serviceOrder ?? <String, int>{};
@@ -41,7 +42,7 @@ class AppSettings {
       servicePackageOrder.isEmpty &&
       serviceCounter.isEmpty &&
       servicePackageCounter.isEmpty &&
-      showcasesCheck == null;
+      showcasesCheck.isEmpty;
 
   @override
   bool operator ==(Object other) =>
@@ -74,7 +75,7 @@ class AppSettings {
     Map<String, int>? servicePackageOrder,
     Map<String, int>? serviceCounter,
     Map<String, int>? servicePackageCounter,
-    Map<String, bool>? showcasesCheck,
+    Map<String, Map<String, bool>>? showcasesCheck,
   }) =>
       AppSettings(
         servicesOrderOption: servicesOrderOption ?? this.servicesOrderOption,

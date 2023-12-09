@@ -5,7 +5,7 @@ import 'package:salon_template/data/models/salon.dart';
 import 'package:salon_template/data/models/specialist.dart';
 import 'package:salon_template/utilities/date_time_utils.dart';
 
-extension PurchasesInvoiceList on List<Purchase> {
+extension PurchasesInvoiceListX on List<Purchase> {
   /// This method responsible to return list separated based on their start time.
   /// Key => String of day
   /// Value => purchase starts in this day
