@@ -6,7 +6,10 @@
 library;
 
 enum ServicesOrderOption {
+  /// Order services by most selling
   mostSelling('most_selling'),
+
+  /// Order services by custom order (user defined)
   custom('custom');
 
   const ServicesOrderOption(this.value);
@@ -32,10 +35,24 @@ enum TimeFormats {
   final String value;
 }
 
+/// Enumeration of different date formats.
+/// Each format is represented as a string.
+/// Example usage:
+/// ```
+/// DateFormat format = DateFormat.yyyyMMdd;
+/// String formattedDate = format.format(DateTime.now());
+/// ```
 enum DateFormats {
+  /// Format: yyyy-MM-dd
   yyyyMMdd('yyyy-MM-dd'),
+
+  /// Format: MM/dd/yyyy
   MMddyyyy('MM/dd/yyyy'),
+
+  /// Format: MMM d, yyyy
   MMMdyyyy('MMM d, yyyy'),
+
+  /// Format: dd-MM-yyyy
   ddMMyyyy('dd-MM-yyyy');
 
   const DateFormats(this.value);

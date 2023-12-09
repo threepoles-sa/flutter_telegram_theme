@@ -6,6 +6,19 @@ class Service extends AbstractService with EquatableMixin {
   final double time;
   final String stageServiceId;
 
+  /// Check if the instance of [Service] empty.
+  bool get isEmpty =>
+      id.isEmpty &&
+      stageServiceId.isEmpty &&
+      nameAr.isEmpty &&
+      nameEn.isEmpty &&
+      time == 0.0 &&
+      price == 0.0 &&
+      enabled &&
+      !deleted &&
+      orderCount == 0 &&
+      order == -1;
+
   Service({
     required this.stageServiceId,
     required super.id,

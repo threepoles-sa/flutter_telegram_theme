@@ -1,3 +1,5 @@
+import 'package:salon_template/data/extensions/list_extension.dart';
+
 enum PaymentMethod {
   cash,
   credit,
@@ -9,7 +11,7 @@ class AppointmentFilter {
   late List<PaymentMethod> paymentMethods;
   late List<String> specialistsIds;
   late List<String> servicesIds;
-  late List<String> servicesGroupIds;
+  late List<String> servicesPackageIds;
   late DateTime startDate;
   late DateTime endDate;
 
@@ -18,7 +20,7 @@ class AppointmentFilter {
     List<PaymentMethod>? paymentMethods,
     List<String>? specialistsIds,
     List<String>? servicesIds,
-    List<String>? servicesGroupIds,
+    List<String>? servicesPackageIds,
     DateTime? startDate,
     DateTime? endDate,
   }) {
@@ -28,7 +30,7 @@ class AppointmentFilter {
     this.paymentMethods = paymentMethods ?? <PaymentMethod>[];
     this.specialistsIds = specialistsIds ?? <String>[];
     this.servicesIds = servicesIds ?? <String>[];
-    this.servicesGroupIds = servicesGroupIds ?? <String>[];
+    this.servicesPackageIds = servicesPackageIds ?? <String>[];
     this.startDate = startDate ??
         DateTime(
           now.year,
@@ -48,14 +50,14 @@ class AppointmentFilter {
     List<PaymentMethod>? paymentMethods,
     List<String>? specialistsIds,
     List<String>? servicesIds,
-    List<String>? servicesGroupIds,
+    List<String>? servicesPackageIds,
   }) =>
       AppointmentFilter(
         name: name ?? this.name,
         paymentMethods: paymentMethods ?? this.paymentMethods,
         specialistsIds: specialistsIds ?? this.specialistsIds,
         servicesIds: servicesIds ?? this.servicesIds,
-        servicesGroupIds: servicesGroupIds ?? this.servicesGroupIds,
+        servicesPackageIds: servicesPackageIds ?? this.servicesPackageIds,
       );
 
   AppointmentFilter clone() => AppointmentFilter(
@@ -63,51 +65,38 @@ class AppointmentFilter {
         paymentMethods: paymentMethods.toList(),
         specialistsIds: specialistsIds.toList(),
         servicesIds: servicesIds.toList(),
-        servicesGroupIds: servicesGroupIds.toList(),
+        servicesPackageIds: servicesPackageIds.toList(),
       );
 
-  void onSelectPaymentMethod(PaymentMethod paymentMethod) {
-    paymentMethods.contains(paymentMethod)
-        ? paymentMethods.remove(paymentMethod)
-        : paymentMethods.add(paymentMethod);
-  }
+  void onSelectPaymentMethod(PaymentMethod paymentMethod) =>
+      paymentMethods.onSelect(paymentMethod);
 
-  void onSelectSpecialist(String specialistId) {
-    specialistsIds.contains(specialistId)
-        ? specialistsIds.remove(specialistId)
-        : specialistsIds.add(specialistId);
-  }
+  void onSelectSpecialist(String specialistId) =>
+      specialistsIds.onSelect(specialistId);
 
-  void onSelectService(String serviceId) {
-    servicesIds.contains(serviceId)
-        ? servicesIds.remove(serviceId)
-        : servicesIds.add(serviceId);
-  }
+  void onSelectService(String serviceId) => servicesIds.onSelect(serviceId);
 
-  void onSelectServicesGroup(String servicesGroupId) {
-    servicesGroupIds.contains(servicesGroupId)
-        ? servicesGroupIds.remove(servicesGroupId)
-        : servicesGroupIds.add(servicesGroupId);
-  }
+  void onSelectServicesGroup(String servicesPackageId) =>
+      servicesPackageIds.onSelect(servicesPackageId);
 
   // Checking if the filter empty or not
   bool isEmpty() =>
       paymentMethods.isEmpty &&
       specialistsIds.isEmpty &&
       servicesIds.isEmpty &&
-      servicesGroupIds.isEmpty;
+      servicesPackageIds.isEmpty;
 
   bool isNotEmpty() =>
       paymentMethods.isNotEmpty ||
       specialistsIds.isNotEmpty ||
       servicesIds.isNotEmpty ||
-      servicesGroupIds.isNotEmpty;
+      servicesPackageIds.isNotEmpty;
 
   // Clear all filters
   void clearAll() {
     paymentMethods.clear();
     specialistsIds.clear();
     servicesIds.clear();
-    servicesGroupIds.clear();
+    servicesPackageIds.clear();
   }
 }

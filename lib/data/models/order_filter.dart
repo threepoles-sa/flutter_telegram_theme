@@ -1,3 +1,5 @@
+import 'package:salon_template/data/extensions/list_extension.dart';
+
 enum OrderFilterPaymentMethod {
   cash,
   credit_card,
@@ -10,7 +12,7 @@ class OrderFilter {
   late List<OrderFilterPaymentMethod> orderFilterPaymentMethods;
   late List<String> specialistsIds;
   late List<String> servicesIds;
-  late List<String> servicesGroupIds;
+  late List<String> servicesPackageIds;
 
   bool isSalonSelected;
 
@@ -19,7 +21,7 @@ class OrderFilter {
     List<OrderFilterPaymentMethod>? orderFilterPaymentMethods,
     List<String>? specialistsIds,
     List<String>? servicesIds,
-    List<String>? servicesGroupIds,
+    List<String>? servicesPackageIds,
     this.isSalonSelected = false,
   }) {
     this.name = name ?? '';
@@ -27,7 +29,7 @@ class OrderFilter {
         orderFilterPaymentMethods ?? <OrderFilterPaymentMethod>[];
     this.specialistsIds = specialistsIds ?? <String>[];
     this.servicesIds = servicesIds ?? <String>[];
-    this.servicesGroupIds = servicesGroupIds ?? <String>[];
+    this.servicesPackageIds = servicesPackageIds ?? <String>[];
   }
 
   OrderFilter copyWith({
@@ -35,7 +37,7 @@ class OrderFilter {
     List<OrderFilterPaymentMethod>? orderFilterPaymentMethods,
     List<String>? specialistsIds,
     List<String>? servicesIds,
-    List<String>? servicesGroupIds,
+    List<String>? servicesPackageIds,
     bool? isSalonSelected,
   }) =>
       OrderFilter(
@@ -44,7 +46,7 @@ class OrderFilter {
             orderFilterPaymentMethods ?? this.orderFilterPaymentMethods,
         specialistsIds: specialistsIds ?? this.specialistsIds,
         servicesIds: servicesIds ?? this.servicesIds,
-        servicesGroupIds: servicesGroupIds ?? this.servicesGroupIds,
+        servicesPackageIds: servicesPackageIds ?? this.servicesPackageIds,
         isSalonSelected: isSalonSelected ?? this.isSalonSelected,
       );
 
@@ -53,49 +55,36 @@ class OrderFilter {
         orderFilterPaymentMethods: orderFilterPaymentMethods.toList(),
         specialistsIds: specialistsIds.toList(),
         servicesIds: servicesIds.toList(),
-        servicesGroupIds: servicesGroupIds.toList(),
+        servicesPackageIds: servicesPackageIds.toList(),
         isSalonSelected: isSalonSelected,
       );
 
   void onSelectPaymentMethod(
     OrderFilterPaymentMethod orderFilterPaymentMethod,
-  ) {
-    orderFilterPaymentMethods.contains(orderFilterPaymentMethod)
-        ? orderFilterPaymentMethods.remove(orderFilterPaymentMethod)
-        : orderFilterPaymentMethods.add(orderFilterPaymentMethod);
-  }
+  ) =>
+      orderFilterPaymentMethods.onSelect(orderFilterPaymentMethod);
 
-  void onSelectSpecialist(String specialistId) {
-    specialistsIds.contains(specialistId)
-        ? specialistsIds.remove(specialistId)
-        : specialistsIds.add(specialistId);
-  }
+  void onSelectSpecialist(String specialistId) =>
+      specialistsIds.onSelect(specialistId);
 
-  void onSelectService(String serviceId) {
-    servicesIds.contains(serviceId)
-        ? servicesIds.remove(serviceId)
-        : servicesIds.add(serviceId);
-  }
+  void onSelectService(String serviceId) => servicesIds.onSelect(serviceId);
 
-  void onSelectServicesGroup(String servicesGroupId) {
-    servicesGroupIds.contains(servicesGroupId)
-        ? servicesGroupIds.remove(servicesGroupId)
-        : servicesGroupIds.add(servicesGroupId);
-  }
+  void onSelectServicesPackage(String servicesPackageId) =>
+      servicesPackageIds.onSelect(servicesPackageId);
 
   // Checking if the filter empty or not
   bool isEmpty() =>
       orderFilterPaymentMethods.isEmpty &&
       specialistsIds.isEmpty &&
       servicesIds.isEmpty &&
-      servicesGroupIds.isEmpty &&
+      servicesPackageIds.isEmpty &&
       !isSalonSelected;
 
   bool isNotEmpty() =>
       orderFilterPaymentMethods.isNotEmpty ||
       specialistsIds.isNotEmpty ||
       servicesIds.isNotEmpty ||
-      servicesGroupIds.isNotEmpty ||
+      servicesPackageIds.isNotEmpty ||
       isSalonSelected;
 
   // Clear all filters
@@ -103,7 +92,7 @@ class OrderFilter {
     orderFilterPaymentMethods.clear();
     specialistsIds.clear();
     servicesIds.clear();
-    servicesGroupIds.clear();
+    servicesPackageIds.clear();
     isSalonSelected = false;
   }
 }

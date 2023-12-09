@@ -34,6 +34,15 @@ class AppSettings {
     this.servicePackageCounter = servicePackageCounter ?? <String, int>{};
   }
 
+  /// Check if the instance of [AppSettings] empty.
+  bool get isEmpty =>
+      servicesOrderOption == ServicesOrderOption.mostSelling &&
+      serviceOrder.isEmpty &&
+      servicePackageOrder.isEmpty &&
+      serviceCounter.isEmpty &&
+      servicePackageCounter.isEmpty &&
+      showcasesCheck == null;
+
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||

@@ -29,11 +29,15 @@ void main() async {
   /* Initializing OneSignal */
   OneSignalService.init();
 
+  // Set up observer for [Bloc] events.
   Bloc.observer = SimpleBlocObserver();
 
+  // Initializing base classes.
+  // These classes are used by the Repository class.
   final ApiBaseHelper apiBaseHelper = await ApiBaseHelper.instance();
   final CacheBase cacheBase = await CacheBase.getInstance();
 
+  // Set up [AppServices] singleton instance.
   GetIt.I.registerSingleton<AppServices>(
     AppServicesImplementation(cacheBase),
   );
@@ -42,6 +46,14 @@ void main() async {
 
   await SentryFlutter.init(
     (SentryFlutterOptions options) {
+      /// Sets the Sentry configuration options.
+      /// 
+      /// - [dsn]: The Sentry DSN (Data Source Name) to use for error reporting.
+      /// - [tracesSampleRate]: The sample rate for capturing traces. Must be a value between 0.0 and 1.0.
+      /// - [enableTracing]: Whether to enable tracing or not.
+      /// - [tracesSampler]: A function that determines the sampling rate for traces.
+      /// - [enableAutoPerformanceTracing]: Whether to enable automatic performance tracing or not.
+      /// - [enableAutoSessionTracking]: Whether to enable automatic session tracking or not.
       options.dsn = Env.sentryUrl;
       options.tracesSampleRate = 1.0;
       options.enableTracing = true;

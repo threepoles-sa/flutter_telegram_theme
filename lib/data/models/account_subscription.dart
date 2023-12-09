@@ -3,7 +3,9 @@ class AccountSubscription {
   final String salonId;
   final String discountCode;
   final double price;
-  final String type; // Type of membership can be Basic, Plus, Pro
+
+  /// Type of membership can be Basic, Plus, Pro
+  final String type;
   final DateTime startDate;
   final DateTime endDate;
 
