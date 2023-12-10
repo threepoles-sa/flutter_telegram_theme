@@ -1,1 +1,26 @@
 # Flutter application template
+
+## Environment Variables
+
+To run this application, you'll need to set the following environment variables:
+
+- `API_KEY`: The base URL for API endpoints.
+- `SENTRY_URL`: The sentry URL for error reporting.
+- `ONE_SIGNAL_KEY`: The OneSignal key for push notifications
+
+### Setting Environment Variables
+
+You can set these environment variables by creating a `.env` file at the root of the project. Add the following content
+to the `.env` file:
+
+```plaintext
+API_URL=https://api.example.com
+SENTRY_URL=https://sentry.example.com
+ONE_SIGNAL_KEY=KEY
+```
+
+Then run the following command to generate the environment variables:
+
+```bash
+dart run build_runner build
+```
