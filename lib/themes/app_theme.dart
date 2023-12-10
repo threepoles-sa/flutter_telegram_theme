@@ -2,70 +2,225 @@ import 'package:flutter/material.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/helper/app_transition.dart';
 
-/// all custom application theme
-class AppTheme {
-  /// default application theme
-  static ThemeData get basic => ThemeData(
-        // fontFamily: 'RB',
-        primaryColor: kPrimaryColor,
-        primarySwatch: kPrimarySwatch,
-        scaffoldBackgroundColor: Colors.white,
-        canvasColor: kCanvasColor,
-        appBarTheme: kAppBarTheme,
-        iconTheme: kIconTheme,
-        useMaterial3: true,
-        primaryColorLight: kPrimaryColor,
-        primaryColorDark: kPrimaryColor,
-        dialogBackgroundColor: Colors.white,
-        floatingActionButtonTheme: const FloatingActionButtonThemeData(
-          backgroundColor: kPrimaryColor,
-          foregroundColor: kPrimaryColorBrighter,
+final class AppTheme {
+  static const String _appFont = kAppFont;
+
+  double extraFontSize;
+
+  /*
+  * App text styles
+  * */
+  TextStyle headlineMediumStyle = const TextStyle(
+    fontFamily: _appFont,
+    fontSize: 26,
+  );
+  TextStyle bodyMediumStyle = const TextStyle(
+    fontFamily: _appFont,
+    fontSize: 12,
+  );
+  TextStyle titleLargeStyle = const TextStyle(
+    fontFamily: _appFont,
+    fontSize: 20,
+  );
+  TextStyle bodyLargeStyle = const TextStyle(
+    fontFamily: _appFont,
+    fontSize: 14,
+  );
+
+  TextStyle bodySmallStyle = const TextStyle(
+    fontFamily: _appFont,
+    fontSize: 10,
+  );
+  TextStyle headlineLargeStyle = const TextStyle(
+    fontFamily: _appFont,
+    fontSize: 30,
+  );
+
+  TextStyle headlineSmallStyle = const TextStyle(
+    fontFamily: _appFont,
+    fontSize: 22,
+  );
+
+  AppTheme({
+    this.extraFontSize = 0,
+  }) {
+    headlineMediumStyle =
+        headlineMediumStyle.copyWith(fontSize: 26 + extraFontSize);
+    bodyMediumStyle = bodyMediumStyle.copyWith(fontSize: 12 + extraFontSize);
+    bodyLargeStyle = bodyLargeStyle.copyWith(fontSize: 14 + extraFontSize);
+    bodySmallStyle = bodySmallStyle.copyWith(fontSize: 10 + extraFontSize);
+    titleLargeStyle = titleLargeStyle.copyWith(fontSize: 20 + extraFontSize);
+    headlineSmallStyle =
+        headlineSmallStyle.copyWith(fontSize: 22 + extraFontSize);
+    headlineLargeStyle =
+        headlineLargeStyle.copyWith(fontSize: 30 + extraFontSize);
+  }
+
+  late final ThemeData defaultTheme = ThemeData(
+    /*
+    * Colors and fonts theme
+    * */
+    // fontFamily: 'RB',
+    useMaterial3: true,
+    primaryColor: kPrimaryColor,
+    primarySwatch: kPrimarySwatch,
+    scaffoldBackgroundColor: Colors.white,
+    canvasColor: kCanvasColor,
+    appBarTheme: kAppBarTheme,
+    iconTheme: kIconTheme,
+    primaryColorLight: kPrimaryColor,
+    primaryColorDark: kPrimaryColor,
+    dialogBackgroundColor: Colors.white,
+    colorScheme: kColorScheme,
+
+    /*
+    * Widgets theme
+    * */
+    floatingActionButtonTheme: const FloatingActionButtonThemeData(
+      backgroundColor: kPrimaryColor,
+      foregroundColor: kPrimaryColorBrighter,
+    ),
+
+    cardTheme: const CardTheme(
+      shadowColor: Colors.transparent,
+      color: kPrimaryColorBrighter,
+      shape: RoundedRectangleBorder(borderRadius: kDefaultRadius),
+    ),
+
+    toggleButtonsTheme: const ToggleButtonsThemeData(
+      fillColor: kPrimaryColor,
+      borderRadius: BorderRadius.all(Radius.circular(10)),
+      constraints: BoxConstraints(
+        maxHeight: 80,
+      ),
+    ),
+
+    iconButtonTheme: IconButtonThemeData(
+      style: ButtonStyle(
+        overlayColor: MaterialStateColor.resolveWith(
+          (Set<MaterialState> states) => Colors.transparent,
         ),
-        colorScheme: const ColorScheme(
-          brightness: Brightness.light,
-          primary: kPrimaryColor,
-          onPrimary: Colors.white,
-          secondary: kPrimaryColor,
-          onSecondary: kPrimaryColor,
-          error: Colors.red,
-          onError: Colors.white,
-          background: Colors.white,
+        splashFactory: NoSplash.splashFactory,
+      ),
+    ),
+
+    elevatedButtonTheme: ElevatedButtonThemeData(
+      style: ButtonStyle(
+        shape: MaterialStateProperty.all<RoundedRectangleBorder>(
+          RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(10.0),
+            side: const BorderSide(color: Colors.transparent),
+          ),
+        ),
+        backgroundColor: MaterialStateProperty.all<Color>(
+          kPrimaryColor,
+        ),
+        // shadowColor: MaterialStateProperty.all(Colors.transparent),
+        //button color
+        foregroundColor: MaterialStateProperty.all<Color>(
+          Colors.white,
+        ), //text (and icon)
+      ),
+    ),
+    inputDecorationTheme: kInputDecorationTheme,
+
+    // Application transition
+    pageTransitionsTheme: PageTransitionsTheme(
+      builders: <TargetPlatform, PageTransitionsBuilder>{
+        TargetPlatform.iOS: AppTransitions(),
+        TargetPlatform.android: AppTransitions(),
+        TargetPlatform.windows: AppTransitions(),
+      },
+    ),
+
+    /*
+    * Text theme
+    * */
+    textTheme: TextTheme(
+      /*
+      * Most used
+      * */
+      titleLarge: titleLargeStyle,
+      bodyLarge: bodyLargeStyle,
+      bodyMedium: bodyMediumStyle,
+      bodySmall: bodySmallStyle,
+      headlineLarge: headlineLargeStyle,
+      headlineMedium: headlineMediumStyle,
+      headlineSmall: headlineSmallStyle,
+
+      /*
+      * Other
+      * */
+      labelMedium: const TextStyle(
+        fontFamily: _appFont,
+      ),
+      displayLarge: const TextStyle(
+        fontFamily: _appFont,
+      ),
+      displayMedium: const TextStyle(
+        fontFamily: _appFont,
+      ),
+      displaySmall: const TextStyle(
+        fontFamily: _appFont,
+      ),
+      titleMedium: const TextStyle(
+        fontFamily: _appFont,
+      ),
+      titleSmall: const TextStyle(
+        fontFamily: _appFont,
+      ),
+      labelLarge: const TextStyle(
+        fontFamily: _appFont,
+      ),
+      labelSmall: const TextStyle(
+        fontFamily: _appFont,
+      ),
+    ),
+  );
+
+  /// Light application theme data
+  ThemeData get light => defaultTheme;
+
+  /// Dark application theme data
+  ThemeData get dark => defaultTheme.copyWith(
+        brightness: Brightness.dark,
+        colorScheme: kColorScheme.copyWith(
+          brightness: Brightness.dark,
+          primary: kDarkGrayColor,
+          onPrimary: kLightGrayColor,
+          secondary: kDarkGrayColor,
+          onSecondary: kDarkGrayColor,
+          onError: kLightGrayColor,
+          background: kLightGrayColor,
           onBackground: Colors.transparent,
-          surface: Colors.white,
+          surface: kLightGrayColor,
           onSurface: Colors.black,
         ),
-        cardTheme: const CardTheme(
-          shadowColor: Colors.transparent,
-          color: kPrimaryColorBrighter,
-          shape: RoundedRectangleBorder(borderRadius: kDefaultRadius),
+
+        // App bar theme
+        appBarTheme: kAppBarTheme.copyWith(
+          backgroundColor: Colors.black,
+          foregroundColor: kLightGrayColor,
+          titleTextStyle: kAppBarTheme.titleTextStyle?.copyWith(
+            color: kLightGrayColor,
+          ),
+          iconTheme: const IconThemeData(
+            color: kLightGrayColor,
+          ),
         ),
+
+        // Change all theme colors to dark
         toggleButtonsTheme: const ToggleButtonsThemeData(
-          fillColor: kPrimaryColor,
+          fillColor: kDarkGrayColor,
           borderRadius: BorderRadius.all(Radius.circular(10)),
           constraints: BoxConstraints(
             maxHeight: 80,
           ),
         ),
-
-        // textTheme: TextTheme(
-        //   caption: TextStyle(color: Colors.white),
-        //   button: TextStyle(color: Colors.white),
-        //   subtitle1: TextStyle(color: Colors.black),
-        //   subtitle2: TextStyle(color: Colors.white),
-        // ),
-        // listTileTheme: ListTileThemeData(
-        //   iconColor: Colors.white,
-        //   textColor: Colors.white,
-        //
-        // ),
-
-        iconButtonTheme: IconButtonThemeData(
-          style: ButtonStyle(
-            overlayColor: MaterialStateColor.resolveWith(
-              (Set<MaterialState> states) => Colors.transparent,
-            ),
-            splashFactory: NoSplash.splashFactory,
-          ),
+        cardTheme: const CardTheme(
+          shadowColor: Colors.transparent,
+          color: kDarkGrayColor,
+          shape: RoundedRectangleBorder(borderRadius: kDefaultRadius),
         ),
         elevatedButtonTheme: ElevatedButtonThemeData(
           style: ButtonStyle(
@@ -76,7 +231,7 @@ class AppTheme {
               ),
             ),
             backgroundColor: MaterialStateProperty.all<Color>(
-              kPrimaryColor,
+              kDarkGrayColor,
             ),
             // shadowColor: MaterialStateProperty.all(Colors.transparent),
             //button color
@@ -85,22 +240,86 @@ class AppTheme {
             ), //text (and icon)
           ),
         ),
+        inputDecorationTheme: kInputDecorationTheme.copyWith(
+          fillColor: kDarkGrayColor,
+          hintStyle: kInputDecorationTheme.hintStyle?.copyWith(
+            color: kLightGrayColor,
+          ),
+          labelStyle: kInputDecorationTheme.labelStyle?.copyWith(
+            color: kLightGrayColor,
+          ),
+          enabledBorder: kInputDecorationTheme.enabledBorder?.copyWith(
+            borderSide: const BorderSide(
+              color: kLightGrayColor,
+            ),
+          ),
+          focusedBorder: kInputDecorationTheme.focusedBorder?.copyWith(
+            borderSide: const BorderSide(
+              color: kLightGrayColor,
+            ),
+          ),
+        ),
+        textTheme: TextTheme(
+          /*
+          * Most used
+          * */
+          titleLarge: titleLargeStyle.copyWith(
+            color: kWhiteColor,
+          ),
+          bodyLarge: bodyLargeStyle.copyWith(
+            color: kWhiteColor,
+          ),
+          bodyMedium: bodyMediumStyle.copyWith(
+            color: kWhiteColor,
+          ),
+          bodySmall: bodySmallStyle.copyWith(
+            color: kWhiteColor,
+          ),
+          headlineLarge: headlineLargeStyle.copyWith(
+            color: kWhiteColor,
+          ),
+          headlineMedium: headlineMediumStyle.copyWith(
+            color: kWhiteColor,
+          ),
+          headlineSmall: headlineSmallStyle.copyWith(
+            color: kWhiteColor,
+          ),
 
-        // Application transition
-        pageTransitionsTheme: PageTransitionsTheme(
-          builders: <TargetPlatform, PageTransitionsBuilder>{
-            TargetPlatform.iOS: AppTransitions(),
-            TargetPlatform.android: AppTransitions(),
-            TargetPlatform.windows: AppTransitions(),
-          },
+          /*
+          * Other
+          * */
+          labelMedium: const TextStyle(
+            fontFamily: _appFont,
+            color: kWhiteColor,
+          ),
+          displayLarge: const TextStyle(
+            fontFamily: _appFont,
+            color: kWhiteColor,
+          ),
+          displayMedium: const TextStyle(
+            fontFamily: _appFont,
+            color: kWhiteColor,
+          ),
+          displaySmall: const TextStyle(
+            fontFamily: _appFont,
+            color: kWhiteColor,
+          ),
+          titleMedium: const TextStyle(
+            fontFamily: _appFont,
+            color: kWhiteColor,
+          ),
+          titleSmall: const TextStyle(
+            fontFamily: _appFont,
+            color: kWhiteColor,
+          ),
+          labelLarge: const TextStyle(
+            fontFamily: _appFont,
+            color: kWhiteColor,
+          ),
+          labelSmall: const TextStyle(
+            fontFamily: _appFont,
+            color: kWhiteColor,
+          ),
         ),
       );
-
-// you can add other custom theme in this class like  light theme, dark theme ,etc.
-
-// example :
-// static ThemeData get light => ThemeData();
-// static ThemeData get dark => ThemeData();
-
-// Suggestion: to make managing themes easier, create a separate class for each theme.
 }

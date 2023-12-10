@@ -194,6 +194,7 @@ class _LoginViewState extends State<LoginView> {
                   text: LocaleKeys.login.tr(),
                 ),
               ),
+              kVerticalSpace,
               const Spacer(),
             ],
           ),

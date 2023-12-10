@@ -42,4 +42,10 @@ extension BuildContextX on BuildContext {
 
   /// Dismiss all current [ShowCaseWidget]s with [ShowCaseWidget.of(context).dismiss] method.
   void dismissAllShowCase() => ShowCaseWidget.of(this).dismiss();
+
+  /// Returns [bool] if the current theme app is in dark mode.
+  bool get isDarkMode => Theme.of(this).brightness == Brightness.dark;
+
+  /// Returns [bool] if the current theme app is in light mode.
+  bool get isLightMode => Theme.of(this).brightness == Brightness.light;
 }

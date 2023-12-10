@@ -12,7 +12,6 @@ import 'package:responsive_grid_list/responsive_grid_list.dart';
 import 'package:salon_template/constants/app_strings.dart';
 import 'package:salon_template/routes/app_router.dart';
 
-
 const String kAppFont = 'Cairo';
 const String kEmailDomain = '@salon.com';
 const double kBorderRadius = 16.0;
@@ -30,7 +29,13 @@ const double kFontSize = 25;
 const double kMainButtonFontSize = 32;
 const double kAppbarHeight = 80;
 const double kProfileAppbarHeight = 150;
-const Duration transitionDuration = Duration(milliseconds: 400);
+const double kNavBarHeight = 56.0;
+const double kSlideWidgetHeight = 110.0;
+const Duration kTransitionDuration = Duration(milliseconds: 400);
+
+// Locales
+const Locale kEnLocale = Locale('en', '');
+const Locale kArLocale = Locale('ar', '');
 
 const List<Color> kFontColorPallets = <Color>[
   Color.fromRGBO(84, 82, 91, 1),
@@ -38,11 +43,8 @@ const List<Color> kFontColorPallets = <Color>[
   Color.fromRGBO(173, 178, 188, 1),
 ];
 
-const Locale kEnLocale = Locale('en', '');
-const Locale kArLocale = Locale('ar', '');
-
-const double kNavBarHeight = 56.0;
-const double kSlideWidgetHeight = 110.0;
+// Colors
+const Color kWhiteColor = Color(0xFFFFFFFF);
 const Color kBlackColor = Color(0xFF101010);
 const Color kSecondaryColor = Color(0xFF8B94BC);
 const Color kGreenColor = Color(0xFF51DC6B);
@@ -64,6 +66,20 @@ const Color kPrimaryColorBrighter = Color(0xFFEFF5F6);
 const Color kBrownColor = Color(0xFF3F2305);
 const Color kBrownColorBrighter = Color(0xFFF2EAD3);
 const Color kBlueColor = Color(0xFF00A9FF);
+
+const ColorScheme kColorScheme= ColorScheme(
+      brightness: Brightness.light,
+      primary: kPrimaryColor,
+      onPrimary: Colors.white,
+      secondary: kPrimaryColor,
+      onSecondary: kPrimaryColor,
+      error: Colors.red,
+      onError: Colors.white,
+      background: Colors.white,
+      onBackground: Colors.transparent,
+      surface: Colors.white,
+      onSurface: Colors.black,
+    );
 
 const TabBarViewProperties kTabBarViewProperties = TabBarViewProperties(
   physics: BouncingScrollPhysics(),
@@ -281,7 +297,7 @@ Widget kFlightShuttleBuilder(
       child: toHeroContext.widget,
     );
 
-/// This list for determining the available countries in IntlPhoneField
+/// This list for determining the available countries in [IntlPhoneField]
 const List<Country> kCountries = <Country>[
   Country(
     name: 'Saudi Arabia',
