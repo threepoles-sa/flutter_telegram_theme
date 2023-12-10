@@ -43,7 +43,6 @@ class OrderManagementBloc
     );
   }
 
-  Future<String> fetchData() async => await apiBaseHelper
-      .get('comments')
-      .then((value) => value.data.toString());
+  Future<String> fetchData() async =>
+      apiBaseHelper.get('comments').then((value) => value.data.toString());
 }

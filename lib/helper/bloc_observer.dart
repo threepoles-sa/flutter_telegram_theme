@@ -30,4 +30,18 @@ class SimpleBlocObserver extends BlocObserver {
 
     logger.e('Bloc onError', error: error, stackTrace: stackTrace);
   }
+
+  @override
+  void onClose(BlocBase<dynamic> bloc) {
+    super.onClose(bloc);
+
+    logger.t('Bloc onClose \nBloc: $bloc\n');
+  }
+
+  @override
+  void onEvent(Bloc bloc, Object? event) {
+    super.onEvent(bloc, event);
+
+    logger.t('Bloc onEvent \nBloc: $bloc\nEvent: $event');
+  }
 }

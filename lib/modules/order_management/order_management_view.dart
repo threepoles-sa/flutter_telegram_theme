@@ -31,7 +31,7 @@ class _OrderManagementViewState extends State<OrderManagementView>
     return Scaffold(
       body: Container(
         margin: kScaffoldPadding,
-        child: BlocProvider(
+        child: BlocProvider<OrderManagementBloc>(
           create: (BuildContext context) =>
               OrderManagementBloc(context.apiBaseHelper),
           child: ListView(

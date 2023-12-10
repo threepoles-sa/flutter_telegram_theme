@@ -76,11 +76,13 @@ class OtpView extends StatelessWidget {
               ),
               kVerticalSpace,
 
+              // Confirm button
               BlocBuilder<OtpCubit, OtpState>(
                 buildWhen: (OtpState previous, OtpState current) {
                   if (current.requestStatus == RequestStatus.success) {
                     appRouter.replaceAll(
-                        <PageRouteInfo>[const NavigationBarRoute()],);
+                      <PageRouteInfo>[const NavigationBarRoute()],
+                    );
                   }
 
                   return current.isButtonEnabled != previous.isButtonEnabled ||

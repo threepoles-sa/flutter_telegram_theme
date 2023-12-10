@@ -1,4 +1,5 @@
 import 'package:easy_localization/easy_localization.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_native_splash/flutter_native_splash.dart';
@@ -47,14 +48,14 @@ void main() async {
   await SentryFlutter.init(
     (SentryFlutterOptions options) {
       /// Sets the Sentry configuration options.
-      /// 
+      ///
       /// - [dsn]: The Sentry DSN (Data Source Name) to use for error reporting.
       /// - [tracesSampleRate]: The sample rate for capturing traces. Must be a value between 0.0 and 1.0.
       /// - [enableTracing]: Whether to enable tracing or not.
       /// - [tracesSampler]: A function that determines the sampling rate for traces.
       /// - [enableAutoPerformanceTracing]: Whether to enable automatic performance tracing or not.
       /// - [enableAutoSessionTracking]: Whether to enable automatic session tracking or not.
-      options.dsn = Env.sentryUrl;
+      options.dsn = options.dsn = kDebugMode ? '' : Env.sentryUrl;
       options.tracesSampleRate = 1.0;
       options.enableTracing = true;
       options.tracesSampler = (SentrySamplingContext samplingContext) => 1;
