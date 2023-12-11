@@ -1,12 +1,9 @@
 import 'dart:convert';
 
-import 'package:dartz/dartz.dart';
-import 'package:salon_template/constants/endpoints.dart';
 import 'package:salon_template/data/models/abstracts/abstract_repository.dart';
 import 'package:salon_template/data/models/appointment.dart';
 import 'package:salon_template/data/models/appointment_filter.dart';
 import 'package:salon_template/data/models/client.dart';
-import 'package:salon_template/data/repositories/error_handler/api_exceptions.dart';
 
 class AppointmentRepository extends AbstractRepository {
   final String appointmentEndpoint = Endpoints.appointments;

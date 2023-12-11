@@ -10,4 +10,6 @@ final class Endpoints {
   static const String specialists = '/specialists';
   static const String salons = '/salons';
   static const String clients = '/clients';
+  static const String contract = '/contract';
+  static const String incentive = '/incentive';
 }
