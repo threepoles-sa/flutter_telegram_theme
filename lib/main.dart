@@ -28,7 +28,7 @@ void main() async {
   await AppNotificationsServices.init();
 
   /* Initializing OneSignal */
-  OneSignalService.init();
+  await OneSignalService.init();
 
   // Set up observer for [Bloc] events.
   Bloc.observer = SimpleBlocObserver();
@@ -37,16 +37,42 @@ void main() async {
   // These classes are used by the Repository class.
   final ApiBaseHelper apiBaseHelper = await ApiBaseHelper.instance();
   final CacheBase cacheBase = await CacheBase.getInstance();
+  final AppRouter appRouter = AppRouter();
 
   // Set up [AppServices] singleton instance.
   GetIt.I.registerSingleton<AppServices>(
     AppServicesImplementation(cacheBase),
   );
 
-  final AppRouter appRouter = AppRouter();
+  void startApp() => runApp(
+        DefaultAssetBundle(
+          bundle: SentryAssetBundle(),
+          child: EasyLocalization(
+            supportedLocales: const <Locale>[kArLocale, kEnLocale],
+            fallbackLocale: kEnLocale,
+            path: 'assets/translations',
+            child: MultiRepositoryProvider(
+              providers: <SingleChildWidget>[
+                RepositoryProvider<ApiBaseHelper>(
+                  create: (BuildContext context) => apiBaseHelper,
+                ),
+                RepositoryProvider<CacheBase>(
+                  create: (BuildContext context) => cacheBase,
+                ),
+              ],
+              child: MyApp(
+                appRouter: appRouter,
+              ),
+            ),
+          ),
+        ),
+      );
 
-  await SentryFlutter.init(
-    (SentryFlutterOptions options) {
+  if (kDebugMode) {
+    startApp();
+    FlutterNativeSplash.remove();
+  } else {
+    await SentryFlutter.init(
       /// Sets the Sentry configuration options.
       ///
       /// - [dsn]: The Sentry DSN (Data Source Name) to use for error reporting.
@@ -55,36 +81,15 @@ void main() async {
       /// - [tracesSampler]: A function that determines the sampling rate for traces.
       /// - [enableAutoPerformanceTracing]: Whether to enable automatic performance tracing or not.
       /// - [enableAutoSessionTracking]: Whether to enable automatic session tracking or not.
-      options.dsn = options.dsn = kDebugMode ? '' : Env.sentryUrl;
-      options.tracesSampleRate = 1.0;
-      options.enableTracing = true;
-      options.tracesSampler = (SentrySamplingContext samplingContext) => 1;
-      options.enableAutoPerformanceTracing = true;
-      options.enableAutoSessionTracking = true;
-    },
-    // Init App.
-    appRunner: () => runApp(
-      DefaultAssetBundle(
-        bundle: SentryAssetBundle(),
-        child: EasyLocalization(
-          supportedLocales: const <Locale>[kArLocale, kEnLocale],
-          fallbackLocale: kEnLocale,
-          path: 'assets/translations',
-          child: MultiRepositoryProvider(
-            providers: <SingleChildWidget>[
-              RepositoryProvider<ApiBaseHelper>(
-                create: (BuildContext context) => apiBaseHelper,
-              ),
-              RepositoryProvider<CacheBase>(
-                create: (BuildContext context) => cacheBase,
-              ),
-            ],
-            child: MyApp(
-              appRouter: appRouter,
-            ),
-          ),
-        ),
-      ),
-    ),
-  ).whenComplete(() => FlutterNativeSplash.remove());
+      (SentryFlutterOptions options) => options
+        ..dsn = Env.sentryUrl
+        ..tracesSampleRate = 1.0
+        ..enableTracing = true
+        ..enableAutoPerformanceTracing = true
+        ..enableAutoSessionTracking = true
+        ..tracesSampler = (SentrySamplingContext samplingContext) => 1,
+      // Init App.
+      appRunner: () => startApp(),
+    ).whenComplete(() => FlutterNativeSplash.remove());
+  }
 }
