@@ -7,7 +7,6 @@ import 'package:salon_template/data/models/appointment.dart';
 import 'package:salon_template/data/models/appointment_filter.dart';
 import 'package:salon_template/data/models/client.dart';
 import 'package:salon_template/data/repositories/error_handler/api_exceptions.dart';
-import 'package:salon_template/data/repositories/error_handler/faliures.dart';
 
 class AppointmentRepository extends AbstractRepository {
   final String appointmentEndpoint = Endpoints.appointments;
@@ -26,7 +25,7 @@ class AppointmentRepository extends AbstractRepository {
   /// - [appointmentFilter] is an optional parameter to filter the appointments.
   ///
   Future<Either<ApiException, List<Appointment>>> getAppointment(
-      {AppointmentFilter? appointmentFilter}) async {
+      {AppointmentFilter? appointmentFilter,}) async {
     try {
       final List<Appointment> appointments = <Appointment>[];
       final Map<String, dynamic> response = await apiBaseHelper.get(

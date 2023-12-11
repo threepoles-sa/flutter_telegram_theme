@@ -41,8 +41,4 @@ class LoginCubit extends Cubit<LoginState> {
     emit(loginState);
   }
 
-  @override
-  Future<void> close() {
-    return super.close();
-  }
 }

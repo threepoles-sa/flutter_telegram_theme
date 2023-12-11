@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:dartz/dartz.dart';
 import 'package:salon_template/data/base/api_base.dart';
-import 'package:salon_template/data/models/abstracts/abstract_repository.dart';
 import 'package:salon_template/data/models/user.dart';
 import 'package:salon_template/global.dart';
 
