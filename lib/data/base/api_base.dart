@@ -52,10 +52,17 @@ class ApiBaseHelper {
   }
 
   /// GET request
-  Future<dynamic> get(String endpoint) async {
+  Future<dynamic> get(
+    String endpoint, {
+    Map<String, dynamic>? queryParameters,
+  }) async {
     log('Api Get, endpoint $endpoint');
     try {
-      return await _request(method: RequestMethod.get, endpoint: endpoint);
+      return await _request(
+        method: RequestMethod.get,
+        endpoint: endpoint,
+        queryParams: queryParameters,
+      );
     } on SocketException {
       throw FetchDataException(
         message: 'No Internet connection',
@@ -65,7 +72,7 @@ class ApiBaseHelper {
   }
 
   /// POST request
-  Future<dynamic> post(String endpoint, body) async {
+  Future<dynamic> post({required String endpoint, body}) async {
     log('Api Post, endpoint $endpoint');
     try {
       return await _request(
@@ -82,7 +89,7 @@ class ApiBaseHelper {
   }
 
   /// PUT request
-  Future<dynamic> put(String endpoint, body) async {
+  Future<dynamic> put({required String endpoint, body}) async {
     log('Api put, endpoint $endpoint');
     try {
       return await _request(
@@ -99,7 +106,7 @@ class ApiBaseHelper {
   }
 
   /// DELETE request
-  Future<dynamic> delete(String endpoint, body) async {
+  Future<dynamic> delete({required String endpoint, body}) async {
     log('Api delete, endpoint $endpoint');
     try {
       return await _request(method: RequestMethod.delete, endpoint: endpoint);

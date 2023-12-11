@@ -43,7 +43,6 @@ class LoginCubit extends Cubit<LoginState> {
 
   @override
   Future<void> close() {
-    _authenticationRepository.dispose();
     return super.close();
   }
 }

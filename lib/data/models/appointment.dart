@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:equatable/equatable.dart';
 import 'package:salon_template/data/models/place_geometry.dart';
 import 'package:salon_template/data/models/service.dart';
@@ -205,6 +207,10 @@ class Appointment extends Equatable {
         createdBy: createdBy ?? this.createdBy,
         userName: userName ?? this.userName,
       );
+
+  String toJson() => jsonEncode(toMap());
+
+  String fromJson(String source) => jsonDecode(source);
 
   Map<String, dynamic> toMap() => <String, dynamic>{
         'id': id,

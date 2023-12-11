@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:salon_template/data/extensions/list_extension.dart';
 
 enum PaymentMethod {
@@ -99,4 +101,27 @@ class AppointmentFilter {
     servicesIds.clear();
     servicesPackageIds.clear();
   }
+
+  Map<String, dynamic> toMap() => <String, dynamic>{
+        'name': name,
+        'paymentMethods': paymentMethods,
+        'specialistsIds': specialistsIds,
+        'servicesIds': servicesIds,
+        'servicesPackageIds': servicesPackageIds,
+        'startDate': startDate,
+        'endDate': endDate,
+      };
+
+  factory AppointmentFilter.fromMap(Map<String, dynamic> map) =>
+      AppointmentFilter(
+        name: map['name'] as String,
+        paymentMethods: map['paymentMethods'] as List<PaymentMethod>,
+        specialistsIds: map['specialistsIds'] as List<String>,
+        servicesIds: map['servicesIds'] as List<String>,
+        servicesPackageIds: map['servicesPackageIds'] as List<String>,
+        startDate: map['startDate'] as DateTime,
+        endDate: map['endDate'] as DateTime,
+      );
+
+  String toJson() => json.encode(toMap());
 }

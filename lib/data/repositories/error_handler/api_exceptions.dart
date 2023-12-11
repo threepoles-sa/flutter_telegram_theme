@@ -1,11 +1,18 @@
+/// Api Exceptions class to handle all the exceptions that can occur in the API requests.
+///
 class ApiException implements Exception {
+  /// The error message.
   String message;
-  String prefix;
+
+  /// The error status code.
+  String? statusCode;
+
+  /// The error url.
   String? url;
 
   ApiException(
     this.message,
-    this.prefix,
+    this.statusCode,
     this.url,
   );
 }
@@ -53,4 +60,9 @@ class InternalServerErrorException extends ApiException {
 class TimeoutException extends ApiException {
   TimeoutException({required String message, String? url})
       : super(message, 'Timeout Exception', url);
+}
+
+class UnknownException extends ApiException {
+  UnknownException({required String message, String? url})
+      : super(message, 'Unknown Exception', url);
 }
