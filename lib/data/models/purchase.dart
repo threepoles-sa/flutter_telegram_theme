@@ -179,7 +179,7 @@ class Purchase {
         'isForSpecialist': isForSpecialist,
         'forWhoId': forWhoId,
         'sourceInvoiceId': sourceInvoiceId,
-        'products': products.map((Product? x) => x?.toMap()).toList(),
+        'products': products.map((Product? x) => x?.toJson()).toList(),
         'supplier': supplier?.toJson(),
         'totalPriceCredit': totalPriceCredit,
         'totalPriceCash': totalPriceCash,
@@ -207,7 +207,7 @@ class Purchase {
         forWhoId: map['forWhoId'] as String,
         sourceInvoiceId: map['sourceInvoiceId'] as String?,
         products:
-            List<Product>.from(map['products']?.map((x) => Product.fromMap(x))),
+            List<Product>.from(map['products']?.map((x) => Product.fromJson(x))),
         supplier:
             map['supplier'] != null ? Supplier.fromJson(map['supplier']) : null,
         totalPriceCredit: map['totalPriceCredit'] as double,

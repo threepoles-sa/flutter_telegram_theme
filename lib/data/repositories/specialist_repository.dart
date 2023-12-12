@@ -45,19 +45,30 @@ class SpecialistRepository extends AbstractRepository {
 
   /// Create new specialist.
   /// - [specialist] is the specialist to be created.
-  Future<Either<ApiException, void>> createSpecialist(
+  ///
+  /// Returns the id of the specialist.
+  Future<Either<ApiException, int>> createSpecialist(
     Specialist specialist,
   ) async {
     try {
-      await apiBaseHelper.post(
+      final dynamic response = await apiBaseHelper.post(
         endpoint: specialistEndpoint,
         body: specialist.toJson(),
       );
-      return const Right<ApiException, void>(null);
+
+      if (response['data'] != null) {
+        return Right<ApiException, int>(response['data']['id'] as int);
+      }
+      return Left<ApiException, int>(
+          UnknownException(
+            message: response['message'],
+            url: specialistEndpoint,
+          ),
+        );
     } on ApiException catch (error) {
-      return Left<ApiException, void>(error);
+      return Left<ApiException, int>(error);
     } catch (error) {
-      return Left<ApiException, void>(
+      return Left<ApiException, int>(
         UnknownException(message: error.toString(), url: specialistEndpoint),
       );
     }
@@ -307,20 +318,30 @@ class SpecialistRepository extends AbstractRepository {
 
   /// Create new incentives.
   /// - [incentives] is the list of incentives to be created.
-  Future<Either<ApiException, void>> createIncentives(
+  ///
+  /// Returns the id of the incentive.
+  Future<Either<ApiException, int>> createIncentives(
     List<Incentive> incentives,
   ) async {
     try {
-      await apiBaseHelper.post(
+      final dynamic response = await apiBaseHelper.post(
         endpoint: incentiveEndpoint,
         body: incentives.map((Incentive e) => e.toJson()).toList(),
       );
 
-      return const Right<ApiException, void>(null);
+      if (response['data'] != null) {
+        return Right<ApiException, int>(response['data']['id'] as int);
+      }
+      return Left<ApiException, int>(
+          UnknownException(
+            message: response['message'],
+            url: incentiveEndpoint,
+          ),
+        );
     } on ApiException catch (error) {
-      return Left<ApiException, void>(error);
+      return Left<ApiException, int>(error);
     } catch (error) {
-      return Left<ApiException, void>(
+      return Left<ApiException, int>(
         UnknownException(message: error.toString(), url: incentiveEndpoint),
       );
     }
@@ -328,20 +349,30 @@ class SpecialistRepository extends AbstractRepository {
 
   /// Create new contract.
   /// - [contract] is the contract to be created.
-  Future<Either<ApiException, void>> createContract(
+  ///
+  /// Returns the id of the contract.
+  Future<Either<ApiException, int>> createContract(
     Contract contract,
   ) async {
     try {
-      await apiBaseHelper.post(
+      final dynamic response = await apiBaseHelper.post(
         endpoint: contractEndpoint,
         body: contract.toMap(),
       );
 
-      return const Right<ApiException, void>(null);
+      if (response['data'] != null) {
+        return Right<ApiException, int>(response['data']['id'] as int);
+      }
+      return Left<ApiException, int>(
+          UnknownException(
+            message: response['message'],
+            url: contractEndpoint,
+          ),
+        );
     } on ApiException catch (error) {
-      return Left<ApiException, void>(error);
+      return Left<ApiException, int>(error);
     } catch (error) {
-      return Left<ApiException, void>(
+      return Left<ApiException, int>(
         UnknownException(message: error.toString(), url: contractEndpoint),
       );
     }

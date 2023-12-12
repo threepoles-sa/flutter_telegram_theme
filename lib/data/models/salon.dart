@@ -83,6 +83,7 @@ class Salon {
       );
 
   Map<String, dynamic> toMap() => <String, dynamic>{
+        'id': id,
         'name': name,
         'image_path': imagePath,
         'is_available': isAvailable,
@@ -98,11 +99,10 @@ class Salon {
       };
 
   factory Salon.fromMap(
-    String id,
     Map<String, dynamic>? map,
   ) =>
       Salon(
-        id: id,
+        id: map?['id'],
         name: map?['name'] ?? '',
         imagePath: map?['image_path'] ?? '',
         isAvailable: map?['is_available'] ?? true,

@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 
-class PurchaseInvoiceCategory {
+class PurchaseCategory {
   final String arName;
   final String enName;
   final IconData icon;
 
   String name(String locale) => locale == 'ar' ? arName : enName;
 
-  const PurchaseInvoiceCategory({
+  const PurchaseCategory({
     required this.arName,
     required this.enName,
     required this.icon,
@@ -16,7 +16,7 @@ class PurchaseInvoiceCategory {
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
-      (other is PurchaseInvoiceCategory &&
+      (other is PurchaseCategory &&
           runtimeType == other.runtimeType &&
           arName == other.arName &&
           enName == other.enName &&
@@ -29,12 +29,12 @@ class PurchaseInvoiceCategory {
   String toString() =>
       'PurchaseInvoiceCategory{ arName: $arName, enName: $enName, icon: $icon,}';
 
-  PurchaseInvoiceCategory copyWith({
+  PurchaseCategory copyWith({
     String? arName,
     String? enName,
     IconData? icon,
   }) =>
-      PurchaseInvoiceCategory(
+      PurchaseCategory(
         arName: arName ?? this.arName,
         enName: enName ?? this.enName,
         icon: icon ?? this.icon,
@@ -46,8 +46,8 @@ class PurchaseInvoiceCategory {
         'icon': icon,
       };
 
-  factory PurchaseInvoiceCategory.fromMap(Map<String, dynamic> map) =>
-      PurchaseInvoiceCategory(
+  factory PurchaseCategory.fromMap(Map<String, dynamic> map) =>
+      PurchaseCategory(
         arName: map['arName'] as String,
         enName: map['enName'] as String,
         icon: IconData(map['icon'], fontFamily: 'MaterialIcons'),

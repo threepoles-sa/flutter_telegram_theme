@@ -21,8 +21,9 @@ class AppointmentRepository extends AbstractRepository {
   /// Returns a list of appointments for the current user either is a specialist or a user.
   /// - [appointmentFilter] is an optional parameter to filter the appointments.
   ///
-  Future<Either<ApiException, List<Appointment>>> getAppointment(
-      {AppointmentFilter? appointmentFilter,}) async {
+  Future<Either<ApiException, List<Appointment>>> getAppointment({
+    AppointmentFilter? appointmentFilter,
+  }) async {
     try {
       final List<Appointment> appointments = <Appointment>[];
       final Map<String, dynamic> response = await apiBaseHelper.get(
@@ -51,19 +52,26 @@ class AppointmentRepository extends AbstractRepository {
 
   /// Book new appointment.
   /// - [appointment] is the appointment to be booked.
-  Future<Either<ApiException, void>> bookAppointment(
+  ///
+  /// Returns the id of the appointment.
+  Future<Either<ApiException, int>> bookAppointment(
     Appointment appointment,
   ) async {
     try {
-      await apiBaseHelper.post(
-        endpoint: appointmentEndpoint,
+      final dynamic response = await apiBaseHelper.post(
+        endpoint: appointmentCreate,
         body: appointment.toJson(),
       );
-      return const Right<ApiException, void>(null);
+
+      if (response['data'] != null) {
+        return Right<ApiException, int>(response['data']['id'] as int);
+      }
+
+      return const Right<ApiException, int>(-1);
     } on ApiException catch (error) {
-      return Left<ApiException, void>(error);
+      return Left<ApiException, int>(error);
     } catch (error) {
-      return Left<ApiException, void>(
+      return Left<ApiException, int>(
         UnknownException(message: error.toString(), url: appointmentEndpoint),
       );
     }
