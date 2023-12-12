@@ -4,15 +4,15 @@ import 'package:get_it/get_it.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/models/request_status.dart';
 import 'package:salon_template/data/models/user.dart';
-import 'package:salon_template/data/repositories/authentication_repository.dart';
+import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/global.dart';
 
 part 'login_state.dart';
 
 class LoginCubit extends Cubit<LoginState> {
-  final AuthenticationRepository _authenticationRepository;
+  final UserRepository _userRepository;
 
-  LoginCubit(this._authenticationRepository) : super(const LoginState.empty());
+  LoginCubit(this._userRepository) : super(const LoginState.empty());
 
   Future<void> startLogin(String phoneNumber) async {
     LoginState loginState = state.copyWith(

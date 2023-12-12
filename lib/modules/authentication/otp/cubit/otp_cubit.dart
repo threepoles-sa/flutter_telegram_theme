@@ -6,14 +6,14 @@ import 'package:get_it/get_it.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/models/request_status.dart';
 import 'package:salon_template/data/models/user.dart';
-import 'package:salon_template/data/repositories/authentication_repository.dart';
+import 'package:salon_template/data/repositories/user_repository.dart';
 
 part 'otp_state.dart';
 
 class OtpCubit extends Cubit<OtpState> {
-  final AuthenticationRepository _authenticationRepository;
+  final UserRepository _userRepository;
 
-  OtpCubit(this._authenticationRepository) : super(const OtpState());
+  OtpCubit(this._userRepository) : super(const OtpState());
 
   /// Changes the status of the button.
   void changeButtonStatus(bool isButtonEnabled) =>

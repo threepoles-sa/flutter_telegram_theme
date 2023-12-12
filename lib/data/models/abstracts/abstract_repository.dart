@@ -5,15 +5,15 @@ export 'package:salon_template/constants/endpoints.dart';
 export 'package:salon_template/data/repositories/error_handler/api_exceptions.dart';
 
 abstract class AbstractRepository {
-  final String specialistId;
-  final String salonId;
   final ApiBaseHelper apiBaseHelper;
-  final bool isUserSpecialist;
+  String? specialistId;
+  String? salonId;
+  bool? isUserSpecialist;
 
   AbstractRepository({
     required this.apiBaseHelper,
-    required this.salonId,
-    required this.specialistId,
-    required this.isUserSpecialist,
+    this.salonId,
+    this.specialistId,
+    this.isUserSpecialist,
   });
 }

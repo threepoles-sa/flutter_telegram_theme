@@ -255,12 +255,12 @@ class SpecialistRepository extends AbstractRepository {
   }
 
   /*
-  * All contracts methods
+  * All contracts & incentives methods
   * */
 
   /// Get all contracts of the specialist.
   /// - [specialistId] is the id of the specialist to be fetched. If null, the current specialist id will be used.
-  Future<Either<ApiException, List<Contract>>> getContracts({
+  Future<Either<ApiException, List<Contract>>> getSpecialistContracts({
     String? specialistId,
   }) async {
     try {
@@ -274,7 +274,35 @@ class SpecialistRepository extends AbstractRepository {
 
       if (response['data'] != null) {
         for (final Map<String, dynamic> item in response['data']) {
-          contracts.add(Contract.fromMap(response['data']));
+          contracts.add(Contract.fromMap(item));
+        }
+      }
+      return Right<ApiException, List<Contract>>(contracts);
+    } on ApiException catch (error) {
+      return Left<ApiException, List<Contract>>(error);
+    } catch (error) {
+      return Left<ApiException, List<Contract>>(
+        UnknownException(message: error.toString(), url: contractEndpoint),
+      );
+    }
+  }
+
+  /// Get all contracts.
+  ///
+  /// Returns a list of [Contract], for all specialists.
+  Future<Either<ApiException, List<Contract>>> getAllContracts() async {
+    try {
+      final List<Contract> contracts = <Contract>[];
+      final Map<String, dynamic> response = await apiBaseHelper.get(
+        contractEndpoint,
+        queryParameters: <String, dynamic>{
+          'salon_id': salonId,
+        },
+      ).then((value) => jsonDecode(value));
+
+      if (response['data'] != null) {
+        for (final Map<String, dynamic> item in response['data']) {
+          contracts.add(Contract.fromMap(item));
         }
       }
       return Right<ApiException, List<Contract>>(contracts);
@@ -303,7 +331,7 @@ class SpecialistRepository extends AbstractRepository {
 
       if (response['data'] != null) {
         for (final Map<String, dynamic> item in response['data']) {
-          incentives.add(Incentive.fromJson(response['data']));
+          incentives.add(Incentive.fromJson(item));
         }
       }
       return Right<ApiException, List<Incentive>>(incentives);

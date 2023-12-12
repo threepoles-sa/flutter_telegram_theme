@@ -9,7 +9,7 @@ import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/extensions/bloc_build_context_x.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/models/request_status.dart';
-import 'package:salon_template/data/repositories/authentication_repository.dart';
+import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/custom_snack_bar.dart';
 import 'package:salon_template/helper/language_sheet.dart';
@@ -60,7 +60,7 @@ class _LoginViewState extends State<LoginView> {
         margin: kScaffoldPadding,
         child: BlocProvider<LoginCubit>(
           create: (BuildContext context) =>
-              LoginCubit(AuthenticationRepository(context.apiBaseHelper)),
+              LoginCubit(UserRepository(apiBaseHelper: context.apiBaseHelper)),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisAlignment: MainAxisAlignment.center,
