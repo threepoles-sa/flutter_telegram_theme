@@ -44,17 +44,17 @@ class NoInternetConnection extends ApiException {
 
 class NotFoundException extends ApiException {
   NotFoundException({required String message, String? url})
-      : super(message, 'No Internet Connection', url);
+      : super (message, 'Not founded exception', url);
 }
 
 class ConflictException extends ApiException {
   ConflictException({required String message, String? url})
-      : super(message, 'No Internet Connection', url);
+      : super(message, 'Conflict Connection', url);
 }
 
 class InternalServerErrorException extends ApiException {
   InternalServerErrorException({required String message, String? url})
-      : super(message, 'No Internet Connection', url);
+      : super(message, 'Internal Server Error', url);
 }
 
 class TimeoutException extends ApiException {

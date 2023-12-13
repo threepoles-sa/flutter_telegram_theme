@@ -146,7 +146,7 @@ class AppointmentRepository extends AbstractRepository {
 
   /// Get clint name by phone number.
   /// - [phoneNumber] is the phone number of the client.
-  Future<Either<ApiException, Client?>> getClient(String phoneNumber) async {
+  Future<Either<ApiException, Client>> getClient(String phoneNumber) async {
     try {
       final Map<String, dynamic> response = await apiBaseHelper.get(
         Endpoints.clients,
@@ -161,7 +161,12 @@ class AppointmentRepository extends AbstractRepository {
       if (response['data'] != null) {
         return Right<ApiException, Client>(Client.fromJson(response));
       } else {
-        return const Right<ApiException, Client?>(null);
+        return Left<ApiException, Client>(
+          NotFoundException(
+            message: 'Client not found',
+            url: appointmentEndpoint,
+          ),
+        );
       }
     } on ApiException catch (error) {
       return Left<ApiException, Client>(error);
