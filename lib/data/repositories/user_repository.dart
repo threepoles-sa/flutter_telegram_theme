@@ -1,4 +1,3 @@
-
 import 'package:salon_template/data/models/abstracts/abstract_repository.dart';
 import 'package:salon_template/data/models/user.dart';
 
@@ -19,8 +18,10 @@ class UserRepository extends AbstractRepository {
         body: <String, dynamic>{
           'phone_number': phoneNumber,
         },
-      ).then((Response<Map<String, dynamic>> value) =>
-          value.data ?? <String, dynamic>{},);
+      ).then(
+        (Response<Map<String, dynamic>> value) =>
+            value.data ?? <String, dynamic>{},
+      );
 
       if (response['data'] != null) {
         return Right<ApiException, User>(User.fromJson(response['data']));

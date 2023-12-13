@@ -79,7 +79,7 @@ class StorageRepository extends AbstractRepository {
         endpoint: uploadImage,
         body: FormData.fromMap(<String, dynamic>{
           'image': await _getMultiPartFile(image),
-          'specialist_id': specialistId??this.specialistId,
+          'specialist_id': specialistId ?? this.specialistId,
         }),
       );
 
@@ -94,13 +94,12 @@ class StorageRepository extends AbstractRepository {
     }
   }
 
-
-
   /// Get [MultipartFile] from [File].
   /// - [file] is the file to be converted.
   /// Returns the [MultipartFile].
-  Future<MultipartFile> _getMultiPartFile(File file) async => MultipartFile.fromFile(
-      file.path,
-      filename: file.path.split('/').last,
-    );
+  Future<MultipartFile> _getMultiPartFile(File file) async =>
+      MultipartFile.fromFile(
+        file.path,
+        filename: file.path.split('/').last,
+      );
 }

@@ -3,7 +3,6 @@ import 'package:salon_template/data/extensions/string_extension.dart';
 import 'package:salon_template/data/models/service_type.dart';
 
 extension ServiceTypeX on List<ServiceType> {
-
   /// Returns the service name for the given [serviceID] and [languageCode] of current device locale.
   /// If the [serviceID] is not found in the list, it will return the [serviceID] with the first letter of each word capitalized.
   /// If the [serviceID] is found in the list, it will return the service name in the given [languageCode].

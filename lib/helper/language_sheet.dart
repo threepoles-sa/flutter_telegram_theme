@@ -28,7 +28,9 @@ abstract class LanguageSheet {
         margin: kSheetPadding,
         height: 250,
         decoration: const BoxDecoration(
-            color: Colors.white, borderRadius: kDefaultRadius,),
+          color: Colors.white,
+          borderRadius: kDefaultRadius,
+        ),
         child: StatefulBuilder(
           builder: (BuildContext context, StateSetter setter) {
             bool isLoading = false;

@@ -1,4 +1,3 @@
-
 import 'package:salon_template/data/models/abstracts/abstract_repository.dart';
 import 'package:salon_template/data/models/account_subscription.dart';
 import 'package:salon_template/data/models/subscription_discount.dart';
@@ -27,7 +26,8 @@ class SubscriptionRepository extends AbstractRepository {
             endpoint: subscriptionEndpoint,
             body: subscription.toMap(),
           )
-          .then((Response<Map<String, dynamic>> value) => value.data??<String, dynamic>{});
+          .then((Response<Map<String, dynamic>> value) =>
+              value.data ?? <String, dynamic>{},);
 
       if (response['data'] != null) {
         return Right<ApiException, int>(response['data']['id']);
@@ -58,7 +58,8 @@ class SubscriptionRepository extends AbstractRepository {
         queryParameters: <String, dynamic>{
           'salon_id': salonId,
         },
-      ).then((Response<Map<String, dynamic>> value) => value.data??<String, dynamic>{});
+      ).then((Response<Map<String, dynamic>> value) =>
+          value.data ?? <String, dynamic>{},);
 
       if (response['data'] != null) {
         for (final Map<String, dynamic> item in response['data']) {
@@ -86,11 +87,13 @@ class SubscriptionRepository extends AbstractRepository {
         queryParameters: <String, dynamic>{
           'code': code,
         },
-      ).then((Response<Map<String, dynamic>> value) => value.data??<String, dynamic>{});
+      ).then((Response<Map<String, dynamic>> value) =>
+          value.data ?? <String, dynamic>{},);
 
       if (response['data'] != null) {
         return Right<ApiException, SubscriptionDiscount>(
-            SubscriptionDiscount.fromJson(response['data']),);
+          SubscriptionDiscount.fromJson(response['data']),
+        );
       } else {
         return Left<ApiException, SubscriptionDiscount>(
           UnknownException(
@@ -104,7 +107,9 @@ class SubscriptionRepository extends AbstractRepository {
     } catch (error) {
       return Left<ApiException, SubscriptionDiscount>(
         UnknownException(
-            message: error.toString(), url: subscriptionDiscountEndpoint,),
+          message: error.toString(),
+          url: subscriptionDiscountEndpoint,
+        ),
       );
     }
   }

@@ -1,4 +1,3 @@
-
 import 'package:salon_template/data/models/abstracts/abstract_repository.dart';
 import 'package:salon_template/data/models/purchase.dart';
 import 'package:salon_template/data/models/purchase_category.dart';
@@ -27,7 +26,8 @@ class PurchasesRepository extends AbstractRepository {
             endpoint: purchasesEndpoint,
             body: purchase.toMap(),
           )
-          .then((Response<Map<String, dynamic>> value) => value.data??<String, dynamic>{});
+          .then((Response<Map<String, dynamic>> value) =>
+              value.data ?? <String, dynamic>{},);
 
       if (response['data'] != null) {
         return Right<ApiException, int>(response['data']['id']);
@@ -52,12 +52,15 @@ class PurchasesRepository extends AbstractRepository {
   Future<Either<ApiException, List<Purchase>>> getPurchases() async {
     try {
       final List<Purchase> purchases = <Purchase>[];
-      final Map<String, dynamic> response = await apiBaseHelper
-          .get(purchasesEndpoint, queryParameters: <String, dynamic>{
-        'salon_id': salonId,
-        'specialist_id': specialistId,
-        'is_specialist': isUserSpecialist,
-      },).then((Response<Map<String, dynamic>> value) => value.data??<String, dynamic>{});
+      final Map<String, dynamic> response = await apiBaseHelper.get(
+        purchasesEndpoint,
+        queryParameters: <String, dynamic>{
+          'salon_id': salonId,
+          'specialist_id': specialistId,
+          'is_specialist': isUserSpecialist,
+        },
+      ).then((Response<Map<String, dynamic>> value) =>
+          value.data ?? <String, dynamic>{},);
 
       if (response['data'] != null) {
         for (final Map<String, dynamic> item in response['data']) {
@@ -84,7 +87,8 @@ class PurchasesRepository extends AbstractRepository {
             endpoint: suppliersEndpoint,
             body: supplier.toJson(),
           )
-          .then((Response<Map<String, dynamic>> value) => value.data??<String, dynamic>{});
+          .then((Response<Map<String, dynamic>> value) =>
+              value.data ?? <String, dynamic>{},);
 
       if (response['data'] != null) {
         return Right<ApiException, int>(response['data']['id']);
@@ -109,10 +113,13 @@ class PurchasesRepository extends AbstractRepository {
   Future<Either<ApiException, List<Supplier>>> getSuppliers() async {
     try {
       final List<Supplier> suppliers = <Supplier>[];
-      final Map<String, dynamic> response = await apiBaseHelper
-          .get(suppliersEndpoint, queryParameters: <String, dynamic>{
-        'salon_id': salonId,
-      },).then((Response<Map<String, dynamic>> value) => value.data??<String, dynamic>{});
+      final Map<String, dynamic> response = await apiBaseHelper.get(
+        suppliersEndpoint,
+        queryParameters: <String, dynamic>{
+          'salon_id': salonId,
+        },
+      ).then((Response<Map<String, dynamic>> value) =>
+          value.data ?? <String, dynamic>{},);
 
       if (response['data'] != null) {
         for (final Map<String, dynamic> item in response['data']) {
@@ -138,7 +145,8 @@ class PurchasesRepository extends AbstractRepository {
           .get(
             purchasesCategoriesEndpoint,
           )
-          .then((Response<Map<String, dynamic>> value) => value.data??<String, dynamic>{});
+          .then((Response<Map<String, dynamic>> value) =>
+              value.data ?? <String, dynamic>{},);
 
       if (response['data'] != null) {
         for (final Map<String, dynamic> item in response['data']) {
@@ -151,7 +159,9 @@ class PurchasesRepository extends AbstractRepository {
     } catch (error) {
       return Left<ApiException, List<PurchaseCategory>>(
         UnknownException(
-            message: error.toString(), url: purchasesCategoriesEndpoint,),
+          message: error.toString(),
+          url: purchasesCategoriesEndpoint,
+        ),
       );
     }
   }

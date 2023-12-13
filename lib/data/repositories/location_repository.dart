@@ -21,14 +21,18 @@ class LocationRepository {
         // your App should show an explanatory UI now.
 
         return const Left<Failure, bool>(
-            LocationFailure(message: 'Location permissions are denied'),);
+          LocationFailure(message: 'Location permissions are denied'),
+        );
       }
     }
     if (permission == LocationPermission.deniedForever) {
       // Permissions are denied forever, handle appropriately.
-      return const Left<Failure, bool>(LocationFailure(
+      return const Left<Failure, bool>(
+        LocationFailure(
           message:
-              'Location permissions are permanently denied, we cannot request permissions.',),);
+              'Location permissions are permanently denied, we cannot request permissions.',
+        ),
+      );
     }
 
     return const Right<Failure, bool>(true);
@@ -41,13 +45,15 @@ class LocationRepository {
       // Location services are not enabled don't continue
       // accessing the position and request users of the
       // App to enable the location services.
-      return Future<Either<Failure, bool>>.error('Location services are disabled.');
+      return Future<Either<Failure, bool>>.error(
+          'Location services are disabled.',);
     }
 
     Either<Failure, bool> permission = await requestPermission();
     if (permission.isLeft()) {
       return const Left<Failure, bool>(
-          LocationFailure(message: 'there is a problem with the location'),);
+        LocationFailure(message: 'there is a problem with the location'),
+      );
     }
 
     // When we reach here, permissions are granted and we can
@@ -69,8 +75,11 @@ class LocationRepository {
 
       return const Right<Failure, bool>(true);
     } catch (err) {
-      return const Left<Failure, bool>(LocationFailure(
-          message: 'Something went wrong with getting location',),);
+      return const Left<Failure, bool>(
+        LocationFailure(
+          message: 'Something went wrong with getting location',
+        ),
+      );
     }
   }
 
@@ -79,8 +88,10 @@ class LocationRepository {
     return response;
   }
 
-  Future<String> getCityName(
-      {required double long, required double lat,}) async {
+  Future<String> getCityName({
+    required double long,
+    required double lat,
+  }) async {
     List<Placemark> placemarks =
         await placemarkFromCoordinates(lat, long, localeIdentifier: 'en');
     return placemarks[0].locality!;

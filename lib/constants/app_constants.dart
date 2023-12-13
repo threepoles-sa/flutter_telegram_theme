@@ -67,19 +67,19 @@ const Color kBrownColor = Color(0xFF3F2305);
 const Color kBrownColorBrighter = Color(0xFFF2EAD3);
 const Color kBlueColor = Color(0xFF00A9FF);
 
-const ColorScheme kColorScheme= ColorScheme(
-      brightness: Brightness.light,
-      primary: kPrimaryColor,
-      onPrimary: Colors.white,
-      secondary: kPrimaryColor,
-      onSecondary: kPrimaryColor,
-      error: Colors.red,
-      onError: Colors.white,
-      background: Colors.white,
-      onBackground: Colors.transparent,
-      surface: Colors.white,
-      onSurface: Colors.black,
-    );
+const ColorScheme kColorScheme = ColorScheme(
+  brightness: Brightness.light,
+  primary: kPrimaryColor,
+  onPrimary: Colors.white,
+  secondary: kPrimaryColor,
+  onSecondary: kPrimaryColor,
+  error: Colors.red,
+  onError: Colors.white,
+  background: Colors.white,
+  onBackground: Colors.transparent,
+  surface: Colors.white,
+  onSurface: Colors.black,
+);
 
 const TabBarViewProperties kTabBarViewProperties = TabBarViewProperties(
   physics: BouncingScrollPhysics(),

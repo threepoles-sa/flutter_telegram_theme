@@ -1,4 +1,3 @@
-
 import 'package:salon_template/data/models/abstracts/abstract_repository.dart';
 import 'package:salon_template/data/models/contract.dart';
 import 'package:salon_template/data/models/incentive.dart';
@@ -25,7 +24,8 @@ class SpecialistRepository extends AbstractRepository {
         queryParameters: <String, dynamic>{
           'salon_id': salonId,
         },
-      ).then((Response<Map<String, dynamic>> value) => value.data??<String, dynamic>{});
+      ).then((Response<Map<String, dynamic>> value) =>
+          value.data ?? <String, dynamic>{},);
 
       if (response['data'] != null) {
         for (final Map<String, dynamic> item in response['data']) {
@@ -59,11 +59,11 @@ class SpecialistRepository extends AbstractRepository {
         return Right<ApiException, int>(response['data']['id'] as int);
       }
       return Left<ApiException, int>(
-          UnknownException(
-            message: response['message'],
-            url: specialistEndpoint,
-          ),
-        );
+        UnknownException(
+          message: response['message'],
+          url: specialistEndpoint,
+        ),
+      );
     } on ApiException catch (error) {
       return Left<ApiException, int>(error);
     } catch (error) {
@@ -126,7 +126,8 @@ class SpecialistRepository extends AbstractRepository {
         queryParameters: <String, dynamic>{
           'specialist_id': specialistId,
         },
-      ).then((Response<Map<String, dynamic>> value) => value.data??<String, dynamic>{});
+      ).then((Response<Map<String, dynamic>> value) =>
+          value.data ?? <String, dynamic>{},);
 
       if (response['data'] != null) {
         return Right<ApiException, Specialist>(
@@ -160,7 +161,8 @@ class SpecialistRepository extends AbstractRepository {
         queryParameters: <String, dynamic>{
           'phone_number': phoneNumber,
         },
-      ).then((Response<Map<String, dynamic>> value) => value.data??<String, dynamic>{});
+      ).then((Response<Map<String, dynamic>> value) =>
+          value.data ?? <String, dynamic>{},);
 
       if (response['data'] != null) {
         return const Right<ApiException, bool>(true);
@@ -269,7 +271,8 @@ class SpecialistRepository extends AbstractRepository {
         queryParameters: <String, dynamic>{
           'specialist_id': specialistId ?? this.specialistId,
         },
-      ).then((Response<Map<String, dynamic>> value) => value.data??<String, dynamic>{});
+      ).then((Response<Map<String, dynamic>> value) =>
+          value.data ?? <String, dynamic>{},);
 
       if (response['data'] != null) {
         for (final Map<String, dynamic> item in response['data']) {
@@ -297,7 +300,8 @@ class SpecialistRepository extends AbstractRepository {
         queryParameters: <String, dynamic>{
           'salon_id': salonId,
         },
-      ).then((Response<Map<String, dynamic>> value) => value.data??<String, dynamic>{});
+      ).then((Response<Map<String, dynamic>> value) =>
+          value.data ?? <String, dynamic>{},);
 
       if (response['data'] != null) {
         for (final Map<String, dynamic> item in response['data']) {
@@ -326,7 +330,8 @@ class SpecialistRepository extends AbstractRepository {
         queryParameters: <String, dynamic>{
           'specialist_id': specialistId ?? this.specialistId,
         },
-      ).then((Response<Map<String, dynamic>> value) => value.data??<String, dynamic>{});
+      ).then((Response<Map<String, dynamic>> value) =>
+          value.data ?? <String, dynamic>{},);
 
       if (response['data'] != null) {
         for (final Map<String, dynamic> item in response['data']) {
@@ -360,11 +365,11 @@ class SpecialistRepository extends AbstractRepository {
         return Right<ApiException, int>(response['data']['id'] as int);
       }
       return Left<ApiException, int>(
-          UnknownException(
-            message: response['message'],
-            url: incentiveEndpoint,
-          ),
-        );
+        UnknownException(
+          message: response['message'],
+          url: incentiveEndpoint,
+        ),
+      );
     } on ApiException catch (error) {
       return Left<ApiException, int>(error);
     } catch (error) {
@@ -391,11 +396,11 @@ class SpecialistRepository extends AbstractRepository {
         return Right<ApiException, int>(response['data']['id'] as int);
       }
       return Left<ApiException, int>(
-          UnknownException(
-            message: response['message'],
-            url: contractEndpoint,
-          ),
-        );
+        UnknownException(
+          message: response['message'],
+          url: contractEndpoint,
+        ),
+      );
     } on ApiException catch (error) {
       return Left<ApiException, int>(error);
     } catch (error) {

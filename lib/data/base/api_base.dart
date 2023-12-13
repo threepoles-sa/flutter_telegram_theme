@@ -72,8 +72,10 @@ class ApiBaseHelper {
   }
 
   /// POST request
-  Future<Response<Map<String, dynamic>>> post(
-      {required String endpoint, body,}) async {
+  Future<Response<Map<String, dynamic>>> post({
+    required String endpoint,
+    body,
+  }) async {
     log('Api Post, endpoint $endpoint');
     try {
       return await _request(
@@ -90,8 +92,10 @@ class ApiBaseHelper {
   }
 
   /// PUT request
-  Future<Response<Map<String, dynamic>>> put(
-      {required String endpoint, body,}) async {
+  Future<Response<Map<String, dynamic>>> put({
+    required String endpoint,
+    body,
+  }) async {
     log('Api put, endpoint $endpoint');
     try {
       return await _request(
@@ -108,8 +112,10 @@ class ApiBaseHelper {
   }
 
   /// DELETE request.
-  Future<Response<Map<String, dynamic>>> delete(
-      {required String endpoint, body,}) async {
+  Future<Response<Map<String, dynamic>>> delete({
+    required String endpoint,
+    body,
+  }) async {
     log('Api delete, endpoint $endpoint');
     try {
       return await _request(method: RequestMethod.delete, endpoint: endpoint);
@@ -198,7 +204,8 @@ class ApiBaseHelper {
       );
     }
     return Response<Map<String, dynamic>>(
-        requestOptions: RequestOptions(path: endpoint),);
+      requestOptions: RequestOptions(path: endpoint),
+    );
   }
 
   /// Throw an exception

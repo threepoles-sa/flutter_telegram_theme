@@ -1,4 +1,3 @@
-
 import 'package:salon_template/data/models/abstracts/abstract_repository.dart';
 import 'package:salon_template/data/models/appointment.dart';
 import 'package:salon_template/data/models/appointment_filter.dart';
@@ -32,8 +31,10 @@ class AppointmentRepository extends AbstractRepository {
           'specialist_id': specialistId,
           'is_specialist': isUserSpecialist,
         },
-      ).then((Response<Map<String, dynamic>> value) =>
-          value.data ?? <String, dynamic>{},);
+      ).then(
+        (Response<Map<String, dynamic>> value) =>
+            value.data ?? <String, dynamic>{},
+      );
 
       if (response['data'] != null) {
         for (final Map<String, dynamic> item in response['data']) {
@@ -152,8 +153,10 @@ class AppointmentRepository extends AbstractRepository {
         queryParameters: <String, dynamic>{
           'phone_number': phoneNumber,
         },
-      ).then((Response<Map<String, dynamic>> value) =>
-          value.data ?? <String, dynamic>{},);
+      ).then(
+        (Response<Map<String, dynamic>> value) =>
+            value.data ?? <String, dynamic>{},
+      );
 
       if (response['data'] != null) {
         return Right<ApiException, Client>(Client.fromJson(response));
