@@ -1,4 +1,3 @@
-import 'dart:convert';
 
 import 'package:salon_template/data/models/abstracts/abstract_repository.dart';
 import 'package:salon_template/data/models/purchase.dart';
@@ -28,7 +27,7 @@ class PurchasesRepository extends AbstractRepository {
             endpoint: purchasesEndpoint,
             body: purchase.toMap(),
           )
-          .then((value) => jsonDecode(value));
+          .then((Response<Map<String, dynamic>> value) => value.data??<String, dynamic>{});
 
       if (response['data'] != null) {
         return Right<ApiException, int>(response['data']['id']);
@@ -58,7 +57,7 @@ class PurchasesRepository extends AbstractRepository {
         'salon_id': salonId,
         'specialist_id': specialistId,
         'is_specialist': isUserSpecialist,
-      },).then((value) => jsonDecode(value));
+      },).then((Response<Map<String, dynamic>> value) => value.data??<String, dynamic>{});
 
       if (response['data'] != null) {
         for (final Map<String, dynamic> item in response['data']) {
@@ -85,7 +84,7 @@ class PurchasesRepository extends AbstractRepository {
             endpoint: suppliersEndpoint,
             body: supplier.toJson(),
           )
-          .then((value) => jsonDecode(value));
+          .then((Response<Map<String, dynamic>> value) => value.data??<String, dynamic>{});
 
       if (response['data'] != null) {
         return Right<ApiException, int>(response['data']['id']);
@@ -113,7 +112,7 @@ class PurchasesRepository extends AbstractRepository {
       final Map<String, dynamic> response = await apiBaseHelper
           .get(suppliersEndpoint, queryParameters: <String, dynamic>{
         'salon_id': salonId,
-      },).then((value) => jsonDecode(value));
+      },).then((Response<Map<String, dynamic>> value) => value.data??<String, dynamic>{});
 
       if (response['data'] != null) {
         for (final Map<String, dynamic> item in response['data']) {
@@ -139,7 +138,7 @@ class PurchasesRepository extends AbstractRepository {
           .get(
             purchasesCategoriesEndpoint,
           )
-          .then((value) => jsonDecode(value));
+          .then((Response<Map<String, dynamic>> value) => value.data??<String, dynamic>{});
 
       if (response['data'] != null) {
         for (final Map<String, dynamic> item in response['data']) {

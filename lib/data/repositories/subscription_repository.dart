@@ -1,4 +1,3 @@
-import 'dart:convert';
 
 import 'package:salon_template/data/models/abstracts/abstract_repository.dart';
 import 'package:salon_template/data/models/account_subscription.dart';
@@ -28,7 +27,7 @@ class SubscriptionRepository extends AbstractRepository {
             endpoint: subscriptionEndpoint,
             body: subscription.toMap(),
           )
-          .then((value) => jsonDecode(value));
+          .then((Response<Map<String, dynamic>> value) => value.data??<String, dynamic>{});
 
       if (response['data'] != null) {
         return Right<ApiException, int>(response['data']['id']);
@@ -59,7 +58,7 @@ class SubscriptionRepository extends AbstractRepository {
         queryParameters: <String, dynamic>{
           'salon_id': salonId,
         },
-      ).then((value) => jsonDecode(value));
+      ).then((Response<Map<String, dynamic>> value) => value.data??<String, dynamic>{});
 
       if (response['data'] != null) {
         for (final Map<String, dynamic> item in response['data']) {
@@ -87,7 +86,7 @@ class SubscriptionRepository extends AbstractRepository {
         queryParameters: <String, dynamic>{
           'code': code,
         },
-      ).then((value) => jsonDecode(value));
+      ).then((Response<Map<String, dynamic>> value) => value.data??<String, dynamic>{});
 
       if (response['data'] != null) {
         return Right<ApiException, SubscriptionDiscount>(

@@ -1,4 +1,3 @@
-import 'dart:convert';
 
 import 'package:salon_template/data/models/abstracts/abstract_repository.dart';
 import 'package:salon_template/data/models/contract.dart';
@@ -26,7 +25,7 @@ class SpecialistRepository extends AbstractRepository {
         queryParameters: <String, dynamic>{
           'salon_id': salonId,
         },
-      ).then((value) => jsonDecode(value));
+      ).then((Response<Map<String, dynamic>> value) => value.data??<String, dynamic>{});
 
       if (response['data'] != null) {
         for (final Map<String, dynamic> item in response['data']) {
@@ -127,7 +126,7 @@ class SpecialistRepository extends AbstractRepository {
         queryParameters: <String, dynamic>{
           'specialist_id': specialistId,
         },
-      ).then((value) => jsonDecode(value));
+      ).then((Response<Map<String, dynamic>> value) => value.data??<String, dynamic>{});
 
       if (response['data'] != null) {
         return Right<ApiException, Specialist>(
@@ -161,7 +160,7 @@ class SpecialistRepository extends AbstractRepository {
         queryParameters: <String, dynamic>{
           'phone_number': phoneNumber,
         },
-      ).then((value) => jsonDecode(value));
+      ).then((Response<Map<String, dynamic>> value) => value.data??<String, dynamic>{});
 
       if (response['data'] != null) {
         return const Right<ApiException, bool>(true);
@@ -270,7 +269,7 @@ class SpecialistRepository extends AbstractRepository {
         queryParameters: <String, dynamic>{
           'specialist_id': specialistId ?? this.specialistId,
         },
-      ).then((value) => jsonDecode(value));
+      ).then((Response<Map<String, dynamic>> value) => value.data??<String, dynamic>{});
 
       if (response['data'] != null) {
         for (final Map<String, dynamic> item in response['data']) {
@@ -298,7 +297,7 @@ class SpecialistRepository extends AbstractRepository {
         queryParameters: <String, dynamic>{
           'salon_id': salonId,
         },
-      ).then((value) => jsonDecode(value));
+      ).then((Response<Map<String, dynamic>> value) => value.data??<String, dynamic>{});
 
       if (response['data'] != null) {
         for (final Map<String, dynamic> item in response['data']) {
@@ -327,7 +326,7 @@ class SpecialistRepository extends AbstractRepository {
         queryParameters: <String, dynamic>{
           'specialist_id': specialistId ?? this.specialistId,
         },
-      ).then((value) => jsonDecode(value));
+      ).then((Response<Map<String, dynamic>> value) => value.data??<String, dynamic>{});
 
       if (response['data'] != null) {
         for (final Map<String, dynamic> item in response['data']) {

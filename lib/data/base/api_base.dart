@@ -52,7 +52,7 @@ class ApiBaseHelper {
   }
 
   /// GET request
-  Future<dynamic> get(
+  Future<Response<Map<String, dynamic>>> get(
     String endpoint, {
     Map<String, dynamic>? queryParameters,
   }) async {
@@ -72,7 +72,8 @@ class ApiBaseHelper {
   }
 
   /// POST request
-  Future<dynamic> post({required String endpoint, body}) async {
+  Future<Response<Map<String, dynamic>>> post(
+      {required String endpoint, body,}) async {
     log('Api Post, endpoint $endpoint');
     try {
       return await _request(
@@ -89,7 +90,8 @@ class ApiBaseHelper {
   }
 
   /// PUT request
-  Future<dynamic> put({required String endpoint, body}) async {
+  Future<Response<Map<String, dynamic>>> put(
+      {required String endpoint, body,}) async {
     log('Api put, endpoint $endpoint');
     try {
       return await _request(
@@ -106,7 +108,8 @@ class ApiBaseHelper {
   }
 
   /// DELETE request.
-  Future<dynamic> delete({required String endpoint, body}) async {
+  Future<Response<Map<String, dynamic>>> delete(
+      {required String endpoint, body,}) async {
     log('Api delete, endpoint $endpoint');
     try {
       return await _request(method: RequestMethod.delete, endpoint: endpoint);
@@ -161,53 +164,8 @@ class ApiBaseHelper {
     return null;
   }
 
-  /// Upload file.
-  /// - [endpoint] is the endpoint to upload the file to.
-  /// - [file] is the file to be uploaded.
-  /// - [onSendProgress] is the callback to be called when the progress of the upload changes.
-  /// - [queryParameters] is the query parameters to be passed to the endpoint.
-  ///
-  /// Returns the response from the server.
-  Future<Response?> uploadFile({
-    required String endpoint,
-    required File file,
-    required Function(int, int) onSendProgress,
-    Map<String, dynamic>? queryParameters,
-  }) async {
-    logger.t('Api uploadFile, endpoint $endpoint');
-    final ISentrySpan transaction = Sentry.startTransaction(
-      endpoint,
-      'Upload file',
-      bindToScope: true,
-      startTimestamp: DateTime.now(),
-      description: 'API request',
-    );
-    try {
-      final FormData formData = FormData.fromMap(<String, dynamic>{
-        'file': await MultipartFile.fromFile(
-          file.path,
-          filename: file.path.split('/').last,
-        ),
-      });
-      final Response response = await _dio.post(
-        _baseUrl + endpoint,
-        data: formData,
-        onSendProgress: onSendProgress,
-        queryParameters: queryParameters,
-      );
-      return response;
-    } on DioException catch (error, stackTrace) {
-      await throwException(
-        dioException: error,
-        stackTrace: stackTrace,
-        transaction: transaction,
-      );
-    }
-    return null;
-  }
-
   /// Perform the HTTP request
-  FutureOr<Response?> _request({
+  FutureOr<Response<Map<String, dynamic>>> _request({
     required RequestMethod method,
     required String endpoint,
     Map<String, dynamic>? queryParams,
@@ -221,7 +179,7 @@ class ApiBaseHelper {
       description: 'API request',
     );
     try {
-      final Response response = await _dio.request(
+      final Response<Map<String, dynamic>> response = await _dio.request(
         _baseUrl + endpoint,
         data: data,
         queryParameters: queryParams,
@@ -239,7 +197,8 @@ class ApiBaseHelper {
         transaction: transaction,
       );
     }
-    return null;
+    return Response<Map<String, dynamic>>(
+        requestOptions: RequestOptions(path: endpoint),);
   }
 
   /// Throw an exception

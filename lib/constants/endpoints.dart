@@ -2,24 +2,25 @@
 final class Endpoints {
   Endpoints._();
 
-  static const String login = '/login';
-  static const String register = '/register';
-  static const String appointments = '/appointments';
-  static const String services = '/services';
-  static const String servicesPackage = '/services_package';
-  static const String servicesGroup = '/services_group';
-  static const String stageSettings = '/stage_settings';
-  static const String serviceTypes = '/service_types';
-  static const String specialists = '/specialists';
-  static const String purchases = '/purchases';
-  static const String suppliers = '/suppliers';
-  static const String purchasesCategories = '/purchases_categories';
-  static const String salons = '/salons';
-  static const String clients = '/clients';
-  static const String contract = '/contract';
-  static const String incentive = '/incentive';
-  static const String authentication = '/authentication';
-  static const String user = '/user';
-  static const String subscription = '/subscription';
-  static const String subscriptionDiscount = '/subscription_discount';
+  static const String login = 'login';
+  static const String register = 'register';
+  static const String appointments = 'appointments';
+  static const String services = 'services';
+  static const String servicesPackage = 'services_package';
+  static const String servicesGroup = 'services_group';
+  static const String stageSettings = 'stage_settings';
+  static const String serviceTypes = 'service_types';
+  static const String specialists = 'specialists';
+  static const String purchases = 'purchases';
+  static const String suppliers = 'suppliers';
+  static const String purchasesCategories = 'purchases_categories';
+  static const String salons = 'salons';
+  static const String clients = 'clients';
+  static const String contract = 'contract';
+  static const String incentive = 'incentive';
+  static const String authentication = 'authentication';
+  static const String user = 'user';
+  static const String subscription = 'subscription';
+  static const String subscriptionDiscount = 'subscription_discount';
+  static const String storage = 'storage';
 }

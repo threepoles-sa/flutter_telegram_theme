@@ -1,4 +1,3 @@
-import 'dart:convert';
 
 import 'package:salon_template/data/models/abstracts/abstract_repository.dart';
 import 'package:salon_template/data/models/service.dart';
@@ -27,7 +26,7 @@ class ServicesRepository extends AbstractRepository {
             endpoint: serviceEndpoint,
             body: service.toMap(),
           )
-          .then((value) => jsonDecode(value));
+          .then((Response<Map<String, dynamic>> value) => value.data??<String, dynamic>{});
 
       if (response['data'] != null) {
         return Right<ApiException, int>(response['data']['id']);
@@ -61,7 +60,7 @@ class ServicesRepository extends AbstractRepository {
             endpoint: servicesPackageEndpoint,
             body: servicePackage.toMap(),
           )
-          .then((value) => jsonDecode(value));
+          .then((Response<Map<String, dynamic>> value) => value.data??<String, dynamic>{});
 
       if (response['data'] != null) {
         return Right<ApiException, int>(response['data']['id']);
@@ -98,7 +97,7 @@ class ServicesRepository extends AbstractRepository {
         queryParameters: <String, dynamic>{
           'get_all': getAllServices,
         },
-      ).then((value) => jsonDecode(value));
+      ).then((Response<Map<String, dynamic>> value) => value.data??<String, dynamic>{});
 
       if (response['data'] != null) {
         for (final Map<String, dynamic> item in response['data']) {
@@ -128,7 +127,7 @@ class ServicesRepository extends AbstractRepository {
         queryParameters: <String, dynamic>{
           'get_all': getAllServicesPackages,
         },
-      ).then((value) => jsonDecode(value));
+      ).then((Response<Map<String, dynamic>> value) => value.data??<String, dynamic>{});
 
       if (response['data'] != null) {
         for (final Map<String, dynamic> item in response['data']) {
@@ -155,7 +154,7 @@ class ServicesRepository extends AbstractRepository {
             endpoint: '$serviceEndpoint/${service.id}',
             body: service.toMap(),
           )
-          .then((value) => jsonDecode(value));
+          .then((Response<Map<String, dynamic>> value) => value.data??<String, dynamic>{});
 
       if (response['data'] != null) {
         return const Right<ApiException, void>(null);
@@ -190,7 +189,7 @@ class ServicesRepository extends AbstractRepository {
             endpoint: '$servicesPackageEndpoint/${servicesPackage.id}',
             body: servicesPackage.toMap(),
           )
-          .then((value) => jsonDecode(value));
+          .then((Response<Map<String, dynamic>> value) => value.data??<String, dynamic>{});
 
       if (response['data'] != null) {
         return const Right<ApiException, void>(null);
@@ -223,7 +222,7 @@ class ServicesRepository extends AbstractRepository {
           .delete(
             endpoint: '$serviceEndpoint/$serviceId',
           )
-          .then((value) => jsonDecode(value));
+          .then((Response<Map<String, dynamic>> value) => value.data??<String, dynamic>{});
 
       if (response['data'] != null) {
         return const Right<ApiException, void>(null);
@@ -258,7 +257,7 @@ class ServicesRepository extends AbstractRepository {
           .delete(
             endpoint: '$servicesPackageEndpoint/$servicesPackageId',
           )
-          .then((value) => jsonDecode(value));
+          .then((Response<Map<String, dynamic>> value) => value.data??<String, dynamic>{});
 
       if (response['data'] != null) {
         return const Right<ApiException, void>(null);
@@ -292,7 +291,7 @@ class ServicesRepository extends AbstractRepository {
           .get(
             Endpoints.serviceTypes,
           )
-          .then((value) => jsonDecode(value));
+          .then((Response<Map<String, dynamic>> value) => value.data??<String, dynamic>{});
 
       if (response['data'] != null) {
         for (final Map<String, dynamic> item in response['data']) {

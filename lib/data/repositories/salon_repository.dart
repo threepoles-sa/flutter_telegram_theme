@@ -1,4 +1,3 @@
-import 'dart:convert';
 
 import 'package:salon_template/data/models/abstracts/abstract_repository.dart';
 import 'package:salon_template/data/models/salon.dart';
@@ -25,7 +24,7 @@ class SalonRepository extends AbstractRepository {
             endpoint: salonEndpoint,
             body: salon.toJson(),
           )
-          .then((value) => jsonDecode(value));
+          .then((Response<Map<String, dynamic>> value) => value.data??<String, dynamic>{});
 
       if (response['data'] != null) {
         return Right<ApiException, int>(response['data']['id']);
@@ -56,7 +55,7 @@ class SalonRepository extends AbstractRepository {
           .get(
             '$salonEndpoint/$salonId',
           )
-          .then((value) => jsonDecode(value));
+          .then((Response<Map<String, dynamic>> value) => value.data??<String, dynamic>{});
 
       if (response['data'] != null) {
         return Right<ApiException, Salon>(Salon.fromMap(response['data']));
@@ -90,7 +89,7 @@ class SalonRepository extends AbstractRepository {
             endpoint: '$salonEndpoint/${salon.id}',
             body: salon.toJson(),
           )
-          .then((value) => jsonDecode(value));
+          .then((Response<Map<String, dynamic>> value) => value.data??<String, dynamic>{});
 
       if (response['data'] != null) {
         return const Right<ApiException, void>(null);
@@ -124,7 +123,7 @@ class SalonRepository extends AbstractRepository {
           .get(
             '$salonEndpoint/phone_number/$phoneNumber',
           )
-          .then((value) => jsonDecode(value));
+          .then((Response<Map<String, dynamic>> value) => value.data??<String, dynamic>{});
 
       if (response['data'] != null) {
         return Right<ApiException, int>(response['data']['id']);
@@ -155,7 +154,7 @@ class SalonRepository extends AbstractRepository {
           .get(
             Endpoints.stageSettings,
           )
-          .then((value) => jsonDecode(value));
+          .then((Response<Map<String, dynamic>> value) => value.data??<String, dynamic>{});
 
       if (response['data'] != null) {
         return Right<ApiException, StageSettings>(

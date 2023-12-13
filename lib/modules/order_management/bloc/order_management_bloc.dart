@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:bloc/bloc.dart';
+import 'package:dio/src/response.dart';
 import 'package:equatable/equatable.dart';
 import 'package:salon_template/data/base/api_base.dart';
 
@@ -44,5 +45,5 @@ class OrderManagementBloc
   }
 
   Future<String> fetchData() async =>
-      apiBaseHelper.get('comments').then((value) => value.data.toString());
+      apiBaseHelper.get('comments').then((Response<Map<String, dynamic>> value) => value.data.toString());
 }
