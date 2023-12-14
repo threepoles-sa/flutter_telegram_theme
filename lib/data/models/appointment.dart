@@ -14,7 +14,6 @@ class Appointment extends Equatable {
   final String salonName;
   final PlaceGeometry salonPos;
   final String specialistId;
-  final String userPhoneNumber;
   final String closingCause;
   final double totalPriceCredit;
   final double totalPriceCash;
@@ -37,8 +36,9 @@ class Appointment extends Equatable {
   final String paymentMethod;
   final String createdBy;
 
-  // final String? userId;
-  final String? userName;
+  final String? clientId;
+  final String? clientName;
+  final String? clientPhoneNumber;
 
   bool get isCreatedBySalon => createdBy == salonId || createdBy.isEmpty;
 
@@ -55,7 +55,6 @@ class Appointment extends Equatable {
     required this.salonName,
     required this.salonPos,
     required this.specialistId,
-    required this.userPhoneNumber,
     required this.closingCause,
     required this.totalPriceCredit,
     required this.totalPriceCash,
@@ -75,7 +74,9 @@ class Appointment extends Equatable {
     required this.timeCreated,
     required this.paymentMethod,
     required this.createdBy,
-    this.userName,
+    this.clientId,
+    this.clientName,
+    this.clientPhoneNumber,
   });
 
   @override
@@ -90,7 +91,7 @@ class Appointment extends Equatable {
           salonName == other.salonName &&
           salonPos == other.salonPos &&
           specialistId == other.specialistId &&
-          userPhoneNumber == other.userPhoneNumber &&
+          clientPhoneNumber == other.clientPhoneNumber &&
           closingCause == other.closingCause &&
           totalPriceCredit == other.totalPriceCredit &&
           totalPriceCash == other.totalPriceCash &&
@@ -110,7 +111,7 @@ class Appointment extends Equatable {
           timeCreated == other.timeCreated &&
           paymentMethod == other.paymentMethod &&
           createdBy == other.createdBy &&
-          userName == other.userName);
+          clientName == other.clientName);
 
   @override
   int get hashCode =>
@@ -121,7 +122,7 @@ class Appointment extends Equatable {
       salonName.hashCode ^
       salonPos.hashCode ^
       specialistId.hashCode ^
-      userPhoneNumber.hashCode ^
+      clientPhoneNumber.hashCode ^
       closingCause.hashCode ^
       totalPriceCredit.hashCode ^
       totalPriceCash.hashCode ^
@@ -141,11 +142,11 @@ class Appointment extends Equatable {
       timeCreated.hashCode ^
       paymentMethod.hashCode ^
       createdBy.hashCode ^
-      userName.hashCode;
+      clientName.hashCode;
 
   @override
   String toString() =>
-      'Appointment{ id: $id, appointmentId: $appointmentId, salonId: $salonId, salonImage: $salonImage, salonName: $salonName, salonPos: $salonPos, specialistId: $specialistId, userPhoneNumber: $userPhoneNumber, closingCause: $closingCause, totalPriceCredit: $totalPriceCredit, totalPriceCash: $totalPriceCash, totalPrice: $totalPrice, actualPrice: $actualPrice, discount: $discount, totalTax: $totalTax, tax: $tax, startTime: $startTime, finishTime: $finishTime, date: $date, active: $active, isAccepted: $isAccepted, isDeleted: $isDeleted, services: $services, servicesGroup: $servicesPackage, timeCreated: $timeCreated, paymentMethod: $paymentMethod, createdBy: $createdBy, userName: $userName,}';
+      'Appointment{ id: $id, appointmentId: $appointmentId, salonId: $salonId, salonImage: $salonImage, salonName: $salonName, salonPos: $salonPos, specialistId: $specialistId, userPhoneNumber: $clientPhoneNumber, closingCause: $closingCause, totalPriceCredit: $totalPriceCredit, totalPriceCash: $totalPriceCash, totalPrice: $totalPrice, actualPrice: $actualPrice, discount: $discount, totalTax: $totalTax, tax: $tax, startTime: $startTime, finishTime: $finishTime, date: $date, active: $active, isAccepted: $isAccepted, isDeleted: $isDeleted, services: $services, servicesGroup: $servicesPackage, timeCreated: $timeCreated, paymentMethod: $paymentMethod, createdBy: $createdBy, userName: $clientName,}';
 
   Appointment copyWith({
     String? id,
@@ -185,7 +186,7 @@ class Appointment extends Equatable {
         salonName: salonName ?? this.salonName,
         salonPos: salonPos ?? this.salonPos,
         specialistId: specialistId ?? this.specialistId,
-        userPhoneNumber: userPhoneNumber ?? this.userPhoneNumber,
+        clientPhoneNumber: userPhoneNumber ?? clientPhoneNumber,
         closingCause: closingCause ?? this.closingCause,
         totalPriceCredit: totalPriceCredit ?? this.totalPriceCredit,
         totalPriceCash: totalPriceCash ?? this.totalPriceCash,
@@ -205,7 +206,7 @@ class Appointment extends Equatable {
         timeCreated: timeCreated ?? this.timeCreated,
         paymentMethod: paymentMethod ?? this.paymentMethod,
         createdBy: createdBy ?? this.createdBy,
-        userName: userName ?? this.userName,
+        clientName: userName ?? clientName,
       );
 
   String toJson() => jsonEncode(toMap());
@@ -220,9 +221,9 @@ class Appointment extends Equatable {
         'salon_name': salonName,
         'salon_pos': salonPos.toJson(),
         'specialist_id': specialistId,
-        'user_phone_number': userPhoneNumber,
+        'user_phone_number': clientPhoneNumber,
         // 'user_id': userId,
-        'user_name': userName,
+        'user_name': clientName,
         'closing_cause': closingCause,
         'total_price_cash': totalPriceCash,
         'total_price_credit': totalPriceCredit,
@@ -253,9 +254,9 @@ class Appointment extends Equatable {
         salonName: map['salon_name'] ?? '',
         salonPos: PlaceGeometry.fromJson(map['salon_pos']),
         specialistId: map['specialist_id'] ?? '',
-        userPhoneNumber: map['user_phone_number'] ?? '',
+        clientPhoneNumber: map['user_phone_number'] ?? '',
         // userId: map['user_id'] ?? '',
-        userName: map['user_name'] ?? '',
+        clientName: map['user_name'] ?? '',
         closingCause: map['closing_cause'] ?? '',
         totalPriceCredit: map['total_price_credit']?.toDouble() ?? 0.0,
         totalPriceCash:
@@ -297,7 +298,7 @@ class Appointment extends Equatable {
         salonName,
         salonPos,
         specialistId,
-        userPhoneNumber,
+        clientPhoneNumber,
         closingCause,
         totalPriceCredit,
         totalPriceCash,
@@ -317,6 +318,6 @@ class Appointment extends Equatable {
         timeCreated,
         paymentMethod,
         createdBy,
-        userName,
+        clientName,
       ];
 }

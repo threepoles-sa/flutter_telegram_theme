@@ -41,6 +41,7 @@ dependencies:
   awesome_notifications: ^0.8.2
   file_picker: ^6.1.1
   image_picker: ^1.0.5
+  #flutter_to_pdf: ^0.1.1
 
 
   # UI Libraries
@@ -56,6 +57,7 @@ dependencies:
   showcaseview: ^2.0.3
   responsive_framework: ^1.1.1
   flutter_native_splash: ^2.3.8
+  #json_dynamic_widget: ^7.0.6
 
   # Networking Libraries
   dio: ^5.4.0
@@ -91,3 +93,11 @@ flutter:
     - assets/translations/
     - assets/images/
     - .env
+    - assets/widget.json
+
+  fonts:
+    - family: Almarai
+      fonts:
+        - asset: assets/fonts/Almarai/Almarai-Regular.ttf
+        - asset: assets/fonts/Almarai/Almarai-Bold.ttf
+        - asset: assets/fonts/Almarai/Almarai-ExtraBold.ttf

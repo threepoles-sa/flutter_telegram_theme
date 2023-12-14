@@ -1,3 +1,4 @@
+
 import 'package:auto_route/auto_route.dart';
 import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:flutter/material.dart';
@@ -134,8 +135,12 @@ class _LoginViewState extends State<LoginView> {
                     previous.isUserSpecialist != current.isUserSpecialist,
                 builder: (BuildContext context, LoginState state) => Center(
                   child: ToggleButtons(
-                    borderRadius: const BorderRadius.all(Radius.circular(10)),
-                    constraints: BoxConstraints(minWidth: size.width * 0.40),
+                    borderRadius: const BorderRadius.all(
+                      Radius.circular(10),
+                    ),
+                    constraints: BoxConstraints(
+                      minWidth: size.width * 0.40,
+                    ),
                     onPressed: (int selected) =>
                         _changeAccountType(context, selected == 1),
                     fillColor: kPrimaryColor,

@@ -15,6 +15,7 @@ import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:printing/printing.dart';
 import 'package:salon_template/constants/app_constants.dart';
+import 'package:salon_template/constants/app_strings.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/extensions/currency_double.dart';
 import 'package:salon_template/data/models/invoice_data.dart';
@@ -26,6 +27,10 @@ import 'package:salon_template/helper/custom_snack_bar.dart';
 import 'package:salon_template/utilities/date_time_utils.dart';
 
 final class InvoiceHelper {
+  /// This function is used to build the content of the invoice and save it as a PDF file.
+  /// It takes the [context] and the [invoiceData] as parameters.
+  /// The [invoiceData] contains the information needed to build the invoice.
+  ///
   static Future<void> buildPdfAppointmentContent(
     BuildContext context, {
     required InvoiceData invoiceData,
@@ -34,13 +39,13 @@ final class InvoiceHelper {
     * Firstly create the body of invoice page
     * */
     final pw.Font mainFont = pw.Font.ttf(
-      await rootBundle.load('assets/fonts/Almarai/Almarai-Regular.ttf'),
+      await rootBundle.load(AppStrings.almaraiFontPath),
     );
     final pw.Font mainFontBold = pw.Font.ttf(
-      await rootBundle.load('assets/fonts/Almarai/Almarai-Bold.ttf'),
+      await rootBundle.load(AppStrings.almaraiBoldFontPath),
     );
     final pw.Font mainFontExtraBold = pw.Font.ttf(
-      await rootBundle.load('assets/fonts/Almarai/Almarai-ExtraBold.ttf'),
+      await rootBundle.load(AppStrings.almaraiExtraBoldFontPath),
     );
 
     final pw.TextStyle textStyle = pw.TextStyle(

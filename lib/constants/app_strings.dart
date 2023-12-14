@@ -22,4 +22,11 @@ final class AppStrings {
   static const String disableCustomerInfoInputKey =
       'disable_customer_info_input';
   static const String bookWithoutServiceKey = 'book_without_service';
+
+  static const String almaraiFontPath =
+      'assets/fonts/Almarai/Almarai-Regular.ttf';
+  static const String almaraiBoldFontPath =
+      'assets/fonts/Almarai/Almarai-Bold.ttf';
+  static const String almaraiExtraBoldFontPath =
+      'assets/fonts/Almarai/Almarai-ExtraBold.ttf';
 }
