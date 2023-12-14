@@ -25,8 +25,10 @@ class ServicesRepository extends AbstractRepository {
             endpoint: serviceEndpoint,
             body: service.toMap(),
           )
-          .then((Response<Map<String, dynamic>> value) =>
-              value.data ?? <String, dynamic>{},);
+          .then(
+            (Response<Map<String, dynamic>> value) =>
+                value.data ?? <String, dynamic>{},
+          );
 
       if (response['data'] != null) {
         return Right<ApiException, int>(response['data']['id']);
@@ -60,8 +62,10 @@ class ServicesRepository extends AbstractRepository {
             endpoint: servicesPackageEndpoint,
             body: servicePackage.toMap(),
           )
-          .then((Response<Map<String, dynamic>> value) =>
-              value.data ?? <String, dynamic>{},);
+          .then(
+            (Response<Map<String, dynamic>> value) =>
+                value.data ?? <String, dynamic>{},
+          );
 
       if (response['data'] != null) {
         return Right<ApiException, int>(response['data']['id']);
@@ -98,8 +102,10 @@ class ServicesRepository extends AbstractRepository {
         queryParameters: <String, dynamic>{
           'get_all': getAllServices,
         },
-      ).then((Response<Map<String, dynamic>> value) =>
-          value.data ?? <String, dynamic>{},);
+      ).then(
+        (Response<Map<String, dynamic>> value) =>
+            value.data ?? <String, dynamic>{},
+      );
 
       if (response['data'] != null) {
         for (final Map<String, dynamic> item in response['data']) {
@@ -129,8 +135,10 @@ class ServicesRepository extends AbstractRepository {
         queryParameters: <String, dynamic>{
           'get_all': getAllServicesPackages,
         },
-      ).then((Response<Map<String, dynamic>> value) =>
-          value.data ?? <String, dynamic>{},);
+      ).then(
+        (Response<Map<String, dynamic>> value) =>
+            value.data ?? <String, dynamic>{},
+      );
 
       if (response['data'] != null) {
         for (final Map<String, dynamic> item in response['data']) {
@@ -159,8 +167,10 @@ class ServicesRepository extends AbstractRepository {
             endpoint: '$serviceEndpoint/${service.id}',
             body: service.toMap(),
           )
-          .then((Response<Map<String, dynamic>> value) =>
-              value.data ?? <String, dynamic>{},);
+          .then(
+            (Response<Map<String, dynamic>> value) =>
+                value.data ?? <String, dynamic>{},
+          );
 
       if (response['data'] != null) {
         return const Right<ApiException, void>(null);
@@ -195,8 +205,10 @@ class ServicesRepository extends AbstractRepository {
             endpoint: '$servicesPackageEndpoint/${servicesPackage.id}',
             body: servicesPackage.toMap(),
           )
-          .then((Response<Map<String, dynamic>> value) =>
-              value.data ?? <String, dynamic>{},);
+          .then(
+            (Response<Map<String, dynamic>> value) =>
+                value.data ?? <String, dynamic>{},
+          );
 
       if (response['data'] != null) {
         return const Right<ApiException, void>(null);
@@ -229,8 +241,10 @@ class ServicesRepository extends AbstractRepository {
           .delete(
             endpoint: '$serviceEndpoint/$serviceId',
           )
-          .then((Response<Map<String, dynamic>> value) =>
-              value.data ?? <String, dynamic>{},);
+          .then(
+            (Response<Map<String, dynamic>> value) =>
+                value.data ?? <String, dynamic>{},
+          );
 
       if (response['data'] != null) {
         return const Right<ApiException, void>(null);
@@ -265,8 +279,10 @@ class ServicesRepository extends AbstractRepository {
           .delete(
             endpoint: '$servicesPackageEndpoint/$servicesPackageId',
           )
-          .then((Response<Map<String, dynamic>> value) =>
-              value.data ?? <String, dynamic>{},);
+          .then(
+            (Response<Map<String, dynamic>> value) =>
+                value.data ?? <String, dynamic>{},
+          );
 
       if (response['data'] != null) {
         return const Right<ApiException, void>(null);
@@ -300,8 +316,10 @@ class ServicesRepository extends AbstractRepository {
           .get(
             Endpoints.serviceTypes,
           )
-          .then((Response<Map<String, dynamic>> value) =>
-              value.data ?? <String, dynamic>{},);
+          .then(
+            (Response<Map<String, dynamic>> value) =>
+                value.data ?? <String, dynamic>{},
+          );
 
       if (response['data'] != null) {
         for (final Map<String, dynamic> item in response['data']) {
@@ -314,7 +332,9 @@ class ServicesRepository extends AbstractRepository {
     } catch (error) {
       return Left<ApiException, List<ServiceType>>(
         UnknownException(
-            message: error.toString(), url: Endpoints.serviceTypes,),
+          message: error.toString(),
+          url: Endpoints.serviceTypes,
+        ),
       );
     }
   }

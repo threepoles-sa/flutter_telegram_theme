@@ -26,8 +26,10 @@ class PurchasesRepository extends AbstractRepository {
             endpoint: purchasesEndpoint,
             body: purchase.toMap(),
           )
-          .then((Response<Map<String, dynamic>> value) =>
-              value.data ?? <String, dynamic>{},);
+          .then(
+            (Response<Map<String, dynamic>> value) =>
+                value.data ?? <String, dynamic>{},
+          );
 
       if (response['data'] != null) {
         return Right<ApiException, int>(response['data']['id']);
@@ -59,8 +61,10 @@ class PurchasesRepository extends AbstractRepository {
           'specialist_id': specialistId,
           'is_specialist': isUserSpecialist,
         },
-      ).then((Response<Map<String, dynamic>> value) =>
-          value.data ?? <String, dynamic>{},);
+      ).then(
+        (Response<Map<String, dynamic>> value) =>
+            value.data ?? <String, dynamic>{},
+      );
 
       if (response['data'] != null) {
         for (final Map<String, dynamic> item in response['data']) {
@@ -87,8 +91,10 @@ class PurchasesRepository extends AbstractRepository {
             endpoint: suppliersEndpoint,
             body: supplier.toJson(),
           )
-          .then((Response<Map<String, dynamic>> value) =>
-              value.data ?? <String, dynamic>{},);
+          .then(
+            (Response<Map<String, dynamic>> value) =>
+                value.data ?? <String, dynamic>{},
+          );
 
       if (response['data'] != null) {
         return Right<ApiException, int>(response['data']['id']);
@@ -118,8 +124,10 @@ class PurchasesRepository extends AbstractRepository {
         queryParameters: <String, dynamic>{
           'salon_id': salonId,
         },
-      ).then((Response<Map<String, dynamic>> value) =>
-          value.data ?? <String, dynamic>{},);
+      ).then(
+        (Response<Map<String, dynamic>> value) =>
+            value.data ?? <String, dynamic>{},
+      );
 
       if (response['data'] != null) {
         for (final Map<String, dynamic> item in response['data']) {
@@ -145,8 +153,10 @@ class PurchasesRepository extends AbstractRepository {
           .get(
             purchasesCategoriesEndpoint,
           )
-          .then((Response<Map<String, dynamic>> value) =>
-              value.data ?? <String, dynamic>{},);
+          .then(
+            (Response<Map<String, dynamic>> value) =>
+                value.data ?? <String, dynamic>{},
+          );
 
       if (response['data'] != null) {
         for (final Map<String, dynamic> item in response['data']) {

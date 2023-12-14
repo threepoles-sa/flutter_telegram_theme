@@ -46,7 +46,8 @@ class LocationRepository {
       // accessing the position and request users of the
       // App to enable the location services.
       return Future<Either<Failure, bool>>.error(
-          'Location services are disabled.',);
+        'Location services are disabled.',
+      );
     }
 
     Either<Failure, bool> permission = await requestPermission();

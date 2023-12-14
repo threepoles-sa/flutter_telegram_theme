@@ -26,8 +26,10 @@ class SubscriptionRepository extends AbstractRepository {
             endpoint: subscriptionEndpoint,
             body: subscription.toMap(),
           )
-          .then((Response<Map<String, dynamic>> value) =>
-              value.data ?? <String, dynamic>{},);
+          .then(
+            (Response<Map<String, dynamic>> value) =>
+                value.data ?? <String, dynamic>{},
+          );
 
       if (response['data'] != null) {
         return Right<ApiException, int>(response['data']['id']);
@@ -58,8 +60,10 @@ class SubscriptionRepository extends AbstractRepository {
         queryParameters: <String, dynamic>{
           'salon_id': salonId,
         },
-      ).then((Response<Map<String, dynamic>> value) =>
-          value.data ?? <String, dynamic>{},);
+      ).then(
+        (Response<Map<String, dynamic>> value) =>
+            value.data ?? <String, dynamic>{},
+      );
 
       if (response['data'] != null) {
         for (final Map<String, dynamic> item in response['data']) {
@@ -87,8 +91,10 @@ class SubscriptionRepository extends AbstractRepository {
         queryParameters: <String, dynamic>{
           'code': code,
         },
-      ).then((Response<Map<String, dynamic>> value) =>
-          value.data ?? <String, dynamic>{},);
+      ).then(
+        (Response<Map<String, dynamic>> value) =>
+            value.data ?? <String, dynamic>{},
+      );
 
       if (response['data'] != null) {
         return Right<ApiException, SubscriptionDiscount>(

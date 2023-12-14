@@ -24,8 +24,10 @@ class SpecialistRepository extends AbstractRepository {
         queryParameters: <String, dynamic>{
           'salon_id': salonId,
         },
-      ).then((Response<Map<String, dynamic>> value) =>
-          value.data ?? <String, dynamic>{},);
+      ).then(
+        (Response<Map<String, dynamic>> value) =>
+            value.data ?? <String, dynamic>{},
+      );
 
       if (response['data'] != null) {
         for (final Map<String, dynamic> item in response['data']) {
@@ -126,8 +128,10 @@ class SpecialistRepository extends AbstractRepository {
         queryParameters: <String, dynamic>{
           'specialist_id': specialistId,
         },
-      ).then((Response<Map<String, dynamic>> value) =>
-          value.data ?? <String, dynamic>{},);
+      ).then(
+        (Response<Map<String, dynamic>> value) =>
+            value.data ?? <String, dynamic>{},
+      );
 
       if (response['data'] != null) {
         return Right<ApiException, Specialist>(
@@ -161,8 +165,10 @@ class SpecialistRepository extends AbstractRepository {
         queryParameters: <String, dynamic>{
           'phone_number': phoneNumber,
         },
-      ).then((Response<Map<String, dynamic>> value) =>
-          value.data ?? <String, dynamic>{},);
+      ).then(
+        (Response<Map<String, dynamic>> value) =>
+            value.data ?? <String, dynamic>{},
+      );
 
       if (response['data'] != null) {
         return const Right<ApiException, bool>(true);
@@ -271,8 +277,10 @@ class SpecialistRepository extends AbstractRepository {
         queryParameters: <String, dynamic>{
           'specialist_id': specialistId ?? this.specialistId,
         },
-      ).then((Response<Map<String, dynamic>> value) =>
-          value.data ?? <String, dynamic>{},);
+      ).then(
+        (Response<Map<String, dynamic>> value) =>
+            value.data ?? <String, dynamic>{},
+      );
 
       if (response['data'] != null) {
         for (final Map<String, dynamic> item in response['data']) {
@@ -300,8 +308,10 @@ class SpecialistRepository extends AbstractRepository {
         queryParameters: <String, dynamic>{
           'salon_id': salonId,
         },
-      ).then((Response<Map<String, dynamic>> value) =>
-          value.data ?? <String, dynamic>{},);
+      ).then(
+        (Response<Map<String, dynamic>> value) =>
+            value.data ?? <String, dynamic>{},
+      );
 
       if (response['data'] != null) {
         for (final Map<String, dynamic> item in response['data']) {
@@ -330,8 +340,10 @@ class SpecialistRepository extends AbstractRepository {
         queryParameters: <String, dynamic>{
           'specialist_id': specialistId ?? this.specialistId,
         },
-      ).then((Response<Map<String, dynamic>> value) =>
-          value.data ?? <String, dynamic>{},);
+      ).then(
+        (Response<Map<String, dynamic>> value) =>
+            value.data ?? <String, dynamic>{},
+      );
 
       if (response['data'] != null) {
         for (final Map<String, dynamic> item in response['data']) {

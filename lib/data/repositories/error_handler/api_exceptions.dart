@@ -44,7 +44,7 @@ class NoInternetConnection extends ApiException {
 
 class NotFoundException extends ApiException {
   NotFoundException({required String message, String? url})
-      : super (message, 'Not founded exception', url);
+      : super(message, 'Not founded exception', url);
 }
 
 class ConflictException extends ApiException {

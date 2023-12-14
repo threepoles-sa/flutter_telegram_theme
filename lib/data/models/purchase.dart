@@ -207,7 +207,8 @@ class Purchase {
         forWhoId: map['forWhoId'] as String,
         sourceInvoiceId: map['sourceInvoiceId'] as String?,
         products: List<Product>.from(
-            map['products']?.map((x) => Product.fromJson(x)),),
+          map['products']?.map((x) => Product.fromJson(x)),
+        ),
         supplier:
             map['supplier'] != null ? Supplier.fromJson(map['supplier']) : null,
         totalPriceCredit: map['totalPriceCredit'] as double,

@@ -14,7 +14,7 @@ You can set these environment variables by creating a `.env` file at the root of
 to the `.env` file:
 
 ```plaintext
-API_URL=https://api.example.com
+API_URL=https://api.example.com/
 SENTRY_URL=https://sentry.example.com
 ONE_SIGNAL_KEY=KEY
 ```
