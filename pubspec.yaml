@@ -41,7 +41,6 @@ dependencies:
   awesome_notifications: ^0.8.2
   file_picker: ^6.1.1
   image_picker: ^1.0.5
-  #flutter_to_pdf: ^0.1.1
 
 
   # UI Libraries
@@ -93,7 +92,6 @@ flutter:
     - assets/translations/
     - assets/images/
     - .env
-#    - assets/widget.json
 
   fonts:
     - family: Almarai

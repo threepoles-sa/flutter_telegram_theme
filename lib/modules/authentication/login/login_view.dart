@@ -1,3 +1,4 @@
+import 'dart:convert';
 
 import 'package:auto_route/auto_route.dart';
 import 'package:easy_localization/easy_localization.dart' hide TextDirection;
@@ -9,10 +10,18 @@ import 'package:intl_phone_field/phone_number.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/extensions/bloc_build_context_x.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
+import 'package:salon_template/data/models/appointment.dart';
+import 'package:salon_template/data/models/invoice_data.dart';
+import 'package:salon_template/data/models/place_geometry.dart';
 import 'package:salon_template/data/models/request_status.dart';
+import 'package:salon_template/data/models/service.dart';
+import 'package:salon_template/data/models/services_package.dart';
+import 'package:salon_template/data/models/specialist.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
+import 'package:salon_template/global.dart';
 import 'package:salon_template/helper/custom_snack_bar.dart';
+import 'package:salon_template/helper/invoice_helper.dart';
 import 'package:salon_template/helper/language_sheet.dart';
 import 'package:salon_template/modules/authentication/login/cubit/login_cubit.dart';
 import 'package:salon_template/routes/app_router.dart';
@@ -31,20 +40,120 @@ class _LoginViewState extends State<LoginView> {
   String phoneNumber = '';
   final GlobalKey<FormState> formKey = GlobalKey<FormState>();
 
-  Future<void> _submitForm(BuildContext context) async {
-    if (phoneNumber.length < 9) {
-      CustomSnackBar.warning(
-        this.context,
-        message: LocaleKeys.you_must_enter_the_phone_number_correctly.tr(),
-      );
-      return;
-    }
+  final String templateJson = '''
+{
+    "header": {
+        "row": {
+            "children": [
+                {
+                    "text": {
+                        "value": "salon_name"
+                    }
+                },
+                {
+                    "column": {
+                        "children": [
+                            {
+                                "text": {
+                                    "value": "رقم الموعد"
+                                }
+                            },
+                            {
+                                "text": {
+                                    "value": "appointment_id"
+                                }
+                            }
+                        ]
+                    }
+                }
+            ]
+        }
+    },
+    "sub_header": {},
+    "services_table": {},
+    "footer": {}
+}
+''';
 
-    if (formKey.currentState?.validate() ?? false) {
-      context.read<LoginCubit>().startLogin(phoneNumber);
-    } else {
-      CustomSnackBar.error(this.context);
-    }
+  late final Map<String, dynamic> templateData = jsonDecode(templateJson);
+
+  final InvoiceData invoiceData = InvoiceData(
+    appointment: Appointment(
+      appointmentId: 1,
+      actualPrice: 100.0,
+      discount: 10.0,
+      paymentMethod: 'cash',
+      totalPriceCash: 90.0,
+      totalPriceCredit: 0.0,
+      id: '1',
+      salonId: '1',
+      active: true,
+      createdBy: '1',
+      date: DateTime.now(),
+      finishTime: DateTime.now(),
+      isDeleted: false,
+      closingCause: '',
+      isAccepted: true,
+      salonImage: 'https://via.placeholder.com/150',
+      salonName: 'Salon Name',
+      services: const <Service>[],
+      servicesPackage: const <ServicesPackage>[],
+      tax: 3,
+      totalPrice: 100.0,
+      startTime: DateTime.now(),
+      totalTax: 2,
+      clientPhoneNumber: '966123456789',
+      clientName: 'User Name',
+      specialistId: '1',
+      timeCreated: DateTime.now(),
+      salonPos: PlaceGeometry(
+        latitude: 0.0,
+        longitude: 0.0,
+        address: 'Address',
+        geohash: 'geohash',
+      ),
+    ),
+    salonName: 'Salon Name',
+    specialist: Specialist(
+      id: '1',
+      name: 'Specialist Name',
+      imageUrl: 'https://via.placeholder.com/150',
+      active: true,
+      avgWaitTime: 10,
+      nationality: 'sa',
+      phoneNumber: '966123456789',
+      salonId: '1',
+    ),
+    creatorName: 'Creator Name',
+    salonLogo: '',
+  );
+
+  Future<void> _submitForm(BuildContext context) async {
+    // Build the PDF appointment content
+    // InvoiceHelper.buildPdfAppointmentContent(
+    //   context,
+    //   invoiceData: invoiceData,
+    // );
+
+    InvoiceHelper.createCustomInvoice(
+      context: context,
+      template: templateData,
+      invoiceData: invoiceData,
+    );
+    logger.i(templateData);
+    // if (phoneNumber.length < 9) {
+    //   CustomSnackBar.warning(
+    //     this.context,
+    //     message: LocaleKeys.you_must_enter_the_phone_number_correctly.tr(),
+    //   );
+    //   return;
+    // }
+    //
+    // if (formKey.currentState?.validate() ?? false) {
+    //   context.read<LoginCubit>().startLogin(phoneNumber);
+    // } else {
+    //   CustomSnackBar.error(this.context);
+    // }
   }
 
   void _changeAccountType(BuildContext context, bool isUserSpecialist) =>
