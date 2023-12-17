@@ -69,7 +69,7 @@ class _LoginViewState extends State<LoginView> {
         "text": {
             "value": "salon_name"
         },
-        "vertical_line": {
+        "horizontal_line": {
             "color": "#ff0000",
             "height": 20.0,
             "width": 600.0
@@ -84,7 +84,7 @@ class _LoginViewState extends State<LoginView> {
             "header_font_weight": "bold",
             "header_text_color": "#ff0000",
             "header_alignment": "center",
-            "cell_text_size": 35.0,
+            "cell_font_size": 35.0,
             "cell_text_color": "#ff0000",
             "cell_font_weight": "normal",
             "cell_alignment": "center"
@@ -101,7 +101,7 @@ class _LoginViewState extends State<LoginView> {
                 }
             }
         },
-        "vertical_line1": {
+        "horizontal_line1": {
             "color": "#ff0000",
             "height": 20.0,
             "width": 600.0

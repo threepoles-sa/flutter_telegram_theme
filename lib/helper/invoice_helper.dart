@@ -23,7 +23,6 @@ import 'package:salon_template/data/models/order_filter.dart';
 import 'package:salon_template/data/models/service.dart';
 import 'package:salon_template/data/models/services_package.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
-import 'package:salon_template/global.dart';
 import 'package:salon_template/helper/custom_snack_bar.dart';
 import 'package:salon_template/utilities/date_time_utils.dart';
 
@@ -522,7 +521,6 @@ class InvoiceHelper {
     final List<pw.Widget> headerWidgets = <pw.Widget>[];
     (template['header'] as Map<String, dynamic>).forEach(
       (String key, value) {
-        
         headerWidgets.add(
           getWidget(
             type: key,
@@ -536,7 +534,6 @@ class InvoiceHelper {
     final List<pw.Widget> contentWidgets = <pw.Widget>[];
     (template['content'] as Map<String, dynamic>).forEach(
       (String key, value) {
-        
         contentWidgets.add(
           getWidget(
             type: key,
@@ -550,7 +547,6 @@ class InvoiceHelper {
     final List<pw.Widget> footerWidgets = <pw.Widget>[];
     (template['footer'] as Map<String, dynamic>).forEach(
       (String key, value) {
-        
         footerWidgets.add(
           getWidget(
             type: key,
@@ -658,7 +654,6 @@ class InvoiceHelper {
       ),
     ];
 
-
     // Services table
     return pw.TableHelper.fromTextArray(
       headers: servicesHeader,
@@ -687,7 +682,7 @@ class InvoiceHelper {
       ),
       cellStyle: textStyle.copyWith(
         fontWeight: _getFontWeight(fontWeight: 'cell_text_size'),
-        fontSize: config['cell_text_size'],
+        fontSize: config['cell_font_size'],
         color: config.containsKey('cell_text_color')
             ? PdfColor.fromHex(config['cell_text_color'])
             : null,
@@ -727,7 +722,7 @@ class InvoiceHelper {
         );
       case 'services_table':
         return _getServicesTable(data);
-      case 'vertical_line':
+      case 'horizontal_line':
         return pw.Container(
           color: data.containsKey('color')
               ? PdfColor.fromHex(data['color'])
@@ -740,6 +735,8 @@ class InvoiceHelper {
             ? pw.SizedBox()
             : pw.Image(
                 salonImage!,
+                height: data['height'],
+                width: data['width'],
               );
       case 'column':
         return pw.Column(
@@ -777,42 +774,7 @@ class InvoiceHelper {
             data: (data['child'] as Map<String, dynamic>).values.first,
           ),
         );
-      case 'stack':
-        return pw.Stack(
-          children: List<pw.Widget>.from(
-            (data['children'] as List<dynamic>).map(
-              (child) => getWidget(
-                type: 'text',
-                data: child,
-              ),
-            ),
-          ),
-        );
-      case 'table':
-        return pw.Table(
-          children: List<pw.TableRow>.from(
-            data['children'].map(
-              (child) => pw.TableRow(
-                children: List<pw.Widget>.from(
-                  child['children'].map(
-                    (child) => getWidget(
-                      type: 'text',
-                      data: child,
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ),
-        );
-      case 'directionality':
-        return pw.Directionality(
-          textDirection: pw.TextDirection.rtl,
-          child: getWidget(
-            type: (data['child'] as Map<String, dynamic>).keys.first,
-            data: (data['child'] as Map<String, dynamic>).values.first,
-          ),
-        );
+
       case 'padding':
         return pw.Padding(
           padding: pw.EdgeInsets.all(data['padding']),
@@ -889,7 +851,6 @@ class InvoiceHelper {
   /// - creator_name: The name of the appointment creator.
   /// - appointment_id: The id of the appointment.
   /// - specialist_name: The name of the specialist.
-  /// - logo_url: The url of the salon logo.
   /// - finish_date: The date of the appointment.
   /// - finish_time: The time of the appointment.
   /// - finish_date_and_time: The date and time of the appointment.
@@ -922,11 +883,13 @@ class InvoiceHelper {
           date: invoiceData.appointment.finishTime,
           onlyAr: true,
         );
-      // case 'finish_date_and_time':
-      //   return DateTimeUtilities.formatDateToTime(
-      //     date: invoiceData.appointment.finishTime,
-      //     onlyAr: true,
-      //   );
+
+      // TODO: change method to return date and time
+      case 'finish_date_and_time':
+        return DateTimeUtilities.formatDateToTime(
+          date: invoiceData.appointment.finishTime,
+          onlyAr: true,
+        );
       case 'actual_price':
         return invoiceData.appointment.actualPrice.toCurrency;
       case 'discount':
