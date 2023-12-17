@@ -20,7 +20,6 @@ import 'package:salon_template/data/models/specialist.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/global.dart';
-import 'package:salon_template/helper/custom_snack_bar.dart';
 import 'package:salon_template/helper/invoice_helper.dart';
 import 'package:salon_template/helper/language_sheet.dart';
 import 'package:salon_template/modules/authentication/login/cubit/login_cubit.dart';
@@ -44,34 +43,78 @@ class _LoginViewState extends State<LoginView> {
 {
     "header": {
         "row": {
-            "children": [
-                {
-                    "text": {
-                        "value": "salon_name"
-                    }
+            "main_axis_alignment": "space_between",
+            "children": {
+                "text": {
+                    "value": "salon_name"
                 },
-                {
-                    "column": {
-                        "children": [
-                            {
-                                "text": {
-                                    "value": "رقم الموعد"
-                                }
-                            },
-                            {
-                                "text": {
-                                    "value": "appointment_id"
-                                }
+                "column": {
+                    "children": [
+                        {
+                            "text": {
+                                "value": "رقم الموعد"
                             }
-                        ]
-                    }
+                        },
+                        {
+                            "text": {
+                                "value": "appointment_id"
+                            }
+                        }
+                    ]
                 }
-            ]
+            }
         }
     },
-    "sub_header": {},
-    "services_table": {},
-    "footer": {}
+    "content": {
+        "text": {
+            "value": "salon_name"
+        },
+        "vertical_line": {
+            "color": "#ff0000",
+            "height": 20.0,
+            "width": 600.0
+        },
+        "sized_box": {
+            "height": 30.0
+        },
+        "services_table": {
+            "border_color": "#7967db",
+            "border_width": 10.0,
+            "header_text_size": 20.0,
+            "header_font_weight": "bold",
+            "header_text_color": "#ff0000",
+            "header_alignment": "center",
+            "cell_text_size": 35.0,
+            "cell_text_color": "#ff0000",
+            "cell_font_weight": "normal",
+            "cell_alignment": "center"
+        },
+        "sized_box1": {
+            "height": 50.0,
+            "child": {
+                "center": {
+                    "child": {
+                        "text": {
+                            "value": "total_price"
+                        }
+                    }
+                }
+            }
+        },
+        "vertical_line1": {
+            "color": "#ff0000",
+            "height": 20.0,
+            "width": 600.0
+        },
+        "services_table1": {}
+    },
+    "footer": {
+        "text": {
+            "value": "salon_name",
+            "font_size": 60.0,
+            "color": "#ff0000"
+        }
+    }
 }
 ''';
 
@@ -96,7 +139,16 @@ class _LoginViewState extends State<LoginView> {
       isAccepted: true,
       salonImage: 'https://via.placeholder.com/150',
       salonName: 'Salon Name',
-      services: const <Service>[],
+      services: <Service>[
+        Service(
+          id: '11',
+          price: 100.0,
+          stageServiceId: '1',
+          nameAr: 'حلاقة شعر',
+          nameEn: 'Service Name',
+          orderCount: 2,
+        ),
+      ],
       servicesPackage: const <ServicesPackage>[],
       tax: 3,
       totalPrice: 100.0,
@@ -113,7 +165,7 @@ class _LoginViewState extends State<LoginView> {
         geohash: 'geohash',
       ),
     ),
-    salonName: 'Salon Name',
+    salonName: 'Saloneee',
     specialist: Specialist(
       id: '1',
       name: 'Specialist Name',
@@ -125,7 +177,6 @@ class _LoginViewState extends State<LoginView> {
       salonId: '1',
     ),
     creatorName: 'Creator Name',
-    salonLogo: '',
   );
 
   Future<void> _submitForm(BuildContext context) async {
@@ -135,7 +186,10 @@ class _LoginViewState extends State<LoginView> {
     //   invoiceData: invoiceData,
     // );
 
-    InvoiceHelper.createCustomInvoice(
+    final InvoiceHelper invoiceHelper =
+        await InvoiceHelper.init(invoiceData: invoiceData);
+
+    invoiceHelper.createCustomInvoice(
       context: context,
       template: templateData,
       invoiceData: invoiceData,

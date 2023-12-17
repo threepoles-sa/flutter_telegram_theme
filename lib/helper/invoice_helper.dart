@@ -28,15 +28,73 @@ import 'package:salon_template/helper/custom_snack_bar.dart';
 import 'package:salon_template/utilities/date_time_utils.dart';
 
 class InvoiceHelper {
-  final pw.ImageProvider salonImage;
+  final pw.ImageProvider? salonImage;
+  InvoiceData invoiceData;
 
-  InvoiceHelper._(this.salonImage);
+  /*
+  * Materials
+  *
+  * 1- Fonts
+  * 2- Text style
+  * 3- Colors
+  * 4- Widgets
+  * */
 
-  static Future<InvoiceHelper> init({required ImageProvider salonImage}) async {
-    final pw.ImageProvider imageProvider =
-        await flutterImageProvider(salonImage);
+  final pw.Font mainFont;
+  final pw.Font mainFontBold;
+  final pw.Font mainFontExtraBold;
 
-    return InvoiceHelper._(imageProvider);
+  final pw.TextStyle textStyle;
+
+  final PdfColor primaryColor = PdfColor.fromInt(kPrimaryColor.value);
+
+  final pw.SizedBox verticalSpace = pw.SizedBox(height: 40);
+  final pw.SizedBox smallVerticalSpace = pw.SizedBox(height: 10);
+
+  InvoiceHelper._({
+    required this.invoiceData,
+    required this.mainFont,
+    required this.mainFontBold,
+    required this.mainFontExtraBold,
+    required this.textStyle,
+    this.salonImage,
+  });
+
+  static Future<InvoiceHelper> init({
+    required InvoiceData invoiceData,
+    ImageProvider? salonImage,
+  }) async {
+    final pw.ImageProvider? imageProvider =
+        salonImage == null ? null : await flutterImageProvider(salonImage);
+
+    // Load materials
+    final pw.Font mainFont = pw.Font.ttf(
+      await rootBundle.load(AppStrings.almaraiFontPath),
+    );
+    final pw.Font mainFontBold = pw.Font.ttf(
+      await rootBundle.load(AppStrings.almaraiBoldFontPath),
+    );
+    final pw.Font mainFontExtraBold = pw.Font.ttf(
+      await rootBundle.load(AppStrings.almaraiExtraBoldFontPath),
+    );
+    final pw.TextStyle textStyle = pw.TextStyle(
+      fontFallback: <pw.Font>[
+        mainFont,
+        mainFontExtraBold,
+        mainFontBold,
+      ],
+      font: mainFont,
+      fontSize: 15,
+    );
+
+    return InvoiceHelper._(
+      salonImage: imageProvider,
+      invoiceData: invoiceData,
+      mainFont: mainFont,
+      mainFontBold: mainFontBold,
+      mainFontExtraBold: mainFontExtraBold,
+      textStyle: textStyle,
+    );
   }
 
   /// This function is used to build the content of the invoice and save it as a PDF file.
@@ -47,28 +105,6 @@ class InvoiceHelper {
     BuildContext context, {
     required InvoiceData invoiceData,
   }) async {
-    /*
-    * Firstly create the body of invoice page
-    * */
-    final pw.Font mainFont = pw.Font.ttf(
-      await rootBundle.load(AppStrings.almaraiFontPath),
-    );
-    final pw.Font mainFontBold = pw.Font.ttf(
-      await rootBundle.load(AppStrings.almaraiBoldFontPath),
-    );
-    final pw.Font mainFontExtraBold = pw.Font.ttf(
-      await rootBundle.load(AppStrings.almaraiExtraBoldFontPath),
-    );
-
-    final pw.TextStyle textStyle = pw.TextStyle(
-      fontFallback: <pw.Font>[
-        mainFont,
-        mainFontExtraBold,
-        mainFontBold,
-      ],
-      font: mainFont,
-      fontSize: 15,
-    );
     final pw.TextStyle financialTextStyle = textStyle.copyWith(fontSize: 16);
 
     final List<String> servicesHeader = <String>[
@@ -95,12 +131,10 @@ class InvoiceHelper {
     ];
 
     /*
-    * Secondly build pdf invoice file
+    *  Build pdf invoice file
     * */
     final pw.Document pdf = pw.Document();
-    final PdfColor primaryColor = PdfColor.fromInt(kPrimaryColor.value);
-    final pw.SizedBox verticalSpace = pw.SizedBox(height: 40);
-    final pw.SizedBox smallVerticalSpace = pw.SizedBox(height: 10);
+
     final pw.Container horizontalLine = pw.Container(
       color: PdfColor.fromInt(kPrimaryColorBrighter.value),
       height: 10,
@@ -488,9 +522,40 @@ class InvoiceHelper {
     final List<pw.Widget> headerWidgets = <pw.Widget>[];
     (template['header'] as Map<String, dynamic>).forEach(
       (String key, value) {
-        logger.i(key);
+        
         headerWidgets.add(
-          getWidget(type: key, data: value, invoiceData: invoiceData),
+          getWidget(
+            type: key,
+            data: value,
+          ),
+        );
+      },
+    );
+
+    // Content PDF widgets list
+    final List<pw.Widget> contentWidgets = <pw.Widget>[];
+    (template['content'] as Map<String, dynamic>).forEach(
+      (String key, value) {
+        
+        contentWidgets.add(
+          getWidget(
+            type: key,
+            data: value,
+          ),
+        );
+      },
+    );
+
+    // Footer PDF widgets list
+    final List<pw.Widget> footerWidgets = <pw.Widget>[];
+    (template['footer'] as Map<String, dynamic>).forEach(
+      (String key, value) {
+        
+        footerWidgets.add(
+          getWidget(
+            type: key,
+            data: value,
+          ),
         );
       },
     );
@@ -514,7 +579,11 @@ class InvoiceHelper {
           child: pw.Column(
             crossAxisAlignment: pw.CrossAxisAlignment.start,
             mainAxisSize: pw.MainAxisSize.max,
-            children: <pw.Widget>[...headerWidgets],
+            children: <pw.Widget>[
+              ...headerWidgets,
+              ...contentWidgets,
+              ...footerWidgets,
+            ],
           ),
         ),
       ),
@@ -565,21 +634,113 @@ class InvoiceHelper {
     );
   }
 
+  pw.Table _getServicesTable(Map<String, dynamic> config) {
+    int servicesCounter = 1;
+    final List<String> servicesHeader = <String>[
+      'السعر',
+      'الخدمة',
+      '#',
+    ];
+    final List<List<dynamic>> servicesRows = <List<dynamic>>[
+      ...invoiceData.appointment.servicesPackage.map(
+        (ServicesPackage servicePackage) => <dynamic>[
+          servicePackage.price.toString(),
+          servicePackage.nameAr,
+          (servicesCounter++).toString(),
+        ],
+      ),
+      ...invoiceData.appointment.services.map(
+        (Service service) => <dynamic>[
+          service.price.toString(),
+          service.nameAr,
+          (servicesCounter++).toString(),
+        ],
+      ),
+    ];
+
+
+    // Services table
+    return pw.TableHelper.fromTextArray(
+      headers: servicesHeader,
+      tableDirection: pw.TextDirection.rtl,
+      headerDirection: pw.TextDirection.rtl,
+      border: pw.TableBorder.all(
+        color: config.containsKey('border_color')
+            ? PdfColor.fromHex(config['border_color'])
+            : PdfColors.white,
+        width: config['border_width'] ?? 1,
+      ),
+      headerAlignment: _getAlignment(
+        alignment: config['header_alignment'],
+      ),
+      cellAlignment: _getAlignment(
+        alignment: config['cell_alignment'],
+      ),
+      cellPadding: const pw.EdgeInsets.all(5),
+      headerStyle: textStyle.copyWith(
+        font: mainFontExtraBold,
+        fontSize: config['header_font_size'],
+        fontWeight: _getFontWeight(fontWeight: 'header_font_weight'),
+        color: config.containsKey('header_text_color')
+            ? PdfColor.fromHex(config['header_text_color'])
+            : primaryColor,
+      ),
+      cellStyle: textStyle.copyWith(
+        fontWeight: _getFontWeight(fontWeight: 'cell_text_size'),
+        fontSize: config['cell_text_size'],
+        color: config.containsKey('cell_text_color')
+            ? PdfColor.fromHex(config['cell_text_color'])
+            : null,
+      ),
+      data: List<List<String>>.generate(
+        servicesRows.length,
+        (int row) => List<String>.generate(
+          servicesHeader.length,
+          (int col) => servicesRows[row][col],
+        ),
+      ),
+    );
+  }
+
+  /// Returns a [pw.Widget] based on the given [type] of widget.
+  /// The [type] is the name of the widget.
+  /// The [data] is the data of the widget.
+  ///
   pw.Widget getWidget({
     required String type,
     required Map<String, dynamic> data,
-    required InvoiceData invoiceData,
   }) {
     switch (type) {
       case 'text':
         return pw.Text(
-          getValue(key: data['value'], invoiceData: invoiceData) ??
+          getValue(
+                key: data['value'],
+              ) ??
               data['value'],
+          style: textStyle.copyWith(
+            fontSize: data['font_size'],
+            color: data.containsKey('color')
+                ? PdfColor.fromHex(data['color'])
+                : null,
+            fontWeight: _getFontWeight(fontWeight: 'font_weight'),
+          ),
+        );
+      case 'services_table':
+        return _getServicesTable(data);
+      case 'vertical_line':
+        return pw.Container(
+          color: data.containsKey('color')
+              ? PdfColor.fromHex(data['color'])
+              : null,
+          height: data['height'] ?? 10,
+          width: data['width'] ?? double.maxFinite,
         );
       case 'image':
-        return pw.Image(
-          salonImage,
-        );
+        return salonImage == null
+            ? pw.SizedBox()
+            : pw.Image(
+                salonImage!,
+              );
       case 'column':
         return pw.Column(
           children: List<pw.Widget>.from(
@@ -587,29 +748,33 @@ class InvoiceHelper {
               (child) => getWidget(
                 type: child.entries.first.key,
                 data: child.entries.first.value,
-                invoiceData: invoiceData,
               ),
             ),
           ),
         );
       case 'row':
         return pw.Row(
+          mainAxisAlignment: data['main_axis_alignment'] == 'start'
+              ? pw.MainAxisAlignment.start
+              : data['main_axis_alignment'] == 'end'
+                  ? pw.MainAxisAlignment.end
+                  : data['main_axis_alignment'] == 'center'
+                      ? pw.MainAxisAlignment.center
+                      : pw.MainAxisAlignment.spaceBetween,
           children: List<pw.Widget>.from(
-            (data['children'] as List<dynamic>).map(
-              (child) => getWidget(
-                type: child.entries.first.key,
-                data: child.entries.first.value,
-                invoiceData: invoiceData,
-              ),
-            ),
+            (data['children'] as Map<String, dynamic>).entries.map(
+                  (MapEntry<String, dynamic> child) => getWidget(
+                    type: child.key,
+                    data: child.value,
+                  ),
+                ),
           ),
         );
       case 'container':
         return pw.Container(
           child: getWidget(
-            type: 'text',
-            data: data['child'],
-            invoiceData: invoiceData,
+            type: (data['child'] as Map<String, dynamic>).keys.first,
+            data: (data['child'] as Map<String, dynamic>).values.first,
           ),
         );
       case 'stack':
@@ -619,7 +784,6 @@ class InvoiceHelper {
               (child) => getWidget(
                 type: 'text',
                 data: child,
-                invoiceData: invoiceData,
               ),
             ),
           ),
@@ -634,7 +798,6 @@ class InvoiceHelper {
                     (child) => getWidget(
                       type: 'text',
                       data: child,
-                      invoiceData: invoiceData,
                     ),
                   ),
                 ),
@@ -646,169 +809,70 @@ class InvoiceHelper {
         return pw.Directionality(
           textDirection: pw.TextDirection.rtl,
           child: getWidget(
-            type: 'text',
-            data: data['child'],
-            invoiceData: invoiceData,
+            type: (data['child'] as Map<String, dynamic>).keys.first,
+            data: (data['child'] as Map<String, dynamic>).values.first,
           ),
         );
       case 'padding':
         return pw.Padding(
           padding: pw.EdgeInsets.all(data['padding']),
           child: getWidget(
-            type: 'text',
-            data: data['child'],
-            invoiceData: invoiceData,
+            type: (data['child'] as Map<String, dynamic>).keys.first,
+            data: (data['child'] as Map<String, dynamic>).values.first,
           ),
         );
       case 'align':
         return pw.Align(
           alignment: pw.Alignment(data['alignmentX'], data['alignmentY']),
           child: getWidget(
-            type: 'text',
-            data: data['child'],
-            invoiceData: invoiceData,
+            type: (data['child'] as Map<String, dynamic>).keys.first,
+            data: (data['child'] as Map<String, dynamic>).values.first,
           ),
         );
-      case 'sizedBox':
+      case 'sized_box':
         return pw.SizedBox(
           width: data['width'],
           height: data['height'],
-          child: getWidget(
-            type: 'text',
-            data: data['child'],
-            invoiceData: invoiceData,
-          ),
+          child: data.containsKey('child')
+              ? getWidget(
+                  type: (data['child'] as Map<String, dynamic>).keys.first,
+                  data: (data['child'] as Map<String, dynamic>).values.first,
+                )
+              : null,
         );
       case 'expanded':
         return pw.Expanded(
           flex: data['flex'],
           child: getWidget(
-            type: 'text',
-            data: data['child'],
-            invoiceData: invoiceData,
-          ),
-        );
-      case 'fittedBox':
-        return pw.FittedBox(
-          child: getWidget(
-            type: 'text',
-            data: data['child'],
-            invoiceData: invoiceData,
+            type: (data['child'] as Map<String, dynamic>).keys.first,
+            data: (data['child'] as Map<String, dynamic>).values.first,
           ),
         );
       case 'center':
         return pw.Center(
           child: getWidget(
-            type: 'text',
-            data: data['child'],
-            invoiceData: invoiceData,
+            type: (data['child'] as Map<String, dynamic>).keys.first,
+            data: (data['child'] as Map<String, dynamic>).values.first,
           ),
         );
-      case 'listView':
-        return pw.ListView(
-          children: List<pw.Widget>.from(
-            data['children'].map(
-              (child) => getWidget(
-                type: 'text',
-                data: child,
-                invoiceData: invoiceData,
-              ),
-            ),
-          ),
-        );
-      // case 'tableRow':
-//   return pw.TableRow(
-//     children: List<pw.Widget>.from(
-//       data['children'].map(
-//             (child) =>  getWidget(type: 'text',data: child, invoiceData: invoiceData),
-//       ),
-//     ),
-//   );
-// case 'tableCell':
-//   return pw.Container(
-//     child: getWidget(type: 'text',data: data['child'], invoiceData: invoiceData),
-//   );
-// case 'page':
-//   return pw.Page(
-//     build: (pw.Context context) =>
-//         pw.Center(
-//           child: pw.Container(
-//             child: getWidget(type: 'text',data: data['child'], invoiceData: invoiceData),
-//           ),
-//         ),
-//   );
-// case 'pageTheme':
-//   return pw.PageTheme(
-//     theme: pw.ThemeData(
-//       defaultTextStyle: pw.TextStyle(
-//         fontSize: 20,
-//         font: pw.Font.ttf(
-//           io.File(AppStrings.almaraiFontPath).readAsBytesSync(),
-//         ),
-//         fontBold: pw.Font.ttf(
-//           io.File(AppStrings.almaraiBoldFontPath).readAsBytesSync(),
-//         ),
-//         fontItalic: pw.Font.ttf(
-//           io.File(AppStrings.almaraiFontPath).readAsBytesSync(),
-//         ),
-//         fontBoldItalic: pw.Font.ttf(
-//           io.File(AppStrings.almaraiBoldFontPath).readAsBytesSync(),
-//         ),
-//       ),
-//     ),
-//     child: getWidget(type: 'text',data: data['child'], invoiceData: invoiceData),
-//   );
-// case 'pageBreak':
-//   return pw.PageBreak();
-// case 'pageBreakBefore':
-//   return pw.PageBreak.before;
-// case 'pageBreakAfter':
-//   return pw.PageBreak.after;
-// case 'pageBreakBeforeAndAfter':
-//   return pw.PageBreak.beforeAndAfter;
-// case 'pageBreakReset':
-//   return pw.PageBreak.reset;
-// case 'pageBreakAvoid':
-//   return pw.PageBreak.avoid;
-// case 'pageBreakAlways':
-//
       default:
-        return pw.Container();
-    }
+        // Check if the type key contains a number in the last.
+        final RegExp regex = RegExp(r'\d+$');
+        final bool containsNumberAtEnd = regex.hasMatch(type);
 
-// Function to generate a PDF from a Flutter widget
-// Future<void> generatePDF() async {
-//   final pdf = pw.Document();
-//
-//   // Your Flutter widget goes here
-//   final widget = ElevatedButton(
-//       onPressed: () {},
-//       child: const Text('hello')); // Replace with your widget
-//
-//   // Create a PDF page
-//   pdf.addPage(
-//     pw.Page(
-//       build: (pw.Context context) => pw.Center(
-//         child: pw.Container(
-//           child: // Convert your widget to a PDF-compatible representation
-//               // using flutterPdfWidget package or custom logic
-//               // For simple cases, you can use pw.Widget.fromKey to convert
-//               // the widget to PDF
-//               pw.Widget.draw(
-//             widget,
-//             context: context,
-//           ),
-//         ),
-//       ),
-//     ),
-//   );
-//
-//   // Save the PDF to a file
-//   final output = await getTemporaryDirectory();
-//   final file = File('${output.path}/example.pdf');
-//   await file.writeAsBytes(await pdf.save());
-//   print('PDF generated at: ${file.path}');
-// }
+        if (containsNumberAtEnd) {
+          // If is it contains a number at the end, then remove the number and check if the type is valid.
+          final String result =
+              type.replaceFirstMapped(RegExp(r'\d+$'), (Match match) => '');
+
+          return getWidget(
+            type: result,
+            data: data,
+          );
+        } else {
+          return pw.Container();
+        }
+    }
   }
 
   /// This function is used to retrieve the value of a key from the [InvoiceData] object.
@@ -838,9 +902,9 @@ class InvoiceHelper {
   /// - tax_percentage: The tax percentage of the appointment.
   /// - payment_method: The payment method of the appointment.
   ///
-  static String? getValue({
+  /// The function is used to retrieve the values of the invoice template. If the key is not found, it returns null.
+  String? getValue({
     required String key,
-    required InvoiceData invoiceData,
   }) {
     switch (key) {
       case 'salon_name':
@@ -881,6 +945,50 @@ class InvoiceHelper {
         return invoiceData.appointment.paymentMethod;
       default:
         return null;
+    }
+  }
+
+  /// Returns [Alignment] based on the given [alignment] string.
+  /// The [alignment] is the name of the alignment.
+  ///
+  pw.Alignment _getAlignment({
+    required String? alignment,
+  }) {
+    switch (alignment) {
+      case 'topLeft':
+        return pw.Alignment.topLeft;
+      case 'topCenter':
+        return pw.Alignment.topCenter;
+      case 'topRight':
+        return pw.Alignment.topRight;
+      case 'centerLeft':
+        return pw.Alignment.centerLeft;
+      case 'center':
+        return pw.Alignment.center;
+      case 'centerRight':
+        return pw.Alignment.centerRight;
+      case 'bottomLeft':
+        return pw.Alignment.bottomLeft;
+      case 'bottomCenter':
+        return pw.Alignment.bottomCenter;
+      case 'bottomRight':
+        return pw.Alignment.bottomRight;
+      default:
+        return pw.Alignment.centerRight;
+    }
+  }
+
+  /// Returns [FontWeight] based on the given [fontWeight] string.
+  pw.FontWeight _getFontWeight({
+    required String? fontWeight,
+  }) {
+    switch (fontWeight) {
+      case 'bold':
+        return pw.FontWeight.bold;
+      case 'normal':
+        return pw.FontWeight.normal;
+      default:
+        return pw.FontWeight.normal;
     }
   }
 }
