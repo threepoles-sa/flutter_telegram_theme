@@ -16,6 +16,16 @@
 - **tax_percentage**: The tax percentage of the appointment.
 - **payment_method**: The payment method of the appointment.
 
+#### Example:
+
+```json
+"text": {
+      "value": "salon_name",
+      "font_size": 60.0,
+      "color": "#ff0000"
+  }
+```
+
 ## Available sections in the invoice template
 
 ```json
