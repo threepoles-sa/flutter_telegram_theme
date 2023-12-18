@@ -1,4 +1,4 @@
-## Available data keys of the appointment.
+# Data keys of the appointment information.
 
 - **salon_name**: The name of the salon.
 - **creator_name**: The name of the appointment creator.
@@ -16,7 +16,7 @@
 - **tax_percentage**: The tax percentage of the appointment.
 - **payment_method**: The payment method of the appointment.
 
-#### Example:
+### Example:
 
 ```json
 "text": {
@@ -26,7 +26,7 @@
   }
 ```
 
-## Available sections in the invoice template
+# Three sections of the invoice template.
 
 ```json
 {
@@ -36,30 +36,10 @@
 }
 ```
 
-## Available widgets in the template
-
-- `text`: A simple text widget.
-  Available properties:
-
-  - `value`: The text to be displayed.
-  - `font_size`: The font size of the text.
-  - `font_weight`: The font weight of the text.
-  - `color`: The color of the text.
-
-    #### Example:
-
-    ```json
-    {
-      "text": {
-        "value": "Hello World",
-        "font_size": 12,
-        "font_weight": "bold",
-        "color": "#000000"
-      }
-    }
-    ```
+# Available widgets in the template
 
 - `services_table`: A table widget to display the services.
+
   Available properties:
 
   - `boarder_width`: The width of the table boarder.
@@ -73,7 +53,7 @@
   - `cell_font_weight`: The font weight of the table cells.
   - `cell_text_color`: The color of the table cells.
 
-    #### Example:
+    ### Example:
 
     ```json
     {
@@ -92,14 +72,37 @@
     }
     ```
 
+- `text`: A simple text widget.
+
+  Available properties:
+
+  - `value`: The text to be displayed.
+  - `font_size`: The font size of the text.
+  - `font_weight`: The font weight of the text.
+  - `color`: The color of the text.
+
+    ### Example:
+
+    ```json
+    {
+      "text": {
+        "value": "Hello World",
+        "font_size": 12,
+        "font_weight": "bold",
+        "color": "#000000"
+      }
+    }
+    ```
+
 - `horizontal_line`: A horizontal line widget.
+
   Available properties:
 
   - `color`: The color of the line.
   - `width`: The width of the line.
   - `height`: The height of the line.
 
-    #### Example:
+    ### Example:
 
     ```json
     {
@@ -116,7 +119,7 @@
   - `width`: The width of the image.
   - `height`: The height of the image.
 
-    #### Example:
+    ### Example:
 
     ```json
     {
@@ -128,11 +131,12 @@
     ```
 
 - `column`: A column widget to display group of widgets in a column.
+
   Available properties:
 
   - `children`: The children of the column.
 
-    #### Example:
+    ### Example:
 
     ```json
     {
@@ -156,6 +160,7 @@
     ```
 
 - `row`: A row widget to display group of widgets in a row.
+
   Available properties:
 
   - `children`: The children of the row.
@@ -166,7 +171,7 @@
     - `end`: The children will be aligned to the end of the row.
     - `space_between`: The children will be aligned to the start and end of the row with equal space between them.
 
-    #### Example:
+    ### Example:
 
     ```json
     {
@@ -191,11 +196,12 @@
     ```
 
 - `container`: A container widget to display group of widgets in a container.
+
   Available properties:
 
   - `child`: The child of the container.
 
-    #### Example:
+    ### Example:
 
     ```json
     {
@@ -214,10 +220,12 @@
 
 - `padding`: A padding widget to add padding to a widget.
 
+  Available properties:
+
   - `padding`: The padding value.
   - `child`: The child of the padding widget.
 
-    #### Example:
+    ### Example:
 
     ```json
     {
@@ -237,11 +245,13 @@
 
 - `align`: An align widget to align a widget.
 
+  Available properties:
+
   - `alignmentX`: The horizontal alignment of the widget, the value should be between -1 and 1.
   - `alignmentY`: The vertical alignment of the widget, the value should be between -1 and 1.
   - `child`: The child of the align widget.
 
-    #### Example:
+    ### Example:
 
     ```json
     {
@@ -262,11 +272,13 @@
 
 - `sized_box`: A sized box widget to add a fixed size to a widget.
 
+  Available properties:
+
   - `width`: The width of the sized box.
   - `height`: The height of the sized box.
   - `child`: The child of the sized box widget.
 
-    #### Example:
+    ### Example:
 
     ```json
     {
@@ -287,10 +299,12 @@
 
 - `expanded`: An expanded widget to expand a widget.
 
+  Available properties:
+
   - `flex`: The flex value of the expanded widget.
   - `child`: The child of the expanded widget.
 
-    #### Example:
+    ### Example:
 
     ```json
     {
@@ -312,7 +326,7 @@
 
   - `child`: The child of the center widget.
 
-    #### Example:
+    ### Example:
 
     ```json
     {

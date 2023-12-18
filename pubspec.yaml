@@ -36,7 +36,7 @@ dependencies:
   printing: ^5.11.1
   uuid: ^4.2.1
   easy_localization: ^3.0.3
-  easy_localization_loader: ^2.0.0
+  easy_localization_loader: ^2.0.1
   awesome_notifications_core: ^0.8.1
   awesome_notifications: ^0.8.2
   file_picker: ^6.1.1
