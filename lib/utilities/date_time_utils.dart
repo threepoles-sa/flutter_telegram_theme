@@ -128,7 +128,8 @@ class DateTimeUtilities {
   /// Formats DateTime to string
   static String formatDate(DateTime date) => dateFormat.format(date);
 
-  /// Formats DateTime to time string with AM/PM translated based on the given locale
+  /// Formats DateTime to time string with AM/PM translated based on the given locale.
+  /// - [onlyAr] if true, it will return the time with AM/PM translated to Arabic only.
   static String formatDateToTime({
     required DateTime date,
     bool onlyAr = false,
@@ -143,8 +144,24 @@ class DateTimeUtilities {
               .replaceFirst('AM', LocaleKeys.am.tr())
               .replaceFirst('PM', LocaleKeys.pm.tr());
 
+  /// Formats DateTime to time string with AM/PM translated based on the given locale with date.
+  /// - [onlyAr] if true, it will return the time with AM/PM translated to Arabic only.
+  static String formatDateWithTime({
+    required DateTime date,
+    bool onlyAr = false,
+  }) =>
+      onlyAr
+          ? '${timeFormat
+              .format(date)
+              .replaceFirst('AM', 'ص')
+              .replaceFirst('PM', 'م')} | ${formatDate(date)}'
+          : '${timeFormat
+              .format(date)
+              .replaceFirst('AM', LocaleKeys.am.tr())
+              .replaceFirst('PM', LocaleKeys.pm.tr())} | ${formatDate(date)}';
+
   /// Translates AM and PM in the given time string based on the given context
-  static String? translateAMandPM(
+  static String translateAMandPM(
     String time,
   ) =>
       time

@@ -884,9 +884,8 @@ class InvoiceHelper {
           onlyAr: true,
         );
 
-      // TODO: change method to return date and time
       case 'finish_date_and_time':
-        return DateTimeUtilities.formatDateToTime(
+        return DateTimeUtilities.formatDateWithTime(
           date: invoiceData.appointment.finishTime,
           onlyAr: true,
         );

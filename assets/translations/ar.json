@@ -462,5 +462,17 @@
   "or_you_can_use": "أو يمكنك إستخدام",
   "password": "كلمة مرور",
   "welcome_back": "أهلا بك من جديد",
-  "change_theme": "تغيير نمط الألوان"
+  "change_theme": "تغيير نمط الألوان",
+  "january": "يناير",
+  "february": "فبراير",
+  "march": "مارس",
+  "april": "أبريل",
+  "may": "مايو",
+  "june": "يونيو",
+  "july": "يوليو",
+  "august": "أغسطس",
+  "september": "سبتمبر",
+  "october": "أكتوبر",
+  "november": "نوفمبر",
+  "december": "ديسمبر"
 }
