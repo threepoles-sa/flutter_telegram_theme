@@ -23,6 +23,7 @@ import 'package:salon_template/data/models/order_filter.dart';
 import 'package:salon_template/data/models/service.dart';
 import 'package:salon_template/data/models/services_package.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
+import 'package:salon_template/global.dart';
 import 'package:salon_template/helper/custom_snack_bar.dart';
 import 'package:salon_template/utilities/date_time_utils.dart';
 
@@ -517,11 +518,13 @@ class InvoiceHelper {
       ),
     ];
 
+    // The list extracted from the template.
+    final List<pw.Widget> pdfContent = <pw.Widget>[];
+
     // Header PDF widgets list
-    final List<pw.Widget> headerWidgets = <pw.Widget>[];
     (template['header'] as Map<String, dynamic>).forEach(
       (String key, value) {
-        headerWidgets.add(
+        pdfContent.add(
           getWidget(
             type: key,
             data: value,
@@ -531,10 +534,9 @@ class InvoiceHelper {
     );
 
     // Content PDF widgets list
-    final List<pw.Widget> contentWidgets = <pw.Widget>[];
     (template['content'] as Map<String, dynamic>).forEach(
       (String key, value) {
-        contentWidgets.add(
+        pdfContent.add(
           getWidget(
             type: key,
             data: value,
@@ -544,10 +546,9 @@ class InvoiceHelper {
     );
 
     // Footer PDF widgets list
-    final List<pw.Widget> footerWidgets = <pw.Widget>[];
     (template['footer'] as Map<String, dynamic>).forEach(
       (String key, value) {
-        footerWidgets.add(
+        pdfContent.add(
           getWidget(
             type: key,
             data: value,
@@ -575,11 +576,7 @@ class InvoiceHelper {
           child: pw.Column(
             crossAxisAlignment: pw.CrossAxisAlignment.start,
             mainAxisSize: pw.MainAxisSize.max,
-            children: <pw.Widget>[
-              ...headerWidgets,
-              ...contentWidgets,
-              ...footerWidgets,
-            ],
+            children: pdfContent,
           ),
         ),
       ),
@@ -632,11 +629,19 @@ class InvoiceHelper {
 
   pw.Table _getServicesTable(Map<String, dynamic> config) {
     int servicesCounter = 1;
-    final List<String> servicesHeader = <String>[
-      'السعر',
-      'الخدمة',
-      '#',
-    ];
+
+    final List<String> servicesHeader =
+        config.containsKey('header_titles')
+            ? <String>[
+                config['header_titles']['service_price'] ?? 'السعر',
+                config['header_titles']['service_name'] ?? 'الخدمة',
+                config['header_titles']['service_counter'] ?? '#',
+              ]
+            : <String>[
+                'السعر',
+                'الخدمة',
+                '#',
+              ];
     final List<List<dynamic>> servicesRows = <List<dynamic>>[
       ...invoiceData.appointment.servicesPackage.map(
         (ServicesPackage servicePackage) => <dynamic>[
@@ -864,6 +869,7 @@ class InvoiceHelper {
   /// - payment_method: The payment method of the appointment.
   ///
   /// The function is used to retrieve the values of the invoice template. If the key is not found, it returns null.
+  ///
   String? getValue({
     required String key,
   }) {

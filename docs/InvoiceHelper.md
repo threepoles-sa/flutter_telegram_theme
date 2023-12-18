@@ -48,6 +48,10 @@
   - `header_font_size`: The font size of the table header titles.
   - `header_font_weight`: The font weight of the table header titles.
   - `header_text_color`: The color of the table header titles.
+  - `header_titles`: The titles of the table header titles.
+    - `service_price`: The title of the service price column, default: `السعر`.
+    - `service_name`: The title of the service name column, default: `الخدمة`.
+    - `service_counter`: The title of the service counter column, default: `#`.
   - `cell_alignment`: The alignment of the table cells.
   - `cell_font_size`: The font size of the table cells.
   - `cell_font_weight`: The font weight of the table cells.
@@ -64,6 +68,11 @@
         "header_font_size": 12,
         "header_font_weight": "bold",
         "header_text_color": "#000000",
+        "header_titles": {
+          "service_price": "السعر",
+          "service_name": "الخدمة",
+          "service_counter": "#"
+        },
         "cell_alignment": "center",
         "cell_font_size": 12,
         "cell_font_weight": "normal",
