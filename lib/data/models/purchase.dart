@@ -27,7 +27,8 @@ class Purchase {
   final String? categoryAr;
   final String? categoryEn;
 
-  String? getName(String locale) => locale == 'ar' ? categoryAr : categoryEn;
+  String? getName(String languageCode) =>
+      languageCode == 'ar' ? categoryAr : categoryEn;
 
 //<editor-fold desc="Data Methods">
   const Purchase({

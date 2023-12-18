@@ -1,8 +1,6 @@
 import 'package:platform_device_id_v3/platform_device_id.dart';
 import 'package:salon_template/constants/app_strings.dart';
 import 'package:salon_template/data/base/cache_base.dart';
-import 'package:salon_template/data/extensions/string_extension.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:uuid/uuid.dart';
 
 final class DeviceHelper {

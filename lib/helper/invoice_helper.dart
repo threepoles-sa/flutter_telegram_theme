@@ -23,7 +23,6 @@ import 'package:salon_template/data/models/order_filter.dart';
 import 'package:salon_template/data/models/service.dart';
 import 'package:salon_template/data/models/services_package.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
-import 'package:salon_template/global.dart';
 import 'package:salon_template/helper/custom_snack_bar.dart';
 import 'package:salon_template/utilities/date_time_utils.dart';
 

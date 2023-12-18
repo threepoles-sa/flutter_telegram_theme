@@ -5,7 +5,7 @@ class PurchaseCategory {
   final String enName;
   final IconData icon;
 
-  String name(String locale) => locale == 'ar' ? arName : enName;
+  String name(String languageCode) => languageCode == 'ar' ? arName : enName;
 
   const PurchaseCategory({
     required this.arName,

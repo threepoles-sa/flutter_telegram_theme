@@ -167,13 +167,15 @@ class DateTimeUtilities {
       local == 'ar' ? arMonths[month] : enMonths[month];
 
   static String? getMonthNameFromIndex({
-    required String local,
     required int month,
+    String? languageCode,
   }) {
     final int monthIndex = month++;
-    return local == 'ar'
-        ? arMonths.values.toList()[monthIndex]
-        : enMonths.values.toList()[monthIndex];
+    return languageCode == null
+        ? enMonths.values.toList()[monthIndex].tr()
+        : languageCode == 'ar'
+            ? arMonths.values.toList()[monthIndex]
+            : enMonths.values.toList()[monthIndex];
   }
 
   static final Map<String, String> arMonths = <String, String>{
