@@ -151,14 +151,8 @@ class DateTimeUtilities {
     bool onlyAr = false,
   }) =>
       onlyAr
-          ? '${timeFormat
-              .format(date)
-              .replaceFirst('AM', 'ص')
-              .replaceFirst('PM', 'م')} | ${formatDate(date)}'
-          : '${timeFormat
-              .format(date)
-              .replaceFirst('AM', LocaleKeys.am.tr())
-              .replaceFirst('PM', LocaleKeys.pm.tr())} | ${formatDate(date)}';
+          ? '${timeFormat.format(date).replaceFirst('AM', 'ص').replaceFirst('PM', 'م')} | ${formatDate(date)}'
+          : '${timeFormat.format(date).replaceFirst('AM', LocaleKeys.am.tr()).replaceFirst('PM', LocaleKeys.pm.tr())} | ${formatDate(date)}';
 
   /// Translates AM and PM in the given time string based on the given context
   static String translateAMandPM(

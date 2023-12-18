@@ -1,4 +1,4 @@
-# Flutter application template
+# Salon application template
 
 ## Environment Variables
 
@@ -23,4 +23,18 @@ Then run the following command to generate the environment variables:
 
 ```bash
 dart run build_runner build
+```
+
+---
+
+## App localization
+
+The localization is done using the [easy_localization](https://pub.dev/packages/easy_localization) package.
+
+The localization files are available in the `assets/translations` directory.
+
+To generate the localization file after updating localization content or adding a new locale, run the following command:
+
+```bash
+  dart run easy_localization:generate -f keys -S .\assets\translations\ -O .\lib\data\translations\ -o locale_keys.g.dart
 ```
