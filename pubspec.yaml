@@ -41,6 +41,7 @@ dependencies:
   awesome_notifications: ^0.8.2
   file_picker: ^6.1.1
   image_picker: ^1.0.5
+  platform_device_id_v3: ^1.0.0
 
 
   # UI Libraries

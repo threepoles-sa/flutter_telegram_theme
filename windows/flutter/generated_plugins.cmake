@@ -9,6 +9,7 @@ list(APPEND FLUTTER_PLUGIN_LIST
   file_selector_windows
   geolocator_windows
   local_auth_windows
+  platform_device_id_windows
   printing
   sentry_flutter
   smart_auth

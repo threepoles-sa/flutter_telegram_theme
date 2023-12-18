@@ -29,4 +29,5 @@ final class AppStrings {
       'assets/fonts/Almarai/Almarai-Bold.ttf';
   static const String almaraiExtraBoldFontPath =
       'assets/fonts/Almarai/Almarai-ExtraBold.ttf';
+  static const String deviceIdKey = 'device_id';
 }

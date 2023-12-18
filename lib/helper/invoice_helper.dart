@@ -627,21 +627,39 @@ class InvoiceHelper {
     );
   }
 
+  /// This function is used to build the content of the invoice and save it as a PDF file.
+  /// [config] is a map that contains the configuration of the invoice.
+  /// [config] contains the following keys:
+  /// - boarder_width: The width of the border of the table.
+  /// - border_color: The color of the border of the table.
+  /// - header_alignment: The alignment of the header titles.
+  /// - header_font_size: The font size of the header titles.
+  /// - header_font_weight: The font weight of the header titles.
+  /// - header_text_color: The color of the header titles.
+  /// - cell_alignment: The alignment of the cell titles.
+  /// - cell_font_size: The font size of the cell titles.
+  /// - cell_font_weight: The font weight of the cell titles.
+  /// - cell_text_color: The color of the cell titles.
+  /// - header_titles: is the map that contains the titles of the header.
+  ///   - service_price: The title of the service price column.
+  ///   - service_name: The title of the service name column.
+  ///   - service_counter: The title of the service counter column.
+  ///
+
   pw.Table _getServicesTable(Map<String, dynamic> config) {
     int servicesCounter = 1;
 
-    final List<String> servicesHeader =
-        config.containsKey('header_titles')
-            ? <String>[
-                config['header_titles']['service_price'] ?? 'السعر',
-                config['header_titles']['service_name'] ?? 'الخدمة',
-                config['header_titles']['service_counter'] ?? '#',
-              ]
-            : <String>[
-                'السعر',
-                'الخدمة',
-                '#',
-              ];
+    final List<String> servicesHeader = config.containsKey('header_titles')
+        ? <String>[
+            config['header_titles']['service_price'] ?? 'السعر',
+            config['header_titles']['service_name'] ?? 'الخدمة',
+            config['header_titles']['service_counter'] ?? '#',
+          ]
+        : <String>[
+            'السعر',
+            'الخدمة',
+            '#',
+          ];
     final List<List<dynamic>> servicesRows = <List<dynamic>>[
       ...invoiceData.appointment.servicesPackage.map(
         (ServicesPackage servicePackage) => <dynamic>[

@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:salon_template/constants/app_strings.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// This is a cache base class that provides methods for storing and retrieving data using SharedPreferences.
@@ -69,12 +70,16 @@ final class CacheBase {
     /*
     * Except key:
     * quick_login_settings
+    * deviceIdKey
     * */
     final String quickLoginSettings = getString('quick_login_settings');
+    final String deviceId = getString(AppStrings.deviceIdKey);
 
     // Clear all key
     await _prefs?.clear();
 
+    // Put back quick_login_settings and deviceIdKey
     await putString('quick_login_settings', quickLoginSettings);
+    await putString(AppStrings.deviceIdKey, deviceId);
   }
 }

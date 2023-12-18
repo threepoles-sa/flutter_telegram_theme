@@ -76,6 +76,12 @@ extension StringExtension on String {
   }
 }
 
+extension NullStringX on String? {
+  /// Checks if data is null or blank (empty or only contains whitespace).
+  bool? get isBlank => _isEmpty(this);
+}
+
+/// Checks if data is null or blank (empty or only contains whitespace).
 bool? _isEmpty(value) {
   if (value is String) {
     return value.toString().trim().isEmpty;
