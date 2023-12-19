@@ -474,5 +474,6 @@
   "september": "سبتمبر",
   "october": "أكتوبر",
   "november": "نوفمبر",
-  "december": "ديسمبر"
+  "december": "ديسمبر",
+  "error_occurred_while_saving_file": "حدث خطأ أثناء حفظ الملف"
 }

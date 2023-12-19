@@ -473,5 +473,6 @@
   "september": "September",
   "october": "October",
   "november": "November",
-  "december": "December"
+  "december": "December",
+  "error_occurred_while_saving_file": "Error occurred while saving file"
 }

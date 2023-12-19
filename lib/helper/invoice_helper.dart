@@ -24,6 +24,7 @@ import 'package:salon_template/data/models/service.dart';
 import 'package:salon_template/data/models/services_package.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/custom_snack_bar.dart';
+import 'package:salon_template/helper/device_helper.dart';
 import 'package:salon_template/utilities/date_time_utils.dart';
 
 class InvoiceHelper {
@@ -428,28 +429,22 @@ class InvoiceHelper {
         canChangeOrientation: false,
         actions: <Widget>[
           IconButton(
-            onPressed: () async {
-              final List<io.Directory>? directory =
-                  await getExternalStorageDirectories(
-                type: StorageDirectory.documents,
-              );
-              final String filePath =
-                  '${directory?.first.path}/invoice_${invoiceData.appointment.appointmentId}.pdf';
-
-              final io.File file = io.File(filePath);
-              await file
-                  .writeAsBytes(
-                    pdfByte,
-                    flush: true,
-                    mode: io.FileMode.writeOnly,
-                  )
-                  .then(
-                    (io.File value) => CustomSnackBar.successful(
-                      context,
-                      message: LocaleKeys.file_saved_successfully.tr(),
-                    ),
-                  );
-            },
+            onPressed: () async => DeviceHelper.saveDocumentToLocal(
+              fileBytes: pdfByte,
+              fileName: 'invoice_${invoiceData.appointment.appointmentId}',
+              onSuccess: () {
+                CustomSnackBar.successful(
+                  context,
+                  message: LocaleKeys.file_saved_successfully.tr(),
+                );
+              },
+              onError: () {
+                CustomSnackBar.error(
+                  context,
+                  message: LocaleKeys.error_occurred_while_saving_file.tr(),
+                );
+              },
+            ),
             icon: const Icon(
               FontAwesomeIcons.download,
               color: Colors.white,
@@ -474,14 +469,6 @@ class InvoiceHelper {
     final pw.Font mainFontExtraBold = pw.Font.ttf(
       await rootBundle.load(AppStrings.almaraiExtraBoldFontPath),
     );
-    final PdfColor primaryColor = PdfColor.fromInt(kPrimaryColor.value);
-    final pw.SizedBox verticalSpace = pw.SizedBox(height: 40);
-    final pw.SizedBox smallVerticalSpace = pw.SizedBox(height: 10);
-    final pw.Container horizontalLine = pw.Container(
-      color: PdfColor.fromInt(kPrimaryColorBrighter.value),
-      height: 10,
-      width: double.maxFinite,
-    );
     final pw.TextStyle textStyle = pw.TextStyle(
       fontFallback: <pw.Font>[
         mainFont,
@@ -491,31 +478,6 @@ class InvoiceHelper {
       font: mainFont,
       fontSize: 15,
     );
-    final pw.TextStyle financialTextStyle = textStyle.copyWith(fontSize: 16);
-
-    final List<String> servicesHeader = <String>[
-      'السعر',
-      'الخدمة',
-      '#',
-    ];
-
-    int servicesCounter = 1;
-    final List<List<dynamic>> servicesRows = <List<dynamic>>[
-      ...invoiceData.appointment.servicesPackage.map(
-        (ServicesPackage servicePackage) => <dynamic>[
-          servicePackage.price.toString(),
-          servicePackage.nameAr,
-          (servicesCounter++).toString(),
-        ],
-      ),
-      ...invoiceData.appointment.services.map(
-        (Service service) => <dynamic>[
-          service.price.toString(),
-          service.nameAr,
-          (servicesCounter++).toString(),
-        ],
-      ),
-    ];
 
     // The list extracted from the template.
     final List<pw.Widget> pdfContent = <pw.Widget>[];
@@ -594,28 +556,22 @@ class InvoiceHelper {
         canChangeOrientation: false,
         actions: <Widget>[
           IconButton(
-            onPressed: () async {
-              final List<io.Directory>? directory =
-                  await getExternalStorageDirectories(
-                type: StorageDirectory.documents,
-              );
-              final String filePath =
-                  '${directory?.first.path}/invoice_${invoiceData.appointment.appointmentId}.pdf';
-
-              final io.File file = io.File(filePath);
-              await file
-                  .writeAsBytes(
-                    pdfByte,
-                    flush: true,
-                    mode: io.FileMode.writeOnly,
-                  )
-                  .then(
-                    (io.File value) => CustomSnackBar.successful(
-                      context,
-                      message: LocaleKeys.file_saved_successfully.tr(),
-                    ),
-                  );
-            },
+            onPressed: () async => DeviceHelper.saveDocumentToLocal(
+              fileBytes: pdfByte,
+              fileName: 'invoice_${invoiceData.appointment.appointmentId}',
+              onSuccess: () {
+                CustomSnackBar.successful(
+                  context,
+                  message: LocaleKeys.file_saved_successfully.tr(),
+                );
+              },
+              onError: () {
+                CustomSnackBar.error(
+                  context,
+                  message: LocaleKeys.error_occurred_while_saving_file.tr(),
+                );
+              },
+            ),
             icon: const Icon(
               FontAwesomeIcons.download,
               color: Colors.white,
@@ -696,6 +652,7 @@ class InvoiceHelper {
       cellPadding: const pw.EdgeInsets.all(5),
       headerStyle: textStyle.copyWith(
         font: mainFontExtraBold,
+        // fontBold: mainFontExtraBold,
         fontSize: config['header_font_size'],
         fontWeight: _getFontWeight(fontWeight: 'header_font_weight'),
         color: config.containsKey('header_text_color')
@@ -940,24 +897,25 @@ class InvoiceHelper {
     required String? alignment,
   }) {
     switch (alignment) {
-      case 'topLeft':
+      case 'top_left':
         return pw.Alignment.topLeft;
-      case 'topCenter':
+      case 'top_center':
         return pw.Alignment.topCenter;
-      case 'topRight':
+      case 'top_right':
         return pw.Alignment.topRight;
-      case 'centerLeft':
+      case 'center_left':
         return pw.Alignment.centerLeft;
       case 'center':
         return pw.Alignment.center;
-      case 'centerRight':
+      case 'center_right':
         return pw.Alignment.centerRight;
-      case 'bottomLeft':
+      case 'bottom_left':
         return pw.Alignment.bottomLeft;
-      case 'bottomCenter':
+      case 'bottom_center':
         return pw.Alignment.bottomCenter;
-      case 'bottomRight':
+      case 'bottom_right':
         return pw.Alignment.bottomRight;
+
       default:
         return pw.Alignment.centerRight;
     }
