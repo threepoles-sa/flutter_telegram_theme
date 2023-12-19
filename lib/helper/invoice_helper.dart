@@ -4,13 +4,11 @@
 * The invoice includes information such as salon name, appointment number, specialist name, appointment date and time, services provided, financial information (actual price, discount, total cash and credit, tax, total price), and the name of the appointment creator.
 * The generated PDF file can be previewed and downloaded.
 */
-import 'dart:io' as io;
 
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
-import 'package:path_provider/path_provider.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:printing/printing.dart';
@@ -632,6 +630,66 @@ class InvoiceHelper {
       ),
     ];
 
+    // Generate the rows of the table.
+    final List<List<String>> tableRows = List<List<String>>.generate(
+      servicesRows.length,
+      (int row) => List<String>.generate(
+        servicesHeader.length,
+        (int col) => servicesRows[row][col],
+      ),
+    );
+
+    // Add footer row. if is it exists in the config.
+    if (config.containsKey('footer_row') && config['footer_row'] != null) {
+      final Map<String, dynamic> footerRow = config['footer_row'];
+      tableRows.add(<String>[]);
+
+      // Add services counter to the footer row.
+      if (footerRow.containsKey('service_price')) {
+        tableRows[tableRows.length - 1].insert(
+          0,
+          _getValue(key: footerRow['service_price']) ??
+              footerRow['service_price'],
+        );
+      } else {
+        // Add empty cell, to avoid index out of range error.
+        tableRows[tableRows.length - 1].insert(
+          0,
+          '',
+        );
+      }
+
+      // Add services type to the footer row.
+      if (footerRow.containsKey('service_name')) {
+        tableRows[tableRows.length - 1].insert(
+          1,
+          _getValue(key: footerRow['service_name']) ??
+              footerRow['service_name'],
+        );
+      } else {
+        // Add empty cell, to avoid index out of range error.
+        tableRows[tableRows.length - 1].insert(
+          1,
+          '',
+        );
+      }
+
+      // Add services counter to the footer row.
+      if (footerRow.containsKey('service_counter')) {
+        tableRows[tableRows.length - 1].insert(
+          2,
+          _getValue(key: footerRow['service_counter']) ??
+              footerRow['service_counter'],
+        );
+      } else {
+        // Add empty cell, to avoid index out of range error.
+        tableRows[tableRows.length - 1].insert(
+          2,
+          '',
+        );
+      }
+    }
+
     // Services table
     return pw.TableHelper.fromTextArray(
       headers: servicesHeader,
@@ -666,13 +724,7 @@ class InvoiceHelper {
             ? PdfColor.fromHex(config['cell_text_color'])
             : null,
       ),
-      data: List<List<String>>.generate(
-        servicesRows.length,
-        (int row) => List<String>.generate(
-          servicesHeader.length,
-          (int col) => servicesRows[row][col],
-        ),
-      ),
+      data: tableRows,
     );
   }
 
@@ -687,7 +739,7 @@ class InvoiceHelper {
     switch (type) {
       case 'text':
         return pw.Text(
-          getValue(
+          _getValue(
                 key: data['value'],
               ) ??
               data['value'],
@@ -844,7 +896,7 @@ class InvoiceHelper {
   ///
   /// The function is used to retrieve the values of the invoice template. If the key is not found, it returns null.
   ///
-  String? getValue({
+  String? _getValue({
     required String key,
   }) {
     switch (key) {

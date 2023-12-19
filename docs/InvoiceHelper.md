@@ -76,7 +76,12 @@
         "cell_alignment": "center",
         "cell_font_size": 12,
         "cell_font_weight": "normal",
-        "cell_text_color": "#000000"
+        "cell_text_color": "#000000",
+        "footer_row": {
+          "service_price": "السعر",
+          "service_name": "الخدمة",
+          "service_counter": "#"
+        }
       }
     }
     ```

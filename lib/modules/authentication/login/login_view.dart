@@ -91,7 +91,11 @@ class _LoginViewState extends State<LoginView> {
             "cell_font_size": 35.0,
             "cell_text_color": "#ff0000",
             "cell_font_weight": "normal",
-            "cell_alignment": "center"
+            "cell_alignment": "center",
+            "footer_row": {
+              "service_counter": "الخدمة",
+              "service_price": "total_price"
+            }
         },
         "sized_box1": {
             "height": 50.0,
