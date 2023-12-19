@@ -554,6 +554,10 @@ class InvoiceHelper {
         canChangeOrientation: false,
         actions: <Widget>[
           IconButton(
+            icon: const Icon(
+              FontAwesomeIcons.download,
+              color: Colors.white,
+            ),
             onPressed: () async => DeviceHelper.saveDocumentToLocal(
               fileBytes: pdfByte,
               fileName: 'invoice_${invoiceData.appointment.appointmentId}',
@@ -569,10 +573,6 @@ class InvoiceHelper {
                   message: LocaleKeys.error_occurred_while_saving_file.tr(),
                 );
               },
-            ),
-            icon: const Icon(
-              FontAwesomeIcons.download,
-              color: Colors.white,
             ),
           ),
         ],
