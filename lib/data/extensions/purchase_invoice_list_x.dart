@@ -139,6 +139,6 @@ extension PurchasesInvoiceListX on List<Purchase> {
           (b.value['total']?.toInt() ?? 0) - (a.value['total']?.toInt() ?? 1),
     );
 
-    return Map.fromEntries(values);
+    return Map<dynamic, Map<String, double>>.fromEntries(values);
   }
 }

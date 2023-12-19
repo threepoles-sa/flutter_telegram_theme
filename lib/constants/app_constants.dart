@@ -408,6 +408,8 @@ const Icon kEmptyIcon = Icon(
 
 final List<TextInputFormatter> kPhoneNumberFormatter = <TextInputFormatter>[
   FilteringTextInputFormatter.allow(RegExp('[0-9]')),
+  FilteringTextInputFormatter.digitsOnly,
+  LengthLimitingTextInputFormatter(9),
 ];
 
 const EdgeInsets kScaffoldPadding = EdgeInsets.all(14);

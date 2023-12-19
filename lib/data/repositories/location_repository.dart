@@ -84,10 +84,8 @@ class LocationRepository {
     }
   }
 
-  Future<bool> openLocationSettings() async {
-    final bool response = await Geolocator.openLocationSettings();
-    return response;
-  }
+  Future<bool> openLocationSettings() async =>
+      Geolocator.openLocationSettings();
 
   Future<String> getCityName({
     required double long,

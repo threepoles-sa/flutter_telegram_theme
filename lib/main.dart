@@ -68,6 +68,8 @@ void main() async {
         ),
       );
 
+
+  // If the app is in debug mode, start the app without Sentry.
   if (kDebugMode) {
     startApp();
     FlutterNativeSplash.remove();

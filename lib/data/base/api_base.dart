@@ -135,7 +135,7 @@ class ApiBaseHelper {
   /// - [data] is the data to be passed to the endpoint.
   ///
   /// Returns the response from the server.
-  Future<Response?> downloadFile({
+  Future<Response<dynamic>?> downloadFile({
     required String endpoint,
     required String savePath,
     required Function(int, int) onReceiveProgress,
@@ -152,7 +152,7 @@ class ApiBaseHelper {
     );
 
     try {
-      final Response response = await _dio.download(
+      final Response<dynamic> response = await _dio.download(
         _baseUrl + endpoint,
         savePath,
         onReceiveProgress: onReceiveProgress,

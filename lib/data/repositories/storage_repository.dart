@@ -21,7 +21,7 @@ class StorageRepository extends AbstractRepository {
     File image,
   ) async {
     try {
-      final Response<dynamic> response = await apiBaseHelper.post(
+      await apiBaseHelper.post(
         endpoint: uploadImage,
         body: FormData.fromMap(<String, dynamic>{
           'image': await _getMultiPartFile(image),
@@ -47,7 +47,7 @@ class StorageRepository extends AbstractRepository {
     File file,
   ) async {
     try {
-      final Response<dynamic> response = await apiBaseHelper.post(
+      await apiBaseHelper.post(
         endpoint: uploadImage,
         body: FormData.fromMap(<String, dynamic>{
           'image': await _getMultiPartFile(file),
@@ -75,7 +75,7 @@ class StorageRepository extends AbstractRepository {
     String? specialistId,
   }) async {
     try {
-      final Response<dynamic> response = await apiBaseHelper.post(
+      await apiBaseHelper.post(
         endpoint: uploadImage,
         body: FormData.fromMap(<String, dynamic>{
           'image': await _getMultiPartFile(image),
