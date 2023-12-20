@@ -9,7 +9,9 @@ class Specialist with _$Specialist {
   factory Specialist({
     required String name,
     required String id,
+    /// Nationality code (eg. EG, SA, etc.).
     required String nationality,
+    /// In minutes.
     required int avgWaitTime,
     required String phoneNumber,
     required bool active,
