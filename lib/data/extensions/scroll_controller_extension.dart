@@ -11,7 +11,6 @@ extension ScrollControllerExtension on ScrollController {
     }
   }
 
-
   /// Animate to the top of the scroll view.
   void animateToFirst({Duration duration = const Duration(seconds: 2)}) {
     if (hasClients) {

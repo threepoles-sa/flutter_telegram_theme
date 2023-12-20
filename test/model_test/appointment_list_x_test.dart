@@ -2,6 +2,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:salon_template/data/extensions/appointment_list_x.dart';
 import 'package:salon_template/data/models/appointment.dart';
 import 'package:salon_template/data/models/place_geometry.dart';
+import 'package:salon_template/data/models/service.dart';
+import 'package:salon_template/data/models/services_package.dart';
 import 'package:salon_template/data/models/specialist.dart';
 
 void main() {
@@ -33,9 +35,9 @@ void main() {
             active: false,
             isDeleted: false,
             createdBy: 'specialist',
-            services: [],
+            services: <Service>const <>[],
             timeCreated: DateTime.now(),
-            servicesPackage: [],
+            servicesPackage: <ServicesPackage>const <>[],
             paymentMethod: '',
             salonPos: PlaceGeometry(
               geohash: '',
@@ -65,9 +67,9 @@ void main() {
             active: false,
             isDeleted: false,
             createdBy: 'specialist',
-            services: [],
+            services: <Service>const <>[],
             timeCreated: DateTime.now(),
-            servicesPackage: [],
+            servicesPackage: <ServicesPackage>const <>[],
             paymentMethod: '',
             salonPos: PlaceGeometry(
               geohash: '',
@@ -97,9 +99,9 @@ void main() {
             active: false,
             isDeleted: false,
             createdBy: 'specialist',
-            services: [],
+            services: <Service>const <>[],
             timeCreated: DateTime.now(),
-            servicesPackage: [],
+            servicesPackage: <ServicesPackage>const <>[],
             paymentMethod: '',
             salonPos: PlaceGeometry(
               geohash: '',

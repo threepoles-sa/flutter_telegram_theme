@@ -28,7 +28,7 @@ class CustomTooltip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final TextTheme appTextTheme = context.appTheme.textTheme;
+    final TextTheme appTextTheme = context.textTheme;
 
     return Tooltip(
       triggerMode: TooltipTriggerMode.tap,

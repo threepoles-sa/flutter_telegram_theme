@@ -82,7 +82,6 @@ final class DeviceHelper {
     }
   }
 
-
   /// Pick image from gallery.
   ///
   static Future<File?> pickImage() async {

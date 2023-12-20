@@ -20,7 +20,7 @@ void main() {
         ),
       );
 
-      final titleFinder = find.text(title);
+      final Finder titleFinder = find.text(title);
       expect(titleFinder, findsOneWidget);
     });
 
@@ -39,8 +39,8 @@ void main() {
         ),
       );
 
-      final imageFinder = find.byWidgetPredicate(
-        (widget) =>
+      final Finder imageFinder = find.byWidgetPredicate(
+        (Widget widget) =>
             widget is CircleAvatar &&
             widget.backgroundImage is CachedNetworkImageProvider,
       );
@@ -64,7 +64,7 @@ void main() {
         ),
       );
 
-      final cardFinder = find.byType(GestureDetector);
+      final Finder cardFinder = find.byType(GestureDetector);
       expect(cardFinder, findsOneWidget);
 
       await tester.tap(cardFinder);

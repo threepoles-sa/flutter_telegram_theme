@@ -105,17 +105,20 @@ abstract class LocaleKeys {
   static const String completed = 'completed';
   static const String cancelled = 'cancelled';
   static const String there_are_no_active_orders = 'there_are_no_active_orders';
-  static const String there_are_no_accepted_orders = 'there_are_no_accepted_orders';
+  static const String there_are_no_accepted_orders =
+      'there_are_no_accepted_orders';
   static const String by_clicking_on_create_a_new_account_you_agree_to =
       'by_clicking_on_create_a_new_account_you_agree_to';
   static const String terms_and_conditions = 'terms_and_conditions';
-  static const String we_sent_the_verification_code = 'we_sent_the_verification_code';
+  static const String we_sent_the_verification_code =
+      'we_sent_the_verification_code';
   static const String you_must_enter_the_phone_number_correctly =
       'you_must_enter_the_phone_number_correctly';
   static const String dont_have_an_account = 'dont_have_an_account';
   static const String an_error_occurred_while_logging_in =
       'an_error_occurred_while_logging_in';
-  static const String there_is_no_user_registered = 'there_is_no_user_registered';
+  static const String there_is_no_user_registered =
+      'there_is_no_user_registered';
   static const String there_is_a_registered_user = 'there_is_a_registered_user';
   static const String do_you_have_an_account = 'do_you_have_an_account';
   static const String salon_location = 'salon_location';
@@ -167,8 +170,10 @@ abstract class LocaleKeys {
   static const String user_information = 'user_information';
   static const String exceptional = 'exceptional';
   static const String warning = 'warning';
-  static const String you_have_to_select_specialist = 'you_have_to_select_specialist';
-  static const String you_have_to_pick_a_time_slot = 'you_have_to_pick_a_time_slot';
+  static const String you_have_to_select_specialist =
+      'you_have_to_select_specialist';
+  static const String you_have_to_pick_a_time_slot =
+      'you_have_to_pick_a_time_slot';
   static const String you_have_to_enter_phone_number =
       'you_have_to_enter_phone_number';
   static const String confirm_order = 'confirm_order';
@@ -177,7 +182,8 @@ abstract class LocaleKeys {
   static const String new_user = 'new_user';
   static const String the_specialist = 'the_specialist';
   static const String message = 'message';
-  static const String fail_to_book_an_appointment = 'fail_to_book_an_appointment';
+  static const String fail_to_book_an_appointment =
+      'fail_to_book_an_appointment';
   static const String you_have_to_add_at_least_service =
       'you_have_to_add_at_least_service';
   static const String you_have_to_add_at_least_specialist =
@@ -203,7 +209,8 @@ abstract class LocaleKeys {
   static const String edit_phone_number = 'edit_phone_number';
   static const String the_account = 'the_account';
   static const String account_settings = 'account_settings';
-  static const String you_cant_change_client_name = 'you_cant_change_client_name';
+  static const String you_cant_change_client_name =
+      'you_cant_change_client_name';
   static const String orders_number = 'orders_number';
   static const String credit_card = 'credit_card';
   static const String cash = 'cash';
@@ -222,7 +229,8 @@ abstract class LocaleKeys {
   static const String change_app_language = 'change_app_language';
   static const String edit = 'edit';
   static const String update_phone_number = 'update_phone_number';
-  static const String the_phone_number_not_changed = 'the_phone_number_not_changed';
+  static const String the_phone_number_not_changed =
+      'the_phone_number_not_changed';
   static const String your_phone_number_successfully_updated =
       'your_phone_number_successfully_updated';
   static const String this_phone_number_already_registered =
@@ -244,7 +252,8 @@ abstract class LocaleKeys {
   static const String didnt_receive_otp_code = 'didnt_receive_otp_code';
   static const String resend_otp = 'resend_otp';
   static const String error_happend = 'error_happend';
-  static const String your_subscription_has_expired = 'your_subscription_has_expired';
+  static const String your_subscription_has_expired =
+      'your_subscription_has_expired';
   static const String all_services_on_the_stage_suspended =
       'all_services_on_the_stage_suspended';
   static const String renew = 'renew';
@@ -252,7 +261,8 @@ abstract class LocaleKeys {
   static const String late = 'late';
   static const String edit_specialist_info = 'edit_specialist_info';
   static const String add_new_specialist = 'add_new_specialist';
-  static const String there_are_crossed_time_slots = 'there_are_crossed_time_slots';
+  static const String there_are_crossed_time_slots =
+      'there_are_crossed_time_slots';
   static const String there_is_work_shift_has_finish_time =
       'there_is_work_shift_has_finish_time';
   static const String new_service = 'new_service';
@@ -312,21 +322,25 @@ abstract class LocaleKeys {
   static const String package = 'package';
   static const String way_to_arrange_services = 'way_to_arrange_services';
   static const String most_selling = 'most_selling';
-  static const String empty_service_package_message = 'empty_service_package_message';
+  static const String empty_service_package_message =
+      'empty_service_package_message';
   static const String create_new_package = 'create_new_package';
   static const String appointment_summary = 'appointment_summary';
   static const String old = 'old';
   static const String close = 'close';
   static const String are_want_to_update_package_cost =
       'are_want_to_update_package_cost';
-  static const String packages_depends_on_service = 'packages_depends_on_service';
+  static const String packages_depends_on_service =
+      'packages_depends_on_service';
   static const String are_sure_to_remove_service = 'are_sure_to_remove_service';
   static const String are_sure_to_remove_package = 'are_sure_to_remove_package';
   static const String yes_im_sure = 'yes_im_sure';
   static const String delete = 'delete';
   static const String deleted = 'deleted';
-  static const String package_successfully_deleted = 'package_successfully_deleted';
-  static const String service_successfully_deleted = 'service_successfully_deleted';
+  static const String package_successfully_deleted =
+      'package_successfully_deleted';
+  static const String service_successfully_deleted =
+      'service_successfully_deleted';
   static const String select_your_birthday = 'select_your_birthday';
   static const String edit_package = 'edit_package';
   static const String there_are_no_services = 'there_are_no_services';
@@ -338,7 +352,8 @@ abstract class LocaleKeys {
   static const String payments = 'payments';
   static const String not_completed = 'not_completed';
   static const String finished_date = 'finished_date';
-  static const String update_customer_information = 'update_customer_information';
+  static const String update_customer_information =
+      'update_customer_information';
   static const String switch_account = 'switch_account';
   static const String account_information = 'account_information';
   static const String specialist_data = 'specialist_data';
@@ -346,11 +361,15 @@ abstract class LocaleKeys {
   static const String enter_switch_password = 'enter_switch_password';
   static const String edit_switch_password = 'edit_switch_password';
   static const String you_should_enter_password = 'you_should_enter_password';
-  static const String please_enter_account_password = 'please_enter_account_password';
-  static const String available_accounts_to_switch = 'available_accounts_to_switch';
+  static const String please_enter_account_password =
+      'please_enter_account_password';
+  static const String available_accounts_to_switch =
+      'available_accounts_to_switch';
   static const String your_account = 'your_account';
-  static const String there_is_no_account_to_switch = 'there_is_no_account_to_switch';
-  static const String entered_password_is_incorrect = 'entered_password_is_incorrect';
+  static const String there_is_no_account_to_switch =
+      'there_is_no_account_to_switch';
+  static const String entered_password_is_incorrect =
+      'entered_password_is_incorrect';
   static const String you_should_enable_switch_account_feature =
       'you_should_enable_switch_account_feature';
   static const String supervisor = 'supervisor';
@@ -377,13 +396,16 @@ abstract class LocaleKeys {
   static const String enter_account_password = 'enter_account_password';
   static const String to_enable_this_choice_you_should_enable_pin_code =
       'to_enable_this_choice_you_should_enable_pin_code';
-  static const String sorry_you_have_already_enabled_this_choice_another_device =
+  static const String
+      sorry_you_have_already_enabled_this_choice_another_device =
       'sorry_you_have_already_enabled_this_choice_another_device';
   static const String authentication_required = 'authentication_required';
-  static const String please_authenticate_to_login = 'please_authenticate_to_login';
+  static const String please_authenticate_to_login =
+      'please_authenticate_to_login';
   static const String please_authenticate_to_enable_quick_login =
       'please_authenticate_to_enable_quick_login';
-  static const String quick_login_to_main_account = 'quick_login_to_main_account';
+  static const String quick_login_to_main_account =
+      'quick_login_to_main_account';
   static const String if_you_enable_quick_login_you_will_disable_quick =
       'if_you_enable_quick_login_you_will_disable_quick';
   static const String enable = 'enable';
@@ -403,7 +425,8 @@ abstract class LocaleKeys {
   static const String the_product = 'the_product';
   static const String enter_supplier_name = 'enter_supplier_name';
   static const String supplier_name = 'supplier_name';
-  static const String enter_supplier_phone_number = 'enter_supplier_phone_number';
+  static const String enter_supplier_phone_number =
+      'enter_supplier_phone_number';
   static const String supplier_phone_number = 'supplier_phone_number';
   static const String select_purchase_category = 'select_purchase_category';
   static const String invoice_number_from_the_supplier =
@@ -436,7 +459,8 @@ abstract class LocaleKeys {
   static const String there_are_no_purchase_invoices =
       'there_are_no_purchase_invoices';
   static const String cancel_this_invoice = 'cancel_this_invoice';
-  static const String invoice_canceled_successfully = 'invoice_canceled_successfully';
+  static const String invoice_canceled_successfully =
+      'invoice_canceled_successfully';
   static const String status = 'status';
   static const String cause_of_cancelled = 'cause_of_cancelled';
   static const String invoice_purchase_updated_successfully =
@@ -452,7 +476,8 @@ abstract class LocaleKeys {
   static const String financial_management = 'financial_management';
   static const String contract_details = 'contract_details';
   static const String percentage_of_income_only = 'percentage_of_income_only';
-  static const String salary_percentage_of_income = 'salary_percentage_of_income';
+  static const String salary_percentage_of_income =
+      'salary_percentage_of_income';
   static const String salary_only = 'salary_only';
   static const String salary = 'salary';
   static const String income_percentage = 'income_percentage';

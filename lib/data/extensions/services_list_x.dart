@@ -66,8 +66,6 @@ extension ServicesListX on List<Service> {
     }
   }
 
-
-
   /// Get the order of each service.
   ///
   Map<String, int> getOrderMap() {

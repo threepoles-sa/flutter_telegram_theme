@@ -24,7 +24,7 @@ class Tag extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final TextTheme appTextTheme = context.appTheme.textTheme;
+    final TextTheme appTextTheme = context.textTheme;
 
     return Container(
       padding: padding ?? const EdgeInsets.all(6),
