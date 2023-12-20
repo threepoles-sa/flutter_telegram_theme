@@ -59,7 +59,7 @@ class VerticalCircleAvatarCard extends StatelessWidget {
                         : kPersonPlaceholder.image,
                     backgroundColor: kPrimaryColorBrighter,
                     child: Align(
-                      alignment: context.direction == TextDirection.ltr
+                      alignment: context.isLtr
                           ? Alignment.bottomRight
                           : Alignment.bottomLeft,
                       child: Padding(

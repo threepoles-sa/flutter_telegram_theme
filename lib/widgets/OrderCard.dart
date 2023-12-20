@@ -79,7 +79,7 @@ class OrderCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final bool isLtr = context.direction == TextDirection.ltr;
+    final bool isLtr = context.isLtr;
     final String languageCode = WidgetsBinding.instance.platformDispatcher.views
         .first.platformDispatcher.locale.languageCode;
     const BorderRadius radius = BorderRadius.all(Radius.circular(kRadius));

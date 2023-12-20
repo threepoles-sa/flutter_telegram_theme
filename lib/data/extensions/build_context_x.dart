@@ -13,6 +13,10 @@ extension BuildContextX on BuildContext {
 
   TextDirection get direction => Directionality.of(this);
 
+  bool get isRtl => direction == TextDirection.rtl;
+
+  bool get isLtr => direction == TextDirection.ltr;
+
   /// Returns the [StackRouter] of the current context.
   StackRouter get appRouter => AutoRouter.of(this);
 

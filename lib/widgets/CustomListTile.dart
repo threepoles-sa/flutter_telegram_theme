@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:salon_template/constants/app_constants.dart';
+import 'package:salon_template/data/extensions/build_context_x.dart';
 
 class CustomListTile extends StatelessWidget {
   final bool selected;
@@ -71,7 +72,7 @@ class CustomListTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     TextDirection? defaultTextDirection = Directionality.of(context);
-    final bool isLtr = defaultTextDirection == TextDirection.ltr;
+    final bool isLtr = context.isLtr;
     if (textDirection != null) {
       defaultTextDirection = textDirection;
     }

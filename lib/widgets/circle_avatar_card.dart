@@ -1,6 +1,7 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:salon_template/constants/app_constants.dart';
+import 'package:salon_template/data/extensions/build_context_x.dart';
 
 class CircleAvatarCard extends StatelessWidget {
   final String? imageURL;
@@ -20,7 +21,7 @@ class CircleAvatarCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final bool isLTR = Directionality.of(context) == TextDirection.ltr;
+    final bool isLTR = context.isLtr;
 
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 10),
