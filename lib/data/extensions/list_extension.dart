@@ -20,4 +20,9 @@ extension ListExtension<T> on List<T> {
   ///
   void onSelect(T element) =>
       contains(element) ? remove(element) : add(element);
+
+  /// Returns the last index of the list.
+  /// If the list is empty, returns -1.
+  ///
+  int get lastIndex => isEmpty ? -1 : length - 1;
 }

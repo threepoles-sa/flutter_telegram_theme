@@ -8,4 +8,12 @@ extension SpecialistsListX on List<Specialist> {
             )
           : where((Specialist specialist) => specialist.active))
       .toList();
+
+  List<Specialist> getInactive({List<String>? exceptIds}) => (exceptIds != null
+          ? where(
+              (Specialist specialist) =>
+                  !specialist.active || exceptIds.contains(specialist.id),
+            )
+          : where((Specialist specialist) => !specialist.active))
+      .toList();
 }

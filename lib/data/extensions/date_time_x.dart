@@ -16,6 +16,8 @@ extension DateTimeX on DateTime {
           .format(this);
 
   /// Returns date formatted via the user's preferred time format.
+  /// If [onlyAr] is `true`, the returned string will be in Arabic.
+  /// If [onlyAr] is `false`, the returned string will return value based on current locale.
   String formatDateToTime({
     bool onlyAr = false,
   }) {
@@ -100,6 +102,14 @@ extension DateTimeX on DateTime {
   }
 
   /// Checks if the current [DateTime] is before the second [dateTime] in time.
+  /// [ignoreMinutes] is the number of minutes to ignore when comparing the two [DateTime]s.
+  /// This is useful when you want to compare two [DateTime]s but ignore the minutes.
+  /// For example, if you want to check if the current [DateTime] is before the second [dateTime] in time but ignore the minutes,
+  /// you can use this method like this: `isBeforeInTime(dateTime, ignoreMinutes: 5)`.
+  /// This will ignore the minutes of the current [DateTime] and the [dateTime] by 5 minutes.
+  /// So, if the current [DateTime] is `12:00 PM` and the [dateTime] is `12:04 PM`, the method will return `true`.
+  /// But if the current [DateTime] is `12:00 PM` and the [dateTime] is `12:06 PM`, the method will return `false`.
+  ///
   bool isBeforeInTime(
     DateTime dateTime, {
     int ignoreMinutes = 0,
