@@ -90,9 +90,9 @@ class ServicesRepository extends AbstractRepository {
   }
 
   /// Get all salon services.
-  /// - [getAllServices] is the flag to get all services includes deleted services.
+  /// - [includesDeleted] is the flag to get all services includes deleted services.
   Future<Either<ApiException, List<Service>>> getAllServices({
-    bool getAllServices = false,
+    bool includesDeleted = false,
   }) async {
     try {
       final List<Service> services = <Service>[];
@@ -100,7 +100,7 @@ class ServicesRepository extends AbstractRepository {
       final Map<String, dynamic> response = await apiBaseHelper.get(
         '$serviceEndpoint/$salonId',
         queryParameters: <String, dynamic>{
-          'get_all': getAllServices,
+          'includes_deleted': includesDeleted,
         },
       ).then(
         (Response<Map<String, dynamic>> value) =>
@@ -123,9 +123,9 @@ class ServicesRepository extends AbstractRepository {
   }
 
   /// Get all salon services packages.
-  /// - [getAllServicesPackages] is the flag to get all services packages includes deleted services packages.
+  /// - [includesDeleted] is the flag to get all services packages includes deleted services packages.
   Future<Either<ApiException, List<ServicesPackage>>> getAllServicesPackages({
-    bool getAllServicesPackages = false,
+    bool includesDeleted = false,
   }) async {
     try {
       final List<ServicesPackage> services = <ServicesPackage>[];
@@ -133,7 +133,7 @@ class ServicesRepository extends AbstractRepository {
       final Map<String, dynamic> response = await apiBaseHelper.get(
         '$servicesPackageEndpoint/$salonId',
         queryParameters: <String, dynamic>{
-          'get_all': getAllServicesPackages,
+          'includes_deleted': includesDeleted,
         },
       ).then(
         (Response<Map<String, dynamic>> value) =>

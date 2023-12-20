@@ -24,11 +24,12 @@ class AdvancedShowCase extends StatelessWidget {
 
   /// Constructs an AdvancedShowCase instance.
   ///
-  /// @param key The global key for the showcase view.
-  /// @param height The height of the showcase view.
-  /// @param width The width of the showcase view.
-  /// @param showCaseWidget The custom widget to be showcased.
-  /// @param child The child widget to be displayed.
+  /// - [key] The global key for the showcase view.
+  /// - [showCaseWidget] The custom widget to be showcased.
+  /// - [child] The child widget to be displayed.
+  /// - [height] The height of the showcase view.
+  /// - [width] The width of the showcase view.
+  ///
   const AdvancedShowCase({
     required this.key,
     required this.showCaseWidget,

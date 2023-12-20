@@ -56,7 +56,7 @@ final class AppTheme {
         headlineLargeStyle.copyWith(fontSize: 30 + extraFontSize);
   }
 
-  late final ThemeData defaultTheme = ThemeData(
+  late final ThemeData baseTheme = ThemeData(
     /*
     * Colors and fonts theme
     * */
@@ -179,10 +179,10 @@ final class AppTheme {
   );
 
   /// Light application theme data
-  ThemeData get light => defaultTheme;
+  ThemeData get light => baseTheme;
 
   /// Dark application theme data
-  ThemeData get dark => defaultTheme.copyWith(
+  ThemeData get dark => baseTheme.copyWith(
         brightness: Brightness.dark,
         colorScheme: kColorScheme.copyWith(
           brightness: Brightness.dark,

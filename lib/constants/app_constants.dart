@@ -349,7 +349,7 @@ const ColorFilter kImageDecorationColorFilter =
 
 final Image kPersonPlaceholder =
     Image.asset(AppStrings.personPlaceholder, fit: BoxFit.cover);
-final Image salonPlaceholder = Image.asset(
+final Image kSalonPlaceholder = Image.asset(
   AppStrings.salonPlaceholder,
   fit: BoxFit.cover,
 );
@@ -358,16 +358,6 @@ final Image kSalonBlackPlaceholder = Image.asset(
   fit: BoxFit.cover,
 );
 final Image kServicePlaceholder =
-    Image.asset(AppStrings.servicePlaceholder, fit: BoxFit.cover);
-
-final Image personPlaceholder =
-    Image.asset(AppStrings.personPlaceholder, fit: BoxFit.cover);
-
-final Image salonBlackPlaceholder = Image.asset(
-  AppStrings.salonBlackPlaceholder,
-  fit: BoxFit.cover,
-);
-final Image servicePlaceholder =
     Image.asset(AppStrings.servicePlaceholder, fit: BoxFit.cover);
 
 final Center kBottomSheetTopLine = Center(
@@ -430,3 +420,5 @@ const Map<String, Map<String, bool>> kShowCases = <String, Map<String, bool>>{
     'services_delete': false,
   },
 };
+
+const SizedBox kEmptyWidget = SizedBox.shrink();

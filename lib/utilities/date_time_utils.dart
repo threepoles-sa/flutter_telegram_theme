@@ -6,8 +6,11 @@ import 'package:salon_template/data/models/booked_appointment.dart';
 import 'package:salon_template/data/models/user_preferences.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 
-class DateTimeUtilities {
+
   /// Class for handling date and time related operations
+final class DateTimeUtilities {
+
+  DateTimeUtilities._();
 
   static const UserPreferences userPreferences = UserPreferences();
   static DateFormat timeFormat = DateFormat(userPreferences.timeFormat);
