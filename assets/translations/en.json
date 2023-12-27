@@ -103,7 +103,6 @@
   "terms_and_conditions": "Terms and Conditions",
   "we_sent_the_verification_code": "We sent the verification code in a message to your phone number, please enter the verification code here please.",
   "you_must_enter_the_phone_number_correctly": "You must enter the phone number correctly",
-  "dont_have_an_account": "Don\"t have an account?",
   "an_error_occurred_while_logging_in": "An error occurred while logging in",
   "there_is_no_user_registered": "There is no user registered",
   "there_is_a_registered_user": "There is a registered user with the entered phone number",
@@ -474,5 +473,12 @@
   "october": "October",
   "november": "November",
   "december": "December",
-  "error_occurred_while_saving_file": "Error occurred while saving file"
+  "error_occurred_while_saving_file": "Error occurred while saving file",
+  "login_subtitle": "To continue, please log in, start now",
+  "send_verification_code": "Send validation code",
+  "sending_verification_code": "Sending verification code...",
+  "locale": "English",
+  "another_locale": "العربية",
+  "you_dont_have_account": "You don\"t have an account?",
+  "create_new_account": "Create new account"
 }

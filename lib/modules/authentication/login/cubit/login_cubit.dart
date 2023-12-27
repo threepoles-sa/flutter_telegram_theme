@@ -14,10 +14,11 @@ class LoginCubit extends Cubit<LoginState> {
 
   LoginCubit(this._userRepository) : super(const LoginState.empty());
 
-  Future<void> startLogin(String phoneNumber) async {
+  /// Start the login process.
+  /// return true if the login process is successful, otherwise return false.
+  Future<bool> startLogin() async {
     LoginState loginState = state.copyWith(
       loginStatus: RequestStatus.loading,
-      phoneNumber: phoneNumber,
     );
     emit(loginState);
 
@@ -26,10 +27,23 @@ class LoginCubit extends Cubit<LoginState> {
 
       // Updating locale data
       GetIt.I<AppServices>().user = const User();
+
       emit(loginState.copyWith(loginStatus: RequestStatus.success));
+      return true;
     } catch (error) {
       emit(loginState.copyWith(loginStatus: RequestStatus.failure));
       logger.e(error);
+      return false;
+    }
+  }
+
+  /// If the phone number is valid, the button will be enabled, otherwise it will be disabled.
+  void validatePhoneNumber(String phoneNumber) {
+    if (phoneNumber.length == 12) {
+      emit(state.copyWith(
+          loginStatus: RequestStatus.ready, phoneNumber: phoneNumber));
+    } else {
+      emit(state.copyWith(loginStatus: RequestStatus.initial));
     }
   }
 

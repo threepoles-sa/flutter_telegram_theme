@@ -4,13 +4,16 @@
 ///   - [loading]: Represents the state when a request is being loaded.
 ///   - [success]: Represents the state when a request is successful.
 ///   - [failure]: Represents the state when a request fails.
+///   - [ready]: Represents the state when a request is ready to be executed.
 /// It also provides helper methods to check the current status of a request.
 ///
 enum RequestStatus {
   initial,
   loading,
   success,
-  failure;
+  failure,
+
+  ready;
 
   bool get isLoading => this == RequestStatus.loading;
 
@@ -19,6 +22,8 @@ enum RequestStatus {
   bool get isSuccess => this == RequestStatus.success;
 
   bool get isFailure => this == RequestStatus.failure;
+
+  bool get isReady => this == RequestStatus.ready;
 }
 
 /// [RequestType] represents the type of a request, with possible values:

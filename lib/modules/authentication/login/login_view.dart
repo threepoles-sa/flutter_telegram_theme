@@ -1,30 +1,23 @@
-import 'dart:convert';
-
 import 'package:auto_route/auto_route.dart';
+import 'package:country_picker/country_picker.dart' as country_picker;
 import 'package:easy_localization/easy_localization.dart' hide TextDirection;
+import 'package:flag/flag_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:get_it/get_it.dart';
 import 'package:intl_phone_field/countries.dart';
-import 'package:intl_phone_field/intl_phone_field.dart';
-import 'package:intl_phone_field/phone_number.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/extensions/bloc_build_context_x.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
-import 'package:salon_template/data/models/appointment.dart';
-import 'package:salon_template/data/models/invoice_data.dart';
-import 'package:salon_template/data/models/place_geometry.dart';
-import 'package:salon_template/data/models/request_status.dart';
-import 'package:salon_template/data/models/service.dart';
-import 'package:salon_template/data/models/services_package.dart';
-import 'package:salon_template/data/models/specialist.dart';
+import 'package:salon_template/data/extensions/locale_x.dart';
+import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/global.dart';
-import 'package:salon_template/helper/invoice_helper.dart';
-import 'package:salon_template/helper/language_sheet.dart';
 import 'package:salon_template/modules/authentication/login/cubit/login_cubit.dart';
 import 'package:salon_template/routes/app_router.dart';
-import 'package:salon_template/utilities/app_functions.dart';
+import 'package:salon_template/services/app_notification/src/app_notification_services.dart';
+import 'package:salon_template/services/one_signal_service.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
 
 @RoutePage()
@@ -37,185 +30,21 @@ class LoginView extends StatefulWidget {
 
 class _LoginViewState extends State<LoginView> {
   String phoneNumber = '';
+  final TextEditingController _phoneNumberController = TextEditingController();
   final GlobalKey<FormState> formKey = GlobalKey<FormState>();
-
-  final String templateJson = '''
-{
-    "header": {
-        "row": {
-            "main_axis_alignment": "space_between",
-            "children": {
-                "text": {
-                    "value": "salon_name"
-                },
-                "column": {
-                    "children": [
-                        {
-                            "text": {
-                                "value": "رقم الموعد"
-                            }
-                        },
-                        {
-                            "text": {
-                                "value": "appointment_id"
-                            }
-                        }
-                    ]
-                }
-            }
-        }
-    },
-    "content": {
-        "text": {
-            "value": "salon_name"
-        },
-        "horizontal_line": {
-            "color": "#ff0000",
-            "height": 20.0,
-            "width": 600.0
-        },
-        "sized_box": {
-            "height": 30.0
-        },
-        "services_table": {
-            "border_color": "#7967db",
-            "border_width": 10.0,
-            "header_text_size": 20.0,
-            "header_font_weight": "bold",
-            "header_text_color": "#ff0000",
-            "header_titles": {
-              "service_price": "السعر",
-              "service_name": "الخدمة",
-              "service_counter": "#"
-             },
-            "cell_font_size": 35.0,
-            "cell_text_color": "#ff0000",
-            "cell_font_weight": "normal",
-            "cell_alignment": "center",
-            "footer_row": {
-              "service_counter": "الخدمة",
-              "service_price": "total_price"
-            }
-        },
-        "sized_box1": {
-            "height": 50.0,
-            "child": {
-                "center": {
-                    "child": {
-                        "text": {
-                            "value": "total_price"
-                        }
-                    }
-                }
-            }
-        },
-        "horizontal_line1": {
-            "color": "#ff0000",
-            "height": 20.0,
-            "width": 600.0
-        },
-        "services_table1": {}
-    },
-    "footer": {
-        "text": {
-            "value": "salon_name",
-            "font_size": 60.0,
-            "color": "#ff0000"
-        }
-    }
-}
-''';
-
-  late final Map<String, dynamic> templateData = jsonDecode(templateJson);
-
-  final InvoiceData invoiceData = InvoiceData(
-    appointment: Appointment(
-      appointmentId: 1,
-      actualPrice: 100.0,
-      discount: 10.0,
-      paymentMethod: 'cash',
-      totalPriceCash: 90.0,
-      totalPriceCredit: 0.0,
-      id: '1',
-      salonId: '1',
-      active: true,
-      createdBy: '1',
-      date: DateTime.now(),
-      finishTime: DateTime.now(),
-      isDeleted: false,
-      closingCause: '',
-      isAccepted: true,
-      salonImage: 'https://via.placeholder.com/150',
-      salonName: 'Salon Name',
-      services: <Service>[
-        Service(
-          id: '11',
-          price: 100.0,
-          stageServiceId: '1',
-          nameAr: 'حلاقة شعر',
-          nameEn: 'Service Name',
-          orderCount: 2,
-        ),
-      ],
-      servicesPackage: const <ServicesPackage>[],
-      tax: 3,
-      totalPrice: 100.0,
-      startTime: DateTime.now(),
-      totalTax: 2,
-      clientPhoneNumber: '966123456789',
-      clientName: 'User Name',
-      specialistId: '1',
-      timeCreated: DateTime.now(),
-      salonPos: PlaceGeometry(
-        latitude: 0.0,
-        longitude: 0.0,
-        address: 'Address',
-        geohash: 'geohash',
-      ),
-    ),
-    salonName: 'Saloneee',
-    specialist: Specialist(
-      id: '1',
-      name: 'Specialist Name',
-      imageUrl: 'https://via.placeholder.com/150',
-      active: true,
-      avgWaitTime: 10,
-      nationality: 'sa',
-      phoneNumber: '966123456789',
-      salonId: '1',
-    ),
-    creatorName: 'Creator Name',
-  );
+  final AppServices appServices = GetIt.I<AppServices>();
 
   Future<void> _submitForm(BuildContext context) async {
-    // Build the PDF appointment content
-    // InvoiceHelper.buildPdfAppointmentContent(
-    //   context,
-    //   invoiceData: invoiceData,
-    // );
+    if (formKey.currentState?.validate() ?? false) {
+      if (await context.read<LoginCubit>().startLogin()) {
+        context.appRouter.push(OtpRoute(phoneNumber: phoneNumber));
+      }
+    }
+  }
 
-    final InvoiceHelper invoiceHelper =
-        await InvoiceHelper.init(invoiceData: invoiceData);
-
-    invoiceHelper.createCustomInvoice(
-      context: context,
-      template: templateData,
-      invoiceData: invoiceData,
-    );
-    logger.i(templateData);
-    // if (phoneNumber.length < 9) {
-    //   CustomSnackBar.warning(
-    //     this.context,
-    //     message: LocaleKeys.you_must_enter_the_phone_number_correctly.tr(),
-    //   );
-    //   return;
-    // }
-    //
-    // if (formKey.currentState?.validate() ?? false) {
-    //   context.read<LoginCubit>().startLogin(phoneNumber);
-    // } else {
-    //   CustomSnackBar.error(this.context);
-    // }
+  void _validatePhoneNumber(BuildContext context, String value) {
+    phoneNumber = '966$value';
+    context.read<LoginCubit>().validatePhoneNumber(phoneNumber);
   }
 
   void _changeAccountType(BuildContext context, bool isUserSpecialist) =>
@@ -226,152 +55,239 @@ class _LoginViewState extends State<LoginView> {
     final TextTheme textTheme = context.textTheme;
     final Size size = context.mediaQuery.size;
     final StackRouter appRouter = context.appRouter;
+    Locale currentLocale = context.locale;
 
     return Scaffold(
-      body: Container(
-        margin: kScaffoldPadding,
+      body: Padding(
+        padding: kScaffoldPadding,
         child: BlocProvider<LoginCubit>(
           create: (BuildContext context) =>
               LoginCubit(UserRepository(apiBaseHelper: context.apiBaseHelper)),
           child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisAlignment: MainAxisAlignment.center,
+            mainAxisAlignment: MainAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.center,
+            mainAxisSize: MainAxisSize.max,
             children: <Widget>[
-              // Language button
-              Align(
-                alignment: Alignment.topRight,
-                child: IconButton(
-                  onPressed: () =>
-                      LanguageSheet.show(context, context.languageCode),
-                  icon: const Icon(Icons.language),
+              // Top space
+              SizedBox(height: size.height * 0.1),
+
+              // Login title
+              Text(
+                LocaleKeys.login.tr(),
+                style: textTheme.headlineMedium?.copyWith(
+                  fontWeight: FontWeight.bold,
                 ),
               ),
 
-              // Page title
-              const Spacer(),
-              Text(LocaleKeys.welcome_back.tr(), style: textTheme.titleLarge),
+              // Subtitle
+              Padding(
+                padding: const EdgeInsets.only(top: 6.0, bottom: 10),
+                child: Text(
+                  LocaleKeys.login_subtitle.tr(),
+                  style: textTheme.bodyLarge?.copyWith(color: kDarkGrayColor),
+                ),
+              ),
+
+              // Phone number
+              BlocBuilder<LoginCubit, LoginState>(
+                builder: (BuildContext context, LoginState state) => Padding(
+                  padding: const EdgeInsets.only(top: 20),
+                  child: Directionality(
+                    textDirection: TextDirection.ltr,
+                    child: Form(
+                      key: formKey,
+                      child: TextFormField(
+                        controller: _phoneNumberController,
+                        keyboardType: TextInputType.phone,
+                        maxLength: 9,
+                        decoration: InputDecoration(
+                          counterText: '',
+                          border: const OutlineInputBorder(
+                            borderSide: BorderSide(
+                              color: kLightGrayColor,
+                            ),
+                            borderRadius: BorderRadius.all(
+                              Radius.circular(kInputBorderRadius),
+                            ),
+                          ),
+                          enabledBorder: const OutlineInputBorder(
+                            borderSide: BorderSide(color: kLightGrayColor),
+                            borderRadius: BorderRadius.all(
+                              Radius.circular(kInputBorderRadius),
+                            ),
+                          ),
+                          focusedBorder: const OutlineInputBorder(
+                            borderSide: BorderSide(color: kPurpleColor),
+                            borderRadius: BorderRadius.all(
+                              Radius.circular(kInputBorderRadius),
+                            ),
+                          ),
+                          // floatingLabelAlignment: FloatingLabelAlignment.center,
+                          label: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: <Widget>[
+                              // Red asterisk
+                              const Text(
+                                ' * ',
+                                style: TextStyle(
+                                  color: kRedColor,
+                                  fontSize: 16,
+                                ),
+                              ),
+                              Text(
+                                LocaleKeys.phone_number.tr(),
+                                style: textTheme.bodyLarge?.copyWith(
+                                  color: kGrayColor,
+                                ),
+                              ),
+                            ],
+                          ),
+                          prefixIcon: Padding(
+                            padding: const EdgeInsets.all(8.0),
+                            child: GestureDetector(
+                              // show country flag icon
+                              child: IntrinsicHeight(
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: <Widget>[
+                                    const Padding(
+                                      padding: EdgeInsets.only(left: 6.0),
+                                      child: Flag.fromString(
+                                        'SA',
+                                        height: 16,
+                                        width: 24,
+                                        fit: BoxFit.fill,
+                                      ),
+                                    ),
+                                    Padding(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 8.0,
+                                      ),
+                                      child: Text(
+                                        '+966',
+                                        style: textTheme.labelLarge?.copyWith(
+                                          color: kBlackColor,
+                                        ),
+                                      ),
+                                    ),
+                                    const VerticalDivider(
+                                      width: 3,
+                                      endIndent: 8,
+                                      indent: 8,
+                                      color: kBlackColor,
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                        onChanged: (String value) =>
+                            _validatePhoneNumber(context, value),
+                        validator: (String? value) {
+                          if (value == null ||
+                              value.isEmpty ||
+                              value.length < 9) {
+                            return LocaleKeys
+                                .you_must_enter_the_phone_number_correctly
+                                .tr();
+                          }
+                          return null;
+                        },
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+
+              // Login button
+              Padding(
+                padding: const EdgeInsets.only(top: 20),
+                child: BlocBuilder<LoginCubit, LoginState>(
+                  builder: (BuildContext context, LoginState state) =>
+                      IndicatorButton(
+                    onPressed: () => _submitForm(context),
+                    text: LocaleKeys.login.tr(),
+                    onLoadingText: LocaleKeys.sending_verification_code.tr(),
+                    isLoading: state.isLoading,
+                    isEnabled: state.loginStatus.isReady ||
+                        state.loginStatus.isLoading,
+                  ),
+                ),
+              ),
               const Spacer(),
 
-              // Phone number field
-              Form(
-                key: formKey,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.center,
+              // Change app language
+              GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: () async {
+                  currentLocale = currentLocale.reversedLocale;
+                  await context.setLocale(
+                    currentLocale,
+                  );
+
+                  // Update language in app and cache
+                  await appServices.updateUserPreferences(
+                    appServices.userPreferences
+                        .copyWith(language: currentLocale.languageCode),
+                  );
+
+                  // Update language in app services
+                  await AppNotificationsServices.setLanguage(
+                    currentLocale.languageCode,
+                  );
+                  await OneSignalService.setLanguage(
+                    currentLocale.languageCode,
+                  );
+                },
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: <Widget>[
-                    Directionality(
-                      textDirection: TextDirection.ltr,
-                      child: IntlPhoneField(
-                        textInputAction: TextInputAction.next,
-                        initialCountryCode: 'SA',
-                        decoration: kMainTextFieldDecoration.copyWith(
-                          counterText: '',
-                          hintText: LocaleKeys.phone_number.tr(),
-                        ),
-                        invalidNumberMessage:
-                            LocaleKeys.invalid_mobile_number.tr(),
-                        showDropdownIcon: false,
-                        dropdownTextStyle:
-                            textTheme.bodyMedium?.copyWith(color: kGrayColor),
-                        showCountryFlag: false,
-                        inputFormatters: kPhoneNumberFormatter,
-                        countries: kCountries,
-                        onChanged: (PhoneNumber value) =>
-                            phoneNumber = value.completeNumber.substring(1),
-                        validator: (PhoneNumber? phoneNumber) =>
-                            AppFunctions.intlPhoneFieldValidator(
-                          phoneNumber,
-                          phoneNumberErrorMessage: LocaleKeys
-                              .you_must_enter_the_phone_number_correctly
-                              .tr(),
-                        ),
-                        onCountryChanged: (Country country) => phoneNumber =
-                            AppFunctions.onIntlPhoneFieldCountryChanged(
-                          country: country,
-                          phoneNumber: phoneNumber,
-                        ),
-                        onSubmitted: (String value) {
-                          Focus.of(context).unfocus();
-                        },
+                    Padding(
+                      padding: const EdgeInsetsDirectional.only(end: 6),
+                      child: Text(
+                        LocaleKeys.another_locale.tr(),
+                        style: textTheme.bodyLarge,
+                      ),
+                    ),
+
+                    // Locale icon
+                    Text(
+                      country_picker.Country.parse(
+                        currentLocale.reversedLocale.isArabic ? 'SA' : 'US',
+                      ).flagEmoji,
+                      style: const TextStyle(
+                        fontSize: 20,
                       ),
                     ),
                   ],
                 ),
               ),
               kVerticalSpace,
+              kVerticalSpace,
 
-              // Account type
-              BlocBuilder<LoginCubit, LoginState>(
-                buildWhen: (LoginState previous, LoginState current) =>
-                    previous.isUserSpecialist != current.isUserSpecialist,
-                builder: (BuildContext context, LoginState state) => Center(
-                  child: ToggleButtons(
-                    borderRadius: const BorderRadius.all(
-                      Radius.circular(10),
-                    ),
-                    constraints: BoxConstraints(
-                      minWidth: size.width * 0.40,
-                    ),
-                    onPressed: (int selected) =>
-                        _changeAccountType(context, selected == 1),
-                    fillColor: kPrimaryColor,
-                    isSelected: <bool>[
-                      // Manager
-                      !state.isUserSpecialist,
-
-                      // Specialist
-                      state.isUserSpecialist,
-                    ],
-                    children: <Widget>[
-                      // Manager
-                      Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 12.0),
-                        child: Text(
-                          LocaleKeys.manager.tr(),
-                          style: textTheme.bodyMedium?.copyWith(
-                            color: !state.isUserSpecialist
-                                ? Colors.white
-                                : kPrimaryColor,
-                          ),
-                        ),
-                      ),
-
-                      // Specialist
-                      Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 12.0),
-                        child: Text(
-                          LocaleKeys.specialist.tr(),
-                          style: textTheme.bodyMedium?.copyWith(
-                            color: state.isUserSpecialist
-                                ? Colors.white
-                                : kPrimaryColor,
-                          ),
-                        ),
-                      ),
-                    ],
+              // Register text button
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: <Widget>[
+                  Text(
+                    LocaleKeys.you_dont_have_account.tr(),
+                    style: textTheme.bodyLarge,
                   ),
-                ),
-              ),
-              const Spacer(),
-
-              // Login button
-              BlocBuilder<LoginCubit, LoginState>(
-                buildWhen: (LoginState previous, LoginState current) {
-                  if (current.loginStatus == RequestStatus.success) {
-                    appRouter.push(OtpRoute(phoneNumber: phoneNumber));
-                  }
-
-                  return previous.loginStatus != current.loginStatus;
-                },
-                builder: (BuildContext context, LoginState state) =>
-                    IndicatorButton(
-                  onPressed: () => _submitForm(context),
-                  isLoading: state.isLoading,
-                  text: LocaleKeys.login.tr(),
-                ),
+                  GestureDetector(
+                    onTap: () => appRouter.push(const RegisterRoute()),
+                    child: Text(
+                      LocaleKeys.create_new_account.tr(),
+                      style: textTheme.bodyLarge?.copyWith(
+                        decoration: TextDecoration.underline,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ),
+                ],
               ),
               kVerticalSpace,
-              const Spacer(),
             ],
           ),
         ),

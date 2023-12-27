@@ -57,7 +57,8 @@ dependencies:
   showcaseview: ^2.0.3
   responsive_framework: ^1.1.1
   flutter_native_splash: ^2.3.8
-  #json_dynamic_widget: ^7.0.6
+  flag: ^7.0.0
+  country_picker: ^2.0.23
 
   # Networking Libraries
   dio: ^5.4.0

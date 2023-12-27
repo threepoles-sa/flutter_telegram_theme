@@ -25,7 +25,7 @@ class MyApp extends StatelessWidget {
         localizationsDelegates: context.localizationDelegates,
         supportedLocales: context.supportedLocales,
         locale: context.locale,
-
+        debugShowCheckedModeBanner: false,
         // Use AppLocalizations to configure the correct application title
         // depending on the user's locale.
         //

@@ -233,7 +233,25 @@ final class AppTheme {
             backgroundColor: MaterialStateProperty.all<Color>(
               kDarkGrayColor,
             ),
-            // shadowColor: MaterialStateProperty.all(Colors.transparent),
+            shadowColor: MaterialStateProperty.all(Colors.transparent),
+            //button color
+            foregroundColor: MaterialStateProperty.all<Color>(
+              Colors.white,
+            ), //text (and icon)
+          ),
+        ),
+        textButtonTheme: TextButtonThemeData(
+          style: ButtonStyle(
+            shape: MaterialStateProperty.all<RoundedRectangleBorder>(
+              RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(10.0),
+                side: const BorderSide(color: Colors.transparent),
+              ),
+            ),
+            backgroundColor: MaterialStateProperty.all<Color>(
+              kDarkGrayColor,
+            ),
+            shadowColor: MaterialStateProperty.all(Colors.transparent),
             //button color
             foregroundColor: MaterialStateProperty.all<Color>(
               Colors.white,
@@ -259,6 +277,7 @@ final class AppTheme {
             ),
           ),
         ),
+
         textTheme: TextTheme(
           /*
           * Most used

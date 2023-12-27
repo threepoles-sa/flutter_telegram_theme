@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 
 import 'package:salon_template/modules/authentication/login/login_view.dart';
 import 'package:salon_template/modules/authentication/otp/otp_view.dart';
+import 'package:salon_template/modules/authentication/register/register_view.dart';
 import 'package:salon_template/modules/home_view/home_view.dart';
 import 'package:salon_template/modules/navigation_bar/navigation_bar_view.dart';
 import 'package:salon_template/modules/order_management/order_management_view.dart';

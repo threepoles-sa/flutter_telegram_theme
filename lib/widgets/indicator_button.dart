@@ -2,16 +2,20 @@ import 'package:flutter/material.dart';
 import 'package:progress_state_button/progress_button.dart';
 
 import 'package:salon_template/constants/app_constants.dart';
+import 'package:salon_template/data/extensions/build_context_x.dart';
 
 @immutable
 class IndicatorButton extends StatelessWidget {
   final Function() onPressed;
   final bool isLoading;
   final String text;
+  final String? onLoadingText;
   final Alignment? alignment;
   final bool isEnabled;
 
   final double buttonRadius;
+
+  final bool disableProgressIndicator;
 
   const IndicatorButton({
     required this.onPressed,
@@ -20,56 +24,67 @@ class IndicatorButton extends StatelessWidget {
     super.key,
     this.alignment,
     this.isEnabled = true,
-    this.buttonRadius = 10,
-  });
+    this.buttonRadius = kBorderRadius,
+    this.onLoadingText,
+  }) : disableProgressIndicator = onLoadingText != null;
 
   @override
-  Widget build(BuildContext context) => Align(
-        alignment: alignment ?? Alignment.center,
-        child: Theme(
-          data: ThemeData(
-            shadowColor: Colors.transparent,
-          ),
-          child: ProgressButton(
-            progressIndicatorAlignment: MainAxisAlignment.center,
-            progressIndicator:
-                const CircularProgressIndicator(color: Colors.white),
-            stateWidgets: <ButtonState, Widget>{
-              ButtonState.idle: Text(
-                text,
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontWeight: FontWeight.w500,
-                ),
-              ),
-              ButtonState.loading: const SizedBox(),
-              ButtonState.fail: Text(
-                text,
-                style: const TextStyle(
-                  color: kGrayColor,
-                  fontWeight: FontWeight.w500,
-                ),
-              ),
-              ButtonState.success: const CircularProgressIndicator(
-                color: Colors.white,
-              ),
-            },
-            stateColors: <ButtonState, Color>{
-              ButtonState.idle: kPrimaryColor,
-              ButtonState.loading: kPrimaryColor,
-              ButtonState.fail: kPrimaryColorBrighter,
-              ButtonState.success: Colors.blue.shade400,
-            },
-            maxWidth: isLoading ? 50 : 400,
-            minWidth: 50,
-            height: 50,
-            animationDuration: const Duration(milliseconds: 150),
-            radius: isLoading ? 100 : buttonRadius,
-            onPressed: !isEnabled || isLoading ? () {} : onPressed,
-            state: isEnabled
-                ? (isLoading ? ButtonState.loading : ButtonState.idle)
-                : ButtonState.fail,
-          ),
+  Widget build(BuildContext context) {
+    final TextStyle textStyle = context.textTheme.titleMedium!.copyWith(
+      color: kWhiteColor,
+      fontWeight: FontWeight.bold,
+    );
+
+    return Align(
+      alignment: alignment ?? Alignment.center,
+      child: Theme(
+        data: ThemeData(
+          shadowColor: Colors.transparent,
         ),
-      );
+        child: ProgressButton(
+          progressIndicatorAlignment: MainAxisAlignment.center,
+          progressIndicator:
+              const CircularProgressIndicator(color: Colors.white),
+          stateWidgets: <ButtonState, Widget>{
+            ButtonState.idle: Text(
+              text,
+              style: textStyle.copyWith(
+                color: kWhiteColor,
+              ),
+            ),
+            ButtonState.loading: const SizedBox(),
+            ButtonState.fail: Text(
+              text,
+              style: textStyle.copyWith(
+                color: kGrayColor,
+              ),
+            ),
+            ButtonState.success: Text(
+              onLoadingText!,
+              style: textStyle,
+            ),
+          },
+          stateColors: <ButtonState, Color>{
+            ButtonState.idle: kLightGreenColor,
+            ButtonState.loading: kLightGreenColor,
+            ButtonState.fail: kLightGrayColor.withOpacity(.2),
+            ButtonState.success: kLightGreenColor,
+          },
+          maxWidth: isLoading && !disableProgressIndicator ? 50 : 400,
+          minWidth: 50,
+          height: 50,
+          animationDuration: const Duration(milliseconds: 150),
+          radius: isLoading && !disableProgressIndicator ? 100 : buttonRadius,
+          onPressed: !isEnabled || isLoading ? () {} : onPressed,
+          state: isEnabled
+              ? (isLoading
+                  ? disableProgressIndicator
+                      ? ButtonState.success
+                      : ButtonState.loading
+                  : ButtonState.idle)
+              : ButtonState.fail,
+        ),
+      ),
+    );
+  }
 }

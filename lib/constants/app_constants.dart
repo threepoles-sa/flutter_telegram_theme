@@ -14,7 +14,8 @@ import 'package:salon_template/routes/app_router.dart';
 
 const String kAppFont = 'Cairo';
 const String kEmailDomain = '@salon.com';
-const double kBorderRadius = 16.0;
+const double kBorderRadius = 4.0;
+const double kInputBorderRadius = 4.0;
 const double kRadius = 25.0;
 const double kTimeBorderRadius = 10.0;
 const double kSpacing = 16.0;
@@ -48,12 +49,12 @@ const Color kWhiteColor = Color(0xFFFFFFFF);
 const Color kBlackColor = Color(0xFF101010);
 const Color kSecondaryColor = Color(0xFF8B94BC);
 const Color kGreenColor = Color(0xFF51DC6B);
-const Color kLightGreenColor = Color(0xFFE9FFC2);
+const Color kLightGreenColor = Color(0xFFAFD3CE);
 const Color kRedColor = Color(0xFFE92E30);
 const Color kRedBrighter = Color(0xB0FFB6B6);
 const Color kPinkColor = Color(0xFFDA0C81);
 const Color kGrayColor = Color(0xFF989898);
-const Color kDarkGrayColor = Color(0xFF7F7F7F);
+const Color kDarkGrayColor = Color(0xFF666666);
 const Color kLightGrayColor = Color(0xFFC8C7C7);
 const Color kItemBackgroundColor = Color(0XFFF4F4F4);
 const Color kCardBorderColor = Color(0xFFEEEDED);
@@ -66,6 +67,7 @@ const Color kPrimaryColorBrighter = Color(0xFFEFF5F6);
 const Color kBrownColor = Color(0xFF3F2305);
 const Color kBrownColorBrighter = Color(0xFFF2EAD3);
 const Color kBlueColor = Color(0xFF00A9FF);
+const Color kPurpleColor = Color(0xFF5756D2);
 
 const ColorScheme kColorScheme = ColorScheme(
   brightness: Brightness.light,
@@ -244,7 +246,7 @@ const InputDecoration kTimeTextFieldDecoration = InputDecoration(
 );
 
 const InputDecoration kTextFieldDecoration = InputDecoration(
-  fillColor: Color(0xffffffff),
+  fillColor: kWhiteColor,
   filled: true,
   contentPadding: EdgeInsets.symmetric(vertical: 1.0, horizontal: 1.0),
   border: OutlineInputBorder(
@@ -252,15 +254,38 @@ const InputDecoration kTextFieldDecoration = InputDecoration(
     borderRadius: BorderRadius.all(Radius.circular(kBorderRadius)),
   ),
   enabledBorder: OutlineInputBorder(
-    borderSide: BorderSide(color: Color(0xffffffff)),
+    borderSide: BorderSide(color: kWhiteColor),
     borderRadius: BorderRadius.all(Radius.circular(kBorderRadius)),
   ),
   focusedBorder: OutlineInputBorder(
-    borderSide: BorderSide(color: Color(0xffffffff)),
+    borderSide: BorderSide(color: kWhiteColor),
     borderRadius: BorderRadius.all(Radius.circular(kBorderRadius)),
   ),
   hintStyle: TextStyle(),
 );
+
+const InputDecoration kPhoneNumberFieldDecoration = InputDecoration(
+  fillColor: kWhiteColor,
+  filled: true,
+  contentPadding: EdgeInsets.symmetric(vertical: 1.0, horizontal: 1.0),
+  border: OutlineInputBorder(
+    borderSide: BorderSide(
+      color: kLightGrayColor,
+    ),
+    borderRadius: BorderRadius.all(Radius.circular(kInputBorderRadius)),
+  ),
+  enabledBorder: OutlineInputBorder(
+    borderSide: BorderSide(color: kLightGrayColor),
+    borderRadius: BorderRadius.all(Radius.circular(kInputBorderRadius)),
+  ),
+  focusedBorder: OutlineInputBorder(
+    borderSide: BorderSide(color: kPurpleColor),
+    borderRadius: BorderRadius.all(Radius.circular(kInputBorderRadius)),
+  ),
+  hintStyle: TextStyle(),
+);
+
+const BoxDecoration kPhoneInputDropDownDecoration = BoxDecoration();
 
 const BoxDecoration kCardTopCornerDecoration = BoxDecoration(
   borderRadius: BorderRadius.only(
@@ -422,3 +447,4 @@ const Map<String, Map<String, bool>> kShowCases = <String, Map<String, bool>>{
 };
 
 const SizedBox kEmptyWidget = SizedBox.shrink();
+const Icon kEmptyIconData = Icon(Icons.add, size: 0, color: Colors.transparent);

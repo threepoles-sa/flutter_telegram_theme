@@ -22,7 +22,11 @@ Specialist _$SpecialistFromJson(Map<String, dynamic> json) {
 mixin _$Specialist {
   String get name => throw _privateConstructorUsedError;
   String get id => throw _privateConstructorUsedError;
+
+  /// Nationality code (eg. EG, SA, etc.).
   String get nationality => throw _privateConstructorUsedError;
+
+  /// In minutes.
   int get avgWaitTime => throw _privateConstructorUsedError;
   String get phoneNumber => throw _privateConstructorUsedError;
   bool get active => throw _privateConstructorUsedError;
@@ -207,8 +211,12 @@ class _$SpecialistImpl implements _Specialist {
   final String name;
   @override
   final String id;
+
+  /// Nationality code (eg. EG, SA, etc.).
   @override
   final String nationality;
+
+  /// In minutes.
   @override
   final int avgWaitTime;
   @override
@@ -282,8 +290,12 @@ abstract class _Specialist implements Specialist {
   @override
   String get id;
   @override
+
+  /// Nationality code (eg. EG, SA, etc.).
   String get nationality;
   @override
+
+  /// In minutes.
   int get avgWaitTime;
   @override
   String get phoneNumber;
