@@ -5,7 +5,6 @@ import 'package:flag/flag_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
-import 'package:intl_phone_field/countries.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/extensions/bloc_build_context_x.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
@@ -13,7 +12,6 @@ import 'package:salon_template/data/extensions/locale_x.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
-import 'package:salon_template/global.dart';
 import 'package:salon_template/modules/authentication/login/cubit/login_cubit.dart';
 import 'package:salon_template/routes/app_router.dart';
 import 'package:salon_template/services/app_notification/src/app_notification_services.dart';
@@ -100,29 +98,8 @@ class _LoginViewState extends State<LoginView> {
                         controller: _phoneNumberController,
                         keyboardType: TextInputType.phone,
                         maxLength: 9,
-                        decoration: InputDecoration(
-                          counterText: '',
-                          border: const OutlineInputBorder(
-                            borderSide: BorderSide(
-                              color: kLightGrayColor,
-                            ),
-                            borderRadius: BorderRadius.all(
-                              Radius.circular(kInputBorderRadius),
-                            ),
-                          ),
-                          enabledBorder: const OutlineInputBorder(
-                            borderSide: BorderSide(color: kLightGrayColor),
-                            borderRadius: BorderRadius.all(
-                              Radius.circular(kInputBorderRadius),
-                            ),
-                          ),
-                          focusedBorder: const OutlineInputBorder(
-                            borderSide: BorderSide(color: kPurpleColor),
-                            borderRadius: BorderRadius.all(
-                              Radius.circular(kInputBorderRadius),
-                            ),
-                          ),
-                          // floatingLabelAlignment: FloatingLabelAlignment.center,
+                        inputFormatters: kPhoneNumberFormatter,
+                        decoration: kPhoneNumberFieldDecoration.copyWith(
                           label: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: <Widget>[
@@ -181,6 +158,34 @@ class _LoginViewState extends State<LoginView> {
                               ),
                             ),
                           ),
+                          suffix: state.phoneNumber.isNotEmpty
+                              ? GestureDetector(
+                                  onTap: () {
+                                    _phoneNumberController.clear();
+                                    _validatePhoneNumber(
+                                      context,
+                                      _phoneNumberController.text,
+                                    );
+                                  },
+                                  child: Container(
+                                    decoration: BoxDecoration(
+                                      shape: BoxShape.circle,
+                                      color: kLightGrayColor.withOpacity(.2),
+                                    ),
+                                    padding: const EdgeInsets.all(4),
+                                    margin: EdgeInsets.zero,
+                                    child: const Icon(
+                                      Icons.clear,
+                                      color: kDarkGrayColor,
+                                      size: 16,
+                                    ),
+                                  ),
+                                )
+                              : const Icon(
+                                  Icons.clear,
+                                  color: Colors.transparent,
+                                  size: 20,
+                                ),
                         ),
                         onChanged: (String value) =>
                             _validatePhoneNumber(context, value),
@@ -207,7 +212,7 @@ class _LoginViewState extends State<LoginView> {
                   builder: (BuildContext context, LoginState state) =>
                       IndicatorButton(
                     onPressed: () => _submitForm(context),
-                    text: LocaleKeys.login.tr(),
+                    text: LocaleKeys.send_verification_code.tr(),
                     onLoadingText: LocaleKeys.sending_verification_code.tr(),
                     isLoading: state.isLoading,
                     isEnabled: state.loginStatus.isReady ||
@@ -272,7 +277,7 @@ class _LoginViewState extends State<LoginView> {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: <Widget>[
                   Text(
-                    LocaleKeys.you_dont_have_account.tr(),
+                    '${LocaleKeys.you_dont_have_account.tr()} ',
                     style: textTheme.bodyLarge,
                   ),
                   GestureDetector(

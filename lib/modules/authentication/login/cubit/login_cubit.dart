@@ -40,10 +40,19 @@ class LoginCubit extends Cubit<LoginState> {
   /// If the phone number is valid, the button will be enabled, otherwise it will be disabled.
   void validatePhoneNumber(String phoneNumber) {
     if (phoneNumber.length == 12) {
-      emit(state.copyWith(
-          loginStatus: RequestStatus.ready, phoneNumber: phoneNumber));
+      emit(
+        state.copyWith(
+          loginStatus: RequestStatus.ready,
+          phoneNumber: phoneNumber,
+        ),
+      );
     } else {
-      emit(state.copyWith(loginStatus: RequestStatus.initial));
+      emit(
+        state.copyWith(
+          loginStatus: RequestStatus.initial,
+          phoneNumber: phoneNumber,
+        ),
+      );
     }
   }
 

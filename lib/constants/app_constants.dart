@@ -1,6 +1,7 @@
 library app_constants;
 
 import 'package:contained_tab_bar_view/contained_tab_bar_view.dart';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -10,6 +11,7 @@ import 'package:intl_phone_field/countries.dart';
 import 'package:pinput/pinput.dart';
 import 'package:responsive_grid_list/responsive_grid_list.dart';
 import 'package:salon_template/constants/app_strings.dart';
+import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/routes/app_router.dart';
 
 const String kAppFont = 'Cairo';
@@ -265,24 +267,28 @@ const InputDecoration kTextFieldDecoration = InputDecoration(
 );
 
 const InputDecoration kPhoneNumberFieldDecoration = InputDecoration(
-  fillColor: kWhiteColor,
-  filled: true,
-  contentPadding: EdgeInsets.symmetric(vertical: 1.0, horizontal: 1.0),
+  counterText: '',
+  contentPadding: EdgeInsets.all(16.0),
   border: OutlineInputBorder(
     borderSide: BorderSide(
       color: kLightGrayColor,
     ),
-    borderRadius: BorderRadius.all(Radius.circular(kInputBorderRadius)),
+    borderRadius: BorderRadius.all(
+      Radius.circular(kInputBorderRadius),
+    ),
   ),
   enabledBorder: OutlineInputBorder(
     borderSide: BorderSide(color: kLightGrayColor),
-    borderRadius: BorderRadius.all(Radius.circular(kInputBorderRadius)),
+    borderRadius: BorderRadius.all(
+      Radius.circular(kInputBorderRadius),
+    ),
   ),
   focusedBorder: OutlineInputBorder(
     borderSide: BorderSide(color: kPurpleColor),
-    borderRadius: BorderRadius.all(Radius.circular(kInputBorderRadius)),
+    borderRadius: BorderRadius.all(
+      Radius.circular(kInputBorderRadius),
+    ),
   ),
-  hintStyle: TextStyle(),
 );
 
 const BoxDecoration kPhoneInputDropDownDecoration = BoxDecoration();
