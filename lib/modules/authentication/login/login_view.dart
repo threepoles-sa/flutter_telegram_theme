@@ -16,6 +16,7 @@ import 'package:salon_template/modules/authentication/login/cubit/login_cubit.da
 import 'package:salon_template/routes/app_router.dart';
 import 'package:salon_template/services/app_notification/src/app_notification_services.dart';
 import 'package:salon_template/services/one_signal_service.dart';
+import 'package:salon_template/widgets/clear_widget.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
 
 @RoutePage()
@@ -79,7 +80,7 @@ class _LoginViewState extends State<LoginView> {
 
               // Subtitle
               Padding(
-                padding: const EdgeInsets.only(top: 6.0, bottom: 10),
+                padding: const EdgeInsets.only(top: 8.0, bottom: 20),
                 child: Text(
                   LocaleKeys.login_subtitle.tr(),
                   style: textTheme.bodyLarge?.copyWith(color: kDarkGrayColor),
@@ -88,118 +89,104 @@ class _LoginViewState extends State<LoginView> {
 
               // Phone number
               BlocBuilder<LoginCubit, LoginState>(
-                builder: (BuildContext context, LoginState state) => Padding(
-                  padding: const EdgeInsets.only(top: 20),
-                  child: Directionality(
-                    textDirection: TextDirection.ltr,
-                    child: Form(
-                      key: formKey,
-                      child: TextFormField(
-                        controller: _phoneNumberController,
-                        keyboardType: TextInputType.phone,
-                        maxLength: 9,
-                        inputFormatters: kPhoneNumberFormatter,
-                        decoration: kPhoneNumberFieldDecoration.copyWith(
-                          label: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: <Widget>[
-                              // Red asterisk
-                              const Text(
-                                ' * ',
-                                style: TextStyle(
-                                  color: kRedColor,
-                                  fontSize: 16,
-                                ),
+                builder: (BuildContext context, LoginState state) =>
+                    Directionality(
+                  textDirection: TextDirection.ltr,
+                  child: Form(
+                    key: formKey,
+                    child: TextFormField(
+                      controller: _phoneNumberController,
+                      keyboardType: TextInputType.phone,
+                      maxLength: 9,
+                      inputFormatters: kPhoneNumberFormatter,
+                      decoration: kPhoneNumberFieldDecoration.copyWith(
+                        label: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: <Widget>[
+                            // Red asterisk
+                            const Text(
+                              ' * ',
+                              style: TextStyle(
+                                color: kRedColor,
+                                fontSize: 16,
                               ),
-                              Text(
-                                LocaleKeys.phone_number.tr(),
-                                style: textTheme.bodyLarge?.copyWith(
-                                  color: kGrayColor,
-                                ),
+                            ),
+                            Text(
+                              LocaleKeys.phone_number.tr(),
+                              style: textTheme.bodyLarge?.copyWith(
+                                color: kGrayColor,
                               ),
-                            ],
-                          ),
-                          prefixIcon: Padding(
-                            padding: const EdgeInsets.all(8.0),
-                            child: GestureDetector(
-                              // show country flag icon
-                              child: IntrinsicHeight(
-                                child: Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: <Widget>[
-                                    const Padding(
-                                      padding: EdgeInsets.only(left: 6.0),
-                                      child: Flag.fromString(
-                                        'SA',
-                                        height: 16,
-                                        width: 24,
-                                        fit: BoxFit.fill,
+                            ),
+                          ],
+                        ),
+                        prefixIcon: Padding(
+                          padding: const EdgeInsets.all(8.0),
+                          child: GestureDetector(
+                            // show country flag icon
+                            child: IntrinsicHeight(
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: <Widget>[
+                                  const Padding(
+                                    padding: EdgeInsets.only(left: 6.0),
+                                    child: Flag.fromString(
+                                      'SA',
+                                      height: 16,
+                                      width: 24,
+                                      fit: BoxFit.fill,
+                                    ),
+                                  ),
+                                  Padding(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 8.0,
+                                    ),
+                                    child: Text(
+                                      '+966',
+                                      style: textTheme.labelLarge?.copyWith(
+                                        color: kBlackColor,
                                       ),
                                     ),
-                                    Padding(
-                                      padding: const EdgeInsets.symmetric(
-                                        horizontal: 8.0,
-                                      ),
-                                      child: Text(
-                                        '+966',
-                                        style: textTheme.labelLarge?.copyWith(
-                                          color: kBlackColor,
-                                        ),
-                                      ),
-                                    ),
-                                    const VerticalDivider(
-                                      width: 3,
-                                      endIndent: 8,
-                                      indent: 8,
-                                      color: kBlackColor,
-                                    ),
-                                  ],
-                                ),
+                                  ),
+                                  const VerticalDivider(
+                                    width: 3,
+                                    endIndent: 8,
+                                    indent: 8,
+                                    color: kBlackColor,
+                                  ),
+                                ],
                               ),
                             ),
                           ),
-                          suffix: state.phoneNumber.isNotEmpty
-                              ? GestureDetector(
-                                  onTap: () {
-                                    _phoneNumberController.clear();
-                                    _validatePhoneNumber(
-                                      context,
-                                      _phoneNumberController.text,
-                                    );
-                                  },
-                                  child: Container(
-                                    decoration: BoxDecoration(
-                                      shape: BoxShape.circle,
-                                      color: kLightGrayColor.withOpacity(.2),
-                                    ),
-                                    padding: const EdgeInsets.all(4),
-                                    margin: EdgeInsets.zero,
-                                    child: const Icon(
-                                      Icons.clear,
-                                      color: kDarkGrayColor,
-                                      size: 16,
-                                    ),
-                                  ),
-                                )
-                              : const Icon(
-                                  Icons.clear,
-                                  color: Colors.transparent,
-                                  size: 20,
-                                ),
                         ),
-                        onChanged: (String value) =>
-                            _validatePhoneNumber(context, value),
-                        validator: (String? value) {
-                          if (value == null ||
-                              value.isEmpty ||
-                              value.length < 9) {
-                            return LocaleKeys
-                                .you_must_enter_the_phone_number_correctly
-                                .tr();
-                          }
-                          return null;
-                        },
+                        suffix: state.phoneNumber.isNotEmpty
+                            ? GestureDetector(
+                                onTap: () {
+                                  _phoneNumberController.clear();
+                                  _validatePhoneNumber(
+                                    context,
+                                    _phoneNumberController.text,
+                                  );
+                                },
+                                child: const ClearWidget(),
+                              )
+                            : const Icon(
+                                Icons.clear,
+                                color: Colors.transparent,
+                                size: 20,
+                              ),
                       ),
+                      onChanged: (String value) =>
+                          _validatePhoneNumber(context, value),
+                      validator: (String? value) {
+                        if (value == null ||
+                            value.isEmpty ||
+                            value.length < 9) {
+                          return LocaleKeys
+                              .you_must_enter_the_phone_number_correctly
+                              .tr();
+                        }
+                        return null;
+                      },
                     ),
                   ),
                 ),

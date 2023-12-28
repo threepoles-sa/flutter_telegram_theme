@@ -12,15 +12,21 @@ part 'otp_state.dart';
 
 class OtpCubit extends Cubit<OtpState> {
   final UserRepository _userRepository;
+  late Timer timer;
 
-  OtpCubit(this._userRepository) : super(const OtpState());
+  OtpCubit(this._userRepository)
+      : super(
+          const OtpState(),
+        );
 
   /// Changes the status of the button.
-  void changeButtonStatus(bool isButtonEnabled) =>
-      emit(state.copyWith(isButtonEnabled: isButtonEnabled));
+  void changeButtonStatus(bool isButtonEnabled) {
+    emit(state.copyWith(isButtonEnabled: isButtonEnabled));
+  }
 
   /// Validates the OTP code.
-  FutureOr<void> validateOtp(String otp) async {
+  /// return true if the OTP code is valid, otherwise return false.
+  Future<bool> validateOtp(String otp) async {
     OtpState otpSate = state.copyWith(
       requestStatus: RequestStatus.loading,
       otpCode: otp,
@@ -35,8 +41,43 @@ class OtpCubit extends Cubit<OtpState> {
       // Updating locale data
       await GetIt.I<AppServices>().signIn(user: const User());
       emit(otpSate.copyWith(requestStatus: RequestStatus.success));
+      return true;
     } on Exception {
       emit(otpSate.copyWith(requestStatus: RequestStatus.failure));
+      return false;
     }
+  }
+
+  /// Resend the OTP code.
+  FutureOr<void> resendOtp() async {
+    startTimer();
+
+    // TODO: Send the OTP code to the user.
+  }
+
+  void startTimer() {
+    timer = Timer.periodic(const Duration(seconds: 1), (Timer timer) {
+      if (timer.tick == 60) {
+        timer.cancel();
+        this.timer.cancel();
+        emit(
+          state.copyWith(
+            counterSec: 0,
+          ),
+        );
+      } else {
+        emit(
+          state.copyWith(
+            counterSec: 60 - timer.tick,
+          ),
+        );
+      }
+    });
+  }
+
+  @override
+  Future<void> close() {
+    timer.cancel();
+    return super.close();
   }
 }

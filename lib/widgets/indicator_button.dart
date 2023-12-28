@@ -3,21 +3,23 @@ import 'package:progress_state_button/progress_button.dart';
 
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
+import 'package:salon_template/data/translations/locale_keys.g.dart';
 
 @immutable
 class IndicatorButton extends StatelessWidget {
   final Function() onPressed;
   final bool isLoading;
   final String text;
-  final String? onLoadingText;
+  final String onLoadingText;
   final Alignment? alignment;
-  final bool isEnabled;
 
+  /// If true, the button will change button color
+  final bool isEnabled;
   final double buttonRadius;
 
   final bool disableProgressIndicator;
 
-  const IndicatorButton({
+  IndicatorButton({
     required this.onPressed,
     required this.isLoading,
     required this.text,
@@ -25,8 +27,8 @@ class IndicatorButton extends StatelessWidget {
     this.alignment,
     this.isEnabled = true,
     this.buttonRadius = kBorderRadius,
-    this.onLoadingText,
-  }) : disableProgressIndicator = onLoadingText != null;
+    this.onLoadingText = '',
+  }) : disableProgressIndicator = onLoadingText.isNotEmpty;
 
   @override
   Widget build(BuildContext context) {
@@ -60,7 +62,7 @@ class IndicatorButton extends StatelessWidget {
               ),
             ),
             ButtonState.success: Text(
-              onLoadingText!,
+              onLoadingText,
               style: textStyle,
             ),
           },
@@ -75,7 +77,7 @@ class IndicatorButton extends StatelessWidget {
           height: 50,
           animationDuration: const Duration(milliseconds: 150),
           radius: isLoading && !disableProgressIndicator ? 100 : buttonRadius,
-          onPressed: onPressed,
+          onPressed:  onPressed,
           state: isEnabled
               ? (isLoading
                   ? disableProgressIndicator

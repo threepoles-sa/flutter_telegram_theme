@@ -2,7 +2,6 @@ import 'package:auto_route/auto_route.dart';
 import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:pinput/pinput.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/extensions/bloc_build_context_x.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
@@ -12,6 +11,8 @@ import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/modules/authentication/otp/cubit/otp_cubit.dart';
 import 'package:salon_template/routes/app_router.dart';
+import 'package:salon_template/utilities/app_functions.dart';
+import 'package:salon_template/utilities/date_time_utils.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
 
 @RoutePage()
@@ -22,8 +23,18 @@ class OtpView extends StatelessWidget {
 
   OtpView({required this.phoneNumber, super.key});
 
-  void _submitForm(BuildContext context) =>
-      context.read<OtpCubit>().validateOtp(otpController.text);
+  Future<void> _submitForm(BuildContext context) async {
+    if (await context.read<OtpCubit>().validateOtp(otpController.text)) {
+      context.appRouter.replaceAll(
+        <PageRouteInfo>[const NavigationBarRoute()],
+      );
+    }
+  }
+
+  /// Validates the OTP code. Enables the confirm button if the OTP code is valid.
+  void _validateOtpCode(BuildContext context) => context
+      .read<OtpCubit>()
+      .changeButtonStatus(otpController.text.length == 6);
 
   @override
   Widget build(BuildContext context) {
@@ -35,41 +46,133 @@ class OtpView extends StatelessWidget {
       body: Container(
         margin: kScaffoldPadding,
         child: BlocProvider<OtpCubit>(
-          create: (BuildContext context) =>
-              OtpCubit(UserRepository(apiBaseHelper: context.apiBaseHelper)),
+          create: (BuildContext context) {
+            final OtpCubit cubit =
+                OtpCubit(UserRepository(apiBaseHelper: context.apiBaseHelper));
+
+            // Start resend OTP timer
+            cubit.startTimer();
+
+            return cubit;
+          },
           child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
+            mainAxisAlignment: MainAxisAlignment.start,
             children: <Widget>[
-              Row(
-                mainAxisAlignment: MainAxisAlignment.start,
-                children: <Widget>[
-                  Text(
-                    '${LocaleKeys.phone_number.tr()}: ',
-                  ),
-                  Text(
-                    phoneNumber.formatPhoneNumber,
-                    textDirection: TextDirection.ltr,
-                  ),
-                ],
+              // Top space
+              SizedBox(height: size.height * 0.1),
+
+              // Title
+              Text(
+                LocaleKeys.otp.tr(),
+                style: textTheme.headlineMedium?.copyWith(
+                  fontWeight: FontWeight.bold,
+                ),
               ),
-              kVerticalSpace,
+
+              // Subtitle
+              Padding(
+                padding: const EdgeInsets.only(top: 8.0, bottom: 20),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: <Widget>[
+                    Text(
+                      LocaleKeys.otp_code_sent.tr(),
+                      style: textTheme.bodyLarge,
+                    ),
+
+                    // Phone number
+                    Text(
+                      '  ${phoneNumber.formatPhoneNumber} ',
+                      textDirection: TextDirection.ltr,
+                      style: textTheme.bodyLarge?.copyWith(
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+
+                    // Edit text button
+                    GestureDetector(
+                      onTap: () => appRouter.pop(),
+                      child: Text(
+                        LocaleKeys.edit.tr(),
+                        style: textTheme.bodyLarge?.copyWith(
+                          decoration: TextDecoration.underline,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
 
               // OTP input
               Center(
                 child: Directionality(
                   textDirection: TextDirection.ltr,
                   child: BlocBuilder<OtpCubit, OtpState>(
-                    buildWhen: (OtpState previous, OtpState current) => false,
-                    builder: (BuildContext context, OtpState state) => Pinput(
-                      submittedPinTheme: kSubmittedPinTheme,
-                      focusedPinTheme: kSubmittedPinTheme,
-                      // onCompleted: (value) async => await login(),
-                      onChanged: (String value) => context
-                          .read<OtpCubit>()
-                          .changeButtonStatus(value.length == 6),
-                      length: 6,
-                      defaultPinTheme: kDefaultPinTheme,
+                    builder: (BuildContext context, OtpState state) =>
+                        TextField(
                       controller: otpController,
+                      keyboardType: TextInputType.phone,
+                      maxLength: 6,
+                      inputFormatters: kPhoneNumberFormatter,
+                      decoration: kPhoneNumberFieldDecoration.copyWith(
+                        label: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: <Widget>[
+                            // Red asterisk
+                            const Text(
+                              ' * ',
+                              style: TextStyle(
+                                color: kRedColor,
+                                fontSize: 16,
+                              ),
+                            ),
+                            Text(
+                              LocaleKeys.otp.tr(),
+                              style: textTheme.bodyLarge?.copyWith(
+                                color: kGrayColor,
+                              ),
+                            ),
+                          ],
+                        ),
+
+                        // Show counter in seconds to resend OTP
+                        suffixIcon: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 8.0),
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: <Widget>[
+                              BlocBuilder<OtpCubit, OtpState>(
+                                buildWhen: (
+                                  OtpState previous,
+                                  OtpState current,
+                                ) =>
+                                    current.counterSec != previous.counterSec,
+                                builder: (
+                                  BuildContext context,
+                                  OtpState state,
+                                ) =>
+                                    GestureDetector(
+                                  onTap: () => state.counterSec == 0
+                                      ? context.read<OtpCubit>().resendOtp()
+                                      : null,
+                                  child: Text(
+                                    state.counterSec > 0
+                                        ? DateTimeUtilities.formatIntToTime(
+                                            state.counterSec,
+                                          )
+                                        : LocaleKeys.resend.tr(),
+                                    style: textTheme.bodyLarge?.copyWith(
+                                      color: kDarkGrayColor,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                      onChanged: (String value) => _validateOtpCode(context),
                     ),
                   ),
                 ),
@@ -78,22 +181,19 @@ class OtpView extends StatelessWidget {
 
               // Confirm button
               BlocBuilder<OtpCubit, OtpState>(
-                buildWhen: (OtpState previous, OtpState current) {
-                  if (current.requestStatus == RequestStatus.success) {
-                    appRouter.replaceAll(
-                      <PageRouteInfo>[const NavigationBarRoute()],
-                    );
-                  }
-
-                  return current.isButtonEnabled != previous.isButtonEnabled ||
-                      current.requestStatus != previous.requestStatus;
-                },
+                buildWhen: (OtpState previous, OtpState current) =>
+                    current.isButtonEnabled != previous.isButtonEnabled ||
+                    current.requestStatus != previous.requestStatus,
                 builder: (BuildContext context, OtpState state) =>
                     IndicatorButton(
-                  onPressed: () => _submitForm(context),
-                  isLoading: state.requestStatus == RequestStatus.loading,
+                  onPressed: () =>
+                      state.requestStatus.isLoading || state.isButtonEnabled
+                          ? _submitForm(context)
+                          : null,
+                  isLoading: state.requestStatus.isLoading,
                   isEnabled: state.isButtonEnabled,
-                  text: LocaleKeys.confirm.tr(),
+                  text: LocaleKeys.check_otp_code.tr(),
+                  onLoadingText: LocaleKeys.verifying_the_code.tr(),
                 ),
               ),
             ],

@@ -52,7 +52,7 @@
   "open": "مفتوح",
   "order": "طلب",
   "ok": "حسنا",
-  "otp": "رمز التحقق",
+  "otp": "كود التحقق",
   "owner": "المالك",
   "phone": "الهاتف",
   "price": "السعر",
@@ -223,7 +223,6 @@
   "version": "نسخة",
   "order_cost": "تكلفة الطلب",
   "didnt_receive_otp_code": "ألم تتلق رمز التحقق؟",
-  "resend_otp": "إعادة ارسال رمز التحقق",
   "error_happend": "حدث خطأ",
   "your_subscription_has_expired": "للأسف، انتهت صلاحية اشتراكك.",
   "all_services_on_the_stage_suspended": "تم تعليق جميع الخدمات في التطبيق مؤقتًا حتى تقوم بتجديد اشتراكك في المنصة.",
@@ -481,5 +480,9 @@
   "locale": "العربية",
   "another_locale": "English",
   "you_dont_have_account": "ليس لديك حساب؟",
-  "create_new_account": "إنشاء حساب جديد"
+  "create_new_account": "إنشاء حساب جديد",
+  "resend": "إعادة إرسال",
+  "otp_code_sent": "تم إرسال الكود إلى",
+  "verifying_the_code": "جاري التحقق من الكود...",
+  "check_otp_code": "تحقق من الكود"
 }

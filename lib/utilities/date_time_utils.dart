@@ -163,6 +163,22 @@ final class DateTimeUtilities {
           .replaceFirst('AM', LocaleKeys.am.tr())
           .replaceFirst('PM', LocaleKeys.pm.tr());
 
+  /// Returns seconds from the given seconds as an [int]
+  /// - [seconds] the seconds to convert
+  ///
+  /// Example:
+  /// 100 => 1:40
+  ///
+  static String formatIntToTime(int seconds) {
+    final int minutes = seconds ~/ 60;
+    final int remainingSeconds = seconds % 60;
+
+    final String minutesStr = minutes.toString().padLeft(2, '0');
+    final String secondsStr = remainingSeconds.toString().padLeft(2, '0');
+
+    return '$minutesStr:$secondsStr';
+  }
+
   /// Returns the month name based on the given locale and month string
   static String? getMonthName({required String local, required String month}) =>
       local == 'ar' ? arMonths[month] : enMonths[month];

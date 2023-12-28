@@ -51,7 +51,7 @@
   "open": "open",
   "order": "Order",
   "ok": "Ok",
-  "otp": "OTP",
+  "otp": "Verification code",
   "owner": "Owner",
   "phone": "Phone",
   "price": "Price",
@@ -221,7 +221,6 @@
   "version": "Version",
   "order_cost": "Order cost",
   "didnt_receive_otp_code": "Didn't you receive the verification code?",
-  "resend_otp": "Resend OTP",
   "error_happend": "An error happened",
   "your_subscription_has_expired": "Unfortunately, your subscription has expired.",
   "all_services_on_the_stage_suspended": "All services in the app are temporarily suspended until you renew your subscription to the stage.",
@@ -475,10 +474,14 @@
   "december": "December",
   "error_occurred_while_saving_file": "Error occurred while saving file",
   "login_subtitle": "To continue, please log in, start now",
-  "send_verification_code": "Send validation code",
+  "send_verification_code": "Send verification code",
   "sending_verification_code": "Sending verification code...",
   "locale": "English",
   "another_locale": "العربية",
   "you_dont_have_account": "You don't have an account?",
-  "create_new_account": "Create new account"
+  "create_new_account": "Create new account",
+  "resend": "Resend",
+  "otp_code_sent": "Verification code sent to",
+  "verifying_the_code": "Verifying the code...",
+  "check_otp_code": "Check the verification code"
 }

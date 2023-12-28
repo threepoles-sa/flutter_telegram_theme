@@ -225,7 +225,6 @@ abstract class  LocaleKeys {
   static const version = 'version';
   static const order_cost = 'order_cost';
   static const didnt_receive_otp_code = 'didnt_receive_otp_code';
-  static const resend_otp = 'resend_otp';
   static const error_happend = 'error_happend';
   static const your_subscription_has_expired = 'your_subscription_has_expired';
   static const all_services_on_the_stage_suspended = 'all_services_on_the_stage_suspended';
@@ -484,5 +483,9 @@ abstract class  LocaleKeys {
   static const another_locale = 'another_locale';
   static const you_dont_have_account = 'you_dont_have_account';
   static const create_new_account = 'create_new_account';
+  static const resend = 'resend';
+  static const otp_code_sent = 'otp_code_sent';
+  static const verifying_the_code = 'verifying_the_code';
+  static const check_otp_code = 'check_otp_code';
 
 }
