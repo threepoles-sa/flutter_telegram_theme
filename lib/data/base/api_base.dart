@@ -51,6 +51,9 @@ class ApiBaseHelper {
     return instance;
   }
 
+  /// Create a singleton instance of ApiBaseHelper with no cache.
+  ApiBaseHelper.light();
+
   /// GET request
   Future<Response<Map<String, dynamic>>> get(
     String endpoint, {
