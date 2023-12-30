@@ -35,7 +35,7 @@ class _LoginViewState extends State<LoginView> {
 
   Future<void> _submitForm(BuildContext context) async {
     if (formKey.currentState?.validate() ?? false) {
-      if (await context.read<LoginCubit>().startLogin()) {
+      if (await context.read<LoginCubit>().validateUserInfo()) {
         context.appRouter.push(OtpRoute(phoneNumber: phoneNumber));
       }
     }
@@ -60,8 +60,10 @@ class _LoginViewState extends State<LoginView> {
       body: Padding(
         padding: kScaffoldPadding,
         child: BlocProvider<LoginCubit>(
-          create: (BuildContext context) =>
-              LoginCubit(UserRepository(apiBaseHelper: context.apiBaseHelper)),
+          create: (BuildContext context) => LoginCubit(
+            userRepository:
+                UserRepository(apiBaseHelper: context.apiBaseHelper),
+          ),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.start,
             crossAxisAlignment: CrossAxisAlignment.center,

@@ -192,8 +192,14 @@ class ApiBaseHelper {
         _baseUrl + endpoint,
         data: data,
         queryParameters: queryParams,
-        options: Options(method: method.name),
+        options: Options(
+          method: method.name,
+          headers: <String, dynamic>{
+            'Accept': 'application/x.salon.v1+json',
+          },
+        ),
       );
+
       await transaction.finish(
         endTimestamp: DateTime.now(),
         status: const SpanStatus.ok(),

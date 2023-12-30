@@ -1,9 +1,11 @@
+import 'package:dartz/dartz.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/models/request_status.dart';
 import 'package:salon_template/data/models/user.dart';
+import 'package:salon_template/data/repositories/error_handler/api_exceptions.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/global.dart';
 
@@ -12,20 +14,30 @@ part 'login_state.dart';
 class LoginCubit extends Cubit<LoginState> {
   final UserRepository _userRepository;
 
-  LoginCubit(this._userRepository) : super(const LoginState.empty());
+  LoginCubit({
+    required UserRepository userRepository,
+  })  : _userRepository = userRepository,
+        super(const LoginState.empty());
 
   /// Start the login process.
   /// return true if the login process is successful, otherwise return false.
-  Future<bool> startLogin() async {
+  Future<bool> validateUserInfo() async {
     LoginState loginState = state.copyWith(
       loginStatus: RequestStatus.loading,
     );
     emit(loginState);
 
     try {
-      await Future<void>.delayed(const Duration(seconds: 2));
+      final User user = User();
 
-      // Updating locale data
+      // Login user.
+      await _userRepository.login(state.phoneNumber).then(
+          (Either<ApiException, String> value) =>
+              value.fold((ApiException l) => logger.e(l), (String r) {
+
+              }));
+
+// Updating locale data
       GetIt.I<AppServices>().user = const User();
 
       emit(loginState.copyWith(loginStatus: RequestStatus.success));
