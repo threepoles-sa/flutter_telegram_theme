@@ -12,11 +12,38 @@ import 'package:salon_template/widgets/indicator_button.dart';
 import 'package:salon_template/widgets/sheet_header.dart';
 import 'package:salon_template/widgets/toggle_option.dart';
 
-abstract class LanguageSheet {
-  LanguageSheet._();
+abstract class LanguageHelper {
+  LanguageHelper._();
+
+  /// Update the app language.
+  ///
+  /// params:
+  /// - [context] is the context of the app.
+  /// - [languageCode] is the language code of the language to be set.
+  ///
+  static Future<void> updateLanguage({
+    required BuildContext context,
+    required String languageCode,
+  }) async {
+    // Update language in app
+    await context.setLocale(
+      Locale(languageCode),
+    );
+
+    // Update language in app and cache.
+    final AppServices appServices = GetIt.I<AppServices>();
+    await appServices.updateUserPreferences(
+      appServices.userPreferences.copyWith(language: languageCode),
+    );
+
+    // Update language in app services
+    await AppNotificationsServices.setLanguage(
+      languageCode,
+    );
+    await OneSignalService.setLanguage(languageCode);
+  }
 
   static Future<void> show(BuildContext context, String currentLanguage) async {
-    final AppServices appServices = GetIt.I<AppServices>();
     final Size size = context.mediaQuery.size;
     String selectedLanguage = currentLanguage;
 
@@ -76,22 +103,10 @@ abstract class LanguageSheet {
                       onPressed: () async {
                         setter(() => isLoading = true);
 
-                        // Update language in app
-                        await context.setLocale(
-                          Locale(selectedLanguage),
+                        await updateLanguage(
+                          context: context,
+                          languageCode: selectedLanguage,
                         );
-
-                        // Update language in app and cache
-                        await appServices.updateUserPreferences(
-                          appServices.userPreferences
-                              .copyWith(language: selectedLanguage),
-                        );
-
-                        // Update language in app services
-                        await AppNotificationsServices.setLanguage(
-                          selectedLanguage,
-                        );
-                        await OneSignalService.setLanguage(selectedLanguage);
 
                         setter(() => isLoading = false);
                       },

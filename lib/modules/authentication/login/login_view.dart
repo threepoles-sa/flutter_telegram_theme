@@ -12,6 +12,7 @@ import 'package:salon_template/data/extensions/locale_x.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
+import 'package:salon_template/helper/language_helper.dart';
 import 'package:salon_template/modules/authentication/login/cubit/login_cubit.dart';
 import 'package:salon_template/routes/app_router.dart';
 import 'package:salon_template/services/app_notification/src/app_notification_services.dart';
@@ -214,22 +215,10 @@ class _LoginViewState extends State<LoginView> {
                 behavior: HitTestBehavior.opaque,
                 onTap: () async {
                   currentLocale = currentLocale.reversedLocale;
-                  await context.setLocale(
-                    currentLocale,
-                  );
 
-                  // Update language in app and cache
-                  await appServices.updateUserPreferences(
-                    appServices.userPreferences
-                        .copyWith(language: currentLocale.languageCode),
-                  );
-
-                  // Update language in app services
-                  await AppNotificationsServices.setLanguage(
-                    currentLocale.languageCode,
-                  );
-                  await OneSignalService.setLanguage(
-                    currentLocale.languageCode,
+                  await LanguageHelper.updateLanguage(
+                    context: context,
+                    languageCode: currentLocale.languageCode,
                   );
                 },
                 child: Row(
