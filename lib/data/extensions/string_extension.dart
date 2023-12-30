@@ -74,6 +74,9 @@ extension StringExtension on String {
 
     return '+$countryCode $areaCode $firstPart $secondPart';
   }
+
+  // TODO: Check if the string is int.
+  // bool get isInt => hasMatch(r'^-?[0-9]+$');
 }
 
 extension NullStringX on String? {

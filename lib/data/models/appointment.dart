@@ -7,33 +7,75 @@ import 'package:salon_template/data/models/services_package.dart';
 import 'package:salon_template/utilities/date_time_utils.dart';
 
 class Appointment extends Equatable {
+  /// Unique id of the appointment in the database.
   final String id;
+
+  /// Number of the appointment in the salon.
   final int appointmentId;
   final String salonId;
   final String salonImage;
   final String salonName;
   final PlaceGeometry salonPos;
+
+  /// Id of the specialist who will provide the service.
   final String specialistId;
+
+  /// The reason why the appointment was closed or canceled.
   final String closingCause;
+
+  /// Total price of the appointment if the client pays with credit.
   final double totalPriceCredit;
+
+  /// Total price of the appointment if the client pays with cash.
   final double totalPriceCash;
+
+  /// Total price of the appointment, is the sum of the prices of the services.
   final double totalPrice;
+
+  /// The final price of the appointment after applying the discount.
   final double actualPrice;
+
+  /// The discount applied to the appointment.
   final double discount;
+
+  /// The total tax applied to the appointment.
   final double totalTax;
+
+  /// The tax percentage applied to the appointment.
   final double tax;
+
+  /// The time when the appointment starts.
   final DateTime startTime;
+
+  /// The time when the appointment ends.
   final DateTime finishTime;
+
+  /// The date when the appointment will take place.
   final DateTime date;
+
+  /// Refers to if the appointment is still not completed or canceled.
   final bool active;
+
+  /// Refers to if the appointment is accepted by the salon.
   final bool isAccepted;
 
-  /// Refers to if the appointment is canceled after completion
+  /// Refers to if the appointment is canceled after completion.
   final bool isDeleted;
+
+  /// The services that the client will receive.
   final List<Service> services;
+
+  /// The services package that the client will receive.
+  /// [ServicesPackage] is a group of [Service] that are offered as a package.
   final List<ServicesPackage> servicesPackage;
+
+  /// The time when the appointment was created.
   final DateTime timeCreated;
+
+  /// The payment method used by the client.
   final String paymentMethod;
+
+  /// The id of the user who created the appointment.
   final String createdBy;
 
   final String? clientId;

@@ -4,17 +4,35 @@ import 'package:salon_template/data/models/abstracts/abstract_service.dart';
 import 'package:salon_template/data/models/service.dart';
 
 class ServicesPackage extends AbstractService with EquatableMixin {
+  /// The list of [Service]s that this [ServicesPackage] contains.
   final List<Service> services;
 
   ServicesPackage({
+    /// The Id of the [ServicesPackage] in the database.
     required super.id,
+
+    /// The name of the [ServicesPackage] in English.
     required super.nameEn,
+
+    /// The name of the [ServicesPackage] in Arabic.
     required super.nameAr,
+
+    /// The price of the [ServicesPackage].
     required super.price,
+
+    /// The total number of orders that this [ServicesPackage] has.
     required super.orderCount,
+
+    /// The list of [Service]s that this [ServicesPackage] contains.
     required this.services,
+
+    /// Whether the [ServicesPackage] is enabled or not for salon's services.
     super.enabled = true,
+
+    /// Whether the [ServicesPackage] is deleted or not from salon's services.
     super.deleted = false,
+
+    /// The order of the [ServicesPackage] in the list of salon's services.
     super.order = -1, // -1 means unordered
   });
 
