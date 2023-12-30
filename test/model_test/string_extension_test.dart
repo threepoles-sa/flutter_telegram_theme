@@ -297,5 +297,119 @@ void main() {
       // Assert
       expect(result, false);
     });
+
+    // Test [isInt] extension
+    test('isInt should return true for valid integer', () {
+      // Arrange
+      const String integer = '123';
+
+      // Act
+      final bool result = integer.isInt;
+
+      // Assert
+      expect(result, true);
+    });
+
+    test('isInt should return true for valid negative integer', () {
+      // Arrange
+      const String integer = '-123';
+
+      // Act
+      final bool result = integer.isInt;
+
+      // Assert
+      expect(result, true);
+    });
+
+    test('isInt should return false for invalid integer', () {
+      // Arrange
+      const String integer = '123.45';
+
+      // Act
+      final bool result = integer.isInt;
+
+      // Assert
+      expect(result, false);
+    });
+
+    // Test [toInt] extension
+    test('toInt should return integer value for valid integer', () {
+      // Arrange
+      const String integer = '123';
+
+      // Act
+      final int? result = integer.toInt();
+
+      // Assert
+      expect(result, 123);
+    });
+
+    test('toInt should return null for invalid integer', () {
+      // Arrange
+      const String integer = '123.45';
+
+      // Act
+      final int? result = integer.toInt();
+
+      // Assert
+      expect(result, null);
+    });
+
+    // Test [isDouble] extension
+    test('isDouble should return true for valid double', () {
+      // Arrange
+      const String doubleValue = '123.45';
+
+      // Act
+      final bool result = doubleValue.isDouble;
+
+      // Assert
+      expect(result, true);
+    });
+
+    test('isDouble should return true for valid negative double', () {
+      // Arrange
+      const String doubleValue = '-123.45';
+
+      // Act
+      final bool result = doubleValue.isDouble;
+
+      // Assert
+      expect(result, true);
+    });
+
+    test('isDouble should return false for invalid double', () {
+      // Arrange
+      const String doubleValue = '123.45.67';
+
+      // Act
+      final bool result = doubleValue.isDouble;
+
+      // Assert
+      expect(result, false);
+    });
+
+    // Test [toDouble] extension
+    test('toDouble should return double value for valid double', () {
+      // Arrange
+      const String doubleValue = '123.45';
+
+      // Act
+      final double? result = doubleValue.toDouble();
+
+      // Assert
+      expect(result, 123.45);
+    });
+
+    test('toDouble should return null for invalid double', () {
+      // Arrange
+      const String doubleValue = '123.45.67';
+
+      // Act
+      final double? result = doubleValue.toDouble();
+
+      // Assert
+      expect(result, null);
+    });
   });
 }

@@ -75,8 +75,17 @@ extension StringExtension on String {
     return '+$countryCode $areaCode $firstPart $secondPart';
   }
 
-  // TODO: Check if the string is int.
-  // bool get isInt => hasMatch(r'^-?[0-9]+$');
+  /// Checks if [String] value is a valid [int].
+  bool get isInt => hasMatch(r'^-?[0-9]+$');
+
+  /// Converts [String] value to [int].
+  int? toInt() => isInt ? int.parse(this) : null;
+
+  /// Checks if [String] value is a valid [double].
+  bool get isDouble => hasMatch(r'^-?[0-9]+(.[0-9]+)?$');
+
+  /// Converts [String] value to [double].
+  double? toDouble() => isDouble ? double.parse(this) : null;
 }
 
 extension NullStringX on String? {
