@@ -15,8 +15,7 @@ import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/language_helper.dart';
 import 'package:salon_template/modules/authentication/login/cubit/login_cubit.dart';
 import 'package:salon_template/routes/app_router.dart';
-import 'package:salon_template/services/app_notification/src/app_notification_services.dart';
-import 'package:salon_template/services/one_signal_service.dart';
+import 'package:salon_template/widgets/TextFieldForm_BoxedLabelInside.dart';
 import 'package:salon_template/widgets/clear_widget.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
 
@@ -95,7 +94,7 @@ class _LoginViewState extends State<LoginView> {
                   textDirection: TextDirection.ltr,
                   child: Form(
                     key: formKey,
-                    child: TextFormField(
+                    child: BoxedLabelIn(
                       controller: _phoneNumberController,
                       keyboardType: TextInputType.phone,
                       maxLength: 9,
@@ -106,7 +105,7 @@ class _LoginViewState extends State<LoginView> {
                           children: <Widget>[
                             // Red asterisk
                             const Text(
-                              ' * ',
+                              '* ',
                               style: TextStyle(
                                 color: kRedColor,
                                 fontSize: 16,
@@ -121,7 +120,7 @@ class _LoginViewState extends State<LoginView> {
                           ],
                         ),
                         prefixIcon: Padding(
-                          padding: const EdgeInsets.all(8.0),
+                          padding: const EdgeInsets.fromLTRB(0, 8, 8, 8),
                           child: GestureDetector(
                             // show country flag icon
                             child: IntrinsicHeight(

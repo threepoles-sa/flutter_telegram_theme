@@ -13,6 +13,7 @@ import 'package:salon_template/modules/authentication/otp/cubit/otp_cubit.dart';
 import 'package:salon_template/routes/app_router.dart';
 import 'package:salon_template/utilities/app_functions.dart';
 import 'package:salon_template/utilities/date_time_utils.dart';
+import 'package:salon_template/widgets/TextFieldForm_BoxedLabelInside.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
 
 @RoutePage()
@@ -110,7 +111,7 @@ class OtpView extends StatelessWidget {
                   textDirection: TextDirection.ltr,
                   child: BlocBuilder<OtpCubit, OtpState>(
                     builder: (BuildContext context, OtpState state) =>
-                        TextField(
+                        BoxedLabelIn(
                       controller: otpController,
                       keyboardType: TextInputType.phone,
                       maxLength: 6,
@@ -121,7 +122,7 @@ class OtpView extends StatelessWidget {
                           children: <Widget>[
                             // Red asterisk
                             const Text(
-                              ' * ',
+                              '* ',
                               style: TextStyle(
                                 color: kRedColor,
                                 fontSize: 16,
