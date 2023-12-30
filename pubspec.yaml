@@ -101,3 +101,15 @@ flutter:
         - asset: assets/fonts/Almarai/Almarai-Regular.ttf
         - asset: assets/fonts/Almarai/Almarai-Bold.ttf
         - asset: assets/fonts/Almarai/Almarai-ExtraBold.ttf
+    - family: DinNext
+      fonts:
+        - asset: assets/fonts/DinNext/DinNext-BOLD.otf
+        - weight: 700
+        - asset: assets/fonts/DinNext/DinNext-MEDIUM.otf
+        - weight: 500
+        - asset: assets/fonts/DinNext/DinNext-REGULAR.otf
+        - weight: 400
+        - asset: assets/fonts/DinNext/DinNext-LIGHT.otf
+        - weight: 300
+        - asset: assets/fonts/DinNext/DinNext-ULTRALIGHT.otf
+        - weight: 200

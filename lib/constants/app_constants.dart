@@ -14,7 +14,7 @@ import 'package:salon_template/constants/app_strings.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/routes/app_router.dart';
 
-const String kAppFont = 'Cairo';
+const String kAppFont = 'DinNext';
 const String kEmailDomain = '@salon.com';
 const double kBorderRadius = 4.0;
 const double kInputBorderRadius = 4.0;
