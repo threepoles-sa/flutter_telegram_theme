@@ -127,40 +127,37 @@ class _LoginViewState extends State<LoginView> {
                         ),
                         prefixIcon: Padding(
                           padding: const EdgeInsets.fromLTRB(0, 8, 8, 8),
-                          child: GestureDetector(
-                            // show country flag icon
-                            child: IntrinsicHeight(
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: <Widget>[
-                                  const Padding(
-                                    padding: EdgeInsets.only(left: 6.0),
-                                    child: Flag.fromString(
-                                      'SA',
-                                      height: 16,
-                                      width: 24,
-                                      fit: BoxFit.fill,
+                          child: IntrinsicHeight(
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: <Widget>[
+                                const Padding(
+                                  padding: EdgeInsets.only(left: 6.0),
+                                  child: Flag.fromString(
+                                    'SA',
+                                    height: 16,
+                                    width: 24,
+                                    fit: BoxFit.fill,
+                                  ),
+                                ),
+                                Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 8.0,
+                                  ),
+                                  child: Text(
+                                    '+966',
+                                    style: textTheme.labelLarge?.copyWith(
+                                      color: kBlackColor,
                                     ),
                                   ),
-                                  Padding(
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 8.0,
-                                    ),
-                                    child: Text(
-                                      '+966',
-                                      style: textTheme.labelLarge?.copyWith(
-                                        color: kBlackColor,
-                                      ),
-                                    ),
-                                  ),
-                                  const VerticalDivider(
-                                    width: 3,
-                                    endIndent: 8,
-                                    indent: 8,
-                                    color: kBlackColor,
-                                  ),
-                                ],
-                              ),
+                                ),
+                                const VerticalDivider(
+                                  width: 3,
+                                  endIndent: 8,
+                                  indent: 8,
+                                  color: kBlackColor,
+                                ),
+                              ],
                             ),
                           ),
                         ),
