@@ -3,4 +3,17 @@
     <item>
         <bitmap android:gravity="fill" android:src="@drawable/background"/>
     </item>
+
+        <!-- Animated progress -->
+    <item android:id="@android:id/progress"
+          android:width="40dp"
+          android:height="40dp"
+          android:gravity="center">
+        <scale android:scaleWidth="98%"
+               android:scaleHeight="98%">
+            <shape android:shape="oval">
+                <solid android:color="#FF4081" />
+            </shape>
+        </scale>
+    </item>
 </layer-list>
