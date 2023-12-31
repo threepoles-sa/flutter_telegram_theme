@@ -8,6 +8,7 @@ import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/extensions/string_extension.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
+import 'package:salon_template/helper/custom_snack_bar.dart';
 import 'package:salon_template/modules/authentication/otp/cubit/otp_cubit.dart';
 import 'package:salon_template/routes/app_router.dart';
 import 'package:salon_template/utilities/date_time_utils.dart';
@@ -17,23 +18,40 @@ import 'package:salon_template/widgets/indicator_button.dart';
 @RoutePage()
 class OtpView extends StatelessWidget {
   final String phoneNumber;
+  final String otp;
 
   final TextEditingController otpController = TextEditingController();
 
-  OtpView({required this.phoneNumber, super.key});
+  OtpView({required this.phoneNumber, required this.otp, super.key});
 
   Future<void> _submitForm(BuildContext context) async {
-    if (await context.read<OtpCubit>().validateOtp(otpController.text)) {
+    if (await context.read<OtpCubit>().validateOtp(
+          otp: otpController.text,
+          phoneNumber: phoneNumber,
+        )) {
+
+      // Navigate to the home page.
       context.appRouter.replaceAll(
         <PageRouteInfo>[const NavigationBarRoute()],
       );
+    } else {
+      // Show error message.
+      CustomSnackBar.error(context,
+          message: LocaleKeys.the_otp_code_is_incorrect.tr(),);
     }
   }
 
-  /// Validates the OTP code. Enables the confirm button if the OTP code is valid.
-  void _validateOtpCode(BuildContext context) => context
+  /// Resend OTP code.
+  Future<void> _resendOtp({required BuildContext context}) async =>
+      await context.read<OtpCubit>().resendOtp(
+            context: context,
+            phoneNumber: phoneNumber,
+          );
+
+  /// Validates the OTP code length and changes the status of the button.
+  void _checkOtpAcceptance(BuildContext context) => context
       .read<OtpCubit>()
-      .changeButtonStatus(otpController.text.length == 6);
+      .changeButtonStatus(otpController.text.length == 4);
 
   @override
   Widget build(BuildContext context) {
@@ -46,8 +64,10 @@ class OtpView extends StatelessWidget {
         margin: kScaffoldPadding,
         child: BlocProvider<OtpCubit>(
           create: (BuildContext context) {
-            final OtpCubit cubit =
-                OtpCubit(UserRepository(apiBaseHelper: context.apiBaseHelper));
+            final OtpCubit cubit = OtpCubit(
+              UserRepository(apiBaseHelper: context.apiBaseHelper),
+              otpCode: otp,
+            );
 
             // Start resend OTP timer
             cubit.startTimer();
@@ -112,7 +132,7 @@ class OtpView extends StatelessWidget {
                         BoxedLabelIn(
                       controller: otpController,
                       keyboardType: TextInputType.phone,
-                      maxLength: 6,
+                      maxLength: 4,
                       inputFormatters: kPhoneNumberFormatter,
                       decoration: kPhoneNumberFieldDecoration.copyWith(
                         label: Row(
@@ -153,7 +173,7 @@ class OtpView extends StatelessWidget {
                                 ) =>
                                     GestureDetector(
                                   onTap: () => state.counterSec == 0
-                                      ? context.read<OtpCubit>().resendOtp()
+                                      ? _resendOtp(context: context)
                                       : null,
                                   child: Text(
                                     state.counterSec > 0
@@ -171,7 +191,7 @@ class OtpView extends StatelessWidget {
                           ),
                         ),
                       ),
-                      onChanged: (String value) => _validateOtpCode(context),
+                      onChanged: (String value) => _checkOtpAcceptance(context),
                     ),
                   ),
                 ),

@@ -33,7 +33,7 @@ class IndicatorButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final TextStyle textStyle = context.textTheme.titleMedium!.copyWith(
       color: kWhiteColor,
-      fontWeight: FontWeight.bold,
+      fontWeight: FontWeight.w500,
     );
 
     return Align(

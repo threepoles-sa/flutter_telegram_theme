@@ -147,10 +147,4 @@ class UserRepository extends AbstractRepository {
       );
     }
   }
-
-  /// Resend OTP to the user.
-  ///
-  /// params:
-  /// - [phoneNumber] is the phone number of the user.
-  /// TODO: Complete resend OTP method.
 }

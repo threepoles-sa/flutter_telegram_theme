@@ -15,9 +15,9 @@ import 'package:salon_template/routes/app_router.dart';
 
 const String kAppFont = 'DinNext';
 const String kEmailDomain = '@salon.com';
-const double kBorderRadius = 4.0;
-const double kInputBorderRadius = 4.0;
-const double kRadius = 25.0;
+const double kBorderRadius = 8.0;
+const double kInputBorderRadius = 8.0;
+const double kRadius = 8.0;
 const double kTimeBorderRadius = 10.0;
 const double kSpacing = 16.0;
 const double kBoxCornerRadius = 18.0;

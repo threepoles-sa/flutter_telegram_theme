@@ -35,8 +35,12 @@ class _LoginViewState extends State<LoginView> {
 
   Future<void> _submitForm(BuildContext context) async {
     if (formKey.currentState?.validate() ?? false) {
-      if (await context.read<LoginCubit>().validateUserInfo()) {
-        context.appRouter.push(OtpRoute(phoneNumber: phoneNumber));
+      final String? otpCode =
+          await context.read<LoginCubit>().validateUserInfo(context: context);
+      if (otpCode != null) {
+        // If validateUserInfo returns true, navigate to OTP screen.
+        context.appRouter
+            .push(OtpRoute(phoneNumber: phoneNumber, otp: otpCode));
       }
     }
   }
