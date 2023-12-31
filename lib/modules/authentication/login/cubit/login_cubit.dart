@@ -28,14 +28,13 @@ class LoginCubit extends Cubit<LoginState> {
     emit(loginState);
 
     try {
-      final User user = User();
+      const User user = User();
 
       // Login user.
       await _userRepository.login(state.phoneNumber).then(
-          (Either<ApiException, String> value) =>
-              value.fold((ApiException l) => logger.e(l), (String r) {
-
-              }));
+            (Either<ApiException, String> value) =>
+                value.fold((ApiException l) => logger.e(l), (String r) {}),
+          );
 
 // Updating locale data
       GetIt.I<AppServices>().user = const User();

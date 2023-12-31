@@ -7,6 +7,7 @@ class CustomTooltip extends StatelessWidget {
   final Duration? showDuration;
   final Color backgroundColor;
   final double? size;
+
   /// Whether the tooltip's arrow should prefer to be drawn below the tooltip or above it. Defaults to true.
   final bool preferBelow;
   final Widget? icon;

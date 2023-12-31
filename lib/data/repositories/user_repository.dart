@@ -1,6 +1,5 @@
 import 'package:salon_template/data/extensions/response_x.dart';
 import 'package:salon_template/data/models/abstracts/abstract_repository.dart';
-import 'package:salon_template/data/models/user.dart';
 import 'package:salon_template/global.dart';
 
 class UserRepository extends AbstractRepository {

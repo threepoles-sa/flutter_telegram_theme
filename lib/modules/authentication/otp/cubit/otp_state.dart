@@ -31,5 +31,6 @@ class OtpState extends Equatable {
       );
 
   @override
-  List<Object> get props => <Object>[requestStatus, otpCode, isButtonEnabled, counterSec];
+  List<Object> get props =>
+      <Object>[requestStatus, otpCode, isButtonEnabled, counterSec];
 }

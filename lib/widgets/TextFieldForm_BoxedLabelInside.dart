@@ -81,11 +81,15 @@ class BoxedLabelIn extends FormField<String> {
           !expands || (maxLines == null && minLines == null),
           'minLines and maxLines must be null when expands is true.',
         ),
-        assert(!obscureText || maxLines == 1,
-            'Obscured fields cannot be multiline.'),
-        assert(maxLength == null ||
-            maxLength == TextField.noMaxLength ||
-            maxLength > 0),
+        assert(
+          !obscureText || maxLines == 1,
+          'Obscured fields cannot be multiline.',
+        ),
+        assert(
+          maxLength == null ||
+              maxLength == TextField.noMaxLength ||
+              maxLength > 0,
+        ),
         super(
           initialValue:
               controller != null ? controller.text : (initialValue ?? ''),
@@ -209,7 +213,7 @@ class BoxedLabelIn extends FormField<String> {
             child = AnimatedBuilder(
               animation: Listenable.merge(<Listenable>[
                 state._effectiveFocusNode,
-                state._effectiveController
+                state._effectiveController,
               ]),
               builder: (BuildContext context, Widget? child) => InputDecorator(
                 decoration: state._getEffectiveDecoration.copyWithClean(
@@ -271,7 +275,9 @@ class BoxedLabelIn extends FormField<String> {
   final int? maxLines;
 
   static Widget _defaultContextMenuBuilder(
-          BuildContext context, EditableTextState editableTextState) =>
+    BuildContext context,
+    EditableTextState editableTextState,
+  ) =>
       AdaptiveTextSelectionToolbar.editableText(
         editableTextState: editableTextState,
       );
@@ -415,9 +421,11 @@ class _BoxedLabelInState extends FormFieldState<String> {
   void initState() {
     super.initState();
     if (_textFormField.controller == null) {
-      _createLocalController(widget.initialValue != null
-          ? TextEditingValue(text: widget.initialValue!)
-          : null);
+      _createLocalController(
+        widget.initialValue != null
+            ? TextEditingValue(text: widget.initialValue!)
+            : null,
+      );
     } else {
       _textFormField.controller!.addListener(_handleControllerChanged);
     }

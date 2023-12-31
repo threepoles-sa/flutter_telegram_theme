@@ -3,7 +3,6 @@ import 'package:progress_state_button/progress_button.dart';
 
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
-import 'package:salon_template/data/translations/locale_keys.g.dart';
 
 @immutable
 class IndicatorButton extends StatelessWidget {
@@ -77,7 +76,7 @@ class IndicatorButton extends StatelessWidget {
           height: 50,
           animationDuration: const Duration(milliseconds: 150),
           radius: isLoading && !disableProgressIndicator ? 100 : buttonRadius,
-          onPressed:  onPressed,
+          onPressed: onPressed,
           state: isEnabled
               ? (isLoading
                   ? disableProgressIndicator
