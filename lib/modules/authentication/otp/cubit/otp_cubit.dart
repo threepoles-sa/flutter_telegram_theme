@@ -37,24 +37,25 @@ class OtpCubit extends Cubit<OtpState> {
     required String otp,
     required String phoneNumber,
   }) async {
+    bool isOtpValid = false;
     OtpState otpSate = state.copyWith(
       requestStatus: RequestStatus.loading,
     );
     emit(otpSate);
 
-    // Check if the OTP code is valid.
-    if (otp != state.sentOtpCode) {
-      emit(otpSate.copyWith(requestStatus: RequestStatus.ready));
-      return false;
-    }
-
     try {
-      _userRepository.verify(phoneNumber: phoneNumber, otp: otp);
+      await _userRepository.verify(phoneNumber: phoneNumber, otp: otp).then(
+            (Either<ApiException, bool> value) => value.fold((ApiException l) {
+              emit(otpSate.copyWith(requestStatus: RequestStatus.ready));
+            }, (bool r) async {
+              isOtpValid = true;
 
-      // Updating locale data
-      await GetIt.I<AppServices>().signIn(user: const User());
-      emit(otpSate.copyWith(requestStatus: RequestStatus.success));
-      return true;
+              // Updating locale data
+              await GetIt.I<AppServices>().signIn(user: const User());
+              emit(otpSate.copyWith(requestStatus: RequestStatus.success));
+            }),
+          );
+      return isOtpValid;
     } on Exception {
       emit(otpSate.copyWith(requestStatus: RequestStatus.failure));
       return false;
@@ -62,8 +63,10 @@ class OtpCubit extends Cubit<OtpState> {
   }
 
   /// Resend the OTP code.
-  Future<void> resendOtp(
-      {required BuildContext context, required String phoneNumber,}) async {
+  Future<void> resendOtp({
+    required BuildContext context,
+    required String phoneNumber,
+  }) async {
     try {
       await _userRepository
           .login(phoneNumber)
