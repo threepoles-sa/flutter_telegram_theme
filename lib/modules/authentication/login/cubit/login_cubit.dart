@@ -27,7 +27,6 @@ class LoginCubit extends Cubit<LoginState> {
   /// return true if the login process is successful, otherwise return false.
   ///
   Future<String?> validateUserInfo({
-    // TODO: Remove this variable in production.
     required BuildContext context,
   }) async {
     LoginState loginState = state.copyWith(
@@ -43,21 +42,23 @@ class LoginCubit extends Cubit<LoginState> {
       await _userRepository.login(state.phoneNumber).then(
             (Either<ApiException, String> value) =>
                 value.fold((ApiException l) {
-              CustomSnackBar.error(context, message: LocaleKeys.the_phone_number_is_not_registered.tr());
+              CustomSnackBar.error(
+                context,
+                message: LocaleKeys.the_phone_number_is_not_registered.tr(),
+              );
+              emit(loginState.copyWith(loginStatus: RequestStatus.failure));
             }, (String r) {
-              logger.i(r);
-
               otpCode = r;
 
               // TODO: Remove this line in production.
               CustomSnackBar.successful(context, message: r);
+              emit(loginState.copyWith(loginStatus: RequestStatus.success));
             }),
           );
 
       // Updating locale data
       GetIt.I<AppServices>().user = const User();
 
-      emit(loginState.copyWith(loginStatus: RequestStatus.success));
       return otpCode;
     } catch (error) {
       emit(loginState.copyWith(loginStatus: RequestStatus.failure));

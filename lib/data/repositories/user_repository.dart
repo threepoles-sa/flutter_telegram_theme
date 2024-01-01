@@ -128,8 +128,6 @@ class UserRepository extends AbstractRepository {
       );
 
       if (response.isSuccessful) {
-        logger.i('Data: ${response.data}');
-        logger.i('All: $response');
         return const Right<ApiException, bool>(true);
       } else {
         return Left<ApiException, bool>(

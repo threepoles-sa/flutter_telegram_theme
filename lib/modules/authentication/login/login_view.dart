@@ -201,10 +201,14 @@ class _LoginViewState extends State<LoginView> {
                 child: BlocBuilder<LoginCubit, LoginState>(
                   builder: (BuildContext context, LoginState state) =>
                       IndicatorButton(
-                    onPressed: () => _submitForm(context),
+                    onPressed: () => !state.loginStatus.isLoading &&
+                            state.loginStatus.isReady &&
+                            !state.loginStatus.isFailure
+                        ? _submitForm(context)
+                        : null,
                     text: LocaleKeys.send_verification_code.tr(),
                     onLoadingText: LocaleKeys.sending_verification_code.tr(),
-                    isLoading: state.isLoading,
+                    isLoading: state.loginStatus.isLoading,
                     isEnabled: state.loginStatus.isReady ||
                         state.loginStatus.isLoading,
                   ),
