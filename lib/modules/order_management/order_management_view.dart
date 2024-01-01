@@ -2,8 +2,9 @@ import 'package:auto_route/annotations.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:get_it/get_it.dart';
 import 'package:salon_template/constants/app_constants.dart';
-import 'package:salon_template/data/extensions/bloc_build_context_x.dart';
+import 'package:salon_template/data/base/api_base.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/models/request_status.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
@@ -33,7 +34,7 @@ class _OrderManagementViewState extends State<OrderManagementView>
         margin: kScaffoldPadding,
         child: BlocProvider<OrderManagementBloc>(
           create: (BuildContext context) =>
-              OrderManagementBloc(context.apiBaseHelper),
+              OrderManagementBloc(GetIt.I<ApiBaseHelper>()),
           child: ListView(
             physics: const BouncingScrollPhysics(),
             children: <Widget>[

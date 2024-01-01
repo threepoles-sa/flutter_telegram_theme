@@ -486,5 +486,6 @@
   "verifying_the_code": "جاري التحقق من الكود...",
   "check_otp_code": "تحقق من الكود",
   "the_phone_number_is_not_registered": "رقم الجوال غير مسجل",
-  "the_otp_code_is_incorrect": "كود التحقق غير صحيح"
+  "the_otp_code_is_incorrect": "كود التحقق غير صحيح",
+  "app_version": "نسخة التطبيق"
 }

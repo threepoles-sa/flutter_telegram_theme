@@ -8,11 +8,10 @@ class AuthRouteGuard extends AutoRouteGuard {
   @override
   void onNavigation(NavigationResolver resolver, StackRouter router) {
     if (GetIt.I<AppServices>().user != null) {
-      // if we do not have a user yet, we resume navigation to the sign in page
-      // with path: '/'
+      // if we already have a logged in user, we push them to our home page
       resolver.next(true);
     } else {
-      // if we already have a logged in user, we push them to our home page
+      // if we do not have a user yet, we resume navigation to the sign in page
       resolver.redirect(const LoginRoute());
     }
   }

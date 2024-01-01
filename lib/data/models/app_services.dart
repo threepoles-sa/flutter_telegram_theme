@@ -28,7 +28,7 @@ abstract class AppServices {
   };
 
   /// Initializes the application data.
-  Future<void> initializeAppData(bool isUSerSpecialist);
+  Future<void> initializeAppData(bool isUserSpecialist);
 
   /// Updates the application settings with the provided new settings.
   Future<void> updateAppSettings(AppSettings newAppSettings);
@@ -90,7 +90,7 @@ class AppServicesImplementation extends AppServices {
   }
 
   @override
-  Future<void> initializeAppData(bool isUSerSpecialist) async {
+  Future<void> initializeAppData(bool isUserSpecialist) async {
     /* Load specialist data */
     if (isUserSpecialist) {
       // currentSpecialist

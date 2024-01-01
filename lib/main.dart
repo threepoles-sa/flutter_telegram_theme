@@ -3,13 +3,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_native_splash/flutter_native_splash.dart';
-import 'package:get_it/get_it.dart';
-import 'package:nested/nested.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/constants/env.dart';
-import 'package:salon_template/data/base/api_base.dart';
-import 'package:salon_template/data/base/cache_base.dart';
-import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/helper/bloc_observer.dart';
 import 'package:salon_template/modules/app/app.dart';
 import 'package:salon_template/routes/app_router.dart';
@@ -33,16 +28,8 @@ void main() async {
   // Set up observer for [Bloc] events.
   Bloc.observer = SimpleBlocObserver();
 
-  // Initializing base classes.
-  // These classes are used by the Repository class.
-  final ApiBaseHelper apiBaseHelper = await ApiBaseHelper.instance();
-  final CacheBase cacheBase = await CacheBase.getInstance();
   final AppRouter appRouter = AppRouter();
 
-  // Set up [AppServices] singleton instance.
-  GetIt.I.registerSingleton<AppServices>(
-    AppServicesImplementation(cacheBase),
-  );
 
   void startApp() => runApp(
         DefaultAssetBundle(
@@ -51,18 +38,8 @@ void main() async {
             supportedLocales: const <Locale>[kArLocale, kEnLocale],
             fallbackLocale: kEnLocale,
             path: 'assets/translations',
-            child: MultiRepositoryProvider(
-              providers: <SingleChildWidget>[
-                RepositoryProvider<ApiBaseHelper>(
-                  create: (BuildContext context) => apiBaseHelper,
-                ),
-                RepositoryProvider<CacheBase>(
-                  create: (BuildContext context) => cacheBase,
-                ),
-              ],
-              child: MyApp(
-                appRouter: appRouter,
-              ),
+            child: MyApp(
+              appRouter: appRouter,
             ),
           ),
         ),

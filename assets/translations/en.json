@@ -485,5 +485,6 @@
   "verifying_the_code": "Verifying the code...",
   "check_otp_code": "Check the verification code",
   "the_phone_number_is_not_registered": "The phone number is not registered",
-  "the_otp_code_is_incorrect": "The verification code is incorrect"
+  "the_otp_code_is_incorrect": "The verification code is incorrect",
+  "app_version": "App version"
 }

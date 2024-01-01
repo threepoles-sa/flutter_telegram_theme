@@ -489,5 +489,6 @@ abstract class  LocaleKeys {
   static const check_otp_code = 'check_otp_code';
   static const the_phone_number_is_not_registered = 'the_phone_number_is_not_registered';
   static const the_otp_code_is_incorrect = 'the_otp_code_is_incorrect';
+  static const app_version = 'app_version';
 
 }

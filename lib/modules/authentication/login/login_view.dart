@@ -6,7 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
 import 'package:salon_template/constants/app_constants.dart';
-import 'package:salon_template/data/extensions/bloc_build_context_x.dart';
+import 'package:salon_template/data/base/api_base.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/extensions/locale_x.dart';
 import 'package:salon_template/data/models/app_services.dart';
@@ -66,7 +66,7 @@ class _LoginViewState extends State<LoginView> {
         child: BlocProvider<LoginCubit>(
           create: (BuildContext context) => LoginCubit(
             userRepository:
-                UserRepository(apiBaseHelper: context.apiBaseHelper),
+                UserRepository(apiBaseHelper: GetIt.I<ApiBaseHelper>()),
           ),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.start,

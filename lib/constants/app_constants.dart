@@ -47,6 +47,7 @@ const List<Color> kFontColorPallets = <Color>[
 
 // Colors
 const Color kWhiteColor = Color(0xFFFFFFFF);
+const Color kDarkWhiteColor = Color(0xFF666666);
 const Color kBlackColor = Color(0xFF101010);
 const Color kSecondaryColor = Color(0xFF8B94BC);
 const Color kGreenColor = Color(0xFF51DC6B);
@@ -62,7 +63,7 @@ const Color kCardBorderColor = Color(0xFFEEEDED);
 const Color kInputBorderColor = Color(0x5516677a);
 const Color kYellow = Color(0xFFFEBF21);
 const Color kLightYellow = Color(0xFFFFFFD0);
-const Color kPrimaryColor = Color(0xFF16677a);
+const Color kPrimaryColor = kLightGreenColor;
 const Color kPrimaryColorBrighterOld = Color(0xFFE3F6FA);
 const Color kPrimaryColorBrighter = Color(0xFFEFF5F6);
 const Color kBrownColor = Color(0xFF3F2305);

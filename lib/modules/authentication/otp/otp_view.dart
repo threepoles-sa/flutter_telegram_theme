@@ -2,8 +2,9 @@ import 'package:auto_route/auto_route.dart';
 import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:get_it/get_it.dart';
 import 'package:salon_template/constants/app_constants.dart';
-import 'package:salon_template/data/extensions/bloc_build_context_x.dart';
+import 'package:salon_template/data/base/api_base.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/extensions/string_extension.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
@@ -29,15 +30,14 @@ class OtpView extends StatelessWidget {
           otp: otpController.text,
           phoneNumber: phoneNumber,
         )) {
-
       // Navigate to the home page.
-      context.appRouter.replaceAll(
-        <PageRouteInfo>[const NavigationBarRoute()],
-      );
+      context.appRouter.replace(const NavigationBarRoute());
     } else {
       // Show error message.
-      CustomSnackBar.error(context,
-          message: LocaleKeys.the_otp_code_is_incorrect.tr(),);
+      CustomSnackBar.error(
+        context,
+        message: LocaleKeys.the_otp_code_is_incorrect.tr(),
+      );
     }
   }
 
@@ -65,7 +65,7 @@ class OtpView extends StatelessWidget {
         child: BlocProvider<OtpCubit>(
           create: (BuildContext context) {
             final OtpCubit cubit = OtpCubit(
-              UserRepository(apiBaseHelper: context.apiBaseHelper),
+              UserRepository(apiBaseHelper: GetIt.I<ApiBaseHelper>()),
               otpCode: otp,
             );
 
