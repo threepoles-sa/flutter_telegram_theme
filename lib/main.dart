@@ -30,7 +30,6 @@ void main() async {
 
   final AppRouter appRouter = AppRouter();
 
-
   void startApp() => runApp(
         DefaultAssetBundle(
           bundle: SentryAssetBundle(),
