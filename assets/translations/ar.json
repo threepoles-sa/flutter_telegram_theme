@@ -481,7 +481,7 @@
   "another_locale": "English",
   "you_dont_have_account": "ليس لديك حساب؟",
   "create_new_account": "إنشاء حساب جديد",
-  "resend": "إعادة إرسال",
+  "resend_otp": "إعادة إرسال الرمز",
   "otp_code_sent": "تم إرسال الكود إلى",
   "verifying_the_code": "جاري التحقق من الكود...",
   "check_otp_code": "تحقق من الكود",

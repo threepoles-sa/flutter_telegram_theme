@@ -3,6 +3,7 @@ import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
+import 'package:pinput/pinput.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/base/api_base.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
@@ -90,7 +91,7 @@ class OtpView extends StatelessWidget {
 
               // Subtitle
               Padding(
-                padding: const EdgeInsets.only(top: 8.0, bottom: 20),
+                padding: const EdgeInsets.only(top: 12.0, bottom: 30),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: <Widget>[
@@ -104,7 +105,7 @@ class OtpView extends StatelessWidget {
                       '  ${phoneNumber.formatPhoneNumber} ',
                       textDirection: TextDirection.ltr,
                       style: textTheme.bodyLarge?.copyWith(
-                        fontWeight: FontWeight.bold,
+                        fontWeight: FontWeight.w500,
                       ),
                     ),
 
@@ -115,7 +116,7 @@ class OtpView extends StatelessWidget {
                         LocaleKeys.edit.tr(),
                         style: textTheme.bodyLarge?.copyWith(
                           decoration: TextDecoration.underline,
-                          fontWeight: FontWeight.bold,
+                          fontWeight: FontWeight.w500,
                         ),
                       ),
                     ),
@@ -128,67 +129,19 @@ class OtpView extends StatelessWidget {
                 child: Directionality(
                   textDirection: TextDirection.ltr,
                   child: BlocBuilder<OtpCubit, OtpState>(
-                    builder: (BuildContext context, OtpState state) =>
-                        BoxedLabelIn(
+                    builder: (BuildContext context, OtpState state) => Pinput(
+                      length: 4,
                       controller: otpController,
-                      keyboardType: TextInputType.phone,
-                      maxLength: 4,
-                      inputFormatters: kPhoneNumberFormatter,
-                      decoration: kPhoneNumberFieldDecoration.copyWith(
-                        label: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: <Widget>[
-                            // Red asterisk
-                            const Text(
-                              '* ',
-                              style: TextStyle(
-                                color: kRedColor,
-                                fontSize: 16,
-                              ),
-                            ),
-                            Text(
-                              LocaleKeys.otp.tr(),
-                              style: textTheme.bodyLarge?.copyWith(
-                                color: kGrayColor,
-                              ),
-                            ),
-                          ],
-                        ),
-
-                        // Show counter in seconds to resend OTP
-                        suffixIcon: Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 8.0),
-                          child: Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: <Widget>[
-                              BlocBuilder<OtpCubit, OtpState>(
-                                buildWhen: (
-                                  OtpState previous,
-                                  OtpState current,
-                                ) =>
-                                    current.counterSec != previous.counterSec,
-                                builder: (
-                                  BuildContext context,
-                                  OtpState state,
-                                ) =>
-                                    GestureDetector(
-                                  onTap: () => state.counterSec == 0
-                                      ? _resendOtp(context: context)
-                                      : null,
-                                  child: Text(
-                                    state.counterSec > 0
-                                        ? DateTimeUtilities.formatIntToTime(
-                                            state.counterSec,
-                                          )
-                                        : LocaleKeys.resend.tr(),
-                                    style: textTheme.bodyLarge?.copyWith(
-                                      color: kDarkGrayColor,
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ],
+                      defaultPinTheme: kDefaultPinTheme.copyWith(
+                          // width: size.width * 0.25,
                           ),
+                      onCompleted: (String value) => _submitForm(context),
+                      cursor: Container(
+                        width: 2,
+                        height: 20,
+                        decoration: BoxDecoration(
+                          color: kSecondaryColor,
+                          borderRadius: BorderRadius.circular(10),
                         ),
                       ),
                       onChanged: (String value) => _checkOtpAcceptance(context),
@@ -213,6 +166,40 @@ class OtpView extends StatelessWidget {
                   isEnabled: state.isButtonEnabled,
                   text: LocaleKeys.check_otp_code.tr(),
                   onLoadingText: LocaleKeys.verifying_the_code.tr(),
+                ),
+              ),
+              kVerticalSpace,
+
+              // Resend OTP code
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 8.0),
+                child: BlocBuilder<OtpCubit, OtpState>(
+                  buildWhen: (
+                    OtpState previous,
+                    OtpState current,
+                  ) =>
+                      current.counterSec != previous.counterSec,
+                  builder: (
+                    BuildContext context,
+                    OtpState state,
+                  ) =>
+                      state.counterSec == 0
+                          ? GestureDetector(
+                              onTap: () => _resendOtp(context: context),
+                              child: Text(
+                                LocaleKeys.resend_otp.tr(),
+                                style: textTheme.bodyLarge?.copyWith(
+                                  decoration: TextDecoration.underline,
+                                  fontWeight: FontWeight.w500,
+                                ),
+                              ),
+                            )
+                          : Text(
+                              '${LocaleKeys.resend_otp.tr()} ${DateTimeUtilities.formatIntToTime(
+                                state.counterSec,
+                              )}',
+                              style: textTheme.bodyLarge,
+                            ),
                 ),
               ),
             ],

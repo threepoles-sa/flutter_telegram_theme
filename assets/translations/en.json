@@ -480,7 +480,7 @@
   "another_locale": "العربية",
   "you_dont_have_account": "You don't have an account?",
   "create_new_account": "Create new account",
-  "resend": "Resend",
+  "resend_otp": "Resend the OTP code",
   "otp_code_sent": "Verification code sent to",
   "verifying_the_code": "Verifying the code...",
   "check_otp_code": "Check the verification code",

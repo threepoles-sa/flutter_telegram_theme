@@ -47,6 +47,7 @@ const List<Color> kFontColorPallets = <Color>[
 
 // Colors
 const Color kWhiteColor = Color(0xFFFFFFFF);
+const Color kWhiteColor100 = Color(0xFFF8F8F8);
 const Color kDarkWhiteColor = Color(0xFF666666);
 const Color kBlackColor = Color(0xFF101010);
 const Color kSecondaryColor = Color(0xFF8B94BC);
@@ -90,17 +91,19 @@ const ColorScheme kColorScheme = ColorScheme(
 const TabBarViewProperties kTabBarViewProperties = TabBarViewProperties(
   physics: BouncingScrollPhysics(),
 );
-final PinTheme kDefaultPinTheme = PinTheme(
-  width: 56,
+const PinTheme kDefaultPinTheme = PinTheme(
+  width: 250,
   height: 56,
-  textStyle: const TextStyle(
-    fontSize: 20,
-    color: kPrimaryColor,
-    fontWeight: FontWeight.w600,
+  textStyle: TextStyle(
+    fontSize: 16,
+    color: kBlackColor,
   ),
+  margin: EdgeInsets.symmetric(horizontal: 6),
+
   decoration: BoxDecoration(
-    border: Border.all(color: kGrayColor),
-    borderRadius: BorderRadius.circular(12),
+    // border: Border.all(color: kGrayColor),
+    color: kLighterGrayColor,
+    borderRadius: kDefaultRadius,
   ),
 );
 final PinTheme kSubmittedPinTheme = kDefaultPinTheme.copyWith(

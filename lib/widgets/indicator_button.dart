@@ -65,10 +65,10 @@ class IndicatorButton extends StatelessWidget {
               style: textStyle,
             ),
           },
-          stateColors: <ButtonState, Color>{
+          stateColors: const <ButtonState, Color>{
             ButtonState.idle: kLightGreenColor,
             ButtonState.loading: kLightGreenColor,
-            ButtonState.fail: kLightGrayColor.withOpacity(.2),
+            ButtonState.fail: kWhiteColor100,
             ButtonState.success: kLightGreenColor,
           },
           maxWidth: isLoading && !disableProgressIndicator ? 50 : 400,
