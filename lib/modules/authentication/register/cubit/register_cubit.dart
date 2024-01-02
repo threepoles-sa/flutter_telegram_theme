@@ -1,8 +1,61 @@
+import 'dart:io';
+
 import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
+import 'package:geocoding/geocoding.dart';
+import 'package:salon_template/data/models/request_status.dart';
+import 'package:salon_template/data/repositories/user_repository.dart';
 
 part 'register_state.dart';
 
 class RegisterCubit extends Cubit<RegisterState> {
-  RegisterCubit() : super(RegisterInitial());
+  final UserRepository _userRepository;
+
+  RegisterCubit(this._userRepository) : super(RegisterState());
+
+  /// Load salon logo
+  ///
+  /// param: [File] salonLogo
+  void salonLogoChanged(File salonLogo) {
+    state.salonLogo = salonLogo;
+    emit(state);
+  }
+
+  /// Load commercial register
+  ///
+  /// param: [File] commercialRegister
+  void commercialRegisterChanged(File commercialRegister) {
+    state.commercialRegister = commercialRegister;
+    emit(state);
+  }
+
+
+  /// Update address
+  ///
+  /// param: [List<Placemark>] address
+  void addressChanged(List<Placemark> address) {
+    state.address = address;
+    emit(state);
+  }
+
+  /// Register salon
+  Future<void> registerSalon() async {
+    state.requestStatus = RequestStatus.loading;
+    emit(state);
+    try {
+      //TODO: Register salon
+      // await _userRepository.register(
+      //   salonName: state.salonName!,
+      //   phoneNumber: state.phoneNumber!,
+      //   address: state.address!,
+      //   salonLogo: state.salonLogo!,
+      //   commercialRegister: state.commercialRegister!,
+      // );
+      state.requestStatus = RequestStatus.success;
+      emit(state);
+    } catch (e) {
+      state.requestStatus = RequestStatus.failure;
+      emit(state);
+    }
+  }
 }

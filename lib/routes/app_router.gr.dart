@@ -59,7 +59,7 @@ abstract class _$AppRouter extends RootStackRouter {
     RegisterRoute.name: (routeData) {
       return AutoRoutePage<dynamic>(
         routeData: routeData,
-        child: const RegisterView(),
+        child: RegisterView(),
       );
     },
   };

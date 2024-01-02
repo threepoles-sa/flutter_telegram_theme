@@ -1,10 +1,29 @@
 part of 'register_cubit.dart';
 
-abstract class RegisterState extends Equatable {
-  const RegisterState();
-}
+class RegisterState extends Equatable {
+  RequestStatus? requestStatus;
+  String? salonName;
+  String? phoneNumber;
+  List<Placemark>? address;
+  File? salonLogo;
+  File? commercialRegister;
 
-class RegisterInitial extends RegisterState {
+  RegisterState({
+    this.requestStatus = RequestStatus.initial,
+    this.salonName,
+    this.phoneNumber,
+    this.address,
+    this.salonLogo,
+    this.commercialRegister,
+  });
+
   @override
-  List<Object> get props => [];
+  List<Object?> get props => <Object?>[
+        requestStatus,
+        salonName,
+        phoneNumber,
+        address,
+        salonLogo,
+        commercialRegister,
+      ];
 }
