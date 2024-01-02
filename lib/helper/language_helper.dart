@@ -82,13 +82,13 @@ abstract class LanguageHelper {
                     ),
                     children: <Widget>[
                       ToggleOption(
-                        selected: selectedLanguage == 'ar',
-                        option: 'العربية',
+                        isSelected: selectedLanguage == 'ar',
+                        title: 'العربية',
                         minWidth: size.width * .25,
                       ),
                       ToggleOption(
-                        selected: selectedLanguage == 'en',
-                        option: 'English',
+                        isSelected: selectedLanguage == 'en',
+                        title: 'English',
                         minWidth: size.width * .25,
                       ),
                     ],

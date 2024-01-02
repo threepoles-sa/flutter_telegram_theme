@@ -13,9 +13,9 @@ class ClearWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-        decoration: BoxDecoration(
+        decoration: const BoxDecoration(
           shape: BoxShape.circle,
-          color: kLightGrayColor.withOpacity(.2),
+          color: kWhiteColor,
         ),
         padding: EdgeInsets.all(iconPadding),
         margin: EdgeInsets.zero,

@@ -16,8 +16,10 @@ import 'package:salon_template/helper/language_helper.dart';
 import 'package:salon_template/modules/authentication/login/cubit/login_cubit.dart';
 import 'package:salon_template/routes/app_router.dart';
 import 'package:salon_template/widgets/TextFieldForm_BoxedLabelInside.dart';
+import 'package:salon_template/widgets/borderless_text_field.dart';
 import 'package:salon_template/widgets/clear_widget.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
+import 'package:salon_template/widgets/toggle_option.dart';
 
 @RoutePage()
 class LoginView extends StatefulWidget {
@@ -61,6 +63,7 @@ class _LoginViewState extends State<LoginView> {
     Locale currentLocale = context.locale;
 
     return Scaffold(
+      resizeToAvoidBottomInset: false,
       body: Padding(
         padding: kScaffoldPadding,
         child: BlocProvider<LoginCubit>(
@@ -93,20 +96,111 @@ class _LoginViewState extends State<LoginView> {
                 ),
               ),
 
-              // Phone number
+              // Account type
               BlocBuilder<LoginCubit, LoginState>(
-                builder: (BuildContext context, LoginState state) =>
-                    Directionality(
-                  textDirection: TextDirection.ltr,
-                  child: Form(
-                    key: formKey,
-                    child: BoxedLabelIn(
-                      controller: _phoneNumberController,
-                      keyboardType: TextInputType.phone,
-                      maxLength: 9,
-                      inputFormatters: kPhoneNumberFormatter,
-                      decoration: kPhoneNumberFieldDecoration.copyWith(
-                        label: Row(
+                builder: (BuildContext context, LoginState state) {
+                  final bool isUserSpecialist =
+                      context.read<LoginCubit>().state.isUserSpecialist;
+
+                  return Container(
+                    margin: const EdgeInsets.symmetric(vertical: 14),
+                    width: 140,
+                    decoration: const BoxDecoration(
+                      borderRadius: kDefaultRadius,
+                      color: kLighterGrayColor,
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.all(4),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: <Widget>[
+                          // Manager
+                          GestureDetector(
+                            onTap: () => _changeAccountType(context, false),
+                            child: AnimatedContainer(
+                              duration: kThemeAnimationDuration,
+                              width: 60,
+                              height: 30,
+                              decoration: BoxDecoration(
+                                borderRadius: kDefaultRadius,
+                                color: isUserSpecialist
+                                    ? kLighterGrayColor
+                                    : Colors.white,
+                                boxShadow: isUserSpecialist
+                                    ? null
+                                    : <BoxShadow>[
+                                        const BoxShadow(
+                                          color: kLightGrayColor,
+                                          blurRadius: 4,
+                                          offset: Offset(0, 2),
+                                        ),
+                                      ],
+                              ),
+                              child: Center(
+                                child: Text(
+                                  LocaleKeys.manager.tr(),
+                                  style: textTheme.bodyLarge?.copyWith(
+                                    fontWeight: FontWeight.w500,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+
+                          // Specialist
+                          GestureDetector(
+                            onTap: () => _changeAccountType(context, true),
+                            child: AnimatedContainer(
+                              duration: kThemeAnimationDuration,
+                              width: 60,
+                              height: 30,
+                              decoration: BoxDecoration(
+                                borderRadius: kDefaultRadius,
+                                color: isUserSpecialist
+                                    ? Colors.white
+                                    : kLighterGrayColor,
+                                boxShadow: isUserSpecialist
+                                    ? <BoxShadow>[
+                                        const BoxShadow(
+                                          color: kLightGrayColor,
+                                          blurRadius: 4,
+                                          offset: Offset(0, 2),
+                                        ),
+                                      ]
+                                    : null,
+                              ),
+                              child: Center(
+                                child: Text(
+                                  LocaleKeys.specialist.tr(),
+                                  style: textTheme.bodyLarge?.copyWith(
+                                    fontWeight: FontWeight.w500,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  );
+                },
+              ),
+
+              // Phone number
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 10),
+                child: BlocBuilder<LoginCubit, LoginState>(
+                  builder: (BuildContext context, LoginState state) =>
+                      Directionality(
+                    textDirection: TextDirection.ltr,
+                    child: Form(
+                      key: formKey,
+                      child: BorderlessTextField(
+                        controller: _phoneNumberController,
+                        keyboardType: TextInputType.phone,
+                        maxLength: 9,
+                        inputFormatters: kPhoneNumberFormatter,
+                        labelWidget: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: <Widget>[
                             // Red asterisk
@@ -125,7 +219,7 @@ class _LoginViewState extends State<LoginView> {
                             ),
                           ],
                         ),
-                        prefixIcon: Padding(
+                        prefixWidget: Padding(
                           padding: const EdgeInsets.fromLTRB(0, 8, 8, 8),
                           child: IntrinsicHeight(
                             child: Row(
@@ -153,7 +247,7 @@ class _LoginViewState extends State<LoginView> {
                                 ),
                                 const VerticalDivider(
                                   width: 3,
-                                  endIndent: 8,
+                                  endIndent: 0,
                                   indent: 8,
                                   color: kBlackColor,
                                 ),
@@ -161,7 +255,7 @@ class _LoginViewState extends State<LoginView> {
                             ),
                           ),
                         ),
-                        suffix: state.phoneNumber.isNotEmpty
+                        suffixWidget: state.phoneNumber.isNotEmpty
                             ? GestureDetector(
                                 onTap: () {
                                   _phoneNumberController.clear();
@@ -177,19 +271,19 @@ class _LoginViewState extends State<LoginView> {
                                 color: Colors.transparent,
                                 size: 20,
                               ),
+                        onChanged: (String value) =>
+                            _validatePhoneNumber(context, value),
+                        validator: (String? value) {
+                          if (value == null ||
+                              value.isEmpty ||
+                              value.length < 9) {
+                            return LocaleKeys
+                                .you_must_enter_the_phone_number_correctly
+                                .tr();
+                          }
+                          return null;
+                        },
                       ),
-                      onChanged: (String value) =>
-                          _validatePhoneNumber(context, value),
-                      validator: (String? value) {
-                        if (value == null ||
-                            value.isEmpty ||
-                            value.length < 9) {
-                          return LocaleKeys
-                              .you_must_enter_the_phone_number_correctly
-                              .tr();
-                        }
-                        return null;
-                      },
                     ),
                   ),
                 ),
@@ -197,7 +291,7 @@ class _LoginViewState extends State<LoginView> {
 
               // Login button
               Padding(
-                padding: const EdgeInsets.only(top: 20),
+                padding: const EdgeInsets.only(top: 10),
                 child: BlocBuilder<LoginCubit, LoginState>(
                   builder: (BuildContext context, LoginState state) =>
                       IndicatorButton(

@@ -58,6 +58,7 @@ const Color kPinkColor = Color(0xFFDA0C81);
 const Color kGrayColor = Color(0xFF989898);
 const Color kDarkGrayColor = Color(0xFF666666);
 const Color kLightGrayColor = Color(0xFFC8C7C7);
+const Color kLighterGrayColor = Color(0xFFEFEFF0);
 const Color kItemBackgroundColor = Color(0XFFF4F4F4);
 const Color kCardBorderColor = Color(0xFFEEEDED);
 const Color kInputBorderColor = Color(0x5516677a);
@@ -70,6 +71,7 @@ const Color kBrownColor = Color(0xFF3F2305);
 const Color kBrownColorBrighter = Color(0xFFF2EAD3);
 const Color kBlueColor = Color(0xFF00A9FF);
 const Color kPurpleColor = Color(0xFF5756D2);
+const Color kTransparent = Colors.transparent;
 
 const ColorScheme kColorScheme = ColorScheme(
   brightness: Brightness.light,
@@ -269,6 +271,8 @@ const InputDecoration kTextFieldDecoration = InputDecoration(
 const InputDecoration kPhoneNumberFieldDecoration = InputDecoration(
   counterText: '',
   contentPadding: EdgeInsets.all(16.0),
+  fillColor: kLighterGrayColor,
+  focusColor: kLighterGrayColor,
   border: OutlineInputBorder(
     borderSide: BorderSide(
       color: kLightGrayColor,
@@ -314,7 +318,7 @@ const TextStyle kTextButtonStyle = TextStyle(
 
 const SizedBox kVerticalSpace = SizedBox(height: 20);
 const SizedBox kHorizontalSpace = SizedBox(width: 20);
-const BorderRadius kDefaultRadius = BorderRadius.all(Radius.circular(25));
+const BorderRadius kDefaultRadius = BorderRadius.all(Radius.circular(kRadius));
 
 Widget kFlightShuttleBuilder(
   BuildContext flightContext,
