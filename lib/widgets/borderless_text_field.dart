@@ -14,6 +14,7 @@ class BorderlessTextField extends StatelessWidget {
   final Function(String)? onChanged;
   final String? Function(String?)? validator;
   final TextInputAction? textInputAction;
+  final FocusNode? focusNode;
 
   const BorderlessTextField({
     super.key,
@@ -27,6 +28,7 @@ class BorderlessTextField extends StatelessWidget {
     this.onChanged,
     this.validator,
     this.textInputAction,
+    this.focusNode,
   });
 
   @override
@@ -52,6 +54,7 @@ class BorderlessTextField extends StatelessWidget {
                 validator: validator,
                 cursorColor: kSecondaryColor,
                 textInputAction: textInputAction,
+                focusNode: focusNode,
                 decoration: InputDecoration(
                   border: InputBorder.none,
                   enabledBorder: InputBorder.none,

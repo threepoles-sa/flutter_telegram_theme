@@ -40,7 +40,7 @@ void main() {
             servicesPackage: const <ServicesPackage>[],
             paymentMethod: '',
             salonPos: PlaceGeometry(
-              geohash: '',
+              // geohash: '',
               latitude: 3,
               longitude: 2,
             ),
@@ -72,7 +72,7 @@ void main() {
             servicesPackage: const <ServicesPackage>[],
             paymentMethod: '',
             salonPos: PlaceGeometry(
-              geohash: '',
+              // geohash: '',
               latitude: 3,
               longitude: 2,
             ),
@@ -104,7 +104,7 @@ void main() {
             servicesPackage: const <ServicesPackage>[],
             paymentMethod: '',
             salonPos: PlaceGeometry(
-              geohash: '',
+              // geohash: '',
               latitude: 3,
               longitude: 2,
             ),

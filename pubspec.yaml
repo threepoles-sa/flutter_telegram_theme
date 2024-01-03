@@ -30,7 +30,7 @@ dependencies:
   geolocator: ^10.1.0
   envied: ^0.5.2
   collection: ^1.18.0
-  package_info_plus: ^5.0.1
+  package_info_plus: ^4.1.0
   local_auth: ^2.1.7
   pdf: ^3.10.7
   printing: ^5.11.1
@@ -68,7 +68,8 @@ dependencies:
   # Services
   sentry_flutter: ^7.14.0
   onesignal_flutter: ^5.0.4
-
+  google_maps_place_picker_mb: ^3.1.2
+  google_maps_flutter: ^2.5.0
 
 
 dev_dependencies:

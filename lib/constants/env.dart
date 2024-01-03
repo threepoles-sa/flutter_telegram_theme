@@ -15,4 +15,7 @@ final class Env {
 
   @EnviedField(varName: 'ONE_SIGNAL_KEY')
   static String oneSignalKey = _Env.oneSignalKey;
+
+  @EnviedField(varName: 'GOOGLE_MAPS_API_KEY_ANDROID')
+  static String googleMapsApiKeyAndroid = _Env.googleMapsApiKeyAndroid;
 }

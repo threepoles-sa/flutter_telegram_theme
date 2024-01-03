@@ -487,5 +487,10 @@
   "check_otp_code": "تحقق من الكود",
   "the_phone_number_is_not_registered": "رقم الجوال غير مسجل",
   "the_otp_code_is_incorrect": "كود التحقق غير صحيح",
-  "app_version": "نسخة التطبيق"
+  "app_version": "نسخة التطبيق",
+  "location_confirmation": "تأكيد العنوان",
+  "join_to_more_than": "انضم إلى أكثر من",
+  "trusted_salons_in_sharik": "صالون وثقوا في شريك",
+  "salon_logo": "شعار الصالون",
+  "please_enter_your_salon_name": "الرجاء إدخال اسم الصالون"
 }

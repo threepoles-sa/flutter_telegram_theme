@@ -431,7 +431,7 @@ const TextStyle kTagTextStyle = TextStyle(
 
 const Icon kEmptyIcon = Icon(
   Icons.horizontal_rule,
-  color: kGrayColor,
+  color: kTransparent,
 );
 
 final List<TextInputFormatter> kPhoneNumberFormatter = <TextInputFormatter>[

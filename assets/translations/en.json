@@ -486,5 +486,10 @@
   "check_otp_code": "Check the verification code",
   "the_phone_number_is_not_registered": "The phone number is not registered",
   "the_otp_code_is_incorrect": "The verification code is incorrect",
-  "app_version": "App version"
+  "app_version": "App version",
+  "location_confirmation": "Location confirmation",
+  "join_to_more_than": "Join more than",
+  "trusted_salons_in_sharik": "salons they trusted Sharik",
+  "salon_logo": "Salon logo",
+  "please_enter_your_salon_name": "Please enter your salon name"
 }

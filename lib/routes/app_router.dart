@@ -10,6 +10,7 @@ import 'package:salon_template/modules/navigation_bar/navigation_bar_view.dart';
 import 'package:salon_template/modules/order_management/order_management_view.dart';
 import 'package:salon_template/routes/auth_route_guard.dart';
 import 'package:salon_template/routes/deep_links.dart';
+import 'package:salon_template/widgets/place_picker_view.dart';
 
 part 'app_router.gr.dart';
 
@@ -18,9 +19,23 @@ class AppRouter extends _$AppRouter {
   @override
   List<AutoRoute> get routes => <AutoRoute>[
         AutoRoute(
-          page: HomeRoute.page,
-          path: DeepLinks.home,
+          page: IntroRoute.page,
+          path: DeepLinks.introScreen,
+          initial: true,
         ),
+
+        // **************************
+        // * Authentication Routes  *
+        // **************************
+        AutoRoute(page: LoginRoute.page, path: DeepLinks.login),
+        AutoRoute(page: OtpRoute.page, path: DeepLinks.otp),
+        AutoRoute(page: RegisterRoute.page, path: DeepLinks.register),
+        AutoRoute(page: PlacePickerRoute.page, path: DeepLinks.placePicker),
+
+
+        // **************************
+        // * App Routes             *
+        // **************************
         AutoRoute(
           page: NavigationBarRoute.page,
           path: DeepLinks.navigationBar,
@@ -30,12 +45,9 @@ class AppRouter extends _$AppRouter {
           page: OrderManagementRoute.page,
           path: DeepLinks.orderManagement,
         ),
-        AutoRoute(page: LoginRoute.page, path: DeepLinks.login),
-        AutoRoute(page: OtpRoute.page, path: DeepLinks.otp),
         AutoRoute(
-          page: IntroRoute.page,
-          path: DeepLinks.introScreen,
-          initial: true,
+          page: HomeRoute.page,
+          path: DeepLinks.home,
         ),
       ];
 }

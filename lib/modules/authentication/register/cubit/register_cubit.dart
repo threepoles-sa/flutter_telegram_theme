@@ -21,6 +21,29 @@ class RegisterCubit extends Cubit<RegisterState> {
     emit(state);
   }
 
+  void updateSalonName(String salonName) {
+    emit(state.copyWith(salonName: salonName));
+  }
+
+  /// If the phone number is valid, the button will be enabled, otherwise it will be disabled.
+  void validatePhoneNumber(String phoneNumber) {
+    if (phoneNumber.length == 12) {
+      emit(
+        state.copyWith(
+          requestStatus: RequestStatus.ready,
+          phoneNumber: phoneNumber,
+        ),
+      );
+    } else {
+      emit(
+        state.copyWith(
+          requestStatus: RequestStatus.initial,
+          phoneNumber: phoneNumber,
+        ),
+      );
+    }
+  }
+
   /// Load commercial register
   ///
   /// param: [File] commercialRegister
@@ -28,7 +51,6 @@ class RegisterCubit extends Cubit<RegisterState> {
     state.commercialRegister = commercialRegister;
     emit(state);
   }
-
 
   /// Update address
   ///

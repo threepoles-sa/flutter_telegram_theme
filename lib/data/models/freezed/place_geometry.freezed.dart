@@ -20,9 +20,9 @@ PlaceGeometry _$PlaceGeometryFromJson(Map<String, dynamic> json) {
 
 /// @nodoc
 mixin _$PlaceGeometry {
-  String get geohash => throw _privateConstructorUsedError;
-  set geohash(String value) => throw _privateConstructorUsedError;
-  double get latitude => throw _privateConstructorUsedError;
+// required String geohash,
+  double get latitude =>
+      throw _privateConstructorUsedError; // required String geohash,
   set latitude(double value) => throw _privateConstructorUsedError;
   double get longitude => throw _privateConstructorUsedError;
   set longitude(double value) => throw _privateConstructorUsedError;
@@ -41,8 +41,7 @@ abstract class $PlaceGeometryCopyWith<$Res> {
           PlaceGeometry value, $Res Function(PlaceGeometry) then) =
       _$PlaceGeometryCopyWithImpl<$Res, PlaceGeometry>;
   @useResult
-  $Res call(
-      {String geohash, double latitude, double longitude, String? address});
+  $Res call({double latitude, double longitude, String? address});
 }
 
 /// @nodoc
@@ -58,16 +57,11 @@ class _$PlaceGeometryCopyWithImpl<$Res, $Val extends PlaceGeometry>
   @pragma('vm:prefer-inline')
   @override
   $Res call({
-    Object? geohash = null,
     Object? latitude = null,
     Object? longitude = null,
     Object? address = freezed,
   }) {
     return _then(_value.copyWith(
-      geohash: null == geohash
-          ? _value.geohash
-          : geohash // ignore: cast_nullable_to_non_nullable
-              as String,
       latitude: null == latitude
           ? _value.latitude
           : latitude // ignore: cast_nullable_to_non_nullable
@@ -92,8 +86,7 @@ abstract class _$$PlaceGeometryImplCopyWith<$Res>
       __$$PlaceGeometryImplCopyWithImpl<$Res>;
   @override
   @useResult
-  $Res call(
-      {String geohash, double latitude, double longitude, String? address});
+  $Res call({double latitude, double longitude, String? address});
 }
 
 /// @nodoc
@@ -107,16 +100,11 @@ class __$$PlaceGeometryImplCopyWithImpl<$Res>
   @pragma('vm:prefer-inline')
   @override
   $Res call({
-    Object? geohash = null,
     Object? latitude = null,
     Object? longitude = null,
     Object? address = freezed,
   }) {
     return _then(_$PlaceGeometryImpl(
-      geohash: null == geohash
-          ? _value.geohash
-          : geohash // ignore: cast_nullable_to_non_nullable
-              as String,
       latitude: null == latitude
           ? _value.latitude
           : latitude // ignore: cast_nullable_to_non_nullable
@@ -137,17 +125,13 @@ class __$$PlaceGeometryImplCopyWithImpl<$Res>
 @JsonSerializable()
 class _$PlaceGeometryImpl extends _PlaceGeometry {
   _$PlaceGeometryImpl(
-      {required this.geohash,
-      required this.latitude,
-      required this.longitude,
-      this.address})
+      {required this.latitude, required this.longitude, this.address})
       : super._();
 
   factory _$PlaceGeometryImpl.fromJson(Map<String, dynamic> json) =>
       _$$PlaceGeometryImplFromJson(json);
 
-  @override
-  String geohash;
+// required String geohash,
   @override
   double latitude;
   @override
@@ -157,7 +141,7 @@ class _$PlaceGeometryImpl extends _PlaceGeometry {
 
   @override
   String toString() {
-    return 'PlaceGeometry(geohash: $geohash, latitude: $latitude, longitude: $longitude, address: $address)';
+    return 'PlaceGeometry(latitude: $latitude, longitude: $longitude, address: $address)';
   }
 
   @JsonKey(ignore: true)
@@ -176,8 +160,7 @@ class _$PlaceGeometryImpl extends _PlaceGeometry {
 
 abstract class _PlaceGeometry extends PlaceGeometry {
   factory _PlaceGeometry(
-      {required String geohash,
-      required double latitude,
+      {required double latitude,
       required double longitude,
       String? address}) = _$PlaceGeometryImpl;
   _PlaceGeometry._() : super._();
@@ -185,11 +168,8 @@ abstract class _PlaceGeometry extends PlaceGeometry {
   factory _PlaceGeometry.fromJson(Map<String, dynamic> json) =
       _$PlaceGeometryImpl.fromJson;
 
-  @override
-  String get geohash;
-  set geohash(String value);
-  @override
-  double get latitude;
+  @override // required String geohash,
+  double get latitude; // required String geohash,
   set latitude(double value);
   @override
   double get longitude;

@@ -83,7 +83,7 @@ class _LoginViewState extends State<LoginView> {
               Text(
                 LocaleKeys.login.tr(),
                 style: textTheme.headlineMedium?.copyWith(
-                  fontWeight: FontWeight.bold,
+                  fontWeight: FontWeight.w500,
                 ),
               ),
 
@@ -104,7 +104,7 @@ class _LoginViewState extends State<LoginView> {
 
                   return Container(
                     margin: const EdgeInsets.symmetric(vertical: 14),
-                    width: 140,
+                    width: currentLocale.isArabic ? 120 : 160,
                     decoration: const BoxDecoration(
                       borderRadius: kDefaultRadius,
                       color: kLighterGrayColor,
@@ -112,14 +112,15 @@ class _LoginViewState extends State<LoginView> {
                     child: Padding(
                       padding: const EdgeInsets.all(4),
                       child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        mainAxisAlignment: MainAxisAlignment.spaceAround,
                         children: <Widget>[
                           // Manager
                           GestureDetector(
                             onTap: () => _changeAccountType(context, false),
                             child: AnimatedContainer(
                               duration: kThemeAnimationDuration,
-                              width: 60,
+                              padding:
+                                  const EdgeInsets.symmetric(horizontal: 6),
                               height: 30,
                               decoration: BoxDecoration(
                                 borderRadius: kDefaultRadius,
@@ -152,7 +153,8 @@ class _LoginViewState extends State<LoginView> {
                             onTap: () => _changeAccountType(context, true),
                             child: AnimatedContainer(
                               duration: kThemeAnimationDuration,
-                              width: 60,
+                              padding:
+                                  const EdgeInsets.symmetric(horizontal: 6),
                               height: 30,
                               decoration: BoxDecoration(
                                 borderRadius: kDefaultRadius,
@@ -266,11 +268,7 @@ class _LoginViewState extends State<LoginView> {
                                 },
                                 child: const ClearWidget(),
                               )
-                            : const Icon(
-                                Icons.clear,
-                                color: Colors.transparent,
-                                size: 20,
-                              ),
+                            : kEmptyIcon,
                         onChanged: (String value) =>
                             _validatePhoneNumber(context, value),
                         validator: (String? value) {
@@ -357,7 +355,7 @@ class _LoginViewState extends State<LoginView> {
                     style: textTheme.bodyLarge,
                   ),
                   GestureDetector(
-                    onTap: () => appRouter.push(const RegisterRoute()),
+                    onTap: () => appRouter.push(RegisterRoute()),
                     child: Text(
                       LocaleKeys.create_new_account.tr(),
                       style: textTheme.bodyLarge?.copyWith(
