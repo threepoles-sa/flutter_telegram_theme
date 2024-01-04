@@ -73,7 +73,7 @@ class IndicatorButton extends StatelessWidget {
           },
           maxWidth: isLoading && !disableProgressIndicator ? 50 : 400,
           minWidth: 50,
-          height: 50,
+          height: kButtonHeight,
           animationDuration: const Duration(milliseconds: 150),
           radius: isLoading && !disableProgressIndicator ? 100 : buttonRadius,
           onPressed: onPressed,

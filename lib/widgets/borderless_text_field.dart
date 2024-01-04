@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:salon_template/constants/app_constants.dart';
+import 'package:salon_template/global.dart';
 
-class BorderlessTextField extends StatelessWidget {
+class BorderlessTextField extends StatefulWidget {
   final TextEditingController? controller;
 
   final Widget? prefixWidget;
@@ -15,6 +16,10 @@ class BorderlessTextField extends StatelessWidget {
   final String? Function(String?)? validator;
   final TextInputAction? textInputAction;
   final FocusNode? focusNode;
+  final bool isTextObscure;
+
+  /// If true, the suffix will be hidden when the text field is empty.
+  final bool autoHideSuffix;
 
   const BorderlessTextField({
     super.key,
@@ -29,48 +34,75 @@ class BorderlessTextField extends StatelessWidget {
     this.validator,
     this.textInputAction,
     this.focusNode,
+    this.isTextObscure = false,
+    this.autoHideSuffix = false,
   });
 
   @override
-  Widget build(BuildContext context) => Container(
-        padding: const EdgeInsets.symmetric(horizontal: 8.0),
-        decoration: const BoxDecoration(
-          color: kLighterGrayColor,
-          borderRadius: kDefaultRadius,
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: <Widget>[
-            // Prefix
-            if (prefixWidget != null) prefixWidget!,
+  State<BorderlessTextField> createState() => _BorderlessTextFieldState();
+}
 
-            Flexible(
-              child: TextFormField(
-                controller: controller,
-                maxLength: maxLength,
-                keyboardType: keyboardType,
-                inputFormatters: inputFormatters,
-                onChanged: onChanged,
-                validator: validator,
-                cursorColor: kSecondaryColor,
-                textInputAction: textInputAction,
-                focusNode: focusNode,
-                decoration: InputDecoration(
-                  border: InputBorder.none,
-                  enabledBorder: InputBorder.none,
-                  focusedBorder: InputBorder.none,
-                  focusedErrorBorder: InputBorder.none,
-                  errorBorder: InputBorder.none,
-                  disabledBorder: InputBorder.none,
-                  label: labelWidget,
-                  counterText: '',
-                ),
+class _BorderlessTextFieldState extends State<BorderlessTextField> {
+  @override
+  Widget build(BuildContext context) {
+    final bool isFocused = widget.focusNode?.hasFocus ?? false;
+    final bool isSuffixHided = !isFocused && widget.autoHideSuffix;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8.0),
+      decoration: const BoxDecoration(
+        color: kLighterGrayColor,
+        borderRadius: kDefaultRadius,
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          // Prefix
+          if (widget.prefixWidget != null) widget.prefixWidget!,
+
+          Flexible(
+            child: TextFormField(
+              controller: widget.controller,
+              maxLength: widget.maxLength,
+              keyboardType: widget.keyboardType,
+              inputFormatters: widget.inputFormatters,
+              onChanged: widget.onChanged,
+              validator: widget.validator,
+              cursorColor: kSecondaryColor,
+              textInputAction: widget.textInputAction,
+              focusNode: widget.focusNode,
+              obscureText: widget.isTextObscure,
+              decoration: InputDecoration(
+                border: InputBorder.none,
+                enabledBorder: InputBorder.none,
+                focusedBorder: InputBorder.none,
+                focusedErrorBorder: InputBorder.none,
+                errorBorder: InputBorder.none,
+                disabledBorder: InputBorder.none,
+                label: widget.labelWidget,
+                counterText: '',
               ),
             ),
+          ),
 
-            // Suffix
-            if (suffixWidget != null) suffixWidget!,
-          ],
-        ),
-      );
+          // Suffix
+          if (widget.suffixWidget != null)
+            isSuffixHided ? const SizedBox() : widget.suffixWidget!,
+        ],
+      ),
+    );
+  }
+
+  @override
+  void initState() {
+    super.initState();
+
+    if (widget.suffixWidget != null) {
+      widget.focusNode?.addListener(() {
+        logger.i('rebuild');
+        if (widget.autoHideSuffix) {
+          setState(() {});
+        }
+      });
+    }
+  }
 }

@@ -108,7 +108,7 @@
   "an_error_occurred_while_logging_in": "حصل خطأ اثناء تسجيل الدخول",
   "there_is_no_user_registered": "لا يوجد مستخدم مسجل برقم الجوال المدخل",
   "there_is_a_registered_user": "يوجد مستخدم مسجل برقم الجوال المدخل",
-  "do_you_have_an_account": "هل لديك حساب؟",
+  "do_you_have_an_account": "لديك حساب؟",
   "salon_location": "موقع الصالون",
   "the_entered_otp_is_invalid": "رمز التحقق الذي تم إدخاله خطأ",
   "please_enter_otp": "الرجاء إدخال رمز التحقق",
@@ -458,7 +458,7 @@
   "go_to_the_latest_change": "انتقل إلى التغيير الأخير",
   "contract_change": "تغيير العقد",
   "or_you_can_use": "أو يمكنك إستخدام",
-  "password": "كلمة مرور",
+  "password": "كلمة المرور",
   "welcome_back": "أهلا بك من جديد",
   "change_theme": "تغيير نمط الألوان",
   "january": "يناير",
@@ -492,5 +492,8 @@
   "join_to_more_than": "انضم إلى أكثر من",
   "trusted_salons_in_sharik": "صالون وثقوا في شريك",
   "salon_logo": "شعار الصالون",
-  "please_enter_your_salon_name": "الرجاء إدخال اسم الصالون"
+  "please_enter_your_salon_name": "الرجاء إدخال اسم الصالون",
+  "salon_location_on_map": "موقع الصالون على الخريطة",
+  "attach_the_commercial_register": "إرفاق السجل التجاري",
+  "by_registering_you_agree_to": "بالتسجيل فإنك توافق على"
 }

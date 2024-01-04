@@ -107,6 +107,9 @@ final class AppTheme {
     elevatedButtonTheme: ElevatedButtonThemeData(
       style: ButtonStyle(
         shadowColor: MaterialStateProperty.all(Colors.transparent),
+        minimumSize: MaterialStateProperty.all<Size>(
+          const Size(double.infinity, kButtonHeight),
+        ),
         shape: MaterialStateProperty.all<RoundedRectangleBorder>(
           RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(kRadius),

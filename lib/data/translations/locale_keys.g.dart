@@ -495,5 +495,8 @@ abstract class  LocaleKeys {
   static const trusted_salons_in_sharik = 'trusted_salons_in_sharik';
   static const salon_logo = 'salon_logo';
   static const please_enter_your_salon_name = 'please_enter_your_salon_name';
+  static const salon_location_on_map = 'salon_location_on_map';
+  static const attach_the_commercial_register = 'attach_the_commercial_register';
+  static const by_registering_you_agree_to = 'by_registering_you_agree_to';
 
 }

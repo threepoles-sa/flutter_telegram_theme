@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:auto_route/annotations.dart';
 import 'package:easy_localization/easy_localization.dart' hide TextDirection;
+import 'package:file_picker/file_picker.dart';
 import 'package:flag/flag.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -9,6 +10,7 @@ import 'package:geocoding/geocoding.dart';
 import 'package:get_it/get_it.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:printing/printing.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/base/api_base.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
@@ -16,11 +18,13 @@ import 'package:salon_template/data/extensions/color_x.dart';
 import 'package:salon_template/data/models/place_geometry.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
+import 'package:salon_template/global.dart';
 import 'package:salon_template/modules/authentication/register/cubit/register_cubit.dart';
 import 'package:salon_template/routes/app_router.dart';
 import 'package:salon_template/widgets/borderless_text_field.dart';
 import 'package:salon_template/widgets/clear_widget.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
+import 'package:syncfusion_flutter_pdfviewer/pdfviewer.dart';
 
 @RoutePage()
 class RegisterView extends StatelessWidget {
@@ -32,6 +36,7 @@ class RegisterView extends StatelessWidget {
   final FocusNode _nameFocusNode = FocusNode();
   final FocusNode _phoneFocusNode = FocusNode();
   final FocusNode _passwordFocusNode = FocusNode();
+  bool isPickedRegisterPhoto = false;
 
   RegisterView({super.key});
 
@@ -49,20 +54,28 @@ class RegisterView extends StatelessWidget {
   }
 
   Future<void> _loadCommercialRegister(BuildContext context) async {
-    final ImagePicker picker = ImagePicker();
-
-    final XFile? pickedFile = await picker.pickImage(
-      source: ImageSource.gallery,
+    // Pick a single file
+    FilePickerResult? result = await FilePicker.platform.pickFiles(
+      type: FileType.custom,
+      allowedExtensions: <String>['pdf', 'jpg', 'png'],
     );
+    final PlatformFile? pickedFile = result?.files.first;
+
+    // Update picked file type
+    if (pickedFile?.extension == 'pdf') {
+      isPickedRegisterPhoto = false;
+    } else {
+      isPickedRegisterPhoto = true;
+    }
 
     if (pickedFile != null) {
-      final File file = File(pickedFile.path);
+      final File file = File(pickedFile.path ?? '');
       context.read<RegisterCubit>().commercialRegisterChanged(file);
     }
   }
 
   Future<void> updateAddress(BuildContext context) async {
-    final List<Placemark> placemarks = <Placemark>[];
+    List<Placemark> placemarks = <Placemark>[];
     PlaceGeometry placeGeometry = PlaceGeometry(
       latitude: 24.774265,
       longitude: 46.738586,
@@ -70,13 +83,13 @@ class RegisterView extends StatelessWidget {
 
     await context.appRouter
         .push(const PlacePickerRoute())
-        .then((dynamic value) {
+        .then((dynamic value) async {
       if (value != null) {
-        placeGeometry = (value as PlaceGeometry);
-        placeGeometry
+        placeGeometry = value as PlaceGeometry;
+        await placeGeometry
             .getPlacemark(context.languageCode)
             .then((List<Placemark> value) {
-          placemarks.addAll(value);
+          placemarks = value;
         });
       }
     });
@@ -97,7 +110,9 @@ class RegisterView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final TextTheme textTheme = context.textTheme;
+    final ThemeData appTheme = context.appTheme;
+    final TextTheme textTheme = appTheme.textTheme;
+
     return Scaffold(
       body: BlocProvider<RegisterCubit>(
         create: (BuildContext context) => RegisterCubit(
@@ -169,7 +184,7 @@ class RegisterView extends StatelessWidget {
                                 : null,
                             child: state.salonLogo == null
                                 ? const Icon(
-                                    Icons.add_a_photo,
+                                    Icons.add_photo_alternate_outlined,
                                     color: kLightGrayColor,
                                   )
                                 : null,
@@ -194,43 +209,51 @@ class RegisterView extends StatelessWidget {
                 // Salon name
                 Padding(
                   padding: const EdgeInsets.symmetric(vertical: 8.0),
-                  child: BorderlessTextField(
-                    focusNode: _nameFocusNode,
-                    controller: _nameController,
-                    textInputAction: TextInputAction.next,
-                    labelWidget: Row(
-                      children: <Widget>[
-                        Text(
-                          LocaleKeys.salon_name.tr(),
-                          style: textTheme.bodyLarge?.copyWith(
-                            color: kDarkWhiteColor,
+                  child: BlocBuilder<RegisterCubit, RegisterState>(
+                    builder: (BuildContext context, RegisterState state) =>
+                        BorderlessTextField(
+                      focusNode: _nameFocusNode,
+                      controller: _nameController,
+                      textInputAction: TextInputAction.next,
+                      autoHideSuffix: true,
+                      labelWidget: Row(
+                        children: <Widget>[
+                          Text(
+                            LocaleKeys.salon_name.tr(),
+                            style: textTheme.bodyLarge?.copyWith(
+                              color: kDarkWhiteColor,
+                            ),
                           ),
-                        ),
-                        Text(
-                          ' *',
-                          style: textTheme.bodyLarge?.copyWith(
-                            color: kRedColor,
+                          Text(
+                            ' *',
+                            style: textTheme.bodyLarge?.copyWith(
+                              color: kRedColor,
+                            ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
+                      suffixWidget: Center(
+                        child: _nameController.text.isNotEmpty
+                            ? GestureDetector(
+                                onTap: () {
+                                  _nameController.clear();
+                                  context
+                                      .read<RegisterCubit>()
+                                      .updateSalonName('');
+                                },
+                                child: const ClearWidget(),
+                              )
+                            : kEmptyIcon,
+                      ),
+                      onChanged: (String value) =>
+                          context.read<RegisterCubit>().updateSalonName(value),
+                      validator: (String? value) {
+                        if (value == null || value.isEmpty) {
+                          return LocaleKeys.please_enter_your_salon_name.tr();
+                        }
+                        return null;
+                      },
                     ),
-                    suffixWidget: Center(
-                      child: _nameFocusNode.hasFocus &&
-                              _nameController.text.isNotEmpty
-                          ? GestureDetector(
-                              onTap: () => _phoneController.clear(),
-                              child: const ClearWidget(),
-                            )
-                          : kEmptyIcon,
-                    ),
-                    onChanged: (String value) =>
-                        context.read<RegisterCubit>().updateSalonName(value),
-                    validator: (String? value) {
-                      if (value == null || value.isEmpty) {
-                        return LocaleKeys.please_enter_your_salon_name.tr();
-                      }
-                      return null;
-                    },
                   ),
                 ),
 
@@ -247,6 +270,7 @@ class RegisterView extends StatelessWidget {
                         textInputAction: TextInputAction.next,
                         keyboardType: TextInputType.phone,
                         maxLength: 9,
+                        autoHideSuffix: true,
                         inputFormatters: kPhoneNumberFormatter,
                         labelWidget: Row(
                           mainAxisSize: MainAxisSize.min,
@@ -304,10 +328,14 @@ class RegisterView extends StatelessWidget {
                           ),
                         ),
                         suffixWidget: Center(
-                          child: _phoneFocusNode.hasFocus &&
-                                  _phoneController.text.isNotEmpty
+                          child: _phoneController.text.isNotEmpty
                               ? GestureDetector(
-                                  onTap: () => _phoneController.clear(),
+                                  onTap: () {
+                                    _phoneController.clear();
+                                    context
+                                        .read<RegisterCubit>()
+                                        .validatePhoneNumber('');
+                                  },
                                   child: const ClearWidget(),
                                 )
                               : kEmptyIcon,
@@ -334,12 +362,19 @@ class RegisterView extends StatelessWidget {
                 // Location picker
                 Padding(
                   padding: const EdgeInsets.symmetric(vertical: 8.0),
-                  child: GestureDetector(
-                    onTap: () => updateAddress(context),
-                    child: BlocBuilder<RegisterCubit, RegisterState>(
-                      builder: (BuildContext context, RegisterState state) =>
-                          SizedBox(
-                        height: 60,
+                  child: BlocBuilder<RegisterCubit, RegisterState>(
+                    buildWhen: (RegisterState previous, RegisterState current) {
+                      logger.i(
+                          previous.placeGeometry != current.placeGeometry ||
+                              previous.address != current.address);
+                      return previous.placeGeometry != current.placeGeometry ||
+                          previous.address != current.address;
+                    },
+                    builder: (BuildContext context, RegisterState state) =>
+                        GestureDetector(
+                      onTap: () => updateAddress(context),
+                      child: SizedBox(
+                        height: 80,
                         width: double.maxFinite,
                         child: ClipRRect(
                           borderRadius: kDefaultRadius,
@@ -362,7 +397,7 @@ class RegisterView extends StatelessWidget {
                                 ),
                               ),
                               Container(
-                                height: 60,
+                                height: 80,
                                 decoration: BoxDecoration(
                                   color: kBlackColor.withOpacity2,
                                 ),
@@ -371,20 +406,71 @@ class RegisterView extends StatelessWidget {
                                   child: ClipRRect(
                                     borderRadius: BorderRadius.circular(300),
                                     child: Container(
-                                      height: 36,
+                                      constraints: const BoxConstraints(
+                                        minHeight: 36,
+                                        maxHeight: 56,
+                                      ),
                                       padding: const EdgeInsets.symmetric(
-                                        vertical: 6,
+                                        vertical: 0,
                                         horizontal: 16,
+                                      ),
+                                      margin: const EdgeInsets.symmetric(
+                                        horizontal: 0,
                                       ),
                                       decoration: const BoxDecoration(
                                         color: kWhiteColor,
                                       ),
-                                      child: Text(
-                                        LocaleKeys.salon_location_on_map.tr(),
-                                        textAlign: TextAlign.center,
-                                        style: textTheme.bodyLarge
-                                            ?.copyWith(color: kDarkWhiteColor),
-                                      ),
+                                      child: state.address == null
+                                          ? Column(
+                                            mainAxisAlignment: MainAxisAlignment.center,
+                                            mainAxisSize: MainAxisSize.min,
+                                            children: <Widget>[
+                                              Text(
+                                                  LocaleKeys.salon_location_on_map
+                                                      .tr(),
+                                                  textAlign: TextAlign.center,
+                                                  style:
+                                                      textTheme.bodyLarge?.copyWith(
+                                                    color: kDarkWhiteColor,
+                                                  ),
+                                                ),
+                                            ],
+                                          )
+                                          : Column(
+                                              mainAxisAlignment:
+                                                  MainAxisAlignment.center,
+                                              crossAxisAlignment:
+                                                  CrossAxisAlignment.start,
+                                              mainAxisSize: MainAxisSize.min,
+                                              children: <Widget>[
+                                                Padding(
+                                                  padding:
+                                                      const EdgeInsets.only(
+                                                    bottom: 3,
+                                                  ),
+                                                  child: Text(
+                                                    state.address?.locality ??
+                                                        '',
+                                                    style: textTheme.bodyLarge,
+                                                  ),
+                                                ),
+                                                Padding(
+                                                  padding: const EdgeInsets.only(
+                                                    bottom: 4,
+                                                  ),
+                                                  child: Text(
+                                                    state.address?.street ?? '',
+                                                    textAlign: TextAlign.center,
+                                                    overflow:
+                                                        TextOverflow.ellipsis,
+                                                    style: textTheme.bodySmall
+                                                        ?.copyWith(
+                                                      color: kDarkWhiteColor,
+                                                    ),
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
                                     ),
                                   ),
                                 ),
@@ -393,6 +479,174 @@ class RegisterView extends StatelessWidget {
                           ),
                         ),
                       ),
+                    ),
+                  ),
+                ),
+
+                // Commercial register
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 8.0),
+                  child: BlocBuilder<RegisterCubit, RegisterState>(
+                    builder: (BuildContext context, RegisterState state) =>
+                        state.commercialRegister == null
+                            ? ElevatedButton(
+                                onPressed: () =>
+                                    _loadCommercialRegister(context),
+                                style: appTheme.elevatedButtonTheme.style
+                                    ?.copyWith(
+                                  backgroundColor: MaterialStateProperty.all(
+                                    kLighterGrayColor,
+                                  ),
+                                ),
+                                child: Row(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: <Widget>[
+                                    const Icon(
+                                      Icons.file_copy_outlined,
+                                      color: kGrayColor,
+                                    ),
+                                    Padding(
+                                      padding: const EdgeInsetsDirectional.only(
+                                        start: 8,
+                                      ),
+                                      child: Text(
+                                        LocaleKeys.commercial_register.tr(),
+                                        style: textTheme.bodyLarge?.copyWith(
+                                          color: kGrayColor,
+                                          fontWeight: FontWeight.w500,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              )
+                            : GestureDetector(
+                                behavior: HitTestBehavior.opaque,
+                                onTap: () => _loadCommercialRegister(context),
+                                child: Stack(
+                                  children: <Widget>[
+                                    // Image file
+                                    ClipRRect(
+                                      borderRadius: kDefaultRadius,
+                                      child: isPickedRegisterPhoto
+                                          ? Image(
+                                              image: FileImage(
+                                                state.commercialRegister!,
+                                              ),
+                                            )
+                                          : SizedBox(
+                                              height: 200,
+                                              child: SfPdfViewer.file(
+                                                state.commercialRegister!,
+                                                canShowScrollHead: false,
+                                                canShowScrollStatus: false,
+                                                canShowPaginationDialog: false,
+                                                pageLayoutMode:
+                                                    PdfPageLayoutMode.single,
+                                              ),
+                                            ),
+                                    ),
+
+                                    // Remove button
+                                    Align(
+                                      alignment: AlignmentDirectional.topEnd,
+                                      child: GestureDetector(
+                                        behavior: HitTestBehavior.opaque,
+                                        onTap: () => context
+                                            .read<RegisterCubit>()
+                                            .commercialRegisterChanged(null),
+                                        child: Container(
+                                          margin: const EdgeInsets.all(8),
+                                          decoration: BoxDecoration(
+                                            color: kLighterGrayColor,
+                                            borderRadius:
+                                                BorderRadius.circular(100),
+                                          ),
+                                          child: const Padding(
+                                            padding: EdgeInsets.all(8.0),
+                                            child: Icon(
+                                              Icons.delete_forever_outlined,
+                                              color: kRedColor,
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                  ),
+                ),
+
+                // Password
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 8.0),
+                  child: BlocBuilder<RegisterCubit, RegisterState>(
+                    builder: (BuildContext context, RegisterState state) =>
+                        BorderlessTextField(
+                      focusNode: _passwordFocusNode,
+                      controller: _passwordController,
+                      textInputAction: TextInputAction.next,
+                      keyboardType: TextInputType.visiblePassword,
+                      isTextObscure: state.isPasswordVisible,
+                      labelWidget: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: <Widget>[
+                          Text(
+                            LocaleKeys.password.tr(),
+                            style: textTheme.bodyLarge?.copyWith(
+                              color: kGrayColor,
+                            ),
+                          ),
+
+                          // Red asterisk
+                          const Text(
+                            ' *',
+                            style: TextStyle(
+                              color: kRedColor,
+                              fontSize: 16,
+                            ),
+                          ),
+                        ],
+                      ),
+                      suffixWidget: Padding(
+                        padding: const EdgeInsetsDirectional.only(end: 6),
+                        child: state.isPasswordVisible
+                            ? GestureDetector(
+                                behavior: HitTestBehavior.opaque,
+                                onTap: () => context
+                                    .read<RegisterCubit>()
+                                    .changePasswordVisibility(),
+                                child: const Icon(
+                                  Icons.visibility_outlined,
+                                  color: kBlackColor,
+                                ),
+                              )
+                            : GestureDetector(
+                                behavior: HitTestBehavior.opaque,
+                                onTap: () => context
+                                    .read<RegisterCubit>()
+                                    .changePasswordVisibility(),
+                                child: const Icon(
+                                  Icons.visibility_off_outlined,
+                                  color: kBlackColor,
+                                ),
+                              ),
+                      ),
+                      onChanged: (String value) =>
+                          context.read<RegisterCubit>().validatePhoneNumber(
+                                '966$value',
+                              ),
+                      validator: (String? value) {
+                        if (value == null ||
+                            value.isEmpty ||
+                            value.length < 9) {
+                          return LocaleKeys
+                              .you_must_enter_the_phone_number_correctly
+                              .tr();
+                        }
+                        return null;
+                      },
                     ),
                   ),
                 ),
@@ -415,6 +669,67 @@ class RegisterView extends StatelessWidget {
                           state.requestStatus.isLoading,
                     ),
                   ),
+                ),
+
+                // Terms and conditions
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 14.0),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: <Widget>[
+                      Text(
+                        '${LocaleKeys.by_registering_you_agree_to.tr()} ',
+                        style: textTheme.bodyMedium?.copyWith(
+                          color: kBlackColor,
+                        ),
+                      ),
+                      GestureDetector(
+                        onTap: () {
+                          // TODO: Add terms and conditions
+                        },
+                        child: Text(
+                          LocaleKeys.terms_and_conditions.tr(),
+                          style: textTheme.bodyMedium?.copyWith(
+                            decoration: TextDecoration.underline,
+                            color: kBlackColor,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+
+                // Already have an account
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 50.0),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: <Widget>[
+                      Text(
+                        '${LocaleKeys.do_you_have_an_account.tr()} ',
+                        style: textTheme.bodyMedium?.copyWith(
+                          color: kBlackColor,
+                        ),
+                      ),
+                      GestureDetector(
+                        onTap: () => context.appRouter.pop(),
+                        child: Text(
+                          LocaleKeys.login.tr(),
+                          style: textTheme.bodyMedium?.copyWith(
+                            decoration: TextDecoration.underline,
+                            color: kBlackColor,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+
+                // Free space
+                const SizedBox(
+                  height: 60,
                 ),
               ],
             ),

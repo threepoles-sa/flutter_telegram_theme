@@ -65,8 +65,11 @@ class PlacePickerView extends StatelessWidget {
                         ) {
                           if (snapshot.connectionState ==
                               ConnectionState.waiting) {
-                            return const Center(
-                              child: CircularProgressIndicator(),
+                            return const Padding(
+                              padding: EdgeInsets.only(top: 20.0),
+                              child: Center(
+                                child: CircularProgressIndicator(),
+                              ),
                             );
                           }
 

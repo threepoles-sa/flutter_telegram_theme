@@ -106,7 +106,7 @@
   "an_error_occurred_while_logging_in": "An error occurred while logging in",
   "there_is_no_user_registered": "There is no user registered",
   "there_is_a_registered_user": "There is a registered user with the entered phone number",
-  "do_you_have_an_account": "Do you have an account?",
+  "do_you_have_an_account": "You have an account?",
   "salon_location": "salon location",
   "the_entered_otp_is_invalid": "The verification code was entered incorrectly",
   "please_enter_otp": "Please enter OTP code",
@@ -491,5 +491,8 @@
   "join_to_more_than": "Join more than",
   "trusted_salons_in_sharik": "salons they trusted Sharik",
   "salon_logo": "Salon logo",
-  "please_enter_your_salon_name": "Please enter your salon name"
+  "please_enter_your_salon_name": "Please enter your salon name",
+  "salon_location_on_map": "Salon location on map",
+  "attach_the_commercial_register": "Attach the commercial register",
+  "by_registering_you_agree_to": "By registering, you agree to"
 }
