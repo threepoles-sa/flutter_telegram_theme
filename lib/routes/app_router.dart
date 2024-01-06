@@ -1,5 +1,6 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
+import 'package:google_maps_flutter_platform_interface/src/types/location.dart';
 import 'package:salon_template/modules/app/intro_view.dart';
 
 import 'package:salon_template/modules/authentication/login/login_view.dart';

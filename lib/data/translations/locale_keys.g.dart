@@ -498,5 +498,8 @@ abstract class  LocaleKeys {
   static const salon_location_on_map = 'salon_location_on_map';
   static const attach_the_commercial_register = 'attach_the_commercial_register';
   static const by_registering_you_agree_to = 'by_registering_you_agree_to';
+  static const please_enter_a_password_that_is_not_less_than_6_characters = 'please_enter_a_password_that_is_not_less_than_6_characters';
+  static const you_should_attache_commercial_register = 'you_should_attache_commercial_register';
+  static const you_should_select_salon_location_on_map = 'you_should_select_salon_location_on_map';
 
 }

@@ -494,5 +494,8 @@
   "please_enter_your_salon_name": "Please enter your salon name",
   "salon_location_on_map": "Salon location on map",
   "attach_the_commercial_register": "Attach the commercial register",
-  "by_registering_you_agree_to": "By registering, you agree to"
+  "by_registering_you_agree_to": "By registering, you agree to",
+  "please_enter_a_password_that_is_not_less_than_6_characters": "Please enter a password that is not less than 6 characters",
+  "you_should_attache_commercial_register": "You should attach the commercial register",
+  "you_should_select_salon_location_on_map": "You should select salon location on map"
 }

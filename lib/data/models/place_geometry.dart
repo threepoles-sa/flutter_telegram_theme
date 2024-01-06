@@ -2,6 +2,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter_google_maps_webservices/src/places.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:geocoding/geocoding.dart';
+import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:google_maps_place_picker_mb/google_maps_place_picker.dart';
 import 'package:salon_template/data/models/period.dart';
 import 'package:salon_template/data/models/week_day.dart';
@@ -27,6 +28,8 @@ class PlaceGeometry with _$PlaceGeometry {
 
   factory PlaceGeometry.fromJson(Map<String, Object?> json) =>
       _$PlaceGeometryFromJson(json);
+
+  LatLng get getLatLng => LatLng(latitude, longitude);
 
   Future<String?> getReadableAddress(String languageCode) async {
     if (address != '') {

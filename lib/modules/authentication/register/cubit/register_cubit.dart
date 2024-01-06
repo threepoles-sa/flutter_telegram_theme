@@ -1,12 +1,17 @@
 import 'dart:io';
 
 import 'package:bloc/bloc.dart';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:equatable/equatable.dart';
+import 'package:flutter/material.dart';
 import 'package:geocoding/geocoding.dart';
+import 'package:salon_template/data/extensions/int_x.dart';
 import 'package:salon_template/data/models/place_geometry.dart';
 import 'package:salon_template/data/models/request_status.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
+import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/global.dart';
+import 'package:salon_template/helper/custom_snack_bar.dart';
 
 part 'register_state.dart';
 
@@ -21,28 +26,14 @@ class RegisterCubit extends Cubit<RegisterState> {
   void salonLogoChanged(File salonLogo) =>
       emit(state.copyWith(salonLogo: salonLogo));
 
-  void updateSalonName(String salonName) {
-    emit(state.copyWith(salonName: salonName));
-  }
+  void updateSalonName(String salonName) =>
+      emit(state.copyWith(salonName: salonName));
 
-  /// If the phone number is valid, the button will be enabled, otherwise it will be disabled.
-  void validatePhoneNumber(String phoneNumber) {
-    if (phoneNumber.length == 12) {
-      emit(
-        state.copyWith(
-          requestStatus: RequestStatus.ready,
-          phoneNumber: phoneNumber,
-        ),
-      );
-    } else {
-      emit(
-        state.copyWith(
-          requestStatus: RequestStatus.initial,
-          phoneNumber: phoneNumber,
-        ),
-      );
-    }
-  }
+  void updatePhoneNumber(String phoneNumber) =>
+      emit(state.copyWith(phoneNumber: phoneNumber));
+
+  void updatePassword(String password) =>
+      emit(state.copyWith(password: password));
 
   /// Load commercial register
   ///
@@ -68,10 +59,106 @@ class RegisterCubit extends Cubit<RegisterState> {
         ),
       );
 
+  /// Change password visibility
+  void changePasswordVisibility() =>
+      emit(state.copyWith(isPasswordVisible: !state.isPasswordObscure));
+
+  /// Validate salon name
+  void validateSalonName(String? salonName) {
+    if (salonName == null || salonName.length <= 3) {
+      emit(
+        state.copyWith(
+          isSalonNameValid: false,
+          salonName: salonName,
+        ),
+      );
+    } else {
+      emit(
+        state.copyWith(
+          isSalonNameValid: true,
+          salonName: salonName,
+        ),
+      );
+    }
+  }
+
+  /// If the phone number is valid, the button will be enabled, otherwise it will be disabled.
+  void validatePhoneNumber(String? phoneNumber) {
+    if (phoneNumber == null || phoneNumber.length < 12) {
+      emit(
+        state.copyWith(
+          isPhoneNumberValid: false,
+          phoneNumber: phoneNumber,
+        ),
+      );
+    } else {
+      emit(
+        state.copyWith(
+          isPhoneNumberValid: true,
+          phoneNumber: phoneNumber,
+        ),
+      );
+    }
+  }
+
+  /// Validate password
+  void validatePassword(String? password) {
+    if (password == null || password.length < 6) {
+      emit(
+        state.copyWith(
+          isPasswordValid: false,
+          password: password,
+        ),
+      );
+    } else {
+      emit(
+        state.copyWith(
+          isPasswordValid: true,
+          password: password,
+        ),
+      );
+    }
+  }
+
+  /// Update current focus node.
+  /// if [currentFocusNode] is null, the current focus node will be cleared.
+  void updateCurrentFocusNode(String? currentFocusNode) => emit(
+        state.copyWith(
+          currentFocusNode: currentFocusNode,
+          clearCurrentFocusNode: currentFocusNode == null,
+        ),
+      );
+
   /// Register salon
-  Future<void> registerSalon() async {
-    state.requestStatus = RequestStatus.loading;
-    emit(state);
+  Future<void> registerSalon(BuildContext context) async {
+    if (!state.isFormValid) {
+      String message = '';
+
+      /// There is an error in the form. Check if salon name, phone number and password are valid.
+      validatePassword(state.password);
+      validatePhoneNumber(state.phoneNumber);
+      validateSalonName(state.salonName);
+
+      /// There is an error in the form. Check if commercial register and location are valid.
+      if (state.commercialRegister == null) {
+        message = '* ${LocaleKeys.you_should_attache_commercial_register.tr()}';
+      }
+      if(state.address == null) {
+        message = '$message\n* ${LocaleKeys.you_should_select_salon_location_on_map.tr()}';
+      }
+
+      if(message.isNotEmpty) {
+        CustomSnackBar.warning(context, message: message, duration: 10.seconds);
+      }
+
+      return;
+    }
+
+    emit(
+      state.copyWith(
+        requestStatus: RequestStatus.loading,
+      ),
+    );
     try {
       //TODO: Register salon
       // await _userRepository.register(
@@ -81,17 +168,17 @@ class RegisterCubit extends Cubit<RegisterState> {
       //   salonLogo: state.salonLogo!,
       //   commercialRegister: state.commercialRegister!,
       // );
-      state.requestStatus = RequestStatus.success;
-      emit(state);
+      emit(
+        state.copyWith(
+          requestStatus: RequestStatus.success,
+        ),
+      );
     } catch (e) {
-      state.requestStatus = RequestStatus.failure;
-      emit(state);
+      emit(
+        state.copyWith(
+          requestStatus: RequestStatus.failure,
+        ),
+      );
     }
   }
-
-  /// Change password visibility
-  void changePasswordVisibility() =>
-      emit(state.copyWith(isPasswordVisible: !state.isPasswordVisible));
-
-  /// Check if the form is valid
 }

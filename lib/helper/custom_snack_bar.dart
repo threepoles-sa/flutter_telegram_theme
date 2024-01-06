@@ -24,7 +24,7 @@ final class CustomSnackBar {
     required BuildContext context,
     required String message,
     Icon? icon,
-    Duration duration = const Duration(seconds: 2),
+    Duration duration = const Duration(seconds: 3),
     SnackPosition snackPosition = SnackPosition.top,
     Color backgroundColor = kPrimaryColorBrighter,
     Color messageColor = kBlackColor,
@@ -40,7 +40,7 @@ final class CustomSnackBar {
       backgroundColor: backgroundColor,
       margin: const EdgeInsets.all(14),
       borderRadius: 14,
-      duration: const Duration(seconds: 3),
+      duration: duration,
     ).show();
   }
 
@@ -55,7 +55,7 @@ final class CustomSnackBar {
   static void error(
     BuildContext context, {
     String? message,
-    Duration duration = const Duration(seconds: 6),
+    Duration duration = const Duration(seconds: 3),
     SnackPosition? snackPosition,
   }) =>
       show(
@@ -80,7 +80,7 @@ final class CustomSnackBar {
   static void successful(
     BuildContext context, {
     required String message,
-    Duration duration = const Duration(seconds: 6),
+    Duration duration = const Duration(seconds: 3),
     SnackPosition? snackPosition,
   }) =>
       show(

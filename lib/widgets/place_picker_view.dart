@@ -14,11 +14,11 @@ import 'package:salon_template/global.dart';
 
 @RoutePage()
 class PlacePickerView extends StatelessWidget {
-  final LatLng initialPosition;
+  final LatLng? initialPosition;
 
   const PlacePickerView({
     super.key,
-    this.initialPosition = const LatLng(24.713843, 46.762483),
+    this.initialPosition,
   });
 
   @override
@@ -28,9 +28,9 @@ class PlacePickerView extends StatelessWidget {
     return Scaffold(
       body: PlacePicker(
         apiKey: Env.googleMapsApiKeyAndroid,
-        initialPosition: initialPosition,
+        initialPosition: initialPosition ?? const LatLng(24.713843, 46.762483),
         enableMyLocationButton: true,
-        useCurrentLocation: true,
+        useCurrentLocation: initialPosition == null ? true : false,
         initialMapType: MapType.terrain,
         desiredLocationAccuracy: LocationAccuracy.high,
         autocompleteLanguage: context.languageCode,

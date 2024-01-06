@@ -57,9 +57,14 @@ abstract class _$AppRouter extends RootStackRouter {
       );
     },
     PlacePickerRoute.name: (routeData) {
+      final args = routeData.argsAs<PlacePickerRouteArgs>(
+          orElse: () => const PlacePickerRouteArgs());
       return AutoRoutePage<dynamic>(
         routeData: routeData,
-        child: const PlacePickerView(),
+        child: PlacePickerView(
+          key: args.key,
+          initialPosition: args.initialPosition,
+        ),
       );
     },
     RegisterRoute.name: (routeData) {
@@ -187,16 +192,40 @@ class OtpRouteArgs {
 
 /// generated route for
 /// [PlacePickerView]
-class PlacePickerRoute extends PageRouteInfo<void> {
-  const PlacePickerRoute({List<PageRouteInfo>? children})
-      : super(
+class PlacePickerRoute extends PageRouteInfo<PlacePickerRouteArgs> {
+  PlacePickerRoute({
+    Key? key,
+    LatLng? initialPosition,
+    List<PageRouteInfo>? children,
+  }) : super(
           PlacePickerRoute.name,
+          args: PlacePickerRouteArgs(
+            key: key,
+            initialPosition: initialPosition,
+          ),
           initialChildren: children,
         );
 
   static const String name = 'PlacePickerRoute';
 
-  static const PageInfo<void> page = PageInfo<void>(name);
+  static const PageInfo<PlacePickerRouteArgs> page =
+      PageInfo<PlacePickerRouteArgs>(name);
+}
+
+class PlacePickerRouteArgs {
+  const PlacePickerRouteArgs({
+    this.key,
+    this.initialPosition,
+  });
+
+  final Key? key;
+
+  final LatLng? initialPosition;
+
+  @override
+  String toString() {
+    return 'PlacePickerRouteArgs{key: $key, initialPosition: $initialPosition}';
+  }
 }
 
 /// generated route for

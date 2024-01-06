@@ -352,13 +352,13 @@ class _LoginViewState extends State<LoginView> {
                 children: <Widget>[
                   Text(
                     '${LocaleKeys.you_dont_have_account.tr()} ',
-                    style: textTheme.bodyLarge,
+                    style: textTheme.bodyMedium,
                   ),
                   GestureDetector(
                     onTap: () => appRouter.push(RegisterRoute()),
                     child: Text(
                       LocaleKeys.create_new_account.tr(),
-                      style: textTheme.bodyLarge?.copyWith(
+                      style: textTheme.bodyMedium?.copyWith(
                         decoration: TextDecoration.underline,
                         fontWeight: FontWeight.bold,
                       ),
