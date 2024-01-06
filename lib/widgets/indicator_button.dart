@@ -41,6 +41,7 @@ class IndicatorButton extends StatelessWidget {
       child: Theme(
         data: ThemeData(
           shadowColor: Colors.transparent,
+          splashColor: Colors.transparent,
         ),
         child: ProgressButton(
           progressIndicatorAlignment: MainAxisAlignment.center,
