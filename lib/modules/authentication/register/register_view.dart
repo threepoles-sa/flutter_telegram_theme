@@ -234,7 +234,9 @@ class RegisterView extends StatelessWidget {
                               ),
                         onChanged: (String value) {
                           // Update salon name. to show suffix widget.
-                          context.read<RegisterCubit>().validateSalonName(value);
+                          context
+                              .read<RegisterCubit>()
+                              .validateSalonName(value);
                         },
                         // validator: (String? value) {
                         //   context.read<RegisterCubit>().validateSalonName(value);
@@ -343,7 +345,7 @@ class RegisterView extends StatelessWidget {
                           ),
                           onChanged: (String value) => context
                               .read<RegisterCubit>()
-                              .updatePhoneNumber('966$value'),
+                              .validatePhoneNumber('966$value'),
                           // validator: (String? value) {
                           //   context
                           //       .read<RegisterCubit>()
@@ -677,8 +679,9 @@ class RegisterView extends StatelessWidget {
                                   ),
                                 ),
                         ),
-                        onChanged: (String value) =>
-                            context.read<RegisterCubit>().updatePassword(value),
+                        onChanged: (String value) => context
+                            .read<RegisterCubit>()
+                            .validatePassword(value),
                         // validator: (String? value) {
                         //   context.read<RegisterCubit>().validatePassword(value);
                         //   return null;

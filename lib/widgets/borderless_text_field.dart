@@ -127,19 +127,11 @@ class BorderlessTextField extends StatelessWidget {
               children: <Widget>[
                 Padding(
                   padding: const EdgeInsetsDirectional.only(top: 4.0, start: 4),
-                  child: DefaultTextStyle(
-                    style:
-                        context.textTheme.bodySmall!.copyWith(color: kRedColor),
-                    child: AnimatedTextKit(
-                      totalRepeatCount: 1,
-                      onFinished: () {},
-                      animatedTexts: <AnimatedText>[
-                        TypewriterAnimatedText(
-                          errorText!,
-                          speed: const Duration(milliseconds: 50),
+                  child: Text(
+                    errorText!,
+                    style: context.textTheme.bodySmall?.copyWith(
+                          color: kRedColor,
                         ),
-                      ],
-                    ),
                   ),
                 ),
               ],
