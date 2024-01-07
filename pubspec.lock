@@ -832,9 +832,11 @@ packages:
   google_maps_place_picker_mb:
     dependency: "direct main"
     description:
-      path: "../../google_maps_place_picker_mb"
-      relative: true
-    source: path
+      path: "."
+      ref: search_widget
+      resolved-ref: d9cf96179846e109876ba69be5ee63267a3244b4
+      url: "https://github.com/AHED200/google_maps_place_picker_mb.git"
+    source: git
     version: "3.1.2"
   graphs:
     dependency: transitive
