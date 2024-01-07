@@ -20,12 +20,24 @@ PlaceGeometry _$PlaceGeometryFromJson(Map<String, dynamic> json) {
 
 /// @nodoc
 mixin _$PlaceGeometry {
-// required String geohash,
-  double get latitude =>
-      throw _privateConstructorUsedError; // required String geohash,
+  String get geohash => throw _privateConstructorUsedError;
+  set geohash(String value) => throw _privateConstructorUsedError;
+  double get latitude => throw _privateConstructorUsedError;
   set latitude(double value) => throw _privateConstructorUsedError;
   double get longitude => throw _privateConstructorUsedError;
   set longitude(double value) => throw _privateConstructorUsedError;
+
+  /// Country code top-level domain (ccTLD) of the country/region associated with the place.
+  /// The country code is a two letter value.
+  /// Example: SA
+  String? get countryCode => throw _privateConstructorUsedError;
+
+  /// Country code top-level domain (ccTLD) of the country/region associated with the place.
+  /// The country code is a two letter value.
+  /// Example: SA
+  set countryCode(String? value) => throw _privateConstructorUsedError;
+  String? get cityCode => throw _privateConstructorUsedError;
+  set cityCode(String? value) => throw _privateConstructorUsedError;
   String? get address => throw _privateConstructorUsedError;
   set address(String? value) => throw _privateConstructorUsedError;
 
@@ -41,7 +53,13 @@ abstract class $PlaceGeometryCopyWith<$Res> {
           PlaceGeometry value, $Res Function(PlaceGeometry) then) =
       _$PlaceGeometryCopyWithImpl<$Res, PlaceGeometry>;
   @useResult
-  $Res call({double latitude, double longitude, String? address});
+  $Res call(
+      {String geohash,
+      double latitude,
+      double longitude,
+      String? countryCode,
+      String? cityCode,
+      String? address});
 }
 
 /// @nodoc
@@ -57,11 +75,18 @@ class _$PlaceGeometryCopyWithImpl<$Res, $Val extends PlaceGeometry>
   @pragma('vm:prefer-inline')
   @override
   $Res call({
+    Object? geohash = null,
     Object? latitude = null,
     Object? longitude = null,
+    Object? countryCode = freezed,
+    Object? cityCode = freezed,
     Object? address = freezed,
   }) {
     return _then(_value.copyWith(
+      geohash: null == geohash
+          ? _value.geohash
+          : geohash // ignore: cast_nullable_to_non_nullable
+              as String,
       latitude: null == latitude
           ? _value.latitude
           : latitude // ignore: cast_nullable_to_non_nullable
@@ -70,6 +95,14 @@ class _$PlaceGeometryCopyWithImpl<$Res, $Val extends PlaceGeometry>
           ? _value.longitude
           : longitude // ignore: cast_nullable_to_non_nullable
               as double,
+      countryCode: freezed == countryCode
+          ? _value.countryCode
+          : countryCode // ignore: cast_nullable_to_non_nullable
+              as String?,
+      cityCode: freezed == cityCode
+          ? _value.cityCode
+          : cityCode // ignore: cast_nullable_to_non_nullable
+              as String?,
       address: freezed == address
           ? _value.address
           : address // ignore: cast_nullable_to_non_nullable
@@ -86,7 +119,13 @@ abstract class _$$PlaceGeometryImplCopyWith<$Res>
       __$$PlaceGeometryImplCopyWithImpl<$Res>;
   @override
   @useResult
-  $Res call({double latitude, double longitude, String? address});
+  $Res call(
+      {String geohash,
+      double latitude,
+      double longitude,
+      String? countryCode,
+      String? cityCode,
+      String? address});
 }
 
 /// @nodoc
@@ -100,11 +139,18 @@ class __$$PlaceGeometryImplCopyWithImpl<$Res>
   @pragma('vm:prefer-inline')
   @override
   $Res call({
+    Object? geohash = null,
     Object? latitude = null,
     Object? longitude = null,
+    Object? countryCode = freezed,
+    Object? cityCode = freezed,
     Object? address = freezed,
   }) {
     return _then(_$PlaceGeometryImpl(
+      geohash: null == geohash
+          ? _value.geohash
+          : geohash // ignore: cast_nullable_to_non_nullable
+              as String,
       latitude: null == latitude
           ? _value.latitude
           : latitude // ignore: cast_nullable_to_non_nullable
@@ -113,6 +159,14 @@ class __$$PlaceGeometryImplCopyWithImpl<$Res>
           ? _value.longitude
           : longitude // ignore: cast_nullable_to_non_nullable
               as double,
+      countryCode: freezed == countryCode
+          ? _value.countryCode
+          : countryCode // ignore: cast_nullable_to_non_nullable
+              as String?,
+      cityCode: freezed == cityCode
+          ? _value.cityCode
+          : cityCode // ignore: cast_nullable_to_non_nullable
+              as String?,
       address: freezed == address
           ? _value.address
           : address // ignore: cast_nullable_to_non_nullable
@@ -125,23 +179,37 @@ class __$$PlaceGeometryImplCopyWithImpl<$Res>
 @JsonSerializable()
 class _$PlaceGeometryImpl extends _PlaceGeometry {
   _$PlaceGeometryImpl(
-      {required this.latitude, required this.longitude, this.address})
+      {required this.geohash,
+      required this.latitude,
+      required this.longitude,
+      this.countryCode,
+      this.cityCode,
+      this.address})
       : super._();
 
   factory _$PlaceGeometryImpl.fromJson(Map<String, dynamic> json) =>
       _$$PlaceGeometryImplFromJson(json);
 
-// required String geohash,
+  @override
+  String geohash;
   @override
   double latitude;
   @override
   double longitude;
+
+  /// Country code top-level domain (ccTLD) of the country/region associated with the place.
+  /// The country code is a two letter value.
+  /// Example: SA
+  @override
+  String? countryCode;
+  @override
+  String? cityCode;
   @override
   String? address;
 
   @override
   String toString() {
-    return 'PlaceGeometry(latitude: $latitude, longitude: $longitude, address: $address)';
+    return 'PlaceGeometry(geohash: $geohash, latitude: $latitude, longitude: $longitude, countryCode: $countryCode, cityCode: $cityCode, address: $address)';
   }
 
   @JsonKey(ignore: true)
@@ -160,20 +228,40 @@ class _$PlaceGeometryImpl extends _PlaceGeometry {
 
 abstract class _PlaceGeometry extends PlaceGeometry {
   factory _PlaceGeometry(
-      {required double latitude,
+      {required String geohash,
+      required double latitude,
       required double longitude,
+      String? countryCode,
+      String? cityCode,
       String? address}) = _$PlaceGeometryImpl;
   _PlaceGeometry._() : super._();
 
   factory _PlaceGeometry.fromJson(Map<String, dynamic> json) =
       _$PlaceGeometryImpl.fromJson;
 
-  @override // required String geohash,
-  double get latitude; // required String geohash,
+  @override
+  String get geohash;
+  set geohash(String value);
+  @override
+  double get latitude;
   set latitude(double value);
   @override
   double get longitude;
   set longitude(double value);
+  @override
+
+  /// Country code top-level domain (ccTLD) of the country/region associated with the place.
+  /// The country code is a two letter value.
+  /// Example: SA
+  String? get countryCode;
+
+  /// Country code top-level domain (ccTLD) of the country/region associated with the place.
+  /// The country code is a two letter value.
+  /// Example: SA
+  set countryCode(String? value);
+  @override
+  String? get cityCode;
+  set cityCode(String? value);
   @override
   String? get address;
   set address(String? value);

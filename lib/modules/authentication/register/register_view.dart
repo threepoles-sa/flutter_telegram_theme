@@ -368,6 +368,7 @@ class RegisterView extends StatelessWidget {
                           List<Placemark> placemarks = <Placemark>[];
                           PlaceGeometry placeGeometry = state.placeGeometry ??
                               PlaceGeometry(
+                                geohash: '',
                                 latitude: 24.774265,
                                 longitude: 46.738586,
                               );

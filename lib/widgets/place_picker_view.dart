@@ -1,8 +1,8 @@
 import 'package:auto_route/annotations.dart';
+import 'package:dart_geohash/dart_geohash.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:geocoding_platform_interface/src/models/placemark.dart';
-import 'package:geolocator/geolocator.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:google_maps_place_picker_mb/google_maps_place_picker.dart';
 import 'package:salon_template/constants/app_constants.dart';
@@ -10,6 +10,7 @@ import 'package:salon_template/constants/env.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/models/place_geometry.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
+import 'package:salon_template/global.dart';
 
 @RoutePage()
 class PlacePickerView extends StatelessWidget {
@@ -24,25 +25,31 @@ class PlacePickerView extends StatelessWidget {
   Widget build(BuildContext context) {
     final TextTheme textTheme = context.textTheme;
 
-    return Scaffold(
-      body: PlacePicker(
-        apiKey: Env.googleMapsApiKeyAndroid,
-        initialPosition: initialPosition ?? const LatLng(24.713843, 46.762483),
-        enableMyLocationButton: true,
-        useCurrentLocation: initialPosition == null ? true : false,
-        initialMapType: MapType.terrain,
-        desiredLocationAccuracy: LocationAccuracy.high,
-        autocompleteLanguage: context.languageCode,
-        hidePlaceDetailsWhenDraggingPin: false,
-        usePlaceDetailSearch: true,
-        forceSearchOnZoomChanged: true,
-        selectedPlaceWidgetBuilder: (
-          BuildContext context,
-          PickResult? pickResult,
-          SearchingState state,
-          bool isSearchBarFocused,
-        ) =>
-            Align(
+    return PlacePicker(
+      apiKey: Env.googleMapsApiKeyAndroid,
+      initialPosition: initialPosition ?? const LatLng(24.713843, 46.762483),
+      enableMyLocationButton: false,
+      enableMapTypeButton: false,
+      useCurrentLocation: initialPosition == null ? true : false,
+      initialMapType: MapType.terrain,
+      autocompleteLanguage: context.languageCode,
+      hidePlaceDetailsWhenDraggingPin: false,
+      usePlaceDetailSearch: true,
+      forceSearchOnZoomChanged: true,
+      resizeToAvoidBottomInset: false,
+      selectedPlaceWidgetBuilder: (
+        BuildContext context,
+        PickResult? pickResult,
+        SearchingState state,
+        bool isSearchBarFocused,
+      ) {
+        // Extract geo hash from lat & lng
+        GeoHasher geoHasher = GeoHasher();
+        final String geohash = geoHasher.encode(
+          pickResult?.geometry?.location.lng ?? 0,
+          pickResult?.geometry?.location.lng ?? 0,
+        );
+        return Align(
           alignment: Alignment.bottomCenter,
           child: Container(
             width: MediaQuery.of(context).size.width,
@@ -60,6 +67,7 @@ class PlacePickerView extends StatelessWidget {
                     children: <Widget>[
                       FutureBuilder<List<Placemark>>(
                         future: PlaceGeometry(
+                          geohash: geohash,
                           latitude: pickResult.geometry?.location.lat ?? 0,
                           longitude: pickResult.geometry?.location.lng ?? 0,
                           address: pickResult.formattedAddress,
@@ -77,7 +85,6 @@ class PlacePickerView extends StatelessWidget {
                               ),
                             );
                           }
-
                           final Placemark? placemark = snapshot.data?.first;
 
                           return ListTile(
@@ -101,13 +108,40 @@ class PlacePickerView extends StatelessWidget {
                       Padding(
                         padding: const EdgeInsets.all(8.0),
                         child: ElevatedButton(
-                          onPressed: () async => context.appRouter.pop(
-                            PlaceGeometry(
-                              latitude: pickResult.geometry?.location.lat ?? 0,
-                              longitude: pickResult.geometry?.location.lng ?? 0,
-                              address: pickResult.formattedAddress,
-                            ),
-                          ),
+                          onPressed: () async {
+                            logger.i(pickResult.id);
+                            logger.i(pickResult.name);
+                            logger.i(pickResult.formattedAddress);
+                            logger.i(pickResult.geometry);
+                            logger.i(pickResult.adrAddress);
+                            logger.i(
+                              'Opening hours: ${pickResult.openingHours?.periods}',
+                            );
+                            logger.i(pickResult.icon);
+                            logger.i(pickResult.internationalPhoneNumber);
+                            logger.i(pickResult.photos);
+                            logger.i(pickResult.placeId);
+                            logger.i(pickResult.rating);
+                            logger.i(pickResult.reference);
+                            logger.i(pickResult.types);
+                            logger.i(pickResult.url);
+                            logger.i(pickResult.utcOffset);
+                            logger.i(pickResult.vicinity);
+                            logger.i(pickResult.website);
+
+                            logger.e('Geohash: $geohash');
+
+                            await context.appRouter.pop(
+                              PlaceGeometry(
+                                geohash: geohash,
+                                latitude:
+                                    pickResult.geometry?.location.lat ?? 0,
+                                longitude:
+                                    pickResult.geometry?.location.lng ?? 0,
+                                address: pickResult.formattedAddress,
+                              ),
+                            );
+                          },
                           child: SizedBox(
                             width: double.infinity,
                             height: 45,
@@ -122,36 +156,36 @@ class PlacePickerView extends StatelessWidget {
                     ],
                   ),
           ),
-        ),
-        // onPlacePicked: (PickResult pickResult) async {
-        //   // Print all pickResult data
-        //   logger.i(pickResult.id);
-        //   logger.i(pickResult.name);
-        //   logger.i(pickResult.formattedAddress);
-        //   logger.i(pickResult.geometry);
-        //   logger.i(pickResult.adrAddress);
-        //   logger.i('Opening hours: ${pickResult.openingHours?.periods}');
-        //   logger.i(pickResult.icon);
-        //   logger.i(pickResult.internationalPhoneNumber);
-        //   logger.i(pickResult.photos);
-        //   logger.i(pickResult.placeId);
-        //   logger.i(pickResult.rating);
-        //   logger.i(pickResult.reference);
-        //   logger.i(pickResult.types);
-        //   logger.i(pickResult.url);
-        //   logger.i(pickResult.utcOffset);
-        //   logger.i(pickResult.vicinity);
-        //   logger.i(pickResult.website);
-        //
-        //   // context.appRouter.pop(
-        //   //   PlaceGeometry(
-        //   //     latitude: pickResult.geometry?.location.lat ?? 0,
-        //   //     longitude: pickResult.geometry?.location.lng ?? 0,
-        //   //     address: pickResult.formattedAddress,
-        //   //   ),
-        //   // );
-        // },
-      ),
+        );
+      },
+      // onPlacePicked: (PickResult pickResult) async {
+      //   // Print all pickResult data
+      //   logger.i(pickResult.id);
+      //   logger.i(pickResult.name);
+      //   logger.i(pickResult.formattedAddress);
+      //   logger.i(pickResult.geometry);
+      //   logger.i(pickResult.adrAddress);
+      //   logger.i('Opening hours: ${pickResult.openingHours?.periods}');
+      //   logger.i(pickResult.icon);
+      //   logger.i(pickResult.internationalPhoneNumber);
+      //   logger.i(pickResult.photos);
+      //   logger.i(pickResult.placeId);
+      //   logger.i(pickResult.rating);
+      //   logger.i(pickResult.reference);
+      //   logger.i(pickResult.types);
+      //   logger.i(pickResult.url);
+      //   logger.i(pickResult.utcOffset);
+      //   logger.i(pickResult.vicinity);
+      //   logger.i(pickResult.website);
+      //
+      //   // context.appRouter.pop(
+      //   //   PlaceGeometry(
+      //   //     latitude: pickResult.geometry?.location.lat ?? 0,
+      //   //     longitude: pickResult.geometry?.location.lng ?? 0,
+      //   //     address: pickResult.formattedAddress,
+      //   //   ),
+      //   // );
+      // },
     );
   }
 }

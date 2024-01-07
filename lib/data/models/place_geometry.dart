@@ -16,11 +16,22 @@ part 'place_geometry.g.dart';
 @unfreezed
 class PlaceGeometry with _$PlaceGeometry {
   factory PlaceGeometry({
-    // required String geohash,
+    required String geohash,
     required double latitude,
     required double longitude,
+
+    /// The country code is a two letter value.
+    /// Example: SA
+    String? countryCode,
+    String? cityCode,
     String? address,
   }) = _PlaceGeometry;
+
+  bool get isCompleted =>
+      geohash.isNotEmpty &&
+      address != '' &&
+      countryCode != null &&
+      cityCode != null;
 
   const PlaceGeometry._();
 
