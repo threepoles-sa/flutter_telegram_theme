@@ -832,10 +832,9 @@ packages:
   google_maps_place_picker_mb:
     dependency: "direct main"
     description:
-      name: google_maps_place_picker_mb
-      sha256: c9a9cb652518f982f5aa77893a9719a892a8d178fe2cde9669637dbaee6690bc
-      url: "https://pub.dev"
-    source: hosted
+      path: "../../google_maps_place_picker_mb"
+      relative: true
+    source: path
     version: "3.1.2"
   graphs:
     dependency: transitive

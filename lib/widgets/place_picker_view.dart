@@ -37,6 +37,13 @@ class PlacePickerView extends StatelessWidget {
       usePlaceDetailSearch: true,
       forceSearchOnZoomChanged: true,
       resizeToAvoidBottomInset: false,
+      hideBackButton: true,
+      autocompletePadding: const EdgeInsets.fromLTRB(8, 8, 8, 0),
+      autocompleteContentPadding: const EdgeInsetsDirectional.only(start: 6),
+      autocompleteElevation: 0,
+      autocompleteBorderRadius: kDefaultRadius,
+      autocompleteOnTrailingWhitespace: true,
+      autocompletePrefixIcon: null,
       selectedPlaceWidgetBuilder: (
         BuildContext context,
         PickResult? pickResult,
@@ -47,7 +54,7 @@ class PlacePickerView extends StatelessWidget {
         GeoHasher geoHasher = GeoHasher();
         final String geohash = geoHasher.encode(
           pickResult?.geometry?.location.lng ?? 0,
-          pickResult?.geometry?.location.lng ?? 0,
+          pickResult?.geometry?.location.lat ?? 0,
         );
         return Align(
           alignment: Alignment.bottomCenter,

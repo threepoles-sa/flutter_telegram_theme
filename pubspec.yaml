@@ -71,7 +71,8 @@ dependencies:
   # Services
   sentry_flutter: ^7.14.0
   onesignal_flutter: ^5.0.4
-  google_maps_place_picker_mb: ^3.1.2
+  google_maps_place_picker_mb:
+    path: ../../google_maps_place_picker_mb
   google_maps_flutter: ^2.5.1
 
 
