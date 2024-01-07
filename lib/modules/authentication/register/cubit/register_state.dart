@@ -24,7 +24,7 @@ class RegisterState extends Equatable {
   /// Is the identifier of the currently focused node.
   final String? currentFocusNode;
 
-  RegisterState({
+  const RegisterState({
     this.requestStatus = RequestStatus.initial,
     this.salonName,
     this.phoneNumber,
@@ -65,7 +65,7 @@ class RegisterState extends Equatable {
         address: address ?? this.address,
         placeGeometry: placeGeometry ?? this.placeGeometry,
         salonLogo: salonLogo ?? this.salonLogo,
-        isPasswordObscure: isPasswordVisible ?? this.isPasswordObscure,
+        isPasswordObscure: isPasswordVisible ?? isPasswordObscure,
         isSalonNameValid: isSalonNameValid ?? this.isSalonNameValid,
         isPhoneNumberValid: isPhoneNumberValid ?? this.isPhoneNumberValid,
         isPasswordValid: isPasswordValid ?? this.isPasswordValid,

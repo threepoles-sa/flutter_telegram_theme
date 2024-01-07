@@ -5,13 +5,11 @@ import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:file_picker/file_picker.dart';
 import 'package:flag/flag.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:geocoding/geocoding.dart';
 import 'package:get_it/get_it.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:printing/printing.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/base/api_base.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
@@ -19,7 +17,6 @@ import 'package:salon_template/data/extensions/color_x.dart';
 import 'package:salon_template/data/models/place_geometry.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
-import 'package:salon_template/global.dart';
 import 'package:salon_template/modules/authentication/register/cubit/register_cubit.dart';
 import 'package:salon_template/routes/app_router.dart';
 import 'package:salon_template/widgets/borderless_text_field.dart';
@@ -381,7 +378,7 @@ class RegisterView extends StatelessWidget {
                               initialPosition: placeGeometry.getLatLng,
                             ),
                           )
-                              .then((dynamic value) async {
+                              .then((Object? value) async {
                             if (value != null) {
                               placeGeometry = value as PlaceGeometry;
                               await placeGeometry

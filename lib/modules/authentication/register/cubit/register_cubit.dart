@@ -10,7 +10,6 @@ import 'package:salon_template/data/models/place_geometry.dart';
 import 'package:salon_template/data/models/request_status.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
-import 'package:salon_template/global.dart';
 import 'package:salon_template/helper/custom_snack_bar.dart';
 
 part 'register_state.dart';
@@ -18,7 +17,7 @@ part 'register_state.dart';
 class RegisterCubit extends Cubit<RegisterState> {
   final UserRepository _userRepository;
 
-  RegisterCubit(this._userRepository) : super(RegisterState());
+  RegisterCubit(this._userRepository) : super(const RegisterState());
 
   /// Load salon logo
   ///
@@ -143,11 +142,12 @@ class RegisterCubit extends Cubit<RegisterState> {
       if (state.commercialRegister == null) {
         message = '* ${LocaleKeys.you_should_attache_commercial_register.tr()}';
       }
-      if(state.address == null) {
-        message = '$message\n* ${LocaleKeys.you_should_select_salon_location_on_map.tr()}';
+      if (state.address == null) {
+        message =
+            '$message\n* ${LocaleKeys.you_should_select_salon_location_on_map.tr()}';
       }
 
-      if(message.isNotEmpty) {
+      if (message.isNotEmpty) {
         CustomSnackBar.warning(context, message: message, duration: 10.seconds);
       }
 

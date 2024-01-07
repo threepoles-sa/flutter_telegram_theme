@@ -33,7 +33,6 @@ class AppRouter extends _$AppRouter {
         AutoRoute(page: RegisterRoute.page, path: DeepLinks.register),
         AutoRoute(page: PlacePickerRoute.page, path: DeepLinks.placePicker),
 
-
         // **************************
         // * App Routes             *
         // **************************

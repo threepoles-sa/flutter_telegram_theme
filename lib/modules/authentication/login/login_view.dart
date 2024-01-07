@@ -15,11 +15,9 @@ import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/language_helper.dart';
 import 'package:salon_template/modules/authentication/login/cubit/login_cubit.dart';
 import 'package:salon_template/routes/app_router.dart';
-import 'package:salon_template/widgets/TextFieldForm_BoxedLabelInside.dart';
 import 'package:salon_template/widgets/borderless_text_field.dart';
 import 'package:salon_template/widgets/clear_widget.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
-import 'package:salon_template/widgets/toggle_option.dart';
 
 @RoutePage()
 class LoginView extends StatefulWidget {

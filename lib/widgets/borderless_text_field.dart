@@ -1,11 +1,7 @@
-import 'dart:ffi';
-
-import 'package:animated_text_kit/animated_text_kit.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
-import 'package:salon_template/global.dart';
 
 class BorderlessTextField extends StatelessWidget {
   final TextEditingController? controller;
@@ -130,8 +126,8 @@ class BorderlessTextField extends StatelessWidget {
                   child: Text(
                     errorText!,
                     style: context.textTheme.bodySmall?.copyWith(
-                          color: kRedColor,
-                        ),
+                      color: kRedColor,
+                    ),
                   ),
                 ),
               ],

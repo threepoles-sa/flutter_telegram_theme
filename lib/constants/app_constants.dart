@@ -99,7 +99,6 @@ const PinTheme kDefaultPinTheme = PinTheme(
     color: kBlackColor,
   ),
   margin: EdgeInsets.symmetric(horizontal: 6),
-
   decoration: BoxDecoration(
     // border: Border.all(color: kGrayColor),
     color: kLighterGrayColor,

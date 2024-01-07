@@ -8,8 +8,6 @@ import 'package:salon_template/data/models/period.dart';
 import 'package:salon_template/data/models/week_day.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/global.dart';
-import 'package:salon_template/utilities/app_functions.dart';
-import 'package:salon_template/utilities/date_time_utils.dart';
 
 part 'freezed/place_geometry.freezed.dart';
 
@@ -54,7 +52,7 @@ class PlaceGeometry with _$PlaceGeometry {
         localeIdentifier: languageCode,
       );
 
-  void fillOpeningHoursFromMap({required PickResult pickResult}) async {
+  Future<void> fillOpeningHoursFromMap({required PickResult pickResult}) async {
     List<OpeningHoursPeriod> periods = pickResult.openingHours!.periods;
     final List<WeekDay> setUpWeekDays = <WeekDay>[
       WeekDay(
@@ -94,13 +92,14 @@ class PlaceGeometry with _$PlaceGeometry {
       ),
     ];
 
-    logger.i("periods.length: ${periods.length}");
+    logger.i('periods.length: ${periods.length}');
     logger
-        .i("openingHours.weekdayText: ${pickResult.openingHours!.weekdayText}");
+        .i('openingHours.weekdayText: ${pickResult.openingHours!.weekdayText}');
     logger.i(
-        "openingHours.weekdayText: ${pickResult.openingHours!.weekdayText.length}");
+      'openingHours.weekdayText: ${pickResult.openingHours!.weekdayText.length}',
+    );
     for (String element in pickResult.openingHours!.weekdayText) {
-      logger.i("Week day: $element");
+      logger.i('Week day: $element');
     }
 
     // loop for each weekday
@@ -112,9 +111,9 @@ class PlaceGeometry with _$PlaceGeometry {
 
       for (OpeningHoursPeriod element in openDay) {
         if (element.close != null) {
-          logger.i("element.open!.time: ${element.open!.time}");
-          logger.i("element.close!.time: ${element.close!.time}");
-          logger.i("-is equals-${element.open!.time}" == element.close!.time);
+          logger.i('element.open!.time: ${element.open!.time}');
+          logger.i('element.close!.time: ${element.close!.time}');
+          logger.i('-is equals-${element.open!.time}' == element.close!.time);
 
           openPeriods.add(
             Period(
@@ -128,11 +127,14 @@ class PlaceGeometry with _$PlaceGeometry {
       if (pickResult.openingHours!.weekdayText[i == 0 ? 6 : i - 1]
               .contains('Open 24 hours') &&
           openPeriods.isEmpty) {
-        logger.i("x:$i");
+        logger.i('x:$i');
 
-        openPeriods.add(Period(
-            from: DateTime.parse("2023-01-01 06:00:00"),
-            to: DateTime.parse("2023-01-01 04:00:00")));
+        openPeriods.add(
+          Period(
+            from: DateTime.parse('2023-01-01 06:00:00'),
+            to: DateTime.parse('2023-01-01 04:00:00'),
+          ),
+        );
       }
 
       // if openDay == null mean is closed, because google api will skip the day
