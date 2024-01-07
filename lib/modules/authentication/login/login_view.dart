@@ -39,8 +39,13 @@ class _LoginViewState extends State<LoginView> {
           await context.read<LoginCubit>().validateUserInfo(context: context);
       if (otpCode != null) {
         // If validateUserInfo returns true, navigate to OTP screen.
-        context.appRouter
-            .push(OtpRoute(phoneNumber: phoneNumber, otp: otpCode));
+        context.appRouter.push(
+          OtpRoute(
+            isFromLogin: true,
+            phoneNumber: phoneNumber,
+            otp: otpCode,
+          ),
+        );
       }
     }
   }

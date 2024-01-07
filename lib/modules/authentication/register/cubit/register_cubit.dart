@@ -151,9 +151,14 @@ class RegisterCubit extends Cubit<RegisterState> {
 
     // Move to OTP screen
     // TODO: Complete this step after API integration
-    final String otp = '1234';
-    context.appRouter
-        .push(OtpRoute(phoneNumber: state.phoneNumber ?? '', otp: otp));
+    const String otp = '1234';
+    context.appRouter.push(
+      OtpRoute(
+        isFromLogin: false,
+        phoneNumber: state.phoneNumber ?? '',
+        otp: otp,
+      ),
+    );
 
     emit(
       state.copyWith(

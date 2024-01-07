@@ -52,6 +52,7 @@ abstract class _$AppRouter extends RootStackRouter {
         child: OtpView(
           phoneNumber: args.phoneNumber,
           otp: args.otp,
+          isFromLogin: args.isFromLogin,
           key: args.key,
         ),
       );
@@ -154,6 +155,7 @@ class OtpRoute extends PageRouteInfo<OtpRouteArgs> {
   OtpRoute({
     required String phoneNumber,
     required String otp,
+    required bool isFromLogin,
     Key? key,
     List<PageRouteInfo>? children,
   }) : super(
@@ -161,6 +163,7 @@ class OtpRoute extends PageRouteInfo<OtpRouteArgs> {
           args: OtpRouteArgs(
             phoneNumber: phoneNumber,
             otp: otp,
+            isFromLogin: isFromLogin,
             key: key,
           ),
           initialChildren: children,
@@ -175,6 +178,7 @@ class OtpRouteArgs {
   const OtpRouteArgs({
     required this.phoneNumber,
     required this.otp,
+    required this.isFromLogin,
     this.key,
   });
 
@@ -182,11 +186,13 @@ class OtpRouteArgs {
 
   final String otp;
 
+  final bool isFromLogin;
+
   final Key? key;
 
   @override
   String toString() {
-    return 'OtpRouteArgs{phoneNumber: $phoneNumber, otp: $otp, key: $key}';
+    return 'OtpRouteArgs{phoneNumber: $phoneNumber, otp: $otp, isFromLogin: $isFromLogin, key: $key}';
   }
 }
 

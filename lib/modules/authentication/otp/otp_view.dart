@@ -20,10 +20,16 @@ import 'package:salon_template/widgets/indicator_button.dart';
 class OtpView extends StatelessWidget {
   final String phoneNumber;
   final String otp;
+  final bool isFromLogin;
 
   final TextEditingController otpController = TextEditingController();
 
-  OtpView({required this.phoneNumber, required this.otp, super.key});
+  OtpView({
+    required this.phoneNumber,
+    required this.otp,
+    required this.isFromLogin,
+    super.key,
+  });
 
   Future<void> _submitForm(BuildContext context) async {
     if (await context.read<OtpCubit>().validateOtp(
