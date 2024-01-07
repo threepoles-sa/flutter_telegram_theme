@@ -33,10 +33,10 @@ class RegisterState extends Equatable {
     this.placeGeometry,
     this.salonLogo,
     this.commercialRegister,
-    this.isPasswordObscure = true,
     this.isSalonNameValid = true,
     this.isPhoneNumberValid = true,
     this.isPasswordValid = true,
+    this.isPasswordObscure = true,
     this.currentFocusNode,
   });
 
@@ -78,14 +78,11 @@ class RegisterState extends Equatable {
       );
 
   /// Is form valid.
+  /// Validate [salonName], [phoneNumber] and [password].
   /// Returns true if the form is valid, otherwise returns false.
   ///
   bool get isFormValid =>
-      isSalonNameValid &&
-      isPhoneNumberValid &&
-      isPasswordValid &&
-      address != null &&
-      commercialRegister != null;
+      isSalonNameValid && isPhoneNumberValid && isPasswordValid;
 
   @override
   List<Object?> get props => <Object?>[

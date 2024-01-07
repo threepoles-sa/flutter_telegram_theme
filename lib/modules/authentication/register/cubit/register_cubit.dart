@@ -5,12 +5,14 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter/material.dart';
 import 'package:geocoding/geocoding.dart';
+import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/extensions/int_x.dart';
 import 'package:salon_template/data/models/place_geometry.dart';
 import 'package:salon_template/data/models/request_status.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/custom_snack_bar.dart';
+import 'package:salon_template/routes/app_router.dart';
 
 part 'register_state.dart';
 
@@ -24,15 +26,6 @@ class RegisterCubit extends Cubit<RegisterState> {
   /// param: [File] salonLogo
   void salonLogoChanged(File salonLogo) =>
       emit(state.copyWith(salonLogo: salonLogo));
-
-  void updateSalonName(String salonName) =>
-      emit(state.copyWith(salonName: salonName));
-
-  void updatePhoneNumber(String phoneNumber) =>
-      emit(state.copyWith(phoneNumber: phoneNumber));
-
-  void updatePassword(String password) =>
-      emit(state.copyWith(password: password));
 
   /// Load commercial register
   ///
@@ -102,7 +95,9 @@ class RegisterCubit extends Cubit<RegisterState> {
 
   /// Validate password
   void validatePassword(String? password) {
-    if (password == null || password.length < 6) {
+    if (password == null ||
+        password.length < 6 ||
+        password.contains(RegExp(r'\s'))) {
       emit(
         state.copyWith(
           isPasswordValid: false,
@@ -153,6 +148,12 @@ class RegisterCubit extends Cubit<RegisterState> {
 
       return;
     }
+
+    // Move to OTP screen
+    // TODO: Complete this step after API integration
+    final String otp = '1234';
+    context.appRouter
+        .push(OtpRoute(phoneNumber: state.phoneNumber ?? '', otp: otp));
 
     emit(
       state.copyWith(

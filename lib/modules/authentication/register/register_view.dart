@@ -224,7 +224,7 @@ class RegisterView extends StatelessWidget {
                                     _nameController.clear();
                                     context
                                         .read<RegisterCubit>()
-                                        .updateSalonName('');
+                                        .validateSalonName('');
                                   },
                                   child: const ClearWidget(),
                                 ),
@@ -334,7 +334,7 @@ class RegisterView extends StatelessWidget {
                                       _phoneController.clear();
                                       context
                                           .read<RegisterCubit>()
-                                          .updatePhoneNumber('');
+                                          .validatePhoneNumber('');
                                     },
                                     child: const ClearWidget(),
                                   )
@@ -691,21 +691,30 @@ class RegisterView extends StatelessWidget {
                   Padding(
                     padding: const EdgeInsets.only(top: 10),
                     child: BlocBuilder<RegisterCubit, RegisterState>(
-                      builder: (BuildContext context, RegisterState state) =>
-                          IndicatorButton(
-                        onPressed: () {
-                          if (_formKey.currentState!.validate()) {
-                            context
-                                .read<RegisterCubit>()
-                                .registerSalon(context);
-                          }
-                        },
-                        text: LocaleKeys.send_verification_code.tr(),
-                        onLoadingText:
-                            LocaleKeys.sending_verification_code.tr(),
-                        isLoading: state.requestStatus.isLoading,
-                        isEnabled: state.isFormValid,
-                      ),
+                      builder: (BuildContext context, RegisterState state) {
+                        // Enable button if the form is valid and the phone number and password are not empty.
+                        final bool isButtonEnabled = state.isFormValid &&
+                            (state.phoneNumber?.isNotEmpty ?? false) &&
+                            (state.password?.isNotEmpty ?? false) &&
+                            (state.salonName?.isNotEmpty ?? false);
+
+                        return IndicatorButton(
+                          onPressed: () {
+                            if (isButtonEnabled &&
+                                !state.requestStatus.isLoading &&
+                                _formKey.currentState!.validate()) {
+                              context
+                                  .read<RegisterCubit>()
+                                  .registerSalon(context);
+                            }
+                          },
+                          text: LocaleKeys.send_verification_code.tr(),
+                          onLoadingText:
+                              LocaleKeys.sending_verification_code.tr(),
+                          isLoading: state.requestStatus.isLoading,
+                          isEnabled: isButtonEnabled && state.isFormValid,
+                        );
+                      },
                     ),
                   ),
 
