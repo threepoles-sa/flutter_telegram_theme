@@ -148,10 +148,9 @@ class RegisterCubit extends Cubit<RegisterState> {
     // TODO: Complete this step after API integration
     // Start the registration process
     _userRepository.register(
-      phoneNumber: state.phoneNumber?? '',
-      password: state.password?? '',
-      name: state.salonName?? '',
-
+      phoneNumber: state.phoneNumber ?? '',
+      password: state.password ?? '',
+      name: state.salonName ?? '',
       placeGeometry: state.placeGeometry!,
       salonLogo: state.salonLogo!,
       commercialRegister: state.commercialRegister!,

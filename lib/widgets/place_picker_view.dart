@@ -132,7 +132,6 @@ class PlacePickerView extends StatelessWidget {
                               localeIdentifier: 'en',
                             ).then((List<Placemark> value) => value.first);
 
-
                             await context.appRouter.pop(<String, dynamic>{
                               'placemark':
                                   isCurrentLocaleAr ? placemarkAr : placemarkEn,

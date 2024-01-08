@@ -29,12 +29,12 @@ class UserRepository extends AbstractRepository {
         },
       );
 
-      final Map<String, dynamic> response = response1.data??<String, dynamic>{};
+      final Map<String, dynamic> response =
+          response1.data ?? <String, dynamic>{};
 
       logger.i(response1);
 
       final String? code = response['code'];
-
 
       if (code != null) {
         return Right<ApiException, String>(code);
@@ -104,7 +104,7 @@ class UserRepository extends AbstractRepository {
       } else {
         return Left<ApiException, bool>(
           UnknownException(
-            message: response.data?['message']??LocaleKeys.error_happend.tr(),
+            message: response.data?['message'] ?? LocaleKeys.error_happend.tr(),
             url: registerEndpoint,
           ),
         );

@@ -117,20 +117,25 @@ class BorderlessTextField extends StatelessWidget {
 
         // Error text
         if (!isValid && errorText != null)
-          Directionality(
-            textDirection: errorTextDirection ?? context.direction,
-            child: Row(
-              children: <Widget>[
-                Padding(
-                  padding: const EdgeInsetsDirectional.only(top: 4.0, start: 4),
-                  child: Text(
-                    errorText!,
-                    style: context.textTheme.bodySmall?.copyWith(
-                      color: kRedColor,
+          Padding(
+            padding: const EdgeInsetsDirectional.only(top: 4.0, start: 4),
+            child: Directionality(
+              textDirection: errorTextDirection ?? context.direction,
+              child: Row(
+                children: <Widget>[
+                  Flexible(
+                    child: Text(
+                      errorText!,
+                      maxLines: 3,
+                      softWrap: true,
+                      overflow: TextOverflow.ellipsis,
+                      style: context.textTheme.bodySmall?.copyWith(
+                        color: kRedColor,
+                      ),
                     ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
       ],

@@ -23,7 +23,7 @@ void main() async {
   await AppNotificationsServices.init();
 
   /* Initializing OneSignal */
-  if(!kIsWeb) {
+  if (!kIsWeb) {
     await OneSignalService.init();
   }
 
