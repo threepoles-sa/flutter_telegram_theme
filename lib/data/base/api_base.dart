@@ -9,15 +9,16 @@
 library;
 
 import 'dart:async';
-import 'dart:developer';
 import 'dart:io';
 
 import 'package:dio/dio.dart';
 import 'package:dio_cache_interceptor/dio_cache_interceptor.dart';
 import 'package:dio_cache_interceptor_hive_store/dio_cache_interceptor_hive_store.dart';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:salon_template/constants/env.dart';
 import 'package:salon_template/data/repositories/error_handler/api_exceptions.dart';
+import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/global.dart';
 import 'package:sentry_flutter/sentry_flutter.dart';
 
@@ -26,6 +27,8 @@ enum RequestMethod { post, get, delete, put }
 class ApiBaseHelper {
   final Dio _dio = Dio();
   final String _baseUrl = Env.apiUrl;
+  
+  final String _defaultErrorMessage = LocaleKeys.error_happend.tr();
 
   /// Constructor
   ApiBaseHelper._(String dir) {
@@ -59,19 +62,12 @@ class ApiBaseHelper {
     String endpoint, {
     Map<String, dynamic>? queryParameters,
   }) async {
-    log('Api Get, endpoint $endpoint');
-    try {
-      return await _request(
-        method: RequestMethod.get,
-        endpoint: endpoint,
-        queryParams: queryParameters,
-      );
-    } on SocketException {
-      throw FetchDataException(
-        message: 'No Internet connection',
-        url: endpoint,
-      );
-    }
+    logger.d('Api Get, endpoint $endpoint');
+    return await _request(
+      method: RequestMethod.get,
+      endpoint: endpoint,
+      queryParams: queryParameters,
+    );
   }
 
   /// POST request
@@ -79,19 +75,13 @@ class ApiBaseHelper {
     required String endpoint,
     body,
   }) async {
-    log('Api Post, endpoint $endpoint');
-    try {
-      return await _request(
-        method: RequestMethod.post,
-        endpoint: endpoint,
-        data: body,
-      );
-    } on SocketException {
-      throw FetchDataException(
-        message: 'No Internet connection',
-        url: endpoint,
-      );
-    }
+    logger.d('Api Post, endpoint $endpoint');
+
+    return await _request(
+      method: RequestMethod.post,
+      endpoint: endpoint,
+      data: body,
+    );
   }
 
   /// PUT request
@@ -99,19 +89,12 @@ class ApiBaseHelper {
     required String endpoint,
     body,
   }) async {
-    log('Api put, endpoint $endpoint');
-    try {
-      return await _request(
-        method: RequestMethod.put,
-        endpoint: endpoint,
-        data: body,
-      );
-    } on SocketException {
-      throw FetchDataException(
-        message: 'No Internet connection',
-        url: endpoint,
-      );
-    }
+    logger.d('Api put, endpoint $endpoint');
+    return await _request(
+      method: RequestMethod.put,
+      endpoint: endpoint,
+      data: body,
+    );
   }
 
   /// DELETE request.
@@ -119,15 +102,12 @@ class ApiBaseHelper {
     required String endpoint,
     body,
   }) async {
-    log('Api delete, endpoint $endpoint');
-    try {
-      return await _request(method: RequestMethod.delete, endpoint: endpoint);
-    } on SocketException {
-      throw FetchDataException(
-        message: 'No Internet connection',
-        url: endpoint,
-      );
-    }
+    logger.d('Api delete, endpoint $endpoint');
+    return await _request(
+      method: RequestMethod.delete,
+      endpoint: endpoint,
+      data: body,
+    );
   }
 
   /// Download file.
@@ -164,7 +144,7 @@ class ApiBaseHelper {
       );
       return response;
     } on DioException catch (error, stackTrace) {
-      await throwException(
+      await _throwException(
         dioException: error,
         stackTrace: stackTrace,
         transaction: transaction,
@@ -206,7 +186,7 @@ class ApiBaseHelper {
       );
       return response;
     } on DioException catch (error, stackTrace) {
-      await throwException(
+      await _throwException(
         dioException: error,
         stackTrace: stackTrace,
         transaction: transaction,
@@ -223,7 +203,7 @@ class ApiBaseHelper {
   /// - [transaction] is the Sentry transaction.
   ///
   /// Returns the error.
-  Future<void> throwException({
+  Future<void> _throwException({
     required DioException dioException,
     required StackTrace stackTrace,
     required ISentrySpan transaction,
@@ -234,7 +214,7 @@ class ApiBaseHelper {
       stackTrace: stackTrace,
     );
     logger.e(
-      'Message: ${dioException.message}\n${dioException.response}',
+      'Type: ${dioException.type} \nMessage: ${dioException.message}\n${dioException.response}',
       error: dioException,
       stackTrace: stackTrace,
     );
@@ -246,56 +226,9 @@ class ApiBaseHelper {
           endTimestamp: DateTime.now(),
           status: const SpanStatus.deadlineExceeded(),
         );
-        throw TimeoutException(message: dioException.requestOptions.toString());
-      case DioExceptionType.badResponse:
-        switch (dioException.response?.statusCode) {
-          case 400:
-            await transaction.finish(
-              endTimestamp: DateTime.now(),
-              status: const SpanStatus.invalidArgument(),
-            );
-            throw BadRequestException(
-              message:
-                  dioException.response?.requestOptions.toString() ?? 'error',
-            );
-          case 401:
-            await transaction.finish(
-              endTimestamp: DateTime.now(),
-              status: const SpanStatus.unauthenticated(),
-            );
-            throw UnauthorizedException(
-              message:
-                  dioException.response?.requestOptions.toString() ?? 'error',
-            );
-          case 404:
-            await transaction.finish(
-              endTimestamp: DateTime.now(),
-              status: const SpanStatus.notFound(),
-            );
-            throw NotFoundException(
-              message:
-                  dioException.response?.requestOptions.toString() ?? 'error',
-            );
-          case 409:
-            await transaction.finish(
-              endTimestamp: DateTime.now(),
-              status: const SpanStatus.alreadyExists(),
-            );
-            throw ConflictException(
-              message:
-                  dioException.response?.requestOptions.toString() ?? 'error',
-            );
-          case 500:
-            await transaction.finish(
-              endTimestamp: DateTime.now(),
-              status: const SpanStatus.unauthenticated(),
-            );
-            throw InternalServerErrorException(
-              message:
-                  dioException.response?.requestOptions.toString() ?? 'error',
-            );
-        }
-        break;
+        throw TimeoutException(
+          message: dioException.response?.data['message'].toString() ?? _defaultErrorMessage,
+        );
       case DioExceptionType.cancel:
         break;
       case DioExceptionType.connectionError:
@@ -306,8 +239,57 @@ class ApiBaseHelper {
           status: const SpanStatus.internalError(),
         );
         throw NoInternetConnection(
-          message: dioException.response?.requestOptions.toString() ?? 'error',
+          message: LocaleKeys.there_is_no_internet_connection.tr(),
         );
+      case DioExceptionType.badResponse:
+        switch (dioException.response?.statusCode) {
+          case 400:
+            await transaction.finish(
+              endTimestamp: DateTime.now(),
+              status: const SpanStatus.invalidArgument(),
+            );
+            throw BadRequestException(
+              message:
+                  dioException.response?.data['message'].toString() ?? _defaultErrorMessage,
+            );
+          case 401:
+            await transaction.finish(
+              endTimestamp: DateTime.now(),
+              status: const SpanStatus.unauthenticated(),
+            );
+            throw UnauthorizedException(
+              message:
+                  dioException.response?.data['message'].toString() ?? _defaultErrorMessage,
+            );
+          case 404:
+            await transaction.finish(
+              endTimestamp: DateTime.now(),
+              status: const SpanStatus.notFound(),
+            );
+            throw NotFoundException(
+              message:
+                  dioException.response?.data['message'].toString() ?? _defaultErrorMessage,
+            );
+          case 409:
+            await transaction.finish(
+              endTimestamp: DateTime.now(),
+              status: const SpanStatus.alreadyExists(),
+            );
+            throw ConflictException(
+              message:
+                  dioException.response?.data['message'].toString() ?? _defaultErrorMessage,
+            );
+          case 500:
+            await transaction.finish(
+              endTimestamp: DateTime.now(),
+              status: const SpanStatus.unauthenticated(),
+            );
+            throw InternalServerErrorException(
+              message:
+                  dioException.response?.data['message'].toString() ?? _defaultErrorMessage,
+            );
+        }
+        break;
     }
   }
 
