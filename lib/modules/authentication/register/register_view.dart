@@ -77,7 +77,10 @@ class RegisterView extends StatelessWidget {
               physics: const BouncingScrollPhysics(),
               child: Column(
                 children: <Widget>[
-                  kVerticalSpace,
+                  // Top space
+                  const SizedBox(
+                    height: 60,
+                  ),
 
                   // Page title
                   Center(
@@ -365,7 +368,8 @@ class RegisterView extends StatelessWidget {
                       builder: (BuildContext context, RegisterState state) =>
                           GestureDetector(
                         onTap: () async {
-                          List<Placemark> placemarks = <Placemark>[];
+                          Map<String, dynamic>? result;
+
                           PlaceGeometry placeGeometry = state.placeGeometry ??
                               PlaceGeometry(
                                 geohash: '',
@@ -379,21 +383,15 @@ class RegisterView extends StatelessWidget {
                               initialPosition: placeGeometry.getLatLng,
                             ),
                           )
-                              .then((Object? value) async {
-                            if (value != null) {
-                              placeGeometry = value as PlaceGeometry;
-                              await placeGeometry
-                                  .getPlacemark(context.languageCode)
-                                  .then((List<Placemark> value) {
-                                placemarks = value;
-                              });
-                            }
+                              .then((Object? value) {
+                            result = value as Map<String, dynamic>?;
                           });
 
-                          if (placemarks.isNotEmpty) {
+                          if (result != null) {
                             context.read<RegisterCubit>().addressChanged(
-                                  address: placemarks.first,
-                                  placeGeometry: placeGeometry,
+                                  address: result?['placemark'] as Placemark,
+                                  placeGeometry:
+                                      result?['placeGeometry'] as PlaceGeometry,
                                 );
                           }
                         },
@@ -721,7 +719,7 @@ class RegisterView extends StatelessWidget {
 
                   // Terms and conditions
                   Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 14.0),
+                    padding: const EdgeInsets.symmetric(vertical: 20.0),
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: <Widget>[
@@ -750,7 +748,7 @@ class RegisterView extends StatelessWidget {
 
                   // Already have an account
                   Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 50.0),
+                    padding: const EdgeInsets.symmetric(vertical: 36.0),
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: <Widget>[

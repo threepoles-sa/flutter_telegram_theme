@@ -1,17 +1,13 @@
 import 'dart:io';
 
 import 'package:bloc/bloc.dart';
-import 'package:easy_localization/easy_localization.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter/material.dart';
 import 'package:geocoding/geocoding.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
-import 'package:salon_template/data/extensions/int_x.dart';
 import 'package:salon_template/data/models/place_geometry.dart';
 import 'package:salon_template/data/models/request_status.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
-import 'package:salon_template/data/translations/locale_keys.g.dart';
-import 'package:salon_template/helper/custom_snack_bar.dart';
 import 'package:salon_template/routes/app_router.dart';
 
 part 'register_state.dart';
@@ -126,25 +122,25 @@ class RegisterCubit extends Cubit<RegisterState> {
   /// Register salon
   Future<void> registerSalon(BuildContext context) async {
     if (!state.isFormValid) {
-      String message = '';
+      // String message = '';
 
       /// There is an error in the form. Check if salon name, phone number and password are valid.
       validatePassword(state.password);
       validatePhoneNumber(state.phoneNumber);
       validateSalonName(state.salonName);
 
-      /// There is an error in the form. Check if commercial register and location are valid.
-      if (state.commercialRegister == null) {
-        message = '* ${LocaleKeys.you_should_attache_commercial_register.tr()}';
-      }
-      if (state.address == null) {
-        message =
-            '$message\n* ${LocaleKeys.you_should_select_salon_location_on_map.tr()}';
-      }
-
-      if (message.isNotEmpty) {
-        CustomSnackBar.warning(context, message: message, duration: 10.seconds);
-      }
+      // /// There is an error in the form. Check if commercial register and location are valid.
+      // if (state.commercialRegister == null) {
+      //   message = '* ${LocaleKeys.you_should_attache_commercial_register.tr()}';
+      // }
+      // if (state.address == null) {
+      //   message =
+      //       '$message\n* ${LocaleKeys.you_should_select_salon_location_on_map.tr()}';
+      // }
+      //
+      // if (message.isNotEmpty) {
+      //   CustomSnackBar.warning(context, message: message, duration: 10.seconds);
+      // }
 
       return;
     }

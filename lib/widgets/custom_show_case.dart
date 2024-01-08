@@ -6,7 +6,7 @@ library;
 import 'package:flutter/material.dart';
 import 'package:showcaseview/showcaseview.dart';
 
-class AdvancedShowCase extends StatelessWidget {
+class CustomShowCase extends StatelessWidget {
   @override
   final GlobalKey key;
 
@@ -30,7 +30,7 @@ class AdvancedShowCase extends StatelessWidget {
   /// - [height] The height of the showcase view.
   /// - [width] The width of the showcase view.
   ///
-  const AdvancedShowCase({
+  const CustomShowCase({
     required this.key,
     required this.showCaseWidget,
     required this.child,
