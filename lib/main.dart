@@ -23,7 +23,9 @@ void main() async {
   await AppNotificationsServices.init();
 
   /* Initializing OneSignal */
-  await OneSignalService.init();
+  if(!kIsWeb) {
+    await OneSignalService.init();
+  }
 
   // Set up observer for [Bloc] events.
   Bloc.observer = SimpleBlocObserver();

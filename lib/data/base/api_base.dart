@@ -15,6 +15,7 @@ import 'package:dio/dio.dart';
 import 'package:dio_cache_interceptor/dio_cache_interceptor.dart';
 import 'package:dio_cache_interceptor_hive_store/dio_cache_interceptor_hive_store.dart';
 import 'package:easy_localization/easy_localization.dart';
+import 'package:flutter/foundation.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:salon_template/constants/env.dart';
 import 'package:salon_template/data/repositories/error_handler/api_exceptions.dart';
@@ -27,16 +28,16 @@ enum RequestMethod { post, get, delete, put }
 class ApiBaseHelper {
   final Dio _dio = Dio();
   final String _baseUrl = Env.apiUrl;
-  
+
   final String _defaultErrorMessage = LocaleKeys.error_happend.tr();
 
   /// Constructor
-  ApiBaseHelper._(String dir) {
+  ApiBaseHelper._(String? dir) {
     // Add cache interceptor.
     _dio.interceptors.add(
       DioCacheInterceptor(
         options: CacheOptions(
-          store: HiveCacheStore(dir),
+          store: kIsWeb ? MemCacheStore() : HiveCacheStore(dir),
           policy: CachePolicy.forceCache,
         ),
       ),
@@ -47,10 +48,10 @@ class ApiBaseHelper {
   static Future<ApiBaseHelper> instance() async {
     // Get the temporary directory using the `path_provider` plugin.
     // This is where files from the cache are stored.
-    final Directory dir = await getTemporaryDirectory();
+    final Directory? dir = kIsWeb ? null : await getTemporaryDirectory();
 
     // Create a singleton instance of ApiBaseHelper
-    final ApiBaseHelper instance = ApiBaseHelper._(dir.path);
+    final ApiBaseHelper instance = ApiBaseHelper._(dir?.path);
     return instance;
   }
 
@@ -227,7 +228,8 @@ class ApiBaseHelper {
           status: const SpanStatus.deadlineExceeded(),
         );
         throw TimeoutException(
-          message: dioException.response?.data['message'].toString() ?? _defaultErrorMessage,
+          message: dioException.response?.data['message'].toString() ??
+              _defaultErrorMessage,
         );
       case DioExceptionType.cancel:
         break;
@@ -249,8 +251,8 @@ class ApiBaseHelper {
               status: const SpanStatus.invalidArgument(),
             );
             throw BadRequestException(
-              message:
-                  dioException.response?.data['message'].toString() ?? _defaultErrorMessage,
+              message: dioException.response?.data['message'].toString() ??
+                  _defaultErrorMessage,
             );
           case 401:
             await transaction.finish(
@@ -258,8 +260,8 @@ class ApiBaseHelper {
               status: const SpanStatus.unauthenticated(),
             );
             throw UnauthorizedException(
-              message:
-                  dioException.response?.data['message'].toString() ?? _defaultErrorMessage,
+              message: dioException.response?.data['message'].toString() ??
+                  _defaultErrorMessage,
             );
           case 404:
             await transaction.finish(
@@ -267,8 +269,8 @@ class ApiBaseHelper {
               status: const SpanStatus.notFound(),
             );
             throw NotFoundException(
-              message:
-                  dioException.response?.data['message'].toString() ?? _defaultErrorMessage,
+              message: dioException.response?.data['message'].toString() ??
+                  _defaultErrorMessage,
             );
           case 409:
             await transaction.finish(
@@ -276,8 +278,8 @@ class ApiBaseHelper {
               status: const SpanStatus.alreadyExists(),
             );
             throw ConflictException(
-              message:
-                  dioException.response?.data['message'].toString() ?? _defaultErrorMessage,
+              message: dioException.response?.data['message'].toString() ??
+                  _defaultErrorMessage,
             );
           case 500:
             await transaction.finish(
@@ -285,8 +287,8 @@ class ApiBaseHelper {
               status: const SpanStatus.unauthenticated(),
             );
             throw InternalServerErrorException(
-              message:
-                  dioException.response?.data['message'].toString() ?? _defaultErrorMessage,
+              message: dioException.response?.data['message'].toString() ??
+                  _defaultErrorMessage,
             );
         }
         break;

@@ -36,8 +36,8 @@ const double kSlideWidgetHeight = 110.0;
 const Duration kTransitionDuration = Duration(milliseconds: 400);
 
 // Locales
-const Locale kEnLocale = Locale('en', '');
-const Locale kArLocale = Locale('ar', '');
+const Locale kEnLocale = Locale('en');
+const Locale kArLocale = Locale('ar');
 
 const List<Color> kFontColorPallets = <Color>[
   Color.fromRGBO(84, 82, 91, 1),
