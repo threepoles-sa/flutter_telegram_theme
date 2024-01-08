@@ -1,6 +1,7 @@
 import 'package:dartz/dartz.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:salon_template/data/base/api_base.dart';
+import 'package:salon_template/data/models/place_geometry.dart';
 import 'package:salon_template/data/repositories/error_handler/api_exceptions.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 
@@ -44,10 +45,11 @@ void main() {
       final Either<ApiException, bool> result = await authRepository.register(
         phoneNumber: phoneNumber,
         password: password,
-        passwordConfirmation: passwordConfirmation,
-        email: email,
+        // passwordConfirmation: passwordConfirmation,
+        // email: email,
         name: name,
-        salonName: salonName,
+        placeGeometry: PlaceGeometry(geohash: 'dsds', latitude: 24, longitude: 42),
+        // salonName: salonName,
         salonLocation: salonLocation,
       );
 

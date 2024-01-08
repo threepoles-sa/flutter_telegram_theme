@@ -1,5 +1,8 @@
+import 'dart:io';
+
 import 'package:salon_template/data/extensions/response_x.dart';
 import 'package:salon_template/data/models/abstracts/abstract_repository.dart';
+import 'package:salon_template/data/models/place_geometry.dart';
 import 'package:salon_template/global.dart';
 
 class UserRepository extends AbstractRepository {
@@ -17,17 +20,19 @@ class UserRepository extends AbstractRepository {
   Future<Either<ApiException, String>> login(String phoneNumber) async {
     const String sendOtpEndpoint = Endpoints.sendOtp;
     try {
-      final Map<String, dynamic> response = await apiBaseHelper.post(
+      final Response<Map<String, dynamic>> response1 = await apiBaseHelper.post(
         endpoint: sendOtpEndpoint,
         body: <String, dynamic>{
           'username': phoneNumber,
         },
-      ).then(
-        (Response<Map<String, dynamic>> value) =>
-            value.data ?? <String, dynamic>{},
       );
 
+      final Map<String, dynamic> response = response1.data??<String, dynamic>{};
+
+      logger.i(response1);
+
       final String? code = response['code'];
+
 
       if (code != null) {
         return Right<ApiException, String>(code);
@@ -40,6 +45,7 @@ class UserRepository extends AbstractRepository {
         );
       }
     } on ApiException catch (error) {
+      logger.i(error.message);
       return Left<ApiException, String>(error);
     } catch (error) {
       return Left<ApiException, String>(
@@ -48,14 +54,12 @@ class UserRepository extends AbstractRepository {
     }
   }
 
-  /// Register user.
+  /// Register new salon.
   ///
   /// params:
   /// - [phoneNumber] is the phone number of the user.
   /// - [password] is the password of the user.
-  /// - [email]
-  /// - [name]
-  /// - [salonName]
+  /// - [name] name of the salon.
   /// - [salonLocation]
   ///
   /// returns:
@@ -63,11 +67,11 @@ class UserRepository extends AbstractRepository {
   Future<Either<ApiException, bool>> register({
     required String phoneNumber,
     required String password,
-    required String passwordConfirmation,
-    required String email,
     required String name,
-    required String salonName,
     required String salonLocation,
+    required PlaceGeometry placeGeometry,
+    File? salonLogo,
+    File? commercialRegister,
   }) async {
     const String registerEndpoint = Endpoints.register;
     try {
@@ -76,11 +80,18 @@ class UserRepository extends AbstractRepository {
         body: <String, dynamic>{
           'phone': phoneNumber,
           'password': password,
-          'password_confirmation': passwordConfirmation,
-          'email': email,
           'name': name,
-          'salon': salonName,
           'location': salonLocation,
+          'logo': salonLogo,
+          'commercial_register': commercialRegister,
+
+          // Salon location parameters
+          'lat': placeGeometry.latitude,
+          'lng': placeGeometry.longitude,
+          'address': placeGeometry.addressAr,
+          'city': placeGeometry.cityCode,
+          'country': placeGeometry.countryCode,
+          'geohash': placeGeometry.geohash,
         },
       );
 

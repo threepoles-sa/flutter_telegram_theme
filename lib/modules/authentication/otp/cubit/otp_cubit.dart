@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:dartz/dartz.dart';
-import 'package:easy_localization/easy_localization.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -11,7 +10,6 @@ import 'package:salon_template/data/models/request_status.dart';
 import 'package:salon_template/data/models/user.dart';
 import 'package:salon_template/data/repositories/error_handler/api_exceptions.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
-import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/global.dart';
 import 'package:salon_template/helper/custom_snack_bar.dart';
 
@@ -73,7 +71,7 @@ class OtpCubit extends Cubit<OtpState> {
           .then((Either<ApiException, String> value) {
         value.fold((ApiException l) {
           logger.e(l);
-          CustomSnackBar.error(context, message: LocaleKeys.error_happend.tr());
+          CustomSnackBar.error(context, message: l.message);
         }, (String r) {
           logger.i(r);
 
