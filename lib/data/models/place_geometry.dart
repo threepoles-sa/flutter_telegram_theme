@@ -23,8 +23,16 @@ class PlaceGeometry with _$PlaceGeometry {
     /// The country code is a two letter value.
     /// Example: SA
     String? countryCode,
+
+    /// The name of the city.
+    /// Example: Riyadh
     String? cityCode,
+
+    /// The address in the language of the user device locale.
     String? address,
+
+    /// The address in Arabic. It is used to send place geometry to the server.
+    String? addressAr,
   }) = _PlaceGeometry;
 
   bool get isCompleted =>

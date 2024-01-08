@@ -27,19 +27,25 @@ mixin _$PlaceGeometry {
   double get longitude => throw _privateConstructorUsedError;
   set longitude(double value) => throw _privateConstructorUsedError;
 
-  /// Country code top-level domain (ccTLD) of the country/region associated with the place.
   /// The country code is a two letter value.
   /// Example: SA
   String? get countryCode => throw _privateConstructorUsedError;
 
-  /// Country code top-level domain (ccTLD) of the country/region associated with the place.
   /// The country code is a two letter value.
   /// Example: SA
   set countryCode(String? value) => throw _privateConstructorUsedError;
+
+  /// The name of the city.
+  /// Example: Riyadh
   String? get cityCode => throw _privateConstructorUsedError;
+
+  /// The name of the city.
+  /// Example: Riyadh
   set cityCode(String? value) => throw _privateConstructorUsedError;
   String? get address => throw _privateConstructorUsedError;
   set address(String? value) => throw _privateConstructorUsedError;
+  String? get addressAr => throw _privateConstructorUsedError;
+  set addressAr(String? value) => throw _privateConstructorUsedError;
 
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
   @JsonKey(ignore: true)
@@ -59,7 +65,8 @@ abstract class $PlaceGeometryCopyWith<$Res> {
       double longitude,
       String? countryCode,
       String? cityCode,
-      String? address});
+      String? address,
+      String? addressAr});
 }
 
 /// @nodoc
@@ -81,6 +88,7 @@ class _$PlaceGeometryCopyWithImpl<$Res, $Val extends PlaceGeometry>
     Object? countryCode = freezed,
     Object? cityCode = freezed,
     Object? address = freezed,
+    Object? addressAr = freezed,
   }) {
     return _then(_value.copyWith(
       geohash: null == geohash
@@ -107,6 +115,10 @@ class _$PlaceGeometryCopyWithImpl<$Res, $Val extends PlaceGeometry>
           ? _value.address
           : address // ignore: cast_nullable_to_non_nullable
               as String?,
+      addressAr: freezed == addressAr
+          ? _value.addressAr
+          : addressAr // ignore: cast_nullable_to_non_nullable
+              as String?,
     ) as $Val);
   }
 }
@@ -125,7 +137,8 @@ abstract class _$$PlaceGeometryImplCopyWith<$Res>
       double longitude,
       String? countryCode,
       String? cityCode,
-      String? address});
+      String? address,
+      String? addressAr});
 }
 
 /// @nodoc
@@ -145,6 +158,7 @@ class __$$PlaceGeometryImplCopyWithImpl<$Res>
     Object? countryCode = freezed,
     Object? cityCode = freezed,
     Object? address = freezed,
+    Object? addressAr = freezed,
   }) {
     return _then(_$PlaceGeometryImpl(
       geohash: null == geohash
@@ -171,6 +185,10 @@ class __$$PlaceGeometryImplCopyWithImpl<$Res>
           ? _value.address
           : address // ignore: cast_nullable_to_non_nullable
               as String?,
+      addressAr: freezed == addressAr
+          ? _value.addressAr
+          : addressAr // ignore: cast_nullable_to_non_nullable
+              as String?,
     ));
   }
 }
@@ -184,7 +202,8 @@ class _$PlaceGeometryImpl extends _PlaceGeometry {
       required this.longitude,
       this.countryCode,
       this.cityCode,
-      this.address})
+      this.address,
+      this.addressAr})
       : super._();
 
   factory _$PlaceGeometryImpl.fromJson(Map<String, dynamic> json) =>
@@ -197,19 +216,23 @@ class _$PlaceGeometryImpl extends _PlaceGeometry {
   @override
   double longitude;
 
-  /// Country code top-level domain (ccTLD) of the country/region associated with the place.
   /// The country code is a two letter value.
   /// Example: SA
   @override
   String? countryCode;
+
+  /// The name of the city.
+  /// Example: Riyadh
   @override
   String? cityCode;
   @override
   String? address;
+  @override
+  String? addressAr;
 
   @override
   String toString() {
-    return 'PlaceGeometry(geohash: $geohash, latitude: $latitude, longitude: $longitude, countryCode: $countryCode, cityCode: $cityCode, address: $address)';
+    return 'PlaceGeometry(geohash: $geohash, latitude: $latitude, longitude: $longitude, countryCode: $countryCode, cityCode: $cityCode, address: $address, addressAr: $addressAr)';
   }
 
   @JsonKey(ignore: true)
@@ -233,7 +256,8 @@ abstract class _PlaceGeometry extends PlaceGeometry {
       required double longitude,
       String? countryCode,
       String? cityCode,
-      String? address}) = _$PlaceGeometryImpl;
+      String? address,
+      String? addressAr}) = _$PlaceGeometryImpl;
   _PlaceGeometry._() : super._();
 
   factory _PlaceGeometry.fromJson(Map<String, dynamic> json) =
@@ -250,21 +274,28 @@ abstract class _PlaceGeometry extends PlaceGeometry {
   set longitude(double value);
   @override
 
-  /// Country code top-level domain (ccTLD) of the country/region associated with the place.
   /// The country code is a two letter value.
   /// Example: SA
   String? get countryCode;
 
-  /// Country code top-level domain (ccTLD) of the country/region associated with the place.
   /// The country code is a two letter value.
   /// Example: SA
   set countryCode(String? value);
   @override
+
+  /// The name of the city.
+  /// Example: Riyadh
   String? get cityCode;
+
+  /// The name of the city.
+  /// Example: Riyadh
   set cityCode(String? value);
   @override
   String? get address;
   set address(String? value);
+  @override
+  String? get addressAr;
+  set addressAr(String? value);
   @override
   @JsonKey(ignore: true)
   _$$PlaceGeometryImplCopyWith<_$PlaceGeometryImpl> get copyWith =>

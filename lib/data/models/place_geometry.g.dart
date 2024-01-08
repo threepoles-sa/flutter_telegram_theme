@@ -14,6 +14,7 @@ _$PlaceGeometryImpl _$$PlaceGeometryImplFromJson(Map<String, dynamic> json) =>
       countryCode: json['countryCode'] as String?,
       cityCode: json['cityCode'] as String?,
       address: json['address'] as String?,
+      addressAr: json['addressAr'] as String?,
     );
 
 Map<String, dynamic> _$$PlaceGeometryImplToJson(_$PlaceGeometryImpl instance) =>
@@ -24,4 +25,5 @@ Map<String, dynamic> _$$PlaceGeometryImplToJson(_$PlaceGeometryImpl instance) =>
       'countryCode': instance.countryCode,
       'cityCode': instance.cityCode,
       'address': instance.address,
+      'addressAr': instance.addressAr,
     };

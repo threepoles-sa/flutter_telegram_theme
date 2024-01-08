@@ -2,7 +2,7 @@ import 'package:auto_route/annotations.dart';
 import 'package:dart_geohash/dart_geohash.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
-import 'package:geocoding_platform_interface/src/models/placemark.dart';
+import 'package:geocoding/geocoding.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:google_maps_place_picker_mb/google_maps_place_picker.dart';
 import 'package:salon_template/constants/app_constants.dart';
@@ -10,7 +10,6 @@ import 'package:salon_template/constants/env.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/models/place_geometry.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
-import 'package:salon_template/global.dart';
 
 @RoutePage()
 class PlacePickerView extends StatelessWidget {
@@ -24,6 +23,8 @@ class PlacePickerView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final TextTheme textTheme = context.textTheme;
+    final String currentLanguageCode = context.languageCode;
+    final bool isCurrentLocaleAr = currentLanguageCode == 'ar';
 
     return PlacePicker(
       apiKey: Env.googleMapsApiKeyAndroid,
@@ -32,12 +33,13 @@ class PlacePickerView extends StatelessWidget {
       enableMapTypeButton: false,
       useCurrentLocation: initialPosition == null ? true : false,
       initialMapType: MapType.terrain,
-      autocompleteLanguage: context.languageCode,
+      autocompleteLanguage: currentLanguageCode,
       hidePlaceDetailsWhenDraggingPin: false,
       usePlaceDetailSearch: true,
       forceSearchOnZoomChanged: true,
       resizeToAvoidBottomInset: false,
       hideBackButton: true,
+      hintText: LocaleKeys.please_enter_your_salon_name.tr(),
       autocompletePadding: const EdgeInsets.fromLTRB(8, 8, 8, 0),
       autocompleteContentPadding: const EdgeInsetsDirectional.only(start: 6),
       autocompleteElevation: 0,
@@ -78,7 +80,7 @@ class PlacePickerView extends StatelessWidget {
                           latitude: pickResult.geometry?.location.lat ?? 0,
                           longitude: pickResult.geometry?.location.lng ?? 0,
                           address: pickResult.formattedAddress,
-                        ).getPlacemark(context.languageCode),
+                        ).getPlacemark(currentLanguageCode),
                         builder: (
                           BuildContext context,
                           AsyncSnapshot<List<Placemark>> snapshot,
@@ -116,38 +118,38 @@ class PlacePickerView extends StatelessWidget {
                         padding: const EdgeInsets.all(8.0),
                         child: ElevatedButton(
                           onPressed: () async {
-                            logger.i(pickResult.id);
-                            logger.i(pickResult.name);
-                            logger.i(pickResult.formattedAddress);
-                            logger.i(pickResult.geometry);
-                            logger.i(pickResult.adrAddress);
-                            logger.i(
-                              'Opening hours: ${pickResult.openingHours?.periods}',
-                            );
-                            logger.i(pickResult.icon);
-                            logger.i(pickResult.internationalPhoneNumber);
-                            logger.i(pickResult.photos);
-                            logger.i(pickResult.placeId);
-                            logger.i(pickResult.rating);
-                            logger.i(pickResult.reference);
-                            logger.i(pickResult.types);
-                            logger.i(pickResult.url);
-                            logger.i(pickResult.utcOffset);
-                            logger.i(pickResult.vicinity);
-                            logger.i(pickResult.website);
+                            final Placemark placemarkAr =
+                                await placemarkFromCoordinates(
+                              pickResult.geometry?.location.lat ?? 0,
+                              pickResult.geometry?.location.lng ?? 0,
+                              localeIdentifier: 'ar',
+                            ).then((List<Placemark> value) => value.first);
 
-                            logger.e('Geohash: $geohash');
+                            final Placemark placemarkEn =
+                                await placemarkFromCoordinates(
+                              pickResult.geometry?.location.lat ?? 0,
+                              pickResult.geometry?.location.lng ?? 0,
+                              localeIdentifier: 'en',
+                            ).then((List<Placemark> value) => value.first);
 
-                            await context.appRouter.pop(
-                              PlaceGeometry(
+
+                            await context.appRouter.pop(<String, dynamic>{
+                              'placemark':
+                                  isCurrentLocaleAr ? placemarkAr : placemarkEn,
+                              'placeGeometry': PlaceGeometry(
                                 geohash: geohash,
                                 latitude:
                                     pickResult.geometry?.location.lat ?? 0,
                                 longitude:
                                     pickResult.geometry?.location.lng ?? 0,
+                                cityCode: placemarkEn.locality,
+                                countryCode: placemarkEn.isoCountryCode,
+                                addressAr: placemarkAr.street,
+
+                                // Address in current device locale
                                 address: pickResult.formattedAddress,
                               ),
-                            );
+                            });
                           },
                           child: SizedBox(
                             width: double.infinity,
