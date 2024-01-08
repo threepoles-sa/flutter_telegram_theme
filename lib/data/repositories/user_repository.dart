@@ -1,8 +1,10 @@
 import 'dart:io';
 
+import 'package:easy_localization/easy_localization.dart';
 import 'package:salon_template/data/extensions/response_x.dart';
 import 'package:salon_template/data/models/abstracts/abstract_repository.dart';
 import 'package:salon_template/data/models/place_geometry.dart';
+import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/global.dart';
 
 class UserRepository extends AbstractRepository {
@@ -57,10 +59,12 @@ class UserRepository extends AbstractRepository {
   /// Register new salon.
   ///
   /// params:
-  /// - [phoneNumber] is the phone number of the user.
-  /// - [password] is the password of the user.
-  /// - [name] name of the salon.
-  /// - [salonLocation]
+  /// - [phoneNumber] is the phone number of the user. (required)
+  /// - [password] is the password of the user. (required)
+  /// - [name] name of the salon. (required)
+  /// - [placeGeometry] is the location of the salon. (optional)
+  /// - [salonLogo] is the logo of the salon. (optional)
+  /// - [commercialRegister] is the commercial register of the salon. (optional)
   ///
   /// returns:
   /// - [bool] value indicating whether the user is registered or not.
@@ -68,8 +72,7 @@ class UserRepository extends AbstractRepository {
     required String phoneNumber,
     required String password,
     required String name,
-    required String salonLocation,
-    required PlaceGeometry placeGeometry,
+    PlaceGeometry? placeGeometry,
     File? salonLogo,
     File? commercialRegister,
   }) async {
@@ -81,17 +84,16 @@ class UserRepository extends AbstractRepository {
           'phone': phoneNumber,
           'password': password,
           'name': name,
-          'location': salonLocation,
           'logo': salonLogo,
           'commercial_register': commercialRegister,
 
           // Salon location parameters
-          'lat': placeGeometry.latitude,
-          'lng': placeGeometry.longitude,
-          'address': placeGeometry.addressAr,
-          'city': placeGeometry.cityCode,
-          'country': placeGeometry.countryCode,
-          'geohash': placeGeometry.geohash,
+          'lat': placeGeometry?.latitude,
+          'lng': placeGeometry?.longitude,
+          'address': placeGeometry?.addressAr,
+          'city': placeGeometry?.cityCode,
+          'country': placeGeometry?.countryCode,
+          'geohash': placeGeometry?.geohash,
         },
       );
 
@@ -102,7 +104,7 @@ class UserRepository extends AbstractRepository {
       } else {
         return Left<ApiException, bool>(
           UnknownException(
-            message: response.data?['message'],
+            message: response.data?['message']??LocaleKeys.error_happend.tr(),
             url: registerEndpoint,
           ),
         );

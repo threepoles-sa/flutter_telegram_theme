@@ -50,7 +50,6 @@ void main() {
         name: name,
         placeGeometry: PlaceGeometry(geohash: 'dsds', latitude: 24, longitude: 42),
         // salonName: salonName,
-        salonLocation: salonLocation,
       );
 
       // Assert

@@ -145,8 +145,19 @@ class RegisterCubit extends Cubit<RegisterState> {
       return;
     }
 
-    // Move to OTP screen
     // TODO: Complete this step after API integration
+    // Start the registration process
+    _userRepository.register(
+      phoneNumber: state.phoneNumber?? '',
+      password: state.password?? '',
+      name: state.salonName?? '',
+
+      placeGeometry: state.placeGeometry!,
+      salonLogo: state.salonLogo!,
+      commercialRegister: state.commercialRegister!,
+    );
+
+    // Move to OTP screen
     const String otp = '1234';
     context.appRouter.push(
       OtpRoute(
