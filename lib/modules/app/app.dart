@@ -50,7 +50,38 @@ class MyApp extends StatelessWidget {
 
         builder: (BuildContext context, Widget? child) =>
             ResponsiveBreakpoints.builder(
-          child: ClampingScrollWrapper.builder(context, child!),
+          child: ClampingScrollWrapper.builder(
+            context,
+            MaxWidthBox(
+              maxWidth: 1920,
+              child: Builder(
+                builder: (BuildContext context) => ResponsiveScaledBox(
+                  width: ResponsiveValue<double>(
+                    context,
+                    conditionalValues: <Condition<double>>[
+                      Condition<double>.equals(name: MOBILE, value: 450),
+                      Condition<double>.between(
+                        start: 451,
+                        end: 800,
+                        value: 800,
+                      ),
+                      Condition<double>.between(
+                        start: 800,
+                        end: 1200,
+                        value: 1200,
+                      ),
+                      Condition<double>.between(
+                        start: 1200,
+                        end: 1920,
+                        value: 1920,
+                      ),
+                    ],
+                  ).value,
+                  child: child!,
+                ),
+              ),
+            ),
+          ),
           breakpoints: <Breakpoint>[
             const Breakpoint(
               start: 0,
