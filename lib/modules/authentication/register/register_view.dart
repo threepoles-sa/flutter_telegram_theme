@@ -1,9 +1,11 @@
 import 'dart:io';
 
 import 'package:auto_route/annotations.dart';
+import 'package:auto_route/src/router/controller/routing_controller.dart';
 import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:file_picker/file_picker.dart';
 import 'package:flag/flag.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:geocoding/geocoding.dart';
@@ -63,6 +65,7 @@ class RegisterView extends StatelessWidget {
   Widget build(BuildContext context) {
     final ThemeData appTheme = context.appTheme;
     final TextTheme textTheme = appTheme.textTheme;
+    final StackRouter appRouter = context.appRouter;
 
     return Scaffold(
       body: BlocProvider<RegisterCubit>(
@@ -358,156 +361,160 @@ class RegisterView extends StatelessWidget {
                   ),
 
                   // Location picker
-                  Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 8.0),
-                    child: BlocBuilder<RegisterCubit, RegisterState>(
-                      buildWhen:
-                          (RegisterState previous, RegisterState current) =>
-                              previous.placeGeometry != current.placeGeometry ||
-                              previous.address != current.address,
-                      builder: (BuildContext context, RegisterState state) =>
-                          GestureDetector(
-                        onTap: () async {
-                          Map<String, dynamic>? result;
+                  if (!kIsWeb)
+                    Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 8.0),
+                      child: BlocBuilder<RegisterCubit, RegisterState>(
+                        buildWhen: (RegisterState previous,
+                                RegisterState current) =>
+                            previous.placeGeometry != current.placeGeometry ||
+                            previous.address != current.address,
+                        builder: (BuildContext context, RegisterState state) =>
+                            GestureDetector(
+                          onTap: () async {
+                            Map<String, dynamic>? result;
 
-                          PlaceGeometry placeGeometry = state.placeGeometry ??
-                              PlaceGeometry(
-                                geohash: '',
-                                latitude: 24.774265,
-                                longitude: 46.738586,
-                              );
-
-                          await context.appRouter
-                              .push(
-                            PlacePickerRoute(
-                              initialPosition: placeGeometry.getLatLng,
-                            ),
-                          )
-                              .then((Object? value) {
-                            result = value as Map<String, dynamic>?;
-                          });
-
-                          if (result != null) {
-                            context.read<RegisterCubit>().addressChanged(
-                                  address: result?['placemark'] as Placemark,
-                                  placeGeometry:
-                                      result?['placeGeometry'] as PlaceGeometry,
+                            PlaceGeometry placeGeometry = state.placeGeometry ??
+                                PlaceGeometry(
+                                  geohash: '',
+                                  latitude: 24.774265,
+                                  longitude: 46.738586,
                                 );
-                          }
-                        },
-                        child: SizedBox(
-                          height: 80,
-                          width: double.maxFinite,
-                          child: ClipRRect(
-                            borderRadius: kDefaultRadius,
-                            child: Stack(
-                              children: <Widget>[
-                                GoogleMap(
-                                  liteModeEnabled: true,
-                                  mapToolbarEnabled: false,
-                                  myLocationButtonEnabled: false,
-                                  zoomControlsEnabled: false,
-                                  myLocationEnabled: false,
-                                  mapType: MapType.normal,
-                                  markers: const <Marker>{},
-                                  initialCameraPosition: CameraPosition(
-                                    target: LatLng(
-                                      state.placeGeometry?.latitude ??
-                                          24.774265,
-                                      state.placeGeometry?.longitude ??
-                                          46.738586,
+
+                            await appRouter
+                                .push(
+                              PlacePickerRoute(
+                                initialPosition: placeGeometry.getLatLng,
+                              ),
+                            )
+                                .then((Object? value) {
+                              result = value as Map<String, dynamic>?;
+                            });
+
+                            if (result != null) {
+                              context.read<RegisterCubit>().addressChanged(
+                                    address: result?['placemark'] as Placemark,
+                                    placeGeometry: result?['placeGeometry']
+                                        as PlaceGeometry,
+                                  );
+                            }
+                          },
+                          child: SizedBox(
+                            height: 80,
+                            width: double.maxFinite,
+                            child: ClipRRect(
+                              borderRadius: kDefaultRadius,
+                              child: Stack(
+                                children: <Widget>[
+                                  GoogleMap(
+                                    liteModeEnabled: true,
+                                    mapToolbarEnabled: false,
+                                    myLocationButtonEnabled: false,
+                                    zoomControlsEnabled: false,
+                                    myLocationEnabled: false,
+                                    mapType: MapType.normal,
+                                    markers: const <Marker>{},
+                                    initialCameraPosition: CameraPosition(
+                                      target: LatLng(
+                                        state.placeGeometry?.latitude ??
+                                            24.774265,
+                                        state.placeGeometry?.longitude ??
+                                            46.738586,
+                                      ),
+                                      zoom: 14.4746,
                                     ),
-                                    zoom: 14.4746,
                                   ),
-                                ),
-                                Container(
-                                  height: 80,
-                                  decoration: BoxDecoration(
-                                    color: kBlackColor.withOpacity2,
-                                  ),
-                                  child: Align(
-                                    alignment: Alignment.center,
-                                    child: Container(
-                                      constraints: const BoxConstraints(
-                                        minHeight: 36,
-                                        maxHeight: 56,
-                                      ),
-                                      padding: const EdgeInsets.symmetric(
-                                        vertical: 0,
-                                        horizontal: 16,
-                                      ),
-                                      margin: const EdgeInsets.symmetric(
-                                        horizontal: 16,
-                                      ),
-                                      decoration: BoxDecoration(
-                                        color: kWhiteColor,
-                                        borderRadius:
-                                            BorderRadius.circular(300),
-                                      ),
-                                      child: state.address == null
-                                          ? Column(
-                                              mainAxisAlignment:
-                                                  MainAxisAlignment.center,
-                                              mainAxisSize: MainAxisSize.min,
-                                              children: <Widget>[
-                                                Text(
-                                                  LocaleKeys
-                                                      .salon_location_on_map
-                                                      .tr(),
-                                                  textAlign: TextAlign.center,
-                                                  style: textTheme.bodyLarge
-                                                      ?.copyWith(
-                                                    color: kDarkWhiteColor,
-                                                  ),
-                                                ),
-                                              ],
-                                            )
-                                          : Column(
-                                              mainAxisAlignment:
-                                                  MainAxisAlignment.center,
-                                              crossAxisAlignment:
-                                                  CrossAxisAlignment.start,
-                                              mainAxisSize: MainAxisSize.min,
-                                              children: <Widget>[
-                                                Padding(
-                                                  padding:
-                                                      const EdgeInsets.only(
-                                                    bottom: 3,
-                                                  ),
-                                                  child: Text(
-                                                    state.address?.locality ??
-                                                        '',
-                                                    style: textTheme.bodyLarge,
-                                                  ),
-                                                ),
-                                                Padding(
-                                                  padding:
-                                                      const EdgeInsets.only(
-                                                    bottom: 4,
-                                                  ),
-                                                  child: Text(
-                                                    state.address?.street ?? '',
+                                  Container(
+                                    height: 80,
+                                    decoration: BoxDecoration(
+                                      color: kBlackColor.withOpacity2,
+                                    ),
+                                    child: Align(
+                                      alignment: Alignment.center,
+                                      child: Container(
+                                        constraints: const BoxConstraints(
+                                          minHeight: 36,
+                                          maxHeight: 56,
+                                        ),
+                                        padding: const EdgeInsets.symmetric(
+                                          vertical: 0,
+                                          horizontal: 16,
+                                        ),
+                                        margin: const EdgeInsets.symmetric(
+                                          horizontal: 16,
+                                        ),
+                                        decoration: BoxDecoration(
+                                          color: kWhiteColor,
+                                          borderRadius:
+                                              BorderRadius.circular(300),
+                                        ),
+                                        child: state.address == null
+                                            ? Column(
+                                                mainAxisAlignment:
+                                                    MainAxisAlignment.center,
+                                                mainAxisSize: MainAxisSize.min,
+                                                children: <Widget>[
+                                                  Text(
+                                                    LocaleKeys
+                                                        .salon_location_on_map
+                                                        .tr(),
                                                     textAlign: TextAlign.center,
-                                                    overflow:
-                                                        TextOverflow.ellipsis,
-                                                    style: textTheme.bodySmall
+                                                    style: textTheme.bodyLarge
                                                         ?.copyWith(
                                                       color: kDarkWhiteColor,
                                                     ),
                                                   ),
-                                                ),
-                                              ],
-                                            ),
+                                                ],
+                                              )
+                                            : Column(
+                                                mainAxisAlignment:
+                                                    MainAxisAlignment.center,
+                                                crossAxisAlignment:
+                                                    CrossAxisAlignment.start,
+                                                mainAxisSize: MainAxisSize.min,
+                                                children: <Widget>[
+                                                  Padding(
+                                                    padding:
+                                                        const EdgeInsets.only(
+                                                      bottom: 3,
+                                                    ),
+                                                    child: Text(
+                                                      state.address?.locality ??
+                                                          '',
+                                                      style:
+                                                          textTheme.bodyLarge,
+                                                    ),
+                                                  ),
+                                                  Padding(
+                                                    padding:
+                                                        const EdgeInsets.only(
+                                                      bottom: 4,
+                                                    ),
+                                                    child: Text(
+                                                      state.address?.street ??
+                                                          '',
+                                                      textAlign:
+                                                          TextAlign.center,
+                                                      overflow:
+                                                          TextOverflow.ellipsis,
+                                                      style: textTheme.bodySmall
+                                                          ?.copyWith(
+                                                        color: kDarkWhiteColor,
+                                                      ),
+                                                    ),
+                                                  ),
+                                                ],
+                                              ),
+                                      ),
                                     ),
                                   ),
-                                ),
-                              ],
+                                ],
+                              ),
                             ),
                           ),
                         ),
                       ),
                     ),
-                  ),
 
                   // Commercial register
                   Padding(
@@ -759,7 +766,9 @@ class RegisterView extends StatelessWidget {
                           ),
                         ),
                         GestureDetector(
-                          onTap: () => context.appRouter.pop(),
+                          onTap: () => appRouter.canPop()
+                              ? appRouter.pop()
+                              : appRouter.replace(const LoginRoute()),
                           child: Text(
                             LocaleKeys.login.tr(),
                             style: textTheme.bodyMedium?.copyWith(

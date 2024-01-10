@@ -35,6 +35,7 @@ class _IntroViewState extends State<IntroView> {
 
   Future<void> loadData() async {
     // Fetch data from the backend
+    logger.d('Loading data... from IntroView');
 
     try {
       if (!(GetIt.I.isRegistered<AppServices>() &&

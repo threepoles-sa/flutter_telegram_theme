@@ -9,9 +9,10 @@ import 'package:salon_template/modules/authentication/register/register_view.dar
 import 'package:salon_template/modules/home_view/home_view.dart';
 import 'package:salon_template/modules/navigation_bar/navigation_bar_view.dart';
 import 'package:salon_template/modules/order_management/order_management_view.dart';
-import 'package:salon_template/routes/auth_route_guard.dart';
-import 'package:salon_template/routes/check_data_guard.dart';
+import 'package:salon_template/routes/guards/auth_route_guard.dart';
+import 'package:salon_template/routes/guards/check_data_guard.dart';
 import 'package:salon_template/routes/deep_links.dart';
+import 'package:salon_template/routes/guards/otp_guard.dart';
 import 'package:salon_template/widgets/place_picker_view.dart';
 
 part 'app_router.gr.dart';
@@ -37,7 +38,8 @@ class AppRouter extends _$AppRouter {
         AutoRoute(
           page: OtpRoute.page,
           path: DeepLinks.otp,
-          guards: <AutoRouteGuard>[CheckDataGuard()],
+          keepHistory: false,
+          guards: <AutoRouteGuard>[CheckDataGuard(), OtpGuard()],
         ),
         AutoRoute(
           page: RegisterRoute.page,

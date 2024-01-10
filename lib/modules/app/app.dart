@@ -1,4 +1,5 @@
 import 'package:easy_localization/easy_localization.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:responsive_framework/responsive_framework.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
@@ -50,36 +51,37 @@ class MyApp extends StatelessWidget {
 
         builder: (BuildContext context, Widget? child) =>
             ResponsiveBreakpoints.builder(
-          child: ClampingScrollWrapper.builder(
-            context,
-            MaxWidthBox(
-              maxWidth: 1920,
-              child: Builder(
-                builder: (BuildContext context) => ResponsiveScaledBox(
-                  width: ResponsiveValue<double>(
-                    context,
-                    conditionalValues: <Condition<double>>[
-                      Condition<double>.equals(name: MOBILE, value: 450),
-                      Condition<double>.between(
-                        start: 451,
-                        end: 800,
-                        value: 700,
-                      ),
-                      Condition<double>.between(
-                        start: 801,
-                        end: 1200,
-                        value: 1100,
-                      ),
-                      Condition<double>.between(
-                        start: 1201,
-                        end: 1920,
-                        value: 1800,
-                      ),
-                      // Explain the meaning of value.
-                      // The value is the width of the screen.
-                    ],
-                  ).value,
-                  child: child!,
+          child: MaxWidthBox(
+            maxWidth: 1920,
+            child: Builder(
+              builder: (BuildContext context) => ResponsiveScaledBox(
+                width: ResponsiveValue<double>(
+                  context,
+                  conditionalValues: <Condition<double>>[
+                    Condition<double>.equals(name: MOBILE, value: 450),
+                    Condition<double>.between(
+                      start: 451,
+                      end: 800,
+                      value: 700,
+                    ),
+                    Condition<double>.between(
+                      start: 801,
+                      end: 1200,
+                      value: 1100,
+                    ),
+                    Condition<double>.between(
+                      start: 1201,
+                      end: 1920,
+                      value: 1800,
+                    ),
+                    // Explain the meaning of value.
+                    // The value is the width of the screen.
+                  ],
+                ).value,
+                child: BouncingScrollWrapper.builder(
+                  context,
+                  child!,
+                  dragWithMouse: kIsWeb ? true : false,
                 ),
               ),
             ),
