@@ -22,32 +22,30 @@ class UserRepository extends AbstractRepository {
   Future<Either<ApiException, String>> login(String phoneNumber) async {
     const String sendOtpEndpoint = Endpoints.sendOtp;
     try {
-      final Response<Map<String, dynamic>> response1 = await apiBaseHelper.post(
+      final Response<Map<String, dynamic>> response = await apiBaseHelper.post(
         endpoint: sendOtpEndpoint,
         body: <String, dynamic>{
           'username': phoneNumber,
         },
       );
 
-      final Map<String, dynamic> response =
-          response1.data ?? <String, dynamic>{};
+      final Map<String, dynamic> data = response.data ?? <String, dynamic>{};
 
-      logger.i(response1);
+      logger.i(response);
 
-      final String? code = response['code'];
+      final String? code = data['code'];
 
       if (code != null) {
         return Right<ApiException, String>(code);
       } else {
         return Left<ApiException, String>(
           UnknownException(
-            message: response['message'],
+            message: response.statusMessage ?? LocaleKeys.error_happend.tr(),
             url: sendOtpEndpoint,
           ),
         );
       }
     } on ApiException catch (error) {
-      logger.i(error.message);
       return Left<ApiException, String>(error);
     } catch (error) {
       return Left<ApiException, String>(
@@ -145,7 +143,7 @@ class UserRepository extends AbstractRepository {
       } else {
         return Left<ApiException, bool>(
           UnknownException(
-            message: response.data?['message'],
+            message: response.data?['message'] ?? LocaleKeys.error_happend.tr(),
             url: verifyEndpoint,
           ),
         );

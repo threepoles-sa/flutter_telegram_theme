@@ -246,6 +246,7 @@ class ApiBaseHelper {
       case DioExceptionType.badResponse:
         switch (dioException.response?.statusCode) {
           case 400:
+          case 422:
             await transaction.finish(
               endTimestamp: DateTime.now(),
               status: const SpanStatus.invalidArgument(),
@@ -290,8 +291,16 @@ class ApiBaseHelper {
               message: dioException.response?.data['message'].toString() ??
                   _defaultErrorMessage,
             );
+          default:
+            await transaction.finish(
+              endTimestamp: DateTime.now(),
+              status: const SpanStatus.internalError(),
+            );
+            throw UnknownException(
+              message: dioException.response?.data['message'].toString() ??
+                  _defaultErrorMessage,
+            );
         }
-        break;
     }
   }
 
