@@ -1,5 +1,7 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
+import 'package:salon_template/helper/custom_snack_bar.dart';
+import 'package:salon_template/helper/snack_bar/app_snack_bar.dart';
 import 'package:showcaseview/showcaseview.dart';
 
 extension BuildContextX on BuildContext {
@@ -41,4 +43,43 @@ extension BuildContextX on BuildContext {
 
   /// Returns [bool] if the current theme app is in light mode.
   bool get isLightMode => Theme.of(this).brightness == Brightness.light;
+
+  /// Show success [CustomSnackBar].
+  void showSuccessSnackBar({
+    required String message,
+    Duration duration = const Duration(seconds: 3),
+    SnackPosition? position,
+  }) =>
+      CustomSnackBar.successful(
+        this,
+        message: message,
+        duration: duration,
+        snackPosition: position,
+      );
+
+  /// Show error [CustomSnackBar].
+  void showErrorSnackBar({
+    required String message,
+    Duration duration = const Duration(seconds: 3),
+    SnackPosition? position,
+  }) =>
+      CustomSnackBar.error(
+        this,
+        message: message,
+        duration: duration,
+        snackPosition: position,
+      );
+
+  /// Show warning [CustomSnackBar].
+  void showWarningSnackBar({
+    required String message,
+    Duration duration = const Duration(seconds: 3),
+    SnackPosition? position,
+  }) =>
+      CustomSnackBar.warning(
+        this,
+        message: message,
+        duration: duration,
+        snackPosition: position,
+      );
 }
