@@ -42,9 +42,17 @@ mixin _$PlaceGeometry {
   /// The name of the city.
   /// Example: Riyadh
   set cityCode(String? value) => throw _privateConstructorUsedError;
+
+  /// The address in the language of the user device locale.
   String? get address => throw _privateConstructorUsedError;
+
+  /// The address in the language of the user device locale.
   set address(String? value) => throw _privateConstructorUsedError;
+
+  /// The address in Arabic. It is used to send place geometry to the server.
   String? get addressAr => throw _privateConstructorUsedError;
+
+  /// The address in Arabic. It is used to send place geometry to the server.
   set addressAr(String? value) => throw _privateConstructorUsedError;
 
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
@@ -225,8 +233,12 @@ class _$PlaceGeometryImpl extends _PlaceGeometry {
   /// Example: Riyadh
   @override
   String? cityCode;
+
+  /// The address in the language of the user device locale.
   @override
   String? address;
+
+  /// The address in Arabic. It is used to send place geometry to the server.
   @override
   String? addressAr;
 
@@ -291,10 +303,18 @@ abstract class _PlaceGeometry extends PlaceGeometry {
   /// Example: Riyadh
   set cityCode(String? value);
   @override
+
+  /// The address in the language of the user device locale.
   String? get address;
+
+  /// The address in the language of the user device locale.
   set address(String? value);
   @override
+
+  /// The address in Arabic. It is used to send place geometry to the server.
   String? get addressAr;
+
+  /// The address in Arabic. It is used to send place geometry to the server.
   set addressAr(String? value);
   @override
   @JsonKey(ignore: true)

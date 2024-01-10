@@ -55,7 +55,7 @@ class LoginCubit extends Cubit<LoginState> {
           );
 
       // Updating locale data
-      GetIt.I<AppServices>().user = const User();
+      GetIt.I<AppServices>().user = user;
 
       return otpCode;
     } catch (error) {
@@ -87,6 +87,7 @@ class LoginCubit extends Cubit<LoginState> {
   Future<void> changeAccountType(bool isUserSpecialist) async {
     final LoginState loginState = state.copyWith(
       isUserSpecialist: isUserSpecialist,
+      loginStatus: state.phoneNumber.length == 12 ? RequestStatus.ready : null,
     );
 
     emit(loginState);

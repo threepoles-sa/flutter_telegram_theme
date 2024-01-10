@@ -12,7 +12,7 @@ class NavigationBarView extends StatelessWidget {
   const NavigationBarView({super.key});
 
   @override
-  Widget build(BuildContext context) => BlocProvider(
+  Widget build(BuildContext context) => BlocProvider<NavigationBarBloc>(
         create: (BuildContext context) => NavigationBarBloc(),
         child: Scaffold(
           body: BlocBuilder<NavigationBarBloc, NavigationBarState>(

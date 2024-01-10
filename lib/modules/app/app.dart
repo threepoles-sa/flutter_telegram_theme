@@ -63,18 +63,20 @@ class MyApp extends StatelessWidget {
                       Condition<double>.between(
                         start: 451,
                         end: 800,
-                        value: 800,
+                        value: 700,
                       ),
                       Condition<double>.between(
-                        start: 800,
+                        start: 801,
                         end: 1200,
-                        value: 1200,
+                        value: 1100,
                       ),
                       Condition<double>.between(
-                        start: 1200,
+                        start: 1201,
                         end: 1920,
-                        value: 1920,
+                        value: 1800,
                       ),
+                      // Explain the meaning of value.
+                      // The value is the width of the screen.
                     ],
                   ).value,
                   child: child!,

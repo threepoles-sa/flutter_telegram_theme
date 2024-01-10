@@ -49,7 +49,11 @@ class OtpCubit extends Cubit<OtpState> {
               isOtpValid = true;
 
               // Updating locale data
-              await GetIt.I<AppServices>().signIn(user: const User());
+              await GetIt.I<AppServices>().signIn(
+                user: User(
+                  phoneNumber: phoneNumber,
+                ),
+              );
               emit(otpSate.copyWith(requestStatus: RequestStatus.success));
             }),
           );

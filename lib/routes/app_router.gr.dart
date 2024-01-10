@@ -22,9 +22,14 @@ abstract class _$AppRouter extends RootStackRouter {
       );
     },
     IntroRoute.name: (routeData) {
+      final args = routeData.argsAs<IntroRouteArgs>(
+          orElse: () => const IntroRouteArgs());
       return AutoRoutePage<dynamic>(
         routeData: routeData,
-        child: const IntroView(),
+        child: IntroView(
+          key: args.key,
+          routeTo: args.routeTo,
+        ),
       );
     },
     LoginRoute.name: (routeData) {
@@ -95,16 +100,39 @@ class HomeRoute extends PageRouteInfo<void> {
 
 /// generated route for
 /// [IntroView]
-class IntroRoute extends PageRouteInfo<void> {
-  const IntroRoute({List<PageRouteInfo>? children})
-      : super(
+class IntroRoute extends PageRouteInfo<IntroRouteArgs> {
+  IntroRoute({
+    Key? key,
+    String? routeTo,
+    List<PageRouteInfo>? children,
+  }) : super(
           IntroRoute.name,
+          args: IntroRouteArgs(
+            key: key,
+            routeTo: routeTo,
+          ),
           initialChildren: children,
         );
 
   static const String name = 'IntroRoute';
 
-  static const PageInfo<void> page = PageInfo<void>(name);
+  static const PageInfo<IntroRouteArgs> page = PageInfo<IntroRouteArgs>(name);
+}
+
+class IntroRouteArgs {
+  const IntroRouteArgs({
+    this.key,
+    this.routeTo,
+  });
+
+  final Key? key;
+
+  final String? routeTo;
+
+  @override
+  String toString() {
+    return 'IntroRouteArgs{key: $key, routeTo: $routeTo}';
+  }
 }
 
 /// generated route for

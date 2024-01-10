@@ -14,7 +14,13 @@ import 'package:salon_template/routes/app_router.dart';
 
 @RoutePage()
 class IntroView extends StatefulWidget {
-  const IntroView({super.key});
+  /// Route name for the next screen.
+  final String? routeTo;
+
+  const IntroView({
+    super.key,
+    this.routeTo,
+  });
 
   @override
   State<IntroView> createState() => _IntroViewState();
@@ -29,21 +35,36 @@ class _IntroViewState extends State<IntroView> {
 
   Future<void> loadData() async {
     // Fetch data from the backend
+
     try {
-      // Initializing base classes.
-      // These classes are used by the Repository class.
-      final ApiBaseHelper apiBaseHelper = await ApiBaseHelper.instance();
-      final CacheBase cacheBase = await CacheBase.getInstance();
+      if (!(GetIt.I.isRegistered<AppServices>() &&
+          GetIt.I.isRegistered<ApiBaseHelper>() &&
+          GetIt.I.isRegistered<CacheBase>())) {
+        // Initializing base classes.
+        // These classes are used by the Repository class.
+        final ApiBaseHelper apiBaseHelper = await ApiBaseHelper.instance();
+        final CacheBase cacheBase = await CacheBase.getInstance();
 
-      // Set up singleton instance of
-      // [ApiBaseHelper], [CacheBase], and [AppServices].
-      GetIt.I.registerSingleton<ApiBaseHelper>(apiBaseHelper);
-      GetIt.I.registerSingleton<CacheBase>(cacheBase);
-      GetIt.I
-          .registerSingleton<AppServices>(AppServicesImplementation(cacheBase));
+        // Set up singleton instance of
+        // [ApiBaseHelper], [CacheBase], and [AppServices].
+        GetIt.I.registerSingleton<ApiBaseHelper>(
+          apiBaseHelper,
+        );
+        GetIt.I.registerSingleton<CacheBase>(
+          cacheBase,
+        );
+        GetIt.I.registerSingleton<AppServices>(
+          AppServicesImplementation(cacheBase),
+        );
 
-      // Navigate to the main screen or home screen with fade transition
-      context.appRouter.replace(const NavigationBarRoute());
+        await GetIt.I.allReady();
+      }
+
+      if (widget.routeTo != null) {
+        context.appRouter.replaceNamed(widget.routeTo!);
+      } else {
+        context.appRouter.replace(const NavigationBarRoute());
+      }
     } catch (e) {
       logger.e('Error occurred while loading data: $e');
     }

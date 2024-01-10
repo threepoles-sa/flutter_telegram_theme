@@ -10,6 +10,7 @@ import 'package:salon_template/modules/home_view/home_view.dart';
 import 'package:salon_template/modules/navigation_bar/navigation_bar_view.dart';
 import 'package:salon_template/modules/order_management/order_management_view.dart';
 import 'package:salon_template/routes/auth_route_guard.dart';
+import 'package:salon_template/routes/check_data_guard.dart';
 import 'package:salon_template/routes/deep_links.dart';
 import 'package:salon_template/widgets/place_picker_view.dart';
 
@@ -28,10 +29,26 @@ class AppRouter extends _$AppRouter {
         // **************************
         // * Authentication Routes  *
         // **************************
-        AutoRoute(page: LoginRoute.page, path: DeepLinks.login),
-        AutoRoute(page: OtpRoute.page, path: DeepLinks.otp),
-        AutoRoute(page: RegisterRoute.page, path: DeepLinks.register),
-        AutoRoute(page: PlacePickerRoute.page, path: DeepLinks.placePicker),
+        AutoRoute(
+          page: LoginRoute.page,
+          path: DeepLinks.login,
+          guards: <AutoRouteGuard>[CheckDataGuard()],
+        ),
+        AutoRoute(
+          page: OtpRoute.page,
+          path: DeepLinks.otp,
+          guards: <AutoRouteGuard>[CheckDataGuard()],
+        ),
+        AutoRoute(
+          page: RegisterRoute.page,
+          path: DeepLinks.register,
+          guards: <AutoRouteGuard>[CheckDataGuard()],
+        ),
+        AutoRoute(
+          page: PlacePickerRoute.page,
+          path: DeepLinks.placePicker,
+          guards: <AutoRouteGuard>[CheckDataGuard()],
+        ),
 
         // **************************
         // * App Routes             *
@@ -39,15 +56,17 @@ class AppRouter extends _$AppRouter {
         AutoRoute(
           page: NavigationBarRoute.page,
           path: DeepLinks.navigationBar,
-          guards: <AutoRouteGuard>[AuthRouteGuard()],
+          guards: <AutoRouteGuard>[CheckDataGuard(), AuthRouteGuard()],
         ),
         AutoRoute(
           page: OrderManagementRoute.page,
           path: DeepLinks.orderManagement,
+          guards: <AutoRouteGuard>[CheckDataGuard()],
         ),
         AutoRoute(
           page: HomeRoute.page,
           path: DeepLinks.home,
+          guards: <AutoRouteGuard>[CheckDataGuard()],
         ),
       ];
 }
