@@ -1,13 +1,19 @@
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:bloc/bloc.dart';
+import 'package:dartz/dartz.dart';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:equatable/equatable.dart';
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:geocoding/geocoding.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/models/place_geometry.dart';
 import 'package:salon_template/data/models/request_status.dart';
+import 'package:salon_template/data/repositories/error_handler/api_exceptions.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
+import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/routes/app_router.dart';
 
 part 'register_state.dart';
@@ -20,13 +26,13 @@ class RegisterCubit extends Cubit<RegisterState> {
   /// Load salon logo
   ///
   /// param: [File] salonLogo
-  void salonLogoChanged(File salonLogo) =>
+  void salonLogoChanged(PlatformFile salonLogo) =>
       emit(state.copyWith(salonLogo: salonLogo));
 
   /// Load commercial register
   ///
   /// param: [File] commercialRegister
-  void commercialRegisterChanged(File? commercialRegister) => emit(
+  void commercialRegisterChanged(PlatformFile? commercialRegister) => emit(
         state.copyWith(
           clearCommercialRegister: commercialRegister == null,
           commercialRegister: commercialRegister,
@@ -144,48 +150,47 @@ class RegisterCubit extends Cubit<RegisterState> {
 
       return;
     }
-
-    // TODO: Complete this step after API integration
-    // Start the registration process
-    _userRepository.register(
-      phoneNumber: state.phoneNumber ?? '',
-      password: state.password ?? '',
-      name: state.salonName ?? '',
-      placeGeometry: state.placeGeometry!,
-      salonLogo: state.salonLogo!,
-      commercialRegister: state.commercialRegister!,
-    );
-
-    // Move to OTP screen
-    const String otp = '1234';
-    context.appRouter.push(
-      OtpRoute(
-        isFromLogin: false,
-        phoneNumber: state.phoneNumber ?? '',
-        otp: otp,
-      ),
-    );
-
     emit(
       state.copyWith(
         requestStatus: RequestStatus.loading,
       ),
     );
+
     try {
-      //TODO: Register salon
-      // await _userRepository.register(
-      //   salonName: state.salonName!,
-      //   phoneNumber: state.phoneNumber!,
-      //   address: state.address!,
-      //   salonLogo: state.salonLogo!,
-      //   commercialRegister: state.commercialRegister!,
-      // );
+      // TODO: Complete this step after API integration
+      // Start the registration process
+      await _userRepository
+          .register(
+            phoneNumber: state.phoneNumber ?? '',
+            password: state.password ?? '',
+            name: state.salonName ?? '',
+            placeGeometry: state.placeGeometry!,
+            salonLogo: state.salonLogo!,
+            commercialRegister: state.commercialRegister!,
+          )
+          .then(
+            (Either<ApiException, bool> value) => value.fold(
+                (ApiException l) =>
+                    context.showErrorSnackBar(message: l.message), (bool r) {
+              // Move to OTP screen
+              const String otp = '1234';
+              context.appRouter.push(
+                OtpRoute(
+                  isFromLogin: false,
+                  phoneNumber: state.phoneNumber ?? '',
+                  otp: otp,
+                ),
+              );
+            }),
+          );
+
       emit(
         state.copyWith(
           requestStatus: RequestStatus.success,
         ),
       );
     } catch (e) {
+      context.showErrorSnackBar(message: LocaleKeys.error_happend.tr());
       emit(
         state.copyWith(
           requestStatus: RequestStatus.failure,

@@ -7,8 +7,8 @@ class RegisterState extends Equatable {
   final String? password;
   final Placemark? address;
   final PlaceGeometry? placeGeometry;
-  final File? salonLogo;
-  final File? commercialRegister;
+  final PlatformFile? salonLogo;
+  final PlatformFile? commercialRegister;
   final bool isPasswordObscure;
 
   /// Is salon name valid.
@@ -47,8 +47,8 @@ class RegisterState extends Equatable {
     String? password,
     Placemark? address,
     PlaceGeometry? placeGeometry,
-    File? salonLogo,
-    File? commercialRegister,
+    PlatformFile? salonLogo,
+    PlatformFile? commercialRegister,
     bool? isPasswordVisible,
     bool? isSalonNameValid,
     bool? isPhoneNumberValid,
@@ -56,6 +56,7 @@ class RegisterState extends Equatable {
     String? currentFocusNode,
     bool clearCommercialRegister = false,
     bool clearCurrentFocusNode = false,
+    Uint8List? commercialRegisterByte,
   }) =>
       RegisterState(
         requestStatus: requestStatus ?? this.requestStatus,

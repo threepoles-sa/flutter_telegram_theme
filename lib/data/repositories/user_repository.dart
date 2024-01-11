@@ -1,11 +1,14 @@
 import 'dart:io';
 
 import 'package:easy_localization/easy_localization.dart';
+import 'package:file_picker/file_picker.dart';
+import 'package:salon_template/data/extensions/file_picker_x.dart';
 import 'package:salon_template/data/extensions/response_x.dart';
 import 'package:salon_template/data/models/abstracts/abstract_repository.dart';
 import 'package:salon_template/data/models/place_geometry.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/global.dart';
+import 'package:salon_template/utilities/app_functions.dart';
 
 class UserRepository extends AbstractRepository {
   final String authEndpoint = Endpoints.authentication;
@@ -71,19 +74,17 @@ class UserRepository extends AbstractRepository {
     required String password,
     required String name,
     PlaceGeometry? placeGeometry,
-    File? salonLogo,
-    File? commercialRegister,
+    PlatformFile? salonLogo,
+    PlatformFile? commercialRegister,
   }) async {
     const String registerEndpoint = Endpoints.register;
     try {
       final Response<Map<String, dynamic>> response = await apiBaseHelper.post(
         endpoint: registerEndpoint,
-        body: <String, dynamic>{
+        body: FormData.fromMap(<String, dynamic>{
           'phone': phoneNumber,
           'password': password,
           'name': name,
-          'logo': salonLogo,
-          'commercial_register': commercialRegister,
 
           // Salon location parameters
           'lat': placeGeometry?.latitude,
@@ -92,7 +93,14 @@ class UserRepository extends AbstractRepository {
           'city': placeGeometry?.cityCode,
           'country': placeGeometry?.countryCode,
           'geohash': placeGeometry?.geohash,
-        },
+
+          // Files
+          // TODO: Check if this is the correct way to send files.
+          if (salonLogo != null) 'logo': salonLogo.createFileToSend(),
+
+          if (commercialRegister != null)
+            'commercial_register': commercialRegister.createFileToSend(),
+        }),
       );
 
       if (response.isSuccessful) {

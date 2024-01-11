@@ -3,6 +3,8 @@ import 'dart:io';
 import 'package:auto_route/annotations.dart';
 import 'package:auto_route/src/router/controller/routing_controller.dart';
 import 'package:easy_localization/easy_localization.dart' hide TextDirection;
+
+// import 'package:file_picker/_internal/file_picker_web.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flag/flag.dart';
 import 'package:flutter/foundation.dart';
@@ -12,6 +14,7 @@ import 'package:geocoding/geocoding.dart';
 import 'package:get_it/get_it.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:path_provider/path_provider.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/base/api_base.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
@@ -19,6 +22,8 @@ import 'package:salon_template/data/extensions/color_x.dart';
 import 'package:salon_template/data/models/place_geometry.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
+import 'package:salon_template/global.dart';
+import 'package:salon_template/helper/custom_snack_bar.dart';
 import 'package:salon_template/modules/authentication/register/cubit/register_cubit.dart';
 import 'package:salon_template/routes/app_router.dart';
 import 'package:salon_template/widgets/borderless_text_field.dart';
@@ -41,23 +46,29 @@ class RegisterView extends StatelessWidget {
   RegisterView({super.key});
 
   Future<void> _loadCommercialRegister(BuildContext context) async {
-    // Pick a single file
-    FilePickerResult? result = await FilePicker.platform.pickFiles(
-      type: FileType.custom,
-      allowedExtensions: <String>['pdf', 'jpg', 'png'],
-    );
-    final PlatformFile? pickedFile = result?.files.first;
+    try {
+      // Pick a single file
+      FilePickerResult? result = await FilePicker.platform.pickFiles(
+        type: FileType.custom,
+        allowedExtensions: <String>['pdf', 'jpg', 'png'],
+      );
+      final PlatformFile? pickedFile = result?.files.first;
 
-    // Update picked file type
-    if (pickedFile?.extension == 'pdf') {
-      isPickedRegisterPhoto = false;
-    } else {
-      isPickedRegisterPhoto = true;
-    }
+      // Update picked file type
+      if (pickedFile?.extension == 'pdf') {
+        isPickedRegisterPhoto = false;
+      } else {
+        isPickedRegisterPhoto = true;
+      }
 
-    if (pickedFile != null) {
-      final File file = File(pickedFile.path ?? '');
-      context.read<RegisterCubit>().commercialRegisterChanged(file);
+      if (pickedFile != null || pickedFile?.bytes != null) {
+        context.read<RegisterCubit>().commercialRegisterChanged(
+              pickedFile,
+            );
+      }
+    } catch (e) {
+      logger.e(e);
+      CustomSnackBar.error(context, message: LocaleKeys.error_happend.tr());
     }
   }
 
@@ -133,24 +144,34 @@ class RegisterView extends StatelessWidget {
                               (BuildContext context, RegisterState state) =>
                                   GestureDetector(
                             onTap: () async {
-                              final ImagePicker picker = ImagePicker();
+                              // final ImagePicker picker = ImagePicker();
+                              //
+                              // final XFile? pickedFile = await picker.pickImage(
+                              //   source: ImageSource.gallery,
+                              // );
 
-                              final XFile? pickedFile = await picker.pickImage(
-                                source: ImageSource.gallery,
-                              );
+                              // Pick a single file
+                              FilePickerResult? result = await FilePicker
+                                  .platform
+                                  .pickFiles(type: FileType.image);
+
+                              final PlatformFile? pickedFile =
+                                  result?.files.first;
 
                               if (pickedFile != null) {
-                                final File file = File(pickedFile.path);
                                 context
                                     .read<RegisterCubit>()
-                                    .salonLogoChanged(file);
+                                    .salonLogoChanged(pickedFile);
                               }
                             },
                             child: CircleAvatar(
                               radius: 40,
                               backgroundColor: kLighterGrayColor,
                               backgroundImage: state.salonLogo != null
-                                  ? FileImage(state.salonLogo!)
+                                  ? kIsWeb
+                                      ? MemoryImage(state.salonLogo!.bytes!)
+                                      : Image.file(File(state.salonLogo!.path!))
+                                          .image
                                   : null,
                               child: state.salonLogo == null
                                   ? const Icon(
@@ -365,8 +386,10 @@ class RegisterView extends StatelessWidget {
                     Padding(
                       padding: const EdgeInsets.symmetric(vertical: 8.0),
                       child: BlocBuilder<RegisterCubit, RegisterState>(
-                        buildWhen: (RegisterState previous,
-                                RegisterState current) =>
+                        buildWhen: (
+                          RegisterState previous,
+                          RegisterState current,
+                        ) =>
                             previous.placeGeometry != current.placeGeometry ||
                             previous.address != current.address,
                         builder: (BuildContext context, RegisterState state) =>
@@ -520,6 +543,10 @@ class RegisterView extends StatelessWidget {
                   Padding(
                     padding: const EdgeInsets.symmetric(vertical: 8.0),
                     child: BlocBuilder<RegisterCubit, RegisterState>(
+                      buildWhen:
+                          (RegisterState previous, RegisterState current) =>
+                              previous.commercialRegister !=
+                              current.commercialRegister,
                       builder: (BuildContext context, RegisterState state) =>
                           state.commercialRegister == null
                               ? ElevatedButton(
@@ -560,26 +587,67 @@ class RegisterView extends StatelessWidget {
                                   child: Stack(
                                     children: <Widget>[
                                       // Image file
-                                      ClipRRect(
-                                        borderRadius: kDefaultRadius,
-                                        child: isPickedRegisterPhoto
-                                            ? Image(
-                                                image: FileImage(
-                                                  state.commercialRegister!,
+                                      Align(
+                                        alignment: Alignment.center,
+                                        child: ClipRRect(
+                                          borderRadius: kDefaultRadius,
+                                          child: isPickedRegisterPhoto
+                                              ? kIsWeb
+                                                  ? Image.memory(
+                                                      state.commercialRegister!
+                                                          .bytes!,
+                                                    )
+                                                  : Image.file(
+                                                      File(
+                                                        state
+                                                            .commercialRegister!
+                                                            .path!,
+                                                      ),
+                                                    )
+                                              : ConstrainedBox(
+                                                  constraints:
+                                                      const BoxConstraints(
+                                                    maxHeight: 600,
+                                                  ),
+                                                  child: kIsWeb
+                                                      ? SfPdfViewer.memory(
+                                                          state
+                                                              .commercialRegister!
+                                                              .bytes!,
+                                                          canShowScrollHead:
+                                                              false,
+                                                          canShowScrollStatus:
+                                                              false,
+                                                          canShowPaginationDialog:
+                                                              false,
+                                                          pageLayoutMode:
+                                                              PdfPageLayoutMode
+                                                                  .single,
+                                                          scrollDirection:
+                                                              PdfScrollDirection
+                                                                  .vertical,
+                                                        )
+                                                      : SfPdfViewer.file(
+                                                          File(
+                                                            state
+                                                                .commercialRegister!
+                                                                .path!,
+                                                          ),
+                                                          canShowScrollHead:
+                                                              false,
+                                                          canShowScrollStatus:
+                                                              false,
+                                                          canShowPaginationDialog:
+                                                              false,
+                                                          pageLayoutMode:
+                                                              PdfPageLayoutMode
+                                                                  .single,
+                                                          scrollDirection:
+                                                              PdfScrollDirection
+                                                                  .vertical,
+                                                        ),
                                                 ),
-                                              )
-                                            : SizedBox(
-                                                height: 200,
-                                                child: SfPdfViewer.file(
-                                                  state.commercialRegister!,
-                                                  canShowScrollHead: false,
-                                                  canShowScrollStatus: false,
-                                                  canShowPaginationDialog:
-                                                      false,
-                                                  pageLayoutMode:
-                                                      PdfPageLayoutMode.single,
-                                                ),
-                                              ),
+                                        ),
                                       ),
 
                                       // Remove button
