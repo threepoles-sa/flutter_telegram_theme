@@ -1,5 +1,3 @@
-import 'dart:io';
-
 import 'package:easy_localization/easy_localization.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:salon_template/data/extensions/file_picker_x.dart';
@@ -8,7 +6,6 @@ import 'package:salon_template/data/models/abstracts/abstract_repository.dart';
 import 'package:salon_template/data/models/place_geometry.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/global.dart';
-import 'package:salon_template/utilities/app_functions.dart';
 
 class UserRepository extends AbstractRepository {
   final String authEndpoint = Endpoints.authentication;

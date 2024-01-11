@@ -137,13 +137,13 @@ final class AppTheme {
       },
     ),
 
-     scrollbarTheme: ScrollbarThemeData(
-        radius: const Radius.circular(8), // Set scrollbar corner radius
-        thickness: MaterialStateProperty.all(8), // Set scrollbar thickness
-        showTrackOnHover: true, // Show scrollbar track on hover
-        trackColor: MaterialStateProperty.all(Colors.grey[300]), // Set track color
-        thumbColor: MaterialStateProperty.all(Colors.grey), // Set thumb color
-      ),
+    scrollbarTheme: ScrollbarThemeData(
+      radius: const Radius.circular(8), // Set scrollbar corner radius
+      thickness: MaterialStateProperty.all(8), // Set scrollbar thickness
+      trackColor:
+          MaterialStateProperty.all(Colors.grey[300]), // Set track color
+      thumbColor: MaterialStateProperty.all(kSecondaryColor), // Set thumb color
+    ),
 
     /*
     * Text theme
