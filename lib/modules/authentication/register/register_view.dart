@@ -1,10 +1,7 @@
 import 'dart:io';
 
-import 'package:auto_route/annotations.dart';
-import 'package:auto_route/src/router/controller/routing_controller.dart';
+import 'package:auto_route/auto_route.dart';
 import 'package:easy_localization/easy_localization.dart' hide TextDirection;
-
-// import 'package:file_picker/_internal/file_picker_web.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flag/flag.dart';
 import 'package:flutter/foundation.dart';
@@ -30,6 +27,7 @@ import 'package:salon_template/widgets/indicator_button.dart';
 import 'package:syncfusion_flutter_pdfviewer/pdfviewer.dart';
 
 @RoutePage()
+@immutable
 class RegisterView extends StatelessWidget {
   final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
   final TextEditingController _nameController = TextEditingController();
@@ -40,6 +38,8 @@ class RegisterView extends StatelessWidget {
   final FocusNode _phoneFocusNode = FocusNode(debugLabel: 'phone');
   final FocusNode _passwordFocusNode = FocusNode(debugLabel: 'password');
   bool isPickedRegisterPhoto = false;
+  PlatformFile? salonLogo;
+  PlatformFile? commercialRegister;
 
   RegisterView({super.key});
 
@@ -59,9 +59,10 @@ class RegisterView extends StatelessWidget {
         isPickedRegisterPhoto = true;
       }
 
-      if (pickedFile != null || pickedFile?.bytes != null) {
+      if (pickedFile != null) {
+        commercialRegister = pickedFile;
         context.read<RegisterCubit>().commercialRegisterChanged(
-              pickedFile,
+              pickedFile.name,
             );
       }
     } catch (e) {
@@ -138,6 +139,11 @@ class RegisterView extends StatelessWidget {
                     child: Column(
                       children: <Widget>[
                         BlocBuilder<RegisterCubit, RegisterState>(
+                          buildWhen: (
+                            RegisterState previous,
+                            RegisterState current,
+                          ) =>
+                              previous.salonLogo != current.salonLogo,
                           builder:
                               (BuildContext context, RegisterState state) =>
                                   GestureDetector(
@@ -157,21 +163,21 @@ class RegisterView extends StatelessWidget {
                                   result?.files.first;
 
                               if (pickedFile != null) {
+                                salonLogo = pickedFile;
                                 context
                                     .read<RegisterCubit>()
-                                    .salonLogoChanged(pickedFile);
+                                    .salonLogoChanged(pickedFile.name);
                               }
                             },
                             child: CircleAvatar(
                               radius: 40,
                               backgroundColor: kLighterGrayColor,
-                              backgroundImage: state.salonLogo != null
+                              backgroundImage: salonLogo != null
                                   ? kIsWeb
-                                      ? MemoryImage(state.salonLogo!.bytes!)
-                                      : Image.file(File(state.salonLogo!.path!))
-                                          .image
+                                      ? MemoryImage(salonLogo!.bytes!)
+                                      : Image.file(File(salonLogo!.path!)).image
                                   : null,
-                              child: state.salonLogo == null
+                              child: salonLogo == null
                                   ? const Icon(
                                       Icons.add_photo_alternate_outlined,
                                       color: kLightGrayColor,
@@ -216,6 +222,7 @@ class RegisterView extends StatelessWidget {
                         isFocused: state.currentFocusNode == 'name',
                         isValid: state.isSalonNameValid,
                         errorText: LocaleKeys.please_enter_your_salon_name.tr(),
+                        onEditingComplete: () => _phoneFocusNode.requestFocus(),
                         onFocus: () {
                           if (_nameFocusNode.hasPrimaryFocus) {
                             context
@@ -380,7 +387,7 @@ class RegisterView extends StatelessWidget {
                   ),
 
                   // Location picker
-                  // if (!kIsWeb)
+                  if (!kIsWeb)
                     Padding(
                       padding: const EdgeInsets.symmetric(vertical: 8.0),
                       child: BlocBuilder<RegisterCubit, RegisterState>(
@@ -428,7 +435,7 @@ class RegisterView extends StatelessWidget {
                               child: Stack(
                                 children: <Widget>[
                                   GoogleMap(
-                                    liteModeEnabled: true,
+                                    liteModeEnabled: kIsWeb ? false : true,
                                     mapToolbarEnabled: false,
                                     myLocationButtonEnabled: false,
                                     zoomControlsEnabled: false,
@@ -592,13 +599,12 @@ class RegisterView extends StatelessWidget {
                                           child: isPickedRegisterPhoto
                                               ? kIsWeb
                                                   ? Image.memory(
-                                                      state.commercialRegister!
+                                                      commercialRegister!
                                                           .bytes!,
                                                     )
                                                   : Image.file(
                                                       File(
-                                                        state
-                                                            .commercialRegister!
+                                                        commercialRegister!
                                                             .path!,
                                                       ),
                                                     )
@@ -609,8 +615,7 @@ class RegisterView extends StatelessWidget {
                                                   ),
                                                   child: kIsWeb
                                                       ? SfPdfViewer.memory(
-                                                          state
-                                                              .commercialRegister!
+                                                          commercialRegister!
                                                               .bytes!,
                                                           canShowScrollHead:
                                                               false,
@@ -624,11 +629,13 @@ class RegisterView extends StatelessWidget {
                                                           scrollDirection:
                                                               PdfScrollDirection
                                                                   .vertical,
+                                                          interactionMode:
+                                                              PdfInteractionMode
+                                                                  .pan,
                                                         )
                                                       : SfPdfViewer.file(
                                                           File(
-                                                            state
-                                                                .commercialRegister!
+                                                            commercialRegister!
                                                                 .path!,
                                                           ),
                                                           canShowScrollHead:
@@ -653,9 +660,14 @@ class RegisterView extends StatelessWidget {
                                         alignment: AlignmentDirectional.topEnd,
                                         child: GestureDetector(
                                           behavior: HitTestBehavior.opaque,
-                                          onTap: () => context
-                                              .read<RegisterCubit>()
-                                              .commercialRegisterChanged(null),
+                                          onTap: () {
+                                            commercialRegister = null;
+                                            context
+                                                .read<RegisterCubit>()
+                                                .commercialRegisterChanged(
+                                                  null,
+                                                );
+                                          },
                                           child: Container(
                                             margin: const EdgeInsets.all(8),
                                             decoration: BoxDecoration(
@@ -775,9 +787,11 @@ class RegisterView extends StatelessWidget {
                             if (isButtonEnabled &&
                                 !state.requestStatus.isLoading &&
                                 _formKey.currentState!.validate()) {
-                              context
-                                  .read<RegisterCubit>()
-                                  .registerSalon(context);
+                              context.read<RegisterCubit>().registerSalon(
+                                    context,
+                                    salonLogo: salonLogo,
+                                    commercialRegister: commercialRegister,
+                                  );
                             }
                           },
                           text: LocaleKeys.send_verification_code.tr(),

@@ -9,11 +9,13 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:geocoding/geocoding.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
+import 'package:salon_template/data/extensions/file_picker_x.dart';
 import 'package:salon_template/data/models/place_geometry.dart';
 import 'package:salon_template/data/models/request_status.dart';
 import 'package:salon_template/data/repositories/error_handler/api_exceptions.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
+import 'package:salon_template/global.dart';
 import 'package:salon_template/routes/app_router.dart';
 
 part 'register_state.dart';
@@ -26,13 +28,13 @@ class RegisterCubit extends Cubit<RegisterState> {
   /// Load salon logo
   ///
   /// param: [File] salonLogo
-  void salonLogoChanged(PlatformFile salonLogo) =>
+  void salonLogoChanged(salonLogo) =>
       emit(state.copyWith(salonLogo: salonLogo));
 
   /// Load commercial register
   ///
   /// param: [File] commercialRegister
-  void commercialRegisterChanged(PlatformFile? commercialRegister) => emit(
+  void commercialRegisterChanged(commercialRegister) => emit(
         state.copyWith(
           clearCommercialRegister: commercialRegister == null,
           commercialRegister: commercialRegister,
@@ -126,7 +128,15 @@ class RegisterCubit extends Cubit<RegisterState> {
       );
 
   /// Register salon
-  Future<void> registerSalon(BuildContext context) async {
+  /// params:
+  /// - context [BuildContext] is required to show error snackbar and push to OTP screen.
+  /// - salonLogo [PlatformFile] is optional. Is used here to avoid 'The MultipartFile has already been finalized.'
+  /// - commercialRegister [PlatformFile] is optional. Is used here to avoid 'The MultipartFile has already been finalized.'
+  Future<void> registerSalon(
+    BuildContext context, {
+    PlatformFile? salonLogo,
+    PlatformFile? commercialRegister,
+  }) async {
     if (!state.isFormValid) {
       // String message = '';
 
@@ -164,14 +174,15 @@ class RegisterCubit extends Cubit<RegisterState> {
             phoneNumber: state.phoneNumber ?? '',
             password: state.password ?? '',
             name: state.salonName ?? '',
-            placeGeometry: state.placeGeometry!,
-            salonLogo: state.salonLogo!,
-            commercialRegister: state.commercialRegister!,
+            placeGeometry: state.placeGeometry,
+            salonLogo: await salonLogo?.createMultipartFile(),
+            commercialRegister: await commercialRegister?.createMultipartFile(),
           )
           .then(
-            (Either<ApiException, bool> value) => value.fold(
-                (ApiException l) =>
-                    context.showErrorSnackBar(message: l.message), (bool r) {
+            (Either<ApiException, bool> value) => value.fold((ApiException l) {
+              emit(state.copyWith(requestStatus: RequestStatus.failure));
+              context.showErrorSnackBar(message: l.message);
+            }, (bool r) {
               // Move to OTP screen
               const String otp = '1234';
               context.appRouter.push(
@@ -181,21 +192,14 @@ class RegisterCubit extends Cubit<RegisterState> {
                   otp: otp,
                 ),
               );
+
+              emit(state.copyWith(requestStatus: RequestStatus.success));
             }),
           );
-
-      emit(
-        state.copyWith(
-          requestStatus: RequestStatus.success,
-        ),
-      );
     } catch (e) {
+      logger.e(e);
       context.showErrorSnackBar(message: LocaleKeys.error_happend.tr());
-      emit(
-        state.copyWith(
-          requestStatus: RequestStatus.failure,
-        ),
-      );
+      emit(state.copyWith(requestStatus: RequestStatus.failure));
     }
   }
 }

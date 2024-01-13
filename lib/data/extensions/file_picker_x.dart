@@ -1,12 +1,10 @@
-import 'dart:io';
-
 import 'package:dio/dio.dart';
 import 'package:file_picker/file_picker.dart';
 
 extension PickedFileX on PlatformFile {
   /// Create ready file to upload to server
   ///
-  dynamic createFileToSend() => path == null
-      ? MultipartFile.fromBytes(bytes!, filename: name)
-      : File(path!);
+  Future<dynamic> createMultipartFile() async => bytes == null
+      ? await MultipartFile.fromFile(path!, filename: name)
+      : MultipartFile.fromBytes(bytes!, filename: name);
 }

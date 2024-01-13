@@ -177,6 +177,7 @@ class ApiBaseHelper {
           method: method.name,
           headers: <String, dynamic>{
             'Accept': 'application/x.salon.v1+json',
+            'Content-Type': 'multipart/form-data;',
           },
         ),
       );

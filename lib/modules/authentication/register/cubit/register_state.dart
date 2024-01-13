@@ -7,8 +7,8 @@ class RegisterState extends Equatable {
   final String? password;
   final Placemark? address;
   final PlaceGeometry? placeGeometry;
-  final PlatformFile? salonLogo;
-  final PlatformFile? commercialRegister;
+  final dynamic salonLogo;
+  final dynamic commercialRegister;
   final bool isPasswordObscure;
 
   /// Is salon name valid.
@@ -47,8 +47,8 @@ class RegisterState extends Equatable {
     String? password,
     Placemark? address,
     PlaceGeometry? placeGeometry,
-    PlatformFile? salonLogo,
-    PlatformFile? commercialRegister,
+    salonLogo,
+    commercialRegister,
     bool? isPasswordVisible,
     bool? isSalonNameValid,
     bool? isPhoneNumberValid,

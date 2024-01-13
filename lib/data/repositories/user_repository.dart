@@ -1,6 +1,4 @@
 import 'package:easy_localization/easy_localization.dart';
-import 'package:file_picker/file_picker.dart';
-import 'package:salon_template/data/extensions/file_picker_x.dart';
 import 'package:salon_template/data/extensions/response_x.dart';
 import 'package:salon_template/data/models/abstracts/abstract_repository.dart';
 import 'package:salon_template/data/models/place_geometry.dart';
@@ -8,9 +6,6 @@ import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/global.dart';
 
 class UserRepository extends AbstractRepository {
-  final String authEndpoint = Endpoints.authentication;
-  final String userEndpoint = Endpoints.user;
-
   UserRepository({
     required super.apiBaseHelper,
   });
@@ -71,11 +66,12 @@ class UserRepository extends AbstractRepository {
     required String password,
     required String name,
     PlaceGeometry? placeGeometry,
-    PlatformFile? salonLogo,
-    PlatformFile? commercialRegister,
+    salonLogo,
+    commercialRegister,
   }) async {
     const String registerEndpoint = Endpoints.register;
     try {
+      logger.i('Registering user...$commercialRegister');
       final Response<Map<String, dynamic>> response = await apiBaseHelper.post(
         endpoint: registerEndpoint,
         body: FormData.fromMap(<String, dynamic>{
@@ -84,19 +80,16 @@ class UserRepository extends AbstractRepository {
           'name': name,
 
           // Salon location parameters
-          'lat': placeGeometry?.latitude,
-          'lng': placeGeometry?.longitude,
-          'address': placeGeometry?.addressAr,
-          'city': placeGeometry?.cityCode,
-          'country': placeGeometry?.countryCode,
-          'geohash': placeGeometry?.geohash,
+          if (placeGeometry != null)
+            'location':
+                '${placeGeometry.latitude},${placeGeometry.longitude},${placeGeometry.geohash},${placeGeometry.countryCode},${placeGeometry.cityCode},${placeGeometry.addressAr},',
 
           // Files
           // TODO: Check if this is the correct way to send files.
-          if (salonLogo != null) 'logo': salonLogo.createFileToSend(),
+          if (salonLogo != null) 'image': salonLogo,
 
           if (commercialRegister != null)
-            'commercial_register': commercialRegister.createFileToSend(),
+            'commercial_register': commercialRegister,
         }),
       );
 
