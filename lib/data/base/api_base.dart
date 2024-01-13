@@ -154,7 +154,48 @@ class ApiBaseHelper {
     return null;
   }
 
-  /// Perform the HTTP request
+  /// Perform an HTTP request with custom API.
+  Future<Response<Map<String, dynamic>>> requestCustom({
+    required RequestMethod method,
+    required String url,
+    Map<String, dynamic>? queryParams,
+    data,
+  }) async {
+    final ISentrySpan transaction = Sentry.startTransaction(
+      url,
+      method.name,
+      bindToScope: true,
+      startTimestamp: DateTime.now(),
+      description: 'API request',
+    );
+    try {
+      final Response<Map<String, dynamic>> response = await _dio.request(
+        url,
+        data: data,
+        queryParameters: queryParams,
+        options: Options(
+          method: method.name,
+        ),
+      );
+
+      await transaction.finish(
+        endTimestamp: DateTime.now(),
+        status: const SpanStatus.ok(),
+      );
+      return response;
+    } on DioException catch (error, stackTrace) {
+      await _throwException(
+        dioException: error,
+        stackTrace: stackTrace,
+        transaction: transaction,
+      );
+    }
+    return Response<Map<String, dynamic>>(
+      requestOptions: RequestOptions(path: url),
+    );
+  }
+
+  /// Perform an HTTP request with the app API server.
   FutureOr<Response<Map<String, dynamic>>> _request({
     required RequestMethod method,
     required String endpoint,
