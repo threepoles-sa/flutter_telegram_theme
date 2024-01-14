@@ -5,10 +5,8 @@ import 'package:salon_template/modules/app/intro_view.dart';
 import 'package:salon_template/modules/authentication/login/login_view.dart';
 import 'package:salon_template/modules/authentication/otp/otp_view.dart';
 import 'package:salon_template/modules/authentication/register/register_view.dart';
-import 'package:salon_template/modules/home_view/home_view.dart';
 import 'package:salon_template/modules/navigation_bar/navigation_bar_view.dart';
 import 'package:salon_template/modules/new_reservation/new_reservation_view.dart';
-import 'package:salon_template/modules/order_management/reservation_management_view.dart';
 import 'package:salon_template/modules/reservation_management/reservation_management_view.dart';
 import 'package:salon_template/routes/deep_links.dart';
 import 'package:salon_template/routes/guards/auth_route_guard.dart';
@@ -65,7 +63,7 @@ class AppRouter extends _$AppRouter {
           ],
           children: <AutoRoute>[
             AutoRoute(
-              page: OrderManagementRoute.page,
+              page: ReservationManagementRoute.page,
               path: DeepLinks.reservationManagement,
               guards: <AutoRouteGuard>[CheckDataGuard()],
               children: <AutoRoute>[
@@ -75,11 +73,6 @@ class AppRouter extends _$AppRouter {
                   guards: <AutoRouteGuard>[CheckDataGuard()],
                 ),
               ],
-            ),
-            AutoRoute(
-              page: HomeRoute.page,
-              path: DeepLinks.home,
-              guards: <AutoRouteGuard>[CheckDataGuard()],
             ),
           ],
         ),

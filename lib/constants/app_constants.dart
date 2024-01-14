@@ -11,6 +11,7 @@ import 'package:intl_phone_field/countries.dart';
 import 'package:pinput/pinput.dart';
 import 'package:responsive_grid_list/responsive_grid_list.dart';
 import 'package:salon_template/constants/app_strings.dart';
+import 'package:salon_template/routes/app_router.dart';
 
 const String kAppFont = 'DinNext';
 const String kEmailDomain = '@salon.com';
@@ -447,7 +448,7 @@ const Map<String, Map<String, bool>> kShowCases = <String, Map<String, bool>>{
   //   'appointments_date_filter': false,
   //   'appointments_status_filter': false,
   // },
-  OrderManagementRoute.name: <String, bool>{
+  ReservationManagementRoute.name: <String, bool>{
     'services_search': false,
     'services_sort': false,
     'services_filter': false,
