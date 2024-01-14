@@ -3,13 +3,13 @@ import 'package:salon_template/data/models/appointment.dart';
 import 'package:salon_template/data/models/appointment_filter.dart';
 import 'package:salon_template/data/models/client.dart';
 
-class AppointmentRepository extends AbstractRepository {
+class ReservationRepository extends AbstractRepository {
   final String appointmentEndpoint = Endpoints.appointments;
   final String appointmentCreate = '${Endpoints.appointments}/create';
   final String appointmentAccept = '${Endpoints.appointments}/accept';
   final String appointmentCancel = '${Endpoints.appointments}/cancel';
 
-  AppointmentRepository({
+  ReservationRepository({
     required super.apiBaseHelper,
     required super.salonId,
     required super.specialistId,

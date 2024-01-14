@@ -1,4 +1,4 @@
-import 'package:auto_route/annotations.dart';
+import 'package:auto_route/auto_route.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -6,106 +6,84 @@ import 'package:get_it/get_it.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/base/api_base.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
-import 'package:salon_template/data/models/request_status.dart';
+import 'package:salon_template/data/repositories/reservation_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
-import 'package:salon_template/modules/reservation_management/bloc/reservation_management_bloc.dart';
-
-import 'package:salon_template/widgets/indicator_button.dart';
+import 'package:salon_template/global.dart';
+import 'package:salon_template/modules/reservation_management/cubit/reservation_management_cubit.dart';
+import 'package:salon_template/routes/app_router.dart';
 
 @RoutePage()
-class ReservationManagementView extends StatefulWidget {
+class ReservationManagementView extends StatelessWidget {
   const ReservationManagementView({super.key});
 
   @override
-  State<ReservationManagementView> createState() =>
-      _ReservationManagementViewState();
-}
-
-class _ReservationManagementViewState extends State<ReservationManagementView>
-    with AutomaticKeepAliveClientMixin {
-  @override
   Widget build(BuildContext context) {
-    super.build(context);
-
     final TextTheme textTheme = context.textTheme;
     final Size size = context.mediaQuery.size;
-
+    logger.i('Building ReservationManagementView');
     return Scaffold(
       body: Container(
         margin: kScaffoldPadding,
-        child: BlocProvider<ReservationManagementBloc>(
-          create: (BuildContext context) =>
-              ReservationManagementBloc(GetIt.I<ApiBaseHelper>()),
-          child: ListView(
-            physics: const BouncingScrollPhysics(),
-            children: <Widget>[
-              // Refresh button
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: 20.0),
-                child: BlocBuilder<ReservationManagementBloc,
-                    ReservationManagementState>(
-                  buildWhen: (
-                    ReservationManagementState previous,
-                    ReservationManagementState current,
-                  ) =>
-                      previous.buttonStatus != current.buttonStatus,
-                  builder: (BuildContext context,
-                          ReservationManagementState state) =>
-                      IndicatorButton(
-                    onPressed: () {
-                      context
-                          .read<ReservationManagementBloc>()
-                          .add(const RequestData(RequestType.reloading));
-                    },
-                    isLoading: state.buttonStatus.isLoading,
-                    text: 'get',
+        child: BlocProvider<ReservationManagementCubit>(
+          create: (BuildContext context) => ReservationManagementCubit(
+            ReservationRepository(
+              apiBaseHelper: GetIt.I<ApiBaseHelper>(),
+              salonId: '',
+              specialistId: '',
+              isUserSpecialist: true,
+            ),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 40.0),
+            child: Column(
+              mainAxisSize: MainAxisSize.max,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: <Widget>[
+                // Title
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 6.0),
+                  child: Text(
+                    LocaleKeys.the_reservations.tr(),
+                    style: textTheme.headlineLarge
+                        ?.copyWith(fontWeight: FontWeight.w500),
                   ),
                 ),
-              ),
-              BlocBuilder<ReservationManagementBloc,
-                  ReservationManagementState>(
-                buildWhen: (
-                  ReservationManagementState previous,
-                  ReservationManagementState current,
-                ) =>
-                    current.values != previous.values,
-                builder:
-                    (BuildContext context, ReservationManagementState state) {
-                  final String? values = state.values;
 
-                  if (state.requestStatus.isLoading ||
-                      state.requestStatus.isInitializing) {
-                    context
-                        .read<ReservationManagementBloc>()
-                        .add(const RequestData(RequestType.initial));
+                // Subtitle
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 4.0),
+                  child: Text(
+                    LocaleKeys.no_reservations_added_yet.tr(),
+                    textAlign: TextAlign.center,
+                    style: textTheme.bodyLarge?.copyWith(
+                      color: kGrayColor500,
+                    ),
+                  ),
+                ),
 
-                    return const Center(
-                      child: CircularProgressIndicator(),
-                    );
-                  } else if (values != null) {
-                    return Center(
-                      child: Text(
-                        values.toString(),
-                        style: textTheme.bodyMedium,
+                // Button to move to [NewReservationView]
+                Padding(
+                  padding: const EdgeInsets.symmetric(
+                    vertical: 20.0,
+                  ),
+                  child: ElevatedButton(
+                    onPressed: () {
+                      context.router.push(const NewReservationRoute());
+                    },
+                    child: Text(
+                      LocaleKeys.adding_reservation.tr(),
+                      style: textTheme.titleLarge?.copyWith(
+                        color: kWhiteColor,
+                        fontWeight: FontWeight.w500,
                       ),
-                    );
-                  } else {
-                    return Center(
-                      child: Text(
-                        LocaleKeys.not_exist.tr(),
-                        style: textTheme.titleMedium,
-                      ),
-                    );
-                  }
-                },
-              ),
-            ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),
     );
   }
-
-  @override
-  bool get wantKeepAlive => true;
 }

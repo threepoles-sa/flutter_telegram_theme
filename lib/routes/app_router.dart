@@ -5,9 +5,13 @@ import 'package:salon_template/modules/app/intro_view.dart';
 import 'package:salon_template/modules/authentication/login/login_view.dart';
 import 'package:salon_template/modules/authentication/otp/otp_view.dart';
 import 'package:salon_template/modules/authentication/register/register_view.dart';
+import 'package:salon_template/modules/lists/ListsView.dart';
 import 'package:salon_template/modules/navigation_bar/navigation_bar_view.dart';
 import 'package:salon_template/modules/new_reservation/new_reservation_view.dart';
+import 'package:salon_template/modules/reports/reports_view.dart';
+import 'package:salon_template/modules/reservation_management/reservation_management_base_view.dart';
 import 'package:salon_template/modules/reservation_management/reservation_management_view.dart';
+import 'package:salon_template/modules/store/store_view.dart';
 import 'package:salon_template/routes/deep_links.dart';
 import 'package:salon_template/routes/guards/auth_route_guard.dart';
 import 'package:salon_template/routes/guards/check_data_guard.dart';
@@ -62,17 +66,49 @@ class AppRouter extends _$AppRouter {
             AuthRouteGuard(),
           ],
           children: <AutoRoute>[
+            // Reservation Management
             AutoRoute(
-              page: ReservationManagementRoute.page,
+              page: ReservationManagementBaseRoute.page,
               path: DeepLinks.reservationManagement,
-              guards: <AutoRouteGuard>[CheckDataGuard()],
+              guards: <AutoRouteGuard>[
+                CheckDataGuard(),
+              ],
               children: <AutoRoute>[
+                AutoRoute(
+                  page: ReservationManagementRoute.page,
+                  initial: true,
+                  guards: <AutoRouteGuard>[
+                    CheckDataGuard(),
+                  ],
+                ),
+                // New Reservation
                 AutoRoute(
                   page: NewReservationRoute.page,
                   path: DeepLinks.newReservation,
                   guards: <AutoRouteGuard>[CheckDataGuard()],
                 ),
               ],
+            ),
+
+            // Store
+            AutoRoute(
+              page: StoreRoute.page,
+              path: DeepLinks.store,
+              guards: <AutoRouteGuard>[CheckDataGuard()],
+            ),
+
+            // Reports
+            AutoRoute(
+              page: ReportsRoute.page,
+              path: DeepLinks.reports,
+              guards: <AutoRouteGuard>[CheckDataGuard()],
+            ),
+
+            // Lists
+            AutoRoute(
+              page: ListsRoute.page,
+              path: DeepLinks.lists,
+              guards: <AutoRouteGuard>[CheckDataGuard()],
             ),
           ],
         ),

@@ -62,7 +62,7 @@ class CustomAnimatedBottomBar extends StatelessWidget {
                     : onItemSelected(index),
                 child: Container(
                   alignment: Alignment.center,
-                  child: _ItemWidget(
+                  child: ItemWidget(
                     isActionButton: item.actionButton,
                     item: item,
                     iconSize: iconSize,
@@ -82,7 +82,7 @@ class CustomAnimatedBottomBar extends StatelessWidget {
   }
 }
 
-class _ItemWidget extends StatelessWidget {
+class ItemWidget extends StatelessWidget {
   final double iconSize;
   final bool isActionButton;
   final bool isSelected;
@@ -94,7 +94,7 @@ class _ItemWidget extends StatelessWidget {
 
   // final Widget? salonImage;
 
-  const _ItemWidget({
+  const ItemWidget({
     required this.item,
     required this.isSelected,
     required this.backgroundColor,
@@ -102,6 +102,7 @@ class _ItemWidget extends StatelessWidget {
     required this.itemCornerRadius,
     required this.iconSize,
     required this.isActionButton,
+    super.key,
     this.curve = Curves.linear,
     // this.salonImage,
   });
@@ -120,43 +121,74 @@ class _ItemWidget extends StatelessWidget {
               isSelected ? kBlackColor : item.inactiveColor ?? item.activeColor,
         );
 
-    return Semantics(
-      container: true,
-      selected: isSelected,
-      child: SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        physics: const NeverScrollableScrollPhysics(),
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 8),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            mainAxisAlignment: MainAxisAlignment.center,
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: <Widget>[
-              IconTheme(
-                data: IconThemeData(
-                  size: iconSize,
-                  color: isSelected
-                      ? item.activeColor
-                      : item.inactiveColor ?? item.activeColor,
-                ),
-                child: item.icon,
-              ),
-              if (item.title != null)
-                Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 4),
-                  child: Text(
-                    item.title!,
-                    style: titleStyle,
-                    maxLines: 1,
-                    textAlign: item.textAlign,
+    return isActionButton
+        ? Semantics(
+            container: true,
+            selected: false,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: <Widget>[
+                // Icon
+                IconTheme(
+                  data: IconThemeData(
+                    size: iconSize + 8,
+                    color: Colors.white,
                   ),
+                  child: item.icon,
                 ),
-            ],
-          ),
-        ),
-      ),
-    );
+
+                // Title
+                if (item.title != null)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 4),
+                    child: Text(
+                      item.title!,
+                      style: titleStyle.copyWith(
+                        color: Colors.white,
+                        fontWeight: FontWeight.bold,
+                      ),
+                      maxLines: 1,
+                      textAlign: item.textAlign,
+                    ),
+                  ),
+              ],
+            ),
+          )
+        : Semantics(
+            container: true,
+            selected: isSelected,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 8),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: <Widget>[
+                  IconTheme(
+                    data: IconThemeData(
+                      size: iconSize,
+                      color: isSelected
+                          ? item.activeColor
+                          : item.inactiveColor ?? item.activeColor,
+                    ),
+                    child: item.icon,
+                  ),
+                  if (item.title != null)
+                    Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 4),
+                      child: Text(
+                        item.title!,
+                        style: titleStyle,
+                        maxLines: 1,
+                        textAlign: item.textAlign,
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          );
   }
 }
 

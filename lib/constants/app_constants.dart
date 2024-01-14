@@ -48,6 +48,7 @@ const List<Color> kFontColorPallets = <Color>[
 // Colors
 const Color kWhiteColor = Color(0xFFFFFFFF);
 const Color kWhiteColor100 = Color(0xFFF8F8F8);
+const Color kWhiteColor200 = Color(0xFFEEEEEE);
 const Color kDarkWhiteColor = Color(0xFFA5A5A5);
 const Color kBlackColor = Color(0xFF101010);
 const Color kSecondaryColor = Color(0xFF8B94BC);
@@ -57,6 +58,7 @@ const Color kRedColor = Color(0xFFE92E30);
 const Color kRedBrighter = Color(0xB0FFB6B6);
 const Color kPinkColor = Color(0xFFDA0C81);
 const Color kGrayColor = Color(0xFF989898);
+const Color kGrayColor500 = Color(0xFF727272);
 const Color kDarkGrayColor = Color(0xFF666666);
 const Color kLightGrayColor = Color(0xFFC8C7C7);
 const Color kLighterGrayColor = Color(0xFFEFEFF0);
@@ -195,10 +197,19 @@ const IconThemeData kIconTheme = IconThemeData(
 );
 
 const BoxDecoration kContainerDecoration = BoxDecoration(
-  borderRadius: BorderRadius.only(
-    topLeft: Radius.circular(12),
-    topRight: Radius.circular(12),
+  // borderRadius: BorderRadius.only(
+  //   topLeft: Radius.circular(12),
+  //   topRight: Radius.circular(12),
+  // ),
+  border: Border.symmetric(
+    horizontal: BorderSide(
+      color: kWhiteColor200,
+      width: 1,
+    ),
   ),
+  boxShadow: <BoxShadow>[
+    BoxShadow(color: kTransparent),
+  ],
   color: Colors.white,
 );
 

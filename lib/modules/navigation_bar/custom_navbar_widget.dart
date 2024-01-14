@@ -1,56 +1,52 @@
+import 'package:auto_route/auto_route.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 
 import 'package:salon_template/constants/app_constants.dart';
+import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
-import 'package:salon_template/widgets/custom_animated_bottom_bar.dart';
+import 'package:salon_template/modules/navigation_bar/custom_animated_bottom_bar.dart';
+import 'package:salon_template/routes/app_router.dart';
 
 class CustomSalonNavBarWidget extends StatelessWidget {
-  final PageController pageController;
+  final TabsRouter pageController;
   int currentIndex;
+  final Function(int newIndex)? onChanged;
+
   late final bool isUserSpecialist;
 
   CustomSalonNavBarWidget({
     required this.currentIndex,
     required this.pageController,
+    this.onChanged,
     super.key,
   });
+
+  void _updateIndex(int index) {
+    onChanged?.call(index);
+    pageController.setActiveIndex(index > 1 ? index - 1 : index);
+  }
 
   @override
   Widget build(BuildContext context) {
     const Color inactiveColor = kDarkWhiteColor;
     const Color activeColor = kPrimaryColor;
-    const Color activeTextColor = kBlackColor;
-
+    final StackRouter router = context.appRouter;
     return CustomAnimatedBottomBar(
       containerHeight: 64,
       backgroundColor: Colors.white,
       selectedIndex: currentIndex,
-      showElevation: true,
-      itemCornerRadius: 16,
-      decoration: kContainerDecoration.copyWith(
-        borderRadius: const BorderRadius.only(
-          topLeft: Radius.circular(10),
-          topRight: Radius.circular(10),
-        ),
-      ),
+      showElevation: false,
+      decoration: kContainerDecoration,
       curve: Curves.easeIn,
       mainAxisAlignment: MainAxisAlignment.spaceEvenly,
       animationDuration: const Duration(milliseconds: 200),
-      onItemSelected: (int index) {
-        // final navController = Get.find<NavContainerSalonController>();
-        if (index == 0 &&
-            // navController.navigatorDepth > 0 &&
-            currentIndex == index) {
-          // navController.backToHomePage();
-        }
-        currentIndex = index;
-        pageController.jumpToPage(index);
+      onActionItemSelected: () {
+        _updateIndex(0);
+        return router.push(const NewReservationRoute());
       },
-      // onActionItemSelected: () {
-      //     Get.toNamed(Routes.SCAN_QR);
-      // },
+      onItemSelected: _updateIndex,
       items: <BottomNavyBarItem>[
         // Bookings tab
         BottomNavyBarItem(
@@ -63,8 +59,8 @@ class CustomSalonNavBarWidget extends StatelessWidget {
 
         // Store tab
         BottomNavyBarItem(
-          icon: const Icon(Icons.emoji_people),
-          title: LocaleKeys.appointments.tr(),
+          icon: const Icon(Icons.storefront_outlined),
+          title: LocaleKeys.the_store.tr(),
           activeColor: activeColor,
           inactiveColor: inactiveColor,
           textAlign: TextAlign.center,
@@ -77,6 +73,7 @@ class CustomSalonNavBarWidget extends StatelessWidget {
             color: kPrimaryColor,
             size: 32,
           ),
+          actionButton: true,
           activeColor: activeColor,
           inactiveColor: inactiveColor,
           textAlign: TextAlign.center,

@@ -26,6 +26,12 @@ abstract class _$AppRouter extends RootStackRouter {
         ),
       );
     },
+    ListsRoute.name: (routeData) {
+      return AutoRoutePage<dynamic>(
+        routeData: routeData,
+        child: const ListsView(),
+      );
+    },
     LoginRoute.name: (routeData) {
       return AutoRoutePage<dynamic>(
         routeData: routeData,
@@ -75,10 +81,28 @@ abstract class _$AppRouter extends RootStackRouter {
         child: RegisterView(key: args.key),
       );
     },
+    ReportsRoute.name: (routeData) {
+      return AutoRoutePage<dynamic>(
+        routeData: routeData,
+        child: const ReportsView(),
+      );
+    },
+    ReservationManagementBaseRoute.name: (routeData) {
+      return AutoRoutePage<dynamic>(
+        routeData: routeData,
+        child: const ReservationManagementBaseView(),
+      );
+    },
     ReservationManagementRoute.name: (routeData) {
       return AutoRoutePage<dynamic>(
         routeData: routeData,
         child: const ReservationManagementView(),
+      );
+    },
+    StoreRoute.name: (routeData) {
+      return AutoRoutePage<dynamic>(
+        routeData: routeData,
+        child: const StoreView(),
       );
     },
   };
@@ -119,6 +143,20 @@ class IntroRouteArgs {
   String toString() {
     return 'IntroRouteArgs{key: $key, routeTo: $routeTo}';
   }
+}
+
+/// generated route for
+/// [ListsView]
+class ListsRoute extends PageRouteInfo<void> {
+  const ListsRoute({List<PageRouteInfo>? children})
+      : super(
+          ListsRoute.name,
+          initialChildren: children,
+        );
+
+  static const String name = 'ListsRoute';
+
+  static const PageInfo<void> page = PageInfo<void>(name);
 }
 
 /// generated route for
@@ -278,6 +316,34 @@ class RegisterRouteArgs {
 }
 
 /// generated route for
+/// [ReportsView]
+class ReportsRoute extends PageRouteInfo<void> {
+  const ReportsRoute({List<PageRouteInfo>? children})
+      : super(
+          ReportsRoute.name,
+          initialChildren: children,
+        );
+
+  static const String name = 'ReportsRoute';
+
+  static const PageInfo<void> page = PageInfo<void>(name);
+}
+
+/// generated route for
+/// [ReservationManagementBaseView]
+class ReservationManagementBaseRoute extends PageRouteInfo<void> {
+  const ReservationManagementBaseRoute({List<PageRouteInfo>? children})
+      : super(
+          ReservationManagementBaseRoute.name,
+          initialChildren: children,
+        );
+
+  static const String name = 'ReservationManagementBaseRoute';
+
+  static const PageInfo<void> page = PageInfo<void>(name);
+}
+
+/// generated route for
 /// [ReservationManagementView]
 class ReservationManagementRoute extends PageRouteInfo<void> {
   const ReservationManagementRoute({List<PageRouteInfo>? children})
@@ -287,6 +353,20 @@ class ReservationManagementRoute extends PageRouteInfo<void> {
         );
 
   static const String name = 'ReservationManagementRoute';
+
+  static const PageInfo<void> page = PageInfo<void>(name);
+}
+
+/// generated route for
+/// [StoreView]
+class StoreRoute extends PageRouteInfo<void> {
+  const StoreRoute({List<PageRouteInfo>? children})
+      : super(
+          StoreRoute.name,
+          initialChildren: children,
+        );
+
+  static const String name = 'StoreRoute';
 
   static const PageInfo<void> page = PageInfo<void>(name);
 }
