@@ -8,19 +8,20 @@ import 'package:salon_template/data/base/api_base.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/models/request_status.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
-import 'package:salon_template/modules/order_management/bloc/order_management_bloc.dart';
+import 'package:salon_template/modules/reservation_management/bloc/reservation_management_bloc.dart';
 
 import 'package:salon_template/widgets/indicator_button.dart';
 
 @RoutePage()
-class OrderManagementView extends StatefulWidget {
-  const OrderManagementView({super.key});
+class ReservationManagementView extends StatefulWidget {
+  const ReservationManagementView({super.key});
 
   @override
-  State<OrderManagementView> createState() => _OrderManagementViewState();
+  State<ReservationManagementView> createState() =>
+      _ReservationManagementViewState();
 }
 
-class _OrderManagementViewState extends State<OrderManagementView>
+class _ReservationManagementViewState extends State<ReservationManagementView>
     with AutomaticKeepAliveClientMixin {
   @override
   Widget build(BuildContext context) {
@@ -32,26 +33,28 @@ class _OrderManagementViewState extends State<OrderManagementView>
     return Scaffold(
       body: Container(
         margin: kScaffoldPadding,
-        child: BlocProvider<OrderManagementBloc>(
+        child: BlocProvider<ReservationManagementBloc>(
           create: (BuildContext context) =>
-              OrderManagementBloc(GetIt.I<ApiBaseHelper>()),
+              ReservationManagementBloc(GetIt.I<ApiBaseHelper>()),
           child: ListView(
             physics: const BouncingScrollPhysics(),
             children: <Widget>[
               // Refresh button
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 20.0),
-                child: BlocBuilder<OrderManagementBloc, OrderManagementState>(
+                child: BlocBuilder<ReservationManagementBloc,
+                    ReservationManagementState>(
                   buildWhen: (
-                    OrderManagementState previous,
-                    OrderManagementState current,
+                    ReservationManagementState previous,
+                    ReservationManagementState current,
                   ) =>
                       previous.buttonStatus != current.buttonStatus,
-                  builder: (BuildContext context, OrderManagementState state) =>
+                  builder: (BuildContext context,
+                          ReservationManagementState state) =>
                       IndicatorButton(
                     onPressed: () {
                       context
-                          .read<OrderManagementBloc>()
+                          .read<ReservationManagementBloc>()
                           .add(const RequestData(RequestType.reloading));
                     },
                     isLoading: state.buttonStatus.isLoading,
@@ -59,19 +62,21 @@ class _OrderManagementViewState extends State<OrderManagementView>
                   ),
                 ),
               ),
-              BlocBuilder<OrderManagementBloc, OrderManagementState>(
+              BlocBuilder<ReservationManagementBloc,
+                  ReservationManagementState>(
                 buildWhen: (
-                  OrderManagementState previous,
-                  OrderManagementState current,
+                  ReservationManagementState previous,
+                  ReservationManagementState current,
                 ) =>
                     current.values != previous.values,
-                builder: (BuildContext context, OrderManagementState state) {
+                builder:
+                    (BuildContext context, ReservationManagementState state) {
                   final String? values = state.values;
 
                   if (state.requestStatus.isLoading ||
                       state.requestStatus.isInitializing) {
                     context
-                        .read<OrderManagementBloc>()
+                        .read<ReservationManagementBloc>()
                         .add(const RequestData(RequestType.initial));
 
                     return const Center(

@@ -1,22 +1,22 @@
-part of 'order_management_bloc.dart';
+part of 'reservation_management_bloc.dart';
 
-class OrderManagementState extends Equatable {
+class ReservationManagementState extends Equatable {
   final RequestStatus buttonStatus;
   final RequestStatus requestStatus;
   final String? values;
 
-  const OrderManagementState({
+  const ReservationManagementState({
     this.buttonStatus = RequestStatus.initial,
     this.requestStatus = RequestStatus.initial,
     this.values,
   });
 
-  OrderManagementState copyWith({
+  ReservationManagementState copyWith({
     RequestStatus? buttonStatus,
     RequestStatus? requestStatus,
     String? values,
   }) =>
-      OrderManagementState(
+      ReservationManagementState(
         buttonStatus: buttonStatus ?? this.buttonStatus,
         requestStatus: requestStatus ?? this.requestStatus,
         values: values ?? this.values,

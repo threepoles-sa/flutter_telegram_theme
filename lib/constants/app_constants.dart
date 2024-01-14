@@ -11,7 +11,6 @@ import 'package:intl_phone_field/countries.dart';
 import 'package:pinput/pinput.dart';
 import 'package:responsive_grid_list/responsive_grid_list.dart';
 import 'package:salon_template/constants/app_strings.dart';
-import 'package:salon_template/routes/app_router.dart';
 
 const String kAppFont = 'DinNext';
 const String kEmailDomain = '@salon.com';
@@ -48,7 +47,7 @@ const List<Color> kFontColorPallets = <Color>[
 // Colors
 const Color kWhiteColor = Color(0xFFFFFFFF);
 const Color kWhiteColor100 = Color(0xFFF8F8F8);
-const Color kDarkWhiteColor = Color(0xFF666666);
+const Color kDarkWhiteColor = Color(0xFFA5A5A5);
 const Color kBlackColor = Color(0xFF101010);
 const Color kSecondaryColor = Color(0xFF8B94BC);
 const Color kGreenColor = Color(0xFF51DC6B);

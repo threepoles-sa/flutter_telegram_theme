@@ -52,6 +52,13 @@ class AppServicesImplementation extends AppServices {
   AppServicesImplementation(CacheBase cacheBase) {
     appSettingsCache = AppSettingsCache(cacheBase, userId: user?.id ?? '');
     appSettings = appSettingsCache.getAppSettings();
+
+    // TODO: Remove this
+    user = const User(
+      id: '1',
+      name: 'Test User',
+      phoneNumber: '1234567890',
+    );
   }
 
   @override

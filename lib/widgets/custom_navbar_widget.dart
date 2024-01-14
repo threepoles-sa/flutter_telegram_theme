@@ -1,65 +1,30 @@
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 
 import 'package:salon_template/constants/app_constants.dart';
-import 'package:salon_template/data/models/salon.dart';
-import 'package:salon_template/data/models/specialist.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/widgets/custom_animated_bottom_bar.dart';
 
 class CustomSalonNavBarWidget extends StatelessWidget {
-  final Specialist? specialist;
-  final Salon? salon;
   final PageController pageController;
-  final String accountImageUrl;
   int currentIndex;
   late final bool isUserSpecialist;
 
   CustomSalonNavBarWidget({
     required this.currentIndex,
     required this.pageController,
-    required this.accountImageUrl,
     super.key,
-    this.specialist,
-    this.salon,
-  }) {
-    isUserSpecialist = specialist != null;
-  }
-
-  Widget? getAccountImage() => isUserSpecialist
-      ? specialist?.imageUrl != null
-          ? CachedNetworkImage(
-              imageUrl: specialist!.imageUrl!,
-              imageBuilder: (
-                BuildContext context,
-                ImageProvider<Object> imageProvider,
-              ) =>
-                  CircleAvatar(
-                backgroundImage: imageProvider,
-              ),
-            )
-          : null
-      : salon!.imagePath.isNotEmpty
-          ? CachedNetworkImage(
-              imageUrl: salon!.imagePath,
-              imageBuilder: (
-                BuildContext context,
-                ImageProvider<Object> imageProvider,
-              ) =>
-                  CircleAvatar(
-                backgroundImage: imageProvider,
-              ),
-            )
-          : null;
+  });
 
   @override
   Widget build(BuildContext context) {
-    const Color inactiveColor = kBlackColor;
+    const Color inactiveColor = kDarkWhiteColor;
     const Color activeColor = kPrimaryColor;
+    const Color activeTextColor = kBlackColor;
 
     return CustomAnimatedBottomBar(
-      containerHeight: 53,
+      containerHeight: 64,
       backgroundColor: Colors.white,
       selectedIndex: currentIndex,
       showElevation: true,
@@ -87,24 +52,51 @@ class CustomSalonNavBarWidget extends StatelessWidget {
       //     Get.toNamed(Routes.SCAN_QR);
       // },
       items: <BottomNavyBarItem>[
+        // Bookings tab
         BottomNavyBarItem(
-          icon: Icon(isUserSpecialist ? Icons.person : Icons.store_rounded),
-          salonImage: getAccountImage(),
-          title: Text(LocaleKeys.the_account.tr()),
+          icon: const Icon(Icons.calendar_today_outlined),
+          title: LocaleKeys.bookings.tr(),
           activeColor: activeColor,
           inactiveColor: inactiveColor,
           textAlign: TextAlign.center,
         ),
-        BottomNavyBarItem(
-          icon: const Icon(Icons.history),
-          title: Text(LocaleKeys.history.tr()),
-          activeColor: activeColor,
-          inactiveColor: inactiveColor,
-          textAlign: TextAlign.center,
-        ),
+
+        // Store tab
         BottomNavyBarItem(
           icon: const Icon(Icons.emoji_people),
-          title: Text(LocaleKeys.appointments.tr()),
+          title: LocaleKeys.appointments.tr(),
+          activeColor: activeColor,
+          inactiveColor: inactiveColor,
+          textAlign: TextAlign.center,
+        ),
+
+        // Add new reservation button
+        BottomNavyBarItem(
+          icon: const Icon(
+            FontAwesomeIcons.circlePlus,
+            color: kPrimaryColor,
+            size: 32,
+          ),
+          activeColor: activeColor,
+          inactiveColor: inactiveColor,
+          textAlign: TextAlign.center,
+        ),
+
+        // Reports tab
+        BottomNavyBarItem(
+          icon: const Icon(
+            Icons.bar_chart_rounded,
+          ),
+          title: LocaleKeys.the_reports.tr(),
+          activeColor: activeColor,
+          inactiveColor: inactiveColor,
+          textAlign: TextAlign.center,
+        ),
+
+        // Lists tab
+        BottomNavyBarItem(
+          icon: const Icon(Icons.more_horiz),
+          title: LocaleKeys.the_list.tr(),
           activeColor: activeColor,
           inactiveColor: inactiveColor,
           textAlign: TextAlign.center,

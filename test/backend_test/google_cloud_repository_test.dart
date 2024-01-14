@@ -3,7 +3,6 @@ import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:salon_template/data/base/api_base.dart';
 import 'package:salon_template/data/models/abstracts/abstract_repository.dart';
 import 'package:salon_template/data/repositories/google_cloud_repository.dart';
-import 'package:salon_template/global.dart';
 
 void main() {
   group('GoogleCloudRepository', () {
@@ -16,7 +15,7 @@ void main() {
 
     test('should return a list of places', () async {
       // Arrange
-      final LatLng latLng = const LatLng(24.724876, 46.761096);
+      const LatLng latLng = LatLng(24.724876, 46.761096);
 
       // Act
       final Either<ApiException, List<String>> result =

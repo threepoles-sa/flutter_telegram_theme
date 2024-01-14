@@ -15,12 +15,6 @@ abstract class _$AppRouter extends RootStackRouter {
 
   @override
   final Map<String, PageFactory> pagesMap = {
-    HomeRoute.name: (routeData) {
-      return AutoRoutePage<dynamic>(
-        routeData: routeData,
-        child: const HomeView(),
-      );
-    },
     IntroRoute.name: (routeData) {
       final args = routeData.argsAs<IntroRouteArgs>(
           orElse: () => const IntroRouteArgs());
@@ -44,10 +38,10 @@ abstract class _$AppRouter extends RootStackRouter {
         child: const NavigationBarView(),
       );
     },
-    OrderManagementRoute.name: (routeData) {
+    NewReservationRoute.name: (routeData) {
       return AutoRoutePage<dynamic>(
         routeData: routeData,
-        child: const OrderManagementView(),
+        child: const NewReservationView(),
       );
     },
     OtpRoute.name: (routeData) {
@@ -81,21 +75,13 @@ abstract class _$AppRouter extends RootStackRouter {
         child: RegisterView(key: args.key),
       );
     },
+    ReservationManagementRoute.name: (routeData) {
+      return AutoRoutePage<dynamic>(
+        routeData: routeData,
+        child: const ReservationManagementView(),
+      );
+    },
   };
-}
-
-/// generated route for
-/// [HomeView]
-class HomeRoute extends PageRouteInfo<void> {
-  const HomeRoute({List<PageRouteInfo>? children})
-      : super(
-          HomeRoute.name,
-          initialChildren: children,
-        );
-
-  static const String name = 'HomeRoute';
-
-  static const PageInfo<void> page = PageInfo<void>(name);
 }
 
 /// generated route for
@@ -164,15 +150,15 @@ class NavigationBarRoute extends PageRouteInfo<void> {
 }
 
 /// generated route for
-/// [OrderManagementView]
-class OrderManagementRoute extends PageRouteInfo<void> {
-  const OrderManagementRoute({List<PageRouteInfo>? children})
+/// [NewReservationView]
+class NewReservationRoute extends PageRouteInfo<void> {
+  const NewReservationRoute({List<PageRouteInfo>? children})
       : super(
-          OrderManagementRoute.name,
+          NewReservationRoute.name,
           initialChildren: children,
         );
 
-  static const String name = 'OrderManagementRoute';
+  static const String name = 'NewReservationRoute';
 
   static const PageInfo<void> page = PageInfo<void>(name);
 }
@@ -289,4 +275,18 @@ class RegisterRouteArgs {
   String toString() {
     return 'RegisterRouteArgs{key: $key}';
   }
+}
+
+/// generated route for
+/// [ReservationManagementView]
+class ReservationManagementRoute extends PageRouteInfo<void> {
+  const ReservationManagementRoute({List<PageRouteInfo>? children})
+      : super(
+          ReservationManagementRoute.name,
+          initialChildren: children,
+        );
+
+  static const String name = 'ReservationManagementRoute';
+
+  static const PageInfo<void> page = PageInfo<void>(name);
 }

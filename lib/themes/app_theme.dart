@@ -72,6 +72,7 @@ final class AppTheme {
     primaryColorDark: kPrimaryColor,
     dialogBackgroundColor: Colors.white,
     colorScheme: kColorScheme,
+    splashColor: kTransparent,
 
     /*
     * Widgets theme
@@ -135,6 +136,11 @@ final class AppTheme {
         TargetPlatform.android: AppTransitions(),
         TargetPlatform.windows: AppTransitions(),
       },
+    ),
+
+    bottomAppBarTheme: const BottomAppBarTheme(
+      color: Colors.white,
+      elevation: 0,
     ),
 
     scrollbarTheme: ScrollbarThemeData(

@@ -8,6 +8,8 @@ class GoogleCloudRepository {
 
   GoogleCloudRepository(this._apiBaseHelper);
 
+  /// Returns a list of places ids from latitude and longitude.
+  /// - [latLng] is the latitude and longitude of the user.
   Future<Either<ApiException, List<String>>> getPlaces(LatLng latLng) async {
     try {
       final List<String> places = <String>[];
@@ -47,4 +49,6 @@ class GoogleCloudRepository {
       );
     }
   }
+
+  // TODO: New method to get place details.
 }

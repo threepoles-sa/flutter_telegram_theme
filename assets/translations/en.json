@@ -498,5 +498,10 @@
   "please_enter_a_password_that_is_not_less_than_6_characters": "Please enter a password that is not less than 6 characters, and should not contain spaces.",
   "you_should_attache_commercial_register": "You should attach the commercial register",
   "you_should_select_salon_location_on_map": "You should select salon location on map",
-  "there_is_no_internet_connection": "There is no internet connection"
+  "there_is_no_internet_connection": "There is no internet connection",
+  "the_store": "Store",
+  "the_reports": "Reports",
+  "the_list": "List",
+  "no_reservations_added_yet": "No reservation has been added yet. Start managing and organizing your business and add the first reservation",
+  "adding_reservation": "Adding reservation"
 }

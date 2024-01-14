@@ -106,7 +106,7 @@ class PlacePickerView extends StatelessWidget {
                             subtitle: Text(
                               placemark?.street ?? '',
                               style: textTheme.bodyLarge?.copyWith(
-                                color: kDarkWhiteColor,
+                                color: kDarkGrayColor,
                               ),
                             ),
                           );

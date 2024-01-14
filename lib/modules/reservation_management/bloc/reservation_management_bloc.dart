@@ -1,28 +1,27 @@
 import 'dart:async';
 
 import 'package:bloc/bloc.dart';
-import 'package:dio/src/response.dart';
 import 'package:equatable/equatable.dart';
 import 'package:salon_template/data/base/api_base.dart';
 
 import 'package:salon_template/data/models/request_status.dart';
 
-part 'order_management_event.dart';
+part 'reservation_management_event.dart';
 
-part 'order_management_state.dart';
+part 'reservation_management_state.dart';
 
-class OrderManagementBloc
-    extends Bloc<OrderManagementEvent, OrderManagementState> {
+class ReservationManagementBloc
+    extends Bloc<ReservationManagementEvent, ReservationManagementState> {
   final ApiBaseHelper apiBaseHelper;
 
-  OrderManagementBloc(this.apiBaseHelper)
-      : super(const OrderManagementState()) {
+  ReservationManagementBloc(this.apiBaseHelper)
+      : super(const ReservationManagementState()) {
     on<RequestData>(_loadData);
   }
 
   Future<void> _loadData(
     RequestData event,
-    Emitter<OrderManagementState> emit,
+    Emitter<ReservationManagementState> emit,
   ) async {
     String? values;
     emit(
@@ -44,7 +43,5 @@ class OrderManagementBloc
     );
   }
 
-  Future<String> fetchData() async => apiBaseHelper
-      .get('comments')
-      .then((Response<Map<String, dynamic>> value) => value.data.toString());
+  Future<String> fetchData() async => 'data';
 }

@@ -499,5 +499,10 @@
   "please_enter_a_password_that_is_not_less_than_6_characters": "الرجاء إدخال كلمة مرور لا تقل عن 6 أحرف ولايجب ان تحتوى على مسافات.",
   "you_should_attache_commercial_register": "يجب عليك إرفاق السجل التجاري",
   "you_should_select_salon_location_on_map": "يجب عليك تحديد موقع الصالون على الخريطة",
-  "there_is_no_internet_connection": "لا يوجد اتصال بالإنترنت"
+  "there_is_no_internet_connection": "لا يوجد اتصال بالإنترنت",
+  "the_store": "المتجر",
+  "the_reports": "التقارير",
+  "the_list": "القائمة",
+  "no_reservations_added_yet": "لم يتم إضافة اي حجز حتى الان، ابدء في ادارة وتنظيم اعمالك واضف الحجز الأول",
+  "adding_reservation": "إضافة حجز"
 }

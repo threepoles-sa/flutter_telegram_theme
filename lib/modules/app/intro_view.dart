@@ -75,7 +75,7 @@ class _IntroViewState extends State<IntroView> {
   Widget build(BuildContext context) {
     final TextTheme textTheme = context.textTheme;
     final TextStyle? versionTitleStyle = textTheme.bodyMedium?.copyWith(
-      color: kDarkWhiteColor,
+      color: kDarkGrayColor,
     );
 
     return Scaffold(
