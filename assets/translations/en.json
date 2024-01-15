@@ -504,5 +504,8 @@
   "the_list": "List",
   "no_reservations_added_yet": "No reservation has been added yet. Start managing and organizing your business and add the first reservation",
   "adding_reservation": "Adding reservation",
-  "the_reservations": "The reservations"
+  "the_reservations": "The reservations",
+  "hijri": "Hijri",
+  "gregorian": "Gregorian",
+  "new_word": "New"
 }

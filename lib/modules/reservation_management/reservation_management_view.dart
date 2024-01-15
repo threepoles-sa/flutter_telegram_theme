@@ -2,15 +2,20 @@ import 'package:auto_route/auto_route.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_sticky_header/flutter_sticky_header.dart';
 import 'package:get_it/get_it.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/base/api_base.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
+import 'package:salon_template/data/extensions/date_time_x.dart';
+import 'package:salon_template/data/models/appointment.dart';
+import 'package:salon_template/data/models/specialist.dart';
 import 'package:salon_template/data/repositories/reservation_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/global.dart';
 import 'package:salon_template/modules/reservation_management/cubit/reservation_management_cubit.dart';
 import 'package:salon_template/routes/app_router.dart';
+import 'package:salon_template/widgets/reservation_card.dart';
 
 @RoutePage()
 class ReservationManagementView extends StatelessWidget {
@@ -20,8 +25,14 @@ class ReservationManagementView extends StatelessWidget {
   Widget build(BuildContext context) {
     final TextTheme textTheme = context.textTheme;
     final Size size = context.mediaQuery.size;
-    logger.i('Building ReservationManagementView');
+    final String languageCode = context.languageCode;
+
     return Scaffold(
+      appBar: AppBar(
+        title: Text(
+          LocaleKeys.the_reservations.tr(),
+        ),
+      ),
       body: Container(
         margin: kScaffoldPadding,
         child: BlocProvider<ReservationManagementCubit>(
@@ -33,54 +44,230 @@ class ReservationManagementView extends StatelessWidget {
               isUserSpecialist: true,
             ),
           ),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 40.0),
-            child: Column(
-              mainAxisSize: MainAxisSize.max,
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: <Widget>[
-                // Title
-                Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 6.0),
-                  child: Text(
-                    LocaleKeys.the_reservations.tr(),
-                    style: textTheme.headlineLarge
-                        ?.copyWith(fontWeight: FontWeight.w500),
-                  ),
-                ),
+          child: BlocBuilder<ReservationManagementCubit,
+              ReservationManagementState>(
+            buildWhen: (
+              ReservationManagementState previous,
+              ReservationManagementState current,
+            ) =>
+                previous.dailyReservations != current.dailyReservations,
+            builder: (BuildContext context, ReservationManagementState state) {
+              final Map<String, List<Appointment>> dailyReservations =
+                  state.dailyReservations;
+              logger.i('nuilding');
 
-                // Subtitle
-                Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 4.0),
-                  child: Text(
-                    LocaleKeys.no_reservations_added_yet.tr(),
-                    textAlign: TextAlign.center,
-                    style: textTheme.bodyLarge?.copyWith(
-                      color: kGrayColor500,
-                    ),
-                  ),
-                ),
+              return state.reservations.isEmpty
+                  ? Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 40.0),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.max,
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: <Widget>[
+                          // Image
+                          Padding(
+                            padding: const EdgeInsets.all(10.0),
+                            child: Image.asset(
+                              'assets/images/calender.png',
+                              width: 130,
+                            ),
+                          ),
 
-                // Button to move to [NewReservationView]
-                Padding(
-                  padding: const EdgeInsets.symmetric(
-                    vertical: 20.0,
-                  ),
-                  child: ElevatedButton(
-                    onPressed: () {
-                      context.router.push(const NewReservationRoute());
-                    },
-                    child: Text(
-                      LocaleKeys.adding_reservation.tr(),
-                      style: textTheme.titleLarge?.copyWith(
-                        color: kWhiteColor,
-                        fontWeight: FontWeight.w500,
+                          // Title
+                          Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 6.0),
+                            child: Text(
+                              LocaleKeys.the_reservations.tr(),
+                              style: textTheme.headlineLarge
+                                  ?.copyWith(fontWeight: FontWeight.w500),
+                            ),
+                          ),
+
+                          // Subtitle
+                          Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 4.0),
+                            child: Text(
+                              LocaleKeys.no_reservations_added_yet.tr(),
+                              textAlign: TextAlign.center,
+                              style: textTheme.bodyLarge?.copyWith(
+                                color: kGrayColor500,
+                              ),
+                            ),
+                          ),
+
+                          // Button to move to [NewReservationView]
+                          Padding(
+                            padding: const EdgeInsets.symmetric(
+                              vertical: 20.0,
+                            ),
+                            child: ElevatedButton(
+                              onPressed: () {
+                                context.router
+                                    .push(const NewReservationRoute());
+                              },
+                              child: Text(
+                                LocaleKeys.adding_reservation.tr(),
+                                style: textTheme.titleLarge?.copyWith(
+                                  color: kWhiteColor,
+                                  fontWeight: FontWeight.w500,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
-                    ),
-                  ),
-                ),
-              ],
-            ),
+                    )
+                  : Column(
+                      children: <Widget>[
+                        // Filter
+                        GestureDetector(
+                          onTap: () {
+                            context
+                                .read<ReservationManagementCubit>()
+                                .updateReservationGroup();
+                          },
+                          child: Container(
+                            margin: const EdgeInsets.symmetric(vertical: 10.0),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 10.0,
+                              vertical: 4.0,
+                            ),
+                            decoration: BoxDecoration(
+                              color: kWhiteColor,
+                              borderRadius: BorderRadius.circular(10.0),
+                            ),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: <Widget>[
+                                // Filter text
+                                Text(
+                                  LocaleKeys.filter.tr(),
+                                  style: textTheme.bodyLarge?.copyWith(
+                                    color: kGrayColor500,
+                                  ),
+                                ),
+
+                                // Filter icon
+                                const Icon(
+                                  Icons.filter_list,
+                                  color: kGrayColor500,
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+
+                        // List of reservations
+                        Expanded(
+                          child: CustomScrollView(
+                            slivers: <Widget>[
+                              for (String dayIndex in dailyReservations.keys)
+                                SliverPadding(
+                                  padding: const EdgeInsets.all(8.0),
+                                  sliver: SliverStickyHeader.builder(
+                                    builder: (
+                                      BuildContext context,
+                                      SliverStickyHeaderState state,
+                                    ) {
+                                      final Appointment firstReservation =
+                                          dailyReservations[dayIndex]!.first;
+                                      return Container(
+                                        width: size.width,
+                                        color: kWhiteColor,
+                                        padding: const EdgeInsets.symmetric(
+                                          vertical: 14.0,
+                                        ),
+                                        child: Row(
+                                          mainAxisAlignment:
+                                              MainAxisAlignment.spaceBetween,
+                                          children: <Widget>[
+                                            // Date
+                                            Column(
+                                              mainAxisSize: MainAxisSize.min,
+                                              crossAxisAlignment:
+                                                  CrossAxisAlignment.start,
+                                              children: <Widget>[
+                                                // Day name
+                                                Text(
+                                                  firstReservation.startTime
+                                                      .getDayName(languageCode),
+                                                  style: textTheme.titleMedium
+                                                      ?.copyWith(
+                                                    fontWeight: FontWeight.w500,
+                                                  ),
+                                                ),
+
+                                                // Date
+                                                RichText(
+                                                  text: TextSpan(
+                                                    style: textTheme.bodyLarge
+                                                        ?.copyWith(
+                                                      color: kGrayColor500,
+                                                    ),
+                                                    children: <InlineSpan>[
+                                                      // Hijri date
+                                                      TextSpan(
+                                                        text:
+                                                            '${firstReservation.startTime.getHijriDate(
+                                                          languageCode,
+                                                        )} ${LocaleKeys.hijri.tr()}',
+                                                      ),
+
+                                                      // Gregorian date
+                                                      TextSpan(
+                                                        text:
+                                                            ' - ${firstReservation.startTime.formatDate()} ${LocaleKeys.gregorian.tr()}',
+                                                      ),
+                                                    ],
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+
+                                            // Numbers of reservations in this day
+                                            Text(
+                                              '(${dailyReservations[dayIndex]!.length})',
+                                              style: textTheme.titleMedium
+                                                  ?.copyWith(
+                                                fontWeight: FontWeight.w500,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      );
+                                    },
+                                    sliver: SliverList(
+                                      delegate: SliverChildBuilderDelegate(
+                                        (BuildContext context, int i) =>
+                                            Padding(
+                                          padding: const EdgeInsets.symmetric(
+                                            vertical: 8.0,
+                                          ),
+                                          child: ReservationCard(
+                                            appointment:
+                                                dailyReservations[dayIndex]![i],
+                                            specialist: Specialist(
+                                              id: 'hekrwhgk',
+                                              salonId: 's',
+                                              active: true,
+                                              phoneNumber: '966123456789',
+                                              nationality: 'EG',
+                                              avgWaitTime: 5,
+                                              name: 'Ahmed'
+                                            ),
+                                          ),
+                                        ),
+                                        childCount:
+                                            dailyReservations[dayIndex]!.length,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    );
+            },
           ),
         ),
       ),

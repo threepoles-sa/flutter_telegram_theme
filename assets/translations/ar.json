@@ -98,7 +98,7 @@
   "year": "سنة",
   "sar": "ر.س",
   "completed": "مكتمل",
-  "cancelled": "ملغية",
+  "cancelled": "ملغي",
   "there_are_no_active_orders": "لا توجد طلبات نشطة",
   "there_are_no_accepted_orders": "لا توجد طلبات مقبولة",
   "by_clicking_on_create_a_new_account_you_agree_to": "بالضغط على إنشاء حساب جديد تكون موافق على",
@@ -505,5 +505,8 @@
   "the_list": "القائمة",
   "no_reservations_added_yet": "لم يتم إضافة اي حجز حتى الان، ابدء في ادارة وتنظيم اعمالك واضف الحجز الأول",
   "adding_reservation": "إضافة حجز",
-  "the_reservations": "الحجوزات"
+  "the_reservations": "الحجوزات",
+  "hijri": "هجري",
+  "gregorian": "ميلادي",
+  "new_word": "جديد"
 }

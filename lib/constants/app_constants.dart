@@ -25,7 +25,7 @@ const double kTextFieldWidth = 100.0;
 const double kDefaultPadding = 20.0;
 const double kMainButtonWidth = 100;
 const double kButtonHeight = 56;
-const double kMinCardHeight = 120;
+const double kMinCardHeight = 160;
 const double kMainFontSize = 50;
 const double kFontSize = 25;
 const double kMainButtonFontSize = 32;
@@ -47,15 +47,17 @@ const List<Color> kFontColorPallets = <Color>[
 
 // Colors
 const Color kWhiteColor = Color(0xFFFFFFFF);
+const Color kWhiteColor50 = Color(0xFFFBFBFB);
 const Color kWhiteColor100 = Color(0xFFF8F8F8);
 const Color kWhiteColor200 = Color(0xFFEEEEEE);
 const Color kDarkWhiteColor = Color(0xFFA5A5A5);
 const Color kBlackColor = Color(0xFF101010);
 const Color kSecondaryColor = Color(0xFF8B94BC);
-const Color kGreenColor = Color(0xFF51DC6B);
+const Color kGreenColor = Color(0xFF2BC761);
 const Color kLightGreenColor = Color(0xFFAFD3CE);
 const Color kRedColor = Color(0xFFE92E30);
 const Color kRedBrighter = Color(0xB0FFB6B6);
+const Color kRed300 = Color(0xFFFF9490);
 const Color kPinkColor = Color(0xFFDA0C81);
 const Color kGrayColor = Color(0xFF989898);
 const Color kGrayColor500 = Color(0xFF727272);
@@ -164,6 +166,7 @@ const AppBarTheme kAppBarTheme = AppBarTheme(
     color: Colors.black,
     fontSize: kFontSize,
     fontWeight: FontWeight.bold,
+    fontFamily: kAppFont,
   ),
   elevation: 0,
   scrolledUnderElevation: 0,

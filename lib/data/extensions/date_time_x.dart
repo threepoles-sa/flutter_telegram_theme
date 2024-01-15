@@ -1,19 +1,20 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:get_it/get_it.dart';
+import 'package:hijri/hijri_calendar.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/utilities/date_time_utils.dart';
 
 extension DateTimeX on DateTime {
   /// Returns time formatted via the user's preferred time format.
-  String get formatTime =>
-      DateFormat(GetIt.I<AppServices>().userPreferences.timeFormat)
-          .format(this);
+  String formatTime({String? languageCode}) => DateFormat(
+          GetIt.I<AppServices>().userPreferences.timeFormat, languageCode)
+      .format(this);
 
   /// Returns date formatted via the user's preferred date format.
-  String get formatDate =>
-      DateFormat(GetIt.I<AppServices>().userPreferences.dateFormat)
-          .format(this);
+  String formatDate({String? languageCode}) => DateFormat(
+          GetIt.I<AppServices>().userPreferences.dateFormat, languageCode)
+      .format(this);
 
   /// Returns date formatted via the user's preferred time format.
   /// If [onlyAr] is `true`, the returned string will be in Arabic.
@@ -132,5 +133,25 @@ extension DateTimeX on DateTime {
     );
 
     return firstValue.isBefore(secondValue);
+  }
+
+  /// Returns day name of the current [DateTime].
+  String getDayName(String? languageCode) {
+    final String dayName = DateFormat('EEEE', languageCode).format(this);
+    return dayName;
+  }
+
+  /// Format the current [DateTime] to Hijri date format 'yyyy dd MMMM'.
+  String getHijriDate(String? languageCode) {
+    final HijriCalendar date = HijriCalendar.fromDate(this);
+
+    // Update language Hijri calendar
+    HijriCalendar.setLocal(languageCode ?? 'ar');
+    return date.format(
+      date.hYear,
+      date.hMonth,
+      date.hDay,
+      GetIt.I<AppServices>().userPreferences.dateFormat,
+    );
   }
 }
