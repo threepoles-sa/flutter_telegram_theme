@@ -12,8 +12,8 @@ class ReservationRepository extends AbstractRepository {
   ReservationRepository({
     required super.apiBaseHelper,
     required super.salonId,
-    required super.specialistId,
     required super.isUserSpecialist,
+    super.specialistId,
   });
 
   /// Returns a list of appointments for the current user either is a specialist or a user.

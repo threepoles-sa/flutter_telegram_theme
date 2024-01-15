@@ -10,8 +10,6 @@ class ServicesRepository extends AbstractRepository {
   ServicesRepository({
     required super.apiBaseHelper,
     required super.salonId,
-    required super.specialistId,
-    required super.isUserSpecialist,
   });
 
   /// Create new service.
