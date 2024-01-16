@@ -507,5 +507,9 @@
   "the_reservations": "The reservations",
   "hijri": "Hijri",
   "gregorian": "Gregorian",
-  "new_word": "New"
+  "new_word": "New",
+  "the_pay": "Pay",
+  "select_specialist": "Select specialist",
+  "select_service_and_package": "Select service/package",
+  "customer_data": "Customer data"
 }

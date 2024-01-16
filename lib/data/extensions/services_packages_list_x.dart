@@ -80,4 +80,22 @@ extension ServicesPackagesX on List<ServicesPackage> {
                 )
               : where((ServicesPackage service) => service.enabled))
           .toList();
+
+  /// Search services by name either in English or Arabic.
+  List<ServicesPackage> search(String query) {
+    if (query.isEmpty) {
+      return this;
+    }
+
+    final List<ServicesPackage> output = <ServicesPackage>[];
+
+    for (ServicesPackage service in this) {
+      if (service.nameEn.toLowerCase().contains(query.toLowerCase()) ||
+          service.nameAr.contains(query)) {
+        output.add(service);
+      }
+    }
+
+    return output;
+  }
 }

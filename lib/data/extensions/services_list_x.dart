@@ -86,4 +86,15 @@ extension ServicesListX on List<Service> {
             )
           : where((Service service) => service.enabled))
       .toList();
+
+  /// Search services by name either in English or Arabic.
+  List<Service> search(String query) => query.isEmpty
+      ? this
+      : where((Service service) {
+          final String name = service.nameEn.toLowerCase();
+          final String nameAr = service.nameAr.toLowerCase();
+          final String queryLower = query.toLowerCase();
+
+          return name.contains(queryLower) || nameAr.contains(queryLower);
+        }).toList();
 }

@@ -1,6 +1,6 @@
 import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:flutter/material.dart';
-import 'package:row_overflow_count/row_overflow_count.dart';
+import 'package:overflow_view/overflow_view.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/extensions/date_time_x.dart';
@@ -170,30 +170,63 @@ class ReservationCard extends StatelessWidget {
                       // Services title
                       SizedBox(
                         width: size.width * 0.7,
-                        child: RowOverflowCount(
-                          overflowPadding: const EdgeInsets.all(8),
-                          overflowMargin:
-                              const EdgeInsets.symmetric(horizontal: 4),
-                          labelMargin:
-                              const EdgeInsets.symmetric(horizontal: 4),
-                          labelPadding: const EdgeInsets.all(8),
-                          labels: servicesNames,
-                          overflowTextBuilder: (int count) => '+$count',
-                          // 1+
-                          labelTextStyle: textTheme.labelLarge!
-                              .copyWith(color: kGrayColor500),
-                          overflowTextStyle: textTheme.labelLarge!
-                              .copyWith(color: kGrayColor500),
-                          labelDecoration: BoxDecoration(
-                            color: kWhiteColor50,
-                            borderRadius: BorderRadius.circular(50),
-                          ),
-                          overflowDecoration: BoxDecoration(
-                            color: kWhiteColor,
-                            shape: BoxShape.circle,
-                            border:
-                                Border.all(color: kCardBorderColor, width: 1),
-                          ),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.start,
+                          children: <Widget>[
+                            Flexible(
+                              child: OverflowView.flexible(
+                                spacing: 6,
+                                direction: Axis.horizontal,
+                                children: <Widget>[
+                                  for (ServicesPackage service
+                                      in appointment.servicesPackage)
+                                    Container(
+                                      padding: const EdgeInsets.all(4),
+                                      decoration: BoxDecoration(
+                                        color: kWhiteColor50,
+                                        borderRadius: BorderRadius.circular(50),
+                                      ),
+                                      child: Text(
+                                        service.getName(languageCode),
+                                        style: textTheme.labelLarge!
+                                            .copyWith(color: kGrayColor500),
+                                      ),
+                                    ),
+                                  for (Service service in appointment.services)
+                                    Container(
+                                      padding: const EdgeInsets.all(4),
+                                      decoration: BoxDecoration(
+                                        color: kWhiteColor50,
+                                        borderRadius: BorderRadius.circular(50),
+                                      ),
+                                      child: Text(
+                                        service.getName(languageCode),
+                                        style: textTheme.labelLarge!
+                                            .copyWith(color: kGrayColor500),
+                                      ),
+                                    ),
+                                ],
+                                builder: (BuildContext context,
+                                        int remainingItemCount) =>
+                                    Container(
+                                  padding: const EdgeInsets.all(4),
+                                  decoration: BoxDecoration(
+                                    color: kWhiteColor,
+                                    shape: BoxShape.circle,
+                                    border: Border.all(
+                                      color: kCardBorderColor,
+                                      width: 1,
+                                    ),
+                                  ),
+                                  child: Text(
+                                    '+$remainingItemCount',
+                                    style: textTheme.labelLarge!
+                                        .copyWith(color: kGrayColor500),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
                       ),
 

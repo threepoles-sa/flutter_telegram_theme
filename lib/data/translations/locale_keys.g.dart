@@ -511,5 +511,9 @@ abstract class  LocaleKeys {
   static const hijri = 'hijri';
   static const gregorian = 'gregorian';
   static const new_word = 'new_word';
+  static const the_pay = 'the_pay';
+  static const select_specialist = 'select_specialist';
+  static const select_service_and_package = 'select_service_and_package';
+  static const customer_data = 'customer_data';
 
 }

@@ -18,7 +18,12 @@ class NewReservationCubit extends Cubit<NewReservationState> {
   NewReservationCubit(
     this._reservationRepository,
     this._servicesRepository,
-  ) : super(const NewReservationState(moduleStatus: RequestStatus.loading));
+  ) : super(
+          NewReservationState(
+            moduleStatus: RequestStatus.loading,
+            selectedTime: DateTime.now(),
+          ),
+        );
 
   // Update services and packages and specialists
   Future<void> insertSalonData() async {
@@ -86,29 +91,68 @@ class NewReservationCubit extends Cubit<NewReservationState> {
     ];
     final List<Specialist> specialists = [
       Specialist(
-          name: 'name',
-          id: 'id',
-          nationality: 'nationality',
-          avgWaitTime: 22,
-          phoneNumber: 'phoneNumber',
-          active: true,
-          salonId: 'salonId',),
+        name: 'name1',
+        id: 'id',
+        nationality: 'SA',
+        avgWaitTime: 22,
+        phoneNumber: 'phoneNumber',
+        active: true,
+        salonId: 'salonId',
+      ),
       Specialist(
-          name: 'name',
-          id: 'id',
-          nationality: 'nationality',
-          avgWaitTime: 22,
-          phoneNumber: 'phoneNumber',
-          active: true,
-          salonId: 'salonId',),
+        name: 'name2',
+        id: 'id',
+        nationality: 'SA',
+        avgWaitTime: 22,
+        phoneNumber: 'phoneNumber',
+        active: true,
+        salonId: 'salonId',
+      ),
       Specialist(
-          name: 'name',
-          id: 'id',
-          nationality: 'nationality',
-          avgWaitTime: 22,
-          phoneNumber: 'phoneNumber',
-          active: false,
-          salonId: 'salonId',),
+        name: 'name3',
+        id: 'id',
+        nationality: 'EG',
+        avgWaitTime: 22,
+        phoneNumber: 'SA',
+        active: false,
+        salonId: 'salonId',
+      ),
+      Specialist(
+        name: 'name7',
+        id: 'id',
+        nationality: 'EG',
+        avgWaitTime: 22,
+        phoneNumber: 'SA',
+        active: false,
+        salonId: 'salonId',
+      ),
+      Specialist(
+        name: 'name4',
+        id: 'id',
+        nationality: 'EG',
+        avgWaitTime: 22,
+        phoneNumber: 'SA',
+        active: true,
+        salonId: 'salonId',
+      ),
+      Specialist(
+        name: 'name5',
+        id: 'id',
+        nationality: 'EG',
+        avgWaitTime: 22,
+        phoneNumber: 'SA',
+        active: false,
+        salonId: 'salonId',
+      ),
+      Specialist(
+        name: 'name6',
+        id: 'id',
+        nationality: 'EG',
+        avgWaitTime: 22,
+        phoneNumber: 'SA',
+        active: true,
+        salonId: 'salonId',
+      ),
     ];
 
     emit(
@@ -121,14 +165,74 @@ class NewReservationCubit extends Cubit<NewReservationState> {
     );
   }
 
+  void updateReservationStatus(bool isDone) {
+    emit(
+      state.copyWith(
+        isDone: isDone,
+      ),
+    );
+  }
 
-  void changeReservationStatus(bool isDone) {
-  emit(
-    state.copyWith(
-      isDone: isDone,
-    ),
-  );
+  /// Update [state.selectedTime] with the given [time].
+  void updateSelectedTime(DateTime time) => emit(
+        state.copyWith(
+          selectedTime: time,
+        ),
+      );
+
+  /// Update [state.requestStatus] with the given [RequestStatus].
+  void updateRequestStatus(RequestStatus requestStatus) => emit(
+        state.copyWith(
+          requestStatus: requestStatus,
+        ),
+      );
+
+  /// Update [state.selectedServices] with the given [services].
+  void updateSelectedServices(List<Service> services) => emit(
+        state.copyWith(
+          selectedServices: services,
+        ),
+      );
+
+  /// Update [state.selectedServicesPackages] with the given [servicesPackages].
+  void updateSelectedServicesPackages(List<ServicesPackage> servicesPackages) => emit(
+        state.copyWith(
+          selectedServicesPackages: servicesPackages,
+        ),
+      );
+
+
+  /// Update [state.selectedSpecialist] with the given [specialist].
+  void onSelectSpecialist(Specialist specialist) => emit(
+        state.copyWith(
+          selectedSpecialist: specialist,
+        ),
+      );
+
+  /// Update [state.isCustomerDataEnabled].
+  void updateCustomerDataStatus() => emit(
+        state.copyWith(
+          isCustomerDataEnabled: !state.isCustomerDataEnabled,
+        ),
+      );
+
+  /// Validate the form.
+  void validateForm() {
+    bool isValid = true;
+
+    if (state.selectedSpecialist == null) {
+      isValid = false;
+    }
+
+    if (state.selectedServices.isEmpty &&
+        state.selectedServicesPackages.isEmpty) {
+      isValid = false;
+    }
+
+    emit(
+      state.copyWith(
+        requestStatus: isValid ? RequestStatus.ready : RequestStatus.initial,
+      ),
+    );
+  }
 }
-}
-
-

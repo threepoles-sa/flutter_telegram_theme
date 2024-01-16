@@ -151,6 +151,24 @@ final class AppTheme {
       thumbColor: MaterialStateProperty.all(kSecondaryColor), // Set thumb color
     ),
 
+    checkboxTheme: CheckboxThemeData(
+      checkColor: MaterialStateProperty.all(kPrimaryColor),
+      fillColor: MaterialStateProperty.all(kWhiteColor),
+      overlayColor: MaterialStateProperty.all(kPrimaryColor),
+      side: const BorderSide(
+        color: kLightGrayColor,
+        style: BorderStyle.solid,
+      ),
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.all(
+          Radius.circular(4),
+        ),
+        side: BorderSide(
+          color: kPrimaryColor,
+        ),
+      ),
+    ),
+
     /*
     * Text theme
     * */

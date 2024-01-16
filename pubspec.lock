@@ -1174,6 +1174,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "5.0.4"
+  overflow_view:
+    dependency: "direct main"
+    description:
+      name: overflow_view
+      sha256: "46741be6ccc3d10ac4e14907c1a0e1799857ac4bbea8a485ac803e32637cc326"
+      url: "https://pub.dev"
+    source: hosted
+    version: "0.3.1"
   package_config:
     dependency: transitive
     description:
@@ -1446,14 +1454,6 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "1.4.0"
-  row_overflow_count:
-    dependency: "direct main"
-    description:
-      name: row_overflow_count
-      sha256: c58cc7abb113eb7b4f66cd86d930d7c13614cf2080fd04618f417ef7b2908b9e
-      url: "https://pub.dev"
-    source: hosted
-    version: "0.0.2"
   rxdart:
     dependency: transitive
     description:

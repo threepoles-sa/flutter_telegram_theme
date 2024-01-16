@@ -23,21 +23,22 @@ class SheetHeader extends StatelessWidget {
         padding: EdgeInsets.zero,
         child: Column(
           children: <Widget>[
-            Center(
-              child: Padding(
-                padding: const EdgeInsets.only(top: 13),
-                child: Container(
-                  decoration: kContainerCircleDecoration.copyWith(
-                    color: kLightGrayColor,
-                  ),
-                  height: 5,
-                  width: 50,
-                ),
-              ),
-            ),
+            // Top line
+            // Center(
+            //   child: Padding(
+            //     padding: const EdgeInsets.only(top: 13),
+            //     child: Container(
+            //       decoration: kContainerCircleDecoration.copyWith(
+            //         color: kLightGrayColor,
+            //       ),
+            //       height: 5,
+            //       width: 50,
+            //     ),
+            //   ),
+            // ),
             Padding(
               padding:
-                  const EdgeInsets.symmetric(vertical: 8.0, horizontal: 15.0),
+                  const EdgeInsets.symmetric(vertical: 10.0,),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: <Widget>[
@@ -46,21 +47,30 @@ class SheetHeader extends StatelessWidget {
                     child: Text(
                       title,
                       softWrap: false,
-                      style: context.textTheme.headlineSmall,
+                      style: context.textTheme.titleLarge?.copyWith(
+                        fontWeight: FontWeight.w500
+                      ),
                     ),
                   ),
-                  const Spacer(),
                   GestureDetector(
-                    onTap: onCancel ??
-                        () {
-                          Navigator.pop(context);
-                        },
-                    child: Text(
-                      cancelText ?? LocaleKeys.cancel.tr(),
-                      softWrap: false,
-                      style: kTextButtonStyle,
-                    ),
-                  ),
+                      onTap: onCancel ??
+                          () {
+                            Navigator.pop(context);
+                          },
+                      child: Container(
+                        padding: const EdgeInsets.all(4),
+                        decoration: kContainerCircleDecoration.copyWith(
+                          border: Border.all(
+                            color: kRedColor,
+                            width: 1,
+                          ),
+                        ),
+                        child: const Icon(
+                          Icons.close_rounded,
+                          color: kRedColor,
+                          size: 18,
+                        ),
+                      )),
                 ],
               ),
             ),

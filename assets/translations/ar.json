@@ -508,5 +508,9 @@
   "the_reservations": "الحجوزات",
   "hijri": "هجري",
   "gregorian": "ميلادي",
-  "new_word": "جديد"
+  "new_word": "جديد",
+  "the_pay": "الدفع",
+  "select_specialist": "إختر أخصائي",
+  "select_service_and_package": "إختر خدمة/باقة",
+  "customer_data": "بيانات العميل"
 }
