@@ -67,9 +67,12 @@ class BorderlessTextField extends StatelessWidget {
       children: <Widget>[
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 8.0),
-          decoration: const BoxDecoration(
-            color: kLighterGrayColor,
+          decoration: BoxDecoration(
+            color: kInputBackgroundColor,
             borderRadius: kDefaultRadius,
+            border: Border.all(
+              color: kWhiteColor200,
+            ),
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
