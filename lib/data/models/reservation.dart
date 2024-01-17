@@ -6,12 +6,12 @@ import 'package:salon_template/data/models/service.dart';
 import 'package:salon_template/data/models/services_package.dart';
 import 'package:salon_template/utilities/date_time_utils.dart';
 
-class Appointment extends Equatable {
-  /// Unique id of the appointment in the database.
+class Reservation extends Equatable {
+  /// Unique id of the reservation in the database.
   final String id;
 
-  /// Number of the appointment in the salon.
-  final int appointmentId;
+  /// Number of the reservation in the salon.
+  final int reservationId;
   final String salonId;
   final String salonImage;
   final String salonName;
@@ -20,46 +20,46 @@ class Appointment extends Equatable {
   /// Id of the specialist who will provide the service.
   final String specialistId;
 
-  /// The reason why the appointment was closed or canceled.
+  /// The reason why the reservation was closed or canceled.
   final String closingCause;
 
-  /// Total price of the appointment if the client pays with credit.
+  /// Total price of the reservation if the client pays with credit.
   final double totalPriceCredit;
 
-  /// Total price of the appointment if the client pays with cash.
+  /// Total price of the reservation if the client pays with cash.
   final double totalPriceCash;
 
-  /// Total price of the appointment, is the sum of the prices of the services.
+  /// Total price of the reservation, is the sum of the prices of the services.
   final double totalPrice;
 
-  /// The final price of the appointment after applying the discount.
+  /// The final price of the reservation after applying the discount.
   final double actualPrice;
 
-  /// The discount applied to the appointment.
+  /// The discount applied to the reservation.
   final double discount;
 
-  /// The total tax applied to the appointment.
+  /// The total tax applied to the reservation.
   final double totalTax;
 
-  /// The tax percentage applied to the appointment.
+  /// The tax percentage applied to the reservation.
   final double tax;
 
-  /// The time when the appointment starts.
+  /// The time when the reservation starts.
   final DateTime startTime;
 
-  /// The time when the appointment ends.
+  /// The time when the reservation ends.
   final DateTime finishTime;
 
-  /// The date when the appointment will take place.
+  /// The date when the reservation will take place.
   final DateTime date;
 
-  /// Refers to if the appointment is still not completed or canceled.
+  /// Refers to if the reservation is still not completed or canceled.
   final bool active;
 
-  /// Refers to if the appointment is accepted by the salon.
+  /// Refers to if the reservation is accepted by the salon.
   final bool isAccepted;
 
-  /// Refers to if the appointment is canceled after completion.
+  /// Refers to if the reservation is canceled after completion.
   final bool isDeleted;
 
   /// The services that the client will receive.
@@ -69,13 +69,13 @@ class Appointment extends Equatable {
   /// [ServicesPackage] is a group of [Service] that are offered as a package.
   final List<ServicesPackage> servicesPackage;
 
-  /// The time when the appointment was created.
+  /// The time when the reservation was created.
   final DateTime timeCreated;
 
   /// The payment method used by the client.
   final String paymentMethod;
 
-  /// The id of the user who created the appointment.
+  /// The id of the user who created the reservation.
   final String createdBy;
 
   final String? clientId;
@@ -89,9 +89,9 @@ class Appointment extends Equatable {
   bool get isCancelled => !isAccepted && !active;
 
 //<editor-fold desc="Data Methods">
-  const Appointment({
+  const Reservation({
     required this.id,
-    required this.appointmentId,
+    required this.reservationId,
     required this.salonId,
     required this.salonImage,
     required this.salonName,
@@ -124,10 +124,10 @@ class Appointment extends Equatable {
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
-      (other is Appointment &&
+      (other is Reservation &&
           runtimeType == other.runtimeType &&
           id == other.id &&
-          appointmentId == other.appointmentId &&
+          reservationId == other.reservationId &&
           salonId == other.salonId &&
           salonImage == other.salonImage &&
           salonName == other.salonName &&
@@ -158,7 +158,7 @@ class Appointment extends Equatable {
   @override
   int get hashCode =>
       id.hashCode ^
-      appointmentId.hashCode ^
+      reservationId.hashCode ^
       salonId.hashCode ^
       salonImage.hashCode ^
       salonName.hashCode ^
@@ -188,11 +188,11 @@ class Appointment extends Equatable {
 
   @override
   String toString() =>
-      'Appointment{ id: $id, appointmentId: $appointmentId, salonId: $salonId, salonImage: $salonImage, salonName: $salonName, salonPos: $salonPos, specialistId: $specialistId, userPhoneNumber: $clientPhoneNumber, closingCause: $closingCause, totalPriceCredit: $totalPriceCredit, totalPriceCash: $totalPriceCash, totalPrice: $totalPrice, actualPrice: $actualPrice, discount: $discount, totalTax: $totalTax, tax: $tax, startTime: $startTime, finishTime: $finishTime, date: $date, active: $active, isAccepted: $isAccepted, isDeleted: $isDeleted, services: $services, servicesGroup: $servicesPackage, timeCreated: $timeCreated, paymentMethod: $paymentMethod, createdBy: $createdBy, userName: $clientName,}';
+      'Appointment{ id: $id, reservationId: $reservationId, salonId: $salonId, salonImage: $salonImage, salonName: $salonName, salonPos: $salonPos, specialistId: $specialistId, userPhoneNumber: $clientPhoneNumber, closingCause: $closingCause, totalPriceCredit: $totalPriceCredit, totalPriceCash: $totalPriceCash, totalPrice: $totalPrice, actualPrice: $actualPrice, discount: $discount, totalTax: $totalTax, tax: $tax, startTime: $startTime, finishTime: $finishTime, date: $date, active: $active, isAccepted: $isAccepted, isDeleted: $isDeleted, services: $services, servicesGroup: $servicesPackage, timeCreated: $timeCreated, paymentMethod: $paymentMethod, createdBy: $createdBy, userName: $clientName,}';
 
-  Appointment copyWith({
+  Reservation copyWith({
     String? id,
-    int? appointmentId,
+    int? reservationId,
     String? salonId,
     String? salonImage,
     String? salonName,
@@ -220,9 +220,9 @@ class Appointment extends Equatable {
     String? createdBy,
     String? userName,
   }) =>
-      Appointment(
+      Reservation(
         id: id ?? this.id,
-        appointmentId: appointmentId ?? this.appointmentId,
+        reservationId: reservationId ?? this.reservationId,
         salonId: salonId ?? this.salonId,
         salonImage: salonImage ?? this.salonImage,
         salonName: salonName ?? this.salonName,
@@ -257,7 +257,7 @@ class Appointment extends Equatable {
 
   Map<String, dynamic> toMap() => <String, dynamic>{
         'id': id,
-        'appointment_id': appointmentId,
+        'reservation_id': reservationId,
         'salon_id': salonId,
         'salon_image': salonImage,
         'salon_name': salonName,
@@ -288,9 +288,9 @@ class Appointment extends Equatable {
         'created_by': createdBy,
       };
 
-  factory Appointment.fromMap(Map<String, dynamic> map) => Appointment(
+  factory Reservation.fromMap(Map<String, dynamic> map) => Reservation(
         id: map['id'] as String,
-        appointmentId: int.tryParse(map['appointment_id'].toString()) ?? 0,
+        reservationId: int.tryParse(map['reservation_id'].toString()) ?? 0,
         salonId: map['salon_id'] ?? '',
         salonImage: map['salon_image'] ?? '',
         salonName: map['salon_name'] ?? '',
@@ -334,7 +334,7 @@ class Appointment extends Equatable {
   @override
   List<Object?> get props => <Object?>[
         id,
-        appointmentId,
+        reservationId,
         salonId,
         salonImage,
         salonName,

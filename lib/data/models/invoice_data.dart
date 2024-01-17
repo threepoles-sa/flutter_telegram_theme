@@ -1,10 +1,10 @@
-import 'package:salon_template/data/models/appointment.dart';
+import 'package:salon_template/data/models/reservation.dart';
 import 'package:salon_template/data/models/specialist.dart';
 
 class InvoiceData {
   final String salonName;
   final String creatorName;
-  final Appointment appointment;
+  final Reservation appointment;
   final Specialist specialist;
 
   InvoiceData({
@@ -28,7 +28,7 @@ class InvoiceData {
   factory InvoiceData.fromMap(Map<String, dynamic> map) => InvoiceData(
         salonName: map['salonName'] as String,
         creatorName: map['creatorName'] as String,
-        appointment: map['appointment'] as Appointment,
+        appointment: map['appointment'] as Reservation,
         specialist: map['specialist'] as Specialist,
       );
 }

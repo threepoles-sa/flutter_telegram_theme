@@ -7,7 +7,7 @@ class NewReservationState extends Equatable {
   final Specialist? selectedSpecialist;
   final List<Service> selectedServices;
   final List<ServicesPackage> selectedServicesPackages;
-  final bool isCustomerDataEnabled;
+  final bool isClintDataEnabled;
   final Client? client;
 
   /// Is the reservation done or not yet.
@@ -28,7 +28,7 @@ class NewReservationState extends Equatable {
     this.selectedServicesPackages = const <ServicesPackage>[],
     this.client,
     this.isDone = false,
-    this.isCustomerDataEnabled = false,
+    this.isClintDataEnabled = false,
     this.availableServices = const <Service>[],
     this.availableServicesPackages = const <ServicesPackage>[],
     this.availableSpecialists = const <Specialist>[],
@@ -46,7 +46,7 @@ class NewReservationState extends Equatable {
     List<Service>? availableServices,
     List<ServicesPackage>? availableServicesPackages,
     List<Specialist>? availableSpecialists,
-    bool? isCustomerDataEnabled,
+    bool? isClintDataEnabled,
   }) =>
       NewReservationState(
         moduleStatus: moduleStatus ?? this.moduleStatus,
@@ -62,8 +62,8 @@ class NewReservationState extends Equatable {
         availableServicesPackages:
             availableServicesPackages ?? this.availableServicesPackages,
         availableSpecialists: availableSpecialists ?? this.availableSpecialists,
-        isCustomerDataEnabled:
-            isCustomerDataEnabled ?? this.isCustomerDataEnabled,
+        isClintDataEnabled:
+            isClintDataEnabled ?? this.isClintDataEnabled,
       );
 
   @override
@@ -76,7 +76,7 @@ class NewReservationState extends Equatable {
         selectedServicesPackages,
         client,
         isDone,
-        isCustomerDataEnabled,
+        isClintDataEnabled,
         availableServices,
         availableServicesPackages,
         availableSpecialists,

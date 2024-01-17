@@ -511,5 +511,7 @@
   "the_pay": "Pay",
   "select_specialist": "Select specialist",
   "select_service_and_package": "Select service/package",
-  "customer_data": "Customer data"
+  "customer_data": "Customer data",
+  "search_by_service_or_package_name": "Search by service or package name",
+  "save_options": "Save options"
 }

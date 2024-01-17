@@ -34,6 +34,7 @@ class ServicesPackage extends AbstractService with EquatableMixin {
 
     /// The order of the [ServicesPackage] in the list of salon's services.
     super.order = -1, // -1 means unordered
+    super.imgUrl,
   });
 
   ServicesPackage copyWith({
@@ -46,6 +47,7 @@ class ServicesPackage extends AbstractService with EquatableMixin {
     int? order,
     List<Service>? services,
     bool? deleted,
+    String? imgUrl,
   }) =>
       ServicesPackage(
         id: id ?? this.id,
@@ -57,6 +59,7 @@ class ServicesPackage extends AbstractService with EquatableMixin {
         orderCount: orderCount ?? this.orderCount,
         services: services ?? this.services,
         order: order ?? this.order,
+        imgUrl: imgUrl ?? this.imgUrl,
       );
 
   double getTime() {
@@ -78,6 +81,7 @@ class ServicesPackage extends AbstractService with EquatableMixin {
         'order_count': orderCount,
         'order': order,
         'services': services.map((Service x) => x.toMap()).toList(),
+        'img_url': imgUrl,
       };
 
   factory ServicesPackage.fromMap(
@@ -94,11 +98,12 @@ class ServicesPackage extends AbstractService with EquatableMixin {
         order: map['order'] ?? -1,
         services:
             List<Service>.from(map['services']?.map((x) => Service.fromMap(x))),
+        imgUrl: map['img_url'] ?? '',
       );
 
   @override
   String toString() =>
-      'ServicesGroup{id: $id, nameEn: $nameEn, nameAr: $nameAr, price: $price, enabled: $enabled, deleted: $deleted, orderCount: $orderCount, order: $order, services: $services}';
+      'ServicesGroup{id: $id, nameEn: $nameEn, nameAr: $nameAr, price: $price, enabled: $enabled, deleted: $deleted, orderCount: $orderCount, order: $order, services: $services, imgUrl: $imgUrl}';
 
   @override
   List<Object?> get props => <Object?>[
@@ -111,26 +116,6 @@ class ServicesPackage extends AbstractService with EquatableMixin {
         // deleted,
         // order,
         // orderCount,
+        imgUrl,
       ];
-
-// @override
-// bool operator ==(Object other) =>
-//     identical(this, other) ||
-//     other is ServicesGroup &&
-//         runtimeType == other.runtimeType &&
-//         services == other.services;
-//
-// @override
-// int get hashCode {
-//   return services.hashCode ^
-//       id.hashCode ^
-//       nameAr.hashCode ^
-//       nameEn.hashCode ^
-//       price.hashCode ^
-//       enabled.hashCode ^
-//       services.hashCode ^
-//       deleted.hashCode ^
-//       order.hashCode ^
-//       orderCount.hashCode;
-// }
 }

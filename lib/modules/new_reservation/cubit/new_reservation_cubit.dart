@@ -31,7 +31,7 @@ class NewReservationCubit extends Cubit<NewReservationState> {
         serviceTypeId: 'serviceTypeId',
         id: 'id',
         nameEn: 'Hair cut',
-        nameAr: 'قص شعر',
+        nameAr: 'قص شعر1',
         price: 20,
         orderCount: 600,
       ),
@@ -39,7 +39,7 @@ class NewReservationCubit extends Cubit<NewReservationState> {
         serviceTypeId: 'serviceTypeId',
         id: 'id',
         nameEn: 'Hair cut',
-        nameAr: 'قص شعر',
+        nameAr: 'قص شعر2',
         price: 20,
         orderCount: 600,
       ),
@@ -47,7 +47,7 @@ class NewReservationCubit extends Cubit<NewReservationState> {
         serviceTypeId: 'serviceTypeId',
         id: 'id',
         nameEn: 'Hair cut',
-        nameAr: 'قص شعر',
+        nameAr: '3قص شعر',
         price: 20,
         orderCount: 600,
       ),
@@ -56,7 +56,7 @@ class NewReservationCubit extends Cubit<NewReservationState> {
       ServicesPackage(
         id: 'id',
         nameEn: 'Pack',
-        nameAr: 'باقة',
+        nameAr: 'باقة1',
         price: 20,
         orderCount: 30,
         services: <Service>[
@@ -73,7 +73,7 @@ class NewReservationCubit extends Cubit<NewReservationState> {
       ServicesPackage(
         id: 'id',
         nameEn: 'Pack',
-        nameAr: 'باقة',
+        nameAr: 'باقة2',
         price: 20,
         orderCount: 30,
         services: <Service>[
@@ -164,13 +164,11 @@ class NewReservationCubit extends Cubit<NewReservationState> {
     );
   }
 
-  void updateReservationStatus(bool isDone) {
-    emit(
-      state.copyWith(
-        isDone: isDone,
-      ),
-    );
-  }
+  void updateReservationStatus(bool isDone) => emit(
+        state.copyWith(
+          isDone: isDone,
+        ),
+      );
 
   /// Update [state.selectedTime] with the given [time].
   void updateSelectedTime(DateTime time) => emit(
@@ -208,10 +206,17 @@ class NewReservationCubit extends Cubit<NewReservationState> {
         ),
       );
 
-  /// Update [state.isCustomerDataEnabled].
-  void updateCustomerDataStatus() => emit(
+  /// Update [state.isClintDataEnabled].
+  void updateClintAvailability() => emit(
         state.copyWith(
-          isCustomerDataEnabled: !state.isCustomerDataEnabled,
+          isClintDataEnabled: !state.isClintDataEnabled,
+        ),
+      );
+
+  /// Update [state.client] with the given [client].
+  void updateClient(Client client) => emit(
+        state.copyWith(
+          client: client,
         ),
       );
 

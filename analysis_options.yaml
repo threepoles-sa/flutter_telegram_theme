@@ -48,7 +48,7 @@ linter:
     - one_member_abstracts
     - prefer_const_constructors
     - prefer_expression_function_bodies
-    - prefer_if_elements_to_conditional_expressions
+#    - prefer_if_elements_to_conditional_expressions
     - prefer_single_quotes
     - require_trailing_commas
     - slash_for_doc_comments

@@ -1,14 +1,14 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:salon_template/data/extensions/double_x.dart';
-import 'package:salon_template/data/models/appointment.dart';
+import 'package:salon_template/data/models/reservation.dart';
 import 'package:salon_template/data/models/service.dart';
 import 'package:salon_template/data/models/services_package.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/utilities/date_time_utils.dart';
 
 class AppointmentDetails extends StatelessWidget {
-  final Appointment appointment;
+  final Reservation appointment;
 
   const AppointmentDetails({required this.appointment, super.key});
 

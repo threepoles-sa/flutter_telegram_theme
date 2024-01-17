@@ -1,5 +1,6 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:easy_localization/easy_localization.dart' hide TextDirection;
+import 'package:flag/flag_widget.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
@@ -11,11 +12,11 @@ import 'package:get_it/get_it.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/base/api_base.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
-import 'package:salon_template/data/extensions/double_x.dart';
 import 'package:salon_template/data/extensions/list_extension.dart';
 import 'package:salon_template/data/extensions/services_list_x.dart';
 import 'package:salon_template/data/extensions/services_packages_list_x.dart';
 import 'package:salon_template/data/models/app_services.dart';
+import 'package:salon_template/data/models/client.dart';
 import 'package:salon_template/data/models/request_status.dart';
 import 'package:salon_template/data/models/service.dart';
 import 'package:salon_template/data/models/services_package.dart';
@@ -25,7 +26,9 @@ import 'package:salon_template/data/repositories/services_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
 import 'package:salon_template/modules/new_reservation/cubit/new_reservation_cubit.dart';
+import 'package:salon_template/modules/new_reservation/widgets/service_list_tile.dart';
 import 'package:salon_template/widgets/borderless_text_field.dart';
+import 'package:salon_template/widgets/clear_widget.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
 import 'package:salon_template/widgets/small_specialist_card.dart';
 
@@ -40,6 +43,10 @@ class NewReservationView extends StatelessWidget {
         EdgeInsets.symmetric(vertical: 12, horizontal: 26);
     final String languageCode = context.languageCode;
     final Size size = context.mediaQuery.size;
+
+    final TextEditingController clientNameController = TextEditingController();
+    final TextEditingController clientPhoneController = TextEditingController();
+    final FocusNode clientPhoneFocusNode = FocusNode();
 
     return Scaffold(
       appBar: AppBar(
@@ -340,207 +347,235 @@ class NewReservationView extends StatelessWidget {
                       // Services picker
                       Padding(
                         padding: const EdgeInsets.fromLTRB(24, 24, 24, 16),
-                        child: GestureDetector(
-                          onTap: () async {
-                            String searchQuery = '';
-                            final List<Service> selectedService =
-                                state.selectedServices.toList();
-                            final List<ServicesPackage>
-                                selectedServicesPackages =
-                                state.selectedServicesPackages.toList();
-                            final List<Service> availableServices =
-                                state.availableServices;
-                            final List<ServicesPackage>
-                                availableServicesPackages =
-                                state.availableServicesPackages;
+                        child: BlocBuilder<NewReservationCubit,
+                            NewReservationState>(
+                          buildWhen: (
+                            NewReservationState previous,
+                            NewReservationState current,
+                          ) =>
+                              previous.selectedServicesPackages !=
+                                  current.selectedServicesPackages ||
+                              previous.selectedServices !=
+                                  current.selectedServices,
+                          builder: (
+                            BuildContext context,
+                            NewReservationState state,
+                          ) =>
+                              GestureDetector(
+                            onTap: () async {
+                              String searchQuery = '';
+                              final List<Service> selectedService =
+                                  state.selectedServices.toList();
+                              final List<ServicesPackage>
+                                  selectedServicesPackages =
+                                  state.selectedServicesPackages.toList();
+                              final List<Service> availableServices =
+                                  state.availableServices;
+                              final List<ServicesPackage>
+                                  availableServicesPackages =
+                                  state.availableServicesPackages;
 
-                            await CustomBottomSheet.show(
-                              context,
-                              height: size.height * 0.7,
-                              title: LocaleKeys.select_service_and_package.tr(),
-                              widget: StatefulBuilder(
-                                builder: (BuildContext context, setter) {
-                                  final List<Service> foundedServices =
-                                      availableServices.search(searchQuery);
-                                  final List<ServicesPackage>
-                                      foundedServicesPackages =
-                                      availableServicesPackages
-                                          .search(searchQuery);
+                              await CustomBottomSheet.show(
+                                context,
+                                height: size.height * 0.7,
+                                title:
+                                    LocaleKeys.select_service_and_package.tr(),
+                                widget: StatefulBuilder(
+                                  builder: (BuildContext context, setter) {
+                                    final List<Service> foundedServices =
+                                        availableServices.search(searchQuery);
+                                    final List<ServicesPackage>
+                                        foundedServicesPackages =
+                                        availableServicesPackages
+                                            .search(searchQuery);
 
-                                  return Column(
-                                    children: <Widget>[
-                                      // Search bar
-                                      Padding(
-                                        padding:
-                                            const EdgeInsets.only(top: 24.0),
-                                        child: BorderlessTextField(
-                                          labelWidget: Text(
-                                            LocaleKeys.search.tr(),
-                                          ),
-                                          onChanged: (String value) => setter(
-                                            () => searchQuery = value,
-                                          ),
-                                          suffixWidget: const Icon(
-                                            Icons.search,
-                                            color: kBlackColor,
+                                    return Column(
+                                      children: <Widget>[
+                                        // Search bar
+                                        Padding(
+                                          padding:
+                                              const EdgeInsets.only(top: 24.0),
+                                          child: BorderlessTextField(
+                                            labelWidget: Text(
+                                              LocaleKeys
+                                                  .search_by_service_or_package_name
+                                                  .tr(),
+                                              style:
+                                                  textTheme.bodyLarge?.copyWith(
+                                                color: kDarkWhiteColor400,
+                                                fontSize: 17,
+                                              ),
+                                            ),
+                                            onChanged: (String value) => setter(
+                                              () => searchQuery = value,
+                                            ),
+                                            suffixWidget: const Icon(
+                                              Icons.search,
+                                              color: kBlackColor,
+                                            ),
                                           ),
                                         ),
-                                      ),
 
-                                      // Services & packages list
-                                      Expanded(
-                                        child: ListView(
-                                          children: <Widget>[
-                                            for (ServicesPackage servicePackage
-                                                in foundedServicesPackages)
-                                              GestureDetector(
-                                                behavior:
-                                                    HitTestBehavior.opaque,
-                                                onTap: () => setter(
-                                                  () => selectedServicesPackages
-                                                      .onSelect(
+                                        // Services & packages list
+                                        Expanded(
+                                          child: ListView(
+                                            children: <Widget>[
+                                              for (ServicesPackage servicePackage
+                                                  in foundedServicesPackages)
+                                                ServiceListTile(
+                                                  service: servicePackage,
+                                                  isSelected:
+                                                      selectedServicesPackages
+                                                          .contains(
                                                     servicePackage,
                                                   ),
-                                                ),
-                                                child: ListTile(
-                                                  contentPadding:
-                                                      const EdgeInsets.all(0),
-                                                  title: Row(
-                                                    children: <Widget>[
-                                                      Checkbox(
-                                                        value:
-                                                            selectedServicesPackages
-                                                                .contains(
-                                                          servicePackage,
-                                                        ),
-                                                        onChanged:
-                                                            (bool? value) {},
-                                                      ),
-                                                      Text(
-                                                        servicePackage.getName(
-                                                          languageCode,
-                                                        ),
-                                                        style:
-                                                            textTheme.bodyLarge,
-                                                      ),
-                                                    ],
-                                                  ),
-                                                  trailing: Text(
-                                                    '${servicePackage.price.toCurrency} ${LocaleKeys.sar.tr()}',
-                                                    style: textTheme.bodyLarge,
-                                                  ),
-                                                ),
-                                              ),
-                                            for (Service service
-                                                in foundedServices)
-                                              GestureDetector(
-                                                behavior:
-                                                    HitTestBehavior.opaque,
-                                                onTap: () => setter(
-                                                  () =>
-                                                      selectedService.onSelect(
-                                                    service,
-                                                  ),
-                                                ),
-                                                child: ListTile(
-                                                  title: Text(
-                                                    service
-                                                        .getName(languageCode),
-                                                  ),
-                                                  trailing: Checkbox(
-                                                    value: selectedService
-                                                        .contains(service),
-                                                    onChanged: (bool? value) =>
-                                                        setter(
-                                                      () => selectedService
-                                                          .onSelect(service),
+                                                  onTap: () => setter(
+                                                    () =>
+                                                        selectedServicesPackages
+                                                            .onSelect(
+                                                      servicePackage,
                                                     ),
                                                   ),
                                                 ),
-                                              ),
-                                          ],
+                                              for (Service service
+                                                  in foundedServices)
+                                                ServiceListTile(
+                                                  service: service,
+                                                  isSelected:
+                                                      selectedService.contains(
+                                                    service,
+                                                  ),
+                                                  onTap: () => setter(
+                                                    () => selectedService
+                                                        .onSelect(
+                                                      service,
+                                                    ),
+                                                  ),
+                                                ),
+                                            ],
+                                          ),
                                         ),
-                                      ),
-                                    ],
-                                  );
-                                },
-                              ),
-                            );
-                          },
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: <Widget>[
-                              // Title & Selected services list
-                              Column(
-                                children: <Widget>[
-                                  // Title
-                                  RichText(
-                                    text: TextSpan(
-                                      text: LocaleKeys
-                                          .select_service_and_package
-                                          .tr(),
-                                      style: textTheme.titleMedium?.copyWith(
-                                        color: kBlackColor,
-                                      ),
-                                      children: <InlineSpan>[
-                                        TextSpan(
-                                          text: ' *',
-                                          style:
-                                              textTheme.titleMedium?.copyWith(
-                                            color: kRedColor,
+
+                                        // Confirm button
+                                        Padding(
+                                          padding: const EdgeInsets.symmetric(
+                                            vertical: 18.0,
+                                          ),
+                                          child: ElevatedButton(
+                                            child: Text(
+                                              LocaleKeys.save_options.tr(),
+                                            ),
+                                            onPressed: () => Navigator.pop(
+                                                context, <String, List<Object>>{
+                                              'selectedServices':
+                                                  selectedService,
+                                              'selectedServicesPackages':
+                                                  selectedServicesPackages,
+                                            }),
                                           ),
                                         ),
                                       ],
+                                    );
+                                  },
+                                ),
+                              ).then((value) {
+                                final Map<String, List<Object>>? data = value;
+
+                                if (data != null) {
+                                  context
+                                      .read<NewReservationCubit>()
+                                      .updateSelectedServices(
+                                        data['selectedServices']
+                                            as List<Service>,
+                                      );
+                                  context
+                                      .read<NewReservationCubit>()
+                                      .updateSelectedServicesPackages(
+                                        data['selectedServicesPackages']
+                                            as List<ServicesPackage>,
+                                      );
+                                }
+                              });
+                            },
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: <Widget>[
+                                // Title & Selected services list
+                                Column(
+                                  children: <Widget>[
+                                    // Title
+                                    RichText(
+                                      text: TextSpan(
+                                        text: LocaleKeys
+                                            .select_service_and_package
+                                            .tr(),
+                                        style: textTheme.titleMedium?.copyWith(
+                                          color: kBlackColor,
+                                        ),
+                                        children: <InlineSpan>[
+                                          TextSpan(
+                                            text: ' *',
+                                            style:
+                                                textTheme.titleMedium?.copyWith(
+                                              color: kRedColor,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
                                     ),
-                                  ),
 
-                                  // Selected services list
-                                  OverflowBar(
-                                    spacing: 6,
-                                    textDirection: TextDirection.ltr,
-                                    children: <Widget>[
-                                      for (ServicesPackage service
-                                          in state.selectedServicesPackages)
-                                        Container(
-                                          padding: const EdgeInsets.all(4),
-                                          decoration: BoxDecoration(
-                                            color: kWhiteColor50,
-                                            borderRadius:
-                                                BorderRadius.circular(50),
+                                    // Selected services list
+                                    OverflowBar(
+                                      spacing: 6,
+                                      textDirection: TextDirection.ltr,
+                                      children: <Widget>[
+                                        for (ServicesPackage service
+                                            in state.selectedServicesPackages)
+                                          Container(
+                                            padding: const EdgeInsets.all(4),
+                                            decoration: BoxDecoration(
+                                              color: kWhiteColor50,
+                                              borderRadius:
+                                                  BorderRadius.circular(50),
+                                            ),
+                                            child: Text(
+                                              service.getName(languageCode),
+                                              style: textTheme.labelLarge!
+                                                  .copyWith(
+                                                color: kGrayColor500,
+                                              ),
+                                            ),
                                           ),
-                                          child: Text(
-                                            service.getName(languageCode),
-                                            style: textTheme.labelLarge!
-                                                .copyWith(color: kGrayColor500),
+                                        for (Service service
+                                            in state.selectedServices)
+                                          Container(
+                                            padding: const EdgeInsets.all(4),
+                                            decoration: BoxDecoration(
+                                              color: kWhiteColor50,
+                                              borderRadius:
+                                                  BorderRadius.circular(50),
+                                            ),
+                                            child: Text(
+                                              service.getName(languageCode),
+                                              style: textTheme.labelLarge!
+                                                  .copyWith(
+                                                color: kGrayColor500,
+                                              ),
+                                            ),
                                           ),
-                                        ),
-                                      for (Service service
-                                          in state.selectedServices)
-                                        Container(
-                                          padding: const EdgeInsets.all(4),
-                                          decoration: BoxDecoration(
-                                            color: kWhiteColor50,
-                                            borderRadius:
-                                                BorderRadius.circular(50),
-                                          ),
-                                          child: Text(
-                                            service.getName(languageCode),
-                                            style: textTheme.labelLarge!
-                                                .copyWith(color: kGrayColor500),
-                                          ),
-                                        ),
-                                    ],
-                                  ),
-                                ],
-                              ),
+                                      ],
+                                    ),
+                                  ],
+                                ),
 
-                              // Arrow icon
-                              const Icon(
-                                Icons.arrow_forward_ios,
-                                size: 16,
-                                color: kDarkWhiteColor400,
-                              ),
-                            ],
+                                // Arrow icon
+                                const Icon(
+                                  Icons.arrow_forward_ios,
+                                  size: 16,
+                                  color: kDarkWhiteColor400,
+                                ),
+                              ],
+                            ),
                           ),
                         ),
                       ),
@@ -555,36 +590,213 @@ class NewReservationView extends StatelessWidget {
                             NewReservationState current,
                           ) =>
                               previous.client != current.client ||
-                              previous.isCustomerDataEnabled !=
-                                  current.isCustomerDataEnabled,
-                          builder: (BuildContext context,
-                                  NewReservationState state) =>
+                              previous.isClintDataEnabled !=
+                                  current.isClintDataEnabled,
+                          builder: (
+                            BuildContext context,
+                            NewReservationState state,
+                          ) =>
+                              Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: <Widget>[
                               GestureDetector(
-                            onTap: () => context
-                                .read<NewReservationCubit>()
-                                .updateCustomerDataStatus(),
-                            child: Row(
-                              // CheckBox
-                              children: <Widget>[
-                                Checkbox(
-                                  value: state.isCustomerDataEnabled,
-                                  onChanged: (bool? value) {},
+                                behavior: HitTestBehavior.opaque,
+                                onTap: () => context
+                                    .read<NewReservationCubit>()
+                                    .updateClintAvailability(),
+                                child: Row(
+                                  // CheckBox
+                                  children: <Widget>[
+                                    Checkbox(
+                                      value: state.isClintDataEnabled,
+                                      onChanged: (bool? value) => context
+                                          .read<NewReservationCubit>()
+                                          .updateClintAvailability(),
+                                    ),
+
+                                    // Title
+                                    Text(
+                                      LocaleKeys.customer_information.tr(),
+                                      style: textTheme.titleMedium,
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              if (state.isClintDataEnabled) ...[
+                                // Client name
+                                Padding(
+                                  padding: const EdgeInsets.only(top: 12.0),
+                                  child: BorderlessTextField(
+                                    controller: clientNameController,
+                                    textInputAction: TextInputAction.next,
+                                    onEditingComplete: () =>
+                                        clientPhoneFocusNode.requestFocus(),
+                                    onChanged: (String value) => context
+                                        .read<NewReservationCubit>()
+                                        .updateClient(
+                                          state.client?.copyWith(
+                                                name: value,
+                                              ) ??
+                                              Client(
+                                                name: value,
+                                                phoneNumber:
+                                                    clientPhoneController.text,
+                                              ),
+                                        ),
+                                    labelWidget: RichText(
+                                      text: TextSpan(
+                                        text: LocaleKeys.client_name.tr(),
+                                        style: textTheme.titleMedium?.copyWith(
+                                          color: kDarkWhiteColor400,
+                                        ),
+                                        children: <InlineSpan>[
+                                          TextSpan(
+                                            text: ' *',
+                                            style: textTheme.bodyLarge
+                                                ?.copyWith(color: kRedColor),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                    suffixWidget: state
+                                                .client?.name?.isNotEmpty ??
+                                            false
+                                        ? GestureDetector(
+                                            onTap: () {
+                                              clientNameController.clear();
+                                              context
+                                                  .read<NewReservationCubit>()
+                                                  .updateClient(
+                                                    state.client?.copyWith(
+                                                          name: '',
+                                                        ) ??
+                                                        Client(
+                                                          name: '',
+                                                          phoneNumber:
+                                                              clientPhoneController
+                                                                  .text,
+                                                        ),
+                                                  );
+                                            },
+                                            child: const ClearWidget(),
+                                          )
+                                        : kEmptyIcon,
+                                  ),
                                 ),
 
-                                // Title
-                                Text(
-                                  LocaleKeys.customer_information.tr(),
-                                  style: textTheme.titleMedium,
+                                // Phone number
+                                Padding(
+                                  padding: const EdgeInsets.only(top: 16.0),
+                                  child: Directionality(
+                                    textDirection: TextDirection.ltr,
+                                    child: BorderlessTextField(
+                                      controller: clientPhoneController,
+                                      focusNode: clientPhoneFocusNode,
+                                      textInputAction: TextInputAction.done,
+                                      keyboardType: TextInputType.phone,
+                                      maxLength: 9,
+                                      inputFormatters: kPhoneNumberFormatter,
+                                      onChanged: (String value) => context
+                                          .read<NewReservationCubit>()
+                                          .updateClient(
+                                            state.client?.copyWith(
+                                                  phoneNumber: value,
+                                                ) ??
+                                                Client(
+                                                  name: clientNameController.text,
+                                                  phoneNumber: value,
+                                                ),
+                                          ),
+                                      labelWidget: RichText(
+                                        text: TextSpan(
+                                          text: LocaleKeys.phone_number.tr(),
+                                          style: textTheme.titleMedium?.copyWith(
+                                            color: kDarkWhiteColor400,
+                                          ),
+                                          children: <InlineSpan>[
+                                            TextSpan(
+                                              text: ' *',
+                                              style: textTheme.bodyLarge
+                                                  ?.copyWith(color: kRedColor),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                      suffixWidget: state.client?.phoneNumber
+                                                  ?.isNotEmpty ??
+                                              false
+                                          ? GestureDetector(
+                                              onTap: () {
+                                                clientPhoneController.clear();
+                                                context
+                                                    .read<NewReservationCubit>()
+                                                    .updateClient(
+                                                      state.client?.copyWith(
+                                                            phoneNumber: '',
+                                                          ) ??
+                                                          Client(
+                                                            name:
+                                                                clientNameController
+                                                                    .text,
+                                                            phoneNumber: '',
+                                                          ),
+                                                    );
+                                              },
+                                              child: const ClearWidget(),
+                                            )
+                                          : kEmptyIcon,
+                                      prefixWidget: Padding(
+                                        padding:
+                                            const EdgeInsets.fromLTRB(0, 8, 8, 8),
+                                        child: IntrinsicHeight(
+                                          child: Row(
+                                            mainAxisSize: MainAxisSize.min,
+                                            children: <Widget>[
+                                              const Padding(
+                                                padding:
+                                                    EdgeInsets.only(left: 6.0),
+                                                child: Flag.fromString(
+                                                  'SA',
+                                                  height: 16,
+                                                  width: 24,
+                                                  fit: BoxFit.fill,
+                                                ),
+                                              ),
+                                              Padding(
+                                                padding:
+                                                    const EdgeInsets.symmetric(
+                                                  horizontal: 8.0,
+                                                ),
+                                                child: Text(
+                                                  '+966',
+                                                  style: textTheme.labelLarge
+                                                      ?.copyWith(
+                                                    color: kBlackColor,
+                                                  ),
+                                                ),
+                                              ),
+                                              const VerticalDivider(
+                                                width: 3,
+                                                endIndent: 0,
+                                                indent: 8,
+                                                color: kBlackColor,
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  ),
                                 ),
                               ],
-                            ),
+                            ],
                           ),
                         ),
                       ),
 
                       // Confirm button
                       Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 18.0),
+                        padding: const EdgeInsets.symmetric(vertical: 26.0),
                         child: BlocBuilder<NewReservationCubit,
                             NewReservationState>(
                           buildWhen: (

@@ -120,6 +120,15 @@ final class AppTheme {
         backgroundColor: MaterialStateProperty.all<Color>(
           kPrimaryColor,
         ),
+        textStyle: MaterialStateProperty.all<TextStyle>(
+          const TextStyle(
+            fontFamily: _appFont,
+            fontSize: 17,
+            fontWeight: FontWeight.w500,
+            color: kWhiteColor,
+          ),
+        ),
+
         // shadowColor: MaterialStateProperty.all(Colors.transparent),
         //button color
         foregroundColor: MaterialStateProperty.all<Color>(
@@ -155,6 +164,7 @@ final class AppTheme {
       checkColor: MaterialStateProperty.all(kPrimaryColor),
       fillColor: MaterialStateProperty.all(kWhiteColor),
       overlayColor: MaterialStateProperty.all(kPrimaryColor),
+      materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
       side: const BorderSide(
         color: kLightGrayColor,
         style: BorderStyle.solid,

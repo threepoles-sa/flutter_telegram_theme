@@ -512,5 +512,7 @@
   "the_pay": "الدفع",
   "select_specialist": "إختر أخصائي",
   "select_service_and_package": "إختر خدمة/باقة",
-  "customer_data": "بيانات العميل"
+  "customer_data": "بيانات العميل",
+  "search_by_service_or_package_name": "البحث بإسم الخدمة أو الباقة",
+  "save_options": "حفظ الخيارات"
 }

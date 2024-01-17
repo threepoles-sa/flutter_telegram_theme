@@ -168,7 +168,7 @@ class InvoiceHelper {
                         style: textStyle.copyWith(fontSize: 16),
                       ),
                       pw.Text(
-                        invoiceData.appointment.appointmentId.toString(),
+                        invoiceData.appointment.reservationId.toString(),
                         style: textStyle.copyWith(fontSize: 16),
                       ),
                     ],
@@ -429,7 +429,7 @@ class InvoiceHelper {
           IconButton(
             onPressed: () async => DeviceHelper.saveDocumentToLocal(
               fileBytes: pdfByte,
-              fileName: 'invoice_${invoiceData.appointment.appointmentId}',
+              fileName: 'invoice_${invoiceData.appointment.reservationId}',
               onSuccess: () {
                 CustomSnackBar.successful(
                   context,
@@ -560,7 +560,7 @@ class InvoiceHelper {
             ),
             onPressed: () async => DeviceHelper.saveDocumentToLocal(
               fileBytes: pdfByte,
-              fileName: 'invoice_${invoiceData.appointment.appointmentId}',
+              fileName: 'invoice_${invoiceData.appointment.reservationId}',
               onSuccess: () {
                 CustomSnackBar.successful(
                   context,
@@ -905,7 +905,7 @@ class InvoiceHelper {
       case 'creator_name':
         return invoiceData.creatorName;
       case 'appointment_id':
-        return invoiceData.appointment.appointmentId.toString();
+        return invoiceData.appointment.reservationId.toString();
       case 'specialist_name':
         return invoiceData.specialist.name;
       case 'finish_date':

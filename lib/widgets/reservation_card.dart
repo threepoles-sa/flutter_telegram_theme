@@ -5,14 +5,14 @@ import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/extensions/date_time_x.dart';
 import 'package:salon_template/data/extensions/double_x.dart';
-import 'package:salon_template/data/models/appointment.dart';
+import 'package:salon_template/data/models/reservation.dart';
 import 'package:salon_template/data/models/service.dart';
 import 'package:salon_template/data/models/services_package.dart';
 import 'package:salon_template/data/models/specialist.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 
 class ReservationCard extends StatelessWidget {
-  final Appointment appointment;
+  final Reservation appointment;
   final Specialist specialist;
   final Function()? onPress;
 
@@ -112,7 +112,7 @@ class ReservationCard extends StatelessWidget {
                               style: textTheme.titleLarge!,
                               children: <InlineSpan>[
                                 TextSpan(
-                                  text: appointment.appointmentId.toString(),
+                                  text: appointment.reservationId.toString(),
                                 ),
                                 const TextSpan(text: '#'),
                                 const TextSpan(text: '  -  '),

@@ -40,20 +40,22 @@ class Service extends AbstractService with EquatableMixin {
 
     /// The time in minutes that the service takes.
     this.time = 0,
+
+    super.imgUrl,
   });
 
   /// Check if the instance of [Service] empty.
   bool get isEmpty =>
       id.isEmpty &&
-      serviceTypeId.isEmpty &&
-      nameAr.isEmpty &&
-      nameEn.isEmpty &&
-      time == 0.0 &&
-      price == 0.0 &&
-      enabled &&
-      !deleted &&
-      orderCount == 0 &&
-      order == -1;
+          serviceTypeId.isEmpty &&
+          nameAr.isEmpty &&
+          nameEn.isEmpty &&
+          time == 0.0 &&
+          price == 0.0 &&
+          enabled &&
+          !deleted &&
+          orderCount == 0 &&
+          order == -1;
 
   Service copyWith({
     String? serviceTypeId,
@@ -66,6 +68,7 @@ class Service extends AbstractService with EquatableMixin {
     int? order,
     bool? deleted,
     double? time,
+    String? imgUrl,
   }) =>
       Service(
         serviceTypeId: serviceTypeId ?? this.serviceTypeId,
@@ -78,23 +81,34 @@ class Service extends AbstractService with EquatableMixin {
         orderCount: orderCount ?? this.orderCount,
         order: order ?? this.order,
         time: time ?? this.time,
+        imgUrl: imgUrl ?? this.imgUrl,
       );
 
   @override
-  Map<String, dynamic> toMap() => <String, dynamic>{
-        'service_type_id': serviceTypeId,
-        'id': id,
-        'name_ar': nameAr,
-        'name_en': nameEn,
-        'time': time,
-        'price': price,
-        'enabled': enabled,
-        'deleted': deleted,
-        'order_count': orderCount,
-        'order': order,
-      };
+  Map<String, dynamic> toMap() => <
 
-  factory Service.fromMap(Map<String, dynamic> map) => Service(
+  String
+
+  ,
+
+  dynamic
+
+  >{
+  'service_type_id': serviceTypeId,
+  'id': id,
+  'name_ar': nameAr,
+  'name_en': nameEn,
+  'time': time,
+  'price': price,
+  'enabled': enabled,
+  'deleted': deleted,
+  'order_count': orderCount,
+  'order': order,
+  'img_url': imgUrl ,
+  };
+
+  factory Service.fromMap(Map<String, dynamic> map) =>
+      Service(
         id: map['id'] ?? '',
         serviceTypeId: map['service_type_id'] ?? '',
         nameAr: map['name_ar'],
@@ -105,6 +119,7 @@ class Service extends AbstractService with EquatableMixin {
         deleted: map['deleted'] ?? false,
         orderCount: map['order_count'] ?? 0,
         order: map['order'] ?? -1,
+        imgUrl: map['img_url'],
       );
 
   factory Service.fromJson(String source) =>
@@ -112,10 +127,11 @@ class Service extends AbstractService with EquatableMixin {
 
   @override
   String toString() =>
-      'Service{serviceId: $serviceTypeId, docId: $id, arName: $nameAr, enName: $nameEn, time: $time, price: $price, enabled: $enabled, deleted: $deleted, orderCount: $orderCount, order: $order}';
+      'Service{serviceId: $serviceTypeId, docId: $id, arName: $nameAr, enName: $nameEn, time: $time, price: $price, enabled: $enabled, deleted: $deleted, orderCount: $orderCount, order: $order, imgUrl: $imgUrl}';
 
   @override
-  List<Object?> get props => <Object?>[
+  List<Object?> get props =>
+      <Object?>[
         id,
         serviceTypeId,
         nameAr,
@@ -123,6 +139,7 @@ class Service extends AbstractService with EquatableMixin {
         time,
         price,
         enabled,
+        deleted,
         // deleted
         // order,
         // orderCount,

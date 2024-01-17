@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:salon_template/data/extensions/appointment_list_x.dart';
-import 'package:salon_template/data/models/appointment.dart';
+import 'package:salon_template/data/models/reservation.dart';
 import 'package:salon_template/data/models/place_geometry.dart';
 import 'package:salon_template/data/models/service.dart';
 import 'package:salon_template/data/models/services_package.dart';
@@ -12,15 +12,15 @@ void main() {
     test(
       'getSpecialistsIncomeDetails',
       () {
-        final List<Appointment> appointments = <Appointment>[
-          Appointment(
+        final List<Reservation> appointments = <Reservation>[
+          Reservation(
             id: '1',
             specialistId: '1',
             totalPrice: 200,
             totalPriceCredit: 100,
             totalPriceCash: 100,
             isAccepted: true,
-            appointmentId: 5,
+            reservationId: 5,
             salonId: '',
             salonImage: '',
             salonName: '',
@@ -45,14 +45,14 @@ void main() {
               longitude: 2,
             ),
           ),
-          Appointment(
+          Reservation(
             id: '2',
             specialistId: '2',
             totalPrice: 100,
             totalPriceCredit: 50,
             totalPriceCash: 50,
             isAccepted: true,
-            appointmentId: 5,
+            reservationId: 5,
             salonId: '',
             salonImage: '',
             salonName: '',
@@ -77,14 +77,14 @@ void main() {
               longitude: 2,
             ),
           ),
-          Appointment(
+          Reservation(
             id: '3',
             specialistId: '3',
             totalPrice: 0,
             totalPriceCredit: 0,
             totalPriceCash: 0,
             isAccepted: true,
-            appointmentId: 5,
+            reservationId: 5,
             salonId: '',
             salonImage: '',
             salonName: '',

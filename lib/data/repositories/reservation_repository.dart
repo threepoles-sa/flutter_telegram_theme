@@ -1,5 +1,5 @@
 import 'package:salon_template/data/models/abstracts/abstract_repository.dart';
-import 'package:salon_template/data/models/appointment.dart';
+import 'package:salon_template/data/models/reservation.dart';
 import 'package:salon_template/data/models/appointment_filter.dart';
 import 'package:salon_template/data/models/client.dart';
 
@@ -19,11 +19,11 @@ class ReservationRepository extends AbstractRepository {
   /// Returns a list of appointments for the current user either is a specialist or a user.
   /// - [appointmentFilter] is an optional parameter to filter the appointments.
   ///
-  Future<Either<ApiException, List<Appointment>>> getAppointment({
+  Future<Either<ApiException, List<Reservation>>> getAppointment({
     AppointmentFilter? appointmentFilter,
   }) async {
     try {
-      final List<Appointment> appointments = <Appointment>[];
+      final List<Reservation> appointments = <Reservation>[];
       final Map<String, dynamic> response = await apiBaseHelper.get(
         appointmentEndpoint,
         queryParameters: <String, dynamic>{
@@ -38,14 +38,14 @@ class ReservationRepository extends AbstractRepository {
 
       if (response['data'] != null) {
         for (final Map<String, dynamic> item in response['data']) {
-          appointments.add(Appointment.fromMap(item));
+          appointments.add(Reservation.fromMap(item));
         }
       }
-      return Right<ApiException, List<Appointment>>(appointments);
+      return Right<ApiException, List<Reservation>>(appointments);
     } on ApiException catch (error) {
-      return Left<ApiException, List<Appointment>>(error);
+      return Left<ApiException, List<Reservation>>(error);
     } catch (error) {
-      return Left<ApiException, List<Appointment>>(
+      return Left<ApiException, List<Reservation>>(
         UnknownException(message: error.toString(), url: appointmentEndpoint),
       );
     }
@@ -56,7 +56,7 @@ class ReservationRepository extends AbstractRepository {
   ///
   /// Returns the id of the appointment.
   Future<Either<ApiException, int>> bookAppointment(
-    Appointment appointment,
+    Reservation appointment,
   ) async {
     try {
       final dynamic response = await apiBaseHelper.post(

@@ -1,20 +1,20 @@
-import 'package:salon_template/data/models/appointment.dart';
+import 'package:salon_template/data/models/reservation.dart';
 import 'package:salon_template/data/models/order_filter.dart';
 import 'package:salon_template/data/models/service.dart';
 import 'package:salon_template/data/models/services_package.dart';
 import 'package:salon_template/data/models/specialist.dart';
 import 'package:salon_template/utilities/date_time_utils.dart';
 
-extension AppointmentListX on List<Appointment> {
+extension AppointmentListX on List<Reservation> {
   /// This method responsible to return list separated based on their start time.
   /// Key => String of day.
   /// Value => appointment starts in this day.
   ///
-  Map<String, List<Appointment>> groupIntoDays() {
-    Map<String, List<Appointment>> daysGroups = <String, List<Appointment>>{};
+  Map<String, List<Reservation>> groupIntoDays() {
+    Map<String, List<Reservation>> daysGroups = <String, List<Reservation>>{};
 
     for (int index = 0; index < length; index++) {
-      final Appointment currentAppointment = this[(length - 1) - index];
+      final Reservation currentAppointment = this[(length - 1) - index];
       final String currentDay =
           DateTimeUtilities.formatDate(currentAppointment.startTime);
 
@@ -22,17 +22,17 @@ extension AppointmentListX on List<Appointment> {
       if (daysGroups.containsKey(currentDay)) {
         daysGroups[currentDay]?.add(currentAppointment);
       } else {
-        daysGroups[currentDay] = <Appointment>[currentAppointment];
+        daysGroups[currentDay] = <Reservation>[currentAppointment];
       }
     }
 
     // Returning map sorted by start date
-    return Map<String, List<Appointment>>.fromEntries(
+    return Map<String, List<Reservation>>.fromEntries(
       daysGroups.entries.toList()
         ..sort(
           (
-            MapEntry<String, List<Appointment>> appointment1,
-            MapEntry<String, List<Appointment>> appointment2,
+            MapEntry<String, List<Reservation>> appointment1,
+            MapEntry<String, List<Reservation>> appointment2,
           ) =>
               appointment2.key.compareTo(appointment1.key),
         ),
@@ -41,11 +41,11 @@ extension AppointmentListX on List<Appointment> {
 
   /// Filter list based on payment method.
   /// It returns list of appointments that their payment method is in the [paymentMethods] list.
-  List<Appointment> paymentMethodsFilter(
+  List<Reservation> paymentMethodsFilter(
     List<OrderFilterPaymentMethod> paymentMethods,
   ) =>
       where(
-        (Appointment appointment) => paymentMethods
+        (Reservation appointment) => paymentMethods
             .where(
               (OrderFilterPaymentMethod paymentMethod) =>
                   paymentMethod.name == appointment.paymentMethod,
@@ -55,23 +55,23 @@ extension AppointmentListX on List<Appointment> {
 
   /// Filter list based on specialist IDs.
   /// It returns list of appointments that their specialist ID is in the [specialistsIds] list.
-  List<Appointment> specialistFilter(List<String> specialistsIds) => where(
-        (Appointment appointment) =>
+  List<Reservation> specialistFilter(List<String> specialistsIds) => where(
+        (Reservation appointment) =>
             specialistsIds.any((String id) => id == appointment.specialistId),
       ).toList();
 
   /// Filter list based on services.
   /// It returns list of appointments that their services is in the [servicesIds] list.
-  List<Appointment> servicesFilter(List<String> servicesIds) => where(
-        (Appointment appointment) => appointment.services
+  List<Reservation> servicesFilter(List<String> servicesIds) => where(
+        (Reservation appointment) => appointment.services
             .any((Service element) => servicesIds.contains(element.id)),
       ).toList();
 
   /// Filter list based on services packages.
   /// It returns list of appointments that their services packages is in the [servicesGroupIds] list.
-  List<Appointment> servicesGroupsFilter(List<String> servicesGroupIds) =>
+  List<Reservation> servicesGroupsFilter(List<String> servicesGroupIds) =>
       where(
-        (Appointment appointment) => appointment.servicesPackage.any(
+        (Reservation appointment) => appointment.servicesPackage.any(
           (ServicesPackage element) => servicesGroupIds.contains(element.id),
         ),
       ).toList();
@@ -100,7 +100,7 @@ extension AppointmentListX on List<Appointment> {
 
     // If the appointment filter is not empty, will insert the specialist with their income
     if (isNotEmpty) {
-      forEach((Appointment appointment) {
+      forEach((Reservation appointment) {
         // Check if the appointment is accepted, if accepted means the appointment is done.
         if (appointment.isAccepted) {
           // Get the specialist of the appointment
