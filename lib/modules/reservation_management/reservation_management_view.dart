@@ -252,7 +252,7 @@ class ReservationManagementView extends StatelessWidget {
                                               phoneNumber: '966123456789',
                                               nationality: 'EG',
                                               avgWaitTime: 5,
-                                              name: 'Ahmed'
+                                              name: 'Ahmed',
                                             ),
                                           ),
                                         ),

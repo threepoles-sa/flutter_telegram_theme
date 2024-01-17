@@ -23,7 +23,6 @@ import 'package:salon_template/data/models/specialist.dart';
 import 'package:salon_template/data/repositories/reservation_repository.dart';
 import 'package:salon_template/data/repositories/services_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
-import 'package:salon_template/global.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
 import 'package:salon_template/modules/new_reservation/cubit/new_reservation_cubit.dart';
 import 'package:salon_template/widgets/borderless_text_field.dart';
@@ -419,7 +418,8 @@ class NewReservationView extends StatelessWidget {
                                                       ),
                                                       Text(
                                                         servicePackage.getName(
-                                                            languageCode),
+                                                          languageCode,
+                                                        ),
                                                         style:
                                                             textTheme.bodyLarge,
                                                       ),
@@ -547,37 +547,40 @@ class NewReservationView extends StatelessWidget {
 
                       // Client
                       Padding(
-                          padding: widgetPadding,
-                          child: BlocBuilder<NewReservationCubit,
-                              NewReservationState>(
-                            buildWhen: (
-                              NewReservationState previous,
-                              NewReservationState current,
-                            ) =>
-                                previous.client != current.client ||
-                                previous.isCustomerDataEnabled !=
-                                    current.isCustomerDataEnabled,
-                            builder: (context, state) => GestureDetector(
-                              onTap: () => context
-                                  .read<NewReservationCubit>()
-                                  .updateCustomerDataStatus(),
-                              child: Row(
-                                // CheckBox
-                                children: <Widget>[
-                                  Checkbox(
-                                    value: state.isCustomerDataEnabled,
-                                    onChanged: (bool? value) {},
-                                  ),
+                        padding: widgetPadding,
+                        child: BlocBuilder<NewReservationCubit,
+                            NewReservationState>(
+                          buildWhen: (
+                            NewReservationState previous,
+                            NewReservationState current,
+                          ) =>
+                              previous.client != current.client ||
+                              previous.isCustomerDataEnabled !=
+                                  current.isCustomerDataEnabled,
+                          builder: (BuildContext context,
+                                  NewReservationState state) =>
+                              GestureDetector(
+                            onTap: () => context
+                                .read<NewReservationCubit>()
+                                .updateCustomerDataStatus(),
+                            child: Row(
+                              // CheckBox
+                              children: <Widget>[
+                                Checkbox(
+                                  value: state.isCustomerDataEnabled,
+                                  onChanged: (bool? value) {},
+                                ),
 
-                                  // Title
-                                  Text(
-                                    LocaleKeys.customer_information.tr(),
-                                    style: textTheme.titleMedium,
-                                  ),
-                                ],
-                              ),
+                                // Title
+                                Text(
+                                  LocaleKeys.customer_information.tr(),
+                                  style: textTheme.titleMedium,
+                                ),
+                              ],
                             ),
-                          )),
+                          ),
+                        ),
+                      ),
 
                       // Confirm button
                       Padding(

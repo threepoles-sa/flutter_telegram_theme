@@ -27,10 +27,12 @@ class SmallSpecialistCard extends StatelessWidget {
           height: 50,
           padding: const EdgeInsets.all(16),
           margin: margin,
-          decoration:  ShapeDecoration(
+          decoration: ShapeDecoration(
             shape: RoundedRectangleBorder(
               side: BorderSide(
-                  width: 1, color: isSelected ? kPrimaryColor : kWhiteColor200,),
+                width: 1,
+                color: isSelected ? kPrimaryColor : kWhiteColor200,
+              ),
               borderRadius: kDefaultRadius,
             ),
           ),

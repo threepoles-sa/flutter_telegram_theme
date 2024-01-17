@@ -13,10 +13,11 @@ class ReservationManagementState extends Equatable {
   ReservationManagementState copyWith({
     List<Appointment>? reservations,
     Map<String, List<Appointment>>? dailyReservations,
-  }) => ReservationManagementState(
-      reservations: reservations ?? this.reservations,
-      dailyReservations: dailyReservations ?? this.dailyReservations,
-    );
+  }) =>
+      ReservationManagementState(
+        reservations: reservations ?? this.reservations,
+        dailyReservations: dailyReservations ?? this.dailyReservations,
+      );
 
   @override
   List<Object> get props => <Object>[

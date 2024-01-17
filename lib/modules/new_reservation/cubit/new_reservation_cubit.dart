@@ -1,4 +1,3 @@
-import 'package:dio/dio.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:salon_template/data/models/client.dart';
@@ -27,7 +26,7 @@ class NewReservationCubit extends Cubit<NewReservationState> {
 
   // Update services and packages and specialists
   Future<void> insertSalonData() async {
-    final List<Service> services = [
+    final List<Service> services = <Service>[
       Service(
         serviceTypeId: 'serviceTypeId',
         id: 'id',
@@ -53,7 +52,7 @@ class NewReservationCubit extends Cubit<NewReservationState> {
         orderCount: 600,
       ),
     ];
-    final List<ServicesPackage> servicesPackages = [
+    final List<ServicesPackage> servicesPackages = <ServicesPackage>[
       ServicesPackage(
         id: 'id',
         nameEn: 'Pack',
@@ -89,7 +88,7 @@ class NewReservationCubit extends Cubit<NewReservationState> {
         ],
       ),
     ];
-    final List<Specialist> specialists = [
+    final List<Specialist> specialists = <Specialist>[
       Specialist(
         name: 'name1',
         id: 'id',
@@ -195,12 +194,12 @@ class NewReservationCubit extends Cubit<NewReservationState> {
       );
 
   /// Update [state.selectedServicesPackages] with the given [servicesPackages].
-  void updateSelectedServicesPackages(List<ServicesPackage> servicesPackages) => emit(
+  void updateSelectedServicesPackages(List<ServicesPackage> servicesPackages) =>
+      emit(
         state.copyWith(
           selectedServicesPackages: servicesPackages,
         ),
       );
-
 
   /// Update [state.selectedSpecialist] with the given [specialist].
   void onSelectSpecialist(Specialist specialist) => emit(

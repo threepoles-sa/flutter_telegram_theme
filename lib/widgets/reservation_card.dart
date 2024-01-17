@@ -206,8 +206,10 @@ class ReservationCard extends StatelessWidget {
                                       ),
                                     ),
                                 ],
-                                builder: (BuildContext context,
-                                        int remainingItemCount) =>
+                                builder: (
+                                  BuildContext context,
+                                  int remainingItemCount,
+                                ) =>
                                     Container(
                                   padding: const EdgeInsets.all(4),
                                   decoration: BoxDecoration(

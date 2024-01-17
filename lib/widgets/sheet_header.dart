@@ -1,8 +1,6 @@
-import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
-import 'package:salon_template/data/translations/locale_keys.g.dart';
 
 class SheetHeader extends StatelessWidget {
   final String title;
@@ -37,8 +35,9 @@ class SheetHeader extends StatelessWidget {
             //   ),
             // ),
             Padding(
-              padding:
-                  const EdgeInsets.symmetric(vertical: 10.0,),
+              padding: const EdgeInsets.symmetric(
+                vertical: 10.0,
+              ),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: <Widget>[
@@ -48,29 +47,30 @@ class SheetHeader extends StatelessWidget {
                       title,
                       softWrap: false,
                       style: context.textTheme.titleLarge?.copyWith(
-                        fontWeight: FontWeight.w500
+                        fontWeight: FontWeight.w500,
                       ),
                     ),
                   ),
                   GestureDetector(
-                      onTap: onCancel ??
-                          () {
-                            Navigator.pop(context);
-                          },
-                      child: Container(
-                        padding: const EdgeInsets.all(4),
-                        decoration: kContainerCircleDecoration.copyWith(
-                          border: Border.all(
-                            color: kRedColor,
-                            width: 1,
-                          ),
-                        ),
-                        child: const Icon(
-                          Icons.close_rounded,
+                    onTap: onCancel ??
+                        () {
+                          Navigator.pop(context);
+                        },
+                    child: Container(
+                      padding: const EdgeInsets.all(4),
+                      decoration: kContainerCircleDecoration.copyWith(
+                        border: Border.all(
                           color: kRedColor,
-                          size: 18,
+                          width: 1,
                         ),
-                      )),
+                      ),
+                      child: const Icon(
+                        Icons.close_rounded,
+                        color: kRedColor,
+                        size: 18,
+                      ),
+                    ),
+                  ),
                 ],
               ),
             ),

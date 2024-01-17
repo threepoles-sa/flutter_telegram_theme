@@ -8,13 +8,15 @@ import 'package:salon_template/utilities/date_time_utils.dart';
 extension DateTimeX on DateTime {
   /// Returns time formatted via the user's preferred time format.
   String formatTime({String? languageCode}) => DateFormat(
-          GetIt.I<AppServices>().userPreferences.timeFormat, languageCode)
-      .format(this);
+        GetIt.I<AppServices>().userPreferences.timeFormat,
+        languageCode,
+      ).format(this);
 
   /// Returns date formatted via the user's preferred date format.
   String formatDate({String? languageCode}) => DateFormat(
-          GetIt.I<AppServices>().userPreferences.dateFormat, languageCode)
-      .format(this);
+        GetIt.I<AppServices>().userPreferences.dateFormat,
+        languageCode,
+      ).format(this);
 
   /// Returns date formatted via the user's preferred time format.
   /// If [onlyAr] is `true`, the returned string will be in Arabic.
@@ -71,7 +73,6 @@ extension DateTimeX on DateTime {
   /// Check if the current [DateTime] in the same day, month, and year as the given [dateTime].
   bool isInSameDayMonthAndYear(DateTime dateTime) =>
       day == dateTime.day && month == dateTime.month && year == dateTime.year;
-
 
   /// Check if the current [DateTime] in the same day, month, year, hour, and minute as the given [dateTime].
   bool isInSameDayMonthYearHourAndMinute(DateTime dateTime) =>
