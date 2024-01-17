@@ -64,15 +64,15 @@ class CustomBottomSheet {
       routeSettings: settings,
       builder: (BuildContext context) => Container(
         margin: EdgeInsets.fromLTRB(
-          15,
+          0,
           8,
-          15,
-          mediaQuery.viewInsets.bottom + 8,
+          0,
+          mediaQuery.viewInsets.bottom,
         ),
         padding: sheetPadding,
         decoration: const BoxDecoration(
           color: Colors.white,
-          borderRadius: kDefaultRadius,
+          borderRadius: BorderRadius.vertical(top: Radius.circular(kRadius)),
         ),
         child: Material(
           color: Colors.transparent,
