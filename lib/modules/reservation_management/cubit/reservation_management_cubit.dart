@@ -1,7 +1,7 @@
 import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
 import 'package:salon_template/data/extensions/appointment_list_x.dart';
-import 'package:salon_template/data/models/appointment.dart';
+import 'package:salon_template/data/models/reservation.dart';
 import 'package:salon_template/data/models/place_geometry.dart';
 import 'package:salon_template/data/models/service.dart';
 import 'package:salon_template/data/models/services_package.dart';
@@ -15,10 +15,10 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
   ReservationManagementCubit(this._reservationRepository)
       : super(
           ReservationManagementState(
-            reservations: <Appointment>[
-              Appointment(
+            reservations: <Reservation>[
+              Reservation(
                 id: 'd',
-                appointmentId: 1,
+                reservationId: 1,
                 salonId: 'salonId',
                 salonImage: 'salonImage',
                 salonName: 'salonName',
@@ -81,9 +81,9 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
                 paymentMethod: 'cash',
                 createdBy: 'createdBy',
               ),
-              Appointment(
+              Reservation(
                 id: 'd',
-                appointmentId: 1,
+                reservationId: 1,
                 salonId: 'salonId',
                 salonImage: 'salonImage',
                 salonName: 'salonName',
@@ -146,9 +146,9 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
                 paymentMethod: 'cash',
                 createdBy: 'createdBy',
               ),
-              Appointment(
+              Reservation(
                 id: 'd',
-                appointmentId: 1,
+                reservationId: 1,
                 salonId: 'salonId',
                 salonImage: 'salonImage',
                 salonName: 'salonName',
@@ -211,9 +211,9 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
                 paymentMethod: 'cash',
                 createdBy: 'createdBy',
               ),
-              Appointment(
+              Reservation(
                 id: 'd',
-                appointmentId: 1,
+                reservationId: 1,
                 salonId: 'salonId',
                 salonImage: 'salonImage',
                 salonName: 'salonName',
@@ -276,9 +276,9 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
                 paymentMethod: 'cash',
                 createdBy: 'createdBy',
               ),
-              Appointment(
+              Reservation(
                 id: 'd',
-                appointmentId: 1,
+                reservationId: 1,
                 salonId: 'salonId',
                 salonImage: 'salonImage',
                 salonName: 'salonName',
@@ -341,9 +341,9 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
                 paymentMethod: 'cash',
                 createdBy: 'createdBy',
               ),
-              Appointment(
+              Reservation(
                 id: 'd',
-                appointmentId: 1,
+                reservationId: 1,
                 salonId: 'salonId',
                 salonImage: 'salonImage',
                 salonName: 'salonName',
@@ -406,9 +406,9 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
                 paymentMethod: 'cash',
                 createdBy: 'createdBy',
               ),
-              Appointment(
+              Reservation(
                 id: 'd',
-                appointmentId: 1,
+                reservationId: 1,
                 salonId: 'salonId',
                 salonImage: 'salonImage',
                 salonName: 'salonName',
@@ -471,9 +471,9 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
                 paymentMethod: 'cash',
                 createdBy: 'createdBy',
               ),
-              Appointment(
+              Reservation(
                 id: 'd',
-                appointmentId: 1,
+                reservationId: 1,
                 salonId: 'salonId',
                 salonImage: 'salonImage',
                 salonName: 'salonName',
@@ -536,9 +536,9 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
                 paymentMethod: 'cash',
                 createdBy: 'createdBy',
               ),
-              Appointment(
+              Reservation(
                 id: 'd',
-                appointmentId: 1,
+                reservationId: 1,
                 salonId: 'salonId',
                 salonImage: 'salonImage',
                 salonName: 'salonName',
@@ -601,9 +601,9 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
                 paymentMethod: 'cash',
                 createdBy: 'createdBy',
               ),
-              Appointment(
+              Reservation(
                 id: 'd',
-                appointmentId: 1,
+                reservationId: 1,
                 salonId: 'salonId',
                 salonImage: 'salonImage',
                 salonName: 'salonName',
@@ -666,9 +666,9 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
                 paymentMethod: 'cash',
                 createdBy: 'createdBy',
               ),
-              Appointment(
+              Reservation(
                 id: 'd',
-                appointmentId: 1,
+                reservationId: 1,
                 salonId: 'salonId',
                 salonImage: 'salonImage',
                 salonName: 'salonName',
@@ -731,9 +731,9 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
                 paymentMethod: 'cash',
                 createdBy: 'createdBy',
               ),
-              Appointment(
+              Reservation(
                 id: 'd',
-                appointmentId: 1,
+                reservationId: 1,
                 salonId: 'salonId',
                 salonImage: 'salonImage',
                 salonName: 'salonName',
@@ -796,9 +796,9 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
                 paymentMethod: 'cash',
                 createdBy: 'createdBy',
               ),
-              Appointment(
+              Reservation(
                 id: 'd',
-                appointmentId: 1,
+                reservationId: 1,
                 salonId: 'salonId',
                 salonImage: 'salonImage',
                 salonName: 'salonName',
@@ -861,9 +861,9 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
                 paymentMethod: 'cash',
                 createdBy: 'createdBy',
               ),
-              Appointment(
+              Reservation(
                 id: 'd',
-                appointmentId: 1,
+                reservationId: 1,
                 salonId: 'salonId',
                 salonImage: 'salonImage',
                 salonName: 'salonName',
@@ -926,9 +926,9 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
                 paymentMethod: 'cash',
                 createdBy: 'createdBy',
               ),
-              Appointment(
+              Reservation(
                 id: 'd',
-                appointmentId: 1,
+                reservationId: 1,
                 salonId: 'salonId',
                 salonImage: 'salonImage',
                 salonName: 'salonName',
@@ -991,9 +991,9 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
                 paymentMethod: 'cash',
                 createdBy: 'createdBy',
               ),
-              Appointment(
+              Reservation(
                 id: 'd',
-                appointmentId: 1,
+                reservationId: 1,
                 salonId: 'salonId',
                 salonImage: 'salonImage',
                 salonName: 'salonName',
@@ -1056,9 +1056,9 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
                 paymentMethod: 'cash',
                 createdBy: 'createdBy',
               ),
-              Appointment(
+              Reservation(
                 id: 'd',
-                appointmentId: 1,
+                reservationId: 1,
                 salonId: 'salonId',
                 salonImage: 'salonImage',
                 salonName: 'salonName',
@@ -1115,9 +1115,9 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
                 paymentMethod: 'cash',
                 createdBy: 'createdBy',
               ),
-              Appointment(
+              Reservation(
                 id: 'd',
-                appointmentId: 1,
+                reservationId: 1,
                 salonId: 'salonId',
                 salonImage: 'salonImage',
                 salonName: 'salonName',
@@ -1174,9 +1174,9 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
                 paymentMethod: 'cash',
                 createdBy: 'createdBy',
               ),
-              Appointment(
+              Reservation(
                 id: 'd',
-                appointmentId: 1,
+                reservationId: 1,
                 salonId: 'salonId',
                 salonImage: 'salonImage',
                 salonName: 'salonName',
@@ -1233,9 +1233,9 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
                 paymentMethod: 'cash',
                 createdBy: 'createdBy',
               ),
-              Appointment(
+              Reservation(
                 id: 'd',
-                appointmentId: 1,
+                reservationId: 1,
                 salonId: 'salonId',
                 salonImage: 'salonImage',
                 salonName: 'salonName',
@@ -1292,9 +1292,9 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
                 paymentMethod: 'cash',
                 createdBy: 'createdBy',
               ),
-              Appointment(
+              Reservation(
                 id: 'd',
-                appointmentId: 1,
+                reservationId: 1,
                 salonId: 'salonId',
                 salonImage: 'salonImage',
                 salonName: 'salonName',
@@ -1351,9 +1351,9 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
                 paymentMethod: 'cash',
                 createdBy: 'createdBy',
               ),
-              Appointment(
+              Reservation(
                 id: 'd',
-                appointmentId: 1,
+                reservationId: 1,
                 salonId: 'salonId',
                 salonImage: 'salonImage',
                 salonName: 'salonName',
@@ -1410,9 +1410,9 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
                 paymentMethod: 'cash',
                 createdBy: 'createdBy',
               ),
-              Appointment(
+              Reservation(
                 id: 'd',
-                appointmentId: 1,
+                reservationId: 1,
                 salonId: 'salonId',
                 salonImage: 'salonImage',
                 salonName: 'salonName',
@@ -1469,9 +1469,9 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
                 paymentMethod: 'cash',
                 createdBy: 'createdBy',
               ),
-              Appointment(
+              Reservation(
                 id: 'd',
-                appointmentId: 1,
+                reservationId: 1,
                 salonId: 'salonId',
                 salonImage: 'salonImage',
                 salonName: 'salonName',
@@ -1528,9 +1528,9 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
                 paymentMethod: 'cash',
                 createdBy: 'createdBy',
               ),
-              Appointment(
+              Reservation(
                 id: 'd',
-                appointmentId: 1,
+                reservationId: 1,
                 salonId: 'salonId',
                 salonImage: 'salonImage',
                 salonName: 'salonName',
@@ -1587,9 +1587,9 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
                 paymentMethod: 'cash',
                 createdBy: 'createdBy',
               ),
-              Appointment(
+              Reservation(
                 id: 'd',
-                appointmentId: 1,
+                reservationId: 1,
                 salonId: 'salonId',
                 salonImage: 'salonImage',
                 salonName: 'salonName',
@@ -1646,9 +1646,9 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
                 paymentMethod: 'cash',
                 createdBy: 'createdBy',
               ),
-              Appointment(
+              Reservation(
                 id: 'd',
-                appointmentId: 1,
+                reservationId: 1,
                 salonId: 'salonId',
                 salonImage: 'salonImage',
                 salonName: 'salonName',
@@ -1705,9 +1705,9 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
                 paymentMethod: 'cash',
                 createdBy: 'createdBy',
               ),
-              Appointment(
+              Reservation(
                 id: 'd',
-                appointmentId: 1,
+                reservationId: 1,
                 salonId: 'salonId',
                 salonImage: 'salonImage',
                 salonName: 'salonName',
@@ -1764,9 +1764,9 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
                 paymentMethod: 'cash',
                 createdBy: 'createdBy',
               ),
-              Appointment(
+              Reservation(
                 id: 'd',
-                appointmentId: 1,
+                reservationId: 1,
                 salonId: 'salonId',
                 salonImage: 'salonImage',
                 salonName: 'salonName',
@@ -1823,9 +1823,9 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
                 paymentMethod: 'cash',
                 createdBy: 'createdBy',
               ),
-              Appointment(
+              Reservation(
                 id: 'd',
-                appointmentId: 1,
+                reservationId: 1,
                 salonId: 'salonId',
                 salonImage: 'salonImage',
                 salonName: 'salonName',
@@ -1882,9 +1882,9 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
                 paymentMethod: 'cash',
                 createdBy: 'createdBy',
               ),
-              Appointment(
+              Reservation(
                 id: 'd',
-                appointmentId: 1,
+                reservationId: 1,
                 salonId: 'salonId',
                 salonImage: 'salonImage',
                 salonName: 'salonName',
@@ -1947,9 +1947,9 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
                 paymentMethod: 'cash',
                 createdBy: 'createdBy',
               ),
-              Appointment(
+              Reservation(
                 id: 'd',
-                appointmentId: 1,
+                reservationId: 1,
                 salonId: 'salonId',
                 salonImage: 'salonImage',
                 salonName: 'salonName',
@@ -2006,9 +2006,9 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
                 paymentMethod: 'cash',
                 createdBy: 'createdBy',
               ),
-              Appointment(
+              Reservation(
                 id: 'd',
-                appointmentId: 1,
+                reservationId: 1,
                 salonId: 'salonId',
                 salonImage: 'salonImage',
                 salonName: 'salonName',
@@ -2065,9 +2065,9 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
                 paymentMethod: 'cash',
                 createdBy: 'createdBy',
               ),
-              Appointment(
+              Reservation(
                 id: 'd',
-                appointmentId: 1,
+                reservationId: 1,
                 salonId: 'salonId',
                 salonImage: 'salonImage',
                 salonName: 'salonName',
@@ -2124,9 +2124,9 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
                 paymentMethod: 'cash',
                 createdBy: 'createdBy',
               ),
-              Appointment(
+              Reservation(
                 id: 'd',
-                appointmentId: 1,
+                reservationId: 1,
                 salonId: 'salonId',
                 salonImage: 'salonImage',
                 salonName: 'salonName',
@@ -2189,9 +2189,9 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
                 paymentMethod: 'cash',
                 createdBy: 'createdBy',
               ),
-              Appointment(
+              Reservation(
                 id: 'd',
-                appointmentId: 1,
+                reservationId: 1,
                 salonId: 'salonId',
                 salonImage: 'salonImage',
                 salonName: 'salonName',

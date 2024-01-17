@@ -1,18 +1,18 @@
 part of 'reservation_management_cubit.dart';
 
 class ReservationManagementState extends Equatable {
-  final List<Appointment> reservations;
+  final List<Reservation> reservations;
 
-  final Map<String, List<Appointment>> dailyReservations;
+  final Map<String, List<Reservation>> dailyReservations;
 
   const ReservationManagementState({
-    this.reservations = const <Appointment>[],
-    this.dailyReservations = const <String, List<Appointment>>{},
+    this.reservations = const <Reservation>[],
+    this.dailyReservations = const <String, List<Reservation>>{},
   });
 
   ReservationManagementState copyWith({
-    List<Appointment>? reservations,
-    Map<String, List<Appointment>>? dailyReservations,
+    List<Reservation>? reservations,
+    Map<String, List<Reservation>>? dailyReservations,
   }) =>
       ReservationManagementState(
         reservations: reservations ?? this.reservations,

@@ -8,7 +8,7 @@ import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/base/api_base.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/extensions/date_time_x.dart';
-import 'package:salon_template/data/models/appointment.dart';
+import 'package:salon_template/data/models/reservation.dart';
 import 'package:salon_template/data/models/specialist.dart';
 import 'package:salon_template/data/repositories/reservation_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
@@ -52,7 +52,7 @@ class ReservationManagementView extends StatelessWidget {
             ) =>
                 previous.dailyReservations != current.dailyReservations,
             builder: (BuildContext context, ReservationManagementState state) {
-              final Map<String, List<Appointment>> dailyReservations =
+              final Map<String, List<Reservation>> dailyReservations =
                   state.dailyReservations;
               logger.i('nuilding');
 
@@ -168,7 +168,7 @@ class ReservationManagementView extends StatelessWidget {
                                       BuildContext context,
                                       SliverStickyHeaderState state,
                                     ) {
-                                      final Appointment firstReservation =
+                                      final Reservation firstReservation =
                                           dailyReservations[dayIndex]!.first;
                                       return Container(
                                         width: size.width,
