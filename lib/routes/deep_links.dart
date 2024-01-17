@@ -15,6 +15,8 @@ final class DeepLinks {
   // **************************
   static const String navigationBar = '/navigation_bar';
   static const String reservationManagement = 'reservation_management';
+  static const String newReservation = 'new_reservation';
+  static const String reservationConfirm = 'reservation_confirm';
   static const String store = 'store';
   static const String reports = 'reports';
   static const String lists = 'lists';
@@ -22,7 +24,6 @@ final class DeepLinks {
   // **************************
   // * App links              *
   // **************************
-  static const String newReservation = 'new_reservation';
   static const String placePicker = '/place_picker';
   static const String servicesManagement = '/services_management';
   static const String appointmentsHistory = '/appointments_history';

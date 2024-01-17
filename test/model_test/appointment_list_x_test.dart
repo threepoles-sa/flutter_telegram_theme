@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:salon_template/data/extensions/appointment_list_x.dart';
-import 'package:salon_template/data/models/reservation.dart';
 import 'package:salon_template/data/models/place_geometry.dart';
+import 'package:salon_template/data/models/reservation.dart';
 import 'package:salon_template/data/models/service.dart';
 import 'package:salon_template/data/models/services_package.dart';
 import 'package:salon_template/data/models/specialist.dart';

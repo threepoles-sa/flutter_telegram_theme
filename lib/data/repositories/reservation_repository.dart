@@ -1,7 +1,7 @@
 import 'package:salon_template/data/models/abstracts/abstract_repository.dart';
-import 'package:salon_template/data/models/reservation.dart';
 import 'package:salon_template/data/models/appointment_filter.dart';
 import 'package:salon_template/data/models/client.dart';
+import 'package:salon_template/data/models/reservation.dart';
 
 class ReservationRepository extends AbstractRepository {
   final String appointmentEndpoint = Endpoints.appointments;

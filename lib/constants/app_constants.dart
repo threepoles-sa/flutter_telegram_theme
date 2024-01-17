@@ -52,7 +52,7 @@ const Color kWhiteColor100 = Color(0xFFF8F8F8);
 const Color kWhiteColor200 = Color(0xFFEEEEEE);
 const Color kDarkWhiteColor = Color(0xFFA5A5A5);
 const Color kDarkWhiteColor400 = Color(0xFFA5A5A5);
-const Color kBlackColor = Color(0xFF101010);
+const Color kBlackColor = Color(0xFF333333);
 const Color kGreenColor = Color(0xFF2BC761);
 const Color kLightGreenColor = Color(0xFFAFD3CE);
 const Color kRedColor = Color(0xFFFF3D35);
@@ -69,6 +69,8 @@ const Color kCardBorderColor = Color(0xFFEEEDED);
 const Color kYellow = Color(0xFFFEBF21);
 const Color kLightYellow = Color(0xFFFFFFD0);
 const Color kPrimaryColor = kLightGreenColor;
+const Color kPrimaryColor100 = Color(0xFFF7FBFA);
+const Color kPrimaryColor200 = Color(0xFFDEEDEB);
 const Color kPrimaryColorBrighterOld = Color(0xFFE3F6FA);
 const Color kPrimaryColorBrighter = Color(0xFFEFF5F6);
 const Color kSecondaryColor = kDarkWhiteColor;
@@ -164,7 +166,7 @@ const Color kCanvasColor = Colors.white;
 const AppBarTheme kAppBarTheme = AppBarTheme(
   backgroundColor: Colors.white,
   titleTextStyle: TextStyle(
-    color: Colors.black,
+    color: kBlackColor,
     fontSize: kFontSize,
     fontWeight: FontWeight.bold,
     fontFamily: kAppFont,
@@ -201,12 +203,9 @@ const IconThemeData kIconTheme = IconThemeData(
 );
 
 const BoxDecoration kContainerDecoration = BoxDecoration(
-  // borderRadius: BorderRadius.only(
-  //   topLeft: Radius.circular(12),
-  //   topRight: Radius.circular(12),
-  // ),
-  border: Border.symmetric(
-    horizontal: BorderSide(
+  borderRadius: kDefaultRadius,
+  border: Border.fromBorderSide(
+    BorderSide(
       color: kWhiteColor200,
       width: 1,
     ),

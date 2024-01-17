@@ -5,7 +5,6 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:get_it/get_it.dart';
@@ -17,16 +16,19 @@ import 'package:salon_template/data/extensions/services_list_x.dart';
 import 'package:salon_template/data/extensions/services_packages_list_x.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/models/client.dart';
-import 'package:salon_template/data/models/request_status.dart';
+import 'package:salon_template/data/models/place_geometry.dart';
+import 'package:salon_template/data/models/reservation.dart';
 import 'package:salon_template/data/models/service.dart';
 import 'package:salon_template/data/models/services_package.dart';
 import 'package:salon_template/data/models/specialist.dart';
 import 'package:salon_template/data/repositories/reservation_repository.dart';
 import 'package:salon_template/data/repositories/services_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
+import 'package:salon_template/global.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
 import 'package:salon_template/modules/new_reservation/cubit/new_reservation_cubit.dart';
 import 'package:salon_template/modules/new_reservation/widgets/service_list_tile.dart';
+import 'package:salon_template/routes/app_router.dart';
 import 'package:salon_template/widgets/borderless_text_field.dart';
 import 'package:salon_template/widgets/clear_widget.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
@@ -133,6 +135,44 @@ class NewReservationView extends StatelessWidget {
                                         GestureDetector(
                                           onTap: () => context
                                               .read<NewReservationCubit>()
+                                              .updateReservationStatus(true),
+                                          child: AnimatedContainer(
+                                            duration: kThemeAnimationDuration,
+                                            padding: const EdgeInsets.symmetric(
+                                              horizontal: 6,
+                                            ),
+                                            height: 30,
+                                            decoration: BoxDecoration(
+                                                borderRadius: kDefaultRadius,
+                                                color: state.isDone
+                                                    ? Colors.white
+                                                    : kLighterGrayColor,
+                                                boxShadow: state.isDone
+                                                    ? <BoxShadow>[
+                                                        const BoxShadow(
+                                                          color:
+                                                              kLightGrayColor,
+                                                          blurRadius: 4,
+                                                          offset: Offset(0, 2),
+                                                        ),
+                                                      ]
+                                                    : null),
+                                            child: Center(
+                                              child: Text(
+                                                LocaleKeys.completed.tr(),
+                                                style: textTheme.bodyLarge
+                                                    ?.copyWith(
+                                                  fontWeight: FontWeight.w500,
+                                                ),
+                                              ),
+                                            ),
+                                          ),
+                                        ),
+
+                                        // New
+                                        GestureDetector(
+                                          onTap: () => context
+                                              .read<NewReservationCubit>()
                                               .updateReservationStatus(false),
                                           child: AnimatedContainer(
                                             duration: kThemeAnimationDuration,
@@ -154,44 +194,6 @@ class NewReservationView extends StatelessWidget {
                                                         offset: Offset(0, 2),
                                                       ),
                                                     ],
-                                            ),
-                                            child: Center(
-                                              child: Text(
-                                                LocaleKeys.completed.tr(),
-                                                style: textTheme.bodyLarge
-                                                    ?.copyWith(
-                                                  fontWeight: FontWeight.w500,
-                                                ),
-                                              ),
-                                            ),
-                                          ),
-                                        ),
-
-                                        // New
-                                        GestureDetector(
-                                          onTap: () => context
-                                              .read<NewReservationCubit>()
-                                              .updateReservationStatus(true),
-                                          child: AnimatedContainer(
-                                            duration: kThemeAnimationDuration,
-                                            padding: const EdgeInsets.symmetric(
-                                              horizontal: 6,
-                                            ),
-                                            height: 30,
-                                            decoration: BoxDecoration(
-                                              borderRadius: kDefaultRadius,
-                                              color: state.isDone
-                                                  ? Colors.white
-                                                  : kLighterGrayColor,
-                                              boxShadow: state.isDone
-                                                  ? <BoxShadow>[
-                                                      const BoxShadow(
-                                                        color: kLightGrayColor,
-                                                        blurRadius: 4,
-                                                        offset: Offset(0, 2),
-                                                      ),
-                                                    ]
-                                                  : null,
                                             ),
                                             child: Center(
                                               child: Text(
@@ -250,7 +252,7 @@ class NewReservationView extends StatelessWidget {
                                         NewReservationState state,
                                       ) =>
                                           NotificationListener<
-                                              UserScrollNotification>(
+                                              ScrollNotification>(
                                         child: CupertinoDatePicker(
                                           initialDateTime: DateTime.now(),
                                           use24hFormat: false,
@@ -263,18 +265,18 @@ class NewReservationView extends StatelessWidget {
                                           },
                                         ),
                                         onNotification:
-                                            (UserScrollNotification value) {
-                                          value.direction ==
-                                                  ScrollDirection.idle
+                                            (ScrollNotification value) {
+                                          value is ScrollUpdateNotification ||
+                                                  value
+                                                      is ScrollStartNotification ||
+                                                  value
+                                                      is OverscrollNotification
                                               ? context
                                                   .read<NewReservationCubit>()
-                                                  .updateRequestStatus(
-                                                    RequestStatus.initial,
-                                                  )
+                                                  .onTimeChange()
                                               : context
                                                   .read<NewReservationCubit>()
-                                                  .validateForm();
-
+                                                  .validateForm(null);
                                           return false;
                                         },
                                       ),
@@ -622,7 +624,7 @@ class NewReservationView extends StatelessWidget {
                                   ],
                                 ),
                               ),
-                              if (state.isClintDataEnabled) ...[
+                              if (state.isClintDataEnabled) ...<Widget>[
                                 // Client name
                                 Padding(
                                   padding: const EdgeInsets.only(top: 12.0),
@@ -703,14 +705,16 @@ class NewReservationView extends StatelessWidget {
                                                   phoneNumber: value,
                                                 ) ??
                                                 Client(
-                                                  name: clientNameController.text,
+                                                  name:
+                                                      clientNameController.text,
                                                   phoneNumber: value,
                                                 ),
                                           ),
                                       labelWidget: RichText(
                                         text: TextSpan(
                                           text: LocaleKeys.phone_number.tr(),
-                                          style: textTheme.titleMedium?.copyWith(
+                                          style:
+                                              textTheme.titleMedium?.copyWith(
                                             color: kDarkWhiteColor400,
                                           ),
                                           children: <InlineSpan>[
@@ -746,8 +750,12 @@ class NewReservationView extends StatelessWidget {
                                             )
                                           : kEmptyIcon,
                                       prefixWidget: Padding(
-                                        padding:
-                                            const EdgeInsets.fromLTRB(0, 8, 8, 8),
+                                        padding: const EdgeInsets.fromLTRB(
+                                          0,
+                                          8,
+                                          8,
+                                          8,
+                                        ),
                                         child: IntrinsicHeight(
                                           child: Row(
                                             mainAxisSize: MainAxisSize.min,
@@ -799,20 +807,62 @@ class NewReservationView extends StatelessWidget {
                         padding: const EdgeInsets.symmetric(vertical: 26.0),
                         child: BlocBuilder<NewReservationCubit,
                             NewReservationState>(
-                          buildWhen: (
-                            NewReservationState previous,
-                            NewReservationState current,
-                          ) =>
-                              previous.requestStatus != current.requestStatus,
                           builder: (
                             BuildContext context,
                             NewReservationState state,
                           ) =>
                               IndicatorButton(
                             text: LocaleKeys.next.tr(),
-                            isLoading: state.requestStatus.isLoading,
                             isEnabled: state.requestStatus.isReady,
-                            onPressed: () {},
+                            isLoading: false,
+                            onPressed: () {
+                              // final Salon salon=GetIt.I.get<AppServices>().currentSalon!;
+                              final double totalPrice =
+                                  state.selectedServices.getTotalPrice() +
+                                      state.selectedServicesPackages
+                                          .getTotalPrice();
+                              logger.i(state.isDone);
+                              context.appRouter.push(
+                                ReservationConfirmRoute(
+                                  specialist: state.selectedSpecialist!,
+                                  reservation: Reservation(
+                                    id: '',
+                                    reservationId: 1,
+                                    salonId: '',
+                                    active: !state.isDone,
+                                    salonImage: '',
+                                    salonName: '',
+                                    salonPos: PlaceGeometry(
+                                      geohash: '',
+                                      latitude: 0,
+                                      longitude: 0,
+                                    ),
+                                    closingCause: '',
+                                    specialistId: '',
+                                    totalPriceCredit: 0,
+                                    totalPriceCash: 0,
+                                    totalPrice: 0,
+                                    actualPrice: totalPrice,
+                                    discount: 0,
+                                    totalTax: totalPrice * 0.15,
+                                    tax: 0.15,
+                                    startTime: state.selectedTime,
+                                    finishTime: state.selectedTime,
+                                    date: state.selectedTime,
+                                    isDeleted: false,
+                                    isAccepted: state.isDone,
+                                    services: state.selectedServices,
+                                    servicesPackage:
+                                        state.selectedServicesPackages,
+                                    timeCreated: DateTime.now(),
+                                    paymentMethod: '',
+                                    createdBy:
+                                        GetIt.I.get<AppServices>().user?.id ??
+                                            '',
+                                  ),
+                                ),
+                              );
+                            },
                           ),
                         ),
                       ),

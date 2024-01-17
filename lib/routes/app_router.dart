@@ -1,6 +1,8 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
+import 'package:salon_template/data/models/reservation.dart';
+import 'package:salon_template/data/models/specialist.dart';
 import 'package:salon_template/modules/app/intro_view.dart';
 import 'package:salon_template/modules/authentication/login/login_view.dart';
 import 'package:salon_template/modules/authentication/otp/otp_view.dart';
@@ -9,6 +11,7 @@ import 'package:salon_template/modules/lists/ListsView.dart';
 import 'package:salon_template/modules/navigation_bar/navigation_bar_view.dart';
 import 'package:salon_template/modules/new_reservation/new_reservation_view.dart';
 import 'package:salon_template/modules/reports/reports_view.dart';
+import 'package:salon_template/modules/reservation_confirm/reservation_confirm_view.dart';
 import 'package:salon_template/modules/reservation_management/reservation_management_base_view.dart';
 import 'package:salon_template/modules/reservation_management/reservation_management_view.dart';
 import 'package:salon_template/modules/store/store_view.dart';
@@ -85,6 +88,12 @@ class AppRouter extends _$AppRouter {
                 AutoRoute(
                   page: NewReservationRoute.page,
                   path: DeepLinks.newReservation,
+                  guards: <AutoRouteGuard>[CheckDataGuard()],
+                ),
+                // Confirm Reservation
+                AutoRoute(
+                  page: ReservationConfirmRoute.page,
+                  path: DeepLinks.reservationConfirm,
                   guards: <AutoRouteGuard>[CheckDataGuard()],
                 ),
               ],

@@ -513,5 +513,12 @@
   "select_service_and_package": "Select service/package",
   "customer_data": "Customer data",
   "search_by_service_or_package_name": "Search by service or package name",
-  "save_options": "Save options"
+  "save_options": "Save options",
+  "add_reservation": "Add reservation",
+  "confirm_reservation": "Confirm reservation",
+  "reservation_details": "Reservation details",
+  "reservation_status": "Reservation status",
+  "reservation_time": "Reservation time",
+  "specialist_information": "Specialist information",
+  "total_amount": "Total amount",
 }

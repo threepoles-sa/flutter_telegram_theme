@@ -514,5 +514,12 @@
   "select_service_and_package": "إختر خدمة/باقة",
   "customer_data": "بيانات العميل",
   "search_by_service_or_package_name": "البحث بإسم الخدمة أو الباقة",
-  "save_options": "حفظ الخيارات"
+  "save_options": "حفظ الخيارات",
+  "add_reservation": "إضافة حجز",
+  "confirm_reservation": "تأكيد الحجز",
+  "reservation_details": "تفاصيل الحجز",
+  "reservation_status": "حالة الحجز",
+  "reservation_time": "وقت الحجز",
+  "specialist_information": "معلومات الأخصائي",
+  "total_amount": "المبلغ الإجمالي"
 }

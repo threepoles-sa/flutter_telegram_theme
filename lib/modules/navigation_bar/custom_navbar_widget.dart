@@ -38,7 +38,9 @@ class CustomSalonNavBarWidget extends StatelessWidget {
       backgroundColor: Colors.white,
       selectedIndex: currentIndex,
       showElevation: false,
-      decoration: kContainerDecoration,
+      decoration: kContainerDecoration.copyWith(
+        borderRadius: BorderRadius.zero,
+      ),
       curve: Curves.easeIn,
       mainAxisAlignment: MainAxisAlignment.spaceEvenly,
       animationDuration: const Duration(milliseconds: 200),

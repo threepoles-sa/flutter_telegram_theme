@@ -164,28 +164,22 @@ class NewReservationCubit extends Cubit<NewReservationState> {
     );
   }
 
-  void updateReservationStatus(bool isDone) => emit(
+  void updateReservationStatus(bool isDone) => validateForm(
         state.copyWith(
           isDone: isDone,
         ),
       );
 
   /// Update [state.selectedTime] with the given [time].
-  void updateSelectedTime(DateTime time) => emit(
+  void updateSelectedTime(DateTime time) => validateForm(
         state.copyWith(
           selectedTime: time,
-        ),
-      );
-
-  /// Update [state.requestStatus] with the given [RequestStatus].
-  void updateRequestStatus(RequestStatus requestStatus) => emit(
-        state.copyWith(
-          requestStatus: requestStatus,
+          isDone: time.isBefore(DateTime.now()),
         ),
       );
 
   /// Update [state.selectedServices] with the given [services].
-  void updateSelectedServices(List<Service> services) => emit(
+  void updateSelectedServices(List<Service> services) => validateForm(
         state.copyWith(
           selectedServices: services,
         ),
@@ -193,36 +187,37 @@ class NewReservationCubit extends Cubit<NewReservationState> {
 
   /// Update [state.selectedServicesPackages] with the given [servicesPackages].
   void updateSelectedServicesPackages(List<ServicesPackage> servicesPackages) =>
-      emit(
+      validateForm(
         state.copyWith(
           selectedServicesPackages: servicesPackages,
         ),
       );
 
   /// Update [state.selectedSpecialist] with the given [specialist].
-  void onSelectSpecialist(Specialist specialist) => emit(
+  void onSelectSpecialist(Specialist specialist) => validateForm(
         state.copyWith(
           selectedSpecialist: specialist,
         ),
       );
 
   /// Update [state.isClintDataEnabled].
-  void updateClintAvailability() => emit(
+  void updateClintAvailability() => validateForm(
         state.copyWith(
           isClintDataEnabled: !state.isClintDataEnabled,
         ),
       );
 
   /// Update [state.client] with the given [client].
-  void updateClient(Client client) => emit(
+  void updateClient(Client client) => validateForm(
         state.copyWith(
           client: client,
         ),
       );
 
   /// Validate the form.
-  void validateForm() {
+  void validateForm(NewReservationState? customState) {
     bool isValid = true;
+    final NewReservationState state = customState ?? this.state;
 
     if (state.selectedSpecialist == null) {
       isValid = false;
@@ -233,9 +228,25 @@ class NewReservationCubit extends Cubit<NewReservationState> {
       isValid = false;
     }
 
+    if (state.isClintDataEnabled &&
+        (state.client == null ||
+            (state.client?.name?.isEmpty ?? true) ||
+            (state.client?.phoneNumber?.isEmpty ?? true) ||
+            (state.client?.phoneNumber?.length ?? 0) < 9)) {
+      isValid = false;
+    }
+
     emit(
       state.copyWith(
         requestStatus: isValid ? RequestStatus.ready : RequestStatus.initial,
+      ),
+    );
+  }
+
+  void onTimeChange() {
+    emit(
+      state.copyWith(
+        requestStatus: RequestStatus.initial,
       ),
     );
   }

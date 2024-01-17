@@ -40,22 +40,21 @@ class Service extends AbstractService with EquatableMixin {
 
     /// The time in minutes that the service takes.
     this.time = 0,
-
     super.imgUrl,
   });
 
   /// Check if the instance of [Service] empty.
   bool get isEmpty =>
       id.isEmpty &&
-          serviceTypeId.isEmpty &&
-          nameAr.isEmpty &&
-          nameEn.isEmpty &&
-          time == 0.0 &&
-          price == 0.0 &&
-          enabled &&
-          !deleted &&
-          orderCount == 0 &&
-          order == -1;
+      serviceTypeId.isEmpty &&
+      nameAr.isEmpty &&
+      nameEn.isEmpty &&
+      time == 0.0 &&
+      price == 0.0 &&
+      enabled &&
+      !deleted &&
+      orderCount == 0 &&
+      order == -1;
 
   Service copyWith({
     String? serviceTypeId,
@@ -85,30 +84,21 @@ class Service extends AbstractService with EquatableMixin {
       );
 
   @override
-  Map<String, dynamic> toMap() => <
+  Map<String, dynamic> toMap() => <String, dynamic>{
+        'service_type_id': serviceTypeId,
+        'id': id,
+        'name_ar': nameAr,
+        'name_en': nameEn,
+        'time': time,
+        'price': price,
+        'enabled': enabled,
+        'deleted': deleted,
+        'order_count': orderCount,
+        'order': order,
+        'img_url': imgUrl,
+      };
 
-  String
-
-  ,
-
-  dynamic
-
-  >{
-  'service_type_id': serviceTypeId,
-  'id': id,
-  'name_ar': nameAr,
-  'name_en': nameEn,
-  'time': time,
-  'price': price,
-  'enabled': enabled,
-  'deleted': deleted,
-  'order_count': orderCount,
-  'order': order,
-  'img_url': imgUrl ,
-  };
-
-  factory Service.fromMap(Map<String, dynamic> map) =>
-      Service(
+  factory Service.fromMap(Map<String, dynamic> map) => Service(
         id: map['id'] ?? '',
         serviceTypeId: map['service_type_id'] ?? '',
         nameAr: map['name_ar'],
@@ -130,8 +120,7 @@ class Service extends AbstractService with EquatableMixin {
       'Service{serviceId: $serviceTypeId, docId: $id, arName: $nameAr, enName: $nameEn, time: $time, price: $price, enabled: $enabled, deleted: $deleted, orderCount: $orderCount, order: $order, imgUrl: $imgUrl}';
 
   @override
-  List<Object?> get props =>
-      <Object?>[
+  List<Object?> get props => <Object?>[
         id,
         serviceTypeId,
         nameAr,

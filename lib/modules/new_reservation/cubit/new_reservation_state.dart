@@ -62,8 +62,7 @@ class NewReservationState extends Equatable {
         availableServicesPackages:
             availableServicesPackages ?? this.availableServicesPackages,
         availableSpecialists: availableSpecialists ?? this.availableSpecialists,
-        isClintDataEnabled:
-            isClintDataEnabled ?? this.isClintDataEnabled,
+        isClintDataEnabled: isClintDataEnabled ?? this.isClintDataEnabled,
       );
 
   @override
