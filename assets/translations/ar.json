@@ -521,5 +521,8 @@
   "reservation_status": "حالة الحجز",
   "reservation_time": "وقت الحجز",
   "specialist_information": "معلومات الأخصائي",
-  "total_amount": "المبلغ الإجمالي"
+  "total_amount": "المبلغ الإجمالي",
+  "my_account": "حسابي",
+  "account_data": "بيانات الحساب",
+  "other_k": "أخرى"
 }

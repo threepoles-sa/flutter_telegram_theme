@@ -113,7 +113,7 @@ class RegisterView extends StatelessWidget {
                         text: TextSpan(
                           text: LocaleKeys.join_to_more_than.tr(),
                           style: textTheme.bodyMedium
-                              ?.copyWith(color: kDarkGrayColor),
+                              ?.copyWith(color: kDarkWhiteColor500),
                           children: <InlineSpan>[
                             TextSpan(
                               text: ' +3700 ',
@@ -125,7 +125,7 @@ class RegisterView extends StatelessWidget {
                             TextSpan(
                               text: LocaleKeys.trusted_salons_in_sharik.tr(),
                               style: textTheme.bodyMedium
-                                  ?.copyWith(color: kDarkGrayColor),
+                                  ?.copyWith(color: kDarkWhiteColor500),
                             ),
                           ],
                         ),
@@ -237,7 +237,7 @@ class RegisterView extends StatelessWidget {
                             Text(
                               LocaleKeys.salon_name.tr(),
                               style: textTheme.bodyLarge?.copyWith(
-                                color: kDarkGrayColor,
+                                color: kDarkWhiteColor500,
                               ),
                             ),
                             Text(
@@ -489,7 +489,7 @@ class RegisterView extends StatelessWidget {
                                                     textAlign: TextAlign.center,
                                                     style: textTheme.bodyLarge
                                                         ?.copyWith(
-                                                      color: kDarkGrayColor,
+                                                      color: kDarkWhiteColor500,
                                                     ),
                                                   ),
                                                 ],
@@ -527,7 +527,8 @@ class RegisterView extends StatelessWidget {
                                                           TextOverflow.ellipsis,
                                                       style: textTheme.bodySmall
                                                           ?.copyWith(
-                                                        color: kDarkGrayColor,
+                                                        color:
+                                                            kDarkWhiteColor500,
                                                       ),
                                                     ),
                                                   ),

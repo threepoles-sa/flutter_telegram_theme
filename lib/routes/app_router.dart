@@ -7,7 +7,15 @@ import 'package:salon_template/modules/app/intro_view.dart';
 import 'package:salon_template/modules/authentication/login/login_view.dart';
 import 'package:salon_template/modules/authentication/otp/otp_view.dart';
 import 'package:salon_template/modules/authentication/register/register_view.dart';
-import 'package:salon_template/modules/lists/ListsView.dart';
+import 'package:salon_template/modules/lists/lists_view.dart';
+import 'package:salon_template/modules/lists/lists_view_base.dart';
+import 'package:salon_template/modules/lists/sub_modules/account_information/account_information_view.dart';
+import 'package:salon_template/modules/lists/sub_modules/app_settings/app_settings_view.dart';
+import 'package:salon_template/modules/lists/sub_modules/opening_hours/opening_hours_view.dart';
+import 'package:salon_template/modules/lists/sub_modules/purchases/purchases_view.dart';
+import 'package:salon_template/modules/lists/sub_modules/services_management/services_management_view.dart';
+import 'package:salon_template/modules/lists/sub_modules/specialists_management/specialists_management_view.dart';
+import 'package:salon_template/modules/lists/sub_modules/switch_account/switch_account_view.dart';
 import 'package:salon_template/modules/navigation_bar/navigation_bar_view.dart';
 import 'package:salon_template/modules/new_reservation/new_reservation_view.dart';
 import 'package:salon_template/modules/reports/reports_view.dart';
@@ -115,9 +123,51 @@ class AppRouter extends _$AppRouter {
 
             // Lists
             AutoRoute(
-              page: ListsRoute.page,
+              page: ListsViewBaseRoute.page,
               path: DeepLinks.lists,
               guards: <AutoRouteGuard>[CheckDataGuard()],
+              children: <AutoRoute>[
+                AutoRoute(
+                  page: ListsRoute.page,
+                  initial: true,
+                  guards: <AutoRouteGuard>[CheckDataGuard()],
+                ),
+                AutoRoute(
+                  page: AccountInformationRoute.page,
+                  path: DeepLinks.accountInformation,
+                  guards: <AutoRouteGuard>[CheckDataGuard()],
+                ),
+                AutoRoute(
+                  page: PurchasesRoute.page,
+                  path: DeepLinks.purchases,
+                  guards: <AutoRouteGuard>[CheckDataGuard()],
+                ),
+                AutoRoute(
+                  page: AppSettingsRoute.page,
+                  path: DeepLinks.appSettings,
+                  guards: <AutoRouteGuard>[CheckDataGuard()],
+                ),
+                AutoRoute(
+                  page: SpecialistsManagementRoute.page,
+                  path: DeepLinks.specialistsManagement,
+                  guards: <AutoRouteGuard>[CheckDataGuard()],
+                ),
+                AutoRoute(
+                  page: ServicesManagementRoute.page,
+                  path: DeepLinks.servicesManagement,
+                  guards: <AutoRouteGuard>[CheckDataGuard()],
+                ),
+                AutoRoute(
+                  page: OpeningHoursRoute.page,
+                  path: DeepLinks.openingHours,
+                  guards: <AutoRouteGuard>[CheckDataGuard()],
+                ),
+                AutoRoute(
+                  page: SwitchAccountRoute.page,
+                  path: DeepLinks.switchAccount,
+                  guards: <AutoRouteGuard>[CheckDataGuard()],
+                ),
+              ],
             ),
           ],
         ),

@@ -95,7 +95,8 @@ class _LoginViewState extends State<LoginView> {
                 padding: const EdgeInsets.only(top: 8.0, bottom: 20),
                 child: Text(
                   LocaleKeys.login_subtitle.tr(),
-                  style: textTheme.bodyLarge?.copyWith(color: kDarkGrayColor),
+                  style:
+                      textTheme.bodyLarge?.copyWith(color: kDarkWhiteColor500),
                 ),
               ),
 

@@ -7,12 +7,12 @@ class ReservationConfirmState extends Equatable {
     this.requestStatus = RequestStatus.initial,
   });
 
-
   ReservationConfirmState copyWith({
     RequestStatus? requestStatus,
-  }) => ReservationConfirmState(
-      requestStatus: requestStatus ?? this.requestStatus,
-    );
+  }) =>
+      ReservationConfirmState(
+        requestStatus: requestStatus ?? this.requestStatus,
+      );
 
   @override
   List<Object?> get props => <Object?>[requestStatus];

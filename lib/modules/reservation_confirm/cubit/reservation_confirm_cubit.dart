@@ -3,7 +3,6 @@ import 'package:dartz/dartz.dart';
 import 'package:equatable/equatable.dart';
 import 'package:salon_template/data/models/request_status.dart';
 import 'package:salon_template/data/models/reservation.dart';
-import 'package:salon_template/data/models/specialist.dart';
 import 'package:salon_template/data/repositories/error_handler/api_exceptions.dart';
 import 'package:salon_template/data/repositories/reservation_repository.dart';
 

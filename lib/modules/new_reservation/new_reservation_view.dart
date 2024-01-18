@@ -143,20 +143,20 @@ class NewReservationView extends StatelessWidget {
                                             ),
                                             height: 30,
                                             decoration: BoxDecoration(
-                                                borderRadius: kDefaultRadius,
-                                                color: state.isDone
-                                                    ? Colors.white
-                                                    : kLighterGrayColor,
-                                                boxShadow: state.isDone
-                                                    ? <BoxShadow>[
-                                                        const BoxShadow(
-                                                          color:
-                                                              kLightGrayColor,
-                                                          blurRadius: 4,
-                                                          offset: Offset(0, 2),
-                                                        ),
-                                                      ]
-                                                    : null),
+                                              borderRadius: kDefaultRadius,
+                                              color: state.isDone
+                                                  ? Colors.white
+                                                  : kLighterGrayColor,
+                                              boxShadow: state.isDone
+                                                  ? <BoxShadow>[
+                                                      const BoxShadow(
+                                                        color: kLightGrayColor,
+                                                        blurRadius: 4,
+                                                        offset: Offset(0, 2),
+                                                      ),
+                                                    ]
+                                                  : null,
+                                            ),
                                             child: Center(
                                               child: Text(
                                                 LocaleKeys.completed.tr(),

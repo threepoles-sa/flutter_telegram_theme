@@ -232,10 +232,10 @@ final class AppTheme {
         brightness: Brightness.dark,
         colorScheme: kColorScheme.copyWith(
           brightness: Brightness.dark,
-          primary: kDarkGrayColor,
+          primary: kDarkWhiteColor500,
           onPrimary: kLightGrayColor,
-          secondary: kDarkGrayColor,
-          onSecondary: kDarkGrayColor,
+          secondary: kDarkWhiteColor500,
+          onSecondary: kDarkWhiteColor500,
           onError: kLightGrayColor,
           background: kLightGrayColor,
           onBackground: Colors.transparent,
@@ -257,7 +257,7 @@ final class AppTheme {
 
         // Change all theme colors to dark
         toggleButtonsTheme: const ToggleButtonsThemeData(
-          fillColor: kDarkGrayColor,
+          fillColor: kDarkWhiteColor500,
           borderRadius: BorderRadius.all(Radius.circular(10)),
           constraints: BoxConstraints(
             maxHeight: 80,
@@ -265,7 +265,7 @@ final class AppTheme {
         ),
         cardTheme: const CardTheme(
           shadowColor: Colors.transparent,
-          color: kDarkGrayColor,
+          color: kDarkWhiteColor500,
           shape: RoundedRectangleBorder(borderRadius: kDefaultRadius),
         ),
         elevatedButtonTheme: ElevatedButtonThemeData(
@@ -277,7 +277,7 @@ final class AppTheme {
               ),
             ),
             backgroundColor: MaterialStateProperty.all<Color>(
-              kDarkGrayColor,
+              kDarkWhiteColor500,
             ),
             shadowColor: MaterialStateProperty.all(Colors.transparent),
             //button color
@@ -295,7 +295,7 @@ final class AppTheme {
               ),
             ),
             backgroundColor: MaterialStateProperty.all<Color>(
-              kDarkGrayColor,
+              kDarkWhiteColor500,
             ),
             shadowColor: MaterialStateProperty.all(Colors.transparent),
             //button color
@@ -305,7 +305,7 @@ final class AppTheme {
           ),
         ),
         inputDecorationTheme: kInputDecorationTheme.copyWith(
-          fillColor: kDarkGrayColor,
+          fillColor: kDarkWhiteColor500,
           hintStyle: kInputDecorationTheme.hintStyle?.copyWith(
             color: kLightGrayColor,
           ),

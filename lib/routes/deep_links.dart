@@ -20,12 +20,17 @@ final class DeepLinks {
   static const String store = 'store';
   static const String reports = 'reports';
   static const String lists = 'lists';
+  static const String accountInformation = 'account_information';
+  static const String purchases = 'purchases';
+  static const String appSettings = 'app_settings';
+  static const String specialistsManagement = 'specialists_management';
+  static const String servicesManagement = 'services_management';
+  static const String openingHours = 'opening_hours';
+  static const String switchAccount = 'switch_account';
 
   // **************************
   // * App links              *
   // **************************
   static const String placePicker = '/place_picker';
-  static const String servicesManagement = '/services_management';
   static const String appointmentsHistory = '/appointments_history';
-  static const String purchasesHistory = '/purchases_history';
 }

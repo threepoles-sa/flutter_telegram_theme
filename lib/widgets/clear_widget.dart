@@ -17,7 +17,7 @@ class ClearWidget extends StatelessWidget {
         margin: EdgeInsets.zero,
         child: Icon(
           Icons.clear,
-          color: kDarkGrayColor,
+          color: kDarkWhiteColor500,
           size: iconSize,
         ),
       );
