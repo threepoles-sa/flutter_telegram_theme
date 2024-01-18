@@ -527,5 +527,7 @@ abstract class  LocaleKeys {
   static const my_account = 'my_account';
   static const account_data = 'account_data';
   static const other_k = 'other_k';
+  static const change_password = 'change_password';
+  static const save_changes = 'save_changes';
 
 }

@@ -2,11 +2,14 @@ import 'package:salon_template/constants/app_strings.dart';
 import 'package:salon_template/data/base/cache_base.dart';
 import 'package:salon_template/data/cache/app_settings_cache.dart';
 import 'package:salon_template/data/models/app_settings.dart';
+import 'package:salon_template/data/models/appointment_week_day.dart';
+import 'package:salon_template/data/models/place_geometry.dart';
 import 'package:salon_template/data/models/salon.dart';
 import 'package:salon_template/data/models/service_type.dart';
 import 'package:salon_template/data/models/specialist.dart';
 import 'package:salon_template/data/models/user.dart';
 import 'package:salon_template/data/models/user_preferences.dart';
+import 'package:salon_template/data/models/week_day.dart';
 import 'package:salon_template/services/one_signal_service.dart';
 
 /// This file contains the abstract class `AppServices` and its implementation `AppServicesImplementation`.
@@ -53,11 +56,28 @@ class AppServicesImplementation extends AppServices {
     appSettingsCache = AppSettingsCache(cacheBase, userId: user?.id ?? '');
     appSettings = appSettingsCache.getAppSettings();
 
-    // TODO: Remove this
+    // TODO: Remove this in production
     user = const User(
       id: '1',
       name: 'Test User',
       phoneNumber: '1234567890',
+    );
+    currentSalon = Salon(
+      name: 'صالون',
+      imagePath: '',
+      isAvailable: true,
+      phoneNumber: '966123456789',
+      placeGeometry: PlaceGeometry(
+        geohash: '',
+        latitude: 0,
+        longitude: 0,
+      ),
+      specialists: <String>[],
+      weekDays: <WeekDay>[],
+      appointmentWeekDays: <AppointmentWeekDay>[],
+      commercialRegisterUrl: '',
+      lastOrder: 0,
+      isUserSetup: false,
     );
   }
 

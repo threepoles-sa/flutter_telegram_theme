@@ -2,6 +2,7 @@ import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:salon_template/data/models/reservation.dart';
+import 'package:salon_template/data/models/salon.dart';
 import 'package:salon_template/data/models/specialist.dart';
 import 'package:salon_template/modules/app/intro_view.dart';
 import 'package:salon_template/modules/authentication/login/login_view.dart';

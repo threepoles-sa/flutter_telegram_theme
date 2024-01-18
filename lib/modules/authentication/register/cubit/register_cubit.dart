@@ -33,7 +33,7 @@ class RegisterCubit extends Cubit<RegisterState> {
 
   /// Load commercial register
   ///
-  /// param: [File] commercialRegister
+  /// param: commercialRegister
   void commercialRegisterChanged(commercialRegister) => emit(
         state.copyWith(
           clearCommercialRegister: commercialRegister == null,
@@ -43,7 +43,9 @@ class RegisterCubit extends Cubit<RegisterState> {
 
   /// Update address
   ///
-  /// param: [List<Placemark>] address
+  /// param:
+  /// - [Placemark] address
+  /// - [PlaceGeometry] placeGeometry
   void addressChanged({
     required Placemark address,
     required PlaceGeometry placeGeometry,

@@ -523,5 +523,7 @@
   "total_amount": "Total amount",
   "my_account": "My account",
   "account_data": "Account data",
-  "other_k": "Other"
+  "other_k": "Other",
+  "change_password": "Change password",
+  "save_changes": "Save changes"
 }

@@ -16,9 +16,15 @@ abstract class _$AppRouter extends RootStackRouter {
   @override
   final Map<String, PageFactory> pagesMap = {
     AccountInformationRoute.name: (routeData) {
+      final args = routeData.argsAs<AccountInformationRouteArgs>();
       return AutoRoutePage<dynamic>(
         routeData: routeData,
-        child: const AccountInformationView(),
+        child: AccountInformationView(
+          isUserSpecialist: args.isUserSpecialist,
+          salon: args.salon,
+          key: args.key,
+          specialist: args.specialist,
+        ),
       );
     },
     AppSettingsRoute.name: (routeData) {
@@ -169,16 +175,51 @@ abstract class _$AppRouter extends RootStackRouter {
 
 /// generated route for
 /// [AccountInformationView]
-class AccountInformationRoute extends PageRouteInfo<void> {
-  const AccountInformationRoute({List<PageRouteInfo>? children})
-      : super(
+class AccountInformationRoute
+    extends PageRouteInfo<AccountInformationRouteArgs> {
+  AccountInformationRoute({
+    required bool isUserSpecialist,
+    required Salon salon,
+    Key? key,
+    Specialist? specialist,
+    List<PageRouteInfo>? children,
+  }) : super(
           AccountInformationRoute.name,
+          args: AccountInformationRouteArgs(
+            isUserSpecialist: isUserSpecialist,
+            salon: salon,
+            key: key,
+            specialist: specialist,
+          ),
           initialChildren: children,
         );
 
   static const String name = 'AccountInformationRoute';
 
-  static const PageInfo<void> page = PageInfo<void>(name);
+  static const PageInfo<AccountInformationRouteArgs> page =
+      PageInfo<AccountInformationRouteArgs>(name);
+}
+
+class AccountInformationRouteArgs {
+  const AccountInformationRouteArgs({
+    required this.isUserSpecialist,
+    required this.salon,
+    this.key,
+    this.specialist,
+  });
+
+  final bool isUserSpecialist;
+
+  final Salon salon;
+
+  final Key? key;
+
+  final Specialist? specialist;
+
+  @override
+  String toString() {
+    return 'AccountInformationRouteArgs{isUserSpecialist: $isUserSpecialist, salon: $salon, key: $key, specialist: $specialist}';
+  }
 }
 
 /// generated route for

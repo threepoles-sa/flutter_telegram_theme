@@ -83,7 +83,7 @@ class ListsView extends StatelessWidget {
     final AppServices appServices = GetIt.I.get<AppServices>();
     final bool isUserSpecialist = appServices.isUserSpecialist;
     final Specialist? specialist = appServices.currentSpecialist;
-    final Salon? salon = appServices.currentSalon;
+    final Salon salon = appServices.currentSalon!;
     final StackRouter router = context.router;
 
     return Scaffold(
@@ -131,8 +131,7 @@ class ListsView extends StatelessWidget {
                             )
                       : (salon?.imagePath.isEmpty ?? true)
                           ? kPersonPlaceholder.image
-                          : CachedNetworkImageProvider(
-                              salon?.imagePath ?? ''),
+                          : CachedNetworkImageProvider(salon?.imagePath ?? ''),
                 ),
               ),
             ),
@@ -202,8 +201,13 @@ class ListsView extends StatelessWidget {
                 children: <Widget>[
                   // 6.1- Account information
                   getRowItem(
-                    onTap: () =>
-                        router.push(const AccountInformationRoute()),
+                    onTap: () => router.push(
+                      AccountInformationRoute(
+                        isUserSpecialist: isUserSpecialist,
+                        salon: salon,
+                        specialist: specialist,
+                      ),
+                    ),
                     title: LocaleKeys.account_data.tr(),
                     textStyle: titleStyle,
                     icon: Icons.person_2_outlined,
@@ -267,8 +271,7 @@ class ListsView extends StatelessWidget {
 
                   // 8.3- Services management
                   getRowItem(
-                    onTap: () =>
-                        router.push(const ServicesManagementRoute()),
+                    onTap: () => router.push(const ServicesManagementRoute()),
                     title: LocaleKeys.services_and_packages.tr(),
                     textStyle: titleStyle,
                     icon: Icons.playlist_add,

@@ -1,10 +1,89 @@
 part of 'account_information_cubit.dart';
 
-abstract class AccountInformationState extends Equatable {
-  const AccountInformationState();
-}
+class AccountInformationState extends Equatable {
+  final dynamic image;
+  final dynamic commercialRegister;
+  final RequestStatus requestStatus;
 
-class AccountInformationInitial extends AccountInformationState {
+  final Placemark? address;
+  final PlaceGeometry? placeGeometry;
+
+  final bool isPasswordObscure;
+
+  /// Is salon name valid.
+  final bool isSalonNameValid;
+
+  /// Is phone number valid.
+  final bool isPhoneNumberValid;
+
+  /// Is password valid.
+  final bool isPasswordValid;
+
+  /// Current focus node.
+  /// Is the identifier of the currently focused node.
+  final String? currentFocusNode;
+
+  /// Is form valid.
+  /// Returns true if the form is valid, otherwise returns false.
+  ///
+  final bool isFormValid;
+
+  const AccountInformationState({
+    this.requestStatus = RequestStatus.initial,
+    this.image,
+    this.commercialRegister,
+    this.address,
+    this.placeGeometry,
+    this.isSalonNameValid = true,
+    this.isPhoneNumberValid = true,
+    this.isPasswordValid = true,
+    this.isPasswordObscure = true,
+    this.currentFocusNode,
+  }) : isFormValid = isSalonNameValid && isPhoneNumberValid && isPasswordValid;
+
+  AccountInformationState copyWith({
+    RequestStatus? requestStatus,
+    image,
+    commercialRegister,
+    Placemark? address,
+    PlaceGeometry? placeGeometry,
+    bool? isPasswordObscure,
+    bool? isSalonNameValid,
+    bool? isPhoneNumberValid,
+    bool? isPasswordValid,
+    String? currentFocusNode,
+    bool clearCommercialRegister = false,
+    bool clearCurrentFocusNode = false,
+    Uint8List? commercialRegisterByte,
+  }) =>
+      AccountInformationState(
+        requestStatus: requestStatus ?? this.requestStatus,
+        image: image ?? this.image,
+        commercialRegister: clearCommercialRegister
+            ? null
+            : commercialRegister ?? this.commercialRegister,
+        address: address ?? this.address,
+        placeGeometry: placeGeometry ?? this.placeGeometry,
+        isPasswordObscure: isPasswordObscure ?? this.isPasswordObscure,
+        isSalonNameValid: isSalonNameValid ?? this.isSalonNameValid,
+        isPhoneNumberValid: isPhoneNumberValid ?? this.isPhoneNumberValid,
+        isPasswordValid: isPasswordValid ?? this.isPasswordValid,
+        currentFocusNode: clearCurrentFocusNode
+            ? null
+            : currentFocusNode ?? this.currentFocusNode,
+      );
+
   @override
-  List<Object> get props => [];
+  List<Object?> get props => <Object?>[
+        image,
+        requestStatus,
+        commercialRegister,
+        address,
+        placeGeometry,
+        isSalonNameValid,
+        isPhoneNumberValid,
+        isPasswordValid,
+        isPasswordObscure,
+        currentFocusNode,
+      ];
 }
