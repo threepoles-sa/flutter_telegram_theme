@@ -64,18 +64,20 @@ class AppServicesImplementation extends AppServices {
     );
     currentSalon = Salon(
       name: 'صالون',
-      imagePath: '',
+      imagePath:
+          'https://img.freepik.com/free-vector/document-vector-colorful-design_341269-1262.jpg',
       isAvailable: true,
       phoneNumber: '966123456789',
       placeGeometry: PlaceGeometry(
-        geohash: '',
-        latitude: 0,
-        longitude: 0,
+        geohash: 'th3jp9h3pjz7',
+        latitude: 24.7908525,
+        longitude: 46.7419865,
       ),
       specialists: <String>[],
       weekDays: <WeekDay>[],
       appointmentWeekDays: <AppointmentWeekDay>[],
-      commercialRegisterUrl: '',
+      commercialRegisterUrl:
+          'https://img.freepik.com/free-vector/document-vector-colorful-design_341269-1262.jpg',
       lastOrder: 0,
       isUserSetup: false,
     );

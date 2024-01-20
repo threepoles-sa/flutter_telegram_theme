@@ -16,7 +16,7 @@ class Salon {
   final bool isAvailable;
   final String phoneNumber;
   final String commercialRegisterUrl;
-  final PlaceGeometry placeGeometry;
+  final PlaceGeometry? placeGeometry;
   final List<String> specialists;
   final List<WeekDay> weekDays;
   final List<AppointmentWeekDay>? appointmentWeekDays;
@@ -88,7 +88,7 @@ class Salon {
         'image_path': imagePath,
         'is_available': isAvailable,
         'phone_number': phoneNumber,
-        'place_geometry': placeGeometry.toJson(),
+        'place_geometry': placeGeometry?.toJson(),
         'specialists': specialists,
         'week_days': weekDays.map((WeekDay x) => x.toMap()).toList(),
         'commercial_register_url': commercialRegisterUrl,

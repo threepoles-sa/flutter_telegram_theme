@@ -526,5 +526,6 @@
   "account_data": "بيانات الحساب",
   "other_k": "أخرى",
   "change_password": "تغيير كلمة المرور",
-  "save_changes": "حفظ التغييرات"
+  "save_changes": "حفظ التغييرات",
+  "storage_permission_denied": "تم رفض إذن التخزين"
 }

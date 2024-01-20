@@ -16,13 +16,15 @@ class AccountInformationCubit extends Cubit<AccountInformationState> {
   /// - [Placemark] address
   /// - [PlaceGeometry] placeGeometry
   void addressChanged({
-    required Placemark address,
+    required Placemark placemark,
     required PlaceGeometry placeGeometry,
+    bool initial = false,
   }) =>
       emit(
         state.copyWith(
-          address: address,
+          placemark: placemark,
           placeGeometry: placeGeometry,
+          requestStatus: initial ? null : RequestStatus.ready,
         ),
       );
 
@@ -31,12 +33,14 @@ class AccountInformationCubit extends Cubit<AccountInformationState> {
       emit(
         state.copyWith(
           isPhoneNumberValid: false,
+          requestStatus: RequestStatus.initial,
         ),
       );
     } else {
       emit(
         state.copyWith(
           isPhoneNumberValid: true,
+          requestStatus: RequestStatus.ready,
         ),
       );
     }
@@ -50,12 +54,14 @@ class AccountInformationCubit extends Cubit<AccountInformationState> {
       emit(
         state.copyWith(
           isPasswordValid: false,
+          requestStatus: RequestStatus.initial,
         ),
       );
     } else {
       emit(
         state.copyWith(
           isPasswordValid: true,
+          requestStatus: RequestStatus.ready,
         ),
       );
     }
@@ -77,6 +83,21 @@ class AccountInformationCubit extends Cubit<AccountInformationState> {
         state.copyWith(
           clearCommercialRegister: commercialRegister == null,
           commercialRegister: commercialRegister,
+          requestStatus: RequestStatus.ready,
         ),
       );
+
+  /// Load image
+  ///
+  void imageChanged(image) => emit(
+        state.copyWith(
+          image: image,
+          requestStatus: RequestStatus.ready,
+        ),
+      );
+
+  // If there is changes in the form before, then this method will not emit a new state.
+  void onFormChange() => state.requestStatus.isReady
+      ? null
+      : emit(state.copyWith(requestStatus: RequestStatus.ready));
 }

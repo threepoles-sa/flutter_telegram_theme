@@ -91,14 +91,7 @@ class ListsView extends StatelessWidget {
 
     return Scaffold(
       body: Container(
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            stops: <double>[0.1, 1], // Adjust the stop values as needed
-            colors: <Color>[kPrimaryColor100, kWhiteColor100],
-          ),
-        ),
+        decoration: kLinearGradientDecoration,
         child: ListView(
           padding: const EdgeInsets.only(bottom: 60),
           children: <Widget>[
@@ -132,9 +125,9 @@ class ListsView extends StatelessWidget {
                           : CachedNetworkImageProvider(
                               specialist?.imageUrl ?? '',
                             )
-                      : (salon.imagePath.isEmpty ?? true)
+                      : salon.imagePath.isEmpty
                           ? kPersonPlaceholder.image
-                          : CachedNetworkImageProvider(salon.imagePath ?? ''),
+                          : CachedNetworkImageProvider(salon.imagePath),
                 ),
               ),
             ),
@@ -146,9 +139,7 @@ class ListsView extends StatelessWidget {
                   vertical: 2,
                 ),
                 child: Text(
-                  isUserSpecialist
-                      ? specialist?.name ?? 'null'
-                      : salon.name ?? 'null',
+                  isUserSpecialist ? specialist?.name ?? 'null' : salon.name,
                   style: textTheme.headlineSmall?.copyWith(
                     fontWeight: FontWeight.w500,
                   ),
@@ -165,7 +156,7 @@ class ListsView extends StatelessWidget {
                 child: Text(
                   (isUserSpecialist
                           ? specialist?.phoneNumber ?? '966000000000'
-                          : salon.phoneNumber ?? '966000000000')
+                          : salon.phoneNumber)
                       .formatPhoneNumber,
                   textDirection: TextDirection.ltr,
                   style: textTheme.titleMedium?.copyWith(

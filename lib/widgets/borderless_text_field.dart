@@ -35,6 +35,9 @@ class BorderlessTextField extends StatelessWidget {
 
   final TextDirection? errorTextDirection;
 
+  final bool enabled;
+  final String? initialValue;
+
   const BorderlessTextField({
     super.key,
     this.prefixWidget,
@@ -56,6 +59,8 @@ class BorderlessTextField extends StatelessWidget {
     this.isValid = true,
     this.errorText,
     this.errorTextDirection,
+    this.enabled = true,
+    this.initialValue,
   });
 
   @override
@@ -91,6 +96,8 @@ class BorderlessTextField extends StatelessWidget {
                     keyboardType: keyboardType,
                     inputFormatters: inputFormatters,
                     onChanged: onChanged,
+                    enabled: enabled,
+                    initialValue: initialValue,
                     validator: (String? value) {
                       final String? error = validator?.call(value);
                       return null;

@@ -525,5 +525,6 @@
   "account_data": "Account information",
   "other_k": "Other",
   "change_password": "Change password",
-  "save_changes": "Save changes"
+  "save_changes": "Save changes",
+  "storage_permission_denied": "Storage permission denied"
 }

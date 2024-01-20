@@ -86,6 +86,13 @@ extension StringExtension on String {
 
   /// Converts [String] value to [double].
   double? toDouble() => isDouble ? double.parse(this) : null;
+
+  /// Get file name from url
+  /// Example: https://www.google.com/image.jpg => image.jpg
+  String get getFileNameFromUrl {
+    final List<String> paths = split('/');
+    return paths.last;
+  }
 }
 
 extension NullStringX on String? {

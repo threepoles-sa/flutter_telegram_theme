@@ -64,7 +64,7 @@ final class AppTheme {
     useMaterial3: true,
     primaryColor: kPrimaryColor,
     primarySwatch: kPrimarySwatch,
-    scaffoldBackgroundColor: Colors.white,
+    scaffoldBackgroundColor: kTransparent,
     canvasColor: kCanvasColor,
     appBarTheme: kAppBarTheme,
     iconTheme: kIconTheme,

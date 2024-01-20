@@ -166,15 +166,15 @@ const MaterialColor kPrimarySwatch = MaterialColor(0xFFF04E23, <int, Color>{
 });
 const Color kCanvasColor = Colors.white;
 const AppBarTheme kAppBarTheme = AppBarTheme(
-  backgroundColor: Colors.white,
+  backgroundColor: kTransparent,
+  elevation: 0,
+  scrolledUnderElevation: 0,
   titleTextStyle: TextStyle(
     color: kBlackColor,
     fontSize: kFontSize,
     fontWeight: FontWeight.bold,
     fontFamily: kAppFont,
   ),
-  elevation: 0,
-  scrolledUnderElevation: 0,
   systemOverlayStyle: SystemUiOverlayStyle(
     statusBarColor: kPrimaryColor,
     statusBarIconBrightness: Brightness.light,
@@ -313,7 +313,22 @@ const InputDecoration kPhoneNumberFieldDecoration = InputDecoration(
   ),
 );
 
-const BoxDecoration kPhoneInputDropDownDecoration = BoxDecoration();
+const BoxDecoration kLinearGradientDecorationBrighter = BoxDecoration(
+  gradient: LinearGradient(
+    begin: Alignment.topCenter,
+    end: Alignment.bottomCenter,
+    stops: <double>[0.1, 1], // Adjust the stop values as needed
+    colors: <Color>[kPrimaryColor100, kWhiteColor],
+  ),
+);
+const BoxDecoration kLinearGradientDecoration = BoxDecoration(
+  gradient: LinearGradient(
+    begin: Alignment.topCenter,
+    end: Alignment.bottomCenter,
+    stops: <double>[0.1, 1], // Adjust the stop values as needed
+    colors: <Color>[kPrimaryColor100, kWhiteColor100],
+  ),
+);
 
 const BoxDecoration kCardTopCornerDecoration = BoxDecoration(
   borderRadius: BorderRadius.only(

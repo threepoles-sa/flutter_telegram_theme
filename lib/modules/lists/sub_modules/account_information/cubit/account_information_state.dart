@@ -5,9 +5,8 @@ class AccountInformationState extends Equatable {
   final dynamic commercialRegister;
   final RequestStatus requestStatus;
 
-  final Placemark? address;
+  final Placemark? placemark;
   final PlaceGeometry? placeGeometry;
-
   final bool isPasswordObscure;
 
   /// Is salon name valid.
@@ -32,7 +31,7 @@ class AccountInformationState extends Equatable {
     this.requestStatus = RequestStatus.initial,
     this.image,
     this.commercialRegister,
-    this.address,
+    this.placemark,
     this.placeGeometry,
     this.isSalonNameValid = true,
     this.isPhoneNumberValid = true,
@@ -45,7 +44,7 @@ class AccountInformationState extends Equatable {
     RequestStatus? requestStatus,
     image,
     commercialRegister,
-    Placemark? address,
+    Placemark? placemark,
     PlaceGeometry? placeGeometry,
     bool? isPasswordObscure,
     bool? isSalonNameValid,
@@ -62,7 +61,7 @@ class AccountInformationState extends Equatable {
         commercialRegister: clearCommercialRegister
             ? null
             : commercialRegister ?? this.commercialRegister,
-        address: address ?? this.address,
+        placemark: placemark ?? this.placemark,
         placeGeometry: placeGeometry ?? this.placeGeometry,
         isPasswordObscure: isPasswordObscure ?? this.isPasswordObscure,
         isSalonNameValid: isSalonNameValid ?? this.isSalonNameValid,
@@ -78,12 +77,13 @@ class AccountInformationState extends Equatable {
         image,
         requestStatus,
         commercialRegister,
-        address,
+        placemark,
         placeGeometry,
         isSalonNameValid,
         isPhoneNumberValid,
         isPasswordValid,
         isPasswordObscure,
         currentFocusNode,
+        isFormValid,
       ];
 }

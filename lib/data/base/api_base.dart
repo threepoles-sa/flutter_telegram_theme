@@ -16,7 +16,9 @@ import 'package:dio_cache_interceptor/dio_cache_interceptor.dart';
 import 'package:dio_cache_interceptor_hive_store/dio_cache_interceptor_hive_store.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/foundation.dart';
+import 'package:geolocator/geolocator.dart';
 import 'package:path_provider/path_provider.dart';
+import 'package:permission_handler/permission_handler.dart';
 import 'package:salon_template/constants/env.dart';
 import 'package:salon_template/data/repositories/error_handler/api_exceptions.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
@@ -120,15 +122,21 @@ class ApiBaseHelper {
   ///
   /// Returns the response from the server.
   Future<Response<dynamic>?> downloadFile({
-    required String endpoint,
     required String savePath,
     required Function(int, int) onReceiveProgress,
+    String? endpoint,
+    String? url,
     Map<String, dynamic>? queryParameters,
     data,
   }) async {
-    logger.t('Api downloadFile, endpoint $endpoint');
+    // If the endpoint is null, use the url, and if the url is null, throw an error.
+    if (endpoint == null && url == null) {
+      throw ArgumentError.notNull('endpoint');
+    }
+
+    logger.t('Api downloadFile, endpoint ${endpoint ?? url}');
     final ISentrySpan transaction = Sentry.startTransaction(
-      endpoint,
+      endpoint ?? url!,
       'Download file',
       bindToScope: true,
       startTimestamp: DateTime.now(),
@@ -136,12 +144,17 @@ class ApiBaseHelper {
     );
 
     try {
-      final Response<dynamic> response = await _dio.download(
-        _baseUrl + endpoint,
+      final Response<dynamic> response = await Dio().download(
+        endpoint != null ? (_baseUrl + endpoint) : url!,
         savePath,
+        deleteOnError: true,
+        options: Options(
+          method: RequestMethod.get.name,
+          responseType: ResponseType.bytes,
+        ),
         onReceiveProgress: onReceiveProgress,
-        queryParameters: queryParameters,
-        data: data,
+        // queryParameters: queryParameters,
+        // data: data,
       );
       return response;
     } on DioException catch (error, stackTrace) {
