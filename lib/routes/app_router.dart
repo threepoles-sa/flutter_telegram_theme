@@ -27,6 +27,7 @@ import 'package:salon_template/modules/store/store_view.dart';
 import 'package:salon_template/routes/deep_links.dart';
 import 'package:salon_template/routes/guards/auth_route_guard.dart';
 import 'package:salon_template/routes/guards/check_data_guard.dart';
+import 'package:salon_template/routes/guards/new_reservation_guard.dart';
 import 'package:salon_template/routes/guards/otp_guard.dart';
 import 'package:salon_template/widgets/place_picker_view.dart';
 
@@ -95,9 +96,14 @@ class AppRouter extends _$AppRouter {
                 ),
                 // New Reservation
                 AutoRoute(
+                  restorationId: (RouteMatch route) =>
+                      '${route.name}-${route.pathParams.get('id')}',
                   page: NewReservationRoute.page,
                   path: DeepLinks.newReservation,
-                  guards: <AutoRouteGuard>[CheckDataGuard()],
+                  guards: <AutoRouteGuard>[
+                    NewReservationGuard(),
+                    CheckDataGuard(),
+                  ],
                 ),
                 // Confirm Reservation
                 AutoRoute(

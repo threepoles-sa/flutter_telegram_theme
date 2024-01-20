@@ -4,8 +4,6 @@ import 'package:flutter/foundation.dart';
 import 'package:geocoding/geocoding.dart';
 import 'package:salon_template/data/models/place_geometry.dart';
 import 'package:salon_template/data/models/request_status.dart';
-import 'package:salon_template/data/models/salon.dart';
-import 'package:salon_template/data/models/specialist.dart';
 
 part 'account_information_state.dart';
 

@@ -1,16 +1,20 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:country_picker/country_picker.dart' as country_picker;
 import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
+import 'package:salon_template/data/extensions/locale_x.dart';
 import 'package:salon_template/data/extensions/string_extension.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/models/salon.dart';
 import 'package:salon_template/data/models/specialist.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
+import 'package:salon_template/helper/language_helper.dart';
 import 'package:salon_template/routes/app_router.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 @RoutePage()
 class ListsView extends StatelessWidget {
@@ -56,13 +60,12 @@ class ListsView extends StatelessWidget {
                     color: kDarkWhiteColor500,
                   ),
                 ),
-                Expanded(
-                  child: Text(
-                    title,
-                    textAlign: TextAlign.right,
-                    style: textStyle,
-                  ),
+                Text(
+                  title,
+                  textAlign: TextAlign.right,
+                  style: textStyle,
                 ),
+                const Spacer(),
                 const Icon(
                   Icons.arrow_forward_ios,
                   color: kDarkWhiteColor400,
@@ -129,9 +132,9 @@ class ListsView extends StatelessWidget {
                           : CachedNetworkImageProvider(
                               specialist?.imageUrl ?? '',
                             )
-                      : (salon?.imagePath.isEmpty ?? true)
+                      : (salon.imagePath.isEmpty ?? true)
                           ? kPersonPlaceholder.image
-                          : CachedNetworkImageProvider(salon?.imagePath ?? ''),
+                          : CachedNetworkImageProvider(salon.imagePath ?? ''),
                 ),
               ),
             ),
@@ -145,7 +148,7 @@ class ListsView extends StatelessWidget {
                 child: Text(
                   isUserSpecialist
                       ? specialist?.name ?? 'null'
-                      : salon?.name ?? 'null',
+                      : salon.name ?? 'null',
                   style: textTheme.headlineSmall?.copyWith(
                     fontWeight: FontWeight.w500,
                   ),
@@ -162,7 +165,7 @@ class ListsView extends StatelessWidget {
                 child: Text(
                   (isUserSpecialist
                           ? specialist?.phoneNumber ?? '966000000000'
-                          : salon?.phoneNumber ?? '966000000000')
+                          : salon.phoneNumber ?? '966000000000')
                       .formatPhoneNumber,
                   textDirection: TextDirection.ltr,
                   style: textTheme.titleMedium?.copyWith(
@@ -192,7 +195,7 @@ class ListsView extends StatelessWidget {
             //   6.1- Account information
             //   6.2- Purchase
             Container(
-              padding: const EdgeInsets.all(16),
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
               decoration: const BoxDecoration(color: Colors.white),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
@@ -245,7 +248,7 @@ class ListsView extends StatelessWidget {
             //   8.3- Services management
             //   8.4- Opening hours
             Container(
-              padding: const EdgeInsets.all(16),
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
               decoration: const BoxDecoration(color: Colors.white),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
@@ -308,7 +311,7 @@ class ListsView extends StatelessWidget {
             //   10.2- Switch account
             //   10.3- Logout
             Container(
-              padding: const EdgeInsets.all(16),
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
               decoration: const BoxDecoration(color: Colors.white),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
@@ -317,7 +320,10 @@ class ListsView extends StatelessWidget {
                 children: <Widget>[
                   // 10.1- Contact us
                   getRowItem(
-                    onTap: () {},
+                    onTap: () => launchUrl(
+                      Uri.parse('https://wa.me/966542585793'),
+                      mode: LaunchMode.externalApplication,
+                    ),
                     title: LocaleKeys.contact_us.tr(),
                     textStyle: titleStyle,
                     icon: Icons.call_outlined,
@@ -337,6 +343,41 @@ class ListsView extends StatelessWidget {
                     title: LocaleKeys.sign_out.tr(),
                     textStyle: titleStyle.copyWith(color: kRedColor),
                     icon: Icons.logout_outlined,
+                  ),
+                ],
+              ),
+            ),
+
+            // TODO: Remove this when the app is ready. production
+            // Change app language
+            GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: () async {
+                await LanguageHelper.updateLanguage(
+                  context: context,
+                  languageCode: context.locale.reversedLocale.languageCode,
+                );
+              },
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: <Widget>[
+                  Padding(
+                    padding: const EdgeInsetsDirectional.only(end: 6),
+                    child: Text(
+                      LocaleKeys.another_locale.tr(),
+                      style: textTheme.bodyLarge,
+                    ),
+                  ),
+
+                  // Locale icon
+                  Text(
+                    country_picker.Country.parse(
+                      'SA',
+                    ).flagEmoji,
+                    style: const TextStyle(
+                      fontSize: 20,
+                    ),
                   ),
                 ],
               ),

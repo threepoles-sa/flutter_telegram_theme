@@ -1,6 +1,5 @@
 import 'dart:io';
 
-import 'package:auto_route/annotations.dart';
 import 'package:auto_route/auto_route.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:easy_localization/easy_localization.dart' hide TextDirection;
@@ -60,7 +59,7 @@ class AccountInformationView extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Account Information'),
+        title: Text(LocaleKeys.account_data.tr()),
       ),
       body: BlocProvider<AccountInformationCubit>(
         create: (BuildContext context) => AccountInformationCubit(),

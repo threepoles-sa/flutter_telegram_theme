@@ -11,12 +11,10 @@ import 'package:salon_template/routes/app_router.dart';
 
 class CustomSalonNavBarWidget extends StatelessWidget {
   final TabsRouter pageController;
-  int currentIndex;
+  final int currentIndex;
   final Function(int newIndex)? onChanged;
 
-  late final bool isUserSpecialist;
-
-  CustomSalonNavBarWidget({
+  const CustomSalonNavBarWidget({
     required this.currentIndex,
     required this.pageController,
     this.onChanged,
@@ -30,6 +28,8 @@ class CustomSalonNavBarWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final StackRouter appRouter = context.appRouter;
+
     const Color inactiveColor = kDarkWhiteColor;
     const Color activeColor = kPrimaryColor;
     final StackRouter router = context.appRouter;
@@ -48,7 +48,11 @@ class CustomSalonNavBarWidget extends StatelessWidget {
         _updateIndex(0);
         return router.push(const NewReservationRoute());
       },
-      onItemSelected: _updateIndex,
+
+      // If the current index is the same as the selected index, then go back to the root if there is a child.
+      onItemSelected: (int index) async => index == currentIndex
+          ? await appRouter.popTop()
+          : _updateIndex(index),
       items: <BottomNavyBarItem>[
         // Bookings tab
         BottomNavyBarItem(

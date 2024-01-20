@@ -165,9 +165,17 @@ final class AppTheme {
       fillColor: MaterialStateProperty.all(kWhiteColor),
       overlayColor: MaterialStateProperty.all(kPrimaryColor),
       materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-      side: const BorderSide(
-        color: kLightGrayColor,
-        style: BorderStyle.solid,
+      side: MaterialStateBorderSide.resolveWith(
+        (Set<MaterialState> states) {
+          // If the button is pressed or hovered, it will be blue
+          if (states.contains(MaterialState.pressed) ||
+              states.contains(MaterialState.selected) ||
+              states.contains(MaterialState.hovered)) {
+            return const BorderSide(color: kPrimaryColor);
+          }
+          // By default, it's grey
+          return const BorderSide(color: kWhiteColor200);
+        },
       ),
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.all(

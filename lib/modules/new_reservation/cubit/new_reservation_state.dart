@@ -27,7 +27,7 @@ class NewReservationState extends Equatable {
     this.selectedServices = const <Service>[],
     this.selectedServicesPackages = const <ServicesPackage>[],
     this.client,
-    this.isDone = false,
+    this.isDone = true,
     this.isClintDataEnabled = false,
     this.availableServices = const <Service>[],
     this.availableServicesPackages = const <ServicesPackage>[],

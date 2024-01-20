@@ -220,9 +220,13 @@ class NewReservationView extends StatelessWidget {
                                   primaryColor: kPrimaryColor,
                                   brightness: Brightness.light,
                                   textTheme: CupertinoTextThemeData(
+                                    textStyle: textTheme.titleLarge?.copyWith(
+                                      color: kRedColor,
+                                    ),
                                     dateTimePickerTextStyle:
                                         textTheme.titleLarge?.copyWith(
                                       color: kPrimaryColor,
+                                      decorationColor: kPrimaryColor,
                                     ),
                                   ),
                                 ),
