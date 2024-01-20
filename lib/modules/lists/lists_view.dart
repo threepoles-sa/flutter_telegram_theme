@@ -273,7 +273,7 @@ class ListsView extends StatelessWidget {
 
                   // 8.4- Opening hours
                   getRowItem(
-                    onTap: () => router.push(const OpeningHoursRoute()),
+                    onTap: () => router.push(OpeningHoursRoute(salon: salon)),
                     title: LocaleKeys.opening_hours.tr(),
                     textStyle: titleStyle,
                     icon: Icons.access_time_outlined,

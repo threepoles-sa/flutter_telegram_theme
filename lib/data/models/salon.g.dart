@@ -11,8 +11,11 @@ Salon _$SalonFromJson(Map<String, dynamic> json) => Salon(
       imagePath: json['imagePath'] as String,
       isAvailable: json['isAvailable'] as bool,
       phoneNumber: json['phoneNumber'] as String,
-      placeGeometry:
-          PlaceGeometry.fromJson(json['placeGeometry'] as Map<String, dynamic>),
+      placeGeometry: json['placeGeometry'] == null
+          ? null
+          : PlaceGeometry.fromJson(
+              json['placeGeometry'] as Map<String, dynamic>,
+            ),
       specialists: (json['specialists'] as List<dynamic>)
           .map((e) => e as String)
           .toList(),

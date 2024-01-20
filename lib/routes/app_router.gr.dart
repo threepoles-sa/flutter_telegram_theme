@@ -75,9 +75,13 @@ abstract class _$AppRouter extends RootStackRouter {
       );
     },
     OpeningHoursRoute.name: (routeData) {
+      final args = routeData.argsAs<OpeningHoursRouteArgs>();
       return AutoRoutePage<dynamic>(
         routeData: routeData,
-        child: const OpeningHoursView(),
+        child: OpeningHoursView(
+          salon: args.salon,
+          key: args.key,
+        ),
       );
     },
     OtpRoute.name: (routeData) {
@@ -345,16 +349,40 @@ class NewReservationRoute extends PageRouteInfo<void> {
 
 /// generated route for
 /// [OpeningHoursView]
-class OpeningHoursRoute extends PageRouteInfo<void> {
-  const OpeningHoursRoute({List<PageRouteInfo>? children})
-      : super(
+class OpeningHoursRoute extends PageRouteInfo<OpeningHoursRouteArgs> {
+  OpeningHoursRoute({
+    required Salon salon,
+    Key? key,
+    List<PageRouteInfo>? children,
+  }) : super(
           OpeningHoursRoute.name,
+          args: OpeningHoursRouteArgs(
+            salon: salon,
+            key: key,
+          ),
           initialChildren: children,
         );
 
   static const String name = 'OpeningHoursRoute';
 
-  static const PageInfo<void> page = PageInfo<void>(name);
+  static const PageInfo<OpeningHoursRouteArgs> page =
+      PageInfo<OpeningHoursRouteArgs>(name);
+}
+
+class OpeningHoursRouteArgs {
+  const OpeningHoursRouteArgs({
+    required this.salon,
+    this.key,
+  });
+
+  final Salon salon;
+
+  final Key? key;
+
+  @override
+  String toString() {
+    return 'OpeningHoursRouteArgs{salon: $salon, key: $key}';
+  }
 }
 
 /// generated route for

@@ -74,7 +74,8 @@ const Color kPrimaryColor100 = Color(0xFFF7FBFA);
 const Color kPrimaryColor200 = Color(0xFFDEEDEB);
 const Color kPrimaryColor300 = Color(0xFFD3E7E4);
 const Color kPrimaryColorBrighterOld = Color(0xFFE3F6FA);
-const Color kPrimaryColorBrighter = Color(0xFFEFF5F6);
+const Color kPrimaryColorBrighter = kLightGreenColor;
+const Color kPrimaryColorDark = Color(0xFFAFFFCE);
 const Color kSecondaryColor = kDarkWhiteColor;
 const Color kBrownColor = Color(0xFF3F2305);
 const Color kBrownColorBrighter = Color(0xFFF2EAD3);
@@ -330,6 +331,14 @@ const BoxDecoration kLinearGradientDecoration = BoxDecoration(
   ),
 );
 
+const ShapeDecoration kInputDecoration = ShapeDecoration(
+  color: kInputBackgroundColor,
+  shape: RoundedRectangleBorder(
+    side: BorderSide(width: 1, color: kWhiteColor200),
+    borderRadius: kDefaultRadius,
+  ),
+);
+
 const BoxDecoration kCardTopCornerDecoration = BoxDecoration(
   borderRadius: BorderRadius.only(
     topLeft: Radius.circular(12),
@@ -392,7 +401,7 @@ const List<Country> kCountries = <Country>[
       'fa': 'عربستان سعودی',
       'yue': '沙地阿拉伯',
     },
-    // flag: "🇸🇦",
+// flag: "🇸🇦",
     flag: '',
     code: 'SA',
     dialCode: '966',
@@ -475,10 +484,10 @@ const EdgeInsets kScaffoldPadding = EdgeInsets.all(14);
 /// Map of all showcases in the application
 /// Key is page page name : Value is map of showcase id inside the page and if the user saw it or not
 const Map<String, Map<String, bool>> kShowCases = <String, Map<String, bool>>{
-  // AppointmentsHistory.name: <String, bool>{
-  //   'appointments_date_filter': false,
-  //   'appointments_status_filter': false,
-  // },
+// AppointmentsHistory.name: <String, bool>{
+//   'appointments_date_filter': false,
+//   'appointments_status_filter': false,
+// },
   ReservationManagementRoute.name: <String, bool>{
     'services_search': false,
     'services_sort': false,

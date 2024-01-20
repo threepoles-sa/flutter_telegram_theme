@@ -82,10 +82,37 @@ final class AppTheme {
       foregroundColor: kPrimaryColorBrighter,
     ),
 
+    expansionTileTheme: const ExpansionTileThemeData(
+      backgroundColor: kWhiteColor,
+      collapsedBackgroundColor: kWhiteColor,
+      iconColor: kPrimaryColor,
+      textColor: kPrimaryColor,
+      collapsedIconColor: kDarkWhiteColor500,
+      collapsedTextColor: kPrimaryColor,
+      shape: RoundedRectangleBorder(
+        borderRadius: kDefaultRadius,
+        side: BorderSide(
+          color: kGreenColor,
+        ),
+      ),
+      childrenPadding: EdgeInsets.all(12),
+      collapsedShape: RoundedRectangleBorder(
+        borderRadius: kDefaultRadius,
+        side: BorderSide(
+          color: kWhiteColor200,
+        ),
+      ),
+    ),
+
     cardTheme: const CardTheme(
-      shadowColor: Colors.transparent,
-      color: kPrimaryColorBrighter,
-      shape: RoundedRectangleBorder(borderRadius: kDefaultRadius),
+      shadowColor: kTransparent,
+      color: kWhiteColor,
+      elevation: 0,
+      margin: EdgeInsets.all(8),
+      shape: RoundedRectangleBorder(
+        borderRadius: kDefaultRadius,
+        side: BorderSide(color: kWhiteColor200, width: 1.0),
+      ),
     ),
 
     toggleButtonsTheme: const ToggleButtonsThemeData(
@@ -99,7 +126,7 @@ final class AppTheme {
     iconButtonTheme: IconButtonThemeData(
       style: ButtonStyle(
         overlayColor: MaterialStateColor.resolveWith(
-          (Set<MaterialState> states) => Colors.transparent,
+          (Set<MaterialState> states) => kTransparent,
         ),
         splashFactory: NoSplash.splashFactory,
       ),
@@ -107,14 +134,14 @@ final class AppTheme {
 
     elevatedButtonTheme: ElevatedButtonThemeData(
       style: ButtonStyle(
-        shadowColor: MaterialStateProperty.all(Colors.transparent),
+        shadowColor: MaterialStateProperty.all(kTransparent),
         minimumSize: MaterialStateProperty.all<Size>(
           const Size(double.infinity, kButtonHeight),
         ),
         shape: MaterialStateProperty.all<RoundedRectangleBorder>(
           RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(kRadius),
-            side: const BorderSide(color: Colors.transparent),
+            side: const BorderSide(color: kTransparent),
           ),
         ),
         backgroundColor: MaterialStateProperty.all<Color>(
@@ -129,7 +156,7 @@ final class AppTheme {
           ),
         ),
 
-        // shadowColor: MaterialStateProperty.all(Colors.transparent),
+        // shadowColor: MaterialStateProperty.all(kTransparent),
         //button color
         foregroundColor: MaterialStateProperty.all<Color>(
           Colors.white,
@@ -246,7 +273,7 @@ final class AppTheme {
           onSecondary: kDarkWhiteColor500,
           onError: kLightGrayColor,
           background: kLightGrayColor,
-          onBackground: Colors.transparent,
+          onBackground: kTransparent,
           surface: kLightGrayColor,
           onSurface: Colors.black,
         ),
@@ -272,7 +299,7 @@ final class AppTheme {
           ),
         ),
         cardTheme: const CardTheme(
-          shadowColor: Colors.transparent,
+          shadowColor: kTransparent,
           color: kDarkWhiteColor500,
           shape: RoundedRectangleBorder(borderRadius: kDefaultRadius),
         ),
@@ -281,13 +308,13 @@ final class AppTheme {
             shape: MaterialStateProperty.all<RoundedRectangleBorder>(
               RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(10.0),
-                side: const BorderSide(color: Colors.transparent),
+                side: const BorderSide(color: kTransparent),
               ),
             ),
             backgroundColor: MaterialStateProperty.all<Color>(
               kDarkWhiteColor500,
             ),
-            shadowColor: MaterialStateProperty.all(Colors.transparent),
+            shadowColor: MaterialStateProperty.all(kTransparent),
             //button color
             foregroundColor: MaterialStateProperty.all<Color>(
               Colors.white,
@@ -299,13 +326,13 @@ final class AppTheme {
             shape: MaterialStateProperty.all<RoundedRectangleBorder>(
               RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(10.0),
-                side: const BorderSide(color: Colors.transparent),
+                side: const BorderSide(color: kTransparent),
               ),
             ),
             backgroundColor: MaterialStateProperty.all<Color>(
               kDarkWhiteColor500,
             ),
-            shadowColor: MaterialStateProperty.all(Colors.transparent),
+            shadowColor: MaterialStateProperty.all(kTransparent),
             //button color
             foregroundColor: MaterialStateProperty.all<Color>(
               Colors.white,

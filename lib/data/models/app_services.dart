@@ -3,6 +3,7 @@ import 'package:salon_template/data/base/cache_base.dart';
 import 'package:salon_template/data/cache/app_settings_cache.dart';
 import 'package:salon_template/data/models/app_settings.dart';
 import 'package:salon_template/data/models/appointment_week_day.dart';
+import 'package:salon_template/data/models/period.dart';
 import 'package:salon_template/data/models/place_geometry.dart';
 import 'package:salon_template/data/models/salon.dart';
 import 'package:salon_template/data/models/service_type.dart';
@@ -74,7 +75,106 @@ class AppServicesImplementation extends AppServices {
         longitude: 46.7419865,
       ),
       specialists: <String>[],
-      weekDays: <WeekDay>[],
+      weekDays: <WeekDay>[
+        WeekDay(
+          index: 0,
+          name: 'sunday',
+          periods: <Period>[
+            Period(
+              from: DateTime(2021, 1, 1, 8, 30),
+              to: DateTime(2021, 1, 1, 13, 30),
+            ),
+            Period(
+              from: DateTime(2021, 1, 1, 15, 30),
+              to: DateTime(2021, 1, 1, 20, 30),
+            ),
+          ],
+        ),
+        WeekDay(
+          index: 1,
+          name: 'monday',
+          periods: <Period>[
+            Period(
+              from: DateTime(2021, 1, 1, 8, 30),
+              to: DateTime(2021, 1, 1, 13, 30),
+            ),
+            Period(
+              from: DateTime(2021, 1, 1, 15, 30),
+              to: DateTime(2021, 1, 1, 20, 30),
+            ),
+          ],
+        ),
+        WeekDay(
+          index: 2,
+          name: 'tuesday',
+          periods: <Period>[
+            Period(
+              from: DateTime(2021, 1, 1, 8, 30),
+              to: DateTime(2021, 1, 1, 13, 30),
+            ),
+            Period(
+              from: DateTime(2021, 1, 1, 15, 30),
+              to: DateTime(2021, 1, 1, 20, 30),
+            ),
+          ],
+        ),
+        WeekDay(
+          index: 3,
+          name: 'wednesday',
+          periods: <Period>[
+            Period(
+              from: DateTime(2021, 1, 1, 8, 30),
+              to: DateTime(2021, 1, 1, 13, 30),
+            ),
+            Period(
+              from: DateTime(2021, 1, 1, 15, 30),
+              to: DateTime(2021, 1, 1, 20, 30),
+            ),
+          ],
+        ),
+        WeekDay(
+          index: 4,
+          name: 'thursday',
+          periods: <Period>[
+            Period(
+              from: DateTime(2021, 1, 1, 8, 30),
+              to: DateTime(2021, 1, 1, 13, 30),
+            ),
+            Period(
+              from: DateTime(2021, 1, 1, 15, 30),
+              to: DateTime(2021, 1, 1, 20, 30),
+            ),
+          ],
+        ),
+        WeekDay(
+          index: 5,
+          name: 'friday',
+          periods: <Period>[
+            Period(
+              from: DateTime(2021, 1, 1, 8, 30),
+              to: DateTime(2021, 1, 1, 13, 30),
+            ),
+            Period(
+              from: DateTime(2021, 1, 1, 15, 30),
+              to: DateTime(2021, 1, 1, 20, 30),
+            ),
+          ],
+        ),
+        WeekDay(
+          index: 6,
+          name: 'saturday',
+          periods: <Period>[
+            Period(
+              from: DateTime(2021, 1, 1, 8, 30),
+              to: DateTime(2021, 1, 1, 13, 30),
+            ),
+            Period(
+              from: DateTime(2021, 1, 1, 15, 30),
+              to: DateTime(2021, 1, 1, 20, 30),
+            ),
+          ],
+        ),
+      ],
       appointmentWeekDays: <AppointmentWeekDay>[],
       commercialRegisterUrl:
           'https://img.freepik.com/free-vector/document-vector-colorful-design_341269-1262.jpg',
