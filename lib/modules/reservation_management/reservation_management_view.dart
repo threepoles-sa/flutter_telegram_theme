@@ -12,7 +12,6 @@ import 'package:salon_template/data/models/reservation.dart';
 import 'package:salon_template/data/models/specialist.dart';
 import 'package:salon_template/data/repositories/reservation_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
-import 'package:salon_template/global.dart';
 import 'package:salon_template/modules/reservation_management/cubit/reservation_management_cubit.dart';
 import 'package:salon_template/routes/app_router.dart';
 import 'package:salon_template/widgets/reservation_card.dart';
@@ -54,7 +53,6 @@ class ReservationManagementView extends StatelessWidget {
             builder: (BuildContext context, ReservationManagementState state) {
               final Map<String, List<Reservation>> dailyReservations =
                   state.dailyReservations;
-              logger.i('nuilding');
 
               return state.reservations.isEmpty
                   ? Padding(

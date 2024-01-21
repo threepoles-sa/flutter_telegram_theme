@@ -9,7 +9,6 @@ class OpeningHoursState extends Equatable {
   /// Value: list of invalid periods
   final Map<int, List<Period>>? crossedPeriods;
 
-
   /// Map of invalid periods
   /// Key: index of week day
   /// Value: list of invalid periods
@@ -32,7 +31,8 @@ class OpeningHoursState extends Equatable {
         requestStatus: requestStatus ?? this.requestStatus,
         weekDays: weekDays ?? this.weekDays,
         crossedPeriods: crossedPeriods ?? this.crossedPeriods,
-        startTimeErrorPeriods: startTimeErrorPeriods ?? this.startTimeErrorPeriods,
+        startTimeErrorPeriods:
+            startTimeErrorPeriods ?? this.startTimeErrorPeriods,
       );
 
   @override

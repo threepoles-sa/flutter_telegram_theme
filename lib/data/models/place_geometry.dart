@@ -77,37 +77,37 @@ class PlaceGeometry with _$PlaceGeometry {
       WeekDay(
         index: 0,
         name: LocaleKeys.sunday.tr(),
-        periods: <Period>[],
+        periods: const <Period>[],
       ),
       WeekDay(
         index: 1,
         name: LocaleKeys.monday.tr(),
-        periods: <Period>[],
+        periods: const <Period>[],
       ),
       WeekDay(
         index: 2,
         name: LocaleKeys.thursday.tr(),
-        periods: <Period>[],
+        periods: const <Period>[],
       ),
       WeekDay(
         index: 3,
         name: LocaleKeys.wednesday.tr(),
-        periods: <Period>[],
+        periods: const <Period>[],
       ),
       WeekDay(
         index: 4,
         name: LocaleKeys.tuesday.tr(),
-        periods: <Period>[],
+        periods: const <Period>[],
       ),
       WeekDay(
         index: 5,
         name: LocaleKeys.friday.tr(),
-        periods: <Period>[],
+        periods: const <Period>[],
       ),
       WeekDay(
         index: 6,
         name: LocaleKeys.saturday.tr(),
-        periods: <Period>[],
+        periods: const <Period>[],
       ),
     ];
 

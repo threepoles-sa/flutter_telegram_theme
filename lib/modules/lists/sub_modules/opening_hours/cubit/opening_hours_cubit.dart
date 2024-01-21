@@ -7,7 +7,6 @@ import 'package:salon_template/data/models/period.dart';
 import 'package:salon_template/data/models/request_status.dart';
 import 'package:salon_template/data/models/week_day.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
-import 'package:salon_template/global.dart';
 import 'package:salon_template/helper/custom_snack_bar.dart';
 
 part 'opening_hours_state.dart';
@@ -56,9 +55,6 @@ class OpeningHoursCubit extends Cubit<OpeningHoursState> {
     final WeekDay weekDay = weekDays[weekDayIndex];
     weekDay.periods[periodIndex] = period;
     weekDays[weekDayIndex] = weekDay;
-    logger.i(
-      'check different weekDay: ${weekDay == state.weekDays[weekDayIndex]}\nState: ${state.weekDays[weekDayIndex]}\nweekDay: ${weekDays[weekDayIndex]}',
-    );
 
     emit(state.copyWith(weekDays: weekDays));
   }
@@ -92,9 +88,6 @@ class OpeningHoursCubit extends Cubit<OpeningHoursState> {
         }
       }
     }
-
-    logger.i('crossedPeriods $crossedPeriods');
-    logger.i('startTimeErrorPeriods $startTimeErrorPeriods');
 
     if (crossedPeriods.isNotEmpty || startTimeErrorPeriods.isNotEmpty) {
       emit(
