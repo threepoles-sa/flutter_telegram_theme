@@ -9,7 +9,9 @@ import 'package:salon_template/data/models/period.dart';
 import 'package:salon_template/data/models/salon.dart';
 import 'package:salon_template/data/models/week_day.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
+import 'package:salon_template/global.dart';
 import 'package:salon_template/modules/lists/sub_modules/opening_hours/cubit/opening_hours_cubit.dart';
+import 'package:salon_template/widgets/indicator_button.dart';
 
 part './widget/opening_hour_card.dart';
 
@@ -29,15 +31,77 @@ class OpeningHoursView extends StatelessWidget {
           title: Text(LocaleKeys.opening_hours.tr()),
         ),
         body: BlocProvider<OpeningHoursCubit>(
-          create: (_) => OpeningHoursCubit(),
-          child: ListView(
+          create: (_) => OpeningHoursCubit(weekDay: salon.weekDays),
+          child: Stack(
             children: <Widget>[
-              ...salon.weekDays.map(
-                (WeekDay weekDay) => OpeningHourCard(
-                  weekDay: weekDay,
-                  onRemovePeriod: () {},
-                  onAddPeriod: () {},
-                  onStatusChanged: (bool? status) {},
+              BlocBuilder<OpeningHoursCubit, OpeningHoursState>(
+                buildWhen:
+                    (OpeningHoursState previous, OpeningHoursState current) =>
+                        previous.weekDays != current.weekDays ||
+                        previous.crossedPeriods != current.crossedPeriods ||
+                        previous.startTimeErrorPeriods !=
+                            current.startTimeErrorPeriods,
+                builder: (BuildContext context, OpeningHoursState state) =>
+                    SingleChildScrollView(
+                  child: Column(
+                    children: <Widget>[
+                      const SizedBox(height: 20),
+                      ...state.weekDays.map(
+                        (WeekDay weekDay) {
+                          final int weekDayIndex =
+                              state.weekDays.indexOf(weekDay);
+                          return OpeningHourCard(
+                            weekDay: weekDay,
+                            onRemovePeriod: (int periodIndex) =>
+                                context.read<OpeningHoursCubit>().removePeriod(
+                                      weekDayIndex: weekDayIndex,
+                                      periodIndex: periodIndex,
+                                    ),
+                            onAddPeriod: () => context
+                                .read<OpeningHoursCubit>()
+                                .addPeriod(
+                                  weekDayIndex,
+                                  weekDay.periods.isEmpty
+                                      ? Period(
+                                          from: DateTime.now(),
+                                          to: DateTime.now()
+                                              .add(const Duration(hours: 1)),
+                                        )
+                                      : Period(
+                                          from: weekDay.periods.last.to
+                                              .add(const Duration(hours: 1)),
+                                          to: weekDay.periods.last.from
+                                              .add(const Duration(hours: 1)),
+                                        ),
+                                ),
+                            onStatusChanged: (bool? status) =>
+                                context.read<OpeningHoursCubit>().changeStatus(
+                                      weekDayIndex,
+                                      !weekDay.isOpen,
+                                    ),
+                          );
+                        },
+                      ),
+                      const SizedBox(height: 120),
+                    ],
+                  ),
+                ),
+              ),
+
+              // Submit button
+              Padding(
+                padding:
+                    const EdgeInsets.symmetric(vertical: 20.0, horizontal: 8),
+                child: BlocBuilder<OpeningHoursCubit, OpeningHoursState>(
+                  builder: (BuildContext context, OpeningHoursState state) =>
+                      IndicatorButton(
+                    isLoading: state.requestStatus.isLoading,
+                    text: LocaleKeys.save_changes.tr(),
+                    alignment: Alignment.bottomCenter,
+                    onPressed: () async => await context
+                        .read<OpeningHoursCubit>()
+                        .submitForm(context: context),
+                  ),
                 ),
               ),
             ],

@@ -132,6 +132,19 @@ final class AppTheme {
       ),
     ),
 
+    switchTheme: SwitchThemeData(
+      materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+      thumbIcon:
+          const MaterialStatePropertyAll<Icon>(Icon(Icons.circle, size: 20)),
+      thumbColor: MaterialStateProperty.all<Color>(kWhiteColor),
+      overlayColor: MaterialStateProperty.all<Color>(kPrimaryColor),
+      trackColor: MaterialStateProperty.resolveWith(
+        (Set<MaterialState> states) => states.contains(MaterialState.selected)
+            ? kPrimaryColor
+            : kWhiteColor300,
+      ),
+    ),
+
     elevatedButtonTheme: ElevatedButtonThemeData(
       style: ButtonStyle(
         shadowColor: MaterialStateProperty.all(kTransparent),

@@ -2,24 +2,23 @@ part of '../opening_hours_view.dart';
 
 class OpeningHourCard extends StatelessWidget {
   final WeekDay weekDay;
-  final Function()? onRemovePeriod;
-  final Function()? onAddPeriod;
-  final Function(bool?)? onStatusChanged;
+  final Function(int) onRemovePeriod;
+  final Function() onAddPeriod;
+  final Function(bool?) onStatusChanged;
   final bool isExpanded;
 
   const OpeningHourCard({
     required this.weekDay,
+    required this.onRemovePeriod,
+    required this.onAddPeriod,
+    required this.onStatusChanged,
     super.key,
-    this.onRemovePeriod,
-    this.onAddPeriod,
-    this.onStatusChanged,
     this.isExpanded = false,
   });
 
   @override
   Widget build(BuildContext context) {
     final TextTheme textTheme = context.textTheme;
-    final bool isClosed = weekDay.periods.isEmpty;
     final String languageCode = context.languageCode;
 
     return Card(
@@ -31,71 +30,83 @@ class OpeningHourCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.center,
           children: <Widget>[
             // Day name and opening hours
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                Padding(
-                  padding: const EdgeInsets.only(top: 16.0, bottom: 8),
-                  child: Text(
-                    weekDay.name.tr(),
-                    style: textTheme.titleMedium,
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Padding(
+                    padding: const EdgeInsets.only(top: 16.0, bottom: 8),
+                    child: Text(
+                      weekDay.name.tr(),
+                      style: textTheme.titleMedium,
+                    ),
                   ),
-                ),
-                Text(
-                  isClosed
-                      ? LocaleKeys.closed.tr()
-                      : weekDay.periods
-                          .map(
-                            (Period e) =>
-                                '${e.from.formatDateToTime()} - ${e.to.formatDateToTime()}',
-                          )
-                          .join(' . '),
-                  style: textTheme.bodyLarge?.copyWith(
-                    color: kDarkWhiteColor400,
-                  ),
-                ),
-              ],
+                  weekDay.isOpen
+                      ? Text(
+                          weekDay.periods
+                              .map(
+                                (Period e) =>
+                                    '${e.from.formatDateToTime()} - ${e.to.formatDateToTime()}',
+                              )
+                              .join(' . '),
+                          overflow: TextOverflow.ellipsis,
+                          style: textTheme.bodyLarge?.copyWith(
+                            color: kDarkWhiteColor400,
+                          ),
+                        )
+                      : Text(
+                          LocaleKeys.closed.tr(),
+                          style: textTheme.bodyLarge?.copyWith(
+                            color: kRedColor,
+                          ),
+                        ),
+                ],
+              ),
             ),
 
             // Status switch
             Switch(
-              value: !isClosed,
+              value: weekDay.isOpen,
               onChanged: onStatusChanged,
             ),
           ],
         ),
         children: <Widget>[
           ...weekDay.periods.map(
-            (Period period) => Row(
-              crossAxisAlignment: CrossAxisAlignment.center,
-              mainAxisAlignment: MainAxisAlignment.center,
-              textBaseline: TextBaseline.ideographic,
-              children: <Widget>[
-                // From
-                Expanded(
-                  child: FieldContainer(
-                    text: period.from.formatDateToTime(),
+            (Period period) {
+              logger.i('$weekDay\n ${weekDay.periods.indexOf(period)}');
+              return Row(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                mainAxisAlignment: MainAxisAlignment.center,
+                textBaseline: TextBaseline.ideographic,
+                children: <Widget>[
+                  // From
+                  Expanded(
+                    child: FieldContainer(
+                      text: period.from.formatDateToTime(),
+                    ),
                   ),
-                ),
 
-                // To
-                Expanded(
-                  child: FieldContainer(
-                    text: period.to.formatDateToTime(),
+                  // To
+                  Expanded(
+                    child: FieldContainer(
+                      text: period.to.formatDateToTime(),
+                    ),
                   ),
-                ),
 
-                // Remove period
-                GestureDetector(
-                  behavior: HitTestBehavior.opaque,
-                  onTap: onRemovePeriod,
-                  child: const Icon(
-                    Icons.delete_outlined,
-                    color: kRedColor,
+                  // Remove period
+                  GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onTap: () =>
+                        onRemovePeriod(weekDay.periods.indexOf(period)),
+                    child: const Icon(
+                      Icons.delete_outlined,
+                      color: kRedColor,
+                    ),
                   ),
-                ),
-              ],
-            ),
+                ],
+              );
+            },
           ),
 
           // Add new period
@@ -137,7 +148,9 @@ class FieldContainer extends StatelessWidget {
           top: 0.0,
           bottom: 16.0,
         ),
-        padding: const EdgeInsets.symmetric(horizontal: 16.0, ),
+        padding: const EdgeInsets.symmetric(
+          horizontal: 16.0,
+        ),
         alignment: AlignmentDirectional.centerStart,
         child: Text(
           text,
