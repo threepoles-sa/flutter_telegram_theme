@@ -87,14 +87,14 @@ const Color kInputBackgroundColor = Color(0xFFF9F9F9);
 const ColorScheme kColorScheme = ColorScheme(
   brightness: Brightness.light,
   primary: kPrimaryColor,
-  onPrimary: Colors.white,
+  onPrimary: kWhiteColor,
   secondary: kPrimaryColor,
   onSecondary: kPrimaryColor,
   error: Colors.red,
-  onError: Colors.white,
-  background: Colors.white,
+  onError: kWhiteColor,
+  background: kWhiteColor,
   onBackground: Colors.transparent,
-  surface: Colors.white,
+  surface: kWhiteColor,
   onSurface: Colors.black,
 );
 
@@ -131,7 +131,7 @@ final TabBarProperties kTabBarProperties = TabBarProperties(
   background: Container(
     decoration: BoxDecoration(
       borderRadius: BorderRadius.circular(12.0),
-      color: Colors.white,
+      color: kWhiteColor,
       boxShadow: <BoxShadow>[
         BoxShadow(
           color: Colors.blueGrey.withOpacity(0.2),
@@ -143,14 +143,14 @@ final TabBarProperties kTabBarProperties = TabBarProperties(
   ),
 );
 final TabBarProperties kMainTabBarProperties = TabBarProperties(
-  // indicatorColor: Colors.white.withOpacity(0.7),
+  // indicatorColor: kWhiteColor.withOpacity(0.7),
   indicatorPadding: const EdgeInsets.only(bottom: 0, right: 16, left: 16),
   labelColor: kPrimaryColor,
-  unselectedLabelColor: Colors.white,
+  unselectedLabelColor: kWhiteColor,
   margin: const EdgeInsets.only(top: 12, left: 12, right: 12, bottom: 4),
   indicator: BoxDecoration(
     borderRadius: const BorderRadius.all(Radius.circular(16)),
-    color: Colors.white.withOpacity(0.8),
+    color: kWhiteColor.withOpacity(0.8),
   ),
 );
 const MaterialColor kPrimarySwatch = MaterialColor(0xFFF04E23, <int, Color>{
@@ -165,7 +165,7 @@ const MaterialColor kPrimarySwatch = MaterialColor(0xFFF04E23, <int, Color>{
   800: Color(0xFF16677a),
   900: Color(0xFF16677a),
 });
-const Color kCanvasColor = Colors.white;
+const Color kCanvasColor = kWhiteColor;
 const AppBarTheme kAppBarTheme = AppBarTheme(
   backgroundColor: kTransparent,
   elevation: 0,
@@ -216,7 +216,7 @@ const BoxDecoration kContainerDecoration = BoxDecoration(
   boxShadow: <BoxShadow>[
     BoxShadow(color: kTransparent),
   ],
-  color: Colors.white,
+  color: kWhiteColor,
 );
 
 const BoxDecoration kContainerBrightDecoration = BoxDecoration(

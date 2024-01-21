@@ -37,6 +37,7 @@ class BorderlessTextField extends StatelessWidget {
 
   final bool enabled;
   final String? initialValue;
+  final TextStyle? style;
 
   const BorderlessTextField({
     super.key,
@@ -61,6 +62,7 @@ class BorderlessTextField extends StatelessWidget {
     this.errorTextDirection,
     this.enabled = true,
     this.initialValue,
+    this.style,
   });
 
   @override
@@ -107,6 +109,7 @@ class BorderlessTextField extends StatelessWidget {
                     focusNode: focusNode,
                     obscureText: isTextObscure,
                     onEditingComplete: onEditingComplete,
+                    style: style,
                     decoration: InputDecoration(
                       border: InputBorder.none,
                       enabledBorder: InputBorder.none,

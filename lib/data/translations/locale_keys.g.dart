@@ -302,8 +302,8 @@ abstract class LocaleKeys {
   static const exit_app = 'exit_app';
   static const do_want_really_exit = 'do_want_really_exit';
   static const salon_settings = 'salon_settings';
-  static const force_select_service = 'force_select_service';
-  static const enable_enter_customer_info = 'enable_enter_customer_info';
+  static const enable_book_without_service = 'enable_book_without_service';
+  static const hide_enter_customer_info = 'hide_enter_customer_info';
   static const you_should_select_service = 'you_should_select_service';
   static const package = 'package';
   static const way_to_arrange_services = 'way_to_arrange_services';
@@ -581,4 +581,5 @@ abstract class LocaleKeys {
   static const change_password = 'change_password';
   static const save_changes = 'save_changes';
   static const storage_permission_denied = 'storage_permission_denied';
+  static const tax_percentage = 'tax_percentage';
 }

@@ -278,8 +278,8 @@
   "exit_app": "الخروج من التطبيق",
   "do_want_really_exit": "هل تريد حقًا الخروج من التطبيق؟",
   "salon_settings": "إعدادات الصالون",
-  "force_select_service": "امكانية الحجز دون تحديد خدمة",
-  "enable_enter_customer_info": "اخفاء خانة معلومات العميل عند انشاء حجز",
+  "enable_book_without_service": "امكانية الحجز دون تحديد خدمة",
+  "hide_enter_customer_info": "اخفاء خانة معلومات العميل عند انشاء حجز",
   "you_should_select_service": "للمتابعة ، يجب عليك تحديد خدمة واحدة على الأقل.",
   "package": "باقة",
   "way_to_arrange_services": "طريقة ترتيب الخدمات",
@@ -527,5 +527,6 @@
   "other_k": "أخرى",
   "change_password": "تغيير كلمة المرور",
   "save_changes": "حفظ التغييرات",
-  "storage_permission_denied": "تم رفض إذن التخزين"
+  "storage_permission_denied": "تم رفض إذن التخزين",
+  "tax_percentage": "نسبة الضريبة"
 }

@@ -30,9 +30,10 @@ Salon _$SalonFromJson(Map<String, dynamic> json) => Salon(
       isUserSetup: json['isUserSetup'] as bool,
       id: json['id'] as String?,
       birthday: json['birthday'] as String?,
-      salonSettings: (json['salonSettings'] as Map<String, dynamic>?)?.map(
-        (String k, e) => MapEntry(k, e as bool),
-      ),
+      disableCustomerInfoInput:
+          json['disableCustomerInfoInput'] as bool? ?? false,
+      enableBookWithoutService:
+          json['enableBookWithoutService'] as bool? ?? true,
     );
 
 Map<String, dynamic> _$SalonToJson(Salon instance) => <String, dynamic>{
@@ -49,5 +50,6 @@ Map<String, dynamic> _$SalonToJson(Salon instance) => <String, dynamic>{
       'lastOrder': instance.lastOrder,
       'isUserSetup': instance.isUserSetup,
       'birthday': instance.birthday,
-      'salonSettings': instance.salonSettings,
+      'disableCustomerInfoInput': instance.disableCustomerInfoInput,
+      'enableBookWithoutService': instance.enableBookWithoutService,
     };

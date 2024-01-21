@@ -117,9 +117,11 @@ final class AppTheme {
 
     toggleButtonsTheme: const ToggleButtonsThemeData(
       fillColor: kPrimaryColor,
-      borderRadius: BorderRadius.all(Radius.circular(10)),
+      splashColor: kTransparent,
+      highlightColor: kTransparent,
+      borderRadius: kDefaultRadius,
       constraints: BoxConstraints(
-        maxHeight: 80,
+        minWidth: 80,
       ),
     ),
 
@@ -308,7 +310,7 @@ final class AppTheme {
           fillColor: kDarkWhiteColor500,
           borderRadius: BorderRadius.all(Radius.circular(10)),
           constraints: BoxConstraints(
-            maxHeight: 80,
+            minWidth: 80,
           ),
         ),
         cardTheme: const CardTheme(

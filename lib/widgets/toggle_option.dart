@@ -19,15 +19,15 @@ class ToggleOption extends StatelessWidget {
     this.isSelected = false,
     super.key,
     this.activeColor = kPrimaryColor,
-    this.inactiveColor = kLightGrayColor,
+    this.inactiveColor = kWhiteColor,
     this.minWidth,
     this.enableBorder = false,
     this.borderRadius,
     this.margin = const EdgeInsets.symmetric(
       horizontal: 8.0,
     ),
-    this.activeTextColor = kBlackColor,
-    this.inactiveTextColor = kBlackColor,
+    this.activeTextColor = kWhiteColor,
+    this.inactiveTextColor = kDarkWhiteColor500,
   });
 
   @override
@@ -39,7 +39,7 @@ class ToggleOption extends StatelessWidget {
         decoration: BoxDecoration(
           color: isSelected ? activeColor : inactiveColor,
           borderRadius:
-              borderRadius ?? const BorderRadius.all(Radius.circular(10)),
+              borderRadius,
           border: enableBorder
               ? Border.all(color: isSelected ? kPrimaryColor : kLightGrayColor)
               : null,

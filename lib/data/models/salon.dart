@@ -1,6 +1,5 @@
 import 'package:flutter/foundation.dart';
 import 'package:json_annotation/json_annotation.dart';
-import 'package:salon_template/constants/app_strings.dart';
 import 'package:salon_template/data/models/appointment_week_day.dart';
 import 'package:salon_template/data/models/place_geometry.dart';
 import 'package:salon_template/data/models/specialist.dart';
@@ -23,7 +22,13 @@ class Salon {
   final int lastOrder;
   final bool isUserSetup;
   final String? birthday;
-  Map<String, bool>? salonSettings;
+  final bool disableCustomerInfoInput;
+  final bool enableBookWithoutService;
+  bool canSwitch;
+  String? switchPassword;
+  final double tax;
+  final bool autoCheckTax;
+  String? quickLoginDevice;
 
   Salon({
     required this.name,
@@ -39,14 +44,14 @@ class Salon {
     required this.isUserSetup,
     this.id,
     this.birthday,
-    Map<String, bool>? salonSettings,
-  }) {
-    this.salonSettings = salonSettings ??
-        <String, bool>{
-          AppStrings.disableCustomerInfoInputKey: false,
-          AppStrings.bookWithoutServiceKey: true,
-        };
-  }
+    this.disableCustomerInfoInput = false,
+    this.enableBookWithoutService = true,
+    this.canSwitch = false,
+    this.switchPassword,
+    this.tax = 0.0,
+    this.autoCheckTax = false,
+    this.quickLoginDevice,
+  });
 
   Salon copyWith({
     String? id,
@@ -62,7 +67,13 @@ class Salon {
     bool? isUserSetup,
     int? lastOrder,
     String? birthday,
-    Map<String, bool>? salonSettings,
+    bool? disableCustomerInfoInput,
+    bool? enableBookWithoutService,
+    bool? canSwitch,
+    String? switchPassword,
+    double? tax,
+    bool? autoCheckTax,
+    String? quickLoginDevice,
   }) =>
       Salon(
         id: id ?? this.id,
@@ -79,7 +90,15 @@ class Salon {
         isUserSetup: isUserSetup ?? this.isUserSetup,
         birthday: birthday ?? this.birthday,
         lastOrder: lastOrder ?? this.lastOrder,
-        salonSettings: salonSettings ?? this.salonSettings,
+        disableCustomerInfoInput:
+            disableCustomerInfoInput ?? this.disableCustomerInfoInput,
+        enableBookWithoutService:
+            enableBookWithoutService ?? this.enableBookWithoutService,
+        canSwitch: canSwitch ?? this.canSwitch,
+        switchPassword: switchPassword ?? this.switchPassword,
+        tax: tax ?? this.tax,
+        autoCheckTax: autoCheckTax ?? this.autoCheckTax,
+        quickLoginDevice: quickLoginDevice ?? this.quickLoginDevice,
       );
 
   Map<String, dynamic> toMap() => <String, dynamic>{
@@ -95,7 +114,15 @@ class Salon {
         'last_order': lastOrder,
         'is_user_setup': isUserSetup,
         'birthday': birthday,
-        'salon_settings': salonSettings,
+        'enable_book_without_service': enableBookWithoutService,
+        'disable_customer_info_input': disableCustomerInfoInput,
+        'appointment_week_days':
+            appointmentWeekDays?.map((e) => e.toJson()).toList() ?? [],
+        'can_switch': canSwitch,
+        'switch_password': switchPassword,
+        'tax': tax,
+        'auto_check_tax': autoCheckTax,
+        'quick_login_device': quickLoginDevice,
       };
 
   factory Salon.fromMap(
@@ -125,21 +152,19 @@ class Salon {
         ),
         isUserSetup: map?['is_user_setup'] ?? false,
         birthday: map?['birthday'],
-        salonSettings: map?['salon_settings'] != null
-            ? Map<String, bool>.from(map?['salon_settings'])
-            : null,
+        disableCustomerInfoInput: map?['disable_customer_info_input'] ?? false,
+        enableBookWithoutService: map?['enable_book_without_service'] ?? true,
+        canSwitch: map?['can_switch'] ?? false,
+        switchPassword: map?['switch_password'],
+        tax: map?['tax'] ?? 0.0,
+        autoCheckTax: map?['auto_check_tax'] ?? false,
+        quickLoginDevice: map?['quick_login_device'],
       );
 
   Map<String, dynamic> toJson() => _$SalonToJson(this);
 
   factory Salon.fromJson(Map<String, dynamic> source) =>
       _$SalonFromJson(source);
-
-  bool get enableBookWithoutService =>
-      salonSettings![AppStrings.bookWithoutServiceKey] ?? true;
-
-  bool get disableCustomerInfoInput =>
-      salonSettings![AppStrings.disableCustomerInfoInputKey] ?? false;
 
   @override
   String toString() =>
@@ -157,8 +182,19 @@ class Salon {
         other.isAvailable == isAvailable &&
         other.phoneNumber == phoneNumber &&
         other.placeGeometry == placeGeometry &&
-        other.salonSettings == salonSettings &&
+        other.enableBookWithoutService == enableBookWithoutService &&
+        other.disableCustomerInfoInput == disableCustomerInfoInput &&
         other.lastOrder == lastOrder &&
+        other.specialists == specialists &&
+        other.weekDays == weekDays &&
+        other.appointmentWeekDays == appointmentWeekDays &&
+        other.isUserSetup == isUserSetup &&
+        other.birthday == birthday &&
+        other.canSwitch == canSwitch &&
+        other.switchPassword == switchPassword &&
+        other.tax == tax &&
+        other.autoCheckTax == autoCheckTax &&
+        other.quickLoginDevice == quickLoginDevice &&
         listEquals(other.specialists, specialists) &&
         listEquals(other.weekDays, weekDays);
   }
@@ -172,6 +208,15 @@ class Salon {
       placeGeometry.hashCode ^
       specialists.hashCode ^
       lastOrder.hashCode ^
-      salonSettings.hashCode ^
-      weekDays.hashCode;
+      enableBookWithoutService.hashCode ^
+      disableCustomerInfoInput.hashCode ^
+      weekDays.hashCode ^
+      appointmentWeekDays.hashCode ^
+      isUserSetup.hashCode ^
+      birthday.hashCode ^
+      canSwitch.hashCode ^
+      switchPassword.hashCode ^
+      tax.hashCode ^
+      autoCheckTax.hashCode ^
+      quickLoginDevice.hashCode;
 }

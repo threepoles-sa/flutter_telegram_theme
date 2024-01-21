@@ -12,6 +12,9 @@ enum ServicesOrderOption {
   /// Order services by custom order (user defined)
   custom('custom');
 
+  bool get isMostSelling => this == ServicesOrderOption.mostSelling;
+  bool get isCustom => this == ServicesOrderOption.custom;
+
   const ServicesOrderOption(this.value);
 
   final String value;
