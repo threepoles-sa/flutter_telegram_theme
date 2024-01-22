@@ -45,7 +45,6 @@ class Service extends AbstractService with EquatableMixin {
 
   /// Check if the instance of [Service] empty.
   bool get isEmpty =>
-      id.isEmpty &&
       serviceTypeId.isEmpty &&
       nameAr.isEmpty &&
       nameEn.isEmpty &&
@@ -58,7 +57,7 @@ class Service extends AbstractService with EquatableMixin {
 
   Service copyWith({
     String? serviceTypeId,
-    String? id,
+    BigInt? id,
     String? nameEn,
     String? nameAr,
     double? price,

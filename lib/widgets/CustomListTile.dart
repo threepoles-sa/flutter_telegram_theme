@@ -15,22 +15,20 @@ class CustomListTile extends StatelessWidget {
   final Function()? onPress;
   final double elevation;
   final Color? elevationColor;
-  final int? leadingFlex;
-  final int? titleFlex;
   final double? leadingHeight;
   final double? leadingWidth;
   final double? titleHeight;
   final double? trailingHeight;
   final double? trailingWidth;
   final double? trailingMargin;
-  final EdgeInsets? padding;
-  final EdgeInsets? leadingPadding;
-  final EdgeInsets? titlePadding;
+  final EdgeInsetsGeometry padding;
+  final EdgeInsetsGeometry? leadingPadding;
+  final EdgeInsetsGeometry? titlePadding;
   final BorderRadius? borderRadius;
   final TextDirection? textDirection;
   final TextStyle? titleTextStyle;
   final TextStyle? subTitleTextStyle;
-  final Color? borderColor;
+  final Color borderColor;
   final Color? backgroundColor;
   final ImageProvider<Object>? image;
   final Alignment? titleAlignment;
@@ -43,7 +41,10 @@ class CustomListTile extends StatelessWidget {
     this.subTitle1,
     this.onPress,
     this.elevation = 0,
-    this.padding,
+    this.padding = const EdgeInsets.symmetric(
+      horizontal: 12,
+      vertical: 8,
+    ),
     this.borderRadius,
     this.textDirection,
     this.titlePadding,
@@ -58,11 +59,9 @@ class CustomListTile extends StatelessWidget {
     this.subTitle2,
     this.selected = false,
     this.selectable = true,
-    this.leadingFlex,
-    this.titleFlex,
     this.trailingMargin,
     this.topCorner,
-    this.borderColor,
+    this.borderColor = kCardBorderColor,
     this.backgroundColor,
     this.leadingPadding,
     this.image,
@@ -71,19 +70,16 @@ class CustomListTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    TextDirection? defaultTextDirection = Directionality.of(context);
+    final TextDirection textDirection = context.direction;
     final bool isLtr = context.isLtr;
-    if (textDirection != null) {
-      defaultTextDirection = textDirection;
-    }
 
     return selectable
         ? Directionality(
-            textDirection: defaultTextDirection ?? TextDirection.ltr,
+            textDirection: textDirection,
             child: GestureDetector(
               onTap: onPress ?? () {},
               child: Padding(
-                padding: padding ?? const EdgeInsets.all(8.0),
+                padding: padding,
                 child: Material(
                   color: backgroundColor,
                   shape: RoundedRectangleBorder(
@@ -100,7 +96,7 @@ class CustomListTile extends StatelessWidget {
                       Expanded(
                         flex: 1,
                         child: Stack(
-                          alignment: defaultTextDirection == TextDirection.ltr
+                          alignment: textDirection == TextDirection.ltr
                               ? Alignment.bottomRight
                               : Alignment.bottomLeft,
                           children: <Widget>[
@@ -177,8 +173,7 @@ class CustomListTile extends StatelessWidget {
                           ],
                         ),
                       ),
-                      Expanded(
-                        flex: titleFlex ?? 4,
+                      Flexible(
                         child: Stack(
                           alignment: titleAlignment ?? Alignment.center,
                           children: <Widget>[
@@ -236,7 +231,7 @@ class CustomListTile extends StatelessWidget {
                               ),
                             ),
                             if (trailing != null)
-                              defaultTextDirection == TextDirection.rtl
+                              textDirection == TextDirection.rtl
                                   ? Positioned(
                                       left: trailingMargin ?? 16,
                                       // top: 16,
@@ -264,7 +259,7 @@ class CustomListTile extends StatelessWidget {
                                       ),
                                     ),
                             if (topCorner != null)
-                              defaultTextDirection == TextDirection.rtl
+                              textDirection == TextDirection.rtl
                                   ? Positioned(
                                       left: 0,
                                       top: 0,
@@ -301,16 +296,16 @@ class CustomListTile extends StatelessWidget {
             ),
           )
         : Directionality(
-            textDirection: defaultTextDirection ?? TextDirection.ltr,
+            textDirection: textDirection,
             child: GestureDetector(
               onTap: onPress ?? () {},
               child: Padding(
-                padding: padding ?? const EdgeInsets.all(8.0),
+                padding: padding,
                 child: Material(
                   color: backgroundColor,
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(18),
-                    side: BorderSide(color: borderColor ?? kCardBorderColor),
+                    borderRadius: kDefaultRadius,
+                    side: BorderSide(color: borderColor),
                   ),
                   elevation: elevation,
                   shadowColor: elevationColor ?? Colors.transparent,
@@ -318,43 +313,18 @@ class CustomListTile extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.center,
                     children: <Widget>[
                       if (image != null)
-                        Expanded(
-                          flex: 1,
-                          child: Container(
-                            padding: const EdgeInsets.all(0),
-                            // height: leadingHeight ?? 70,
-                            constraints: BoxConstraints(
-                              maxHeight: leadingHeight ?? 120,
-                              minHeight: leadingHeight ?? 50,
-                            ),
-                            // height: leadingHeight ?? 100,
-                            child: ClipRRect(
-                              borderRadius: BorderRadius.horizontal(
-                                left: isLtr
-                                    ? const Radius.circular(18)
-                                    : Radius.zero,
-                                right: isLtr
-                                    ? Radius.zero
-                                    : const Radius.circular(18),
-                              ),
-                              child: Container(
-                                width: 100,
-                                decoration: BoxDecoration(
-                                  image: DecorationImage(
-                                    image: image!, // <-- BACKGROUND IMAGE
-                                    colorFilter: kImageDecorationColorFilter,
-                                    fit: BoxFit.cover,
-                                  ),
-                                ),
-                              ),
-                            ),
+                        Padding(
+                          padding: const EdgeInsetsDirectional.only(start: 8.0),
+                          child: CircleAvatar(
+                            radius: 22,
+                            backgroundColor: kWhiteColor200,
+                            backgroundImage: image!,
                           ),
                         ),
                       if (leading != null)
-                        Expanded(
-                          flex: leadingFlex ?? 2,
+                        Flexible(
                           child: Stack(
-                            alignment: defaultTextDirection == TextDirection.ltr
+                            alignment: textDirection == TextDirection.ltr
                                 ? Alignment.bottomRight
                                 : Alignment.bottomCenter,
                             children: <Widget>[
@@ -376,8 +346,7 @@ class CustomListTile extends StatelessWidget {
                             ],
                           ),
                         ),
-                      Expanded(
-                        flex: titleFlex ?? 4,
+                      Flexible(
                         child: Stack(
                           alignment: titleAlignment ?? Alignment.center,
                           children: <Widget>[
@@ -439,7 +408,7 @@ class CustomListTile extends StatelessWidget {
                               ),
                             ),
                             if (trailing != null)
-                              defaultTextDirection == TextDirection.rtl
+                              textDirection == TextDirection.rtl
                                   ? Positioned(
                                       left: trailingMargin ?? 16,
                                       // top: 16,
@@ -467,7 +436,7 @@ class CustomListTile extends StatelessWidget {
                                       ),
                                     ),
                             if (topCorner != null)
-                              defaultTextDirection == TextDirection.rtl
+                              textDirection == TextDirection.rtl
                                   ? Positioned(
                                       left: 0,
                                       top: 0,

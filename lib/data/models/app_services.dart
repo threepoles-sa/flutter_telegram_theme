@@ -22,6 +22,8 @@ abstract class AppServices {
   Salon? currentSalon;
   Specialist? currentSpecialist;
   bool isUserSpecialist = false;
+
+  /// Available services on the platform.
   List<ServiceType> stageServices = <ServiceType>[];
   late AppSettingsCache appSettingsCache;
   AppSettings appSettings = AppSettings();

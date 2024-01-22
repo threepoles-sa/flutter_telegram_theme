@@ -62,8 +62,8 @@ extension ServicesPackagesX on List<ServicesPackage> {
     }
   }
 
-  Map<String, int> getOrderMap() {
-    final Map<String, int> output = <String, int>{};
+  Map<BigInt, int> getOrderMap() {
+    final Map<BigInt, int> output = <BigInt, int>{};
 
     for (int i = 0; i < length; i++) {
       output[this[i].id] = i;

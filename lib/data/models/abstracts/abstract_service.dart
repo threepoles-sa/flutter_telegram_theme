@@ -1,5 +1,5 @@
 abstract class AbstractService {
-  final String id;
+  final BigInt id;
   String nameEn;
   String nameAr;
   double price;
