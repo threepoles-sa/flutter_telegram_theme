@@ -527,5 +527,12 @@
   "change_password": "Change password",
   "save_changes": "Save changes",
   "storage_permission_denied": "Storage permission denied",
-  "tax_percentage": "Tax percentage"
+  "tax_percentage": "Tax percentage",
+  "adding_new_service": "Adding new service",
+  "adding_new_package": "Adding new package",
+  "service_status": "Service status",
+  "determine_the_service": "Determine service",
+  "saving_changes": "Saving changes...",
+  "the_service": "The service",
+  "all_services": "All services"
 }

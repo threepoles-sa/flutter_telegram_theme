@@ -528,5 +528,12 @@
   "change_password": "تغيير كلمة المرور",
   "save_changes": "حفظ التغييرات",
   "storage_permission_denied": "تم رفض إذن التخزين",
-  "tax_percentage": "نسبة الضريبة"
+  "tax_percentage": "نسبة الضريبة",
+  "adding_new_service": "إضافة خدمة جديدة",
+  "adding_new_package": "إضافة باقة جديدة",
+  "service_status": "حالة الخدمة",
+  "determine_the_service": "حدد الخدمة",
+  "saving_changes": "جاري حفظ التعديلات...",
+  "the_service": "الخدمة",
+  "all_services": "جميع الخدمات"
 }

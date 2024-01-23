@@ -24,7 +24,14 @@ abstract class AppServices {
   bool isUserSpecialist = false;
 
   /// Available services on the platform.
-  List<ServiceType> stageServices = <ServiceType>[];
+  List<ServiceType> stageServices = <ServiceType>[
+    const ServiceType(id: 'id1', arName: 'خدمة1', enName: 'service1'),
+    const ServiceType(id: 'id2', arName: 'خدمة2', enName: 'service2'),
+    const ServiceType(id: 'id3', arName: 'خدمة3', enName: 'service3'),
+    const ServiceType(id: 'id4', arName: 'خدمة4', enName: 'service4'),
+    const ServiceType(id: 'id5', arName: 'خدمة5', enName: 'service5'),
+    const ServiceType(id: 'id6', arName: 'خدمة6', enName: 'service6'),
+  ];
   late AppSettingsCache appSettingsCache;
   AppSettings appSettings = AppSettings();
   UserPreferences userPreferences = const UserPreferences();

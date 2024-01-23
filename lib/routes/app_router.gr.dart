@@ -150,10 +150,32 @@ abstract class _$AppRouter extends RootStackRouter {
         child: const ReservationManagementView(),
       );
     },
+    ServiceEditingRoute.name: (routeData) {
+      final args = routeData.argsAs<ServiceEditingRouteArgs>();
+      return AutoRoutePage<dynamic>(
+        routeData: routeData,
+        child: ServiceEditingView(
+          availableServiceTypes: args.availableServiceTypes,
+          key: args.key,
+          service: args.service,
+        ),
+      );
+    },
     ServicesManagementRoute.name: (routeData) {
       return AutoRoutePage<dynamic>(
         routeData: routeData,
         child: const ServicesManagementView(),
+      );
+    },
+    ServicesPackageEditingRoute.name: (routeData) {
+      final args = routeData.argsAs<ServicesPackageEditingRouteArgs>();
+      return AutoRoutePage<dynamic>(
+        routeData: routeData,
+        child: ServicesPackageEditingView(
+          availableServices: args.availableServices,
+          key: args.key,
+          servicesPackage: args.servicesPackage,
+        ),
       );
     },
     SpecialistsManagementRoute.name: (routeData) {
@@ -600,6 +622,49 @@ class ReservationManagementRoute extends PageRouteInfo<void> {
 }
 
 /// generated route for
+/// [ServiceEditingView]
+class ServiceEditingRoute extends PageRouteInfo<ServiceEditingRouteArgs> {
+  ServiceEditingRoute({
+    required List<ServiceType> availableServiceTypes,
+    Key? key,
+    Service? service,
+    List<PageRouteInfo>? children,
+  }) : super(
+          ServiceEditingRoute.name,
+          args: ServiceEditingRouteArgs(
+            availableServiceTypes: availableServiceTypes,
+            key: key,
+            service: service,
+          ),
+          initialChildren: children,
+        );
+
+  static const String name = 'ServiceEditingRoute';
+
+  static const PageInfo<ServiceEditingRouteArgs> page =
+      PageInfo<ServiceEditingRouteArgs>(name);
+}
+
+class ServiceEditingRouteArgs {
+  const ServiceEditingRouteArgs({
+    required this.availableServiceTypes,
+    this.key,
+    this.service,
+  });
+
+  final List<ServiceType> availableServiceTypes;
+
+  final Key? key;
+
+  final Service? service;
+
+  @override
+  String toString() {
+    return 'ServiceEditingRouteArgs{availableServiceTypes: $availableServiceTypes, key: $key, service: $service}';
+  }
+}
+
+/// generated route for
 /// [ServicesManagementView]
 class ServicesManagementRoute extends PageRouteInfo<void> {
   const ServicesManagementRoute({List<PageRouteInfo>? children})
@@ -611,6 +676,50 @@ class ServicesManagementRoute extends PageRouteInfo<void> {
   static const String name = 'ServicesManagementRoute';
 
   static const PageInfo<void> page = PageInfo<void>(name);
+}
+
+/// generated route for
+/// [ServicesPackageEditingView]
+class ServicesPackageEditingRoute
+    extends PageRouteInfo<ServicesPackageEditingRouteArgs> {
+  ServicesPackageEditingRoute({
+    required List<Service> availableServices,
+    Key? key,
+    ServicesPackage? servicesPackage,
+    List<PageRouteInfo>? children,
+  }) : super(
+          ServicesPackageEditingRoute.name,
+          args: ServicesPackageEditingRouteArgs(
+            availableServices: availableServices,
+            key: key,
+            servicesPackage: servicesPackage,
+          ),
+          initialChildren: children,
+        );
+
+  static const String name = 'ServicesPackageEditingRoute';
+
+  static const PageInfo<ServicesPackageEditingRouteArgs> page =
+      PageInfo<ServicesPackageEditingRouteArgs>(name);
+}
+
+class ServicesPackageEditingRouteArgs {
+  const ServicesPackageEditingRouteArgs({
+    required this.availableServices,
+    this.key,
+    this.servicesPackage,
+  });
+
+  final List<Service> availableServices;
+
+  final Key? key;
+
+  final ServicesPackage? servicesPackage;
+
+  @override
+  String toString() {
+    return 'ServicesPackageEditingRouteArgs{availableServices: $availableServices, key: $key, servicesPackage: $servicesPackage}';
+  }
 }
 
 /// generated route for

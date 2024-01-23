@@ -3,6 +3,9 @@ import 'package:flutter/material.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:salon_template/data/models/reservation.dart';
 import 'package:salon_template/data/models/salon.dart';
+import 'package:salon_template/data/models/service.dart';
+import 'package:salon_template/data/models/service_type.dart';
+import 'package:salon_template/data/models/services_package.dart';
 import 'package:salon_template/data/models/specialist.dart';
 import 'package:salon_template/modules/app/intro_view.dart';
 import 'package:salon_template/modules/authentication/login/login_view.dart';
@@ -15,6 +18,8 @@ import 'package:salon_template/modules/lists/sub_modules/app_settings/app_settin
 import 'package:salon_template/modules/lists/sub_modules/opening_hours/opening_hours_view.dart';
 import 'package:salon_template/modules/lists/sub_modules/purchases/purchases_view.dart';
 import 'package:salon_template/modules/lists/sub_modules/services_management/services_management_view.dart';
+import 'package:salon_template/modules/lists/sub_modules/services_management/sub_module/service_editing/service_editing_view.dart';
+import 'package:salon_template/modules/lists/sub_modules/services_management/sub_module/services_package_editing/services_package_editing_view.dart';
 import 'package:salon_template/modules/lists/sub_modules/specialists_management/specialists_management_view.dart';
 import 'package:salon_template/modules/lists/sub_modules/switch_account/switch_account_view.dart';
 import 'package:salon_template/modules/navigation_bar/navigation_bar_view.dart';
@@ -162,6 +167,16 @@ class AppRouter extends _$AppRouter {
                 AutoRoute(
                   page: ServicesManagementRoute.page,
                   path: DeepLinks.servicesManagement,
+                  guards: <AutoRouteGuard>[CheckDataGuard()],
+                ),
+                AutoRoute(
+                  page: ServiceEditingRoute.page,
+                  path: DeepLinks.serviceEditing,
+                  guards: <AutoRouteGuard>[CheckDataGuard()],
+                ),
+                AutoRoute(
+                  page: ServicesPackageEditingRoute.page,
+                  path: DeepLinks.servicesPackageEditing,
                   guards: <AutoRouteGuard>[CheckDataGuard()],
                 ),
                 AutoRoute(

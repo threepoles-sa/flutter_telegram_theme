@@ -14,8 +14,7 @@ Salon _$SalonFromJson(Map<String, dynamic> json) => Salon(
       placeGeometry: json['placeGeometry'] == null
           ? null
           : PlaceGeometry.fromJson(
-              json['placeGeometry'] as Map<String, dynamic>,
-            ),
+              json['placeGeometry'] as Map<String, dynamic>),
       specialists: (json['specialists'] as List<dynamic>)
           .map((e) => e as String)
           .toList(),
@@ -34,6 +33,11 @@ Salon _$SalonFromJson(Map<String, dynamic> json) => Salon(
           json['disableCustomerInfoInput'] as bool? ?? false,
       enableBookWithoutService:
           json['enableBookWithoutService'] as bool? ?? true,
+      canSwitch: json['canSwitch'] as bool? ?? false,
+      switchPassword: json['switchPassword'] as String?,
+      tax: (json['tax'] as num?)?.toDouble() ?? 0.0,
+      autoCheckTax: json['autoCheckTax'] as bool? ?? false,
+      quickLoginDevice: json['quickLoginDevice'] as String?,
     );
 
 Map<String, dynamic> _$SalonToJson(Salon instance) => <String, dynamic>{
@@ -52,4 +56,9 @@ Map<String, dynamic> _$SalonToJson(Salon instance) => <String, dynamic>{
       'birthday': instance.birthday,
       'disableCustomerInfoInput': instance.disableCustomerInfoInput,
       'enableBookWithoutService': instance.enableBookWithoutService,
+      'canSwitch': instance.canSwitch,
+      'switchPassword': instance.switchPassword,
+      'tax': instance.tax,
+      'autoCheckTax': instance.autoCheckTax,
+      'quickLoginDevice': instance.quickLoginDevice,
     };

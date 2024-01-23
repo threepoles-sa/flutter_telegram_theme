@@ -15,6 +15,7 @@ class BorderlessTextField extends StatelessWidget {
   final String? Function(String?)? validator;
   final Function()? onFocus;
   final Function()? onEditingComplete;
+  final Function()? onTap;
   final TextInputAction? textInputAction;
   final FocusNode? focusNode;
   final bool isTextObscure;
@@ -51,6 +52,7 @@ class BorderlessTextField extends StatelessWidget {
     this.onChanged,
     this.validator,
     this.onEditingComplete,
+    this.onTap,
     this.onFocus,
     this.textInputAction,
     this.focusNode,
@@ -93,6 +95,7 @@ class BorderlessTextField extends StatelessWidget {
                     onFocus?.call();
                   },
                   child: TextFormField(
+                    key: initialValue == null ? null : Key(initialValue!),
                     controller: controller,
                     maxLength: maxLength,
                     keyboardType: keyboardType,
@@ -100,6 +103,7 @@ class BorderlessTextField extends StatelessWidget {
                     onChanged: onChanged,
                     enabled: enabled,
                     initialValue: initialValue,
+                    onTap: onTap,
                     validator: (String? value) {
                       final String? error = validator?.call(value);
                       return null;
