@@ -163,8 +163,18 @@ class _ServicesManagementViewState extends State<ServicesManagementView>
                 orderCount: 1,
                 services: <Service>[
                   Service(
-                    serviceTypeId: 'serviceTypeId1',
+                    serviceTypeId: 'serviceTypeId',
                     id: BigInt.from(1),
+                    nameEn: 'service',
+                    nameAr: 'خدمة',
+                    price: 10,
+                    orderCount: 1,
+                    imgUrl:
+                        'https://img.freepik.com/premium-vector/barbershop-logo-design_304830-106.jpg?w=826',
+                  ),
+                  Service(
+                    serviceTypeId: 'serviceTypeId1',
+                    id: BigInt.from(2),
                     nameEn: 'service1',
                     nameAr: 'خدمة1',
                     price: 10,
@@ -172,17 +182,9 @@ class _ServicesManagementViewState extends State<ServicesManagementView>
                   ),
                   Service(
                     serviceTypeId: 'serviceTypeId2',
-                    id: BigInt.from(2),
+                    id: BigInt.from(3),
                     nameEn: 'service2',
                     nameAr: 'خدمة2',
-                    price: 10,
-                    orderCount: 1,
-                  ),
-                  Service(
-                    serviceTypeId: 'serviceTypeId3',
-                    id: BigInt.from(3),
-                    nameEn: 'service3',
-                    nameAr: 'خدمة3',
                     price: 10,
                     orderCount: 1,
                   ),
@@ -229,8 +231,18 @@ class _ServicesManagementViewState extends State<ServicesManagementView>
                 orderCount: 1,
                 services: <Service>[
                   Service(
-                    serviceTypeId: 'serviceTypeId1',
+                    serviceTypeId: 'serviceTypeId',
                     id: BigInt.from(1),
+                    nameEn: 'service',
+                    nameAr: 'خدمة',
+                    price: 10,
+                    orderCount: 1,
+                    imgUrl:
+                        'https://img.freepik.com/premium-vector/barbershop-logo-design_304830-106.jpg?w=826',
+                  ),
+                  Service(
+                    serviceTypeId: 'serviceTypeId1',
+                    id: BigInt.from(2),
                     nameEn: 'service1',
                     nameAr: 'خدمة1',
                     price: 10,
@@ -238,17 +250,9 @@ class _ServicesManagementViewState extends State<ServicesManagementView>
                   ),
                   Service(
                     serviceTypeId: 'serviceTypeId2',
-                    id: BigInt.from(2),
+                    id: BigInt.from(3),
                     nameEn: 'service2',
                     nameAr: 'خدمة2',
-                    price: 10,
-                    orderCount: 1,
-                  ),
-                  Service(
-                    serviceTypeId: 'serviceTypeId3',
-                    id: BigInt.from(3),
-                    nameEn: 'service3',
-                    nameAr: 'خدمة3',
                     price: 10,
                     orderCount: 1,
                   ),
@@ -648,15 +652,18 @@ class _ServicesManagementViewState extends State<ServicesManagementView>
                                                                           },
                                                                         ),
                                                               onPress: () {
-                                                                // if (!isUserSpecialist) {
-                                                                //   controller
-                                                                //       .openServicesPackageSheet(
-                                                                //       context,
-                                                                //       servicesGroup:
-                                                                //       ServicesGroup.fromMap(
-                                                                //           serviceGroup
-                                                                //               .toMap()));
-                                                                // }
+                                                                if (!isUserSpecialist) {
+                                                                  appRouter
+                                                                      .push(
+                                                                    ServicesPackageEditingRoute(
+                                                                      availableServices:
+                                                                          state
+                                                                              .selectedServices,
+                                                                      servicesPackage:
+                                                                          servicePackage,
+                                                                    ),
+                                                                  );
+                                                                }
                                                               },
                                                               leadingHeight: 80,
                                                               image:

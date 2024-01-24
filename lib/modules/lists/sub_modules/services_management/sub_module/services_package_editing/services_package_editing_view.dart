@@ -49,6 +49,11 @@ class ServicesPackageEditingView extends StatelessWidget {
       text: servicesPackage?.nameEn,
     );
 
+    final TextStyle? tableBodyTextStyle = textTheme.titleMedium?.copyWith(
+      color: kDarkWhiteColor500,
+      fontWeight: FontWeight.w400,
+    );
+
     return Container(
       decoration: kLinearGradientDecorationBrighter,
       child: Scaffold(
@@ -63,17 +68,17 @@ class ServicesPackageEditingView extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 12),
           child: BlocProvider<ServicesPackageEditingCubit>(
             create: (BuildContext context) => ServicesPackageEditingCubit(
-                // image: servicesPackage?.imgUrl,
-                // serviceType: availableServiceTypes.firstWhereOrNull(
-                //   (ServiceType element) =>
-                //       element.id == servicesPackage?.serviceTypeId,
-                // ),
-                // price: servicesPackage?.price,
-                // isActive: servicesPackage?.enabled ?? true,
-                ),
+              arName: servicesPackage?.nameAr,
+              enName: servicesPackage?.nameEn,
+              image: servicesPackage?.imgUrl,
+              services: servicesPackage?.services,
+              price: servicesPackage?.price,
+              isActive: servicesPackage?.enabled ?? true,
+            ),
             child: Stack(
               children: <Widget>[
                 SingleChildScrollView(
+                  padding: const EdgeInsets.only(bottom: 120),
                   child: Column(
                     children: <Widget>[
                       // 1- Service image
@@ -308,10 +313,21 @@ class ServicesPackageEditingView extends StatelessWidget {
                                   GestureDetector(
                                     onTap: () {
                                       final List<Service> selectedServices =
-                                          state.services ?? <Service>[];
+                                          state.services?.toList() ??
+                                              <Service>[];
                                       CustomBottomSheet.show(
                                         context,
+                                        title: LocaleKeys.all_services.tr(),
                                         height: size.height * 0.8,
+                                        confirmText:
+                                            LocaleKeys.confirm_adding.tr(),
+                                        onConfirm: () {
+                                          context
+                                              .read<
+                                                  ServicesPackageEditingCubit>()
+                                              .setServices(selectedServices);
+                                          Navigator.pop(context);
+                                        },
                                         widget: SizedBox(
                                           height: size.height * 0.8,
                                           child: StatefulBuilder(
@@ -331,7 +347,8 @@ class ServicesPackageEditingView extends StatelessWidget {
                                                         Padding(
                                                       padding: const EdgeInsets
                                                           .symmetric(
-                                                          vertical: 8.0),
+                                                        vertical: 8.0,
+                                                      ),
                                                       child: ListTile(
                                                         title: Text(
                                                           service.getName(
@@ -356,21 +373,26 @@ class ServicesPackageEditingView extends StatelessWidget {
                                                               MainAxisSize.min,
                                                           children: <Widget>[
                                                             Checkbox(
-                                                              value: selectedServices
-                                                                  .contains(
-                                                                      service),
-                                                              onChanged: (bool?
-                                                                  value) {
+                                                              value:
+                                                                  selectedServices
+                                                                      .contains(
+                                                                service,
+                                                              ),
+                                                              onChanged: (
+                                                                bool? value,
+                                                              ) {
                                                                 setState(() {
                                                                   if (value ==
                                                                       true) {
                                                                     selectedServices
                                                                         .add(
-                                                                            service);
+                                                                      service,
+                                                                    );
                                                                   } else {
                                                                     selectedServices
                                                                         .remove(
-                                                                            service);
+                                                                      service,
+                                                                    );
                                                                   }
                                                                 });
                                                               },
@@ -437,30 +459,54 @@ class ServicesPackageEditingView extends StatelessWidget {
                                 ],
                               ),
 
-                              if (state.services != null)
-                                ListView(
-                                  children: state.services!
-                                      .map(
-                                        (Service service) => ListTile(
-                                          title: Text(
-                                            service.getName(languageCode),
-                                            style: textTheme.titleMedium,
-                                          ),
-                                          subtitle:
-                                              Text(service.price.toString()),
-                                          trailing: CircleAvatar(
-                                            radius: 20,
-                                            backgroundColor: kWhiteColor200,
-                                            backgroundImage: service.imgUrl ==
-                                                    null
-                                                ? kServicePlaceholder.image
-                                                : CachedNetworkImageProvider(
-                                                    service.imgUrl!,
+                              if (state.services != null &&
+                                  (state.services?.isNotEmpty ?? false))
+                                SizedBox(
+                                  height: 80,
+                                  child: ListView(
+                                    scrollDirection: Axis.horizontal,
+                                    padding: const EdgeInsets.only(top: 12),
+                                    children: state.services!
+                                        .map(
+                                          (Service service) => Padding(
+                                            padding: const EdgeInsets.symmetric(
+                                                horizontal: 6),
+                                            child: SizedBox(
+                                              width: 210,
+                                              height: 80,
+                                              child: ListTile(
+                                                title: Text(
+                                                  service.getName(languageCode),
+                                                  style: textTheme.titleMedium,
+                                                ),
+                                                subtitle: Text(
+                                                  service.price.toString(),
+                                                  style: textTheme.titleMedium
+                                                      ?.copyWith(
+                                                    color: kDarkWhiteColor400,
+                                                    fontWeight: FontWeight.w400,
                                                   ),
+                                                ),
+                                                isThreeLine: false,
+                                                leading: CircleAvatar(
+                                                  radius: 20,
+                                                  backgroundColor:
+                                                      kWhiteColor200,
+                                                  backgroundImage: service
+                                                              .imgUrl ==
+                                                          null
+                                                      ? kServicePlaceholder
+                                                          .image
+                                                      : CachedNetworkImageProvider(
+                                                          service.imgUrl!,
+                                                        ),
+                                                ),
+                                              ),
+                                            ),
                                           ),
-                                        ),
-                                      )
-                                      .toList(),
+                                        )
+                                        .toList(),
+                                  ),
                                 ),
                             ],
                           ),
@@ -484,15 +530,11 @@ class ServicesPackageEditingView extends StatelessWidget {
                                 mainAxisAlignment:
                                     MainAxisAlignment.spaceBetween,
                                 children: <Widget>[
-                                  Text(
-                                    LocaleKeys.basic_service_cost.tr(),
-                                    style: textTheme.titleMedium
-                                        ?.copyWith(color: kDarkWhiteColor500),
-                                  ),
+                                  Text(LocaleKeys.basic_service_cost.tr(),
+                                      style: tableBodyTextStyle),
                                   Text(
                                     '${state.services?.getTotalPrice() ?? '0.0'} ${LocaleKeys.sar.tr()}',
-                                    style: textTheme.titleMedium
-                                        ?.copyWith(color: kDarkWhiteColor500),
+                                    style: tableBodyTextStyle,
                                   ),
                                 ],
                               ),
@@ -502,13 +544,11 @@ class ServicesPackageEditingView extends StatelessWidget {
                                 children: <Widget>[
                                   Text(
                                     LocaleKeys.discount.tr(),
-                                    style: textTheme.titleMedium
-                                        ?.copyWith(color: kDarkWhiteColor500),
+                                    style: tableBodyTextStyle,
                                   ),
                                   Text(
                                     '${(state.services?.getTotalPrice() ?? 0) - (state.price ?? 0)} ${LocaleKeys.sar.tr()}',
-                                    style: textTheme.titleMedium
-                                        ?.copyWith(color: kDarkWhiteColor500),
+                                    style: tableBodyTextStyle,
                                   ),
                                 ],
                               ),
@@ -660,7 +700,9 @@ class ServicesPackageEditingView extends StatelessWidget {
                       Padding(
                     padding: const EdgeInsets.only(bottom: 16.0),
                     child: IndicatorButton(
-                      onPressed: () {},
+                      onPressed: () => context
+                          .read<ServicesPackageEditingCubit>()
+                          .submit(context: context),
                       alignment: Alignment.bottomCenter,
                       isLoading: state.requestStatus.isLoading,
                       text: state.requestStatus.isLoading

@@ -537,5 +537,7 @@
   "all_services": "All services",
   "adding_service": "Adding service",
   "basic_service_cost": "Basic service cost",
-  "total_value": "Total value"
+  "total_value": "Total value",
+  "confirm_adding": "Confirm adding",
+  "please_enter_package_name_in_ar_or_en": "Please enter package name in Arabic or English"
 }

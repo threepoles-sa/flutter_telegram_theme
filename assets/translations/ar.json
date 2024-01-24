@@ -538,5 +538,7 @@
   "all_services": "جميع الخدمات",
   "adding_service": "إضافة خدمة",
   "basic_service_cost": "تكلفة الخدمة الأساسية",
-  "total_value": "القيمة الإجمالية"
+  "total_value": "القيمة الإجمالية",
+  "confirm_adding": "تأكيد الإضافة",
+  "please_enter_package_name_in_ar_or_en": "الرجاء إدخال اسم الباقة باللغة العربية أو الإنجليزية"
 }

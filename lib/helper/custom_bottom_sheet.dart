@@ -90,11 +90,14 @@ class CustomBottomSheet {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: <Widget>[
                       if (title != null)
-                        SheetHeader(
-                          title: title,
-                          onCancel: onCancel,
-                          cancelText: cancelText,
-                          actionPadding: actionPadding,
+                        Container(
+                          color: kWhiteColor,
+                          child: SheetHeader(
+                            title: title,
+                            onCancel: onCancel,
+                            cancelText: cancelText,
+                            actionPadding: actionPadding,
+                          ),
                         ),
                       Expanded(child: widget),
                     ],

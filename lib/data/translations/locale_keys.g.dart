@@ -541,5 +541,7 @@ abstract class  LocaleKeys {
   static const adding_service = 'adding_service';
   static const basic_service_cost = 'basic_service_cost';
   static const total_value = 'total_value';
+  static const confirm_adding = 'confirm_adding';
+  static const please_enter_package_name_in_ar_or_en = 'please_enter_package_name_in_ar_or_en';
 
 }
