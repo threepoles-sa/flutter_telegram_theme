@@ -26,7 +26,6 @@ class User with _$User {
     String? nationality,
     String? imgUrl,
     bool? isSpecialist,
-
   }) = _User;
 
   factory User.fromJson(Map<String, Object?> json) => _$UserFromJson(json);

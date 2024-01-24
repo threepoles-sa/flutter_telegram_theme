@@ -245,11 +245,12 @@ class ReservationConfirmView extends StatelessWidget {
                               CircleAvatar(
                                 radius: 28,
                                 backgroundColor: kWhiteColor100,
-                                backgroundImage: specialist.imgUrl?.isBlank ?? true
-                                    ? kServicePlaceholder.image
-                                    : CachedNetworkImageProvider(
-                                        specialist.imgUrl!,
-                                      ),
+                                backgroundImage:
+                                    specialist.imgUrl?.isBlank ?? true
+                                        ? kServicePlaceholder.image
+                                        : CachedNetworkImageProvider(
+                                            specialist.imgUrl!,
+                                          ),
                               ),
 
                               // Name & position

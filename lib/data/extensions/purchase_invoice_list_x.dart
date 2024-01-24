@@ -77,8 +77,7 @@ extension PurchasesInvoiceListX on List<Purchase> {
             if (!purchase.isCanceled) {
               // Get the specialist of the purchase
               final dynamic user = specialistList.firstWhereOrNull(
-                    (User specialist) =>
-                        specialist.id == purchase.forWhoId,
+                    (User specialist) => specialist.id == purchase.forWhoId,
                   ) ??
                   salon;
 
@@ -122,8 +121,11 @@ extension PurchasesInvoiceListX on List<Purchase> {
     specialistList
         .where((User element) => !specialistDetails.containsKey(element))
         .forEach(
-          (User specialist) => specialistDetails[specialist] =
-              <String, double>{'total': 0, 'credit': 0, 'cash': 0},
+          (User specialist) => specialistDetails[specialist] = <String, double>{
+            'total': 0,
+            'credit': 0,
+            'cash': 0
+          },
         );
 
     /*

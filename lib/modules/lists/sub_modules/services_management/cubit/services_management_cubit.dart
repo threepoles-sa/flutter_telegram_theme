@@ -98,7 +98,8 @@ class ServicesManagementCubit extends Cubit<ServicesManagementState> {
     newSelectedServicePackages.insert(index, servicePackage);
 
     final AppSettings newAppSettings = appServices.appSettings.copyWith(
-        servicePackageOrder: newSelectedServicePackages.getOrderMap());
+      servicePackageOrder: newSelectedServicePackages.getOrderMap(),
+    );
 
     emit(state.copyWith(selectedServicePackages: newSelectedServicePackages));
 

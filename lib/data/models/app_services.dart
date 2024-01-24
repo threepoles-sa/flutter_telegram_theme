@@ -2,7 +2,6 @@ import 'package:salon_template/constants/app_strings.dart';
 import 'package:salon_template/data/base/cache_base.dart';
 import 'package:salon_template/data/cache/app_settings_cache.dart';
 import 'package:salon_template/data/models/app_settings.dart';
-import 'package:salon_template/data/models/app_settings_enumerate.dart';
 import 'package:salon_template/data/models/appointment_week_day.dart';
 import 'package:salon_template/data/models/period.dart';
 import 'package:salon_template/data/models/place_geometry.dart';
@@ -64,8 +63,7 @@ class AppServicesImplementation extends AppServices {
   AppServicesImplementation(CacheBase cacheBase) {
     appSettingsCache =
         AppSettingsCache(cacheBase, userId: user?.id ?? BigInt.one);
-    appSettings = appSettingsCache
-        .getAppSettings();
+    appSettings = appSettingsCache.getAppSettings();
 
     // TODO: Remove this in production
     user = User(
@@ -198,7 +196,8 @@ class AppServicesImplementation extends AppServices {
     this.user = user;
 
     // Updating user id in cache object
-    appSettingsCache = appSettingsCache.copyWith(userId: user.id ?? BigInt.zero);
+    appSettingsCache =
+        appSettingsCache.copyWith(userId: user.id ?? BigInt.zero);
 
     // Updating user data in app services
     OneSignalService.setUserData(phoneNumber: user.phoneNumber);

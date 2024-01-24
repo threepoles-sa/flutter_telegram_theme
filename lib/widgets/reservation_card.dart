@@ -1,3 +1,4 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:flutter/material.dart';
 import 'package:overflow_view/overflow_view.dart';
@@ -248,7 +249,7 @@ class ReservationCard extends StatelessWidget {
                                 backgroundColor: kWhiteColor100,
                                 backgroundImage: specialist.imgUrl.isBlank
                                     ? kPersonPlaceholder.image
-                                    : NetworkImage(
+                                    : CachedNetworkImageProvider(
                                         specialist.imgUrl!,
                                       ),
                               ),

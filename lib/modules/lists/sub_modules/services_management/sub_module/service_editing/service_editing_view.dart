@@ -257,7 +257,8 @@ class ServiceEditingView extends StatelessWidget {
                                                             padding:
                                                                 const EdgeInsetsDirectional
                                                                     .only(
-                                                                    end: 8.0),
+                                                              end: 8.0,
+                                                            ),
                                                             child: Text(
                                                               serviceType
                                                                   .getName(

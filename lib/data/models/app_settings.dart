@@ -110,8 +110,9 @@ class AppSettings {
         servicePackageCounter: Map<BigInt, int>.from(
           map['servicePackageCounter'] ?? <BigInt, int>{},
         ),
-        showcasesCheck:
-            Map<String, Map<String, bool>>.from(map['showcasesCheck']),
+        showcasesCheck: Map<String, Map<String, bool>>.from(
+          map['showcasesCheck'] ?? <String, Map<String, bool>>{},
+        ),
       );
 
 //</editor-fold>

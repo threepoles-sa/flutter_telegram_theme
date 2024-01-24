@@ -82,7 +82,7 @@ class Reservation extends Equatable {
   final String? clientName;
   final String? clientPhoneNumber;
 
-  bool get isCreatedBySalon => createdBy == salonId ;
+  bool get isCreatedBySalon => createdBy == salonId;
 
   bool isLate() => startTime.isBefore(DateTime.now());
 

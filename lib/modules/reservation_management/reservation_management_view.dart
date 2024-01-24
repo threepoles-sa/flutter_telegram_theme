@@ -243,11 +243,12 @@ class ReservationManagementView extends StatelessWidget {
                                             vertical: 8.0,
                                           ),
                                           child: ReservationCard(
-                                              appointment: dailyReservations[
-                                                  dayIndex]![i],
-                                              specialist: const User(
-                                                name: 'ahmed',
-                                              )),
+                                            appointment:
+                                                dailyReservations[dayIndex]![i],
+                                            specialist: const User(
+                                              name: 'ahmed',
+                                            ),
+                                          ),
                                         ),
                                         childCount:
                                             dailyReservations[dayIndex]!.length,

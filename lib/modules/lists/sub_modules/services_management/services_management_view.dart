@@ -37,32 +37,6 @@ class _ServicesManagementViewState extends State<ServicesManagementView>
     with TickerProviderStateMixin {
   late TabController tabController = TabController(length: 2, vsync: this);
 
-  TabBar tabBar(int index) => TabBar(
-        isScrollable: false,
-        controller: tabController,
-        indicatorSize: TabBarIndicatorSize.tab,
-        splashFactory: NoSplash.splashFactory,
-        overlayColor: MaterialStateProperty.all<Color>(kTransparent),
-        labelStyle: context.textTheme.titleMedium?.copyWith(
-          fontWeight: FontWeight.w400,
-        ),
-        unselectedLabelColor: kGrayColor,
-        indicatorColor: kGrayColor,
-        labelColor: kWhiteColor,
-        indicator: kContainerDecoration.copyWith(
-          color: kPrimaryColor,
-          borderRadius: BorderRadius.horizontal(
-            left: index == 1 ? const Radius.circular(kRadius) : Radius.zero,
-            right: index == 0 ? const Radius.circular(kRadius) : Radius.zero,
-          ),
-        ),
-        dividerColor: kTransparent,
-        tabs: <Widget>[
-          Tab(text: LocaleKeys.services.tr()),
-          Tab(text: LocaleKeys.services_packages.tr()),
-        ],
-      );
-
   Widget reorderLines(int index) => ReorderableDragStartListener(
         index: index,
         child: const Padding(
@@ -107,7 +81,7 @@ class _ServicesManagementViewState extends State<ServicesManagementView>
     const EdgeInsetsGeometry horizontalPadding =
         EdgeInsets.symmetric(horizontal: 12);
     final String languageCode = context.languageCode;
-
+    final bool isRtl = context.isRtl;
     final GlobalKey<State<StatefulWidget>> serviceGridKey = GlobalKey();
     final GlobalKey<State<StatefulWidget>> serviceGroupGridKey = GlobalKey();
 
@@ -116,6 +90,45 @@ class _ServicesManagementViewState extends State<ServicesManagementView>
     final BoxConstraints titleConstraints = BoxConstraints(
       maxWidth: size.width / 2,
     );
+
+    TabBar tabBar(int index) => TabBar(
+          isScrollable: false,
+          controller: tabController,
+          indicatorSize: TabBarIndicatorSize.tab,
+          splashFactory: NoSplash.splashFactory,
+          overlayColor: MaterialStateProperty.all<Color>(kTransparent),
+          labelStyle: context.textTheme.titleMedium?.copyWith(
+            fontWeight: FontWeight.w400,
+          ),
+          unselectedLabelColor: kGrayColor,
+          indicatorColor: kGrayColor,
+          labelColor: kWhiteColor,
+          indicator: kContainerDecoration.copyWith(
+            color: kPrimaryColor,
+            borderRadius: isRtl
+                ? BorderRadius.horizontal(
+                    left: index == 1
+                        ? const Radius.circular(kRadius)
+                        : Radius.zero,
+                    right: index == 0
+                        ? const Radius.circular(kRadius)
+                        : Radius.zero,
+                  )
+                : BorderRadius.horizontal(
+                    left: index == 1
+                        ? Radius.zero
+                        : const Radius.circular(kRadius),
+                    right: index == 0
+                        ? Radius.zero
+                        : const Radius.circular(kRadius),
+                  ),
+          ),
+          dividerColor: kTransparent,
+          tabs: <Widget>[
+            Tab(text: LocaleKeys.services.tr()),
+            Tab(text: LocaleKeys.services_packages.tr()),
+          ],
+        );
 
     return Container(
       decoration: kLinearGradientDecorationBrighter,

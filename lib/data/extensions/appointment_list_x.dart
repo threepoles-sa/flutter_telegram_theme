@@ -106,8 +106,7 @@ extension AppointmentListX on List<Reservation> {
           // Get the specialist of the appointment
           User specialist = specialistList
               .where(
-                (User specialist) =>
-                    specialist.id == appointment.specialistId,
+                (User specialist) => specialist.id == appointment.specialistId,
               )
               .first;
 

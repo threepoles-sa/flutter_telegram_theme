@@ -105,7 +105,7 @@ bool _isEmpty(value) {
   if (value is String) {
     return value.toString().trim().isEmpty;
   }
-  if(value == null) {
+  if (value == null) {
     return true;
   }
   if (value is Iterable || value is Map) {

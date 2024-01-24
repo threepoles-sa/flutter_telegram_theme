@@ -39,14 +39,18 @@ class ServiceEditingCubit extends Cubit<ServiceEditingState> {
   }) {
     // Validate the form.
     if (state.serviceType == null) {
-      CustomSnackBar.warning(context,
-          message: LocaleKeys.you_should_select_service.tr());
+      CustomSnackBar.warning(
+        context,
+        message: LocaleKeys.you_should_select_service.tr(),
+      );
       return;
     }
 
     if (state.price == null) {
-      CustomSnackBar.warning(context,
-          message: LocaleKeys.please_enter_the_service_price.tr());
+      CustomSnackBar.warning(
+        context,
+        message: LocaleKeys.please_enter_the_service_price.tr(),
+      );
       return;
     }
 

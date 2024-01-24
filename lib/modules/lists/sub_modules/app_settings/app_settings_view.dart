@@ -36,7 +36,7 @@ class AppSettingsView extends StatelessWidget {
     final bool isUserSpecialist = appServices.isUserSpecialist;
     final TextEditingController taxPercentageController =
         TextEditingController();
-    const rowPadding = EdgeInsets.only(
+    const EdgeInsets rowPadding = EdgeInsets.only(
       bottom: 16,
     );
 

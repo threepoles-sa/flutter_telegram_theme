@@ -1,3 +1,4 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flag/flag_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:salon_template/constants/app_constants.dart';
@@ -50,7 +51,7 @@ class SmallSpecialistCard extends StatelessWidget {
                     backgroundColor: kWhiteColor100,
                     backgroundImage: specialist.imgUrl == null
                         ? kPersonPlaceholder.image
-                        : NetworkImage(specialist.imgUrl!),
+                        : CachedNetworkImageProvider(specialist.imgUrl!),
                   ),
 
                   // Status

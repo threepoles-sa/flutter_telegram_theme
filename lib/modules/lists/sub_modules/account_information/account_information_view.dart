@@ -38,7 +38,8 @@ class AccountInformationView extends StatelessWidget {
   const AccountInformationView({
     required this.isUserSpecialist,
     required this.salon,
-    required this.user, super.key,
+    required this.user,
+    super.key,
   });
 
   @override
@@ -48,7 +49,7 @@ class AccountInformationView extends StatelessWidget {
     final StackRouter appRouter = context.appRouter;
     final ApiBaseHelper apiHelper = GetIt.I.get<ApiBaseHelper>();
     final TextEditingController nameController = TextEditingController(
-      text: isUserSpecialist ? user!.name : salon.name,
+      text: isUserSpecialist ? user.name : salon.name,
     );
     final TextEditingController phoneController = TextEditingController(
       text: (isUserSpecialist ? user.phoneNumber : salon.phoneNumber)

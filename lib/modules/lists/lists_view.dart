@@ -1,18 +1,15 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:cached_network_image/cached_network_image.dart';
-import 'package:country_picker/country_picker.dart' as country_picker;
 import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
-import 'package:salon_template/data/extensions/locale_x.dart';
 import 'package:salon_template/data/extensions/string_extension.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/models/salon.dart';
 import 'package:salon_template/data/models/user.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
-import 'package:salon_template/helper/language_helper.dart';
 import 'package:salon_template/routes/app_router.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -199,7 +196,7 @@ class ListsView extends StatelessWidget {
                       AccountInformationRoute(
                         isUserSpecialist: isUserSpecialist,
                         salon: salon,
-                        user: user!,
+                        user: user,
                       ),
                     ),
                     title: LocaleKeys.account_data.tr(),
@@ -334,41 +331,6 @@ class ListsView extends StatelessWidget {
                     title: LocaleKeys.sign_out.tr(),
                     textStyle: titleStyle.copyWith(color: kRedColor),
                     icon: Icons.logout_outlined,
-                  ),
-                ],
-              ),
-            ),
-
-            // TODO: Remove this when the app is ready. production
-            // Change app language
-            GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onTap: () async {
-                await LanguageHelper.updateLanguage(
-                  context: context,
-                  languageCode: context.locale.reversedLocale.languageCode,
-                );
-              },
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: <Widget>[
-                  Padding(
-                    padding: const EdgeInsetsDirectional.only(end: 6),
-                    child: Text(
-                      LocaleKeys.another_locale.tr(),
-                      style: textTheme.bodyLarge,
-                    ),
-                  ),
-
-                  // Locale icon
-                  Text(
-                    country_picker.Country.parse(
-                      'SA',
-                    ).flagEmoji,
-                    style: const TextStyle(
-                      fontSize: 20,
-                    ),
                   ),
                 ],
               ),

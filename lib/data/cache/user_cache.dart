@@ -12,8 +12,7 @@ class UserDataCache {
         jsonDecode(_cacheService.getString('user')),
       );
 
-  Future<void> putSpecialist(User user) async =>
-      _cacheService.putString(
+  Future<void> putSpecialist(User user) async => _cacheService.putString(
         'user',
         jsonEncode(user.toJson()),
       );
