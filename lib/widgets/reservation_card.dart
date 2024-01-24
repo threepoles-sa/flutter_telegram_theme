@@ -5,15 +5,16 @@ import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/extensions/date_time_x.dart';
 import 'package:salon_template/data/extensions/double_x.dart';
+import 'package:salon_template/data/extensions/string_extension.dart';
 import 'package:salon_template/data/models/reservation.dart';
 import 'package:salon_template/data/models/service.dart';
 import 'package:salon_template/data/models/services_package.dart';
-import 'package:salon_template/data/models/specialist.dart';
+import 'package:salon_template/data/models/user.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 
 class ReservationCard extends StatelessWidget {
   final Reservation appointment;
-  final Specialist specialist;
+  final User specialist;
   final Function()? onPress;
 
   const ReservationCard({
@@ -245,10 +246,10 @@ class ReservationCard extends StatelessWidget {
                               child: CircleAvatar(
                                 radius: 20,
                                 backgroundColor: kWhiteColor100,
-                                backgroundImage: specialist.imageUrl == null
+                                backgroundImage: specialist.imgUrl.isBlank
                                     ? kPersonPlaceholder.image
                                     : NetworkImage(
-                                        specialist.imageUrl!,
+                                        specialist.imgUrl!,
                                       ),
                               ),
                             ),

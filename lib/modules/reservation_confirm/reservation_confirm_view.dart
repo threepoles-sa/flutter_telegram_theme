@@ -9,10 +9,11 @@ import 'package:salon_template/data/base/api_base.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/extensions/date_time_x.dart';
 import 'package:salon_template/data/extensions/double_x.dart';
+import 'package:salon_template/data/extensions/string_extension.dart';
 import 'package:salon_template/data/models/abstracts/abstract_service.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/models/reservation.dart';
-import 'package:salon_template/data/models/specialist.dart';
+import 'package:salon_template/data/models/user.dart';
 import 'package:salon_template/data/repositories/reservation_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/modules/reservation_confirm/cubit/reservation_confirm_cubit.dart';
@@ -22,7 +23,7 @@ import 'package:salon_template/widgets/info_card.dart';
 @RoutePage()
 class ReservationConfirmView extends StatelessWidget {
   final Reservation reservation;
-  final Specialist specialist;
+  final User specialist;
 
   const ReservationConfirmView({
     required this.reservation,
@@ -41,10 +42,10 @@ class ReservationConfirmView extends StatelessWidget {
         final AppServices appServices = GetIt.I.get<AppServices>();
         return ReservationConfirmCubit(
           ReservationRepository(
-            apiBaseHelper: GetIt.I.get<ApiBaseHelper>(),
             salonId: appServices.salonId,
-            specialistId: appServices.currentSpecialist?.id,
-            isUserSpecialist: appServices.currentSpecialist != null,
+            userId: appServices.user?.id,
+            isUserSpecialist: appServices.isUserSpecialist,
+            apiBaseHelper: GetIt.I.get<ApiBaseHelper>(),
           ),
         );
       },
@@ -182,10 +183,10 @@ class ReservationConfirmView extends StatelessWidget {
                       CircleAvatar(
                         radius: 28,
                         backgroundColor: kWhiteColor100,
-                        backgroundImage: specialist.imageUrl == null
+                        backgroundImage: specialist.imgUrl == null
                             ? kPersonPlaceholder.image
                             : CachedNetworkImageProvider(
-                                specialist.imageUrl!,
+                                specialist.imgUrl!,
                               ),
                       ),
 
@@ -244,10 +245,10 @@ class ReservationConfirmView extends StatelessWidget {
                               CircleAvatar(
                                 radius: 28,
                                 backgroundColor: kWhiteColor100,
-                                backgroundImage: service.imgUrl == null
+                                backgroundImage: specialist.imgUrl?.isBlank ?? true
                                     ? kServicePlaceholder.image
                                     : CachedNetworkImageProvider(
-                                        specialist.imageUrl!,
+                                        specialist.imgUrl!,
                                       ),
                               ),
 

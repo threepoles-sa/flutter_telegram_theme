@@ -10,9 +10,9 @@ class PurchasesRepository extends AbstractRepository {
 
   PurchasesRepository({
     required super.apiBaseHelper,
-    required super.salonId,
-    required super.specialistId,
     required super.isUserSpecialist,
+    required super.userId,
+    required super.salonId,
   });
 
   /// Create new purchase.
@@ -57,8 +57,7 @@ class PurchasesRepository extends AbstractRepository {
       final Map<String, dynamic> response = await apiBaseHelper.get(
         purchasesEndpoint,
         queryParameters: <String, dynamic>{
-          'salon_id': salonId,
-          'specialist_id': specialistId,
+          'user_id': userId,
           'is_specialist': isUserSpecialist,
         },
       ).then(

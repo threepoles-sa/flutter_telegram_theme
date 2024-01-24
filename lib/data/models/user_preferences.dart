@@ -12,6 +12,7 @@ class UserPreferences with _$UserPreferences {
     @Default('ar') String language,
     @Default(kDefaultDateTimeFormat) String dateFormat,
     @Default(kDefaultTimeFormat) String timeFormat,
+    @Default(0) double extraFontSize,
   }) = _UserPreferences;
 
   factory UserPreferences.fromJson(Map<String, dynamic> json) =>

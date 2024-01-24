@@ -192,7 +192,7 @@ class InvoiceHelper {
               pw.Padding(
                 padding: const pw.EdgeInsets.only(bottom: 6),
                 child: pw.Text(
-                  invoiceData.specialist.name,
+                  invoiceData.user.name??'',
                   style: textStyle.copyWith(
                     font: mainFontExtraBold,
                     color: primaryColor,
@@ -907,7 +907,7 @@ class InvoiceHelper {
       case 'appointment_id':
         return invoiceData.appointment.reservationId.toString();
       case 'specialist_name':
-        return invoiceData.specialist.name;
+        return invoiceData.user.name;
       case 'finish_date':
         return DateTimeUtilities.formatDate(invoiceData.appointment.finishTime);
       case 'finish_time':

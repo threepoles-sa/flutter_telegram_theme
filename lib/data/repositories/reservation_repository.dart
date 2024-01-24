@@ -11,9 +11,9 @@ class ReservationRepository extends AbstractRepository {
 
   ReservationRepository({
     required super.apiBaseHelper,
-    required super.salonId,
     required super.isUserSpecialist,
-    super.specialistId,
+    required super.userId,
+    required super.salonId,
   });
 
   /// Returns a list of appointments for the current user either is a specialist or a user.
@@ -28,7 +28,6 @@ class ReservationRepository extends AbstractRepository {
         appointmentEndpoint,
         queryParameters: <String, dynamic>{
           'salon_id': salonId,
-          'specialist_id': specialistId,
           'is_specialist': isUserSpecialist,
         },
       ).then(

@@ -1,10 +1,10 @@
 extension StringExtension on String {
   /// Checks if data is null or blank (empty or only contains whitespace).
-  bool? get isBlank => _isEmpty(this);
+  bool get isBlank => _isEmpty(this);
 
   /// Capitalize each word inside string
   /// Example: your name => Your Name, your name => Your name
-  String get capitalize => isBlank!
+  String get capitalize => isBlank
       ? this
       : split(' ')
           .map(
@@ -15,7 +15,7 @@ extension StringExtension on String {
   /// Uppercase first letter inside string and let the others lowercase
   /// Example: your name => Your name
   String get capitalizeFirst =>
-      isBlank! ? this : this[0].toUpperCase() + substring(1).toLowerCase();
+      isBlank ? this : this[0].toUpperCase() + substring(1).toLowerCase();
 
   /// Remove all whitespace inside string
   /// Example: your name => yourname
@@ -97,16 +97,19 @@ extension StringExtension on String {
 
 extension NullStringX on String? {
   /// Checks if data is null or blank (empty or only contains whitespace).
-  bool? get isBlank => _isEmpty(this);
+  bool get isBlank => _isEmpty(this);
 }
 
 /// Checks if data is null or blank (empty or only contains whitespace).
-bool? _isEmpty(value) {
+bool _isEmpty(value) {
   if (value is String) {
     return value.toString().trim().isEmpty;
   }
+  if(value == null) {
+    return true;
+  }
   if (value is Iterable || value is Map) {
-    return value.isEmpty as bool?;
+    return value.isEmpty ?? true;
   }
   return false;
 }

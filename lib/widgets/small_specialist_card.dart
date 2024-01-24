@@ -2,10 +2,10 @@ import 'package:flag/flag_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
-import 'package:salon_template/data/models/specialist.dart';
+import 'package:salon_template/data/models/user.dart';
 
 class SmallSpecialistCard extends StatelessWidget {
-  final Specialist specialist;
+  final User specialist;
   final bool isSelected;
   final EdgeInsetsGeometry margin;
   final Function()? onTap;
@@ -48,9 +48,9 @@ class SmallSpecialistCard extends StatelessWidget {
                   CircleAvatar(
                     radius: 24,
                     backgroundColor: kWhiteColor100,
-                    backgroundImage: specialist.imageUrl == null
+                    backgroundImage: specialist.imgUrl == null
                         ? kPersonPlaceholder.image
-                        : NetworkImage(specialist.imageUrl!),
+                        : NetworkImage(specialist.imgUrl!),
                   ),
 
                   // Status
@@ -61,7 +61,8 @@ class SmallSpecialistCard extends StatelessWidget {
                       width: 14,
                       height: 14,
                       decoration: ShapeDecoration(
-                        color: specialist.active ? kGreenColor : kGrayColor,
+                        color:
+                            specialist.isActivated ? kGreenColor : kGrayColor,
                         shape: const OvalBorder(
                           side: BorderSide(width: 2, color: kWhiteColor),
                         ),
@@ -74,7 +75,7 @@ class SmallSpecialistCard extends StatelessWidget {
                     bottom: 4,
                     left: 0,
                     child: Flag.fromString(
-                      specialist.nationality,
+                      specialist.nationality ?? '',
                       width: 20,
                       height: 12,
                       fit: BoxFit.fill,
@@ -88,7 +89,7 @@ class SmallSpecialistCard extends StatelessWidget {
               Padding(
                 padding: const EdgeInsets.only(top: 6),
                 child: Text(
-                  specialist.name,
+                  specialist.name ?? '',
                   style:
                       context.textTheme.titleSmall?.copyWith(color: kGrayColor),
                 ),

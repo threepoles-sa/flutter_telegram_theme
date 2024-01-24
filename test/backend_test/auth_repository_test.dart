@@ -15,6 +15,7 @@ void main() {
       final ApiBaseHelper apiBaseHelper = ApiBaseHelper.light();
       authRepository = UserRepository(
         apiBaseHelper: apiBaseHelper,
+        userId: BigInt.one, salonId: BigInt.one,
       ); // Replace null with your implementation of apiBaseHelper
     });
 
@@ -48,7 +49,8 @@ void main() {
         // passwordConfirmation: passwordConfirmation,
         // email: email,
         name: name,
-        placeGeometry: PlaceGeometry(geohash: 'dsds', latitude: 24, longitude: 42),
+        placeGeometry:
+            PlaceGeometry(geohash: 'dsds', latitude: 24, longitude: 42),
         // salonName: salonName,
       );
 

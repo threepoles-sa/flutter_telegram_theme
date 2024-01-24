@@ -8,7 +8,7 @@ class SalonRepository extends AbstractRepository {
   SalonRepository({
     required super.apiBaseHelper,
     required super.salonId,
-    required super.specialistId,
+    required super.userId,
     required super.isUserSpecialist,
   });
 

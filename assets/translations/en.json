@@ -540,5 +540,6 @@
   "total_value": "Total value",
   "confirm_adding": "Confirm adding",
   "please_enter_package_name_in_ar_or_en": "Please enter package name in Arabic or English",
-  "please_enter_the_service_price": "Please enter the service price"
+  "please_enter_the_service_price": "Please enter the service price",
+  "enable_quick_login": "Enable quick login"
 }

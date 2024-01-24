@@ -22,8 +22,8 @@ abstract class _$AppRouter extends RootStackRouter {
         child: AccountInformationView(
           isUserSpecialist: args.isUserSpecialist,
           salon: args.salon,
+          user: args.user,
           key: args.key,
-          specialist: args.specialist,
         ),
       );
     },
@@ -206,16 +206,16 @@ class AccountInformationRoute
   AccountInformationRoute({
     required bool isUserSpecialist,
     required Salon salon,
+    required User user,
     Key? key,
-    Specialist? specialist,
     List<PageRouteInfo>? children,
   }) : super(
           AccountInformationRoute.name,
           args: AccountInformationRouteArgs(
             isUserSpecialist: isUserSpecialist,
             salon: salon,
+            user: user,
             key: key,
-            specialist: specialist,
           ),
           initialChildren: children,
         );
@@ -230,21 +230,21 @@ class AccountInformationRouteArgs {
   const AccountInformationRouteArgs({
     required this.isUserSpecialist,
     required this.salon,
+    required this.user,
     this.key,
-    this.specialist,
   });
 
   final bool isUserSpecialist;
 
   final Salon salon;
 
-  final Key? key;
+  final User user;
 
-  final Specialist? specialist;
+  final Key? key;
 
   @override
   String toString() {
-    return 'AccountInformationRouteArgs{isUserSpecialist: $isUserSpecialist, salon: $salon, key: $key, specialist: $specialist}';
+    return 'AccountInformationRouteArgs{isUserSpecialist: $isUserSpecialist, salon: $salon, user: $user, key: $key}';
   }
 }
 
@@ -555,7 +555,7 @@ class ReservationConfirmRoute
     extends PageRouteInfo<ReservationConfirmRouteArgs> {
   ReservationConfirmRoute({
     required Reservation reservation,
-    required Specialist specialist,
+    required User specialist,
     Key? key,
     List<PageRouteInfo>? children,
   }) : super(
@@ -583,7 +583,7 @@ class ReservationConfirmRouteArgs {
 
   final Reservation reservation;
 
-  final Specialist specialist;
+  final User specialist;
 
   final Key? key;
 

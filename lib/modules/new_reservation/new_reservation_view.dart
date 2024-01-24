@@ -20,7 +20,7 @@ import 'package:salon_template/data/models/place_geometry.dart';
 import 'package:salon_template/data/models/reservation.dart';
 import 'package:salon_template/data/models/service.dart';
 import 'package:salon_template/data/models/services_package.dart';
-import 'package:salon_template/data/models/specialist.dart';
+import 'package:salon_template/data/models/user.dart';
 import 'package:salon_template/data/repositories/reservation_repository.dart';
 import 'package:salon_template/data/repositories/services_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
@@ -62,12 +62,14 @@ class NewReservationView extends StatelessWidget {
           return NewReservationCubit(
             ReservationRepository(
               salonId: appServices.salonId,
-              specialistId: appServices.currentSpecialist?.id,
+              userId: appServices.user?.id,
               isUserSpecialist: appServices.isUserSpecialist,
               apiBaseHelper: GetIt.I.get<ApiBaseHelper>(),
             ),
             ServicesRepository(
               salonId: appServices.salonId,
+              userId: appServices.user?.id,
+              isUserSpecialist: appServices.isUserSpecialist,
               apiBaseHelper: GetIt.I.get<ApiBaseHelper>(),
             ),
           );
@@ -293,7 +295,7 @@ class NewReservationView extends StatelessWidget {
                         ),
                       ),
 
-                      // Specialist title
+                      // User title
                       Padding(
                         padding: widgetPadding,
                         child: RichText(
@@ -314,7 +316,7 @@ class NewReservationView extends StatelessWidget {
                         ),
                       ),
 
-                      // Specialist list
+                      // User list
                       SizedBox(
                         height: 110,
                         child: BlocBuilder<NewReservationCubit,
@@ -323,10 +325,9 @@ class NewReservationView extends StatelessWidget {
                             NewReservationState previous,
                             NewReservationState current,
                           ) =>
-                              previous.availableSpecialists !=
-                                  current.availableSpecialists ||
-                              previous.selectedSpecialist !=
-                                  current.selectedSpecialist,
+                              previous.availableUsers !=
+                                  current.availableUsers ||
+                              previous.selectedUser != current.selectedUser,
                           builder: (
                             BuildContext context,
                             NewReservationState state,
@@ -335,12 +336,10 @@ class NewReservationView extends StatelessWidget {
                             scrollDirection: Axis.horizontal,
                             padding: const EdgeInsets.symmetric(horizontal: 18),
                             children: <Widget>[
-                              for (Specialist specialist
-                                  in state.availableSpecialists)
+                              for (User specialist in state.availableUsers)
                                 SmallSpecialistCard(
                                   specialist: specialist,
-                                  isSelected:
-                                      state.selectedSpecialist == specialist,
+                                  isSelected: state.selectedUser == specialist,
                                   onTap: () => context
                                       .read<NewReservationCubit>()
                                       .onSelectSpecialist(specialist),
@@ -828,11 +827,11 @@ class NewReservationView extends StatelessWidget {
                               logger.i(state.isDone);
                               context.appRouter.push(
                                 ReservationConfirmRoute(
-                                  specialist: state.selectedSpecialist!,
+                                  specialist: state.selectedUser!,
                                   reservation: Reservation(
-                                    id: '',
-                                    reservationId: 1,
-                                    salonId: '',
+                                    id: BigInt.zero,
+                                    reservationId: BigInt.one,
+                                    salonId: BigInt.one,
                                     active: !state.isDone,
                                     salonImage: '',
                                     salonName: '',
@@ -842,7 +841,7 @@ class NewReservationView extends StatelessWidget {
                                       longitude: 0,
                                     ),
                                     closingCause: '',
-                                    specialistId: '',
+                                    specialistId: BigInt.one,
                                     totalPriceCredit: 0,
                                     totalPriceCash: 0,
                                     totalPrice: 0,
@@ -862,7 +861,7 @@ class NewReservationView extends StatelessWidget {
                                     paymentMethod: '',
                                     createdBy:
                                         GetIt.I.get<AppServices>().user?.id ??
-                                            '',
+                                            BigInt.zero,
                                   ),
                                 ),
                               );

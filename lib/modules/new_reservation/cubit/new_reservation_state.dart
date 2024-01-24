@@ -4,7 +4,7 @@ class NewReservationState extends Equatable {
   final RequestStatus moduleStatus;
   final RequestStatus requestStatus;
   final DateTime selectedTime;
-  final Specialist? selectedSpecialist;
+  final User? selectedUser;
   final List<Service> selectedServices;
   final List<ServicesPackage> selectedServicesPackages;
   final bool isClintDataEnabled;
@@ -17,13 +17,13 @@ class NewReservationState extends Equatable {
 
   final List<ServicesPackage> availableServicesPackages;
 
-  final List<Specialist> availableSpecialists;
+  final List<User> availableUsers;
 
   const NewReservationState({
     required this.selectedTime,
     this.moduleStatus = RequestStatus.initial,
     this.requestStatus = RequestStatus.initial,
-    this.selectedSpecialist,
+    this.selectedUser,
     this.selectedServices = const <Service>[],
     this.selectedServicesPackages = const <ServicesPackage>[],
     this.client,
@@ -31,28 +31,28 @@ class NewReservationState extends Equatable {
     this.isClintDataEnabled = false,
     this.availableServices = const <Service>[],
     this.availableServicesPackages = const <ServicesPackage>[],
-    this.availableSpecialists = const <Specialist>[],
+    this.availableUsers = const <User>[],
   });
 
   NewReservationState copyWith({
     RequestStatus? moduleStatus,
     RequestStatus? requestStatus,
     DateTime? selectedTime,
-    Specialist? selectedSpecialist,
+    User? selectedUser,
     List<Service>? selectedServices,
     List<ServicesPackage>? selectedServicesPackages,
     Client? client,
     bool? isDone,
     List<Service>? availableServices,
     List<ServicesPackage>? availableServicesPackages,
-    List<Specialist>? availableSpecialists,
+    List<User>? availableUsers,
     bool? isClintDataEnabled,
   }) =>
       NewReservationState(
         moduleStatus: moduleStatus ?? this.moduleStatus,
         requestStatus: requestStatus ?? this.requestStatus,
         selectedTime: selectedTime ?? this.selectedTime,
-        selectedSpecialist: selectedSpecialist ?? this.selectedSpecialist,
+        selectedUser: selectedUser ?? this.selectedUser,
         selectedServices: selectedServices ?? this.selectedServices,
         selectedServicesPackages:
             selectedServicesPackages ?? this.selectedServicesPackages,
@@ -61,7 +61,7 @@ class NewReservationState extends Equatable {
         availableServices: availableServices ?? this.availableServices,
         availableServicesPackages:
             availableServicesPackages ?? this.availableServicesPackages,
-        availableSpecialists: availableSpecialists ?? this.availableSpecialists,
+        availableUsers: availableUsers ?? this.availableUsers,
         isClintDataEnabled: isClintDataEnabled ?? this.isClintDataEnabled,
       );
 
@@ -70,7 +70,7 @@ class NewReservationState extends Equatable {
         moduleStatus,
         requestStatus,
         selectedTime,
-        selectedSpecialist,
+        selectedUser,
         selectedServices,
         selectedServicesPackages,
         client,
@@ -78,6 +78,6 @@ class NewReservationState extends Equatable {
         isClintDataEnabled,
         availableServices,
         availableServicesPackages,
-        availableSpecialists,
+        availableUsers,
       ];
 }

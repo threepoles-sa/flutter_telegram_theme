@@ -7,20 +7,40 @@ part of 'user.dart';
 // **************************************************************************
 
 _$UserImpl _$$UserImplFromJson(Map<String, dynamic> json) => _$UserImpl(
-      id: json['id'] as String?,
+      name: json['name'] as String,
+      id: json['id'] == null ? null : BigInt.parse(json['id'] as String),
+      salonId: json['salonId'] == null
+          ? null
+          : BigInt.parse(json['salonId'] as String),
+      email: json['email'] as String?,
+      password: json['password'] as String?,
+      canSwitch: json['canSwitch'] as bool? ?? false,
+      canQuickLogin: json['canQuickLogin'] as bool? ?? true,
+      isActivated: json['isActivated'] as bool? ?? true,
+      isSupervisor: json['isSupervisor'] as bool? ?? false,
       birthday: json['birthday'] as String?,
-      name: json['name'] as String?,
-      favoriteSalons: (json['favoriteSalons'] as List<dynamic>?)
-          ?.map((e) => e as String)
-          .toList(),
       phoneNumber: json['phoneNumber'] as String?,
+      aveTime: json['aveTime'] as int?,
+      nationality: json['nationality'] as String?,
+      imgUrl: json['imgUrl'] as String?,
+      isSpecialist: json['isSpecialist'] as bool?,
     );
 
 Map<String, dynamic> _$$UserImplToJson(_$UserImpl instance) =>
     <String, dynamic>{
-      'id': instance.id,
-      'birthday': instance.birthday,
       'name': instance.name,
-      'favoriteSalons': instance.favoriteSalons,
+      'id': instance.id?.toString(),
+      'salonId': instance.salonId?.toString(),
+      'email': instance.email,
+      'password': instance.password,
+      'canSwitch': instance.canSwitch,
+      'canQuickLogin': instance.canQuickLogin,
+      'isActivated': instance.isActivated,
+      'isSupervisor': instance.isSupervisor,
+      'birthday': instance.birthday,
       'phoneNumber': instance.phoneNumber,
+      'aveTime': instance.aveTime,
+      'nationality': instance.nationality,
+      'imgUrl': instance.imgUrl,
+      'isSpecialist': instance.isSpecialist,
     };

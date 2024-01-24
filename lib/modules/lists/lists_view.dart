@@ -10,7 +10,7 @@ import 'package:salon_template/data/extensions/locale_x.dart';
 import 'package:salon_template/data/extensions/string_extension.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/models/salon.dart';
-import 'package:salon_template/data/models/specialist.dart';
+import 'package:salon_template/data/models/user.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/language_helper.dart';
 import 'package:salon_template/routes/app_router.dart';
@@ -85,7 +85,7 @@ class ListsView extends StatelessWidget {
     );
     final AppServices appServices = GetIt.I.get<AppServices>();
     final bool isUserSpecialist = appServices.isUserSpecialist;
-    final Specialist? specialist = appServices.currentSpecialist;
+    final User user = appServices.user!;
     final Salon salon = appServices.currentSalon!;
     final StackRouter router = context.router;
 
@@ -120,10 +120,10 @@ class ListsView extends StatelessWidget {
                   radius: 36,
                   backgroundColor: kWhiteColor200,
                   backgroundImage: isUserSpecialist
-                      ? specialist?.imageUrl == null
+                      ? user.imgUrl == null
                           ? kPersonPlaceholder.image
                           : CachedNetworkImageProvider(
-                              specialist?.imageUrl ?? '',
+                              user.imgUrl ?? '',
                             )
                       : salon.imagePath.isEmpty
                           ? kPersonPlaceholder.image
@@ -139,7 +139,7 @@ class ListsView extends StatelessWidget {
                   vertical: 2,
                 ),
                 child: Text(
-                  isUserSpecialist ? specialist?.name ?? 'null' : salon.name,
+                  isUserSpecialist ? user.name ?? 'null' : salon.name,
                   style: textTheme.headlineSmall?.copyWith(
                     fontWeight: FontWeight.w500,
                   ),
@@ -155,7 +155,7 @@ class ListsView extends StatelessWidget {
                 ),
                 child: Text(
                   (isUserSpecialist
-                          ? specialist?.phoneNumber ?? '966000000000'
+                          ? user.phoneNumber ?? '966000000000'
                           : salon.phoneNumber)
                       .formatPhoneNumber,
                   textDirection: TextDirection.ltr,
@@ -199,7 +199,7 @@ class ListsView extends StatelessWidget {
                       AccountInformationRoute(
                         isUserSpecialist: isUserSpecialist,
                         salon: salon,
-                        specialist: specialist,
+                        user: user!,
                       ),
                     ),
                     title: LocaleKeys.account_data.tr(),

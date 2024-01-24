@@ -2,13 +2,14 @@ import 'package:salon_template/data/models/product.dart';
 import 'package:salon_template/data/models/supplier.dart';
 
 class Purchase {
-  final String? id;
-  final String salonId;
-  final String creatorId;
+  final BigInt? id;
+  final BigInt salonId;
+  final BigInt creatorId;
+  final BigInt forWhoId;
+  final String? sourceInvoiceId;
   final bool isCreatorSpecialist;
   final bool isForSpecialist;
-  final String forWhoId;
-  final String? sourceInvoiceId;
+
   final List<Product?> products;
   final Supplier? supplier;
   final double totalPriceCredit;
@@ -120,12 +121,12 @@ class Purchase {
       'Purchase{ id: $id, salonId: $salonId, creatorId: $creatorId, isCreatorSpecialist: $isCreatorSpecialist, isForSpecialist: $isForSpecialist, forWhoId: $forWhoId, sourceInvoiceId: $sourceInvoiceId, products: $products, supplier: $supplier, totalPriceCredit: $totalPriceCredit, totalPriceCash: $totalPriceCash, totalPrice: $totalPrice, actualPrice: $actualPrice, discount: $discount, totalTax: $totalTax, tax: $tax, paymentMethod: $paymentMethod, localInvoiceId: $localInvoiceId, createdAt: $createdAt, boughtAt: $boughtAt, isCanceled: $isCanceled, causeCancel: $causeCancel, categoryAr: $categoryAr, categoryEn: $categoryEn,}';
 
   Purchase copyWith({
-    String? id,
-    String? salonId,
-    String? creatorId,
+    BigInt? id,
+    BigInt? salonId,
+    BigInt? creatorId,
+    BigInt? forWhoId,
     bool? isCreatorSpecialist,
     bool? isForSpecialist,
-    String? forWhoId,
     String? sourceInvoiceId,
     List<Product>? products,
     Supplier? supplier,
@@ -200,12 +201,12 @@ class Purchase {
       };
 
   factory Purchase.fromMap(Map<String, dynamic> map) => Purchase(
-        id: map['id'] as String?,
-        salonId: map['salonId'] as String,
-        creatorId: map['creatorId'] as String,
+        id: BigInt.parse(map['id']),
+        salonId: BigInt.parse(map['salonId']),
+        creatorId: BigInt.parse(map['creatorId']),
+        forWhoId: BigInt.parse(map['forWhoId']),
         isCreatorSpecialist: map['isCreatorSpecialist'] as bool,
         isForSpecialist: map['isForSpecialist'] as bool,
-        forWhoId: map['forWhoId'] as String,
         sourceInvoiceId: map['sourceInvoiceId'] as String?,
         products: List<Product>.from(
           map['products']?.map((x) => Product.fromJson(x)),

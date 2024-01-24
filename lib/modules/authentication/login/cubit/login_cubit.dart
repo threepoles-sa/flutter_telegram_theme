@@ -33,7 +33,7 @@ class LoginCubit extends Cubit<LoginState> {
     emit(loginState);
 
     try {
-      const User user = User();
+      const User user = User(name: '');
       String? otpCode;
 
       // Login user.

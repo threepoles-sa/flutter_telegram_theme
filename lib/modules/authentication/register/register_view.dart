@@ -80,7 +80,12 @@ class RegisterView extends StatelessWidget {
     return Scaffold(
       body: BlocProvider<RegisterCubit>(
         create: (BuildContext context) => RegisterCubit(
-          UserRepository(apiBaseHelper: GetIt.I<ApiBaseHelper>()),
+          UserRepository(
+            apiBaseHelper: GetIt.I<ApiBaseHelper>(),
+            userId: BigInt.zero,
+            salonId: BigInt.zero,
+            isUserSpecialist: false,
+          ),
         ),
         child: Padding(
           padding: kScaffoldPadding,

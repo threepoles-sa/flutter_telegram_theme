@@ -71,8 +71,12 @@ class _LoginViewState extends State<LoginView> {
         padding: kScaffoldPadding,
         child: BlocProvider<LoginCubit>(
           create: (BuildContext context) => LoginCubit(
-            userRepository:
-                UserRepository(apiBaseHelper: GetIt.I<ApiBaseHelper>()),
+            userRepository: UserRepository(
+              apiBaseHelper: GetIt.I<ApiBaseHelper>(),
+              userId: BigInt.zero,
+              salonId: BigInt.zero,
+              isUserSpecialist: false,
+            ),
           ),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.start,

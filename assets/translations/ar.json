@@ -261,7 +261,7 @@
   "has_the_appointment_been_completed": "هل تم الانتهاء من الموعد؟",
   "active_appointment_help": "هنا توجد المواعيد التي لم يتم إكمالها بعد.",
   "welcome": "مرحبا بك",
-  "date_format": "صيغة التاريخ",
+  "date_format": "تنسيق التاريخ",
   "time_format": "تنسيق الوقت",
   "h_12": "12 س",
   "h_24": "24 س",
@@ -541,5 +541,6 @@
   "total_value": "القيمة الإجمالية",
   "confirm_adding": "تأكيد الإضافة",
   "please_enter_package_name_in_ar_or_en": "الرجاء إدخال اسم الباقة باللغة العربية أو الإنجليزية",
-  "please_enter_the_service_price": "الرجاء إدخال سعر الخدمة"
+  "please_enter_the_service_price": "الرجاء إدخال سعر الخدمة",
+  "enable_quick_login": "تمكين الدخول السريع"
 }

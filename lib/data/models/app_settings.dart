@@ -88,7 +88,7 @@ class AppSettings {
       );
 
   Map<String, dynamic> toMap() => <String, dynamic>{
-        'servicesOrderOption': servicesOrderOption,
+        'servicesOrderOption': servicesOrderOption.value,
         'serviceOrder': serviceOrder,
         'servicePackageOrder': servicePackageOrder,
         'serviceCounter': serviceCounter,
@@ -97,8 +97,9 @@ class AppSettings {
       };
 
   factory AppSettings.fromMap(Map<String, dynamic> map) => AppSettings(
-        servicesOrderOption:
-            map['servicesOrderOption'] ?? ServicesOrderOption.mostSelling,
+        servicesOrderOption: map['servicesOrderOption'] == 'custom'
+            ? ServicesOrderOption.custom
+            : ServicesOrderOption.mostSelling,
         serviceOrder:
             Map<BigInt, int>.from(map['serviceOrder'] ?? <BigInt, int>{}),
         servicePackageOrder: Map<BigInt, int>.from(
@@ -109,7 +110,8 @@ class AppSettings {
         servicePackageCounter: Map<BigInt, int>.from(
           map['servicePackageCounter'] ?? <BigInt, int>{},
         ),
-        showcasesCheck: map['showcasesCheck'] ?? <String, Map<String, bool>>{},
+        showcasesCheck:
+            Map<String, Map<String, bool>>.from(map['showcasesCheck']),
       );
 
 //</editor-fold>

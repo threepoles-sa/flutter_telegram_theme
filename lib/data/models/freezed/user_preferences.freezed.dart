@@ -23,6 +23,7 @@ mixin _$UserPreferences {
   String get language => throw _privateConstructorUsedError;
   String get dateFormat => throw _privateConstructorUsedError;
   String get timeFormat => throw _privateConstructorUsedError;
+  double get extraFontSize => throw _privateConstructorUsedError;
 
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
   @JsonKey(ignore: true)
@@ -36,7 +37,11 @@ abstract class $UserPreferencesCopyWith<$Res> {
           UserPreferences value, $Res Function(UserPreferences) then) =
       _$UserPreferencesCopyWithImpl<$Res, UserPreferences>;
   @useResult
-  $Res call({String language, String dateFormat, String timeFormat});
+  $Res call(
+      {String language,
+      String dateFormat,
+      String timeFormat,
+      double extraFontSize});
 }
 
 /// @nodoc
@@ -55,6 +60,7 @@ class _$UserPreferencesCopyWithImpl<$Res, $Val extends UserPreferences>
     Object? language = null,
     Object? dateFormat = null,
     Object? timeFormat = null,
+    Object? extraFontSize = null,
   }) {
     return _then(_value.copyWith(
       language: null == language
@@ -69,6 +75,10 @@ class _$UserPreferencesCopyWithImpl<$Res, $Val extends UserPreferences>
           ? _value.timeFormat
           : timeFormat // ignore: cast_nullable_to_non_nullable
               as String,
+      extraFontSize: null == extraFontSize
+          ? _value.extraFontSize
+          : extraFontSize // ignore: cast_nullable_to_non_nullable
+              as double,
     ) as $Val);
   }
 }
@@ -81,7 +91,11 @@ abstract class _$$UserPreferencesImplCopyWith<$Res>
       __$$UserPreferencesImplCopyWithImpl<$Res>;
   @override
   @useResult
-  $Res call({String language, String dateFormat, String timeFormat});
+  $Res call(
+      {String language,
+      String dateFormat,
+      String timeFormat,
+      double extraFontSize});
 }
 
 /// @nodoc
@@ -98,6 +112,7 @@ class __$$UserPreferencesImplCopyWithImpl<$Res>
     Object? language = null,
     Object? dateFormat = null,
     Object? timeFormat = null,
+    Object? extraFontSize = null,
   }) {
     return _then(_$UserPreferencesImpl(
       language: null == language
@@ -112,6 +127,10 @@ class __$$UserPreferencesImplCopyWithImpl<$Res>
           ? _value.timeFormat
           : timeFormat // ignore: cast_nullable_to_non_nullable
               as String,
+      extraFontSize: null == extraFontSize
+          ? _value.extraFontSize
+          : extraFontSize // ignore: cast_nullable_to_non_nullable
+              as double,
     ));
   }
 }
@@ -122,7 +141,8 @@ class _$UserPreferencesImpl implements _UserPreferences {
   const _$UserPreferencesImpl(
       {this.language = 'ar',
       this.dateFormat = kDefaultDateTimeFormat,
-      this.timeFormat = kDefaultTimeFormat});
+      this.timeFormat = kDefaultTimeFormat,
+      this.extraFontSize = 0});
 
   factory _$UserPreferencesImpl.fromJson(Map<String, dynamic> json) =>
       _$$UserPreferencesImplFromJson(json);
@@ -136,10 +156,13 @@ class _$UserPreferencesImpl implements _UserPreferences {
   @override
   @JsonKey()
   final String timeFormat;
+  @override
+  @JsonKey()
+  final double extraFontSize;
 
   @override
   String toString() {
-    return 'UserPreferences(language: $language, dateFormat: $dateFormat, timeFormat: $timeFormat)';
+    return 'UserPreferences(language: $language, dateFormat: $dateFormat, timeFormat: $timeFormat, extraFontSize: $extraFontSize)';
   }
 
   @override
@@ -152,13 +175,15 @@ class _$UserPreferencesImpl implements _UserPreferences {
             (identical(other.dateFormat, dateFormat) ||
                 other.dateFormat == dateFormat) &&
             (identical(other.timeFormat, timeFormat) ||
-                other.timeFormat == timeFormat));
+                other.timeFormat == timeFormat) &&
+            (identical(other.extraFontSize, extraFontSize) ||
+                other.extraFontSize == extraFontSize));
   }
 
   @JsonKey(ignore: true)
   @override
   int get hashCode =>
-      Object.hash(runtimeType, language, dateFormat, timeFormat);
+      Object.hash(runtimeType, language, dateFormat, timeFormat, extraFontSize);
 
   @JsonKey(ignore: true)
   @override
@@ -179,7 +204,8 @@ abstract class _UserPreferences implements UserPreferences {
   const factory _UserPreferences(
       {final String language,
       final String dateFormat,
-      final String timeFormat}) = _$UserPreferencesImpl;
+      final String timeFormat,
+      final double extraFontSize}) = _$UserPreferencesImpl;
 
   factory _UserPreferences.fromJson(Map<String, dynamic> json) =
       _$UserPreferencesImpl.fromJson;
@@ -190,6 +216,8 @@ abstract class _UserPreferences implements UserPreferences {
   String get dateFormat;
   @override
   String get timeFormat;
+  @override
+  double get extraFontSize;
   @override
   @JsonKey(ignore: true)
   _$$UserPreferencesImplCopyWith<_$UserPreferencesImpl> get copyWith =>

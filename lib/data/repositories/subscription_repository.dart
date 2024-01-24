@@ -9,7 +9,7 @@ class SubscriptionRepository extends AbstractRepository {
   SubscriptionRepository({
     required super.apiBaseHelper,
     required super.salonId,
-    required super.specialistId,
+    required super.userId,
     required super.isUserSpecialist,
   });
 

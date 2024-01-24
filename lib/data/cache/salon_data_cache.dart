@@ -16,7 +16,7 @@ class SalonDataCache {
       Salon.fromJson(jsonDecode(_cacheService.getString(_salonKey)));
 
   Future<void> putSalon(Salon salon) async {
-    putSalonId(salon.id ?? '');
+    putSalonId(salon.id ?? BigInt.zero);
 
     return _cacheService.putString(
       _salonKey,
@@ -30,8 +30,8 @@ class SalonDataCache {
 
   bool isSalonIdExist() => _cacheService.isKeyExist(_idKey);
 
-  String getSalonId() => _cacheService.getString(_idKey);
+  BigInt getSalonId() => BigInt.parse(_cacheService.getString(_idKey));
 
-  Future<void> putSalonId(String id) async =>
-      _cacheService.putString(_idKey, id);
+  Future<void> putSalonId(BigInt id) async =>
+      _cacheService.putString(_idKey, id.toString());
 }

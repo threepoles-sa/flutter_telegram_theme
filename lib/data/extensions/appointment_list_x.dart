@@ -2,7 +2,7 @@ import 'package:salon_template/data/models/order_filter.dart';
 import 'package:salon_template/data/models/reservation.dart';
 import 'package:salon_template/data/models/service.dart';
 import 'package:salon_template/data/models/services_package.dart';
-import 'package:salon_template/data/models/specialist.dart';
+import 'package:salon_template/data/models/user.dart';
 import 'package:salon_template/utilities/date_time_utils.dart';
 
 extension AppointmentListX on List<Reservation> {
@@ -83,14 +83,14 @@ extension AppointmentListX on List<Reservation> {
   /// 1. total => total income of the specialist.
   /// 2. credit => total income of the specialist via credit card.
   /// 3. cash => total income of the specialist via cash.
-  Map<Specialist, Map<String, double>> getSpecialistsIncomeDetails({
-    required List<Specialist> specialistList,
+  Map<User, Map<String, double>> getUsersIncomeDetails({
+    required List<User> specialistList,
   }) {
-    Map<Specialist, Map<String, double>> specialistDetails =
-        <Specialist, Map<String, double>>{};
+    Map<User, Map<String, double>> specialistDetails =
+        <User, Map<String, double>>{};
 
     // If the appointment filter is empty, will insert all specialist with 0 income
-    for (final Specialist specialist in specialistList) {
+    for (final User specialist in specialistList) {
       specialistDetails[specialist] = <String, double>{
         'total': 0,
         'credit': 0,
@@ -104,9 +104,9 @@ extension AppointmentListX on List<Reservation> {
         // Check if the appointment is accepted, if accepted means the appointment is done.
         if (appointment.isAccepted) {
           // Get the specialist of the appointment
-          Specialist specialist = specialistList
+          User specialist = specialistList
               .where(
-                (Specialist specialist) =>
+                (User specialist) =>
                     specialist.id == appointment.specialistId,
               )
               .first;

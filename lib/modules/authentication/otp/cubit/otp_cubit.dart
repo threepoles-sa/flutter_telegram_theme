@@ -52,6 +52,7 @@ class OtpCubit extends Cubit<OtpState> {
               await GetIt.I<AppServices>().signIn(
                 user: User(
                   phoneNumber: phoneNumber,
+                  name: '',
                 ),
               );
               emit(otpSate.copyWith(requestStatus: RequestStatus.success));

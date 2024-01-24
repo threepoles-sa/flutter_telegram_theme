@@ -8,8 +8,9 @@ import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/base/api_base.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/extensions/date_time_x.dart';
+import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/models/reservation.dart';
-import 'package:salon_template/data/models/specialist.dart';
+import 'package:salon_template/data/models/user.dart';
 import 'package:salon_template/data/repositories/reservation_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/modules/reservation_management/cubit/reservation_management_cubit.dart';
@@ -25,6 +26,7 @@ class ReservationManagementView extends StatelessWidget {
     final TextTheme textTheme = context.textTheme;
     final Size size = context.mediaQuery.size;
     final String languageCode = context.languageCode;
+    final AppServices appServices = GetIt.I<AppServices>();
 
     return Scaffold(
       appBar: AppBar(
@@ -38,8 +40,8 @@ class ReservationManagementView extends StatelessWidget {
           create: (BuildContext context) => ReservationManagementCubit(
             ReservationRepository(
               apiBaseHelper: GetIt.I<ApiBaseHelper>(),
-              salonId: '',
-              specialistId: '',
+              salonId: appServices.salonId,
+              userId: appServices.user?.id ?? BigInt.zero,
               isUserSpecialist: true,
             ),
           ),
@@ -241,18 +243,11 @@ class ReservationManagementView extends StatelessWidget {
                                             vertical: 8.0,
                                           ),
                                           child: ReservationCard(
-                                            appointment:
-                                                dailyReservations[dayIndex]![i],
-                                            specialist: Specialist(
-                                              id: 'hekrwhgk',
-                                              salonId: 's',
-                                              active: true,
-                                              phoneNumber: '966123456789',
-                                              nationality: 'EG',
-                                              avgWaitTime: 5,
-                                              name: 'Ahmed',
-                                            ),
-                                          ),
+                                              appointment: dailyReservations[
+                                                  dayIndex]![i],
+                                              specialist: const User(
+                                                name: 'ahmed',
+                                              )),
                                         ),
                                         childCount:
                                             dailyReservations[dayIndex]!.length,

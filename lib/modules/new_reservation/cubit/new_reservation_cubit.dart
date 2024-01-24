@@ -4,7 +4,7 @@ import 'package:salon_template/data/models/client.dart';
 import 'package:salon_template/data/models/request_status.dart';
 import 'package:salon_template/data/models/service.dart';
 import 'package:salon_template/data/models/services_package.dart';
-import 'package:salon_template/data/models/specialist.dart';
+import 'package:salon_template/data/models/user.dart';
 import 'package:salon_template/data/repositories/reservation_repository.dart';
 import 'package:salon_template/data/repositories/services_repository.dart';
 
@@ -218,69 +218,25 @@ class NewReservationCubit extends Cubit<NewReservationState> {
         ],
       ),
     ];
-    final List<Specialist> specialists = <Specialist>[
-      Specialist(
-        name: 'name1',
-        id: 'id',
+    final List<User> specialists = <User>[
+      // Random users
+      User(
+        id: BigInt.from(1),
+        name: 'User1',
+        phoneNumber: '1234567890',
         nationality: 'SA',
-        avgWaitTime: 22,
-        phoneNumber: 'phoneNumber',
-        active: true,
-        salonId: 'salonId',
       ),
-      Specialist(
-        name: 'name2',
-        id: 'id',
-        nationality: 'SA',
-        avgWaitTime: 22,
-        phoneNumber: 'phoneNumber',
-        active: true,
-        salonId: 'salonId',
-      ),
-      Specialist(
-        name: 'name3',
-        id: 'id',
+      User(
+        id: BigInt.from(2),
+        name: 'User2',
+        phoneNumber: '1234567890',
         nationality: 'EG',
-        avgWaitTime: 22,
-        phoneNumber: 'SA',
-        active: false,
-        salonId: 'salonId',
       ),
-      Specialist(
-        name: 'name7',
-        id: 'id',
+      User(
+        id: BigInt.from(3),
+        name: 'User3',
+        phoneNumber: '123456789',
         nationality: 'EG',
-        avgWaitTime: 22,
-        phoneNumber: 'SA',
-        active: false,
-        salonId: 'salonId',
-      ),
-      Specialist(
-        name: 'name4',
-        id: 'id',
-        nationality: 'EG',
-        avgWaitTime: 22,
-        phoneNumber: 'SA',
-        active: true,
-        salonId: 'salonId',
-      ),
-      Specialist(
-        name: 'name5',
-        id: 'id',
-        nationality: 'EG',
-        avgWaitTime: 22,
-        phoneNumber: 'SA',
-        active: false,
-        salonId: 'salonId',
-      ),
-      Specialist(
-        name: 'name6',
-        id: 'id',
-        nationality: 'EG',
-        avgWaitTime: 22,
-        phoneNumber: 'SA',
-        active: true,
-        salonId: 'salonId',
       ),
     ];
 
@@ -289,7 +245,7 @@ class NewReservationCubit extends Cubit<NewReservationState> {
         moduleStatus: RequestStatus.ready,
         availableServices: services,
         availableServicesPackages: servicesPackages,
-        availableSpecialists: specialists,
+        availableUsers: specialists,
       ),
     );
   }
@@ -324,9 +280,9 @@ class NewReservationCubit extends Cubit<NewReservationState> {
       );
 
   /// Update [state.selectedSpecialist] with the given [specialist].
-  void onSelectSpecialist(Specialist specialist) => validateForm(
+  void onSelectSpecialist(User specialist) => validateForm(
         state.copyWith(
-          selectedSpecialist: specialist,
+          selectedUser: specialist,
         ),
       );
 
@@ -349,7 +305,7 @@ class NewReservationCubit extends Cubit<NewReservationState> {
     bool isValid = true;
     final NewReservationState state = customState ?? this.state;
 
-    if (state.selectedSpecialist == null) {
+    if (state.selectedUser == null) {
       isValid = false;
     }
 

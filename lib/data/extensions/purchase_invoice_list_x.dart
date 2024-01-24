@@ -2,7 +2,7 @@ import 'package:collection/collection.dart';
 import 'package:salon_template/data/models/order_filter.dart';
 import 'package:salon_template/data/models/purchase.dart';
 import 'package:salon_template/data/models/salon.dart';
-import 'package:salon_template/data/models/specialist.dart';
+import 'package:salon_template/data/models/user.dart';
 import 'package:salon_template/utilities/date_time_utils.dart';
 
 extension PurchasesInvoiceListX on List<Purchase> {
@@ -66,7 +66,7 @@ extension PurchasesInvoiceListX on List<Purchase> {
   /// Key is the specialist
   /// In the inner map the key is the type of income either cash or credit, and the total of them
   Map<dynamic, Map<String, double>> getSpecialistsSpendsDetails({
-    required List<Specialist> specialistList,
+    required List<User> specialistList,
     required Salon salon,
   }) {
     Map<dynamic, Map<String, double>> specialistDetails =
@@ -77,7 +77,7 @@ extension PurchasesInvoiceListX on List<Purchase> {
             if (!purchase.isCanceled) {
               // Get the specialist of the purchase
               final dynamic user = specialistList.firstWhereOrNull(
-                    (Specialist specialist) =>
+                    (User specialist) =>
                         specialist.id == purchase.forWhoId,
                   ) ??
                   salon;
@@ -109,7 +109,7 @@ extension PurchasesInvoiceListX on List<Purchase> {
             }
           })
         : specialistList.forEach(
-            (Specialist specialist) =>
+            (User specialist) =>
                 //If the purchase filter is empty, will insert all specialist with 0 income
                 specialistDetails[specialist] = <String, double>{
               'total': 0,
@@ -120,9 +120,9 @@ extension PurchasesInvoiceListX on List<Purchase> {
 
     // Add specialists who didn't have any purchases in the purchase list
     specialistList
-        .where((Specialist element) => !specialistDetails.containsKey(element))
+        .where((User element) => !specialistDetails.containsKey(element))
         .forEach(
-          (Specialist specialist) => specialistDetails[specialist] =
+          (User specialist) => specialistDetails[specialist] =
               <String, double>{'total': 0, 'credit': 0, 'cash': 0},
         );
 

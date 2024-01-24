@@ -17,9 +17,10 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
           ReservationManagementState(
             reservations: <Reservation>[
               Reservation(
-                id: 'd',
-                reservationId: 1,
-                salonId: 'salonId',
+                id: BigInt.from(1),
+                salonId: BigInt.from(1),
+                reservationId: BigInt.from(1),
+                specialistId: BigInt.from(1),
                 salonImage: 'salonImage',
                 salonName: 'salonName',
                 salonPos: PlaceGeometry(
@@ -27,7 +28,6 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
                   latitude: 24.0,
                   geohash: 's',
                 ),
-                specialistId: 'specialistId',
                 closingCause: 'closingCause',
                 totalPriceCredit: 10,
                 totalPriceCash: 10,
@@ -242,7 +242,7 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
                 ],
                 timeCreated: DateTime.now(),
                 paymentMethod: 'cash',
-                createdBy: 'createdBy',
+                createdBy: BigInt.from(1),
               ),
             ],
           ),

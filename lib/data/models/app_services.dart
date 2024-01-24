@@ -8,7 +8,6 @@ import 'package:salon_template/data/models/period.dart';
 import 'package:salon_template/data/models/place_geometry.dart';
 import 'package:salon_template/data/models/salon.dart';
 import 'package:salon_template/data/models/service_type.dart';
-import 'package:salon_template/data/models/specialist.dart';
 import 'package:salon_template/data/models/user.dart';
 import 'package:salon_template/data/models/user_preferences.dart';
 import 'package:salon_template/data/models/week_day.dart';
@@ -19,9 +18,8 @@ import 'package:salon_template/services/one_signal_service.dart';
 /// `AppServicesImplementation` is the concrete implementation of `AppServices` and provides the actual implementation for the methods.
 abstract class AppServices {
   User? user;
-  String salonId = '';
+  BigInt salonId = BigInt.zero;
   Salon? currentSalon;
-  Specialist? currentSpecialist;
   bool isUserSpecialist = false;
 
   /// Available services on the platform.
@@ -58,20 +56,20 @@ abstract class AppServices {
 
   @override
   String toString() =>
-      'AppServices{user: $user, salonId: $salonId, currentSalon: $currentSalon, currentSpecialist: $currentSpecialist, isUserSpecialist: $isUserSpecialist, stageServices: $stageServices, appSettingsCache: $appSettingsCache, appSettings: $appSettings, userPreferences: $userPreferences, salonSettings: $salonSettings}';
+      'AppServices{user: $user, salonId: $salonId, currentSalon: $currentSalon, isUserSpecialist: $isUserSpecialist, stageServices: $stageServices, appSettingsCache: $appSettingsCache, appSettings: $appSettings, userPreferences: $userPreferences, salonSettings: $salonSettings}';
 }
 
 /// The concrete implementation of `AppServices`.
 class AppServicesImplementation extends AppServices {
   AppServicesImplementation(CacheBase cacheBase) {
-    appSettingsCache = AppSettingsCache(cacheBase, userId: user?.id ?? '');
+    appSettingsCache =
+        AppSettingsCache(cacheBase, userId: user?.id ?? BigInt.one);
     appSettings = appSettingsCache
-        .getAppSettings()
-        .copyWith(servicesOrderOption: ServicesOrderOption.custom);
+        .getAppSettings();
 
     // TODO: Remove this in production
-    user = const User(
-      id: '1',
+    user = User(
+      id: BigInt.parse('1'),
       name: 'Test User',
       phoneNumber: '1234567890',
     );
@@ -200,7 +198,7 @@ class AppServicesImplementation extends AppServices {
     this.user = user;
 
     // Updating user id in cache object
-    appSettingsCache = appSettingsCache.copyWith(userId: user.id ?? '');
+    appSettingsCache = appSettingsCache.copyWith(userId: user.id ?? BigInt.zero);
 
     // Updating user data in app services
     OneSignalService.setUserData(phoneNumber: user.phoneNumber);

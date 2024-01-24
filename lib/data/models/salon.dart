@@ -2,14 +2,14 @@ import 'package:flutter/foundation.dart';
 import 'package:json_annotation/json_annotation.dart';
 import 'package:salon_template/data/models/appointment_week_day.dart';
 import 'package:salon_template/data/models/place_geometry.dart';
-import 'package:salon_template/data/models/specialist.dart';
+import 'package:salon_template/data/models/user.dart';
 import 'package:salon_template/data/models/week_day.dart';
 
 part 'salon.g.dart';
 
 @JsonSerializable()
 class Salon {
-  final String? id;
+  final BigInt? id;
   final String name;
   final String imagePath;
   final bool isAvailable;
@@ -54,7 +54,7 @@ class Salon {
   });
 
   Salon copyWith({
-    String? id,
+    BigInt? id,
     String? name,
     String? imagePath,
     bool? isAvailable,
@@ -139,7 +139,7 @@ class Salon {
         commercialRegisterUrl: map?['commercial_register_url'] ?? '',
         placeGeometry: PlaceGeometry.fromJson(map?['place_geometry']),
         specialists: List<String>.from(
-          map?['specialists'] ?? const Iterable<Specialist>.empty(),
+          map?['specialists'] ?? const Iterable<User>.empty(),
         ),
         lastOrder: map?['last_order'] ?? 0,
         weekDays: List<WeekDay>.from(

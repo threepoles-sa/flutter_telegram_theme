@@ -20,11 +20,25 @@ User _$UserFromJson(Map<String, dynamic> json) {
 
 /// @nodoc
 mixin _$User {
-  String? get id => throw _privateConstructorUsedError;
+  String get name => throw _privateConstructorUsedError;
+  BigInt? get id => throw _privateConstructorUsedError;
+  BigInt? get salonId => throw _privateConstructorUsedError;
+  String? get email => throw _privateConstructorUsedError;
+  String? get password => throw _privateConstructorUsedError;
+
+  /// Enable account switch.
+  bool get canSwitch => throw _privateConstructorUsedError;
+  bool get canQuickLogin => throw _privateConstructorUsedError;
+  bool get isActivated => throw _privateConstructorUsedError;
+  bool get isSupervisor => throw _privateConstructorUsedError;
   String? get birthday => throw _privateConstructorUsedError;
-  String? get name => throw _privateConstructorUsedError;
-  List<String>? get favoriteSalons => throw _privateConstructorUsedError;
   String? get phoneNumber => throw _privateConstructorUsedError;
+
+  /// Average time in minutes.
+  int? get aveTime => throw _privateConstructorUsedError;
+  String? get nationality => throw _privateConstructorUsedError;
+  String? get imgUrl => throw _privateConstructorUsedError;
+  bool? get isSpecialist => throw _privateConstructorUsedError;
 
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
   @JsonKey(ignore: true)
@@ -37,11 +51,21 @@ abstract class $UserCopyWith<$Res> {
       _$UserCopyWithImpl<$Res, User>;
   @useResult
   $Res call(
-      {String? id,
+      {String name,
+      BigInt? id,
+      BigInt? salonId,
+      String? email,
+      String? password,
+      bool canSwitch,
+      bool canQuickLogin,
+      bool isActivated,
+      bool isSupervisor,
       String? birthday,
-      String? name,
-      List<String>? favoriteSalons,
-      String? phoneNumber});
+      String? phoneNumber,
+      int? aveTime,
+      String? nationality,
+      String? imgUrl,
+      bool? isSpecialist});
 }
 
 /// @nodoc
@@ -57,33 +81,83 @@ class _$UserCopyWithImpl<$Res, $Val extends User>
   @pragma('vm:prefer-inline')
   @override
   $Res call({
+    Object? name = null,
     Object? id = freezed,
+    Object? salonId = freezed,
+    Object? email = freezed,
+    Object? password = freezed,
+    Object? canSwitch = null,
+    Object? canQuickLogin = null,
+    Object? isActivated = null,
+    Object? isSupervisor = null,
     Object? birthday = freezed,
-    Object? name = freezed,
-    Object? favoriteSalons = freezed,
     Object? phoneNumber = freezed,
+    Object? aveTime = freezed,
+    Object? nationality = freezed,
+    Object? imgUrl = freezed,
+    Object? isSpecialist = freezed,
   }) {
     return _then(_value.copyWith(
+      name: null == name
+          ? _value.name
+          : name // ignore: cast_nullable_to_non_nullable
+              as String,
       id: freezed == id
           ? _value.id
           : id // ignore: cast_nullable_to_non_nullable
+              as BigInt?,
+      salonId: freezed == salonId
+          ? _value.salonId
+          : salonId // ignore: cast_nullable_to_non_nullable
+              as BigInt?,
+      email: freezed == email
+          ? _value.email
+          : email // ignore: cast_nullable_to_non_nullable
               as String?,
+      password: freezed == password
+          ? _value.password
+          : password // ignore: cast_nullable_to_non_nullable
+              as String?,
+      canSwitch: null == canSwitch
+          ? _value.canSwitch
+          : canSwitch // ignore: cast_nullable_to_non_nullable
+              as bool,
+      canQuickLogin: null == canQuickLogin
+          ? _value.canQuickLogin
+          : canQuickLogin // ignore: cast_nullable_to_non_nullable
+              as bool,
+      isActivated: null == isActivated
+          ? _value.isActivated
+          : isActivated // ignore: cast_nullable_to_non_nullable
+              as bool,
+      isSupervisor: null == isSupervisor
+          ? _value.isSupervisor
+          : isSupervisor // ignore: cast_nullable_to_non_nullable
+              as bool,
       birthday: freezed == birthday
           ? _value.birthday
           : birthday // ignore: cast_nullable_to_non_nullable
               as String?,
-      name: freezed == name
-          ? _value.name
-          : name // ignore: cast_nullable_to_non_nullable
-              as String?,
-      favoriteSalons: freezed == favoriteSalons
-          ? _value.favoriteSalons
-          : favoriteSalons // ignore: cast_nullable_to_non_nullable
-              as List<String>?,
       phoneNumber: freezed == phoneNumber
           ? _value.phoneNumber
           : phoneNumber // ignore: cast_nullable_to_non_nullable
               as String?,
+      aveTime: freezed == aveTime
+          ? _value.aveTime
+          : aveTime // ignore: cast_nullable_to_non_nullable
+              as int?,
+      nationality: freezed == nationality
+          ? _value.nationality
+          : nationality // ignore: cast_nullable_to_non_nullable
+              as String?,
+      imgUrl: freezed == imgUrl
+          ? _value.imgUrl
+          : imgUrl // ignore: cast_nullable_to_non_nullable
+              as String?,
+      isSpecialist: freezed == isSpecialist
+          ? _value.isSpecialist
+          : isSpecialist // ignore: cast_nullable_to_non_nullable
+              as bool?,
     ) as $Val);
   }
 }
@@ -96,11 +170,21 @@ abstract class _$$UserImplCopyWith<$Res> implements $UserCopyWith<$Res> {
   @override
   @useResult
   $Res call(
-      {String? id,
+      {String name,
+      BigInt? id,
+      BigInt? salonId,
+      String? email,
+      String? password,
+      bool canSwitch,
+      bool canQuickLogin,
+      bool isActivated,
+      bool isSupervisor,
       String? birthday,
-      String? name,
-      List<String>? favoriteSalons,
-      String? phoneNumber});
+      String? phoneNumber,
+      int? aveTime,
+      String? nationality,
+      String? imgUrl,
+      bool? isSpecialist});
 }
 
 /// @nodoc
@@ -113,33 +197,83 @@ class __$$UserImplCopyWithImpl<$Res>
   @pragma('vm:prefer-inline')
   @override
   $Res call({
+    Object? name = null,
     Object? id = freezed,
+    Object? salonId = freezed,
+    Object? email = freezed,
+    Object? password = freezed,
+    Object? canSwitch = null,
+    Object? canQuickLogin = null,
+    Object? isActivated = null,
+    Object? isSupervisor = null,
     Object? birthday = freezed,
-    Object? name = freezed,
-    Object? favoriteSalons = freezed,
     Object? phoneNumber = freezed,
+    Object? aveTime = freezed,
+    Object? nationality = freezed,
+    Object? imgUrl = freezed,
+    Object? isSpecialist = freezed,
   }) {
     return _then(_$UserImpl(
+      name: null == name
+          ? _value.name
+          : name // ignore: cast_nullable_to_non_nullable
+              as String,
       id: freezed == id
           ? _value.id
           : id // ignore: cast_nullable_to_non_nullable
+              as BigInt?,
+      salonId: freezed == salonId
+          ? _value.salonId
+          : salonId // ignore: cast_nullable_to_non_nullable
+              as BigInt?,
+      email: freezed == email
+          ? _value.email
+          : email // ignore: cast_nullable_to_non_nullable
               as String?,
+      password: freezed == password
+          ? _value.password
+          : password // ignore: cast_nullable_to_non_nullable
+              as String?,
+      canSwitch: null == canSwitch
+          ? _value.canSwitch
+          : canSwitch // ignore: cast_nullable_to_non_nullable
+              as bool,
+      canQuickLogin: null == canQuickLogin
+          ? _value.canQuickLogin
+          : canQuickLogin // ignore: cast_nullable_to_non_nullable
+              as bool,
+      isActivated: null == isActivated
+          ? _value.isActivated
+          : isActivated // ignore: cast_nullable_to_non_nullable
+              as bool,
+      isSupervisor: null == isSupervisor
+          ? _value.isSupervisor
+          : isSupervisor // ignore: cast_nullable_to_non_nullable
+              as bool,
       birthday: freezed == birthday
           ? _value.birthday
           : birthday // ignore: cast_nullable_to_non_nullable
               as String?,
-      name: freezed == name
-          ? _value.name
-          : name // ignore: cast_nullable_to_non_nullable
-              as String?,
-      favoriteSalons: freezed == favoriteSalons
-          ? _value._favoriteSalons
-          : favoriteSalons // ignore: cast_nullable_to_non_nullable
-              as List<String>?,
       phoneNumber: freezed == phoneNumber
           ? _value.phoneNumber
           : phoneNumber // ignore: cast_nullable_to_non_nullable
               as String?,
+      aveTime: freezed == aveTime
+          ? _value.aveTime
+          : aveTime // ignore: cast_nullable_to_non_nullable
+              as int?,
+      nationality: freezed == nationality
+          ? _value.nationality
+          : nationality // ignore: cast_nullable_to_non_nullable
+              as String?,
+      imgUrl: freezed == imgUrl
+          ? _value.imgUrl
+          : imgUrl // ignore: cast_nullable_to_non_nullable
+              as String?,
+      isSpecialist: freezed == isSpecialist
+          ? _value.isSpecialist
+          : isSpecialist // ignore: cast_nullable_to_non_nullable
+              as bool?,
     ));
   }
 }
@@ -148,38 +282,67 @@ class __$$UserImplCopyWithImpl<$Res>
 @JsonSerializable()
 class _$UserImpl implements _User {
   const _$UserImpl(
-      {this.id,
+      {required this.name,
+      this.id,
+      this.salonId,
+      this.email,
+      this.password,
+      this.canSwitch = false,
+      this.canQuickLogin = true,
+      this.isActivated = true,
+      this.isSupervisor = false,
       this.birthday,
-      this.name,
-      final List<String>? favoriteSalons,
-      this.phoneNumber})
-      : _favoriteSalons = favoriteSalons;
+      this.phoneNumber,
+      this.aveTime,
+      this.nationality,
+      this.imgUrl,
+      this.isSpecialist});
 
   factory _$UserImpl.fromJson(Map<String, dynamic> json) =>
       _$$UserImplFromJson(json);
 
   @override
-  final String? id;
+  final String name;
+  @override
+  final BigInt? id;
+  @override
+  final BigInt? salonId;
+  @override
+  final String? email;
+  @override
+  final String? password;
+
+  /// Enable account switch.
+  @override
+  @JsonKey()
+  final bool canSwitch;
+  @override
+  @JsonKey()
+  final bool canQuickLogin;
+  @override
+  @JsonKey()
+  final bool isActivated;
+  @override
+  @JsonKey()
+  final bool isSupervisor;
   @override
   final String? birthday;
   @override
-  final String? name;
-  final List<String>? _favoriteSalons;
-  @override
-  List<String>? get favoriteSalons {
-    final value = _favoriteSalons;
-    if (value == null) return null;
-    if (_favoriteSalons is EqualUnmodifiableListView) return _favoriteSalons;
-    // ignore: implicit_dynamic_type
-    return EqualUnmodifiableListView(value);
-  }
-
-  @override
   final String? phoneNumber;
+
+  /// Average time in minutes.
+  @override
+  final int? aveTime;
+  @override
+  final String? nationality;
+  @override
+  final String? imgUrl;
+  @override
+  final bool? isSpecialist;
 
   @override
   String toString() {
-    return 'User(id: $id, birthday: $birthday, name: $name, favoriteSalons: $favoriteSalons, phoneNumber: $phoneNumber)';
+    return 'User(name: $name, id: $id, salonId: $salonId, email: $email, password: $password, canSwitch: $canSwitch, canQuickLogin: $canQuickLogin, isActivated: $isActivated, isSupervisor: $isSupervisor, birthday: $birthday, phoneNumber: $phoneNumber, aveTime: $aveTime, nationality: $nationality, imgUrl: $imgUrl, isSpecialist: $isSpecialist)';
   }
 
   @override
@@ -187,20 +350,51 @@ class _$UserImpl implements _User {
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is _$UserImpl &&
+            (identical(other.name, name) || other.name == name) &&
             (identical(other.id, id) || other.id == id) &&
+            (identical(other.salonId, salonId) || other.salonId == salonId) &&
+            (identical(other.email, email) || other.email == email) &&
+            (identical(other.password, password) ||
+                other.password == password) &&
+            (identical(other.canSwitch, canSwitch) ||
+                other.canSwitch == canSwitch) &&
+            (identical(other.canQuickLogin, canQuickLogin) ||
+                other.canQuickLogin == canQuickLogin) &&
+            (identical(other.isActivated, isActivated) ||
+                other.isActivated == isActivated) &&
+            (identical(other.isSupervisor, isSupervisor) ||
+                other.isSupervisor == isSupervisor) &&
             (identical(other.birthday, birthday) ||
                 other.birthday == birthday) &&
-            (identical(other.name, name) || other.name == name) &&
-            const DeepCollectionEquality()
-                .equals(other._favoriteSalons, _favoriteSalons) &&
             (identical(other.phoneNumber, phoneNumber) ||
-                other.phoneNumber == phoneNumber));
+                other.phoneNumber == phoneNumber) &&
+            (identical(other.aveTime, aveTime) || other.aveTime == aveTime) &&
+            (identical(other.nationality, nationality) ||
+                other.nationality == nationality) &&
+            (identical(other.imgUrl, imgUrl) || other.imgUrl == imgUrl) &&
+            (identical(other.isSpecialist, isSpecialist) ||
+                other.isSpecialist == isSpecialist));
   }
 
   @JsonKey(ignore: true)
   @override
-  int get hashCode => Object.hash(runtimeType, id, birthday, name,
-      const DeepCollectionEquality().hash(_favoriteSalons), phoneNumber);
+  int get hashCode => Object.hash(
+      runtimeType,
+      name,
+      id,
+      salonId,
+      email,
+      password,
+      canSwitch,
+      canQuickLogin,
+      isActivated,
+      isSupervisor,
+      birthday,
+      phoneNumber,
+      aveTime,
+      nationality,
+      imgUrl,
+      isSpecialist);
 
   @JsonKey(ignore: true)
   @override
@@ -218,24 +412,58 @@ class _$UserImpl implements _User {
 
 abstract class _User implements User {
   const factory _User(
-      {final String? id,
+      {required final String name,
+      final BigInt? id,
+      final BigInt? salonId,
+      final String? email,
+      final String? password,
+      final bool canSwitch,
+      final bool canQuickLogin,
+      final bool isActivated,
+      final bool isSupervisor,
       final String? birthday,
-      final String? name,
-      final List<String>? favoriteSalons,
-      final String? phoneNumber}) = _$UserImpl;
+      final String? phoneNumber,
+      final int? aveTime,
+      final String? nationality,
+      final String? imgUrl,
+      final bool? isSpecialist}) = _$UserImpl;
 
   factory _User.fromJson(Map<String, dynamic> json) = _$UserImpl.fromJson;
 
   @override
-  String? get id;
+  String get name;
+  @override
+  BigInt? get id;
+  @override
+  BigInt? get salonId;
+  @override
+  String? get email;
+  @override
+  String? get password;
+  @override
+
+  /// Enable account switch.
+  bool get canSwitch;
+  @override
+  bool get canQuickLogin;
+  @override
+  bool get isActivated;
+  @override
+  bool get isSupervisor;
   @override
   String? get birthday;
   @override
-  String? get name;
-  @override
-  List<String>? get favoriteSalons;
-  @override
   String? get phoneNumber;
+  @override
+
+  /// Average time in minutes.
+  int? get aveTime;
+  @override
+  String? get nationality;
+  @override
+  String? get imgUrl;
+  @override
+  bool? get isSpecialist;
   @override
   @JsonKey(ignore: true)
   _$$UserImplCopyWith<_$UserImpl> get copyWith =>

@@ -125,11 +125,13 @@ class _ServicesManagementViewState extends State<ServicesManagementView>
             appServices: appServices,
             appSettingsCache: AppSettingsCache(
               GetIt.I.get<CacheBase>(),
-              userId: appServices.user?.id ?? '',
+              userId: appServices.user!.id,
             ),
             servicesRepository: ServicesRepository(
-              salonId: salon.id,
               apiBaseHelper: GetIt.I.get<ApiBaseHelper>(),
+              salonId: salon.id,
+              userId: appServices.user!.id,
+              isUserSpecialist: appServices.isUserSpecialist,
             ),
             serviceTypes: appServices.stageServices,
             availableServiceTypes: availableServiceTypes,

@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:salon_template/constants/app_strings.dart';
+import 'package:salon_template/global.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// This is a cache base class that provides methods for storing and retrieving data using SharedPreferences.
@@ -49,12 +50,14 @@ final class CacheBase {
       await _prefs?.setBool(key, value);
 
   /// Retrieves a map value from the cache using the specified [key]. Returns an empty map if the key is not found.
-  Map<String, dynamic> getMap(String key) =>
-      jsonDecode(_prefs?.getString(key) ?? '{}');
+  Map<String, dynamic> getMap(String key) {
+    logger.i(_prefs?.getString(key) );
+    return json.decode(_prefs?.getString(key) ?? '{}');
+  }
 
   /// Stores a map [value] in the cache with the specified [key].
   Future<void> putMap(String key, Map<String, dynamic> value) async =>
-      await _prefs?.setString(key, value.toString());
+      await _prefs?.setString(key, json.encode(value));
 
   /// Checks if the cache contains the specified [key].
   bool isKeyExist(String key) => _prefs?.containsKey(key) ?? false;

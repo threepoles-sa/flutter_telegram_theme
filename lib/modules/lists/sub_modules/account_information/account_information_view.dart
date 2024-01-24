@@ -19,7 +19,7 @@ import 'package:salon_template/data/extensions/color_x.dart';
 import 'package:salon_template/data/extensions/string_extension.dart';
 import 'package:salon_template/data/models/place_geometry.dart';
 import 'package:salon_template/data/models/salon.dart';
-import 'package:salon_template/data/models/specialist.dart';
+import 'package:salon_template/data/models/user.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/global.dart';
 import 'package:salon_template/helper/custom_snack_bar.dart';
@@ -33,13 +33,12 @@ import 'package:salon_template/widgets/indicator_button.dart';
 class AccountInformationView extends StatelessWidget {
   final bool isUserSpecialist;
   final Salon salon;
-  final Specialist? specialist;
+  final User user;
 
   const AccountInformationView({
     required this.isUserSpecialist,
     required this.salon,
-    super.key,
-    this.specialist,
+    required this.user, super.key,
   });
 
   @override
@@ -49,10 +48,10 @@ class AccountInformationView extends StatelessWidget {
     final StackRouter appRouter = context.appRouter;
     final ApiBaseHelper apiHelper = GetIt.I.get<ApiBaseHelper>();
     final TextEditingController nameController = TextEditingController(
-      text: isUserSpecialist ? specialist!.name : salon.name,
+      text: isUserSpecialist ? user!.name : salon.name,
     );
     final TextEditingController phoneController = TextEditingController(
-      text: (isUserSpecialist ? specialist?.phoneNumber : salon.phoneNumber)
+      text: (isUserSpecialist ? user.phoneNumber : salon.phoneNumber)
           ?.substring(3, 12),
     );
 
@@ -119,11 +118,11 @@ class AccountInformationView extends StatelessWidget {
                             radius: 36,
                             backgroundColor: kWhiteColor200,
                             backgroundImage: state.image == null
-                                ? isUserSpecialist
-                                    ? specialist?.imageUrl == null
+                                ? user.isSpecialist ?? false
+                                    ? user.imgUrl == null
                                         ? kPersonPlaceholder.image
                                         : CachedNetworkImageProvider(
-                                            specialist?.imageUrl ?? '',
+                                            user.imgUrl ?? '',
                                           )
                                     : salon.imagePath.isEmpty
                                         ? kPersonPlaceholder.image
@@ -164,9 +163,7 @@ class AccountInformationView extends StatelessWidget {
                   child: Padding(
                     padding: const EdgeInsets.only(top: 8, bottom: 14),
                     child: Text(
-                      isUserSpecialist
-                          ? specialist?.name ?? 'specialist'
-                          : salon.name,
+                      isUserSpecialist ? user.name ?? 'user' : salon.name,
                       style: textTheme.titleMedium,
                     ),
                   ),

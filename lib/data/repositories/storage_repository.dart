@@ -10,7 +10,7 @@ class StorageRepository extends AbstractRepository {
   StorageRepository({
     required super.apiBaseHelper,
     required super.salonId,
-    required super.specialistId,
+    required super.userId,
     required super.isUserSpecialist,
   });
 
@@ -79,7 +79,7 @@ class StorageRepository extends AbstractRepository {
         endpoint: uploadImage,
         body: FormData.fromMap(<String, dynamic>{
           'image': await _getMultiPartFile(image),
-          'specialist_id': specialistId ?? this.specialistId,
+          'user_id': userId,
         }),
       );
 
