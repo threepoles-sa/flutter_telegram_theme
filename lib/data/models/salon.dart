@@ -116,8 +116,10 @@ class Salon {
         'birthday': birthday,
         'enable_book_without_service': enableBookWithoutService,
         'disable_customer_info_input': disableCustomerInfoInput,
-        'appointment_week_days':
-            appointmentWeekDays?.map((e) => e.toJson()).toList() ?? [],
+        'appointment_week_days': appointmentWeekDays
+                ?.map((AppointmentWeekDay e) => e.toJson())
+                .toList() ??
+            <Map<String, String>>[],
         'can_switch': canSwitch,
         'switch_password': switchPassword,
         'tax': tax,

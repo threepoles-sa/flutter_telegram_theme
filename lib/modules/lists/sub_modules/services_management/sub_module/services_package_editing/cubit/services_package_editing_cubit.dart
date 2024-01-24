@@ -41,25 +41,34 @@ class ServicesPackageEditingCubit extends Cubit<ServicesPackageEditingState> {
 
   void setServiceStatus(bool isActive) =>
       emit(state.copyWith(isActive: isActive));
-  
+
   void submit({required BuildContext context}) {
     // Validate the form.
-    if ((state.arName == null || state.arName!.isEmpty ) && (state.enName == null || state.enName!.isEmpty)) {
-      CustomSnackBar.warning(context, message: LocaleKeys.please_enter_package_name_in_ar_or_en.tr());
+    if ((state.arName == null || state.arName!.isEmpty) &&
+        (state.enName == null || state.enName!.isEmpty)) {
+      CustomSnackBar.warning(
+        context,
+        message: LocaleKeys.please_enter_package_name_in_ar_or_en.tr(),
+      );
       return;
     }
 
     if (state.services == null || state.services!.isEmpty) {
-      CustomSnackBar.warning(context, message: LocaleKeys.you_should_select_service.tr());
+      CustomSnackBar.warning(
+        context,
+        message: LocaleKeys.you_should_select_service.tr(),
+      );
       return;
     }
 
     if (state.price == null || state.price! <= 0) {
-      CustomSnackBar.warning(context, message: LocaleKeys.enter_total_group_services_price.tr());
+      CustomSnackBar.warning(
+        context,
+        message: LocaleKeys.enter_total_group_services_price.tr(),
+      );
       return;
     }
 
     // TODO: Implement submitting the form.
-    
   }
 }

@@ -38,8 +38,7 @@ class ToggleOption extends StatelessWidget {
         margin: margin,
         decoration: BoxDecoration(
           color: isSelected ? activeColor : inactiveColor,
-          borderRadius:
-              borderRadius,
+          borderRadius: borderRadius,
           border: enableBorder
               ? Border.all(color: isSelected ? kPrimaryColor : kLightGrayColor)
               : null,

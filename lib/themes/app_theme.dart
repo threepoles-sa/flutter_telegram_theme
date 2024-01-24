@@ -131,8 +131,7 @@ final class AppTheme {
       iconColor: kPrimaryColor,
       textColor: kPrimaryColor,
       selectedColor: kPrimaryColor,
-      contentPadding:
-          EdgeInsets.symmetric(horizontal: 6.0, vertical: 0.0),
+      contentPadding: EdgeInsets.symmetric(horizontal: 6.0, vertical: 0.0),
       shape: RoundedRectangleBorder(
         borderRadius: kDefaultRadius,
         side: BorderSide(

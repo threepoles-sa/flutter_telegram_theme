@@ -27,5 +27,6 @@ class ServiceEditingCubit extends Cubit<ServiceEditingState> {
 
   void setPrice(double price) => emit(state.copyWith(price: price));
 
-  void setServiceStatus(bool isActive) => emit(state.copyWith(isActive: isActive));
+  void setServiceStatus(bool isActive) =>
+      emit(state.copyWith(isActive: isActive));
 }

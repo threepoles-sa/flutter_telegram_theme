@@ -13,8 +13,6 @@ class ServicesManagementCubit extends Cubit<ServicesManagementState> {
   final AppServices appServices;
   final ServicesRepository servicesRepository;
 
-
-
   ServicesManagementCubit({
     required this.appServices,
     required this.servicesRepository,

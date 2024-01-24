@@ -470,7 +470,8 @@ class ServicesPackageEditingView extends StatelessWidget {
                                         .map(
                                           (Service service) => Padding(
                                             padding: const EdgeInsets.symmetric(
-                                                horizontal: 6),
+                                              horizontal: 6,
+                                            ),
                                             child: SizedBox(
                                               width: 210,
                                               height: 80,
@@ -530,8 +531,10 @@ class ServicesPackageEditingView extends StatelessWidget {
                                 mainAxisAlignment:
                                     MainAxisAlignment.spaceBetween,
                                 children: <Widget>[
-                                  Text(LocaleKeys.basic_service_cost.tr(),
-                                      style: tableBodyTextStyle),
+                                  Text(
+                                    LocaleKeys.basic_service_cost.tr(),
+                                    style: tableBodyTextStyle,
+                                  ),
                                   Text(
                                     '${state.services?.getTotalPrice() ?? '0.0'} ${LocaleKeys.sar.tr()}',
                                     style: tableBodyTextStyle,

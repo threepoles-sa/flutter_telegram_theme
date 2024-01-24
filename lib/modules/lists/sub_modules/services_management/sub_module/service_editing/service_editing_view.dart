@@ -76,8 +76,10 @@ class ServiceEditingView extends StatelessWidget {
                             ServiceEditingState current,
                           ) =>
                               previous.image != current.image,
-                          builder: (BuildContext context,
-                                  ServiceEditingState state) =>
+                          builder: (
+                            BuildContext context,
+                            ServiceEditingState state,
+                          ) =>
                               GestureDetector(
                             onTap: () async {
                               // final ImagePicker picker = ImagePicker();
@@ -303,8 +305,10 @@ class ServiceEditingView extends StatelessWidget {
                             ServiceEditingState current,
                           ) =>
                               previous.price != current.price,
-                          builder: (BuildContext context,
-                                  ServiceEditingState state) =>
+                          builder: (
+                            BuildContext context,
+                            ServiceEditingState state,
+                          ) =>
                               BorderlessTextField(
                             controller: priceController,
                             style: textTheme.titleMedium?.copyWith(

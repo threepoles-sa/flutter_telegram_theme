@@ -1,4 +1,3 @@
-import 'package:auto_route/annotations.dart';
 import 'package:auto_route/auto_route.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/gestures.dart';
@@ -296,7 +295,6 @@ class _ServicesManagementViewState extends State<ServicesManagementView>
 
           tabController.animation!.addListener(() {
             if (tabController.animation != null) {
-              logger.i((tabController.animation!.value).round());
               cubit.onTabChanged((tabController.animation!.value).round());
             }
           });
