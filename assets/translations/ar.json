@@ -540,5 +540,6 @@
   "basic_service_cost": "تكلفة الخدمة الأساسية",
   "total_value": "القيمة الإجمالية",
   "confirm_adding": "تأكيد الإضافة",
-  "please_enter_package_name_in_ar_or_en": "الرجاء إدخال اسم الباقة باللغة العربية أو الإنجليزية"
+  "please_enter_package_name_in_ar_or_en": "الرجاء إدخال اسم الباقة باللغة العربية أو الإنجليزية",
+  "please_enter_the_service_price": "الرجاء إدخال سعر الخدمة"
 }

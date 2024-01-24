@@ -595,4 +595,6 @@ abstract class LocaleKeys {
   static const confirm_adding = 'confirm_adding';
   static const please_enter_package_name_in_ar_or_en =
       'please_enter_package_name_in_ar_or_en';
+  static const please_enter_the_service_price =
+      'please_enter_the_service_price';
 }

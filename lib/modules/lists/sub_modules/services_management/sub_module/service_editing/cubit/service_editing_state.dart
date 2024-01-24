@@ -27,11 +27,12 @@ class ServiceEditingState extends Equatable {
     RequestStatus? requestStatus,
   }) =>
       ServiceEditingState(
-          image: image ?? this.image,
-          serviceType: serviceType ?? this.serviceType,
-          price: price ?? this.price,
-          isActive: isActive ?? this.isActive,
-          requestStatus: requestStatus ?? this.requestStatus);
+        image: image ?? this.image,
+        serviceType: serviceType ?? this.serviceType,
+        price: price ?? this.price,
+        isActive: isActive ?? this.isActive,
+        requestStatus: requestStatus ?? this.requestStatus,
+      );
 
   @override
   List<Object?> get props => <Object?>[

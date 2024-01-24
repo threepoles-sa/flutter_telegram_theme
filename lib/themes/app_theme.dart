@@ -162,6 +162,21 @@ final class AppTheme {
       ),
     ),
 
+    radioTheme: RadioThemeData(
+      fillColor: MaterialStateProperty.resolveWith(
+          (Set<MaterialState> states) => states.contains(MaterialState.selected)
+              ? kPrimaryColor
+              : kWhiteColor200),
+      overlayColor: MaterialStateProperty.resolveWith(
+          (Set<MaterialState> states) => states.contains(MaterialState.selected)
+              ? kPrimaryColor
+              : kDarkWhiteColor400),
+      splashRadius: 0,
+      materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+      // mouseCursor: SystemMouseCursors.click,
+      visualDensity: VisualDensity.comfortable,
+    ),
+
     elevatedButtonTheme: ElevatedButtonThemeData(
       style: ButtonStyle(
         shadowColor: MaterialStateProperty.all(kTransparent),

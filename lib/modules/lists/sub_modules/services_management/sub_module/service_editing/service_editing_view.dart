@@ -17,6 +17,7 @@ import 'package:salon_template/helper/custom_bottom_sheet.dart';
 import 'package:salon_template/modules/lists/sub_modules/services_management/sub_module/service_editing/cubit/service_editing_cubit.dart';
 import 'package:salon_template/widgets/borderless_text_field.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
+import 'package:salon_template/widgets/outline_radio_button.dart';
 
 @RoutePage()
 class ServiceEditingView extends StatelessWidget {
@@ -171,71 +172,111 @@ class ServiceEditingView extends StatelessWidget {
                                   ServiceEditingState state,
                                 ) =>
                                     GestureDetector(
-                                  onTap: () => CustomBottomSheet.show(
-                                    context,
-                                    title: LocaleKeys.all_services.tr(),
-                                    height: size.height * 0.6,
-                                    widget: Padding(
-                                      padding: const EdgeInsets.only(top: 20.0),
-                                      child: SingleChildScrollView(
-                                        child: Column(
-                                          children: availableServiceTypes
-                                              .map(
-                                                (ServiceType serviceType) =>
-                                                    GestureDetector(
-                                                  behavior:
-                                                      HitTestBehavior.opaque,
-                                                  onTap: () {
-                                                    context
-                                                        .read<
-                                                            ServiceEditingCubit>()
-                                                        .setServiceType(
-                                                          serviceType,
-                                                        );
-                                                    Navigator.pop(
-                                                      context,
-                                                    );
-                                                  },
-                                                  child: Container(
-                                                    padding: const EdgeInsets
-                                                        .symmetric(
-                                                      vertical: 12.0,
-                                                      horizontal: 8,
-                                                    ),
-                                                    margin:
-                                                        const EdgeInsets.only(
-                                                      bottom: 12.0,
-                                                    ),
-                                                    decoration:
-                                                        kContainerDecoration,
-                                                    child: Row(
-                                                      children: <Widget>[
-                                                        // CheckBox widget
-                                                        Checkbox(
-                                                          value: serviceType ==
-                                                              state.serviceType,
-                                                          onChanged: (
-                                                            bool? value,
-                                                          ) {},
+                                  onTap: () {
+                                    ServiceType? selectedServiceType =
+                                        state.serviceType;
+                                    CustomBottomSheet.show(
+                                      context,
+                                      title: LocaleKeys.all_services.tr(),
+                                      height: size.height * 0.6,
+                                      onConfirm: () {
+                                        if (selectedServiceType != null) {
+                                          context
+                                              .read<ServiceEditingCubit>()
+                                              .setServiceType(
+                                                selectedServiceType!,
+                                              );
+                                        }
+                                        Navigator.pop(
+                                          context,
+                                        );
+                                      },
+                                      widget: Padding(
+                                        padding:
+                                            const EdgeInsets.only(top: 20.0),
+                                        child: StatefulBuilder(
+                                          builder: (
+                                            BuildContext context,
+                                            setState,
+                                          ) =>
+                                              SingleChildScrollView(
+                                            child: Column(
+                                              children:
+                                                  availableServiceTypes.map(
+                                                (ServiceType serviceType) {
+                                                  final bool isSelected =
+                                                      selectedServiceType ==
+                                                          serviceType;
+                                                  return GestureDetector(
+                                                    behavior:
+                                                        HitTestBehavior.opaque,
+                                                    onTap: () => setState(() {
+                                                      selectedServiceType =
+                                                          serviceType;
+                                                    }),
+                                                    child: Container(
+                                                      padding: const EdgeInsets
+                                                          .symmetric(
+                                                        vertical: 12.0,
+                                                        horizontal: 8,
+                                                      ),
+                                                      margin:
+                                                          const EdgeInsets.only(
+                                                        bottom: 12.0,
+                                                      ),
+                                                      decoration:
+                                                          kContainerDecoration
+                                                              .copyWith(
+                                                        color: isSelected
+                                                            ? kPrimaryColor100
+                                                            : kWhiteColor,
+                                                        border: Border.all(
+                                                          color: isSelected
+                                                              ? kPrimaryColor
+                                                              : kWhiteColor200,
                                                         ),
-
-                                                        Text(
-                                                          serviceType.getName(
-                                                            languageCode,
+                                                      ),
+                                                      child: Row(
+                                                        children: <Widget>[
+                                                          // CheckBox widget
+                                                          OutlineRadioButton<
+                                                              ServiceType>(
+                                                            value: serviceType,
+                                                            groupValue:
+                                                                selectedServiceType,
+                                                            onChanged: (
+                                                              ServiceType?
+                                                                  value,
+                                                            ) =>
+                                                                setState(() {
+                                                              selectedServiceType =
+                                                                  serviceType;
+                                                            }),
                                                           ),
-                                                          style: textTheme
-                                                              .titleMedium,
-                                                        ),
-                                                      ],
+
+                                                          Text(
+                                                            serviceType.getName(
+                                                              languageCode,
+                                                            ),
+                                                            style: textTheme
+                                                                .titleMedium
+                                                                ?.copyWith(
+                                                              color:
+                                                                  kDarkWhiteColor500,
+                                                            ),
+                                                          ),
+                                                        ],
+                                                      ),
                                                     ),
-                                                  ),
-                                                ),
-                                              )
-                                              .toList(),
+                                                  );
+                                                },
+                                              ).toList(),
+                                            ),
+                                          ),
                                         ),
                                       ),
-                                    ),
-                                  ),
+                                    );
+                                  },
                                   child: BorderlessTextField(
                                     enabled: false,
                                     initialValue: state.serviceType

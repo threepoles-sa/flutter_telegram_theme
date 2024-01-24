@@ -48,7 +48,7 @@ class CustomBottomSheet {
     double? height,
   }) async {
     const EdgeInsets actionPadding = EdgeInsets.symmetric(
-      horizontal: 8,
+      horizontal: 0,
       vertical: 15.0,
     );
     const EdgeInsets sheetPadding =
