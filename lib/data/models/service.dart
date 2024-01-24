@@ -128,7 +128,7 @@ class Service extends AbstractService with EquatableMixin {
         price,
         enabled,
         deleted,
-        // deleted
+        deleted
         // order,
         // orderCount,
       ];

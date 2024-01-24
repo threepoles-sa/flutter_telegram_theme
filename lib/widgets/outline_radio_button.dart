@@ -22,7 +22,7 @@ class OutlineRadioButton<T> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.all(8.0),
+        padding: const EdgeInsets.symmetric(vertical: 8.0, horizontal: 10),
         child: GestureDetector(
           onTap: () {
             onChanged(this.value);

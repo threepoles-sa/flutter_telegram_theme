@@ -7,12 +7,12 @@ class AppSettings {
 
   /// String => id of service
   /// Int => index of service
-  late Map<String, int> serviceOrder;
-  late Map<String, int> servicePackageOrder;
+  late Map<BigInt, int> serviceOrder;
+  late Map<BigInt, int> servicePackageOrder;
 
   // Variable for count how many times the service order from
-  late Map<String, int> serviceCounter;
-  late Map<String, int> servicePackageCounter;
+  late Map<BigInt, int> serviceCounter;
+  late Map<BigInt, int> servicePackageCounter;
 
   /// This variable for check if the user see all showcases in the application
   /// Key is page route name : Value referees to if the user saw showcase or not
@@ -20,19 +20,19 @@ class AppSettings {
 
   AppSettings({
     this.servicesOrderOption = ServicesOrderOption.mostSelling,
-    Map<String, int>? serviceOrder,
-    Map<String, int>? servicePackageOrder,
-    Map<String, int>? serviceCounter,
-    Map<String, int>? servicePackageCounter,
+    Map<BigInt, int>? serviceOrder,
+    Map<BigInt, int>? servicePackageOrder,
+    Map<BigInt, int>? serviceCounter,
+    Map<BigInt, int>? servicePackageCounter,
     this.showcasesCheck = kShowCases,
   }) {
     // Services order variables
-    this.serviceOrder = serviceOrder ?? <String, int>{};
-    this.servicePackageOrder = servicePackageOrder ?? <String, int>{};
+    this.serviceOrder = serviceOrder ?? <BigInt, int>{};
+    this.servicePackageOrder = servicePackageOrder ?? <BigInt, int>{};
 
     // Services counter variables
-    this.serviceCounter = serviceCounter ?? <String, int>{};
-    this.servicePackageCounter = servicePackageCounter ?? <String, int>{};
+    this.serviceCounter = serviceCounter ?? <BigInt, int>{};
+    this.servicePackageCounter = servicePackageCounter ?? <BigInt, int>{};
   }
 
   /// Check if the instance of [AppSettings] empty.
@@ -71,10 +71,10 @@ class AppSettings {
 
   AppSettings copyWith({
     ServicesOrderOption? servicesOrderOption,
-    Map<String, int>? serviceOrder,
-    Map<String, int>? servicePackageOrder,
-    Map<String, int>? serviceCounter,
-    Map<String, int>? servicePackageCounter,
+    Map<BigInt, int>? serviceOrder,
+    Map<BigInt, int>? servicePackageOrder,
+    Map<BigInt, int>? serviceCounter,
+    Map<BigInt, int>? servicePackageCounter,
     Map<String, Map<String, bool>>? showcasesCheck,
   }) =>
       AppSettings(
@@ -100,14 +100,14 @@ class AppSettings {
         servicesOrderOption:
             map['servicesOrderOption'] ?? ServicesOrderOption.mostSelling,
         serviceOrder:
-            Map<String, int>.from(map['serviceOrder'] ?? <String, int>{}),
-        servicePackageOrder: Map<String, int>.from(
-          map['servicePackageOrder'] ?? <String, int>{},
+            Map<BigInt, int>.from(map['serviceOrder'] ?? <BigInt, int>{}),
+        servicePackageOrder: Map<BigInt, int>.from(
+          map['servicePackageOrder'] ?? <BigInt, int>{},
         ),
         serviceCounter:
-            Map<String, int>.from(map['serviceCounter'] ?? <String, int>{}),
-        servicePackageCounter: Map<String, int>.from(
-          map['servicePackageCounter'] ?? <String, int>{},
+            Map<BigInt, int>.from(map['serviceCounter'] ?? <BigInt, int>{}),
+        servicePackageCounter: Map<BigInt, int>.from(
+          map['servicePackageCounter'] ?? <BigInt, int>{},
         ),
         showcasesCheck: map['showcasesCheck'] ?? <String, Map<String, bool>>{},
       );

@@ -2,6 +2,7 @@ import 'package:salon_template/constants/app_strings.dart';
 import 'package:salon_template/data/base/cache_base.dart';
 import 'package:salon_template/data/cache/app_settings_cache.dart';
 import 'package:salon_template/data/models/app_settings.dart';
+import 'package:salon_template/data/models/app_settings_enumerate.dart';
 import 'package:salon_template/data/models/appointment_week_day.dart';
 import 'package:salon_template/data/models/period.dart';
 import 'package:salon_template/data/models/place_geometry.dart';
@@ -64,7 +65,9 @@ abstract class AppServices {
 class AppServicesImplementation extends AppServices {
   AppServicesImplementation(CacheBase cacheBase) {
     appSettingsCache = AppSettingsCache(cacheBase, userId: user?.id ?? '');
-    appSettings = appSettingsCache.getAppSettings();
+    appSettings = appSettingsCache
+        .getAppSettings()
+        .copyWith(servicesOrderOption: ServicesOrderOption.custom);
 
     // TODO: Remove this in production
     user = const User(

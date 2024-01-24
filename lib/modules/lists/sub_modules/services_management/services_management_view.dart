@@ -1,3 +1,5 @@
+import 'dart:ui';
+
 import 'package:auto_route/auto_route.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/gestures.dart';
@@ -6,8 +8,12 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/base/api_base.dart';
+import 'package:salon_template/data/base/cache_base.dart';
+import 'package:salon_template/data/cache/app_settings_cache.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/models/app_services.dart';
+import 'package:salon_template/data/models/app_settings.dart';
+import 'package:salon_template/data/models/app_settings_enumerate.dart';
 import 'package:salon_template/data/models/salon.dart';
 import 'package:salon_template/data/models/service.dart';
 import 'package:salon_template/data/models/service_type.dart';
@@ -57,6 +63,35 @@ class _ServicesManagementViewState extends State<ServicesManagementView>
         ],
       );
 
+  Widget reorderLines(int index) => ReorderableDragStartListener(
+        index: index,
+        child: const Padding(
+          padding: EdgeInsetsDirectional.only(start: 12),
+          child: Center(
+            child: Icon(
+              Icons.drag_handle_rounded,
+              color: kGrayColor,
+            ),
+          ),
+        ),
+      );
+
+  Widget proxyDecorator(Widget child, int index, Animation<double> animation) =>
+      AnimatedBuilder(
+        animation: animation,
+        builder: (BuildContext context, Widget? child) {
+          final double animValue = Curves.easeInOut.transform(animation.value);
+          final double scale = lerpDouble(1, 1.002, animValue) ?? 0;
+          return Transform.scale(
+            scale: scale,
+            // Create a Card based on the color and the content of the dragged one
+            // and set its elevation to the animated value.
+            child: child ?? kEmptyWidget,
+          );
+        },
+        child: child,
+      );
+
   @override
   Widget build(BuildContext context) {
     final ThemeData appTheme = context.appTheme;
@@ -64,6 +99,7 @@ class _ServicesManagementViewState extends State<ServicesManagementView>
     final Size size = MediaQuery.of(context).size;
     final StackRouter appRouter = context.appRouter;
     final AppServices appServices = GetIt.I<AppServices>();
+    final AppSettings appSettings = appServices.appSettings;
     final Salon salon = appServices.currentSalon!;
     final List<ServiceType> availableServiceTypes = appServices.stageServices;
     const EdgeInsets cardPadding =
@@ -87,6 +123,10 @@ class _ServicesManagementViewState extends State<ServicesManagementView>
         create: (BuildContext context) {
           final ServicesManagementCubit cubit = ServicesManagementCubit(
             appServices: appServices,
+            appSettingsCache: AppSettingsCache(
+              GetIt.I.get<CacheBase>(),
+              userId: appServices.user?.id ?? '',
+            ),
             servicesRepository: ServicesRepository(
               salonId: salon.id,
               apiBaseHelper: GetIt.I.get<ApiBaseHelper>(),
@@ -399,10 +439,11 @@ class _ServicesManagementViewState extends State<ServicesManagementView>
                                               DragStartBehavior.start,
                                           // padding: listPadding,
                                           buildDefaultDragHandles: false,
-                                          onReorder:
-                                              (int oldIndex, int newIndex) {},
-                                          // proxyDecorator: proxyDecorator,
-                                          children: state.selectedServices
+                                          onReorder: context
+                                              .read<ServicesManagementCubit>()
+                                              .onReorderServices,
+                                          proxyDecorator: proxyDecorator,
+                                          children: services
                                               .map(
                                                 (Service service) => Row(
                                                   key: ValueKey<BigInt>(
@@ -411,9 +452,16 @@ class _ServicesManagementViewState extends State<ServicesManagementView>
                                                   mainAxisSize:
                                                       MainAxisSize.min,
                                                   children: <Widget>[
-                                                    // if (appSettings.orderOption ==
-                                                    // OrderOption.custom)
-                                                    // reorderLines(index),
+                                                    if (appSettings
+                                                            .servicesOrderOption ==
+                                                        ServicesOrderOption
+                                                            .custom)
+                                                      reorderLines(
+                                                        state.selectedServices
+                                                            .indexOf(
+                                                          service,
+                                                        ),
+                                                      ),
                                                     Flexible(
                                                       child: CustomListTile(
                                                         selectable: false,
@@ -456,11 +504,13 @@ class _ServicesManagementViewState extends State<ServicesManagementView>
                                                                     onChanged: (
                                                                       bool
                                                                           value,
-                                                                    ) {
-                                                                      // controller
-                                                                      //     .toggleIsAvailable(
-                                                                      //         service);
-                                                                    },
+                                                                    ) =>
+                                                                        context
+                                                                            .read<ServicesManagementCubit>()
+                                                                            .setServiceStatus(
+                                                                              service,
+                                                                              value,
+                                                                            ),
                                                                   ),
                                                         onPress: () async {
                                                           if (!isUserSpecialist) {
@@ -571,13 +621,12 @@ class _ServicesManagementViewState extends State<ServicesManagementView>
                                                     DragStartBehavior.start,
                                                 // padding: listPadding,
                                                 buildDefaultDragHandles: false,
-                                                // proxyDecorator: proxyDecorator,
-                                                onReorder: (
-                                                  int oldIndex,
-                                                  int newIndex,
-                                                ) {},
-                                                children: state
-                                                    .selectedServicePackages
+                                                proxyDecorator: proxyDecorator,
+                                                onReorder: context
+                                                    .read<
+                                                        ServicesManagementCubit>()
+                                                    .onReorderServicesPackages,
+                                                children: servicesPackages
                                                     .map(
                                                       (
                                                         ServicesPackage
@@ -588,10 +637,16 @@ class _ServicesManagementViewState extends State<ServicesManagementView>
                                                           servicePackage.id,
                                                         ),
                                                         children: <Widget>[
-                                                          // if (controller
-                                                          //         .appSettings.orderOption ==
-                                                          //     OrderOption.custom)
-                                                          //   reorderLines(index),
+                                                          if (appSettings
+                                                                  .servicesOrderOption ==
+                                                              ServicesOrderOption
+                                                                  .custom)
+                                                            reorderLines(
+                                                              servicesPackages
+                                                                  .indexOf(
+                                                                servicePackage,
+                                                              ),
+                                                            ),
                                                           Flexible(
                                                             child:
                                                                 CustomListTile(
@@ -639,15 +694,14 @@ class _ServicesManagementViewState extends State<ServicesManagementView>
                                                                       : Switch(
                                                                           value:
                                                                               servicePackage.enabled,
-                                                                          onChanged:
-                                                                              (
+                                                                          onChanged: (
                                                                             bool
                                                                                 value,
-                                                                          ) {
-                                                                            // controller
-                                                                            //     .toggleServicesGroup(
-                                                                            //     serviceGroup);
-                                                                          },
+                                                                          ) =>
+                                                                              context.read<ServicesManagementCubit>().setServicePackageStatus(
+                                                                                    servicePackage,
+                                                                                    value,
+                                                                                  ),
                                                                         ),
                                                               onPress: () {
                                                                 if (!isUserSpecialist) {

@@ -25,4 +25,14 @@ extension ListExtension<T> on List<T> {
   /// If the list is empty, returns -1.
   ///
   int get lastIndex => isEmpty ? -1 : length - 1;
+
+  /// Deep compare two lists.
+  bool deepEquals(List<T> other) {
+    if (identical(this, other)) return true;
+    if (length != other.length) return false;
+    for (int i = 0; i < length; i++) {
+      if (this[i] != other[i]) return false;
+    }
+    return true;
+  }
 }

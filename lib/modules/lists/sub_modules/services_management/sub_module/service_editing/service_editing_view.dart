@@ -218,7 +218,6 @@ class ServiceEditingView extends StatelessWidget {
                                                       padding: const EdgeInsets
                                                           .symmetric(
                                                         vertical: 12.0,
-                                                        horizontal: 8,
                                                       ),
                                                       margin:
                                                           const EdgeInsets.only(
@@ -254,15 +253,22 @@ class ServiceEditingView extends StatelessWidget {
                                                             }),
                                                           ),
 
-                                                          Text(
-                                                            serviceType.getName(
-                                                              languageCode,
-                                                            ),
-                                                            style: textTheme
-                                                                .titleMedium
-                                                                ?.copyWith(
-                                                              color:
-                                                                  kDarkWhiteColor500,
+                                                          Padding(
+                                                            padding:
+                                                                const EdgeInsetsDirectional
+                                                                    .only(
+                                                                    end: 8.0),
+                                                            child: Text(
+                                                              serviceType
+                                                                  .getName(
+                                                                languageCode,
+                                                              ),
+                                                              style: textTheme
+                                                                  .titleMedium
+                                                                  ?.copyWith(
+                                                                color:
+                                                                    kDarkWhiteColor500,
+                                                              ),
                                                             ),
                                                           ),
                                                         ],
