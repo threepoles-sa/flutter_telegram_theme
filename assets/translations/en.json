@@ -234,8 +234,8 @@
   "new_services_group": "New services group",
   "new_service": "New service",
   "add_new_services_group": "Add new services group",
-  "enter_ar_group_name": "Enter the package name in Arabic",
-  "enter_en_group_name": "Enter the package name in English",
+  "enter_ar_package_name": "Enter the package name in Arabic",
+  "enter_en_package_name": "Enter the package name in English",
   "enter_total_group_services_price": "Enter the package price",
   "your_services_package_successfully": "Your services package was created successfully",
   "you_should_complete_new_package_info": "You must complete the new package information",
@@ -534,5 +534,8 @@
   "determine_the_service": "Determine service",
   "saving_changes": "Saving changes...",
   "the_service": "The service",
-  "all_services": "All services"
+  "all_services": "All services",
+  "adding_service": "Adding service",
+  "basic_service_cost": "Basic service cost",
+  "total_value": "Total value"
 }

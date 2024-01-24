@@ -236,8 +236,8 @@
   "new_service": "خدمة جديدة",
   "new_services_group": "باقة خدمات جديدة",
   "add_new_services_group": "إضافة باقة خدمات جديدة",
-  "enter_ar_group_name": "أدخل اسم الباقة باللغة العربية",
-  "enter_en_group_name": "أدخل اسم الباقة باللغة الأنجليزية",
+  "enter_ar_package_name": "أدخل اسم الباقة باللغة العربية",
+  "enter_en_package_name": "أدخل اسم الباقة باللغة الأنجليزية",
   "enter_total_group_services_price": "ادخل سعر الباقة",
   "your_services_package_successfully": "تم إنشاء حزمة الخدمات الخاصة بك بنجاح",
   "you_should_complete_new_package_info": "يجب عليك إكمال معلومات الباقة الجديدة",
@@ -535,5 +535,8 @@
   "determine_the_service": "حدد الخدمة",
   "saving_changes": "جاري حفظ التعديلات...",
   "the_service": "الخدمة",
-  "all_services": "جميع الخدمات"
+  "all_services": "جميع الخدمات",
+  "adding_service": "إضافة خدمة",
+  "basic_service_cost": "تكلفة الخدمة الأساسية",
+  "total_value": "القيمة الإجمالية"
 }

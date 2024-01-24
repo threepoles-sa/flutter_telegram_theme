@@ -125,6 +125,22 @@ final class AppTheme {
       ),
     ),
 
+    listTileTheme: const ListTileThemeData(
+      tileColor: kWhiteColor,
+      selectedTileColor: kWhiteColor,
+      iconColor: kPrimaryColor,
+      textColor: kPrimaryColor,
+      selectedColor: kPrimaryColor,
+      contentPadding:
+          EdgeInsets.symmetric(horizontal: 6.0, vertical: 0.0),
+      shape: RoundedRectangleBorder(
+        borderRadius: kDefaultRadius,
+        side: BorderSide(
+          color: kWhiteColor200,
+        ),
+      ),
+    ),
+
     iconButtonTheme: IconButtonThemeData(
       style: ButtonStyle(
         overlayColor: MaterialStateColor.resolveWith(

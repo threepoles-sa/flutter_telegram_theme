@@ -238,8 +238,8 @@ abstract class  LocaleKeys {
   static const new_service = 'new_service';
   static const new_services_group = 'new_services_group';
   static const add_new_services_group = 'add_new_services_group';
-  static const enter_ar_group_name = 'enter_ar_group_name';
-  static const enter_en_group_name = 'enter_en_group_name';
+  static const enter_ar_package_name = 'enter_ar_package_name';
+  static const enter_en_package_name = 'enter_en_package_name';
   static const enter_total_group_services_price = 'enter_total_group_services_price';
   static const your_services_package_successfully = 'your_services_package_successfully';
   static const you_should_complete_new_package_info = 'you_should_complete_new_package_info';
@@ -538,5 +538,8 @@ abstract class  LocaleKeys {
   static const saving_changes = 'saving_changes';
   static const the_service = 'the_service';
   static const all_services = 'all_services';
+  static const adding_service = 'adding_service';
+  static const basic_service_cost = 'basic_service_cost';
+  static const total_value = 'total_value';
 
 }

@@ -12,6 +12,8 @@ import 'package:salon_template/widgets/sheet_header.dart';
 /// content, confirm button, cancel button, and more. It can be used to display
 /// additional information or gather user input in a modal bottom sheet.
 class CustomBottomSheet {
+  CustomBottomSheet._();
+
   /// Shows the custom bottom sheet.
   ///
   /// parameters:
