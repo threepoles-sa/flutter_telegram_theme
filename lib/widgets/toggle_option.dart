@@ -25,6 +25,7 @@ class ToggleOption extends StatelessWidget {
     this.borderRadius,
     this.margin = const EdgeInsets.symmetric(
       horizontal: 8.0,
+      vertical: 8.0,
     ),
     this.activeTextColor = kWhiteColor,
     this.inactiveTextColor = kDarkWhiteColor500,
@@ -43,17 +44,13 @@ class ToggleOption extends StatelessWidget {
               ? Border.all(color: isSelected ? kPrimaryColor : kLightGrayColor)
               : null,
         ),
-        child: Center(
-          child: Text(
-            title,
-            textAlign: TextAlign.center,
-            textHeightBehavior: const TextHeightBehavior(
-              applyHeightToFirstAscent: false,
-            ),
-            style: TextStyle(
-              color: isSelected ? activeTextColor : inactiveTextColor,
-              fontSize: 14,
-            ),
+        child: Text(
+          title,
+          textAlign: TextAlign.center,
+          style: TextStyle(
+            color: isSelected ? activeTextColor : inactiveTextColor,
+            fontSize: 14,
+            fontWeight: FontWeight.w500,
           ),
         ),
       );

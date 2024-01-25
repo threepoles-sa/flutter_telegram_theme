@@ -73,7 +73,6 @@ final class AppTheme {
     dialogBackgroundColor: Colors.white,
     colorScheme: kColorScheme,
     splashColor: kTransparent,
-
     /*
     * Widgets theme
     * */

@@ -1,5 +1,7 @@
 import 'package:bloc/bloc.dart';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:equatable/equatable.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:get_it/get_it.dart';
 import 'package:salon_template/data/cache/app_settings_cache.dart';
 import 'package:salon_template/data/models/app_services.dart';
@@ -9,11 +11,16 @@ import 'package:salon_template/data/models/request_status.dart';
 import 'package:salon_template/data/models/salon.dart';
 import 'package:salon_template/data/models/user.dart';
 import 'package:salon_template/data/models/user_preferences.dart';
+import 'package:salon_template/data/repositories/salon_repository.dart';
+import 'package:salon_template/data/translations/locale_keys.g.dart';
+import 'package:salon_template/global.dart';
+import 'package:salon_template/helper/custom_snack_bar.dart';
+import 'package:salon_template/helper/language_helper.dart';
 
 part 'app_settings_state.dart';
 
 class AppSettingsCubit extends Cubit<AppSettingsState> {
-  final AppSettingsCache _appSettingsCache;
+  final SalonRepository _salonRepository;
 
   AppSettingsCubit({
     required AppSettings appSettings,
@@ -21,7 +28,8 @@ class AppSettingsCubit extends Cubit<AppSettingsState> {
     required UserPreferences userPreferences,
     required User user,
     required AppSettingsCache appSettingsCache,
-  })  : _appSettingsCache = appSettingsCache,
+    required SalonRepository salonRepository,
+  })  : _salonRepository = salonRepository,
         super(
           AppSettingsState(
             appSettings: appSettings,
@@ -30,6 +38,38 @@ class AppSettingsCubit extends Cubit<AppSettingsState> {
             user: user,
           ),
         );
+
+  void updateSalonAvailability(bool status) => emit(
+        state.copyWith(
+          salon: state.salon.copyWith(
+            isAvailable: status,
+          ),
+        ),
+      );
+
+  void updateTax(double tax) => emit(
+        state.copyWith(
+          salon: state.salon.copyWith(
+            tax: tax,
+          ),
+        ),
+      );
+
+  void updateAutoTaxCheckStatus(bool status) => emit(
+        state.copyWith(
+          salon: state.salon.copyWith(
+            autoCheckTax: status,
+          ),
+        ),
+      );
+
+  void updateBookingWithoutServiceStatus(bool status) => emit(
+        state.copyWith(
+          salon: state.salon.copyWith(
+            enableBookWithoutService: status,
+          ),
+        ),
+      );
 
   void updateServicesOrderOption(ServicesOrderOption servicesOrderOption) {
     emit(
@@ -89,11 +129,54 @@ class AppSettingsCubit extends Cubit<AppSettingsState> {
         ),
       );
 
-  Future<void> submit() async {
-    // TODO: Check this method.
-    // Update AppService
-    GetIt.I.get<AppServices>()
-      ..updateUserPreferences(state.userPreferences)
-      ..updateAppSettings(state.appSettings);
+  /// Submit the changes.
+  /// There are three things to do:
+  /// 1. Update the [AppSettings] in the [AppServices].
+  /// 2. Update the [UserPreferences] in the [AppServices].
+  /// 3. Update Salon setting in the [AppServices] & [SalonRepository].
+  Future<void> submit({required BuildContext context}) async {
+    final AppServices appServices = GetIt.I.get<AppServices>();
+
+    try {
+      emit(state.copyWith(requestStatus: RequestStatus.loading));
+
+      // Update app locale, if there is any change.
+      if (appServices.userPreferences.language !=
+          state.userPreferences.language) {
+        await LanguageHelper.updateLanguage(
+          context: context,
+          languageCode: state.userPreferences.language,
+          updateWithCache: false,
+        );
+      }
+
+      // Update font size, if there is any change.
+      if (appServices.userPreferences.extraFontSize !=
+          state.userPreferences.extraFontSize) {}
+
+      // Update the [AppSettings], if there is any change.
+      if (appServices.appSettings != state.appSettings) {
+        await appServices.updateAppSettings(state.appSettings);
+      }
+
+      // Update the [UserPreferences], if there is any change.
+      if (appServices.userPreferences != state.userPreferences) {
+        await appServices.updateUserPreferences(state.userPreferences);
+      }
+
+      // Update the [Salon] setting, if there is any change.
+      // if (appServices.salon != state.salon) {
+      //   logger.i('Updating the salon setting...');
+      //   await _salonRepository.updateSalon(state.salon);
+      // }
+
+      CustomSnackBar.successful(context,
+          message: LocaleKeys.saved_successfully.tr());
+      emit(state.copyWith(requestStatus: RequestStatus.success));
+    } catch (e) {
+      logger.e(e.toString());
+      CustomSnackBar.error(context, message: LocaleKeys.error_happend.tr());
+      emit(state.copyWith(requestStatus: RequestStatus.failure));
+    }
   }
 }

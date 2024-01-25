@@ -42,9 +42,11 @@ abstract class AppServices {
   Future<void> initializeAppData(bool isUserSpecialist);
 
   /// Updates the application settings with the provided new settings.
+  /// This method also updates the settings in the cache.
   Future<void> updateAppSettings(AppSettings newAppSettings);
 
   /// Updates the user preferences with the provided new preferences.
+  /// This method also updates the preferences in the cache.
   Future<void> updateUserPreferences(UserPreferences userPreferences);
 
   /// Signs in the user with the provided user object.
@@ -218,7 +220,7 @@ class AppServicesImplementation extends AppServices {
     appSettings = newAppSettings;
 
     // Updating in cache
-    await appSettingsCache.putAppSettings(appSettings);
+    return appSettingsCache.putAppSettings(appSettings);
   }
 
   @override
