@@ -68,6 +68,12 @@ abstract class _$AppRouter extends RootStackRouter {
         child: const NavigationBarView(),
       );
     },
+    NewPurchaseRoute.name: (routeData) {
+      return AutoRoutePage<dynamic>(
+        routeData: routeData,
+        child: const NewPurchaseView(),
+      );
+    },
     NewReservationRoute.name: (routeData) {
       return AutoRoutePage<dynamic>(
         routeData: routeData,
@@ -357,6 +363,20 @@ class NavigationBarRoute extends PageRouteInfo<void> {
         );
 
   static const String name = 'NavigationBarRoute';
+
+  static const PageInfo<void> page = PageInfo<void>(name);
+}
+
+/// generated route for
+/// [NewPurchaseView]
+class NewPurchaseRoute extends PageRouteInfo<void> {
+  const NewPurchaseRoute({List<PageRouteInfo>? children})
+      : super(
+          NewPurchaseRoute.name,
+          initialChildren: children,
+        );
+
+  static const String name = 'NewPurchaseRoute';
 
   static const PageInfo<void> page = PageInfo<void>(name);
 }

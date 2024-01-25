@@ -18,6 +18,7 @@ import 'package:salon_template/modules/lists/sub_modules/app_settings/app_settin
 import 'package:salon_template/modules/lists/sub_modules/opening_hours/opening_hours_view.dart';
 import 'package:salon_template/modules/lists/sub_modules/purchases/purchases_base_view.dart';
 import 'package:salon_template/modules/lists/sub_modules/purchases/purchases_management_view.dart';
+import 'package:salon_template/modules/lists/sub_modules/purchases/sub_modules/new_purchase/new_purchase_view.dart';
 import 'package:salon_template/modules/lists/sub_modules/services_management/services_management_view.dart';
 import 'package:salon_template/modules/lists/sub_modules/services_management/sub_module/service_editing/service_editing_view.dart';
 import 'package:salon_template/modules/lists/sub_modules/services_management/sub_module/services_package_editing/services_package_editing_view.dart';
@@ -160,6 +161,11 @@ class AppRouter extends _$AppRouter {
                     AutoRoute(
                       page: PurchasesManagementRoute.page,
                       initial: true,
+                      guards: <AutoRouteGuard>[CheckDataGuard()],
+                    ),
+                    AutoRoute(
+                      page: NewPurchaseRoute.page,
+                      path: DeepLinks.newPurchase,
                       guards: <AutoRouteGuard>[CheckDataGuard()],
                     ),
                   ],

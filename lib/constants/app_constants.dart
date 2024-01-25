@@ -511,3 +511,12 @@ const Map<String, Map<String, bool>> kShowCases = <String, Map<String, bool>>{
 
 const SizedBox kEmptyWidget = SizedBox.shrink();
 const Icon kEmptyIconData = Icon(Icons.add, size: 0, color: Colors.transparent);
+const TextSpan kMandatoryField = TextSpan(
+  text: ' *',
+  style: TextStyle(
+    color: kRedColor,
+    fontSize: 14,
+    fontWeight: FontWeight.w400,
+    height: 0,
+  ),
+);

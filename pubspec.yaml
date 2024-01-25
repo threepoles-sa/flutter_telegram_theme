@@ -67,6 +67,7 @@ dependencies:
   flutter_sticky_header: ^0.6.5
   overflow_view: ^0.3.1
   dashed_line: ^0.1.0+3
+  another_stepper: ^1.2.2
 
   
   # Networking Libraries

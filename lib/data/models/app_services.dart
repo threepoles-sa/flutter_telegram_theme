@@ -220,13 +220,13 @@ class AppServicesImplementation extends AppServices {
     appSettings = newAppSettings;
 
     // Updating in cache
-    return appSettingsCache.putAppSettings(appSettings);
+    appSettingsCache.putAppSettings(appSettings);
   }
 
   @override
   Future<void> updateUserPreferences(UserPreferences userPreferences) async {
     this.userPreferences = userPreferences;
-    return appSettingsCache.putUserPreferences(userPreferences);
+    appSettingsCache.putUserPreferences(userPreferences);
   }
 
   @override

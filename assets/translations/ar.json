@@ -544,5 +544,8 @@
   "please_enter_the_service_price": "الرجاء إدخال سعر الخدمة",
   "enable_quick_login": "تمكين الدخول السريع",
   "there_no_purchases_currently": "لا توجد مشتريات حاليا",
-  "adding_purchase": "إضافة مشتريات"
+  "adding_purchase": "إضافة مشتريات",
+  "invoice_data": "بيانات الفاتورة",
+  "adding_products": "إضافة المنتجات",
+  "confirming": "جاري التأكيد..."
 }

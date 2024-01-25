@@ -22,6 +22,8 @@ final class DeepLinks {
   static const String lists = 'lists';
   static const String accountInformation = 'account_information';
   static const String purchasesManagement = 'purchases_management';
+  static const String newPurchase = 'new_purchase';
+  static const String purchaseDetails = 'purchase_details';
   static const String appSettings = 'app_settings';
   static const String specialistsManagement = 'specialists_management';
   static const String servicesManagement = 'services_management';

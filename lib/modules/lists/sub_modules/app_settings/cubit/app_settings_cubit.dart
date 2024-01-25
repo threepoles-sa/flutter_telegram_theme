@@ -4,6 +4,7 @@ import 'package:equatable/equatable.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:get_it/get_it.dart';
 import 'package:salon_template/data/cache/app_settings_cache.dart';
+import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/models/app_settings.dart';
 import 'package:salon_template/data/models/app_settings_enumerate.dart';
@@ -142,7 +143,8 @@ class AppSettingsCubit extends Cubit<AppSettingsState> {
 
       // Update app locale, if there is any change.
       if (appServices.userPreferences.language !=
-          state.userPreferences.language) {
+              state.userPreferences.language ||
+          context.languageCode != state.userPreferences.language) {
         await LanguageHelper.updateLanguage(
           context: context,
           languageCode: state.userPreferences.language,
@@ -170,15 +172,15 @@ class AppSettingsCubit extends Cubit<AppSettingsState> {
       //   await _salonRepository.updateSalon(state.salon);
       // }
 
+      emit(state.copyWith(requestStatus: RequestStatus.success));
       CustomSnackBar.successful(
         context,
         message: LocaleKeys.saved_successfully.tr(),
       );
-      emit(state.copyWith(requestStatus: RequestStatus.success));
     } catch (e) {
       logger.e(e.toString());
-      CustomSnackBar.error(context, message: LocaleKeys.error_happend.tr());
       emit(state.copyWith(requestStatus: RequestStatus.failure));
+      CustomSnackBar.error(context, message: LocaleKeys.error_happend.tr());
     }
   }
 }

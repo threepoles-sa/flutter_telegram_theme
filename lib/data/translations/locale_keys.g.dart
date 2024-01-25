@@ -547,5 +547,8 @@ abstract class  LocaleKeys {
   static const enable_quick_login = 'enable_quick_login';
   static const there_no_purchases_currently = 'there_no_purchases_currently';
   static const adding_purchase = 'adding_purchase';
+  static const invoice_data = 'invoice_data';
+  static const adding_products = 'adding_products';
+  static const confirming = 'confirming';
 
 }

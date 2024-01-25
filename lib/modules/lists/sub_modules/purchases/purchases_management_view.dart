@@ -14,6 +14,7 @@ import 'package:salon_template/data/models/user.dart';
 import 'package:salon_template/data/repositories/purchase_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/modules/lists/sub_modules/purchases/cubit/purchases_management_cubit.dart';
+import 'package:salon_template/routes/app_router.dart';
 import 'package:salon_template/widgets/purchase_card.dart';
 
 @RoutePage()
@@ -277,7 +278,7 @@ class PurchasesManagementView extends StatelessWidget {
                           padding: const EdgeInsets.symmetric(horizontal: 8.0),
                           child: ElevatedButton(
                             onPressed: () {
-                              // context.router.push(const NewPurchaseRoute());
+                              context.router.push(const NewPurchaseRoute());
                             },
                             child: Text(
                               LocaleKeys.adding_purchase.tr(),

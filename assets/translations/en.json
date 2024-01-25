@@ -543,5 +543,8 @@
   "please_enter_the_service_price": "Please enter the service price",
   "enable_quick_login": "Enable quick login",
   "there_no_purchases_currently": "There are no purchases currently",
-  "adding_purchase": "Adding purchase"
+  "adding_purchase": "Adding purchase",
+  "invoice_data": "Invoice data",
+  "adding_products": "Adding products",
+  "confirming": "Confirmation in progress..."
 }
