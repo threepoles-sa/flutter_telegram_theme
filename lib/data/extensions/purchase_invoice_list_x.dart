@@ -124,7 +124,7 @@ extension PurchasesInvoiceListX on List<Purchase> {
           (User specialist) => specialistDetails[specialist] = <String, double>{
             'total': 0,
             'credit': 0,
-            'cash': 0
+            'cash': 0,
           },
         );
 

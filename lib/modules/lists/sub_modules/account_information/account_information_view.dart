@@ -700,6 +700,7 @@ class AccountInformationView extends StatelessWidget {
                         text: LocaleKeys.save_changes.tr(),
                         isLoading: state.requestStatus.isLoading,
                         isEnabled: state.requestStatus.isReady,
+                        onLoadingText: LocaleKeys.saving_changes.tr(),
                         onPressed: () {
                           if (isUserSpecialist) {}
                         },

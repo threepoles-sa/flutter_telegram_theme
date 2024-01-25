@@ -457,6 +457,7 @@ class ServiceEditingView extends StatelessWidget {
                       onPressed: () {},
                       alignment: Alignment.bottomCenter,
                       isLoading: state.requestStatus.isLoading,
+                      onLoadingText: LocaleKeys.saving_changes.tr(),
                       text: state.requestStatus.isLoading
                           ? LocaleKeys.saving_changes.tr()
                           : LocaleKeys.save_changes.tr(),

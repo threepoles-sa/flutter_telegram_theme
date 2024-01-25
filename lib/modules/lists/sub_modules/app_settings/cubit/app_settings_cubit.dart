@@ -170,8 +170,10 @@ class AppSettingsCubit extends Cubit<AppSettingsState> {
       //   await _salonRepository.updateSalon(state.salon);
       // }
 
-      CustomSnackBar.successful(context,
-          message: LocaleKeys.saved_successfully.tr());
+      CustomSnackBar.successful(
+        context,
+        message: LocaleKeys.saved_successfully.tr(),
+      );
       emit(state.copyWith(requestStatus: RequestStatus.success));
     } catch (e) {
       logger.e(e.toString());

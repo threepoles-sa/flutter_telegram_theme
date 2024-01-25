@@ -817,6 +817,7 @@ class NewReservationView extends StatelessWidget {
                               IndicatorButton(
                             text: LocaleKeys.next.tr(),
                             isEnabled: state.requestStatus.isReady,
+                            onLoadingText: LocaleKeys.saving_changes.tr(),
                             isLoading: false,
                             onPressed: () {
                               // final Salon salon=GetIt.I.get<AppServices>().currentSalon!;

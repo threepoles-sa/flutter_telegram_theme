@@ -98,6 +98,7 @@ class OpeningHoursView extends StatelessWidget {
                     isLoading: state.requestStatus.isLoading,
                     text: LocaleKeys.save_changes.tr(),
                     alignment: Alignment.bottomCenter,
+                    onLoadingText: LocaleKeys.saving_changes.tr(),
                     onPressed: () async => await context
                         .read<OpeningHoursCubit>()
                         .submitForm(context: context),

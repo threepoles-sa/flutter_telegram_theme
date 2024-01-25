@@ -287,6 +287,7 @@ class ReservationConfirmView extends StatelessWidget {
                   child: IndicatorButton(
                     text: LocaleKeys.confirm.tr(),
                     isLoading: state.requestStatus.isLoading,
+                    onLoadingText: LocaleKeys.saving_changes.tr(),
                     onPressed: () {
                       context
                           .read<ReservationConfirmCubit>()

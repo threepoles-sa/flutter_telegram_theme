@@ -445,9 +445,10 @@ class AppSettingsView extends StatelessWidget {
                                           Icons.calendar_today_outlined,
                                           color: kBlackColor,
                                         ),
-                                        labelStyle: textTheme.bodyLarge
-                                            ?.copyWith(
-                                                color: kDarkWhiteColor400),
+                                        labelStyle:
+                                            textTheme.bodyLarge?.copyWith(
+                                          color: kDarkWhiteColor400,
+                                        ),
                                         disabledBorder: dropDownDecoration,
                                         focusedBorder: dropDownDecoration,
                                         border: dropDownDecoration,
@@ -498,6 +499,7 @@ class AppSettingsView extends StatelessWidget {
                       text: LocaleKeys.confirm.tr(),
                       alignment: Alignment.bottomCenter,
                       isLoading: state.requestStatus.isLoading,
+                      onLoadingText: LocaleKeys.saving_changes.tr(),
                       onPressed: () => context
                           .read<AppSettingsCubit>()
                           .submit(context: context),

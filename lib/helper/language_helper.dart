@@ -25,7 +25,7 @@ abstract class LanguageHelper {
   static Future<void> updateLanguage({
     required BuildContext context,
     required String languageCode,
-    bool updateWithCache=true,
+    bool updateWithCache = true,
   }) async {
     // Update language in app
     await context.setLocale(
@@ -35,7 +35,7 @@ abstract class LanguageHelper {
     // Update language Hijri calendar
     HijriCalendar.setLocal(languageCode);
 
-    if(updateWithCache){
+    if (updateWithCache) {
       // Update language in app and cache.
       final AppServices appServices = GetIt.I<AppServices>();
       await appServices.updateUserPreferences(
