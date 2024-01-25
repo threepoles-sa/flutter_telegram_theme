@@ -107,10 +107,16 @@ abstract class _$AppRouter extends RootStackRouter {
         ),
       );
     },
-    PurchasesRoute.name: (routeData) {
+    PurchasesBaseRoute.name: (routeData) {
       return AutoRoutePage<dynamic>(
         routeData: routeData,
-        child: const PurchasesView(),
+        child: const PurchasesBaseView(),
+      );
+    },
+    PurchasesManagementRoute.name: (routeData) {
+      return AutoRoutePage<dynamic>(
+        routeData: routeData,
+        child: const PurchasesManagementView(),
       );
     },
     RegisterRoute.name: (routeData) {
@@ -493,15 +499,29 @@ class PlacePickerRouteArgs {
 }
 
 /// generated route for
-/// [PurchasesView]
-class PurchasesRoute extends PageRouteInfo<void> {
-  const PurchasesRoute({List<PageRouteInfo>? children})
+/// [PurchasesBaseView]
+class PurchasesBaseRoute extends PageRouteInfo<void> {
+  const PurchasesBaseRoute({List<PageRouteInfo>? children})
       : super(
-          PurchasesRoute.name,
+          PurchasesBaseRoute.name,
           initialChildren: children,
         );
 
-  static const String name = 'PurchasesRoute';
+  static const String name = 'PurchasesBaseRoute';
+
+  static const PageInfo<void> page = PageInfo<void>(name);
+}
+
+/// generated route for
+/// [PurchasesManagementView]
+class PurchasesManagementRoute extends PageRouteInfo<void> {
+  const PurchasesManagementRoute({List<PageRouteInfo>? children})
+      : super(
+          PurchasesManagementRoute.name,
+          initialChildren: children,
+        );
+
+  static const String name = 'PurchasesManagementRoute';
 
   static const PageInfo<void> page = PageInfo<void>(name);
 }

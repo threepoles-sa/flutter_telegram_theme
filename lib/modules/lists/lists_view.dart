@@ -206,7 +206,7 @@ class ListsView extends StatelessWidget {
 
                   // 6.2- Purchase
                   getRowItem(
-                    onTap: () => router.push(const PurchasesRoute()),
+                    onTap: () => router.push(const PurchasesManagementRoute()),
                     title: LocaleKeys.purchases.tr(),
                     textStyle: titleStyle,
                     icon: Icons.shopping_cart_outlined,

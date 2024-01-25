@@ -400,7 +400,7 @@
   "cause_of_cancelled": "سبب الإلغاء",
   "invoice_purchase_updated_successfully": "تم تحديث فاتورة الشراء بنجاح",
   "multi_products_mode": "أدخال المنتجات المتعددة",
-  "confirmed": "مؤكده",
+  "confirmed": "مؤكدة",
   "invoice": "فاتورة",
   "contract": "عقد",
   "contracts": "العقود",
@@ -542,5 +542,7 @@
   "confirm_adding": "تأكيد الإضافة",
   "please_enter_package_name_in_ar_or_en": "الرجاء إدخال اسم الباقة باللغة العربية أو الإنجليزية",
   "please_enter_the_service_price": "الرجاء إدخال سعر الخدمة",
-  "enable_quick_login": "تمكين الدخول السريع"
+  "enable_quick_login": "تمكين الدخول السريع",
+  "there_no_purchases_currently": "لا توجد مشتريات حاليا",
+  "adding_purchase": "إضافة مشتريات"
 }

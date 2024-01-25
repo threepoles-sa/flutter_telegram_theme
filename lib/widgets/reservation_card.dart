@@ -37,19 +37,6 @@ class ReservationCard extends StatelessWidget {
     final Size size = context.mediaQuery.size;
     const BorderRadius radius = BorderRadius.all(Radius.circular(kRadius));
 
-    final List<String> servicesNames = <String>[];
-
-    for (Object service in <Object>[
-      ...appointment.servicesPackage,
-      ...appointment.services,
-    ]) {
-      if (service is ServicesPackage) {
-        servicesNames.add(service.getName(languageCode));
-      } else if (service is Service) {
-        servicesNames.add(service.getName(languageCode));
-      }
-    }
-
     // badge variables
     Color badgeColor = kGreenColor;
     String badgeString = LocaleKeys.completed.tr();
@@ -257,6 +244,7 @@ class ReservationCard extends StatelessWidget {
 
                             // Specialist data
                             Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
                               children: <Widget>[
                                 Text(
                                   specialist.name,

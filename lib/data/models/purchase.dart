@@ -10,7 +10,7 @@ class Purchase {
   final bool isCreatorSpecialist;
   final bool isForSpecialist;
 
-  final List<Product?> products;
+  final List<Product> products;
   final Supplier? supplier;
   final double totalPriceCredit;
   final double totalPriceCash;
@@ -20,7 +20,7 @@ class Purchase {
   final double totalTax;
   final double tax;
   final String paymentMethod;
-  final int localInvoiceId;
+  final BigInt localInvoiceId;
   final DateTime createdAt;
   final DateTime boughtAt;
   final bool isCanceled;
@@ -138,7 +138,7 @@ class Purchase {
     double? totalTax,
     double? tax,
     String? paymentMethod,
-    int? localInvoiceId,
+    BigInt? localInvoiceId,
     DateTime? createdAt,
     DateTime? boughtAt,
     bool? isCanceled,
@@ -221,7 +221,7 @@ class Purchase {
         totalTax: map['totalTax'] as double,
         tax: map['tax'] as double,
         paymentMethod: map['paymentMethod'] as String,
-        localInvoiceId: map['localInvoiceId'] as int,
+        localInvoiceId: BigInt.parse(map['localInvoiceId']),
         createdAt: map['createdAt'].toDate(),
         boughtAt: map['boughtAt'].toDate(),
         isCanceled: map['isCanceled'] as bool,

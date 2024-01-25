@@ -541,5 +541,7 @@
   "confirm_adding": "Confirm adding",
   "please_enter_package_name_in_ar_or_en": "Please enter package name in Arabic or English",
   "please_enter_the_service_price": "Please enter the service price",
-  "enable_quick_login": "Enable quick login"
+  "enable_quick_login": "Enable quick login",
+  "there_no_purchases_currently": "There are no purchases currently",
+  "adding_purchase": "Adding purchase"
 }

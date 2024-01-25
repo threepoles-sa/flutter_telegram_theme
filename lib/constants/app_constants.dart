@@ -169,6 +169,7 @@ const Color kCanvasColor = kWhiteColor;
 const AppBarTheme kAppBarTheme = AppBarTheme(
   backgroundColor: kTransparent,
   elevation: 0,
+  surfaceTintColor: kWhiteColor,
   titleTextStyle: TextStyle(
     color: kBlackColor,
     fontSize: kFontSize,
