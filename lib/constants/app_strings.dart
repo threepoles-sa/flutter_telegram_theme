@@ -17,6 +17,10 @@ final class AppStrings {
       'assets/images/salon_black_placeholder.png';
   static const String servicePlaceholder =
       'assets/images/service_placeholder.png';
+  static const String onlineShop =
+      'assets/images/online_shop.png';
+  static const String offlineShop =
+      'assets/images/offline_shop.png';
 
   // Salon settings keys
   static const String disableCustomerInfoInputKey =

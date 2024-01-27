@@ -367,8 +367,8 @@
   "the_product": "المنتج",
   "enter_supplier_name": "أدخل أسم المورد",
   "supplier_name": "أسم المورد",
-  "enter_supplier_phone_number": "أدخل رقم هاتف المورد",
-  "supplier_phone_number": "رقم هاتف المورد",
+  "enter_supplier_phone_number": "أدخل رقم جوال المورد",
+  "supplier_phone_number": "رقم جوال المورد",
   "select_purchase_category": "اختر فئة الفاتورة",
   "invoice_number_from_the_supplier": "رقم الفاتورة من المورد",
   "you_should_select_this_purchase_for_who": "يجب عليك تحديد هذا الشراء لمن",
@@ -547,5 +547,10 @@
   "adding_purchase": "إضافة مشتريات",
   "invoice_data": "بيانات الفاتورة",
   "adding_products": "إضافة المنتجات",
-  "confirming": "جاري التأكيد..."
+  "confirming": "جاري التأكيد...",
+  "invoice_category": "فئة الفاتورة",
+  "add_new_product": "أضف منتج جديد",
+  "there_are_no_products_currently": "لا توجد منتجات حاليا",
+  "no_products_have_been_added": "لم يتم إضافة اي منتجات حتى الان، يمكنك اضافة منتجات",
+  "the_purchased_product": "المنتج الذي تم شراؤه"
 }

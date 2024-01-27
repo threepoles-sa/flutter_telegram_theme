@@ -3,6 +3,7 @@ import 'package:flag/flag_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
+import 'package:salon_template/data/extensions/string_extension.dart';
 import 'package:salon_template/data/models/user.dart';
 
 class SmallSpecialistCard extends StatelessWidget {
@@ -72,17 +73,18 @@ class SmallSpecialistCard extends StatelessWidget {
                   ),
 
                   // Country flag
-                  Positioned(
-                    bottom: 4,
-                    left: 0,
-                    child: Flag.fromString(
-                      specialist.nationality ?? '',
-                      width: 20,
-                      height: 12,
-                      fit: BoxFit.fill,
-                      borderRadius: 1,
+                  if (!specialist.nationality.isBlank)
+                    Positioned(
+                      bottom: 4,
+                      left: 0,
+                      child: Flag.fromString(
+                        specialist.nationality ?? '',
+                        width: 20,
+                        height: 12,
+                        fit: BoxFit.fill,
+                        borderRadius: 1,
+                      ),
                     ),
-                  ),
                 ],
               ),
 

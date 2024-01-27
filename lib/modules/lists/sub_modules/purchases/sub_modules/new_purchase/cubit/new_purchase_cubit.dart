@@ -1,6 +1,10 @@
 import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
+import 'package:salon_template/data/models/appointment_filter.dart';
+import 'package:salon_template/data/models/product.dart';
+import 'package:salon_template/data/models/purchase_category.dart';
 import 'package:salon_template/data/models/request_status.dart';
+import 'package:salon_template/data/models/user.dart';
 
 part 'new_purchase_state.dart';
 
@@ -9,4 +13,37 @@ class NewPurchaseCubit extends Cubit<NewPurchaseState> {
 
   void setActiveIndex(int index) => emit(state.copyWith(activeIndex: index));
 
+  void setSupplierName(String? name) =>
+      emit(state.copyWith(supplierName: name, clearSupplierName: name == null));
+
+  void setSupplierPhoneNumber(String? phoneNumber) => emit(
+        state.copyWith(
+          supplierPhoneNumber: phoneNumber,
+          clearSupplierPhoneNumber: phoneNumber == null,
+        ),
+      );
+
+  void setInvoiceNumber(String? invoiceNumber) => emit(
+        state.copyWith(
+          invoiceNumber: invoiceNumber,
+          clearInvoiceNumber: invoiceNumber == null,
+        ),
+      );
+
+  void setPurchaseCategory(PurchaseCategory? purchaseCategory) => emit(
+        state.copyWith(
+          purchaseCategory: purchaseCategory,
+          clearPurchaseCategory: purchaseCategory == null,
+        ),
+      );
+
+  void onSelectUser(User user) {
+    final List<User> users = state.users.toList();
+    if (users.contains(user)) {
+      users.remove(user);
+    } else {
+      users.add(user);
+    }
+    emit(state.copyWith(users: users));
+  }
 }

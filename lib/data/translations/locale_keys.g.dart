@@ -550,5 +550,10 @@ abstract class  LocaleKeys {
   static const invoice_data = 'invoice_data';
   static const adding_products = 'adding_products';
   static const confirming = 'confirming';
+  static const invoice_category = 'invoice_category';
+  static const add_new_product = 'add_new_product';
+  static const there_are_no_products_currently = 'there_are_no_products_currently';
+  static const no_products_have_been_added = 'no_products_have_been_added';
+  static const the_purchased_product = 'the_purchased_product';
 
 }
