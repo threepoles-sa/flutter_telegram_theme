@@ -10,8 +10,10 @@ import 'package:salon_template/widgets/CustomListTile.dart';
 class ProductCard extends StatelessWidget {
   final Product product;
   final Function()? onPress;
+  final Function()? onRemove;
 
-  const ProductCard({required this.product, super.key, this.onPress});
+
+  const ProductCard({required this.product, super.key, this.onPress, this.onRemove});
 
   @override
   Widget build(BuildContext context) {
@@ -21,7 +23,7 @@ class ProductCard extends StatelessWidget {
 
     return CustomListTile(
       selectable: false,
-      leadingHeight: 70,
+      leadingHeight: 100,
       onPress: onPress,
       padding: const EdgeInsets.symmetric(vertical: 8),
       title: Column(
@@ -33,15 +35,29 @@ class ProductCard extends StatelessWidget {
             style: appTextTheme.titleMedium,
           ),
           Text(
-            '${product.quantity} x ${product.cost}',
+            '${LocaleKeys.price.tr()}: ${product.cost} ${LocaleKeys.sar.tr()} - ${LocaleKeys.quantity.tr()}: ${product.quantity}',
             textDirection: TextDirection.ltr,
             style: appTextTheme.titleSmall?.copyWith(color: kGrayColor),
           ),
         ],
       ),
-      trailing: Text(
-        '${product.totalCost} ${LocaleKeys.sar.tr()}',
-        style: appTextTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
+      trailing: Column(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        crossAxisAlignment: CrossAxisAlignment.end,
+        children: <Widget>[
+          GestureDetector(
+            onTap: onRemove,
+            child: const Icon(
+              Icons.delete_outline,
+              color: kDarkWhiteColor400,
+            ),
+          ),
+          Text(
+            '${product.totalCost} ${LocaleKeys.sar.tr()}',
+            style:
+                appTextTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
+          ),
+        ],
       ),
     );
   }

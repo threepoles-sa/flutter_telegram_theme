@@ -552,5 +552,7 @@
   "add_new_product": "أضف منتج جديد",
   "there_are_no_products_currently": "لا توجد منتجات حاليا",
   "no_products_have_been_added": "لم يتم إضافة اي منتجات حتى الان، يمكنك اضافة منتجات",
-  "the_purchased_product": "المنتج الذي تم شراؤه"
+  "the_purchased_product": "المنتج الذي تم شراؤه",
+  "product_name": "أسم المنتج",
+  "product": "منتج"
 }

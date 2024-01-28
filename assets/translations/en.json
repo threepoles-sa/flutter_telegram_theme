@@ -551,5 +551,7 @@
   "add_new_product": "Add new product",
   "there_are_no_products_currently": "There are no products currently",
   "no_products_have_been_added": "No products have been added yet, you can add products",
-  "the_purchased_product": "The purchased product"
+  "the_purchased_product": "The purchased product",
+  "product_name": "Product name",
+  "product": "Product"
 }

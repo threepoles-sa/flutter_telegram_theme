@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:another_stepper/another_stepper.dart';
 import 'package:auto_route/annotations.dart';
 import 'package:auto_route/auto_route.dart';
@@ -9,12 +11,17 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/constants/app_strings.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
+import 'package:salon_template/data/extensions/double_x.dart';
+import 'package:salon_template/data/extensions/products_list.dart';
 import 'package:salon_template/data/extensions/string_extension.dart';
+import 'package:salon_template/data/models/appointment_filter.dart';
 import 'package:salon_template/data/models/product.dart';
 import 'package:salon_template/data/models/purchase_category.dart';
 import 'package:salon_template/data/models/user.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
+import 'package:salon_template/global.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
+import 'package:salon_template/helper/custom_snack_bar.dart';
 import 'package:salon_template/modules/lists/sub_modules/purchases/sub_modules/new_purchase/cubit/new_purchase_cubit.dart';
 import 'package:salon_template/widgets/borderless_text_field.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
@@ -50,6 +57,7 @@ class NewPurchaseView extends StatelessWidget {
     const EdgeInsets pagePadding = EdgeInsets.symmetric(horizontal: 0.0);
     const EdgeInsets rowPadding =
         EdgeInsets.symmetric(vertical: 8.0, horizontal: 16.0);
+    final TextEditingController costController = TextEditingController();
     const List<User> users = <User>[
       User(name: 'User1', nationality: 'EG'),
       User(
@@ -97,6 +105,309 @@ class NewPurchaseView extends StatelessWidget {
           duration: kThemeAnimationDuration,
           curve: Curves.easeInOut,
         );
+
+    void newProductSheet({
+      required BuildContext context,
+      int? index,
+      Product? product,
+      String? initProductName,
+      double? productPrice,
+      int? productQuantity,
+    }) {
+      double? price = productPrice;
+      int? quantity = productQuantity;
+      String? productName = initProductName;
+      Product? selectedProduct = product;
+      final FocusNode nameNode = FocusNode();
+      final FocusNode priceNode = FocusNode();
+      final FocusNode quantityNode = FocusNode();
+      final TextEditingController nameController =
+          TextEditingController(text: initProductName);
+      final TextEditingController priceController =
+          TextEditingController(text: productPrice?.toString() ?? '');
+      final TextEditingController quantityController =
+          TextEditingController(text: productQuantity?.toString() ?? '');
+
+      final List<Product> readyProducts = purchasesInvoiceCategories
+          .map(
+            (
+              PurchaseCategory purchaseCategory,
+            ) =>
+                Product(
+              arName: purchaseCategory.arName,
+              enName: purchaseCategory.enName,
+              description: '',
+              cost: 0,
+              totalCost: 0,
+              quantity: 0,
+            ),
+          )
+          .toList();
+
+      CustomBottomSheet.show(
+        context,
+        title: LocaleKeys.adding_products.tr(),
+        height: 450,
+        onConfirm: () {
+          if ((selectedProduct == null && productName == null) ||
+              price == null ||
+              quantity == null) {
+            return CustomSnackBar.warning(
+              context,
+              message: LocaleKeys.no_products_have_been_added.tr(),
+            );
+          }
+
+          product == null
+              ? context.read<NewPurchaseCubit>().addProduct(
+                    selectedProduct?.copyWith(
+                          arName: selectedProduct?.arName ?? productName!,
+                          enName: selectedProduct?.enName ?? productName!,
+                          cost: price ?? 0,
+                          quantity: quantity ?? 0,
+                          totalCost: (price ?? 0) * (quantity ?? 0),
+                        ) ??
+                        Product(
+                          arName: productName!,
+                          enName: productName!,
+                          cost: price ?? 0,
+                          quantity: quantity ?? 0,
+                          totalCost: (price ?? 0) * (quantity ?? 0),
+                          description: '',
+                        ),
+                  )
+              : context.read<NewPurchaseCubit>().updateProduct(
+                    index: index ?? 0,
+                    product: selectedProduct?.copyWith(
+                          arName: selectedProduct?.arName ?? productName!,
+                          enName: selectedProduct?.enName ?? productName!,
+                          cost: price ?? 0,
+                          quantity: quantity ?? 0,
+                          totalCost: (price ?? 0) * (quantity ?? 0),
+                        ) ??
+                        Product(
+                          arName: productName!,
+                          enName: productName!,
+                          cost: price ?? 0,
+                          quantity: quantity ?? 0,
+                          totalCost: (price ?? 0) * (quantity ?? 0),
+                          description: '',
+                        ),
+                  );
+          Navigator.pop(context);
+        },
+        widget: Padding(
+          padding: const EdgeInsets.only(
+            top: 14.0,
+          ),
+          child: StatefulBuilder(
+            builder: (
+              BuildContext context,
+              stater,
+            ) =>
+                ListView(
+              children: <Widget>[
+                Text(
+                  LocaleKeys.the_purchased_product.tr(),
+                  style: textTheme.titleMedium,
+                ),
+
+                // Categories
+                SizedBox(
+                  height: 60,
+                  child: ListView(
+                    scrollDirection: Axis.horizontal,
+                    padding: const EdgeInsets.only(
+                      top: 10,
+                    ),
+                    children: readyProducts.map((
+                      Product product,
+                    ) {
+                      final bool isSelected = product == selectedProduct;
+                      return GestureDetector(
+                        behavior: HitTestBehavior.opaque,
+                        onTap: () => stater(
+                          () {
+                            selectedProduct = product;
+                            productName = null;
+                            nameController.clear();
+
+                            if (nameNode.hasFocus) {
+                              nameNode.unfocus();
+                            }
+                          },
+                        ),
+                        child: Container(
+                          margin: const EdgeInsetsDirectional.only(
+                            bottom: 12.0,
+                            end: 8,
+                          ),
+                          decoration: kContainerDecoration.copyWith(
+                            color: isSelected ? kPrimaryColor100 : kWhiteColor,
+                            border: Border.all(
+                              color:
+                                  isSelected ? kPrimaryColor : kWhiteColor200,
+                            ),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: <Widget>[
+                              // CheckBox widget
+                              OutlineRadioButton<Product>(
+                                value: product,
+                                groupValue: selectedProduct,
+                                onChanged: (
+                                  Product? product,
+                                ) =>
+                                    stater(
+                                  () {
+                                    selectedProduct = product;
+                                    productName = null;
+                                    nameController.clear();
+                                  },
+                                ),
+                              ),
+
+                              Padding(
+                                padding: const EdgeInsetsDirectional.only(
+                                  end: 8.0,
+                                ),
+                                child: Text(
+                                  product.name(
+                                    languageCode,
+                                  ),
+                                  style: textTheme.titleMedium?.copyWith(
+                                    color: kDarkWhiteColor500,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      );
+                    }).toList(),
+                  ),
+                ),
+
+                // Or enter product name title
+                Center(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      vertical: 14.0,
+                    ),
+                    child: Text(
+                      LocaleKeys.or_enter_product_name.tr(),
+                      style: textTheme.titleMedium?.copyWith(
+                        color: kDarkWhiteColor400,
+                      ),
+                    ),
+                  ),
+                ),
+
+                // Product name text field
+                Padding(
+                  padding: const EdgeInsets.symmetric(
+                    vertical: 8.0,
+                  ),
+                  child: BorderlessTextField(
+                    controller: nameController,
+                    focusNode: nameNode,
+                    textInputAction: TextInputAction.next,
+                    onEditingComplete: () => priceNode.requestFocus(),
+                    labelWidget: Text(
+                      LocaleKeys.product_name.tr(),
+                    ),
+                    suffixWidget: productName.isBlank
+                        ? null
+                        : GestureDetector(
+                            onTap: () {
+                              productName = null;
+                              nameController.clear();
+                              stater(() {});
+                            },
+                            child: const Icon(
+                              Icons.close,
+                              color: kDarkWhiteColor500,
+                            ),
+                          ),
+                    onChanged: (
+                      String? value,
+                    ) {
+                      productName = value;
+                      stater(() {
+                        selectedProduct = null;
+                      });
+                    },
+                  ),
+                ),
+
+                // Price and quantity fields
+                Padding(
+                  padding: const EdgeInsets.symmetric(
+                    vertical: 8,
+                  ),
+                  child: Row(
+                    children: <Widget>[
+                      Expanded(
+                        child: BorderlessTextField(
+                          focusNode: priceNode,
+                          controller: priceController,
+                          textInputAction: TextInputAction.next,
+                          onEditingComplete: () => quantityNode.requestFocus(),
+                          keyboardType: const TextInputType.numberWithOptions(
+                            decimal: true,
+                          ),
+                          labelWidget: RichText(
+                            text: TextSpan(
+                              text: LocaleKeys.price.tr(),
+                              style: textTheme.titleMedium?.copyWith(
+                                color: kDarkWhiteColor400,
+                              ),
+                              children: const <InlineSpan>[
+                                kMandatoryField,
+                              ],
+                            ),
+                          ),
+                          onChanged: (String? value) {
+                            price = double.tryParse(
+                              value ?? '0',
+                            );
+                          },
+                        ),
+                      ),
+                      kHorizontalSpace,
+                      Expanded(
+                        child: BorderlessTextField(
+                          focusNode: quantityNode,
+                          controller: quantityController,
+                          keyboardType: TextInputType.number,
+                          labelWidget: RichText(
+                            text: TextSpan(
+                              text: LocaleKeys.quantity.tr(),
+                              style: textTheme.titleMedium?.copyWith(
+                                color: kDarkWhiteColor400,
+                              ),
+                              children: const <InlineSpan>[
+                                kMandatoryField,
+                              ],
+                            ),
+                          ),
+                          onChanged: (String? value) {
+                            quantity = int.tryParse(
+                              value ?? '0',
+                            );
+                          },
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
 
     return Container(
       decoration: kLinearGradientDecorationBrighter,
@@ -634,12 +945,6 @@ class NewPurchaseView extends StatelessWidget {
                           // Form
                           ListView(
                             children: <Widget>[
-                              // Products title and counter
-                              const Padding(
-                                padding: rowPadding,
-                                child: Row(),
-                              ),
-
                               // Products list.
                               BlocBuilder<NewPurchaseCubit, NewPurchaseState>(
                                 buildWhen: (
@@ -661,15 +966,17 @@ class NewPurchaseView extends StatelessWidget {
                                               ),
                                               Padding(
                                                 padding: const EdgeInsets.only(
-                                                    bottom: 8.0, top: 16,),
+                                                  bottom: 8.0,
+                                                  top: 16,
+                                                ),
                                                 child: Text(
                                                   LocaleKeys
                                                       .there_are_no_products_currently
                                                       .tr(),
                                                   style: textTheme.headlineSmall
                                                       ?.copyWith(
-                                                          fontWeight:
-                                                              FontWeight.w500,),
+                                                    fontWeight: FontWeight.w500,
+                                                  ),
                                                 ),
                                               ),
                                               Text(
@@ -683,173 +990,111 @@ class NewPurchaseView extends StatelessWidget {
                                               ),
                                             ],
                                           )
-                                        : ListView.builder(
+                                        : ListView(
                                             shrinkWrap: true,
                                             physics:
                                                 const NeverScrollableScrollPhysics(),
-                                            itemCount: state.products.length,
-                                            itemBuilder: (
-                                              BuildContext context,
-                                              int index,
-                                            ) {
-                                              final Product product =
-                                                  state.products[index];
-                                              return ProductCard(
-                                                product: product,
-                                                onPress: () {},
-                                              );
-                                            },
+                                            children: <Widget>[
+                                              // Products title and counter
+                                              Padding(
+                                                padding: rowPadding,
+                                                child: Row(
+                                                  mainAxisAlignment:
+                                                      MainAxisAlignment
+                                                          .spaceBetween,
+                                                  children: <Widget>[
+                                                    Text(
+                                                      LocaleKeys.products.tr(),
+                                                      style: textTheme
+                                                          .titleMedium
+                                                          ?.copyWith(
+                                                        fontWeight:
+                                                            FontWeight.w500,
+                                                      ),
+                                                    ),
+                                                    Text(
+                                                      '${state.products.length} ${LocaleKeys.product.tr()}',
+                                                      style: textTheme
+                                                          .titleSmall
+                                                          ?.copyWith(
+                                                        fontWeight:
+                                                            FontWeight.w500,
+                                                        color:
+                                                            kDarkWhiteColor500,
+                                                      ),
+                                                    ),
+                                                  ],
+                                                ),
+                                              ),
+                                              ...state.products.map(
+                                                (Product product) => Padding(
+                                                  padding: rowPadding.copyWith(
+                                                    top: 0,
+                                                    bottom: 4,
+                                                  ),
+                                                  child: ProductCard(
+                                                    product: product,
+                                                    onRemove: () => context
+                                                        .read<
+                                                            NewPurchaseCubit>()
+                                                        .removeProduct(product),
+                                                    onPress: () =>
+                                                        newProductSheet(
+                                                      context: context,
+                                                      index: state.products
+                                                          .indexOf(
+                                                        product,
+                                                      ),
+                                                      product: product,
+                                                      initProductName:
+                                                          product.name(
+                                                        languageCode,
+                                                      ),
+                                                      productPrice:
+                                                          product.cost,
+                                                      productQuantity:
+                                                          product.quantity,
+                                                    ),
+                                                  ),
+                                                ),
+                                              ),
+                                            ],
                                           ),
                               ),
 
                               // Add product button.
                               Padding(
                                 padding: rowPadding.copyWith(top: 20),
-                                child:
-                                BlocBuilder<NewPurchaseCubit, NewPurchaseState>(
-                                  builder: (BuildContext context , NewPurchaseState state) => GestureDetector(
-                                      onTap: () {
-                                        Product? product;
-                                        CustomBottomSheet.show(
-                                          context,
-                                          title: LocaleKeys.adding_products.tr(),
-                                          height: size.height * 0.7,
-                                          onConfirm: () {},
-                                          widget: Padding(
-                                            padding:
-                                                const EdgeInsets.only(top: 14.0),
-                                            child: StatefulBuilder(
-                                              builder:
-                                                  (BuildContext context, state) =>
-                                                      ListView(
-                                                children: <Widget>[
-                                                  Text(
-                                                    LocaleKeys.the_purchased_product
-                                                        .tr(),
-                                                    style: textTheme.titleMedium,
-                                                  ),
-
-                                                  // Categories
-                                                  Wrap(
-                                                    direction: Axis.horizontal,
-                                                    children:
-                                                        purchasesInvoiceCategories
-                                                            .map((PurchaseCategory
-                                                                category,) {
-                                                      final bool isSelected =
-                                                          category ==
-                                                              product;
-                                                      return GestureDetector(
-                                                        behavior:
-                                                            HitTestBehavior.opaque,
-                                                        onTap: () => isSelected
-                                                            ? context
-                                                                .read<
-                                                                    NewPurchaseCubit>()
-                                                                .setPurchaseCategory(
-                                                                    null,)
-                                                            : context
-                                                                .read<
-                                                                    NewPurchaseCubit>()
-                                                                .setPurchaseCategory(
-                                                                    category,),
-                                                        child: Container(
-                                                          margin:
-                                                              const EdgeInsetsDirectional
-                                                                  .only(
-                                                            bottom: 12.0,
-                                                            end: 8,
-                                                          ),
-                                                          decoration:
-                                                              kContainerDecoration
-                                                                  .copyWith(
-                                                            color: isSelected
-                                                                ? kPrimaryColor100
-                                                                : kWhiteColor,
-                                                            border: Border.all(
-                                                              color: isSelected
-                                                                  ? kPrimaryColor
-                                                                  : kWhiteColor200,
-                                                            ),
-                                                          ),
-                                                          child: Row(
-                                                            mainAxisSize:
-                                                                MainAxisSize.min,
-                                                            children: <Widget>[
-                                                              // CheckBox widget
-                                                              OutlineRadioButton<
-                                                                  PurchaseCategory>(
-                                                                value: category,
-                                                                groupValue: state
-                                                                    .purchaseCategory,
-                                                                onChanged: (
-                                                                  PurchaseCategory?
-                                                                      value,
-                                                                ) =>
-                                                                    isSelected
-                                                                        ? context
-                                                                            .read<
-                                                                                NewPurchaseCubit>()
-                                                                            .setPurchaseCategory(
-                                                                              null,
-                                                                            )
-                                                                        : context
-                                                                            .read<
-                                                                                NewPurchaseCubit>()
-                                                                            .setPurchaseCategory(
-                                                                              value,
-                                                                            ),
-                                                              ),
-
-                                                              Padding(
-                                                                padding:
-                                                                    const EdgeInsetsDirectional
-                                                                        .only(
-                                                                        end: 8.0,),
-                                                                child: Text(
-                                                                  category.name(
-                                                                    languageCode,
-                                                                  ),
-                                                                  style: textTheme
-                                                                      .titleMedium
-                                                                      ?.copyWith(
-                                                                    color:
-                                                                        kDarkWhiteColor500,
-                                                                  ),
-                                                                ),
-                                                              ),
-                                                            ],
-                                                          ),
-                                                        ),
-                                                      );
-                                                    }).toList(),
-                                                  ),
-                                                ],
-                                              ),
-                                            ),
-                                          ),
-                                        );
-                                      },
-                                      child: DottedBorder(
-                                        borderType: BorderType.RRect,
-                                        radius: const Radius.circular(kRadius),
-                                        dashPattern: const <double>[8, 10],
-                                        color: kWhiteColor300,
-                                        child: SizedBox(
-                                          width: size.width,
-                                          height: 60,
-                                          child: Center(
-                                            child: Text(
-                                              LocaleKeys.add_new_product.tr(),
-                                              style: textTheme.titleLarge?.copyWith(
-                                                color: kDarkWhiteColor500,
-                                                fontWeight: FontWeight.w500,
-                                              ),
+                                child: BlocBuilder<NewPurchaseCubit,
+                                    NewPurchaseState>(
+                                  builder: (
+                                    BuildContext context,
+                                    NewPurchaseState state,
+                                  ) =>
+                                      GestureDetector(
+                                    onTap: () =>
+                                        newProductSheet(context: context),
+                                    child: DottedBorder(
+                                      borderType: BorderType.RRect,
+                                      radius: const Radius.circular(kRadius),
+                                      dashPattern: const <double>[8, 10],
+                                      color: kWhiteColor300,
+                                      child: SizedBox(
+                                        width: size.width,
+                                        height: 60,
+                                        child: Center(
+                                          child: Text(
+                                            LocaleKeys.add_new_product.tr(),
+                                            style:
+                                                textTheme.titleLarge?.copyWith(
+                                              color: kDarkWhiteColor500,
+                                              fontWeight: FontWeight.w500,
                                             ),
                                           ),
                                         ),
                                       ),
                                     ),
+                                  ),
                                 ),
                               ),
                             ],
@@ -894,47 +1139,213 @@ class NewPurchaseView extends StatelessWidget {
                         children: <Widget>[
                           // Form
                           ListView(
-                            children: const <Widget>[
-                              // Payment method.
-                              // BorderlessTextField(
-                              //   labelWidget: Text(
-                              //     LocaleKeys.payment_method.tr(),
-                              //     style: fieldLabelTextStyle,
-                              //   ),
-                              // ),
-                              //
-                              // // Payment amount.
-                              // BorderlessTextField(
-                              //   labelWidget: Text(
-                              //     LocaleKeys.payment_amount.tr(),
-                              //     style: fieldLabelTextStyle,
-                              //   ),
-                              // ),
-                              //
-                              // // Payment date.
-                              // BorderlessTextField(
-                              //   labelWidget: Text(
-                              //     LocaleKeys.payment_date.tr(),
-                              //     style: fieldLabelTextStyle,
-                              //   ),
-                              // ),
-                              //
-                              // // Payment note.
-                              // BorderlessTextField(
-                              //   labelWidget: Text(
-                              //     LocaleKeys.payment_note.tr(),
-                              //     style: fieldLabelTextStyle,
-                              //   ),
-                              // ),
-                              //
-                              // // Add payment button.
-                              // Padding(
-                              //   padding: const EdgeInsets.symmetric(vertical: 16),
-                              //   child: ElevatedButton(
-                              //     onPressed: () {},
-                              //     child: Text(LocaleKeys.add_payment.tr()),
-                              //   ),
-                              // ),
+                            padding: rowPadding,
+                            children: <Widget>[
+                              // Payment method title
+                              Text(
+                                LocaleKeys.payment_method.tr(),
+                                style: textTheme.titleMedium,
+                              ),
+
+                              // Payments
+                              SizedBox(
+                                height: 60,
+                                child: BlocBuilder<NewPurchaseCubit,
+                                    NewPurchaseState>(
+                                  buildWhen: (
+                                    NewPurchaseState previous,
+                                    NewPurchaseState current,
+                                  ) =>
+                                      previous.paymentMethod !=
+                                      current.paymentMethod,
+                                  builder: (
+                                    BuildContext context,
+                                    NewPurchaseState state,
+                                  ) =>
+                                      ListView(
+                                    scrollDirection: Axis.horizontal,
+                                    padding: const EdgeInsets.only(
+                                      top: 10,
+                                      bottom: 150,
+                                    ),
+                                    children: PaymentMethod.values.map((
+                                      PaymentMethod paymentMethod,
+                                    ) {
+                                      final bool isSelected =
+                                          paymentMethod == state.paymentMethod;
+                                      return GestureDetector(
+                                        behavior: HitTestBehavior.opaque,
+                                        onTap: () => context
+                                            .read<NewPurchaseCubit>()
+                                            .selectPaymentMethod(paymentMethod),
+                                        child: Container(
+                                          margin:
+                                              const EdgeInsetsDirectional.only(
+                                            bottom: 12.0,
+                                            end: 8,
+                                          ),
+                                          decoration:
+                                              kContainerDecoration.copyWith(
+                                            color: isSelected
+                                                ? kPrimaryColor100
+                                                : kWhiteColor,
+                                            border: Border.all(
+                                              color: isSelected
+                                                  ? kPrimaryColor
+                                                  : kWhiteColor200,
+                                            ),
+                                          ),
+                                          child: Row(
+                                            mainAxisSize: MainAxisSize.min,
+                                            children: <Widget>[
+                                              // CheckBox widget
+                                              OutlineRadioButton<PaymentMethod>(
+                                                value: paymentMethod,
+                                                groupValue: state.paymentMethod,
+                                                onChanged: (
+                                                  PaymentMethod? paymentMethod,
+                                                ) =>
+                                                    paymentMethod == null
+                                                        ? null
+                                                        : context
+                                                            .read<
+                                                                NewPurchaseCubit>()
+                                                            .selectPaymentMethod(
+                                                              paymentMethod,
+                                                            ),
+                                              ),
+
+                                              Padding(
+                                                padding:
+                                                    const EdgeInsetsDirectional
+                                                        .only(
+                                                  end: 8.0,
+                                                ),
+                                                child: Text(
+                                                  paymentMethod.name.tr(),
+                                                  style: textTheme.titleMedium
+                                                      ?.copyWith(
+                                                    color: kDarkWhiteColor500,
+                                                  ),
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                      );
+                                    }).toList(),
+                                  ),
+                                ),
+                              ),
+
+                              // Cost and discount table
+                              BlocBuilder<NewPurchaseCubit, NewPurchaseState>(
+                                buildWhen: (
+                                  NewPurchaseState previous,
+                                  NewPurchaseState current,
+                                ) =>
+                                    previous.cost != current.cost ||
+                                    previous.products != current.products,
+                                builder: (
+                                  BuildContext context,
+                                  NewPurchaseState state,
+                                ) =>
+                                    Column(
+                                  children: [
+                                    Container(
+                                      decoration: kContainerDecoration,
+                                      padding: rowPadding,
+                                      child: Column(
+                                        children: [
+                                          // Price row
+                                          Row(
+                                            mainAxisAlignment:
+                                                MainAxisAlignment.spaceBetween,
+                                            children: [
+                                              Text(
+                                                LocaleKeys.price.tr(),
+                                                style: textTheme.bodyLarge
+                                                    ?.copyWith(
+                                                  color: kDarkWhiteColor500,
+                                                ),
+                                              ),
+                                              Text(
+                                                '${state.products.getTotalCost.toCurrency} ${LocaleKeys.sar.tr()}',
+                                                style: textTheme.bodyLarge
+                                                    ?.copyWith(
+                                                  color: kDarkWhiteColor500,
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+
+                                          // Discount row
+                                          Row(
+                                            mainAxisAlignment:
+                                                MainAxisAlignment.spaceBetween,
+                                            children: [
+                                              Text(
+                                                LocaleKeys.discount.tr(),
+                                                style: textTheme.bodyLarge
+                                                    ?.copyWith(
+                                                  color: kDarkWhiteColor500,
+                                                ),
+                                              ),
+                                              Text(
+                                                '${((state.cost ?? 0) - state.products.getTotalCost).toCurrency} ${LocaleKeys.sar.tr()}',
+                                                style: textTheme.bodyLarge
+                                                    ?.copyWith(
+                                                  color: kDarkWhiteColor500,
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                    kVerticalSpace,
+
+                                    // Cost field
+                                    BorderlessTextField(
+                                      controller: costController,
+                                      keyboardType:
+                                          const TextInputType.numberWithOptions(
+                                              decimal: true),
+                                      suffixWidget: state.cost == null
+                                          ? null
+                                          : GestureDetector(
+                                              onTap: () {
+                                                context
+                                                    .read<NewPurchaseCubit>()
+                                                    .updateCost(0);
+                                                costController.clear();
+                                              },
+                                              child: const Icon(
+                                                Icons.close,
+                                                color: kDarkWhiteColor500,
+                                              ),
+                                            ),
+                                      labelWidget: RichText(
+                                        text: TextSpan(
+                                          text: LocaleKeys.price.tr(),
+                                          style:
+                                              textTheme.titleMedium?.copyWith(
+                                            color: kDarkWhiteColor400,
+                                          ),
+                                          children: const <InlineSpan>[
+                                            kMandatoryField,
+                                          ],
+                                        ),
+                                      ),
+                                      onChanged: (String? value) => context
+                                          .read<NewPurchaseCubit>()
+                                          .updateCost(
+                                              double.tryParse(value ?? '') ??
+                                                  0),
+                                    ),
+                                  ],
+                                ),
+                              ),
                             ],
                           ),
 
@@ -950,6 +1361,7 @@ class NewPurchaseView extends StatelessWidget {
                                   IndicatorButton(
                                 onPressed: () {},
                                 isLoading: state.requestStatus.isLoading,
+                                alignment: Alignment.bottomCenter,
                                 text: LocaleKeys.confirm.tr(),
                                 onLoadingText: LocaleKeys.confirming.tr(),
                               ),

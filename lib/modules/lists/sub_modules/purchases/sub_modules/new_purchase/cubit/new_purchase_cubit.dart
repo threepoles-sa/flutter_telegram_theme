@@ -46,4 +46,32 @@ class NewPurchaseCubit extends Cubit<NewPurchaseState> {
     }
     emit(state.copyWith(users: users));
   }
+
+  void addProduct(Product product) {
+    final List<Product> products = state.products.toList();
+    products.add(product);
+
+    emit(state.copyWith(products: products));
+  }
+
+  void removeProduct(Product product) {
+    final List<Product> products = state.products.toList();
+    products.remove(product);
+
+    emit(state.copyWith(products: products));
+  }
+
+  void updateProduct({required int index, required Product product}) {
+    final List<Product> products = state.products.toList();
+    products
+      ..removeAt(index)
+      ..insert(index, product);
+
+    emit(state.copyWith(products: products));
+  }
+
+  void selectPaymentMethod(PaymentMethod paymentMethod) =>
+      emit(state.copyWith(paymentMethod: paymentMethod));
+
+  void updateCost(double cost) => emit(state.copyWith(cost: cost));
 }

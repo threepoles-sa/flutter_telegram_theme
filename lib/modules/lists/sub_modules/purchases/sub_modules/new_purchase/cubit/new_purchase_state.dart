@@ -10,7 +10,7 @@ class NewPurchaseState extends Equatable {
   final List<User> users;
   final List<Product> products;
   final PaymentMethod? paymentMethod;
-  final double? price;
+  final double? cost;
 
   const NewPurchaseState({
     this.activeIndex = 0,
@@ -22,7 +22,7 @@ class NewPurchaseState extends Equatable {
     this.users = const <User>[],
     this.products = const <Product>[],
     this.paymentMethod,
-    this.price,
+    this.cost,
   });
 
   NewPurchaseState copyWith({
@@ -39,8 +39,8 @@ class NewPurchaseState extends Equatable {
     List<User>? users,
     List<Product>? products,
     PaymentMethod? paymentMethod,
-    double? price,
-    bool clearPrice = false,
+    double? cost,
+    bool clearCost = false,
   }) =>
       NewPurchaseState(
         activeIndex: activeIndex ?? this.activeIndex,
@@ -58,7 +58,7 @@ class NewPurchaseState extends Equatable {
         users: users ?? this.users,
         products: products ?? this.products,
         paymentMethod: paymentMethod ?? this.paymentMethod,
-        price: clearPrice ? null : price ?? price,
+        cost: clearCost ? null : cost ?? this.cost,
       );
 
   @override
@@ -71,7 +71,7 @@ class NewPurchaseState extends Equatable {
         purchaseCategory,
         users,
         products,
-        price,
+        cost,
         paymentMethod,
       ];
 }
