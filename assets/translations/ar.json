@@ -555,5 +555,9 @@
   "the_purchased_product": "المنتج الذي تم شراؤه",
   "product_name": "أسم المنتج",
   "product": "منتج",
-  "select_time": "حدد الوقت"
+  "select_time": "حدد الوقت",
+  "invoice_summary": "ملخص الفاتورة",
+  "user_data": "بيانات المستخدم",
+  "created_date": "تاريخ الإنشاء",
+  "bought_date": "تاريخ الشراء"
 }

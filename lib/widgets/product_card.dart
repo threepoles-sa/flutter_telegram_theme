@@ -12,8 +12,8 @@ class ProductCard extends StatelessWidget {
   final Function()? onPress;
   final Function()? onRemove;
 
-
-  const ProductCard({required this.product, super.key, this.onPress, this.onRemove});
+  const ProductCard(
+      {required this.product, super.key, this.onPress, this.onRemove});
 
   @override
   Widget build(BuildContext context) {
@@ -47,10 +47,12 @@ class ProductCard extends StatelessWidget {
         children: <Widget>[
           GestureDetector(
             onTap: onRemove,
-            child: const Icon(
-              Icons.delete_outline,
-              color: kDarkWhiteColor400,
-            ),
+            child: onRemove == null
+                ? kEmptyIcon
+                : const Icon(
+                    Icons.delete_outline,
+                    color: kDarkWhiteColor400,
+                  ),
           ),
           Text(
             '${product.totalCost} ${LocaleKeys.sar.tr()}',

@@ -28,7 +28,7 @@ class Purchase {
   final String? categoryAr;
   final String? categoryEn;
 
-  String? getName(String languageCode) =>
+  String? getCategoryName(String languageCode) =>
       languageCode == 'ar' ? categoryAr : categoryEn;
 
 //<editor-fold desc="Data Methods">

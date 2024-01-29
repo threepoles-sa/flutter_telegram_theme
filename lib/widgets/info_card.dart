@@ -4,12 +4,12 @@ import 'package:salon_template/constants/app_constants.dart';
 class InfoCard extends StatelessWidget {
   final EdgeInsetsGeometry? margin;
   final EdgeInsetsGeometry contentPadding;
-  final Widget body;
   final Widget title;
+  final Widget body;
 
   const InfoCard({
-    required this.body,
     required this.title,
+    required this.body,
     super.key,
     this.margin,
     this.contentPadding = const EdgeInsets.all(16.0),

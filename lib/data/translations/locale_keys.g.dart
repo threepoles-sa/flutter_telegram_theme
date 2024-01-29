@@ -558,5 +558,9 @@ abstract class  LocaleKeys {
   static const product_name = 'product_name';
   static const product = 'product';
   static const select_time = 'select_time';
+  static const invoice_summary = 'invoice_summary';
+  static const user_data = 'user_data';
+  static const created_date = 'created_date';
+  static const bought_date = 'bought_date';
 
 }

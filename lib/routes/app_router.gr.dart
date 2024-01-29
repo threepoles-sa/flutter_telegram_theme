@@ -113,6 +113,19 @@ abstract class _$AppRouter extends RootStackRouter {
         ),
       );
     },
+    PurchaseDetailsRoute.name: (routeData) {
+      final args = routeData.argsAs<PurchaseDetailsRouteArgs>();
+      return AutoRoutePage<dynamic>(
+        routeData: routeData,
+        child: PurchaseDetailsView(
+          purchase: args.purchase,
+          users: args.users,
+          createdBy: args.createdBy,
+          isNewPurchase: args.isNewPurchase,
+          key: args.key,
+        ),
+      );
+    },
     PurchasesBaseRoute.name: (routeData) {
       return AutoRoutePage<dynamic>(
         routeData: routeData,
@@ -515,6 +528,59 @@ class PlacePickerRouteArgs {
   @override
   String toString() {
     return 'PlacePickerRouteArgs{key: $key, initialPosition: $initialPosition}';
+  }
+}
+
+/// generated route for
+/// [PurchaseDetailsView]
+class PurchaseDetailsRoute extends PageRouteInfo<PurchaseDetailsRouteArgs> {
+  PurchaseDetailsRoute({
+    required Purchase purchase,
+    required List<User> users,
+    required User createdBy,
+    bool isNewPurchase = false,
+    Key? key,
+    List<PageRouteInfo>? children,
+  }) : super(
+          PurchaseDetailsRoute.name,
+          args: PurchaseDetailsRouteArgs(
+            purchase: purchase,
+            users: users,
+            createdBy: createdBy,
+            isNewPurchase: isNewPurchase,
+            key: key,
+          ),
+          initialChildren: children,
+        );
+
+  static const String name = 'PurchaseDetailsRoute';
+
+  static const PageInfo<PurchaseDetailsRouteArgs> page =
+      PageInfo<PurchaseDetailsRouteArgs>(name);
+}
+
+class PurchaseDetailsRouteArgs {
+  const PurchaseDetailsRouteArgs({
+    required this.purchase,
+    required this.users,
+    required this.createdBy,
+    this.isNewPurchase = false,
+    this.key,
+  });
+
+  final Purchase purchase;
+
+  final List<User> users;
+
+  final User createdBy;
+
+  final bool isNewPurchase;
+
+  final Key? key;
+
+  @override
+  String toString() {
+    return 'PurchaseDetailsRouteArgs{purchase: $purchase, users: $users, createdBy: $createdBy, isNewPurchase: $isNewPurchase, key: $key}';
   }
 }
 

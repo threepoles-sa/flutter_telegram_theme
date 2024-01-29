@@ -1,6 +1,7 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
+import 'package:salon_template/data/models/purchase.dart';
 import 'package:salon_template/data/models/reservation.dart';
 import 'package:salon_template/data/models/salon.dart';
 import 'package:salon_template/data/models/service.dart';
@@ -19,6 +20,7 @@ import 'package:salon_template/modules/lists/sub_modules/opening_hours/opening_h
 import 'package:salon_template/modules/lists/sub_modules/purchases/purchases_base_view.dart';
 import 'package:salon_template/modules/lists/sub_modules/purchases/purchases_management_view.dart';
 import 'package:salon_template/modules/lists/sub_modules/purchases/sub_modules/new_purchase/new_purchase_view.dart';
+import 'package:salon_template/modules/lists/sub_modules/purchases/sub_modules/purchase_details/purchase_details_view.dart';
 import 'package:salon_template/modules/lists/sub_modules/services_management/services_management_view.dart';
 import 'package:salon_template/modules/lists/sub_modules/services_management/sub_module/service_editing/service_editing_view.dart';
 import 'package:salon_template/modules/lists/sub_modules/services_management/sub_module/services_package_editing/services_package_editing_view.dart';
@@ -167,6 +169,14 @@ class AppRouter extends _$AppRouter {
                       page: NewPurchaseRoute.page,
                       path: DeepLinks.newPurchase,
                       guards: <AutoRouteGuard>[CheckDataGuard()],
+                    ),
+                    AutoRoute(
+                      page: PurchaseDetailsRoute.page,
+                      path: DeepLinks.purchaseDetails,
+                      guards: <AutoRouteGuard>[
+                        CheckDataGuard(),
+                        CheckDataGuard(),
+                      ],
                     ),
                   ],
                 ),

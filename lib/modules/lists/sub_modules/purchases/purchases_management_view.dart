@@ -242,27 +242,39 @@ class PurchasesManagementView extends StatelessWidget {
                                     },
                                     sliver: SliverList(
                                       delegate: SliverChildBuilderDelegate(
-                                        (BuildContext context, int i) =>
-                                            Padding(
-                                          padding: const EdgeInsets.symmetric(
-                                            vertical: 8.0,
-                                          ),
-                                          child: PurchaseCard(
-                                            purchase:
-                                                dailyPurchases[dayIndex]![i],
-                                            user: const User(
-                                              name: 'name',
+                                        (BuildContext context, int i) {
+                                          final Purchase purchase =
+                                              dailyPurchases[dayIndex]![i];
+                                          return Padding(
+                                            padding: const EdgeInsets.symmetric(
+                                              vertical: 8.0,
                                             ),
-                                            onTap: () {
-                                              // context.router.push(
-                                              //   PurchaseDetailsRoute(
-                                              //     purchase:
-                                              //         dailyPurchases[dayIndex]![i],
-                                              //   ),
-                                              // );
-                                            },
-                                          ),
-                                        ),
+                                            child: PurchaseCard(
+                                              purchase: purchase,
+                                              user: const User(
+                                                name: 'name',
+                                              ),
+                                              onTap: () {
+                                                context.router.push(
+                                                  PurchaseDetailsRoute(
+                                                    purchase: purchase,
+                                                    createdBy: const User(
+                                                      name: 'name',
+                                                      phoneNumber: '966123456789',
+                                                    ),
+                                                    users: const <User>[
+                                                      User(
+                                                        name: 'name',
+                                                        phoneNumber:
+                                                            '966123456789',
+                                                      ),
+                                                    ],
+                                                  ),
+                                                );
+                                              },
+                                            ),
+                                          );
+                                        },
                                         childCount:
                                             dailyPurchases[dayIndex]!.length,
                                       ),

@@ -554,5 +554,9 @@
   "the_purchased_product": "The purchased product",
   "product_name": "Product name",
   "product": "Product",
-  "select_time": "Select time"
+  "select_time": "Select time",
+  "invoice_summary": "Invoice summary",
+  "user_data": "User data",
+  "created_date": "Created date",
+  "bought_date": "Bought date"
 }
