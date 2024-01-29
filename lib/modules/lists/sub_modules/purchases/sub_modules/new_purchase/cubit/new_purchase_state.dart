@@ -1,6 +1,8 @@
 part of 'new_purchase_cubit.dart';
 
 class NewPurchaseState extends Equatable {
+  final DateTime? purchasedTime;
+  final DateTime? purchasedDate;
   final int activeIndex;
   final RequestStatus requestStatus;
   final String? supplierName;
@@ -13,6 +15,8 @@ class NewPurchaseState extends Equatable {
   final double? cost;
 
   const NewPurchaseState({
+    this.purchasedTime,
+    this.purchasedDate,
     this.activeIndex = 0,
     this.requestStatus = RequestStatus.initial,
     this.supplierName,
@@ -26,6 +30,8 @@ class NewPurchaseState extends Equatable {
   });
 
   NewPurchaseState copyWith({
+    DateTime? purchasedTime,
+    DateTime? purchasedDate,
     int? activeIndex,
     RequestStatus? requestStatus,
     String? supplierName,
@@ -43,6 +49,8 @@ class NewPurchaseState extends Equatable {
     bool clearCost = false,
   }) =>
       NewPurchaseState(
+        purchasedTime: purchasedTime ?? this.purchasedTime,
+        purchasedDate: purchasedDate ?? this.purchasedDate,
         activeIndex: activeIndex ?? this.activeIndex,
         requestStatus: requestStatus ?? this.requestStatus,
         supplierName:
@@ -63,6 +71,8 @@ class NewPurchaseState extends Equatable {
 
   @override
   List<Object?> get props => <Object?>[
+        purchasedTime,
+        purchasedDate,
         activeIndex,
         requestStatus,
         supplierName,

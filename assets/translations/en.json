@@ -553,5 +553,6 @@
   "no_products_have_been_added": "No products have been added yet, you can add products",
   "the_purchased_product": "The purchased product",
   "product_name": "Product name",
-  "product": "Product"
+  "product": "Product",
+  "select_time": "Select time"
 }

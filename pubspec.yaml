@@ -69,6 +69,7 @@ dependencies:
   dashed_line: ^0.1.0+3
   another_stepper: ^1.2.2
   dotted_border: ^2.1.0
+  syncfusion_flutter_datepicker: ^24.1.47
 
   
   # Networking Libraries

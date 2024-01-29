@@ -7,21 +7,24 @@ import 'package:dotted_border/dotted_border.dart';
 import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:flag/flag_widget.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/src/services/text_formatter.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/constants/app_strings.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/extensions/double_x.dart';
 import 'package:salon_template/data/extensions/products_list.dart';
+import 'package:salon_template/data/extensions/date_time_x.dart';
 import 'package:salon_template/data/extensions/string_extension.dart';
 import 'package:salon_template/data/models/appointment_filter.dart';
 import 'package:salon_template/data/models/product.dart';
 import 'package:salon_template/data/models/purchase_category.dart';
 import 'package:salon_template/data/models/user.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
-import 'package:salon_template/global.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
 import 'package:salon_template/helper/custom_snack_bar.dart';
+import 'package:salon_template/helper/datetime_helper.dart';
+import 'package:salon_template/helper/numerical_range_formatter.dart';
 import 'package:salon_template/modules/lists/sub_modules/purchases/sub_modules/new_purchase/cubit/new_purchase_cubit.dart';
 import 'package:salon_template/widgets/borderless_text_field.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
@@ -500,44 +503,97 @@ class NewPurchaseView extends StatelessWidget {
                               // Date & Time of purchase.
                               Padding(
                                 padding: rowPadding,
-                                child: Row(
-                                  children: <Widget>[
-                                    Expanded(
-                                      child: BorderlessTextField(
-                                        labelWidget: RichText(
-                                          text: TextSpan(
-                                            text: LocaleKeys.purchase_date.tr(),
-                                            style: fieldLabelTextStyle,
-                                            children: const <InlineSpan>[
-                                              kMandatoryField,
-                                            ],
+                                child: BlocBuilder<NewPurchaseCubit,
+                                    NewPurchaseState>(
+                                  buildWhen: (
+                                    NewPurchaseState previous,
+                                    NewPurchaseState current,
+                                  ) =>
+                                      previous.purchasedTime !=
+                                          current.purchasedTime ||
+                                      previous.purchasedDate !=
+                                          current.purchasedDate,
+                                  builder: (
+                                    BuildContext context,
+                                    NewPurchaseState state,
+                                  ) =>
+                                      Row(
+                                    children: <Widget>[
+                                      Expanded(
+                                        child: BorderlessTextField(
+                                          enabled: false,
+                                          initialValue: state.purchasedDate
+                                                  ?.formatDate() ??
+                                              '',
+                                          onTap: () async {
+                                            final DateTime? pickedDate =
+                                                await DateTimeHelper.datePicker(
+                                              context: context,
+                                              title:
+                                                  LocaleKeys.purchase_date.tr(),
+                                              initialDate: state.purchasedDate,
+                                            );
+
+                                            if (pickedDate != null)
+                                              context
+                                                  .read<NewPurchaseCubit>()
+                                                  .setPurchasedDate(pickedDate);
+                                          },
+                                          labelWidget: RichText(
+                                            text: TextSpan(
+                                              text:
+                                                  LocaleKeys.purchase_date.tr(),
+                                              style: fieldLabelTextStyle,
+                                              children: const <InlineSpan>[
+                                                kMandatoryField,
+                                              ],
+                                            ),
+                                          ),
+                                          suffixWidget: const Icon(
+                                            Icons.calendar_today_rounded,
+                                            color: kBlackColor,
                                           ),
                                         ),
-                                        suffixWidget: const Icon(
-                                          Icons.calendar_today_rounded,
-                                          color: kBlackColor,
-                                        ),
                                       ),
-                                    ),
-                                    kHorizontalSpace,
-                                    Expanded(
-                                      child: BorderlessTextField(
-                                        labelWidget: RichText(
-                                          text: TextSpan(
-                                            text: LocaleKeys.purchase_time.tr(),
-                                            style: fieldLabelTextStyle,
-                                            children: const <InlineSpan>[
-                                              kMandatoryField,
-                                            ],
+                                      kHorizontalSpace,
+                                      Expanded(
+                                        child: BorderlessTextField(
+                                          enabled: false,
+                                          initialValue: state.purchasedTime
+                                                  ?.formatDateToTime() ??
+                                              '',
+                                          onTap: () async {
+                                            final DateTime? pickedTime =
+                                                await DateTimeHelper
+                                                    .timeDialogPicker(
+                                              context: context,
+                                              title:
+                                                  LocaleKeys.purchase_time.tr(),
+                                              initialTime: state.purchasedTime,
+                                            );
+                                            if (pickedTime != null)
+                                              context
+                                                  .read<NewPurchaseCubit>()
+                                                  .setPurchasedTime(pickedTime);
+                                          },
+                                          labelWidget: RichText(
+                                            text: TextSpan(
+                                              text:
+                                                  LocaleKeys.purchase_time.tr(),
+                                              style: fieldLabelTextStyle,
+                                              children: const <InlineSpan>[
+                                                kMandatoryField,
+                                              ],
+                                            ),
+                                          ),
+                                          suffixWidget: const Icon(
+                                            Icons.access_time_outlined,
+                                            color: kBlackColor,
                                           ),
                                         ),
-                                        suffixWidget: const Icon(
-                                          Icons.access_time_outlined,
-                                          color: kBlackColor,
-                                        ),
                                       ),
-                                    ),
-                                  ],
+                                    ],
+                                  ),
                                 ),
                               ),
 
@@ -1251,17 +1307,17 @@ class NewPurchaseView extends StatelessWidget {
                                   NewPurchaseState state,
                                 ) =>
                                     Column(
-                                  children: [
+                                  children: <Widget>[
                                     Container(
                                       decoration: kContainerDecoration,
                                       padding: rowPadding,
                                       child: Column(
-                                        children: [
+                                        children: <Widget>[
                                           // Price row
                                           Row(
                                             mainAxisAlignment:
                                                 MainAxisAlignment.spaceBetween,
-                                            children: [
+                                            children: <Widget>[
                                               Text(
                                                 LocaleKeys.price.tr(),
                                                 style: textTheme.bodyLarge
@@ -1283,7 +1339,7 @@ class NewPurchaseView extends StatelessWidget {
                                           Row(
                                             mainAxisAlignment:
                                                 MainAxisAlignment.spaceBetween,
-                                            children: [
+                                            children: <Widget>[
                                               Text(
                                                 LocaleKeys.discount.tr(),
                                                 style: textTheme.bodyLarge
@@ -1310,7 +1366,14 @@ class NewPurchaseView extends StatelessWidget {
                                       controller: costController,
                                       keyboardType:
                                           const TextInputType.numberWithOptions(
-                                              decimal: true),
+                                        decimal: true,
+                                      ),
+                                      inputFormatters: <TextInputFormatter>[
+                                        NumericalRangeFormatter(
+                                          min: 0,
+                                          max: state.products.getTotalCost,
+                                        ),
+                                      ],
                                       suffixWidget: state.cost == null
                                           ? null
                                           : GestureDetector(
@@ -1340,8 +1403,8 @@ class NewPurchaseView extends StatelessWidget {
                                       onChanged: (String? value) => context
                                           .read<NewPurchaseCubit>()
                                           .updateCost(
-                                              double.tryParse(value ?? '') ??
-                                                  0),
+                                            double.tryParse(value ?? '') ?? 0,
+                                          ),
                                     ),
                                   ],
                                 ),

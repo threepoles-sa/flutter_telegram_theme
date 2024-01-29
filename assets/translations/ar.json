@@ -554,5 +554,6 @@
   "no_products_have_been_added": "لم يتم إضافة اي منتجات حتى الان، يمكنك اضافة منتجات",
   "the_purchased_product": "المنتج الذي تم شراؤه",
   "product_name": "أسم المنتج",
-  "product": "منتج"
+  "product": "منتج",
+  "select_time": "حدد الوقت"
 }

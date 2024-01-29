@@ -74,64 +74,68 @@ class BorderlessTextField extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.center,
       children: <Widget>[
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 8.0),
-          decoration: BoxDecoration(
-            color: kInputBackgroundColor,
-            borderRadius: kDefaultRadius,
-            border: Border.all(
-              color: kWhiteColor200,
+        GestureDetector(
+          onTap: onTap,
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 8.0),
+            decoration: BoxDecoration(
+              color: kInputBackgroundColor,
+              borderRadius: kDefaultRadius,
+              border: Border.all(
+                color: kWhiteColor200,
+              ),
             ),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: <Widget>[
-              // Prefix
-              if (prefixWidget != null) prefixWidget!,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                // Prefix
+                if (prefixWidget != null) prefixWidget!,
 
-              Flexible(
-                child: Focus(
-                  onFocusChange: (bool hasFocus) {
-                    onFocus?.call();
-                  },
-                  child: TextFormField(
-                    key: initialValue == null ? null : Key(initialValue!),
-                    controller: controller,
-                    maxLength: maxLength,
-                    keyboardType: keyboardType,
-                    inputFormatters: inputFormatters,
-                    onChanged: onChanged,
-                    enabled: enabled,
-                    initialValue: initialValue,
-                    onTap: onTap,
-                    validator: (String? value) {
-                      final String? error = validator?.call(value);
-                      return null;
+                Flexible(
+                  child: Focus(
+                    onFocusChange: (bool hasFocus) {
+                      onFocus?.call();
                     },
-                    cursorColor: kSecondaryColor,
-                    textInputAction: textInputAction,
-                    focusNode: focusNode,
-                    obscureText: isTextObscure,
-                    onEditingComplete: onEditingComplete,
-                    style: style,
-                    decoration: InputDecoration(
-                      border: InputBorder.none,
-                      enabledBorder: InputBorder.none,
-                      focusedBorder: InputBorder.none,
-                      focusedErrorBorder: InputBorder.none,
-                      errorBorder: InputBorder.none,
-                      disabledBorder: InputBorder.none,
-                      label: labelWidget,
-                      counterText: '',
+                    child: TextFormField(
+                      key: initialValue == null ? null : Key(initialValue!),
+                      controller: controller,
+                      maxLength: maxLength,
+                      keyboardType: keyboardType,
+                      inputFormatters: inputFormatters,
+                      onChanged: onChanged,
+                      enabled: enabled,
+                      readOnly: enabled,
+                      initialValue: initialValue,
+                      onTap: onTap,
+                      validator: (String? value) {
+                        final String? error = validator?.call(value);
+                        return null;
+                      },
+                      cursorColor: kSecondaryColor,
+                      textInputAction: textInputAction,
+                      focusNode: focusNode,
+                      obscureText: isTextObscure,
+                      onEditingComplete: onEditingComplete,
+                      style: style,
+                      decoration: InputDecoration(
+                        border: InputBorder.none,
+                        enabledBorder: InputBorder.none,
+                        focusedBorder: InputBorder.none,
+                        focusedErrorBorder: InputBorder.none,
+                        errorBorder: InputBorder.none,
+                        disabledBorder: InputBorder.none,
+                        label: labelWidget,
+                        counterText: '',
+                      ),
                     ),
                   ),
                 ),
-              ),
 
-              // Suffix
-              if (suffixWidget != null)
-                isSuffixHided ? kEmptyWidget : suffixWidget!,
-            ],
+                // Suffix
+                if (suffixWidget != null)
+                  isSuffixHided ? kEmptyWidget : suffixWidget!,
+              ],
+            ),
           ),
         ),
 
