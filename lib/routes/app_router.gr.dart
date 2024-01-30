@@ -203,6 +203,16 @@ abstract class _$AppRouter extends RootStackRouter {
         ),
       );
     },
+    SpecialistDetailsRoute.name: (routeData) {
+      final args = routeData.argsAs<SpecialistDetailsRouteArgs>();
+      return AutoRoutePage<dynamic>(
+        routeData: routeData,
+        child: SpecialistDetailsView(
+          specialist: args.specialist,
+          key: args.key,
+        ),
+      );
+    },
     SpecialistsManagementRoute.name: (routeData) {
       return AutoRoutePage<dynamic>(
         routeData: routeData,
@@ -825,6 +835,44 @@ class ServicesPackageEditingRouteArgs {
   @override
   String toString() {
     return 'ServicesPackageEditingRouteArgs{availableServices: $availableServices, key: $key, servicesPackage: $servicesPackage}';
+  }
+}
+
+/// generated route for
+/// [SpecialistDetailsView]
+class SpecialistDetailsRoute extends PageRouteInfo<SpecialistDetailsRouteArgs> {
+  SpecialistDetailsRoute({
+    required User specialist,
+    Key? key,
+    List<PageRouteInfo>? children,
+  }) : super(
+          SpecialistDetailsRoute.name,
+          args: SpecialistDetailsRouteArgs(
+            specialist: specialist,
+            key: key,
+          ),
+          initialChildren: children,
+        );
+
+  static const String name = 'SpecialistDetailsRoute';
+
+  static const PageInfo<SpecialistDetailsRouteArgs> page =
+      PageInfo<SpecialistDetailsRouteArgs>(name);
+}
+
+class SpecialistDetailsRouteArgs {
+  const SpecialistDetailsRouteArgs({
+    required this.specialist,
+    this.key,
+  });
+
+  final User specialist;
+
+  final Key? key;
+
+  @override
+  String toString() {
+    return 'SpecialistDetailsRouteArgs{specialist: $specialist, key: $key}';
   }
 }
 

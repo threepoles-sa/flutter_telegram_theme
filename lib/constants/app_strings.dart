@@ -21,6 +21,8 @@ final class AppStrings {
       'assets/images/online_shop.png';
   static const String offlineShop =
       'assets/images/offline_shop.png';
+  static const String crown =
+      'assets/images/crown.png';
 
   // Salon settings keys
   static const String disableCustomerInfoInputKey =

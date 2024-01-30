@@ -562,5 +562,7 @@ abstract class  LocaleKeys {
   static const user_data = 'user_data';
   static const created_date = 'created_date';
   static const bought_date = 'bought_date';
+  static const all_specialists = 'all_specialists';
+  static const specialist_details = 'specialist_details';
 
 }

@@ -558,5 +558,8 @@
   "invoice_summary": "Invoice summary",
   "user_data": "User data",
   "created_date": "Created date",
-  "bought_date": "Bought date"
+  "bought_date": "Bought date",
+  "all_specialists": "All specialists",
+  "specialist_details": "Specialist details",
+  "service_time": "Service time"
 }

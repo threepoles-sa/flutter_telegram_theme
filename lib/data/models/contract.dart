@@ -10,6 +10,12 @@ class Contract {
   String? get getPercentageText =>
       percentage != null ? '% ${(percentage ?? 0) * 100}' : null;
 
+  bool get isSalaryAndPercentage => type == 'salary_percentage_of_income';
+
+  bool get isSalaryOnly => type == 'salary_only';
+
+  bool get isPercentageOnly => type == 'percentage_only';
+
 //<editor-fold desc="Data Methods">
   const Contract({
     required this.salonId,

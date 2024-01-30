@@ -31,6 +31,9 @@ class CustomListTile extends StatelessWidget {
   final Color borderColor;
   final Color? backgroundColor;
   final ImageProvider<Object>? image;
+
+  // is widget at the bottom of the [image].
+  final Widget? imageWidget;
   final Alignment? titleAlignment;
 
   const CustomListTile({
@@ -65,6 +68,7 @@ class CustomListTile extends StatelessWidget {
     this.backgroundColor,
     this.leadingPadding,
     this.image,
+    this.imageWidget,
     this.titleAlignment,
   });
 
@@ -101,36 +105,46 @@ class CustomListTile extends StatelessWidget {
                               : Alignment.bottomLeft,
                           children: <Widget>[
                             if (image != null)
-                              Container(
-                                padding: const EdgeInsets.all(0),
-                                // height: leadingHeight ?? 70,
-                                constraints: BoxConstraints(
-                                  maxHeight: leadingHeight ?? 120,
-                                  minHeight: leadingHeight ?? 50,
-                                  minWidth: double.infinity,
-                                ),
-                                // height: leadingHeight ?? 100,
-                                child: ClipRRect(
-                                  borderRadius: BorderRadius.horizontal(
-                                    left: isLtr
-                                        ? const Radius.circular(18)
-                                        : Radius.zero,
-                                    right: isLtr
-                                        ? Radius.zero
-                                        : const Radius.circular(18),
-                                  ),
-                                  child: Container(
-                                    width: 100,
-                                    decoration: BoxDecoration(
-                                      image: DecorationImage(
-                                        image: image!, // <-- BACKGROUND IMAGE
-                                        colorFilter:
-                                            kImageDecorationColorFilter,
-                                        fit: BoxFit.cover,
+                              Stack(
+                                children: <Widget>[
+                                  Container(
+                                    padding: const EdgeInsets.all(0),
+                                    // height: leadingHeight ?? 70,
+                                    constraints: BoxConstraints(
+                                      maxHeight: leadingHeight ?? 120,
+                                      minHeight: leadingHeight ?? 50,
+                                      minWidth: double.infinity,
+                                    ),
+                                    // height: leadingHeight ?? 100,
+                                    child: ClipRRect(
+                                      borderRadius: BorderRadius.horizontal(
+                                        left: isLtr
+                                            ? const Radius.circular(18)
+                                            : Radius.zero,
+                                        right: isLtr
+                                            ? Radius.zero
+                                            : const Radius.circular(18),
+                                      ),
+                                      child: Container(
+                                        width: 100,
+                                        decoration: BoxDecoration(
+                                          image: DecorationImage(
+                                            image: image!, // <-- BACKGROUND IMAGE
+                                            colorFilter:
+                                                kImageDecorationColorFilter,
+                                            fit: BoxFit.cover,
+                                          ),
+                                        ),
                                       ),
                                     ),
                                   ),
-                                ),
+
+                                  if (imageWidget != null)
+                                    Align(
+                                      alignment: Alignment.bottomCenter,
+                                      child: imageWidget!,
+                                    ),
+                                ],
                               ),
                             if (leading != null)
                               Container(
@@ -315,10 +329,21 @@ class CustomListTile extends StatelessWidget {
                       if (image != null)
                         Padding(
                           padding: const EdgeInsetsDirectional.only(start: 8.0),
-                          child: CircleAvatar(
-                            radius: 22,
-                            backgroundColor: kWhiteColor200,
-                            backgroundImage: image!,
+                          child: Stack(
+                            children: [
+                              CircleAvatar(
+                                radius: 30,
+                                backgroundColor: kWhiteColor200,
+                                backgroundImage: image!,
+                              ),
+                              if (imageWidget != null)
+                                Positioned(
+                                  bottom: -4,
+                                  left: 16,
+                                  right: 16,
+                                  child: imageWidget!,
+                                ),
+                            ],
                           ),
                         ),
                       if (leading != null)

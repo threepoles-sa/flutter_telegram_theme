@@ -12,20 +12,20 @@ class User with _$User {
     BigInt? salonId,
     String? email,
     String? password,
+    @Default(true) bool isSpecialist,
+    @Default(true) bool isActivated,
+    @Default(false) bool isSupervisor,
 
     /// Enable account switch.
     @Default(false) bool canSwitch,
     @Default(true) bool canQuickLogin,
-    @Default(true) bool isActivated,
-    @Default(false) bool isSupervisor,
     String? birthday,
     String? phoneNumber,
 
     /// Average time in minutes.
-    int? aveTime,
+    @Default(0) int aveTime,
     String? nationality,
     String? imgUrl,
-    bool? isSpecialist,
   }) = _User;
 
   factory User.fromJson(Map<String, Object?> json) => _$UserFromJson(json);

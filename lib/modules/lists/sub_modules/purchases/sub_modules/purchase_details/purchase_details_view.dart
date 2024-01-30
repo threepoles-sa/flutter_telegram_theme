@@ -16,6 +16,7 @@ import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/modules/lists/sub_modules/purchases/sub_modules/purchase_details/cubit/purchase_details_cubit.dart';
 import 'package:salon_template/widgets/info_card.dart';
 import 'package:salon_template/widgets/product_card.dart';
+import 'package:salon_template/widgets/simple_table_row.dart';
 
 @RoutePage()
 class PurchaseDetailsView extends StatelessWidget {
@@ -41,34 +42,7 @@ class PurchaseDetailsView extends StatelessWidget {
     const EdgeInsetsGeometry cardPadding = EdgeInsets.symmetric(vertical: 12);
     final String languageCode = context.languageCode;
 
-    Widget getRow({
-      required String title,
-      required String value,
-      bool isDark = false,
-    }) =>
-        Container(
-          padding: rowPadding,
-          color: isDark ? kWhiteColor100 : kWhiteColor,
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: <Widget>[
-              Text(
-                title,
-                style: textTheme.titleMedium?.copyWith(
-                  color: kDarkWhiteColor500,
-                  fontWeight: FontWeight.w400,
-                ),
-              ),
-              Text(
-                value,
-                style: textTheme.titleMedium?.copyWith(
-                  color: kDarkWhiteColor500,
-                  fontWeight: FontWeight.w400,
-                ),
-              ),
-            ],
-          ),
-        );
+
 
     return Container(
       decoration: kLinearGradientDecoration,
@@ -142,25 +116,25 @@ class PurchaseDetailsView extends StatelessWidget {
                   body: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: <Widget>[
-                      getRow(
+                      SimpleTableRow(
                         title: LocaleKeys.created_by.tr(),
                         value: createdBy.name,
                       ),
-                      getRow(
+                      SimpleTableRow(
                         title: LocaleKeys.invoice_number.tr(),
                         value: purchase.sourceInvoiceId ?? '',
                         isDark: true,
                       ),
-                      getRow(
+                      SimpleTableRow(
                         title: LocaleKeys.invoice_category.tr(),
                         value: purchase.getCategoryName(languageCode) ?? '',
                       ),
-                      getRow(
+                      SimpleTableRow(
                         title: LocaleKeys.created_at.tr(),
                         value: purchase.createdAt.formatDate(),
                         isDark: true,
                       ),
-                      getRow(
+                      SimpleTableRow(
                         title: LocaleKeys.bought_date.tr(),
                         value:
                             '${purchase.boughtAt.formatDate()} - ${purchase.boughtAt.formatTime()}',
@@ -180,33 +154,33 @@ class PurchaseDetailsView extends StatelessWidget {
                   body: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: <Widget>[
-                      getRow(
+                      SimpleTableRow(
                         title: LocaleKeys.payment_method.tr(),
                         value: purchase.paymentMethod.tr(),
                       ),
-                      getRow(
+                      SimpleTableRow(
                         title: LocaleKeys.credit.tr(),
                         value:
                             '${purchase.totalPriceCredit.toCurrency} ${LocaleKeys.sar.tr()}',
                         isDark: true,
                       ),
-                      getRow(
+                      SimpleTableRow(
                         title: LocaleKeys.cash.tr(),
                         value:
                             '${purchase.totalPriceCash.toCurrency} ${LocaleKeys.sar.tr()}',
                       ),
-                      getRow(
+                      SimpleTableRow(
                         title: LocaleKeys.actual_price.tr(),
                         value:
                             '${purchase.totalPrice.toCurrency} ${LocaleKeys.sar.tr()}',
                         isDark: true,
                       ),
-                      getRow(
+                      SimpleTableRow(
                         title: LocaleKeys.discount.tr(),
                         value:
                             '${purchase.discount.toCurrency} ${LocaleKeys.sar.tr()}',
                       ),
-                      getRow(
+                      SimpleTableRow(
                         title: LocaleKeys.total.tr(),
                         value:
                             '${purchase.totalPrice.toCurrency} ${LocaleKeys.sar.tr()}',

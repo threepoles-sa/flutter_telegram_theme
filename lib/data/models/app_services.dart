@@ -72,6 +72,7 @@ class AppServicesImplementation extends AppServices {
       id: BigInt.parse('1'),
       name: 'Test User',
       phoneNumber: '1234567890',
+      isSpecialist: false,
     );
     currentSalon = Salon(
       name: 'صالون',
