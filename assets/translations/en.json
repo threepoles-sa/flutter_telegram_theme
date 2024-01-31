@@ -561,5 +561,7 @@
   "bought_date": "Bought date",
   "all_specialists": "All specialists",
   "specialist_details": "Specialist details",
-  "service_time": "Service time"
+  "service_time": "Service time",
+  "incentive_or_deduction": "Incentive / deduction",
+  "what_is_supervision": "Manage salon specialists' reservations and check their reservation history"
 }

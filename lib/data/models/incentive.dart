@@ -8,17 +8,21 @@ part 'incentive.g.dart';
 
 @unfreezed
 class Incentive with _$Incentive {
-  factory Incentive({
-    required String salonId,
-    required String specialistId,
-    required double amount,
-    required DateTime createdTime,
-    required DateTime exchangeDate,
-    String? id,
-    String? note,
-    DateTime? cancelledDate,
-    @Default(false) bool isCancelled,
+  const Incentive._();
+
+  const factory Incentive({
+    required final String salonId,
+    required final String specialistId,
+    required final double amount,
+    required final DateTime createdTime,
+    required final DateTime exchangeDate,
+    final String? id,
+    final String? note,
+    final DateTime? cancelledDate,
+    @Default(false) final bool isCancelled,
   }) = _Incentive;
+
+  bool get isIncentive => amount > 0;
 
   factory Incentive.fromJson(Map<String, Object?> json) =>
       _$IncentiveFromJson(json);

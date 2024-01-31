@@ -175,7 +175,6 @@ abstract class  LocaleKeys {
   static const this_place_doesnt_have_opening_hours = 'this_place_doesnt_have_opening_hours';
   static const successfully_confirmed = 'successfully_confirmed';
   static const choose_service = 'choose_service';
-  static const service_time = 'service_time';
   static const created_at = 'created_at';
   static const changes_saved = 'changes_saved';
   static const ave_service_time = 'ave_service_time';
@@ -564,5 +563,8 @@ abstract class  LocaleKeys {
   static const bought_date = 'bought_date';
   static const all_specialists = 'all_specialists';
   static const specialist_details = 'specialist_details';
+  static const service_time = 'service_time';
+  static const incentive_or_deduction = 'incentive_or_deduction';
+  static const what_is_supervision = 'what_is_supervision';
 
 }

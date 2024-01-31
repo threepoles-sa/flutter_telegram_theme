@@ -28,86 +28,272 @@ class PurchasesManagementView extends StatelessWidget {
     final String languageCode = context.languageCode;
     final AppServices appServices = GetIt.I<AppServices>();
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(
-          LocaleKeys.purchases.tr(),
-        ),
-      ),
-      body: Container(
-        margin: kScaffoldPadding,
-        child: BlocProvider<PurchasesManagementCubit>(
-          create: (BuildContext context) => PurchasesManagementCubit(
-            PurchasesRepository(
-              apiBaseHelper: GetIt.I<ApiBaseHelper>(),
-              salonId: appServices.salonId,
-              userId: appServices.user?.id ?? BigInt.zero,
-              isUserSpecialist: true,
-            ),
+    return Container(
+      decoration: kLinearGradientDecoration,
+      child: Scaffold(
+        appBar: AppBar(
+          title: Text(
+            LocaleKeys.purchases.tr(),
           ),
-          child:
-              BlocBuilder<PurchasesManagementCubit, PurchasesManagementState>(
-            buildWhen: (
-              PurchasesManagementState previous,
-              PurchasesManagementState current,
-            ) =>
-                previous.dailyPurchases != current.dailyPurchases,
-            builder: (BuildContext context, PurchasesManagementState state) {
-              final Map<String, List<Purchase>> dailyPurchases =
-                  state.dailyPurchases;
+          automaticallyImplyLeading: true,
+        ),
+        body: Container(
+          margin: kScaffoldPadding,
+          child: BlocProvider<PurchasesManagementCubit>(
+            create: (BuildContext context) => PurchasesManagementCubit(
+              PurchasesRepository(
+                apiBaseHelper: GetIt.I<ApiBaseHelper>(),
+                salonId: appServices.salonId,
+                userId: appServices.user?.id ?? BigInt.zero,
+                isUserSpecialist: true,
+              ),
+            ),
+            child:
+                BlocBuilder<PurchasesManagementCubit, PurchasesManagementState>(
+              buildWhen: (
+                PurchasesManagementState previous,
+                PurchasesManagementState current,
+              ) =>
+                  previous.dailyPurchases != current.dailyPurchases,
+              builder: (BuildContext context, PurchasesManagementState state) {
+                final Map<String, List<Purchase>> dailyPurchases =
+                    state.dailyPurchases;
 
-              return state.purchases.isEmpty
-                  ? Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 40.0),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.max,
-                        mainAxisAlignment: MainAxisAlignment.center,
+                return state.purchases.isEmpty
+                    ? Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 40.0),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.max,
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: <Widget>[
+                            // Image
+                            Padding(
+                              padding: const EdgeInsets.all(10.0),
+                              child: Image.asset(
+                                'assets/images/calender.png',
+                                width: 130,
+                              ),
+                            ),
+
+                            // Title
+                            Padding(
+                              padding: const EdgeInsets.symmetric(vertical: 6.0),
+                              child: Text(
+                                LocaleKeys.purchases.tr(),
+                                style: textTheme.headlineLarge
+                                    ?.copyWith(fontWeight: FontWeight.w500),
+                              ),
+                            ),
+
+                            // Subtitle
+                            Padding(
+                              padding: const EdgeInsets.symmetric(vertical: 4.0),
+                              child: Text(
+                                LocaleKeys.there_no_purchases_currently.tr(),
+                                textAlign: TextAlign.center,
+                                style: textTheme.bodyLarge?.copyWith(
+                                  color: kGrayColor500,
+                                ),
+                              ),
+                            ),
+
+                            // Button to move to [NewPurchaseView]
+                            Padding(
+                              padding: const EdgeInsets.symmetric(
+                                vertical: 20.0,
+                              ),
+                              child: ElevatedButton(
+                                onPressed: () {
+                                  if (state.dailyPurchases.isEmpty) {
+                                    context
+                                        .read<PurchasesManagementCubit>()
+                                        .updatePurchases();
+                                  }
+                                  // context.router
+                                  //     .push(const NewPurchaseRoute());
+                                },
+                                child: Text(
+                                  LocaleKeys.adding_purchase.tr(),
+                                  style: textTheme.titleLarge?.copyWith(
+                                    color: kWhiteColor,
+                                    fontWeight: FontWeight.w500,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      )
+                    : Column(
                         children: <Widget>[
-                          // Image
-                          Padding(
-                            padding: const EdgeInsets.all(10.0),
-                            child: Image.asset(
-                              'assets/images/calender.png',
-                              width: 130,
-                            ),
-                          ),
+                          // Filter
+                          GestureDetector(
+                            onTap: () {
+                              context
+                                  .read<PurchasesManagementCubit>()
+                                  .updatePurchases();
+                            },
+                            child: Container(
+                              margin: const EdgeInsets.symmetric(vertical: 10.0),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 10.0,
+                                vertical: 4.0,
+                              ),
+                              decoration: BoxDecoration(
+                                color: kWhiteColor,
+                                borderRadius: BorderRadius.circular(10.0),
+                              ),
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                children: <Widget>[
+                                  // Filter text
+                                  Text(
+                                    LocaleKeys.filter.tr(),
+                                    style: textTheme.bodyLarge?.copyWith(
+                                      color: kGrayColor500,
+                                    ),
+                                  ),
 
-                          // Title
-                          Padding(
-                            padding: const EdgeInsets.symmetric(vertical: 6.0),
-                            child: Text(
-                              LocaleKeys.purchases.tr(),
-                              style: textTheme.headlineLarge
-                                  ?.copyWith(fontWeight: FontWeight.w500),
-                            ),
-                          ),
-
-                          // Subtitle
-                          Padding(
-                            padding: const EdgeInsets.symmetric(vertical: 4.0),
-                            child: Text(
-                              LocaleKeys.there_no_purchases_currently.tr(),
-                              textAlign: TextAlign.center,
-                              style: textTheme.bodyLarge?.copyWith(
-                                color: kGrayColor500,
+                                  // Filter icon
+                                  const Icon(
+                                    Icons.filter_list,
+                                    color: kGrayColor500,
+                                  ),
+                                ],
                               ),
                             ),
                           ),
 
-                          // Button to move to [NewPurchaseView]
-                          Padding(
-                            padding: const EdgeInsets.symmetric(
-                              vertical: 20.0,
+                          // List of purchases
+                          Expanded(
+                            child: CustomScrollView(
+                              slivers: <Widget>[
+                                for (String dayIndex in dailyPurchases.keys)
+                                  SliverPadding(
+                                    padding: const EdgeInsets.all(8.0),
+                                    sliver: SliverStickyHeader.builder(
+                                      builder: (
+                                        BuildContext context,
+                                        SliverStickyHeaderState state,
+                                      ) {
+                                        final Purchase firstPurchase =
+                                            dailyPurchases[dayIndex]!.first;
+                                        return Container(
+                                          width: size.width,
+                                          color: kWhiteColor,
+                                          padding: const EdgeInsets.symmetric(
+                                            vertical: 14.0,
+                                          ),
+                                          child: Row(
+                                            mainAxisAlignment:
+                                                MainAxisAlignment.spaceBetween,
+                                            children: <Widget>[
+                                              // Date
+                                              Column(
+                                                mainAxisSize: MainAxisSize.min,
+                                                crossAxisAlignment:
+                                                    CrossAxisAlignment.start,
+                                                children: <Widget>[
+                                                  // Day name
+                                                  Text(
+                                                    firstPurchase.boughtAt
+                                                        .getDayName(languageCode),
+                                                    style: textTheme.titleMedium
+                                                        ?.copyWith(
+                                                      fontWeight: FontWeight.w500,
+                                                    ),
+                                                  ),
+
+                                                  // Date
+                                                  RichText(
+                                                    text: TextSpan(
+                                                      style: textTheme.bodyLarge
+                                                          ?.copyWith(
+                                                        color: kGrayColor500,
+                                                      ),
+                                                      children: <InlineSpan>[
+                                                        // Hijri date
+                                                        TextSpan(
+                                                          text:
+                                                              '${firstPurchase.boughtAt.getHijriDate(
+                                                            languageCode,
+                                                          )} ${LocaleKeys.hijri.tr()}',
+                                                        ),
+
+                                                        // Gregorian date
+                                                        TextSpan(
+                                                          text:
+                                                              ' - ${firstPurchase.boughtAt.formatDate()} ${LocaleKeys.gregorian.tr()}',
+                                                        ),
+                                                      ],
+                                                    ),
+                                                  ),
+                                                ],
+                                              ),
+
+                                              // Numbers of purchases in this day
+                                              Text(
+                                                '(${dailyPurchases[dayIndex]!.length})',
+                                                style: textTheme.titleMedium
+                                                    ?.copyWith(
+                                                  fontWeight: FontWeight.w500,
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                        );
+                                      },
+                                      sliver: SliverList(
+                                        delegate: SliverChildBuilderDelegate(
+                                          (BuildContext context, int i) {
+                                            final Purchase purchase =
+                                                dailyPurchases[dayIndex]![i];
+                                            return Padding(
+                                              padding: const EdgeInsets.symmetric(
+                                                vertical: 8.0,
+                                              ),
+                                              child: PurchaseCard(
+                                                purchase: purchase,
+                                                user: const User(
+                                                  name: 'name',
+                                                ),
+                                                onTap: () {
+                                                  context.router.push(
+                                                    PurchaseDetailsRoute(
+                                                      purchase: purchase,
+                                                      createdBy: const User(
+                                                        name: 'name',
+                                                        phoneNumber: '966123456789',
+                                                      ),
+                                                      users: const <User>[
+                                                        User(
+                                                          name: 'name',
+                                                          phoneNumber:
+                                                              '966123456789',
+                                                        ),
+                                                      ],
+                                                    ),
+                                                  );
+                                                },
+                                              ),
+                                            );
+                                          },
+                                          childCount:
+                                              dailyPurchases[dayIndex]!.length,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                              ],
                             ),
+                          ),
+
+                          // New purchase button
+                          Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 8.0),
                             child: ElevatedButton(
                               onPressed: () {
-                                if (state.dailyPurchases.isEmpty) {
-                                  context
-                                      .read<PurchasesManagementCubit>()
-                                      .updatePurchases();
-                                }
-                                // context.router
-                                //     .push(const NewPurchaseRoute());
+                                context.router.push(const NewPurchaseRoute());
                               },
                               child: Text(
                                 LocaleKeys.adding_purchase.tr(),
@@ -119,191 +305,9 @@ class PurchasesManagementView extends StatelessWidget {
                             ),
                           ),
                         ],
-                      ),
-                    )
-                  : Column(
-                      children: <Widget>[
-                        // Filter
-                        GestureDetector(
-                          onTap: () {
-                            context
-                                .read<PurchasesManagementCubit>()
-                                .updatePurchases();
-                          },
-                          child: Container(
-                            margin: const EdgeInsets.symmetric(vertical: 10.0),
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 10.0,
-                              vertical: 4.0,
-                            ),
-                            decoration: BoxDecoration(
-                              color: kWhiteColor,
-                              borderRadius: BorderRadius.circular(10.0),
-                            ),
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: <Widget>[
-                                // Filter text
-                                Text(
-                                  LocaleKeys.filter.tr(),
-                                  style: textTheme.bodyLarge?.copyWith(
-                                    color: kGrayColor500,
-                                  ),
-                                ),
-
-                                // Filter icon
-                                const Icon(
-                                  Icons.filter_list,
-                                  color: kGrayColor500,
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-
-                        // List of purchases
-                        Expanded(
-                          child: CustomScrollView(
-                            slivers: <Widget>[
-                              for (String dayIndex in dailyPurchases.keys)
-                                SliverPadding(
-                                  padding: const EdgeInsets.all(8.0),
-                                  sliver: SliverStickyHeader.builder(
-                                    builder: (
-                                      BuildContext context,
-                                      SliverStickyHeaderState state,
-                                    ) {
-                                      final Purchase firstPurchase =
-                                          dailyPurchases[dayIndex]!.first;
-                                      return Container(
-                                        width: size.width,
-                                        color: kWhiteColor,
-                                        padding: const EdgeInsets.symmetric(
-                                          vertical: 14.0,
-                                        ),
-                                        child: Row(
-                                          mainAxisAlignment:
-                                              MainAxisAlignment.spaceBetween,
-                                          children: <Widget>[
-                                            // Date
-                                            Column(
-                                              mainAxisSize: MainAxisSize.min,
-                                              crossAxisAlignment:
-                                                  CrossAxisAlignment.start,
-                                              children: <Widget>[
-                                                // Day name
-                                                Text(
-                                                  firstPurchase.boughtAt
-                                                      .getDayName(languageCode),
-                                                  style: textTheme.titleMedium
-                                                      ?.copyWith(
-                                                    fontWeight: FontWeight.w500,
-                                                  ),
-                                                ),
-
-                                                // Date
-                                                RichText(
-                                                  text: TextSpan(
-                                                    style: textTheme.bodyLarge
-                                                        ?.copyWith(
-                                                      color: kGrayColor500,
-                                                    ),
-                                                    children: <InlineSpan>[
-                                                      // Hijri date
-                                                      TextSpan(
-                                                        text:
-                                                            '${firstPurchase.boughtAt.getHijriDate(
-                                                          languageCode,
-                                                        )} ${LocaleKeys.hijri.tr()}',
-                                                      ),
-
-                                                      // Gregorian date
-                                                      TextSpan(
-                                                        text:
-                                                            ' - ${firstPurchase.boughtAt.formatDate()} ${LocaleKeys.gregorian.tr()}',
-                                                      ),
-                                                    ],
-                                                  ),
-                                                ),
-                                              ],
-                                            ),
-
-                                            // Numbers of purchases in this day
-                                            Text(
-                                              '(${dailyPurchases[dayIndex]!.length})',
-                                              style: textTheme.titleMedium
-                                                  ?.copyWith(
-                                                fontWeight: FontWeight.w500,
-                                              ),
-                                            ),
-                                          ],
-                                        ),
-                                      );
-                                    },
-                                    sliver: SliverList(
-                                      delegate: SliverChildBuilderDelegate(
-                                        (BuildContext context, int i) {
-                                          final Purchase purchase =
-                                              dailyPurchases[dayIndex]![i];
-                                          return Padding(
-                                            padding: const EdgeInsets.symmetric(
-                                              vertical: 8.0,
-                                            ),
-                                            child: PurchaseCard(
-                                              purchase: purchase,
-                                              user: const User(
-                                                name: 'name',
-                                              ),
-                                              onTap: () {
-                                                context.router.push(
-                                                  PurchaseDetailsRoute(
-                                                    purchase: purchase,
-                                                    createdBy: const User(
-                                                      name: 'name',
-                                                      phoneNumber: '966123456789',
-                                                    ),
-                                                    users: const <User>[
-                                                      User(
-                                                        name: 'name',
-                                                        phoneNumber:
-                                                            '966123456789',
-                                                      ),
-                                                    ],
-                                                  ),
-                                                );
-                                              },
-                                            ),
-                                          );
-                                        },
-                                        childCount:
-                                            dailyPurchases[dayIndex]!.length,
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                            ],
-                          ),
-                        ),
-
-                        // New purchase button
-                        Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 8.0),
-                          child: ElevatedButton(
-                            onPressed: () {
-                              context.router.push(const NewPurchaseRoute());
-                            },
-                            child: Text(
-                              LocaleKeys.adding_purchase.tr(),
-                              style: textTheme.titleLarge?.copyWith(
-                                color: kWhiteColor,
-                                fontWeight: FontWeight.w500,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ],
-                    );
-            },
+                      );
+              },
+            ),
           ),
         ),
       ),

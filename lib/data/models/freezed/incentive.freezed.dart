@@ -21,23 +21,14 @@ Incentive _$IncentiveFromJson(Map<String, dynamic> json) {
 /// @nodoc
 mixin _$Incentive {
   String get salonId => throw _privateConstructorUsedError;
-  set salonId(String value) => throw _privateConstructorUsedError;
   String get specialistId => throw _privateConstructorUsedError;
-  set specialistId(String value) => throw _privateConstructorUsedError;
   double get amount => throw _privateConstructorUsedError;
-  set amount(double value) => throw _privateConstructorUsedError;
   DateTime get createdTime => throw _privateConstructorUsedError;
-  set createdTime(DateTime value) => throw _privateConstructorUsedError;
   DateTime get exchangeDate => throw _privateConstructorUsedError;
-  set exchangeDate(DateTime value) => throw _privateConstructorUsedError;
   String? get id => throw _privateConstructorUsedError;
-  set id(String? value) => throw _privateConstructorUsedError;
   String? get note => throw _privateConstructorUsedError;
-  set note(String? value) => throw _privateConstructorUsedError;
   DateTime? get cancelledDate => throw _privateConstructorUsedError;
-  set cancelledDate(DateTime? value) => throw _privateConstructorUsedError;
   bool get isCancelled => throw _privateConstructorUsedError;
-  set isCancelled(bool value) => throw _privateConstructorUsedError;
 
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
   @JsonKey(ignore: true)
@@ -210,8 +201,8 @@ class __$$IncentiveImplCopyWithImpl<$Res>
 
 /// @nodoc
 @JsonSerializable()
-class _$IncentiveImpl implements _Incentive {
-  _$IncentiveImpl(
+class _$IncentiveImpl extends _Incentive {
+  const _$IncentiveImpl(
       {required this.salonId,
       required this.specialistId,
       required this.amount,
@@ -220,30 +211,31 @@ class _$IncentiveImpl implements _Incentive {
       this.id,
       this.note,
       this.cancelledDate,
-      this.isCancelled = false});
+      this.isCancelled = false})
+      : super._();
 
   factory _$IncentiveImpl.fromJson(Map<String, dynamic> json) =>
       _$$IncentiveImplFromJson(json);
 
   @override
-  String salonId;
+  final String salonId;
   @override
-  String specialistId;
+  final String specialistId;
   @override
-  double amount;
+  final double amount;
   @override
-  DateTime createdTime;
+  final DateTime createdTime;
   @override
-  DateTime exchangeDate;
+  final DateTime exchangeDate;
   @override
-  String? id;
+  final String? id;
   @override
-  String? note;
+  final String? note;
   @override
-  DateTime? cancelledDate;
+  final DateTime? cancelledDate;
   @override
   @JsonKey()
-  bool isCancelled;
+  final bool isCancelled;
 
   @override
   String toString() {
@@ -264,48 +256,40 @@ class _$IncentiveImpl implements _Incentive {
   }
 }
 
-abstract class _Incentive implements Incentive {
-  factory _Incentive(
-      {required String salonId,
-      required String specialistId,
-      required double amount,
-      required DateTime createdTime,
-      required DateTime exchangeDate,
-      String? id,
-      String? note,
-      DateTime? cancelledDate,
-      bool isCancelled}) = _$IncentiveImpl;
+abstract class _Incentive extends Incentive {
+  const factory _Incentive(
+      {required final String salonId,
+      required final String specialistId,
+      required final double amount,
+      required final DateTime createdTime,
+      required final DateTime exchangeDate,
+      final String? id,
+      final String? note,
+      final DateTime? cancelledDate,
+      final bool isCancelled}) = _$IncentiveImpl;
+  const _Incentive._() : super._();
 
   factory _Incentive.fromJson(Map<String, dynamic> json) =
       _$IncentiveImpl.fromJson;
 
   @override
   String get salonId;
-  set salonId(String value);
   @override
   String get specialistId;
-  set specialistId(String value);
   @override
   double get amount;
-  set amount(double value);
   @override
   DateTime get createdTime;
-  set createdTime(DateTime value);
   @override
   DateTime get exchangeDate;
-  set exchangeDate(DateTime value);
   @override
   String? get id;
-  set id(String? value);
   @override
   String? get note;
-  set note(String? value);
   @override
   DateTime? get cancelledDate;
-  set cancelledDate(DateTime? value);
   @override
   bool get isCancelled;
-  set isCancelled(bool value);
   @override
   @JsonKey(ignore: true)
   _$$IncentiveImplCopyWith<_$IncentiveImpl> get copyWith =>
