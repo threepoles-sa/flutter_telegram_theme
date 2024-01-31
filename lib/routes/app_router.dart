@@ -26,6 +26,7 @@ import 'package:salon_template/modules/lists/sub_modules/services_management/sub
 import 'package:salon_template/modules/lists/sub_modules/services_management/sub_module/services_package_editing/services_package_editing_view.dart';
 import 'package:salon_template/modules/lists/sub_modules/specialists_management/specialist_management_view.dart';
 import 'package:salon_template/modules/lists/sub_modules/specialists_management/sub_modules/specialist_details/specialist_details_view.dart';
+import 'package:salon_template/modules/lists/sub_modules/specialists_management/sub_modules/specialist_editing/specialist_editing_view.dart';
 import 'package:salon_template/modules/lists/sub_modules/switch_account/switch_account_view.dart';
 import 'package:salon_template/modules/navigation_bar/navigation_bar_view.dart';
 import 'package:salon_template/modules/new_reservation/new_reservation_view.dart';
@@ -192,8 +193,16 @@ class AppRouter extends _$AppRouter {
                   guards: <AutoRouteGuard>[CheckDataGuard()],
                 ),
                 AutoRoute(
+                  page: SpecialistEditingRoute.page,
+                  path: DeepLinks.specialistEditing,
+                  guards: <AutoRouteGuard>[
+                    CheckDataGuard(),
+                    CheckDataGuard(),
+                  ],
+                ),
+                AutoRoute(
                   page: SpecialistDetailsRoute.page,
-                  path: DeepLinks.specialistsDetails,
+                  path: DeepLinks.specialistDetails,
                   guards: <AutoRouteGuard>[
                     CheckDataGuard(),
                     CheckDataGuard(),

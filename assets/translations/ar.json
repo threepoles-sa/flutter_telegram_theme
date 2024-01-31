@@ -563,5 +563,7 @@
   "specialist_details": "تفاصيل الأخصائي",
   "service_time": "وقت الخدمة",
   "incentive_or_deduction": "الحافز / الخصم",
-  "what_is_supervision": "إدارة حجوزات المتخصصين في الصالون والتحقق من سجل حجوزاتهم"
+  "what_is_supervision": "إدارة حجوزات المتخصصين في الصالون والتحقق من سجل حجوزاتهم",
+  "edit_data": "تعديل البيانات",
+  "adding_new_specialist": "إضافة أخصائي جديد"
 }

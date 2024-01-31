@@ -563,5 +563,7 @@
   "specialist_details": "Specialist details",
   "service_time": "Service time",
   "incentive_or_deduction": "Incentive / deduction",
-  "what_is_supervision": "Manage salon specialists' reservations and check their reservation history"
+  "what_is_supervision": "Manage salon specialists' reservations and check their reservation history",
+  "edit_data": "Edit data",
+  "adding_new_specialist": "Adding new specialist"
 }

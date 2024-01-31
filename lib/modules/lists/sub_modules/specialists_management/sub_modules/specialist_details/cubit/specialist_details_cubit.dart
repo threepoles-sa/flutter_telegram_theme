@@ -59,6 +59,7 @@ class SpecialistDetailsCubit extends Cubit<SpecialistDetailsState> {
     final List<Incentive> incentives = state.incentives.toList();
     incentives.remove(incentive);
 
+    // TODO: Show confirmation bottom sheet before send request to API
     emit(state.copyWith(incentives: incentives));
   }
 }

@@ -566,5 +566,7 @@ abstract class  LocaleKeys {
   static const service_time = 'service_time';
   static const incentive_or_deduction = 'incentive_or_deduction';
   static const what_is_supervision = 'what_is_supervision';
+  static const edit_data = 'edit_data';
+  static const adding_new_specialist = 'adding_new_specialist';
 
 }
