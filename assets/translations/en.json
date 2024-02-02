@@ -203,7 +203,7 @@
   "i_will_restart_later": "I will restart the app later",
   "app_language": "App language",
   "change_app_language": "Change app language",
-  "edit": "edit",
+  "edit": "Edit",
   "update_phone_number": "Update phone number",
   "the_phone_number_not_changed": "The phone number not changed.",
   "your_phone_number_successfully_updated": "Your phone number successfully updated.",
@@ -565,5 +565,6 @@
   "incentive_or_deduction": "Incentive / deduction",
   "what_is_supervision": "Manage salon specialists' reservations and check their reservation history",
   "edit_data": "Edit data",
-  "adding_new_specialist": "Adding new specialist"
+  "adding_new_specialist": "Adding new specialist",
+  "the_percentage": "Percentage"
 }

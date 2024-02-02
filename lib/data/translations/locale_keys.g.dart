@@ -568,5 +568,6 @@ abstract class  LocaleKeys {
   static const what_is_supervision = 'what_is_supervision';
   static const edit_data = 'edit_data';
   static const adding_new_specialist = 'adding_new_specialist';
+  static const the_percentage = 'the_percentage';
 
 }

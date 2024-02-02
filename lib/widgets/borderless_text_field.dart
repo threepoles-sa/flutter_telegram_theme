@@ -37,6 +37,7 @@ class BorderlessTextField extends StatelessWidget {
   final TextDirection? errorTextDirection;
 
   final bool enabled;
+  final bool readOnly;
   final String? initialValue;
   final TextStyle? style;
 
@@ -63,6 +64,7 @@ class BorderlessTextField extends StatelessWidget {
     this.errorText,
     this.errorTextDirection,
     this.enabled = true,
+    this.readOnly = false,
     this.initialValue,
     this.style,
   });
@@ -104,7 +106,7 @@ class BorderlessTextField extends StatelessWidget {
                       inputFormatters: inputFormatters,
                       onChanged: onChanged,
                       enabled: enabled,
-                      readOnly: enabled,
+                      readOnly: readOnly,
                       initialValue: initialValue,
                       onTap: onTap,
                       validator: (String? value) {

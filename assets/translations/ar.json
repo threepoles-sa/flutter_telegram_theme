@@ -80,7 +80,7 @@
   "salon_number_field_error": "يجب ان تدخل رقم الجوال بشكل صحيح",
   "manager": "مدير",
   "choose_your_role": "اختر مهنتك",
-  "the_following_specialist_already_exists": "المتخصص التالي موجود بالفعل",
+  "the_following_specialist_already_exists": "الأخصائي التالي موجود بالفعل",
   "error": "خطأ",
   "appointments_history": "سجل الحجوزات",
   "all": "الكل",
@@ -311,7 +311,7 @@
   "update_customer_information": "تحديث معلومات العميل",
   "switch_account": "تبديل الحساب",
   "account_information": "معلومات الحساب",
-  "specialist_data": "بيانات الصالون",
+  "specialist_data": "بيانات الأخصائي",
   "enable_account_switch": "تمكين تبديل الحساب",
   "enter_switch_password": "أدخل كلمة مرور التبديل",
   "edit_switch_password": "تعديل كلمة سر التبديل",
@@ -565,5 +565,6 @@
   "incentive_or_deduction": "الحافز / الخصم",
   "what_is_supervision": "إدارة حجوزات المتخصصين في الصالون والتحقق من سجل حجوزاتهم",
   "edit_data": "تعديل البيانات",
-  "adding_new_specialist": "إضافة أخصائي جديد"
+  "adding_new_specialist": "إضافة أخصائي جديد",
+  "the_percentage": "النسبة"
 }

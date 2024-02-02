@@ -180,7 +180,6 @@ class PurchasesManagementView extends StatelessWidget {
                                             dailyPurchases[dayIndex]!.first;
                                         return Container(
                                           width: size.width,
-                                          color: kWhiteColor,
                                           padding: const EdgeInsets.symmetric(
                                             vertical: 14.0,
                                           ),

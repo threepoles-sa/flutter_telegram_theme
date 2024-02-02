@@ -1,3 +1,4 @@
+import 'package:country_picker/country_picker.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -17,97 +18,103 @@ class MyApp extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) => MaterialApp.router(
-        // Providing a restorationScopeId allows the Navigator built by the
-        // MaterialApp to restore the navigation stack when a user leaves and
-        // returns to the app after it has been killed while running in the
-        // background.
-        restorationScopeId: 'app',
-        localizationsDelegates: context.localizationDelegates,
-        supportedLocales: context.supportedLocales,
-        locale: context.locale,
-        debugShowCheckedModeBanner: false,
-        // Use AppLocalizations to configure the correct application title
-        // depending on the user's locale.
-        //
-        // The appTitle is defined in .arb files found in the localization
-        // directory.
-        onGenerateTitle: (BuildContext context) => LocaleKeys.appTitle.tr(),
+  Widget build(BuildContext context) {
+    final List<LocalizationsDelegate> localizationDelegate =
+        context.localizationDelegates;
+    localizationDelegate.add(CountryLocalizations.delegate);
 
-        // Define a light and dark color theme. Then, read the user's
-        // preferred ThemeMode (light, dark, or system default) from the
-        // SettingsController to display the correct theme.
-        theme: AppTheme().light,
-        // Define a function to handle named routes in order to support
-        // Flutter web url navigation and deep linking
-        routerConfig: appRouter.config(
-          navigatorObservers: () => <NavigatorObserver>[
-            SentryNavigatorObserver(
-              // autoFinishAfter: const Duration(seconds: 5),
-              setRouteNameAsTransaction: true,
-            ),
-          ],
-        ),
+    return MaterialApp.router(
+      // Providing a restorationScopeId allows the Navigator built by the
+      // MaterialApp to restore the navigation stack when a user leaves and
+      // returns to the app after it has been killed while running in the
+      // background.
+      restorationScopeId: 'app',
+      localizationsDelegates: localizationDelegate,
+      supportedLocales: context.supportedLocales,
+      locale: context.locale,
+      debugShowCheckedModeBanner: false,
+      // Use AppLocalizations to configure the correct application title
+      // depending on the user's locale.
+      //
+      // The appTitle is defined in .arb files found in the localization
+      // directory.
+      onGenerateTitle: (BuildContext context) => LocaleKeys.appTitle.tr(),
 
-        builder: (BuildContext context, Widget? child) =>
-            ResponsiveBreakpoints.builder(
-          child: MaxWidthBox(
-            maxWidth: 1920,
-            child: Builder(
-              builder: (BuildContext context) => ResponsiveScaledBox(
-                width: ResponsiveValue<double>(
-                  context,
-                  conditionalValues: <Condition<double>>[
-                    Condition<double>.equals(name: MOBILE, value: 450),
-                    Condition<double>.between(
-                      start: 451,
-                      end: 800,
-                      value: 700,
-                    ),
-                    Condition<double>.between(
-                      start: 801,
-                      end: 1200,
-                      value: 1100,
-                    ),
-                    Condition<double>.between(
-                      start: 1201,
-                      end: 1920,
-                      value: 1800,
-                    ),
-                    // Explain the meaning of value.
-                    // The value is the width of the screen.
-                  ],
-                ).value,
-                child: BouncingScrollWrapper.builder(
-                  context,
-                  child!,
-                  dragWithMouse: kIsWeb ? true : false,
-                ),
+      // Define a light and dark color theme. Then, read the user's
+      // preferred ThemeMode (light, dark, or system default) from the
+      // SettingsController to display the correct theme.
+      theme: AppTheme().light,
+      // Define a function to handle named routes in order to support
+      // Flutter web url navigation and deep linking
+      routerConfig: appRouter.config(
+        navigatorObservers: () => <NavigatorObserver>[
+          SentryNavigatorObserver(
+            // autoFinishAfter: const Duration(seconds: 5),
+            setRouteNameAsTransaction: true,
+          ),
+        ],
+      ),
+
+      builder: (BuildContext context, Widget? child) =>
+          ResponsiveBreakpoints.builder(
+        child: MaxWidthBox(
+          maxWidth: 1920,
+          child: Builder(
+            builder: (BuildContext context) => ResponsiveScaledBox(
+              width: ResponsiveValue<double>(
+                context,
+                conditionalValues: <Condition<double>>[
+                  Condition<double>.equals(name: MOBILE, value: 450),
+                  Condition<double>.between(
+                    start: 451,
+                    end: 800,
+                    value: 700,
+                  ),
+                  Condition<double>.between(
+                    start: 801,
+                    end: 1200,
+                    value: 1100,
+                  ),
+                  Condition<double>.between(
+                    start: 1201,
+                    end: 1920,
+                    value: 1800,
+                  ),
+                  // Explain the meaning of value.
+                  // The value is the width of the screen.
+                ],
+              ).value,
+              child: BouncingScrollWrapper.builder(
+                context,
+                child!,
+                dragWithMouse: kIsWeb ? true : false,
               ),
             ),
           ),
-          breakpoints: <Breakpoint>[
-            const Breakpoint(
-              start: 0,
-              end: 450,
-              name: MOBILE,
-            ),
-            const Breakpoint(
-              start: 451,
-              end: 800,
-              name: TABLET,
-            ),
-            const Breakpoint(
-              start: 801,
-              end: 1920,
-              name: DESKTOP,
-            ),
-            const Breakpoint(
-              start: 1921,
-              end: double.infinity,
-              name: '4K',
-            ),
-          ],
         ),
-      );
+        breakpoints: <Breakpoint>[
+          const Breakpoint(
+            start: 0,
+            end: 450,
+            name: MOBILE,
+          ),
+          const Breakpoint(
+            start: 451,
+            end: 800,
+            name: TABLET,
+          ),
+          const Breakpoint(
+            start: 801,
+            end: 1920,
+            name: DESKTOP,
+          ),
+          const Breakpoint(
+            start: 1921,
+            end: double.infinity,
+            name: '4K',
+          ),
+        ],
+      ),
+    );
+  }
 }

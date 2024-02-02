@@ -9,7 +9,7 @@ class SpecialistEditingState extends Equatable {
   final bool isPasswordObscure;
 
   /// Is salon name valid.
-  final bool isSalonNameValid;
+  final bool isNameValid;
 
   /// Is phone number valid.
   final bool isPhoneNumberValid;
@@ -35,21 +35,21 @@ class SpecialistEditingState extends Equatable {
     this.requestStatus = RequestStatus.initial,
     this.image,
     this.commercialRegister,
-    this.isSalonNameValid = true,
+    this.isNameValid = true,
     this.isPhoneNumberValid = true,
     this.isPasswordValid = true,
     this.isPasswordObscure = true,
     this.currentFocusNode,
     this.isSupervisor = false,
     this.national,
-  }) : isFormValid = isSalonNameValid && isPhoneNumberValid && isPasswordValid;
+  }) : isFormValid = isNameValid && isPhoneNumberValid && isPasswordValid;
 
   SpecialistEditingState copyWith({
     RequestStatus? requestStatus,
     image,
     commercialRegister,
     bool? isPasswordObscure,
-    bool? isSalonNameValid,
+    bool? isNameValid,
     bool? isPhoneNumberValid,
     bool? isPasswordValid,
     String? currentFocusNode,
@@ -64,10 +64,12 @@ class SpecialistEditingState extends Equatable {
         image: image ?? this.image,
         commercialRegister: clearCommercialRegister ? null : commercialRegister,
         isPasswordObscure: isPasswordObscure ?? this.isPasswordObscure,
-        isSalonNameValid: isSalonNameValid ?? this.isSalonNameValid,
+        isNameValid: isNameValid ?? this.isNameValid,
         isPhoneNumberValid: isPhoneNumberValid ?? this.isPhoneNumberValid,
         isPasswordValid: isPasswordValid ?? this.isPasswordValid,
-        currentFocusNode: clearCurrentFocusNode ? null : currentFocusNode,
+        currentFocusNode: clearCurrentFocusNode
+            ? null
+            : currentFocusNode ?? this.currentFocusNode,
         isSupervisor: isSupervisor ?? this.isSupervisor,
         national: national ?? this.national,
       );
@@ -78,7 +80,7 @@ class SpecialistEditingState extends Equatable {
         image,
         commercialRegister,
         isPasswordObscure,
-        isSalonNameValid,
+        isNameValid,
         isPhoneNumberValid,
         isPasswordValid,
         currentFocusNode,
