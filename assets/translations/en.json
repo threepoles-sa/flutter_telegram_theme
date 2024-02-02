@@ -566,5 +566,13 @@
   "what_is_supervision": "Manage salon specialists' reservations and check their reservation history",
   "edit_data": "Edit data",
   "adding_new_specialist": "Adding new specialist",
-  "the_percentage": "Percentage"
+  "the_percentage": "Percentage",
+  "highest_buying_months": "Highest buying months",
+  "services_number": "Services number",
+  "invoices_number": "Invoices number",
+  "total_salaries": "Total salaries",
+  "total_deductions": "Total deductions",
+  "total_incentives": "Total incentives",
+  "total_percentages": "Total percentages",
+  "general_reports": "General reports"
 }

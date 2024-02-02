@@ -566,5 +566,13 @@
   "what_is_supervision": "إدارة حجوزات المتخصصين في الصالون والتحقق من سجل حجوزاتهم",
   "edit_data": "تعديل البيانات",
   "adding_new_specialist": "إضافة أخصائي جديد",
-  "the_percentage": "النسبة"
+  "the_percentage": "النسبة",
+  "highest_buying_months": "الأشهر الأعلى في الشراء",
+  "services_number": "عدد الخدمات",
+  "invoices_number": "عدد الفواتير",
+  "total_salaries": "إجمالي الرواتب",
+  "total_deductions": "إجمالي الخصومات",
+  "total_incentives": "إجمالي الحوافز",
+  "total_percentages": "إجمالي النسب",
+  "general_reports": "تقارير العامة"
 }

@@ -24,7 +24,7 @@ import 'package:salon_template/modules/lists/sub_modules/purchases/sub_modules/p
 import 'package:salon_template/modules/lists/sub_modules/services_management/services_management_view.dart';
 import 'package:salon_template/modules/lists/sub_modules/services_management/sub_module/service_editing/service_editing_view.dart';
 import 'package:salon_template/modules/lists/sub_modules/services_management/sub_module/services_package_editing/services_package_editing_view.dart';
-import 'package:salon_template/modules/lists/sub_modules/specialists_management/specialist_management_view.dart';
+import 'package:salon_template/modules/lists/sub_modules/specialists_management/specialists_management_view.dart';
 import 'package:salon_template/modules/lists/sub_modules/specialists_management/sub_modules/specialist_details/specialist_details_view.dart';
 import 'package:salon_template/modules/lists/sub_modules/specialists_management/sub_modules/specialist_editing/specialist_editing_view.dart';
 import 'package:salon_template/modules/lists/sub_modules/switch_account/switch_account_view.dart';
@@ -177,7 +177,6 @@ class AppRouter extends _$AppRouter {
                       path: DeepLinks.purchaseDetails,
                       guards: <AutoRouteGuard>[
                         CheckDataGuard(),
-                        CheckDataGuard(),
                       ],
                     ),
                   ],
@@ -195,16 +194,11 @@ class AppRouter extends _$AppRouter {
                 AutoRoute(
                   page: SpecialistEditingRoute.page,
                   path: DeepLinks.specialistEditing,
-                  guards: <AutoRouteGuard>[
-                    CheckDataGuard(),
-                    CheckDataGuard(),
-                  ],
                 ),
                 AutoRoute(
                   page: SpecialistDetailsRoute.page,
                   path: DeepLinks.specialistDetails,
                   guards: <AutoRouteGuard>[
-                    CheckDataGuard(),
                     CheckDataGuard(),
                   ],
                 ),

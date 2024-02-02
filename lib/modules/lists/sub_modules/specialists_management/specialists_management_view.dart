@@ -161,10 +161,10 @@ class SpecialistsManagementView extends StatelessWidget {
                                                   )
                                                 : null,
                                             onPress: () => appRouter.push(
-                                                SpecialistDetailsRoute(
-                                                  specialist: specialist,
-                                                ),
+                                              SpecialistDetailsRoute(
+                                                specialist: specialist,
                                               ),
+                                            ),
                                           ),
                                         );
                                       },
@@ -183,9 +183,9 @@ class SpecialistsManagementView extends StatelessWidget {
                   padding: const EdgeInsets.all(16.0),
                   child: ElevatedButton(
                     onPressed: () {
-                      // Navigator.of(context).pushNamed(
-                      //   Routes.addSpecialistView,
-                      // );
+                      appRouter.push(
+                        SpecialistEditingRoute(),
+                      );
                     },
                     child: Text(
                       LocaleKeys.add_new_specialist.tr(),

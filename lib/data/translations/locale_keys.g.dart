@@ -569,5 +569,13 @@ abstract class  LocaleKeys {
   static const edit_data = 'edit_data';
   static const adding_new_specialist = 'adding_new_specialist';
   static const the_percentage = 'the_percentage';
+  static const highest_buying_months = 'highest_buying_months';
+  static const services_number = 'services_number';
+  static const invoices_number = 'invoices_number';
+  static const total_salaries = 'total_salaries';
+  static const total_deductions = 'total_deductions';
+  static const total_incentives = 'total_incentives';
+  static const total_percentages = 'total_percentages';
+  static const general_reports = 'general_reports';
 
 }
