@@ -70,6 +70,7 @@ dependencies:
   another_stepper: ^1.2.2
   dotted_border: ^2.1.0
   syncfusion_flutter_datepicker: ^24.2.3
+  fl_chart: ^0.66.1
 
   
   # Networking Libraries

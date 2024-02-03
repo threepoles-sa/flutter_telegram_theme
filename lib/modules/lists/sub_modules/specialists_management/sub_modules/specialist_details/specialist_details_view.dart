@@ -149,7 +149,7 @@ class SpecialistDetailsView extends StatelessWidget {
                               ),
                             ],
                           ),
-                          contentPadding: EdgeInsets.zero,
+                          bodyPadding: EdgeInsets.zero,
                           body: CustomListTile(
                             selectable: false,
                             borderColor: kTransparent,
@@ -232,7 +232,7 @@ class SpecialistDetailsView extends StatelessWidget {
                             LocaleKeys.contract_details.tr(),
                             style: infoTitleStyle,
                           ),
-                          contentPadding: EdgeInsets.zero,
+                          bodyPadding: EdgeInsets.zero,
                           body: Column(
                             children: <Widget>[
                               // Contract type

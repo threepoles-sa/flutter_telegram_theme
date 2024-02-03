@@ -1,8 +1,8 @@
 library app_constants;
 
 import 'package:contained_tab_bar_view/contained_tab_bar_view.dart';
-import 'package:country_picker/country_picker.dart' hide Country;
 import 'package:easy_localization/easy_localization.dart';
+import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -12,7 +12,6 @@ import 'package:intl_phone_field/countries.dart';
 import 'package:pinput/pinput.dart';
 import 'package:responsive_grid_list/responsive_grid_list.dart';
 import 'package:salon_template/constants/app_strings.dart';
-import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/routes/app_router.dart';
 
 const String kAppFont = 'DinNext';
@@ -169,7 +168,7 @@ const MaterialColor kPrimarySwatch = MaterialColor(0xFFF04E23, <int, Color>{
 });
 const Color kCanvasColor = kWhiteColor;
 const AppBarTheme kAppBarTheme = AppBarTheme(
-  backgroundColor: kTransparent,
+  backgroundColor: kPrimaryColor100,
   elevation: 0,
   surfaceTintColor: kWhiteColor,
   titleTextStyle: TextStyle(
@@ -520,5 +519,11 @@ const TextSpan kMandatoryField = TextSpan(
     fontSize: 14,
     fontWeight: FontWeight.w400,
     height: 0,
+  ),
+);
+
+const AxisTitles kEmptyAxisTitles = AxisTitles(
+  sideTitles: SideTitles(
+    showTitles: false,
   ),
 );

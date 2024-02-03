@@ -107,7 +107,7 @@ class PurchaseDetailsView extends StatelessWidget {
 
                 // 2. Purchase details
                 InfoCard(
-                  contentPadding: EdgeInsets.zero,
+                  bodyPadding: EdgeInsets.zero,
                   margin: cardPadding,
                   title: Text(
                     LocaleKeys.invoice_details.tr(),
@@ -145,7 +145,7 @@ class PurchaseDetailsView extends StatelessWidget {
 
                 // 2. Payments
                 InfoCard(
-                  contentPadding: EdgeInsets.zero,
+                  bodyPadding: EdgeInsets.zero,
                   margin: cardPadding,
                   title: Text(
                     LocaleKeys.payments.tr(),

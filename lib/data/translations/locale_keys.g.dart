@@ -577,5 +577,7 @@ abstract class  LocaleKeys {
   static const total_incentives = 'total_incentives';
   static const total_percentages = 'total_percentages';
   static const general_reports = 'general_reports';
+  static const months_with_highest_highest_purchase_rate = 'months_with_highest_highest_purchase_rate';
+  static const most_purchasing_specialists = 'most_purchasing_specialists';
 
 }

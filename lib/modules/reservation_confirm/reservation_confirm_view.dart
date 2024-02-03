@@ -218,7 +218,7 @@ class ReservationConfirmView extends StatelessWidget {
                 // 3- Services information
                 InfoCard(
                   margin: const EdgeInsets.symmetric(vertical: 8),
-                  contentPadding:
+                  bodyPadding:
                       const EdgeInsets.symmetric(vertical: 6, horizontal: 12),
                   title: Text(
                     LocaleKeys.services_and_packages.tr(),

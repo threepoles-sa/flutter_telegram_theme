@@ -57,6 +57,7 @@ class CustomAnimatedBottomBar extends StatelessWidget {
             int index = items.indexOf(item);
             return Expanded(
               child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
                 onTap: () => item.actionButton
                     ? onActionItemSelected!()
                     : onItemSelected(index),

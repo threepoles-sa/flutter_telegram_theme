@@ -180,8 +180,8 @@ final class DateTimeUtilities {
   }
 
   /// Returns the month name based on the given locale and month string
-  static String? getMonthName({required String local, required String month}) =>
-      local == 'ar' ? arMonths[month] : enMonths[month];
+  static String? getMonthName({required String languageCode, required String month}) =>
+      languageCode == 'ar' ? arMonths[month] : enMonths[month];
 
   static String? getMonthNameFromIndex({
     required int month,
@@ -223,5 +223,43 @@ final class DateTimeUtilities {
     'October': 'October',
     'November': 'November',
     'December': 'December',
+  };
+
+  static String? getWeekDayName({
+    required String languageCode,
+    required String weekDay,
+  }) =>
+      languageCode == 'ar' ? arWeekDays[weekDay] : enWeekDays[weekDay];
+
+  static String? getWeekDayNameFromIndex({
+    required int weekDay,
+    String? languageCode,
+  }) {
+    final int weekDayIndex = weekDay++;
+    return languageCode == null
+        ? enWeekDays.values.toList()[weekDayIndex].tr()
+        : languageCode == 'ar'
+            ? arWeekDays.values.toList()[weekDayIndex]
+            : enWeekDays.values.toList()[weekDayIndex];
+  }
+
+  static const Map<String, String> enWeekDays = <String, String>{
+    'Sunday': 'Sunday',
+    'Monday': 'Monday',
+    'Tuesday': 'Tuesday',
+    'Wednesday': 'Wednesday',
+    'Thursday': 'Thursday',
+    'Friday': 'Friday',
+    'Saturday': 'Saturday',
+  };
+
+  static const Map<String, String> arWeekDays = <String, String>{
+    'Sunday': 'الأحد',
+    'Monday': 'الإثنين',
+    'Tuesday': 'الثلاثاء',
+    'Wednesday': 'الأربعاء',
+    'Thursday': 'الخميس',
+    'Friday': 'الجمعة',
+    'Saturday': 'السبت',
   };
 }
