@@ -12,7 +12,6 @@ class ToggleOption extends StatelessWidget {
   final Color inactiveTextColor;
   final bool enableBorder;
   final BorderRadius? borderRadius;
-  final EdgeInsets margin;
 
   const ToggleOption({
     required this.title,
@@ -23,10 +22,6 @@ class ToggleOption extends StatelessWidget {
     this.minWidth,
     this.enableBorder = false,
     this.borderRadius,
-    this.margin = const EdgeInsets.symmetric(
-      horizontal: 8.0,
-      vertical: 8.0,
-    ),
     this.activeTextColor = kWhiteColor,
     this.inactiveTextColor = kDarkWhiteColor500,
   });
@@ -36,7 +31,6 @@ class ToggleOption extends StatelessWidget {
         constraints: BoxConstraints(minWidth: minWidth ?? 0, minHeight: 20),
         padding: const EdgeInsets.symmetric(horizontal: 8.0),
         duration: kThemeAnimationDuration,
-        margin: margin,
         decoration: BoxDecoration(
           color: isSelected ? activeColor : inactiveColor,
           borderRadius: borderRadius,
@@ -44,13 +38,14 @@ class ToggleOption extends StatelessWidget {
               ? Border.all(color: isSelected ? kPrimaryColor : kLightGrayColor)
               : null,
         ),
-        child: Text(
-          title,
-          textAlign: TextAlign.center,
-          style: TextStyle(
-            color: isSelected ? activeTextColor : inactiveTextColor,
-            fontSize: 14,
-            fontWeight: FontWeight.w500,
+        child: Center(
+          child: Text(
+            title,
+            style: TextStyle(
+              color: isSelected ? activeTextColor : inactiveTextColor,
+              fontSize: 14,
+              fontWeight: FontWeight.w500,
+            ),
           ),
         ),
       );
