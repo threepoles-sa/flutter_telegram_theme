@@ -63,7 +63,7 @@ class ApiBaseHelper {
     String endpoint, {
     Map<String, dynamic>? queryParameters,
   }) async {
-    logger.d('Api Get, endpoint $endpoint');
+    logger.d('Api Get, endpoint $endpoint\nqueryParameters: $queryParameters');
     return await _request(
       method: RequestMethod.get,
       endpoint: endpoint,
@@ -76,7 +76,7 @@ class ApiBaseHelper {
     required String endpoint,
     body,
   }) async {
-    logger.d('Api Post, endpoint $endpoint');
+    logger.d('Api Post, endpoint $endpoint\nbody: $body');
 
     return await _request(
       method: RequestMethod.post,
@@ -90,7 +90,7 @@ class ApiBaseHelper {
     required String endpoint,
     body,
   }) async {
-    logger.d('Api put, endpoint $endpoint');
+    logger.d('Api put, endpoint $endpoint\nbody: $body');
     return await _request(
       method: RequestMethod.put,
       endpoint: endpoint,
@@ -103,7 +103,7 @@ class ApiBaseHelper {
     required String endpoint,
     body,
   }) async {
-    logger.d('Api delete, endpoint $endpoint');
+    logger.d('Api delete, endpoint $endpoint\nbody: $body');
     return await _request(
       method: RequestMethod.delete,
       endpoint: endpoint,
@@ -229,7 +229,8 @@ class ApiBaseHelper {
           method: method.name,
           headers: <String, dynamic>{
             'Accept': 'application/x.salon.v1+json',
-            'Content-Type': 'multipart/form-data;',
+            // 'Content-Type': 'multipart/form-data',
+
           },
         ),
       );

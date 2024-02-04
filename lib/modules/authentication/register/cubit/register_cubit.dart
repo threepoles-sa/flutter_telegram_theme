@@ -13,6 +13,7 @@ import 'package:salon_template/data/extensions/file_picker_x.dart';
 import 'package:salon_template/data/models/place_geometry.dart';
 import 'package:salon_template/data/models/request_status.dart';
 import 'package:salon_template/data/repositories/error_handler/api_exceptions.dart';
+import 'package:salon_template/data/repositories/salon_repository.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/global.dart';
@@ -22,8 +23,10 @@ part 'register_state.dart';
 
 class RegisterCubit extends Cubit<RegisterState> {
   final UserRepository _userRepository;
+  final SalonRepository _salonRepository;
 
-  RegisterCubit(this._userRepository) : super(const RegisterState());
+  RegisterCubit(this._salonRepository, this._userRepository)
+      : super(const RegisterState());
 
   /// Load salon logo
   ///
@@ -86,7 +89,7 @@ class RegisterCubit extends Cubit<RegisterState> {
       emit(
         state.copyWith(
           isPhoneNumberValid: false,
-          phoneNumber: phoneNumber,
+          phoneNumber: phoneNumber?.replaceFirst('966', '0'),
         ),
       );
     } else {
@@ -102,7 +105,7 @@ class RegisterCubit extends Cubit<RegisterState> {
   /// Validate password
   void validatePassword(String? password) {
     if (password == null ||
-        password.length < 6 ||
+        password.length < 8 ||
         password.contains(RegExp(r'\s'))) {
       emit(
         state.copyWith(
@@ -171,7 +174,7 @@ class RegisterCubit extends Cubit<RegisterState> {
     try {
       // TODO: Complete this step after API integration
       // Start the registration process
-      await _userRepository
+      await _salonRepository
           .register(
             phoneNumber: state.phoneNumber ?? '',
             password: state.password ?? '',
@@ -184,23 +187,37 @@ class RegisterCubit extends Cubit<RegisterState> {
             (Either<ApiException, bool> value) => value.fold((ApiException l) {
               emit(state.copyWith(requestStatus: RequestStatus.failure));
               context.showErrorSnackBar(message: l.message);
-            }, (bool r) {
-              // Move to OTP screen
-              const String otp = '1234';
-              context.appRouter.push(
-                OtpRoute(
-                  isFromLogin: false,
-                  phoneNumber: state.phoneNumber ?? '',
-                  otp: otp,
-                ),
-              );
+            }, (bool r) async {
+              // Send OTP to the user
+              await _userRepository
+                  .login(
+                    state.phoneNumber ?? '',
+                  )
+                  .then(
+                    (Either<ApiException, String> value) => value.fold(
+                      (ApiException l) {
+                        emit(state.copyWith(
+                            requestStatus: RequestStatus.failure));
+                        context.showErrorSnackBar(message: l.message);
+                      },
+                      (String otp) {
+                        context.appRouter.push(
+                          OtpRoute(
+                            isFromLogin: false,
+                            phoneNumber: state.phoneNumber ?? '',
+                            otp: otp,
+                          ),
+                        );
+                      },
+                    ),
+                  );
 
               emit(state.copyWith(requestStatus: RequestStatus.success));
             }),
           );
     } catch (e) {
       logger.e(e);
-      context.showErrorSnackBar(message: LocaleKeys.error_happend.tr());
+      context.showErrorSnackBar(message: e.toString());
       emit(state.copyWith(requestStatus: RequestStatus.failure));
     }
   }

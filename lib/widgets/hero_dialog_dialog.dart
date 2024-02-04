@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:salon_template/helper/dialog_helper.dart';
 import 'package:salon_template/widgets/custom_rect_tween.dart';
 
-class HeroDialog extends StatelessWidget {
+class HeroDialogWidget extends StatelessWidget {
   final Widget child;
   final Widget dialogChild;
   final String tag;
@@ -11,7 +11,7 @@ class HeroDialog extends StatelessWidget {
 
   final Function()? onTap;
 
-  const HeroDialog({
+  const HeroDialogWidget({
     required this.child,
     required this.dialogChild,
     required this.tag,

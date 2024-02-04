@@ -10,6 +10,7 @@ import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/extensions/string_extension.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
+import 'package:salon_template/global.dart';
 import 'package:salon_template/helper/custom_snack_bar.dart';
 import 'package:salon_template/modules/authentication/otp/cubit/otp_cubit.dart';
 import 'package:salon_template/routes/app_router.dart';
@@ -47,28 +48,17 @@ class OtpView extends StatelessWidget {
     }
   }
 
-  /// Resend OTP code.
-  Future<void> _resendOtp({required BuildContext context}) async =>
-      await context.read<OtpCubit>().resendOtp(
-            context: context,
-            phoneNumber: phoneNumber,
-          );
-
-  /// Validates the OTP code length and changes the status of the button.
-  void _checkOtpAcceptance(BuildContext context) => context
-      .read<OtpCubit>()
-      .changeButtonStatus(otpController.text.length == 4);
-
   @override
   Widget build(BuildContext context) {
     final TextTheme textTheme = context.textTheme;
     final Size size = context.mediaQuery.size;
     final StackRouter appRouter = context.appRouter;
 
-    return Scaffold(
-      body: Container(
-        margin: kScaffoldPadding,
-        child: BlocProvider<OtpCubit>(
+    return Container(
+      margin: kScaffoldPadding,
+      decoration: kLinearGradientDecoration,
+      child: Scaffold(
+        body: BlocProvider<OtpCubit>(
           create: (BuildContext context) {
             final OtpCubit cubit = OtpCubit(
               UserRepository(
@@ -139,6 +129,9 @@ class OtpView extends StatelessWidget {
                 child: Directionality(
                   textDirection: TextDirection.ltr,
                   child: BlocBuilder<OtpCubit, OtpState>(
+                    buildWhen: (OtpState previous, OtpState current) =>
+                        current.isButtonEnabled != previous.isButtonEnabled ||
+                        current.requestStatus != previous.requestStatus,
                     builder: (BuildContext context, OtpState state) => Pinput(
                       length: 4,
                       controller: otpController,
@@ -154,7 +147,9 @@ class OtpView extends StatelessWidget {
                           borderRadius: BorderRadius.circular(10),
                         ),
                       ),
-                      onChanged: (String value) => _checkOtpAcceptance(context),
+                      onChanged: (String value) => context
+                          .read<OtpCubit>()
+                          .changeButtonStatus(otpController.text.length == 4),
                     ),
                   ),
                 ),
@@ -195,7 +190,11 @@ class OtpView extends StatelessWidget {
                   ) =>
                       state.counterSec == 0
                           ? GestureDetector(
-                              onTap: () => _resendOtp(context: context),
+                              onTap: () async =>
+                                  context.read<OtpCubit>().resendOtp(
+                                        context: context,
+                                        phoneNumber: phoneNumber,
+                                      ),
                               child: Text(
                                 LocaleKeys.resend_otp.tr(),
                                 style: textTheme.bodyLarge?.copyWith(

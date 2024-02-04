@@ -18,6 +18,7 @@ import 'package:salon_template/routes/app_router.dart';
 import 'package:salon_template/widgets/borderless_text_field.dart';
 import 'package:salon_template/widgets/clear_widget.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
+import 'package:salon_template/widgets/toggle_option.dart';
 
 @RoutePage()
 class LoginView extends StatefulWidget {
@@ -105,95 +106,35 @@ class _LoginViewState extends State<LoginView> {
               ),
 
               // Account type
-              BlocBuilder<LoginCubit, LoginState>(
-                builder: (BuildContext context, LoginState state) {
-                  final bool isUserSpecialist =
-                      context.read<LoginCubit>().state.isUserSpecialist;
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 14),
+                child: BlocBuilder<LoginCubit, LoginState>(
+                  builder: (BuildContext context, LoginState state) {
+                    final bool isUserSpecialist =
+                        context.read<LoginCubit>().state.isUserSpecialist;
 
-                  return Container(
-                    margin: const EdgeInsets.symmetric(vertical: 14),
-                    width: currentLocale.isArabic ? 120 : 160,
-                    decoration: const BoxDecoration(
-                      borderRadius: kDefaultRadius,
-                      color: kLighterGrayColor,
-                    ),
-                    child: Padding(
-                      padding: const EdgeInsets.all(4),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceAround,
-                        children: <Widget>[
-                          // Manager
-                          GestureDetector(
-                            onTap: () => _changeAccountType(context, false),
-                            child: AnimatedContainer(
-                              duration: kThemeAnimationDuration,
-                              padding:
-                                  const EdgeInsets.symmetric(horizontal: 6),
-                              height: 30,
-                              decoration: BoxDecoration(
-                                borderRadius: kDefaultRadius,
-                                color: isUserSpecialist
-                                    ? kLighterGrayColor
-                                    : Colors.white,
-                                boxShadow: isUserSpecialist
-                                    ? null
-                                    : <BoxShadow>[
-                                        const BoxShadow(
-                                          color: kLightGrayColor,
-                                          blurRadius: 4,
-                                          offset: Offset(0, 2),
-                                        ),
-                                      ],
-                              ),
-                              child: Center(
-                                child: Text(
-                                  LocaleKeys.manager.tr(),
-                                  style: textTheme.bodyLarge?.copyWith(
-                                    fontWeight: FontWeight.w500,
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ),
-
-                          // Specialist
-                          GestureDetector(
-                            onTap: () => _changeAccountType(context, true),
-                            child: AnimatedContainer(
-                              duration: kThemeAnimationDuration,
-                              padding:
-                                  const EdgeInsets.symmetric(horizontal: 6),
-                              height: 30,
-                              decoration: BoxDecoration(
-                                borderRadius: kDefaultRadius,
-                                color: isUserSpecialist
-                                    ? Colors.white
-                                    : kLighterGrayColor,
-                                boxShadow: isUserSpecialist
-                                    ? <BoxShadow>[
-                                        const BoxShadow(
-                                          color: kLightGrayColor,
-                                          blurRadius: 4,
-                                          offset: Offset(0, 2),
-                                        ),
-                                      ]
-                                    : null,
-                              ),
-                              child: Center(
-                                child: Text(
-                                  LocaleKeys.specialist.tr(),
-                                  style: textTheme.bodyLarge?.copyWith(
-                                    fontWeight: FontWeight.w500,
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  );
-                },
+                    return ToggleButtons(
+                      onPressed: (int index) =>
+                          _changeAccountType(context, index == 0),
+                      isSelected: <bool>[
+                        state.isUserSpecialist,
+                        !state.isUserSpecialist,
+                      ],
+                      children: <Widget>[
+                        ToggleOption(
+                          title: LocaleKeys.specialist.tr(),
+                          minWidth: 100.0,
+                          isSelected: state.isUserSpecialist,
+                        ),
+                        ToggleOption(
+                          title: LocaleKeys.owner.tr(),
+                          minWidth: 100.0,
+                          isSelected: !state.isUserSpecialist,
+                        ),
+                      ],
+                    );
+                  },
+                ),
               ),
 
               // Phone number

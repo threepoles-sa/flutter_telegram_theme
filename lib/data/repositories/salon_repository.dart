@@ -1,6 +1,13 @@
+import 'dart:io';
+
+import 'package:easy_localization/easy_localization.dart';
+import 'package:salon_template/data/extensions/response_x.dart';
 import 'package:salon_template/data/models/abstracts/abstract_repository.dart';
+import 'package:salon_template/data/models/place_geometry.dart';
 import 'package:salon_template/data/models/salon.dart';
 import 'package:salon_template/data/models/stage_settings.dart';
+import 'package:salon_template/data/translations/locale_keys.g.dart';
+import 'package:salon_template/global.dart';
 
 class SalonRepository extends AbstractRepository {
   final String salonEndpoint = Endpoints.salons;
@@ -12,37 +19,66 @@ class SalonRepository extends AbstractRepository {
     required super.isUserSpecialist,
   });
 
-  /// Create new salon account.
-  /// - [salon] is the salon to be created.
+  /// Register new salon.
   ///
-  /// Returns the id of the salon created.
-  Future<Either<ApiException, int>> createSalon(Salon salon) async {
+  /// params:
+  /// - [phoneNumber] is the phone number of the user. (required)
+  /// - [password] is the password of the user. (required)
+  /// - [name] name of the salon. (required)
+  /// - [placeGeometry] is the location of the salon. (optional)
+  /// - [salonLogo] is the logo of the salon. (optional)
+  /// - [commercialRegister] is the commercial register of the salon. (optional)
+  ///
+  /// returns:
+  /// - [bool] value indicating whether the user is registered or not.
+  Future<Either<ApiException, bool>> register({
+    required String phoneNumber,
+    required String password,
+    required String name,
+    PlaceGeometry? placeGeometry,
+    MultipartFile? salonLogo,
+    MultipartFile? commercialRegister,
+  }) async {
+    const String registerEndpoint = Endpoints.register;
     try {
-      final Map<String, dynamic> response = await apiBaseHelper
-          .post(
-            endpoint: salonEndpoint,
-            body: salon.toJson(),
-          )
-          .then(
-            (Response<Map<String, dynamic>> value) =>
-                value.data ?? <String, dynamic>{},
-          );
+      final Response<Map<String, dynamic>> response = await apiBaseHelper.post(
+        endpoint: registerEndpoint,
+        body: FormData.fromMap(<String, dynamic>{
+          'phone': phoneNumber,
+          'password': password,
+          'name': name,
+          'salon': name,
 
-      if (response['data'] != null) {
-        return Right<ApiException, int>(response['data']['id']);
+          // Salon location parameters
+          if (placeGeometry != null)
+            'location':
+                '${placeGeometry.latitude},${placeGeometry.longitude},${placeGeometry.geohash},${placeGeometry.countryCode},${placeGeometry.cityCode},${placeGeometry.addressAr},',
+
+          // Files
+          // TODO: Check if this is the correct way to send files.
+          if (salonLogo != null) 'image': salonLogo,
+
+          if (commercialRegister != null)
+            'commercial_register': commercialRegister,
+        }),
+      );
+
+      if (response.isSuccessful) {
+        logger.i('All: $response');
+        return const Right<ApiException, bool>(true);
       } else {
-        return Left<ApiException, int>(
+        return Left<ApiException, bool>(
           UnknownException(
-            message: response['message'],
-            url: salonEndpoint,
+            message: response.data?['message'] ?? LocaleKeys.error_happend.tr(),
+            url: registerEndpoint,
           ),
         );
       }
     } on ApiException catch (error) {
-      return Left<ApiException, int>(error);
+      return Left<ApiException, bool>(error);
     } catch (error) {
-      return Left<ApiException, int>(
-        UnknownException(message: error.toString(), url: salonEndpoint),
+      return Left<ApiException, bool>(
+        UnknownException(message: error.toString(), url: registerEndpoint),
       );
     }
   }
