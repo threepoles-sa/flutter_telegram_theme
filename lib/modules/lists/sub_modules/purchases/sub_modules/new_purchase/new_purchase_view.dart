@@ -16,7 +16,7 @@ import 'package:salon_template/data/extensions/double_x.dart';
 import 'package:salon_template/data/extensions/products_list.dart';
 import 'package:salon_template/data/extensions/date_time_x.dart';
 import 'package:salon_template/data/extensions/string_extension.dart';
-import 'package:salon_template/data/models/appointment_filter.dart';
+import 'package:salon_template/data/models/filter_data.dart';
 import 'package:salon_template/data/models/product.dart';
 import 'package:salon_template/data/models/purchase_category.dart';
 import 'package:salon_template/data/models/user.dart';

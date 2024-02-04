@@ -1,6 +1,6 @@
 import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
-import 'package:salon_template/data/models/appointment_filter.dart';
+import 'package:salon_template/data/models/filter_data.dart';
 import 'package:salon_template/data/models/product.dart';
 import 'package:salon_template/data/models/purchase_category.dart';
 import 'package:salon_template/data/models/request_status.dart';

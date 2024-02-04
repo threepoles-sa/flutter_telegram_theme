@@ -15,6 +15,7 @@ import 'package:salon_template/data/repositories/reservation_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/modules/reservation_management/cubit/reservation_management_cubit.dart';
 import 'package:salon_template/routes/app_router.dart';
+import 'package:salon_template/widgets/filter_box.dart';
 import 'package:salon_template/widgets/reservation_card.dart';
 
 @RoutePage()
@@ -27,16 +28,18 @@ class ReservationManagementView extends StatelessWidget {
     final Size size = context.mediaQuery.size;
     final String languageCode = context.languageCode;
     final AppServices appServices = GetIt.I<AppServices>();
+    const EdgeInsetsGeometry filterBoxMargin =
+        EdgeInsets.symmetric(horizontal: 4);
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(
-          LocaleKeys.the_reservations.tr(),
+    return Container(
+      decoration: kLinearGradientDecoration,
+      child: Scaffold(
+        appBar: AppBar(
+          title: Text(
+            LocaleKeys.the_reservations.tr(),
+          ),
         ),
-      ),
-      body: Container(
-        margin: kScaffoldPadding,
-        child: BlocProvider<ReservationManagementCubit>(
+        body: BlocProvider<ReservationManagementCubit>(
           create: (BuildContext context) => ReservationManagementCubit(
             ReservationRepository(
               apiBaseHelper: GetIt.I<ApiBaseHelper>(),
@@ -120,41 +123,56 @@ class ReservationManagementView extends StatelessWidget {
                       children: <Widget>[
                         // Filter
                         GestureDetector(
-                          onTap: () {
-                            context
-                                .read<ReservationManagementCubit>()
-                                .updateReservationGroup();
-                          },
-                          child: Container(
-                            margin: const EdgeInsets.symmetric(vertical: 10.0),
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 10.0,
-                              vertical: 4.0,
-                            ),
-                            decoration: BoxDecoration(
-                              color: kWhiteColor,
-                              borderRadius: BorderRadius.circular(10.0),
-                            ),
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: <Widget>[
-                                // Filter text
-                                Text(
-                                  LocaleKeys.filter.tr(),
-                                  style: textTheme.bodyLarge?.copyWith(
-                                    color: kGrayColor500,
+                            onTap: () {
+                              context
+                                  .read<ReservationManagementCubit>()
+                                  .updateReservationGroup();
+                            },
+                            child: SizedBox(
+                              height: 60,
+                              child: ListView(
+                                scrollDirection: Axis.horizontal,
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 14.0,
+                                  vertical: 12.0,
+                                ),
+                                children: <Widget>[
+                                  // Sort by
+                                  FilterBox(
+                                    title: LocaleKeys.sort.tr(),
+                                    margin: filterBoxMargin,
                                   ),
-                                ),
 
-                                // Filter icon
-                                const Icon(
-                                  Icons.filter_list,
-                                  color: kGrayColor500,
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
+                                  // Reservation status
+                                  FilterBox(
+                                    title: LocaleKeys.reservation_status.tr(),
+                                    isEnabled: true,
+                                    margin: filterBoxMargin,
+                                  ),
+
+                                  // Date
+                                  FilterBox(
+                                    title: LocaleKeys.date.tr(),
+                                    margin: filterBoxMargin,
+                                  ),
+
+                                  // Specialist
+                                  FilterBox(
+                                    title: LocaleKeys.specialist.tr(),
+                                    isEnabled: true,
+                                    margin: filterBoxMargin,
+                                  ),
+
+                                  // Service/package
+                                  FilterBox(
+                                    title:
+                                        LocaleKeys.services_and_packages_slash.tr(),
+                                    isEnabled: true,
+                                    margin: filterBoxMargin,
+                                  ),
+                                ],
+                              ),
+                            )),
 
                         // List of reservations
                         Expanded(
@@ -162,7 +180,7 @@ class ReservationManagementView extends StatelessWidget {
                             slivers: <Widget>[
                               for (String dayIndex in dailyReservations.keys)
                                 SliverPadding(
-                                  padding: const EdgeInsets.all(8.0),
+                                  padding: const EdgeInsets.all(14.0),
                                   sliver: SliverStickyHeader.builder(
                                     builder: (
                                       BuildContext context,
@@ -172,7 +190,7 @@ class ReservationManagementView extends StatelessWidget {
                                           dailyReservations[dayIndex]!.first;
                                       return Container(
                                         width: size.width,
-                                        color: kWhiteColor,
+                                        color: kPrimaryColor100,
                                         padding: const EdgeInsets.symmetric(
                                           vertical: 14.0,
                                         ),

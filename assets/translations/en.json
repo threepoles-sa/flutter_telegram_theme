@@ -578,5 +578,7 @@
   "months_with_highest_highest_purchase_rate": "Months with the highest purchase rate",
   "most_purchasing_specialists": "Most purchasing specialists",
   "profits": "Profits",
-  "earnings_details_are_displayed": "Earnings details are displayed"
+  "earnings_details_are_displayed": "Earnings details are displayed",
+  "sort": "Sort",
+  "services_and_packages_slash": "Services/packages"
 }

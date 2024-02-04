@@ -579,5 +579,9 @@ abstract class  LocaleKeys {
   static const general_reports = 'general_reports';
   static const months_with_highest_highest_purchase_rate = 'months_with_highest_highest_purchase_rate';
   static const most_purchasing_specialists = 'most_purchasing_specialists';
+  static const profits = 'profits';
+  static const earnings_details_are_displayed = 'earnings_details_are_displayed';
+  static const sort = 'sort';
+  static const services_and_packages_slash = 'services_and_packages_slash';
 
 }

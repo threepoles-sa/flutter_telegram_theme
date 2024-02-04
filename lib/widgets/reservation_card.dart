@@ -83,7 +83,7 @@ class ReservationCard extends StatelessWidget {
               Expanded(
                 flex: 2,
                 child: Container(
-                  color: kWhiteColor100,
+                  color: kPrimaryColor100,
                   padding: const EdgeInsets.all(12),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -253,7 +253,9 @@ class ReservationCard extends StatelessWidget {
 
                                 // Specialist position
                                 Text(
-                                  LocaleKeys.specialist.tr(),
+                                  specialist.isSupervisor
+                                      ? LocaleKeys.supervisor.tr()
+                                      : LocaleKeys.specialist.tr(),
                                   style: textTheme.bodyLarge?.copyWith(
                                     color: kGrayColor500,
                                     fontWeight: FontWeight.w300,

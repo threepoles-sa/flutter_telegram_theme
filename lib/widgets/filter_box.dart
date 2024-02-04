@@ -8,11 +8,14 @@ class FilterBox extends StatelessWidget {
   final bool isEnabled;
   final Function()? onTab;
 
+  final EdgeInsetsGeometry? margin;
+
   const FilterBox({
     required this.title,
     this.isEnabled = false,
     this.filteredValue,
     this.onTab,
+    this.margin ,
     super.key,
   });
 
@@ -22,8 +25,9 @@ class FilterBox extends StatelessWidget {
         onTap: onTab,
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+          margin: margin,
           decoration: kContainerDecoration.copyWith(
-            color: isEnabled ? kWhiteColor100 : kWhiteColor,
+            color: isEnabled ? kPrimaryColor100 : kWhiteColor,
             border: Border.all(
               color: isEnabled ? kPrimaryColor : kWhiteColor200,
               width: 1,

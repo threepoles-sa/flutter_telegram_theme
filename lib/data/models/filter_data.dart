@@ -5,19 +5,51 @@ import 'package:salon_template/data/extensions/list_extension.dart';
 enum PaymentMethod {
   cash,
   credit,
-  cash_and_credit,
+  cash_and_credit;
+
+  bool get isCash => this == PaymentMethod.cash;
+
+  bool get isCredit => this == PaymentMethod.credit;
+
+  bool get isCashAndCredit => this == PaymentMethod.cash_and_credit;
 }
 
-class AppointmentFilter {
-  late String name;
-  late List<PaymentMethod> paymentMethods;
-  late List<String> specialistsIds;
-  late List<String> servicesIds;
-  late List<String> servicesPackageIds;
-  late DateTime startDate;
-  late DateTime endDate;
+enum SortBy {
+  date,
+  price,
+  rating;
 
-  AppointmentFilter({
+  bool get isDate => this == SortBy.date;
+
+  bool get isPrice => this == SortBy.price;
+
+  bool get isRating => this == SortBy.rating;
+}
+
+class FilterData {
+  final String name;
+  final List<PaymentMethod> paymentMethods;
+  final List<String> specialistsIds;
+  final List<String> servicesIds;
+  final List<String> servicesPackageIds;
+  final DateTime? startDate;
+  final DateTime? endDate;
+  final SortBy sortBy;
+  final bool isSortAscending;
+
+  const FilterData({
+    this.name = '',
+    this.paymentMethods = const <PaymentMethod>[],
+    this.specialistsIds = const <String>[],
+    this.servicesIds = const <String>[],
+    this.servicesPackageIds = const <String>[],
+    this.startDate,
+    this.endDate,
+    this.sortBy = SortBy.date,
+    this.isSortAscending = true,
+  });
+
+  FilterData copyWith({
     String? name,
     List<PaymentMethod>? paymentMethods,
     List<String>? specialistsIds,
@@ -25,49 +57,31 @@ class AppointmentFilter {
     List<String>? servicesPackageIds,
     DateTime? startDate,
     DateTime? endDate,
-  }) {
-    final DateTime now = DateTime.now();
-
-    this.name = name ?? '';
-    this.paymentMethods = paymentMethods ?? <PaymentMethod>[];
-    this.specialistsIds = specialistsIds ?? <String>[];
-    this.servicesIds = servicesIds ?? <String>[];
-    this.servicesPackageIds = servicesPackageIds ?? <String>[];
-    this.startDate = startDate ??
-        DateTime(
-          now.year,
-          now.month,
-          1,
-        ); // Default first day in the current month
-    this.endDate = endDate ??
-        DateTime(
-          now.year,
-          now.month + 1,
-          0,
-        ); // Default last day in the same month
-  }
-
-  AppointmentFilter copyWith({
-    String? name,
-    List<PaymentMethod>? paymentMethods,
-    List<String>? specialistsIds,
-    List<String>? servicesIds,
-    List<String>? servicesPackageIds,
+    SortBy? sortBy,
+    bool? isSortAscending,
   }) =>
-      AppointmentFilter(
+      FilterData(
         name: name ?? this.name,
         paymentMethods: paymentMethods ?? this.paymentMethods,
         specialistsIds: specialistsIds ?? this.specialistsIds,
         servicesIds: servicesIds ?? this.servicesIds,
         servicesPackageIds: servicesPackageIds ?? this.servicesPackageIds,
+        startDate: startDate,
+        endDate: endDate,
+        sortBy: sortBy ?? this.sortBy,
+        isSortAscending: isSortAscending ?? this.isSortAscending,
       );
 
-  AppointmentFilter clone() => AppointmentFilter(
+  FilterData clone() => FilterData(
         name: name.toString(),
         paymentMethods: paymentMethods.toList(),
         specialistsIds: specialistsIds.toList(),
         servicesIds: servicesIds.toList(),
         servicesPackageIds: servicesPackageIds.toList(),
+        startDate: startDate,
+        endDate: endDate,
+        sortBy: sortBy,
+        isSortAscending: isSortAscending,
       );
 
   void onSelectPaymentMethod(PaymentMethod paymentMethod) =>
@@ -86,13 +100,17 @@ class AppointmentFilter {
       paymentMethods.isEmpty &&
       specialistsIds.isEmpty &&
       servicesIds.isEmpty &&
-      servicesPackageIds.isEmpty;
+      servicesPackageIds.isEmpty &&
+      startDate == null &&
+      endDate == null;
 
   bool isNotEmpty() =>
       paymentMethods.isNotEmpty ||
       specialistsIds.isNotEmpty ||
       servicesIds.isNotEmpty ||
-      servicesPackageIds.isNotEmpty;
+      servicesPackageIds.isNotEmpty ||
+      startDate != null ||
+      endDate != null;
 
   // Clear all filters
   void clearAll() {
@@ -110,10 +128,11 @@ class AppointmentFilter {
         'servicesPackageIds': servicesPackageIds,
         'startDate': startDate,
         'endDate': endDate,
+        'sortBy': sortBy.toString(),
+        'isSortAscending': isSortAscending,
       };
 
-  factory AppointmentFilter.fromMap(Map<String, dynamic> map) =>
-      AppointmentFilter(
+  factory FilterData.fromMap(Map<String, dynamic> map) => FilterData(
         name: map['name'] as String,
         paymentMethods: map['paymentMethods'] as List<PaymentMethod>,
         specialistsIds: map['specialistsIds'] as List<String>,
@@ -121,6 +140,10 @@ class AppointmentFilter {
         servicesPackageIds: map['servicesPackageIds'] as List<String>,
         startDate: map['startDate'] as DateTime,
         endDate: map['endDate'] as DateTime,
+        sortBy: SortBy.values.firstWhere(
+          (SortBy e) => e.toString() == map['sortBy'],
+        ),
+        isSortAscending: map['isSortAscending'] as bool,
       );
 
   String toJson() => json.encode(toMap());

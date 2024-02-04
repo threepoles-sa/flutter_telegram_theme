@@ -1,5 +1,5 @@
 import 'package:salon_template/data/models/abstracts/abstract_repository.dart';
-import 'package:salon_template/data/models/appointment_filter.dart';
+import 'package:salon_template/data/models/filter_data.dart';
 import 'package:salon_template/data/models/client.dart';
 import 'package:salon_template/data/models/reservation.dart';
 
@@ -20,7 +20,7 @@ class ReservationRepository extends AbstractRepository {
   /// - [appointmentFilter] is an optional parameter to filter the appointments.
   ///
   Future<Either<ApiException, List<Reservation>>> getAppointment({
-    AppointmentFilter? appointmentFilter,
+    FilterData? appointmentFilter,
   }) async {
     try {
       final List<Reservation> appointments = <Reservation>[];

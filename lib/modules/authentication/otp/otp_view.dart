@@ -55,7 +55,7 @@ class OtpView extends StatelessWidget {
     final StackRouter appRouter = context.appRouter;
 
     return Container(
-      margin: kScaffoldPadding,
+      padding: kScaffoldPadding,
       decoration: kLinearGradientDecoration,
       child: Scaffold(
         body: BlocProvider<OtpCubit>(
