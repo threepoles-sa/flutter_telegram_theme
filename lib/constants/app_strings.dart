@@ -23,6 +23,9 @@ final class AppStrings {
       'assets/images/offline_shop.png';
   static const String crown =
       'assets/images/crown.png';
+  static const String errorImage = 'assets/images/error.png';
+  static const String warningImage = 'assets/images/warning.png';
+  static const String successImage = 'assets/images/success.png';
 
   // Salon settings keys
   static const String disableCustomerInfoInputKey =

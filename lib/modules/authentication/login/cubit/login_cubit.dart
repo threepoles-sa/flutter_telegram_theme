@@ -33,8 +33,6 @@ class LoginCubit extends Cubit<LoginState> {
       loginStatus: RequestStatus.loading,
     );
     emit(loginState);
-    context.appRouter.push(
-        OtpRoute(phoneNumber: '966123456789', otp: '123456', isFromLogin: true));
 
     try {
       const User user = User(name: '');

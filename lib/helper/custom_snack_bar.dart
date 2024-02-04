@@ -2,6 +2,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:salon_template/constants/app_constants.dart';
+import 'package:salon_template/constants/app_strings.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/snack_bar/app_snack_bar.dart';
@@ -23,23 +24,37 @@ final class CustomSnackBar {
   static void show({
     required BuildContext context,
     required String message,
-    Icon? icon,
+    Widget? icon,
     Duration duration = const Duration(seconds: 3),
-    SnackPosition snackPosition = SnackPosition.top,
+    SnackPosition snackPosition = SnackPosition.bottom,
     Color backgroundColor = kPrimaryColorBrighter,
-    Color messageColor = kBlackColor,
+    Color borderColor = kPrimaryColor,
+    // Color messageColor = kBlackColor,
   }) {
     GetSnackBar(
       context: context,
-      messageText: Text(
-        message,
-        style: context.textTheme.bodyMedium?.copyWith(color: messageColor),
+      messageText: Row(
+        children: <Widget>[
+          if (icon != null)
+            Padding(
+              padding: const EdgeInsetsDirectional.only(end: 16),
+              child: icon,
+            ),
+          Text(
+            message,
+            style: context.textTheme.titleLarge?.copyWith(
+              color: borderColor,
+              fontWeight: FontWeight.w500,
+            ),
+          ),
+        ],
       ),
-      icon: icon,
       snackPosition: snackPosition,
       backgroundColor: backgroundColor,
-      margin: const EdgeInsets.all(14),
-      borderRadius: 14,
+      margin: const EdgeInsets.all(32),
+      padding: const EdgeInsets.all(16),
+      borderColor: borderColor,
+      borderRadius: 12,
       duration: duration,
     ).show();
   }
@@ -61,11 +76,12 @@ final class CustomSnackBar {
       show(
         context: context,
         message: message ?? LocaleKeys.error_happend.tr(),
-        backgroundColor: const Color(0xFFFAEFEB),
+        backgroundColor: kRed100,
+        borderColor: kRedColor,
         duration: duration,
-        icon: const Icon(
-          FontAwesomeIcons.xmark,
-          color: kRedColor,
+        icon: Image.asset(
+          AppStrings.errorImage,
+          width: 30,
         ),
       );
 
@@ -86,11 +102,12 @@ final class CustomSnackBar {
       show(
         context: context,
         message: message,
-        backgroundColor: const Color(0xFFF1F9F4),
+        backgroundColor: kGreenColor100,
+        borderColor: kGreenColor,
         duration: duration,
-        icon: const Icon(
-          FontAwesomeIcons.check,
-          color: kGreenColor,
+        icon: Image.asset(
+          AppStrings.successImage,
+          height: 30,
         ),
       );
 
@@ -111,11 +128,12 @@ final class CustomSnackBar {
       show(
         context: context,
         message: message,
-        backgroundColor: const Color(0xFFFEF7EA),
+        backgroundColor: kOrangeColor100,
+        borderColor: kOrangeColor,
         duration: duration,
-        icon: const Icon(
-          FontAwesomeIcons.triangleExclamation,
-          color: kYellow,
+        icon: Image.asset(
+          AppStrings.warningImage,
+          width: 30,
         ),
       );
 }
