@@ -536,7 +536,7 @@ class ServicesPackageEditingView extends StatelessWidget {
                                     style: tableBodyTextStyle,
                                   ),
                                   Text(
-                                    '${state.services?.getTotalPrice() ?? '0.0'} ${LocaleKeys.sar.tr()}',
+                                    '${state.services?.getTotalPrice ?? '0.0'} ${LocaleKeys.sar.tr()}',
                                     style: tableBodyTextStyle,
                                   ),
                                 ],
@@ -550,7 +550,7 @@ class ServicesPackageEditingView extends StatelessWidget {
                                     style: tableBodyTextStyle,
                                   ),
                                   Text(
-                                    '${(state.services?.getTotalPrice() ?? 0) - (state.price ?? 0)} ${LocaleKeys.sar.tr()}',
+                                    '${(state.services?.getTotalPrice ?? 0) - (state.price ?? 0)} ${LocaleKeys.sar.tr()}',
                                     style: tableBodyTextStyle,
                                   ),
                                 ],

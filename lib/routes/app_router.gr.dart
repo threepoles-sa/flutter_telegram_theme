@@ -75,9 +75,14 @@ abstract class _$AppRouter extends RootStackRouter {
       );
     },
     NewReservationRoute.name: (routeData) {
+      final args = routeData.argsAs<NewReservationRouteArgs>(
+          orElse: () => const NewReservationRouteArgs());
       return AutoRoutePage<dynamic>(
         routeData: routeData,
-        child: const NewReservationView(),
+        child: NewReservationView(
+          key: args.key,
+          reservation: args.reservation,
+        ),
       );
     },
     OpeningHoursRoute.name: (routeData) {
@@ -159,6 +164,18 @@ abstract class _$AppRouter extends RootStackRouter {
         child: ReservationConfirmView(
           reservation: args.reservation,
           specialist: args.specialist,
+          key: args.key,
+        ),
+      );
+    },
+    ReservationDetailsRoute.name: (routeData) {
+      final args = routeData.argsAs<ReservationDetailsRouteArgs>();
+      return AutoRoutePage<dynamic>(
+        routeData: routeData,
+        child: ReservationDetailsView(
+          reservation: args.reservation,
+          specialist: args.specialist,
+          createdBy: args.createdBy,
           key: args.key,
         ),
       );
@@ -417,16 +434,40 @@ class NewPurchaseRoute extends PageRouteInfo<void> {
 
 /// generated route for
 /// [NewReservationView]
-class NewReservationRoute extends PageRouteInfo<void> {
-  const NewReservationRoute({List<PageRouteInfo>? children})
-      : super(
+class NewReservationRoute extends PageRouteInfo<NewReservationRouteArgs> {
+  NewReservationRoute({
+    Key? key,
+    Reservation? reservation,
+    List<PageRouteInfo>? children,
+  }) : super(
           NewReservationRoute.name,
+          args: NewReservationRouteArgs(
+            key: key,
+            reservation: reservation,
+          ),
           initialChildren: children,
         );
 
   static const String name = 'NewReservationRoute';
 
-  static const PageInfo<void> page = PageInfo<void>(name);
+  static const PageInfo<NewReservationRouteArgs> page =
+      PageInfo<NewReservationRouteArgs>(name);
+}
+
+class NewReservationRouteArgs {
+  const NewReservationRouteArgs({
+    this.key,
+    this.reservation,
+  });
+
+  final Key? key;
+
+  final Reservation? reservation;
+
+  @override
+  String toString() {
+    return 'NewReservationRouteArgs{key: $key, reservation: $reservation}';
+  }
 }
 
 /// generated route for
@@ -717,6 +758,55 @@ class ReservationConfirmRouteArgs {
   @override
   String toString() {
     return 'ReservationConfirmRouteArgs{reservation: $reservation, specialist: $specialist, key: $key}';
+  }
+}
+
+/// generated route for
+/// [ReservationDetailsView]
+class ReservationDetailsRoute
+    extends PageRouteInfo<ReservationDetailsRouteArgs> {
+  ReservationDetailsRoute({
+    required Reservation reservation,
+    required User specialist,
+    required User createdBy,
+    Key? key,
+    List<PageRouteInfo>? children,
+  }) : super(
+          ReservationDetailsRoute.name,
+          args: ReservationDetailsRouteArgs(
+            reservation: reservation,
+            specialist: specialist,
+            createdBy: createdBy,
+            key: key,
+          ),
+          initialChildren: children,
+        );
+
+  static const String name = 'ReservationDetailsRoute';
+
+  static const PageInfo<ReservationDetailsRouteArgs> page =
+      PageInfo<ReservationDetailsRouteArgs>(name);
+}
+
+class ReservationDetailsRouteArgs {
+  const ReservationDetailsRouteArgs({
+    required this.reservation,
+    required this.specialist,
+    required this.createdBy,
+    this.key,
+  });
+
+  final Reservation reservation;
+
+  final User specialist;
+
+  final User createdBy;
+
+  final Key? key;
+
+  @override
+  String toString() {
+    return 'ReservationDetailsRouteArgs{reservation: $reservation, specialist: $specialist, createdBy: $createdBy, key: $key}';
   }
 }
 

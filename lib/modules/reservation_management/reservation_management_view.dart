@@ -30,6 +30,7 @@ class ReservationManagementView extends StatelessWidget {
     final AppServices appServices = GetIt.I<AppServices>();
     const EdgeInsetsGeometry filterBoxMargin =
         EdgeInsets.symmetric(horizontal: 4);
+    final StackRouter appRouter = context.appRouter;
 
     return Container(
       decoration: kLinearGradientDecoration,
@@ -104,8 +105,7 @@ class ReservationManagementView extends StatelessWidget {
                             ),
                             child: ElevatedButton(
                               onPressed: () {
-                                context.router
-                                    .push(const NewReservationRoute());
+                                appRouter.push(NewReservationRoute());
                               },
                               child: Text(
                                 LocaleKeys.adding_reservation.tr(),
@@ -165,8 +165,9 @@ class ReservationManagementView extends StatelessWidget {
 
                                   // Service/package
                                   FilterBox(
-                                    title:
-                                        LocaleKeys.services_and_packages_slash.tr(),
+                                    title: LocaleKeys
+                                        .services_and_packages_slash
+                                        .tr(),
                                     isEnabled: true,
                                     margin: filterBoxMargin,
                                   ),
@@ -261,10 +262,22 @@ class ReservationManagementView extends StatelessWidget {
                                             vertical: 8.0,
                                           ),
                                           child: ReservationCard(
-                                            appointment:
+                                            reservation:
                                                 dailyReservations[dayIndex]![i],
                                             specialist: const User(
                                               name: 'ahmed',
+                                            ),
+                                            onPress: () => appRouter.push(
+                                              ReservationDetailsRoute(
+                                                reservation: dailyReservations[
+                                                    dayIndex]![i],
+                                                specialist: const User(
+                                                  name: 'ahmed',
+                                                ),
+                                                createdBy: const User(
+                                                  name: 'ahmed',
+                                                ),
+                                              ),
                                             ),
                                           ),
                                         ),

@@ -325,7 +325,7 @@
   "supervisor": "مشرف",
   "supervisor_tooltip": "سيتمكن المشرف من إدارة مواعيد المتخصصين المتواجدين في الصالون ويمكنه أيضًا التحقق من سجل مواعيدهم.",
   "you_are_supervisor": "أنت مشرف",
-  "created_by": "انشأ من قبل",
+  "created_by": "انشئ من قبل",
   "you_signed_in_with_a_phone_account": "لقد قمت بتسجيل الدخول باستخدام حساب الهاتف",
   "logged_account": "الحساب المسجل",
   "font_size": "حجم الخط",
@@ -580,5 +580,8 @@
   "profits": "الأرباح",
   "earnings_details_are_displayed": "يتم عرض تفاصيل الأرباح",
   "sort": "ترتيب",
-  "services_and_packages_slash": "الخدمات/الباقات"
+  "services_and_packages_slash": "الخدمات/الباقات",
+  "reservation_number": "رقم الحجز",
+  "reservation_date": "تاريخ الحجز",
+  "amount_paid": "المبلغ المدفوع"
 }

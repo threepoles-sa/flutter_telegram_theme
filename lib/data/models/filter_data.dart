@@ -3,8 +3,8 @@ import 'dart:convert';
 import 'package:salon_template/data/extensions/list_extension.dart';
 
 enum PaymentMethod {
-  cash,
   credit,
+  cash,
   cash_and_credit;
 
   bool get isCash => this == PaymentMethod.cash;

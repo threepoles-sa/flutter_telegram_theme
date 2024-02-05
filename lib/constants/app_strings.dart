@@ -26,6 +26,8 @@ final class AppStrings {
   static const String errorImage = 'assets/images/error.png';
   static const String warningImage = 'assets/images/warning.png';
   static const String successImage = 'assets/images/success.png';
+  static const String ownerIcon = 'assets/images/owner_icon.png';
+  static const String supervisorIcon = 'assets/images/supervisor_icon.png';
 
   // Salon settings keys
   static const String disableCustomerInfoInputKey =

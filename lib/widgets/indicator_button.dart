@@ -10,7 +10,7 @@ class IndicatorButton extends StatelessWidget {
   final bool isLoading;
   final String text;
   final String onLoadingText;
-  final Alignment? alignment;
+  final Alignment alignment;
 
   /// If true, the button will change button color
   final bool isEnabled;
@@ -24,7 +24,7 @@ class IndicatorButton extends StatelessWidget {
     required this.isLoading,
     required this.text,
     super.key,
-    this.alignment,
+    this.alignment = Alignment.bottomCenter,
     this.isEnabled = true,
     this.buttonRadius = kBorderRadius,
     this.onLoadingText = '',
@@ -39,7 +39,7 @@ class IndicatorButton extends StatelessWidget {
     );
 
     return Align(
-      alignment: alignment ?? Alignment.center,
+      alignment: alignment,
       child: Theme(
         data: ThemeData(
           shadowColor: Colors.transparent,

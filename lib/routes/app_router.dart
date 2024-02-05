@@ -32,6 +32,7 @@ import 'package:salon_template/modules/navigation_bar/navigation_bar_view.dart';
 import 'package:salon_template/modules/new_reservation/new_reservation_view.dart';
 import 'package:salon_template/modules/reports/reports_view.dart';
 import 'package:salon_template/modules/reservation_confirm/reservation_confirm_view.dart';
+import 'package:salon_template/modules/reservation_details/reservation_details_view.dart';
 import 'package:salon_template/modules/reservation_management/reservation_management_base_view.dart';
 import 'package:salon_template/modules/reservation_management/reservation_management_view.dart';
 import 'package:salon_template/modules/store/store_view.dart';
@@ -121,6 +122,15 @@ class AppRouter extends _$AppRouter {
                   page: ReservationConfirmRoute.page,
                   path: DeepLinks.reservationConfirm,
                   guards: <AutoRouteGuard>[CheckDataGuard()],
+                ),
+                // Confirm Reservation
+                AutoRoute(
+                  page: ReservationDetailsRoute.page,
+                  path: DeepLinks.reservationDetails,
+                  guards: <AutoRouteGuard>[
+                    CheckDataGuard(),
+                    CheckDataGuard(),
+                  ],
                 ),
               ],
             ),

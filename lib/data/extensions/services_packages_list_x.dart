@@ -12,7 +12,7 @@ extension ServicesPackagesX on List<ServicesPackage> {
     }
   }
 
-  double getTotalPrice() {
+  double get getTotalPrice {
     double total = 0;
     for (ServicesPackage servicePackage in this) {
       total += servicePackage.price;

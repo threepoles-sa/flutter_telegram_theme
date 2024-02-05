@@ -15,7 +15,7 @@ extension ServicesListX on List<Service> {
   }
 
   /// Return the total price of all services.
-  double getTotalPrice() {
+  double get getTotalPrice {
     double total = 0;
     for (Service service in this) {
       total += service.price;

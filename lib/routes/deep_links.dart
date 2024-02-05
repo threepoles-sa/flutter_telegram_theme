@@ -1,4 +1,5 @@
 final class DeepLinks {
+
   DeepLinks._();
 
   static const String introScreen = '/intro_screen';
@@ -17,6 +18,7 @@ final class DeepLinks {
   static const String reservationManagement = 'reservation_management';
   static const String newReservation = 'new_reservation';
   static const String reservationConfirm = 'reservation_confirm';
+  static const String reservationDetails = 'reservation_details';
   static const String store = 'store';
   static const String reports = 'reports';
   static const String lists = 'lists';

@@ -14,12 +14,12 @@ import 'package:salon_template/data/models/user.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 
 class ReservationCard extends StatelessWidget {
-  final Reservation appointment;
+  final Reservation reservation;
   final User specialist;
   final Function()? onPress;
 
   const ReservationCard({
-    required this.appointment,
+    required this.reservation,
     required this.specialist,
     super.key,
     this.onPress,
@@ -40,12 +40,11 @@ class ReservationCard extends StatelessWidget {
     // badge variables
     Color badgeColor = kGreenColor;
     String badgeString = LocaleKeys.completed.tr();
-    bool hideOrderStatus = false;
 
     // Check the reservation status
-    if (appointment.active) {
+    if (reservation.active) {
       // Check if reservation is late
-      if (appointment.isLate()) {
+      if (reservation.isLate()) {
         badgeColor = kRedColor;
         badgeString = LocaleKeys.late.tr();
       } else {
@@ -56,7 +55,7 @@ class ReservationCard extends StatelessWidget {
     } else {
       // The reservation is not active
       // Check if the reservation is accepted (is done)
-      if (!appointment.isAccepted) {
+      if (!reservation.isAccepted) {
         badgeColor = kRed300;
         badgeString = LocaleKeys.cancelled.tr();
       }
@@ -101,13 +100,13 @@ class ReservationCard extends StatelessWidget {
                               style: textTheme.titleLarge!,
                               children: <InlineSpan>[
                                 TextSpan(
-                                  text: appointment.reservationId.toString(),
+                                  text: reservation.reservationId.toString(),
                                 ),
                                 const TextSpan(text: '#'),
                                 const TextSpan(text: '  -  '),
                                 TextSpan(
                                   text:
-                                      appointment.finishTime.formatDateToTime(),
+                                      reservation.finishTime.formatDateToTime(),
                                 ),
                               ],
                             ),
@@ -168,7 +167,7 @@ class ReservationCard extends StatelessWidget {
                                 direction: Axis.horizontal,
                                 children: <Widget>[
                                   for (ServicesPackage service
-                                      in appointment.servicesPackage)
+                                      in reservation.servicesPackage)
                                     Container(
                                       padding: const EdgeInsets.all(4),
                                       decoration: BoxDecoration(
@@ -181,7 +180,7 @@ class ReservationCard extends StatelessWidget {
                                             .copyWith(color: kGrayColor500),
                                       ),
                                     ),
-                                  for (Service service in appointment.services)
+                                  for (Service service in reservation.services)
                                     Container(
                                       padding: const EdgeInsets.all(4),
                                       decoration: BoxDecoration(
@@ -269,7 +268,7 @@ class ReservationCard extends StatelessWidget {
                             Padding(
                               padding: const EdgeInsets.all(8.0),
                               child: Text(
-                                '${appointment.totalPrice.toCurrency} ${LocaleKeys.sar.tr()}',
+                                '${reservation.totalPrice.toCurrency} ${LocaleKeys.sar.tr()}',
                                 style: textTheme.titleMedium
                                     ?.copyWith(fontWeight: FontWeight.bold),
                               ),

@@ -1,10 +1,36 @@
 part of 'reservation_details_cubit.dart';
 
-abstract class ReservationDetailsState extends Equatable {
-  const ReservationDetailsState();
-}
+class ReservationDetailsState extends Equatable {
+  final RequestStatus requestStatus;
+  final Reservation reservation;
+  final User specialist;
+  final User createdBy;
 
-class OrderDetailsInitial extends ReservationDetailsState {
+  const ReservationDetailsState({
+    required this.reservation,
+    required this.specialist,
+    required this.createdBy,
+    this.requestStatus = RequestStatus.initial,
+  });
+
+  ReservationDetailsState copyWith({
+    RequestStatus? requestStatus,
+    Reservation? reservation,
+    User? specialist,
+    User? createdBy,
+  }) =>
+      ReservationDetailsState(
+        requestStatus: requestStatus ?? this.requestStatus,
+        reservation: reservation ?? this.reservation,
+        specialist: specialist ?? this.specialist,
+        createdBy: createdBy ?? this.createdBy,
+      );
+
   @override
-  List<Object> get props => [];
+  List<Object?> get props => <Object?>[
+        requestStatus,
+        reservation,
+        specialist,
+        createdBy,
+      ];
 }

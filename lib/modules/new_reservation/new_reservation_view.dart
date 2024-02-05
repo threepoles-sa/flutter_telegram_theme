@@ -36,7 +36,13 @@ import 'package:salon_template/widgets/small_specialist_card.dart';
 
 @RoutePage()
 class NewReservationView extends StatelessWidget {
-  const NewReservationView({super.key});
+  final Reservation? reservation;
+  final bool isEdit;
+
+  const NewReservationView({
+    super.key,
+    this.reservation,
+  }) : isEdit = reservation != null;
 
   @override
   Widget build(BuildContext context) {
@@ -821,10 +827,9 @@ class NewReservationView extends StatelessWidget {
                             isLoading: false,
                             onPressed: () {
                               // final Salon salon=GetIt.I.get<AppServices>().currentSalon!;
-                              final double totalPrice =
-                                  state.selectedServices.getTotalPrice() +
-                                      state.selectedServicesPackages
-                                          .getTotalPrice();
+                              final double totalPrice = state
+                                      .selectedServices.getTotalPrice +
+                                  state.selectedServicesPackages.getTotalPrice;
                               logger.i(state.isDone);
                               context.appRouter.push(
                                 ReservationConfirmRoute(

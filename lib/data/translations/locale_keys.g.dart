@@ -583,5 +583,8 @@ abstract class  LocaleKeys {
   static const earnings_details_are_displayed = 'earnings_details_are_displayed';
   static const sort = 'sort';
   static const services_and_packages_slash = 'services_and_packages_slash';
+  static const reservation_number = 'reservation_number';
+  static const reservation_date = 'reservation_date';
+  static const amount_paid = 'amount_paid';
 
 }
