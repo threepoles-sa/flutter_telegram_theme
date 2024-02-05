@@ -29,9 +29,11 @@ class ReportsState extends Equatable {
         modelStatus: modelStatus ?? this.modelStatus,
         tabIndex: tabIndex ?? this.tabIndex,
         financialReport: financialReport ?? this.financialReport,
-        showingPurchaseTooltip: showingPurchaseTooltip ?? this.showingPurchaseTooltip,
+        showingPurchaseTooltip:
+            showingPurchaseTooltip ?? this.showingPurchaseTooltip,
         showingProfitTooltip: showingProfitTooltip ?? this.showingProfitTooltip,
-        mostSpecialistsPurchases: mostSpecialistsPurchases ?? this.mostSpecialistsPurchases,
+        mostSpecialistsPurchases:
+            mostSpecialistsPurchases ?? this.mostSpecialistsPurchases,
       );
 
   @override

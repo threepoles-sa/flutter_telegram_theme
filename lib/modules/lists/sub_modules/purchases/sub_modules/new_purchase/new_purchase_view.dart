@@ -1,7 +1,4 @@
-import 'dart:math';
-
 import 'package:another_stepper/another_stepper.dart';
-import 'package:auto_route/annotations.dart';
 import 'package:auto_route/auto_route.dart';
 import 'package:dotted_border/dotted_border.dart';
 import 'package:easy_localization/easy_localization.dart' hide TextDirection;
@@ -12,9 +9,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/constants/app_strings.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
+import 'package:salon_template/data/extensions/date_time_x.dart';
 import 'package:salon_template/data/extensions/double_x.dart';
 import 'package:salon_template/data/extensions/products_list.dart';
-import 'package:salon_template/data/extensions/date_time_x.dart';
 import 'package:salon_template/data/extensions/string_extension.dart';
 import 'package:salon_template/data/models/filter_data.dart';
 import 'package:salon_template/data/models/product.dart';
@@ -534,10 +531,11 @@ class NewPurchaseView extends StatelessWidget {
                                               initialDate: state.purchasedDate,
                                             );
 
-                                            if (pickedDate != null)
+                                            if (pickedDate != null) {
                                               context
                                                   .read<NewPurchaseCubit>()
                                                   .setPurchasedDate(pickedDate);
+                                            }
                                           },
                                           labelWidget: RichText(
                                             text: TextSpan(
@@ -571,10 +569,11 @@ class NewPurchaseView extends StatelessWidget {
                                                   LocaleKeys.purchase_time.tr(),
                                               initialTime: state.purchasedTime,
                                             );
-                                            if (pickedTime != null)
+                                            if (pickedTime != null) {
                                               context
                                                   .read<NewPurchaseCubit>()
                                                   .setPurchasedTime(pickedTime);
+                                            }
                                           },
                                           labelWidget: RichText(
                                             text: TextSpan(

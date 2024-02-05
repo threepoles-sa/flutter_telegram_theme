@@ -17,7 +17,7 @@ class NumericalRangeFormatter extends TextInputFormatter {
       return const TextEditingValue().copyWith(text: min.toStringAsFixed(2));
     } else {
       return double.parse(newValue.text) > max
-          ? TextEditingValue().copyWith(text: max.toStringAsFixed(2))
+          ? const TextEditingValue().copyWith(text: max.toStringAsFixed(2))
           : newValue;
     }
   }

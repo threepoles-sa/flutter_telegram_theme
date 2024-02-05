@@ -1,8 +1,4 @@
-import 'package:dartz/dartz.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:salon_template/data/base/api_base.dart';
-import 'package:salon_template/data/models/place_geometry.dart';
-import 'package:salon_template/data/repositories/error_handler/api_exceptions.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 
 void main() {

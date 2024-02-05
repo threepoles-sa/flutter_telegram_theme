@@ -230,7 +230,6 @@ class ApiBaseHelper {
           headers: <String, dynamic>{
             'Accept': 'application/x.salon.v1+json',
             // 'Content-Type': 'multipart/form-data',
-
           },
         ),
       );

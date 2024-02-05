@@ -15,13 +15,14 @@ class InfoCard extends StatelessWidget {
     super.key,
     this.margin,
     this.bodyPadding = const EdgeInsets.all(16.0),
-    this.titlePadding = const EdgeInsets.symmetric(horizontal: 12, vertical: 16),
+    this.titlePadding =
+        const EdgeInsets.symmetric(horizontal: 12, vertical: 16),
   });
 
   @override
   Widget build(BuildContext context) => Material(
-    elevation: 0,
-    child: Container(
+        elevation: 0,
+        child: Container(
           margin: margin,
           decoration: kContainerDecoration,
           child: Column(
@@ -54,5 +55,5 @@ class InfoCard extends StatelessWidget {
             ],
           ),
         ),
-  );
+      );
 }

@@ -123,57 +123,57 @@ class ReservationManagementView extends StatelessWidget {
                       children: <Widget>[
                         // Filter
                         GestureDetector(
-                            onTap: () {
-                              context
-                                  .read<ReservationManagementCubit>()
-                                  .updateReservationGroup();
-                            },
-                            child: SizedBox(
-                              height: 60,
-                              child: ListView(
-                                scrollDirection: Axis.horizontal,
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 14.0,
-                                  vertical: 12.0,
-                                ),
-                                children: <Widget>[
-                                  // Sort by
-                                  FilterBox(
-                                    title: LocaleKeys.sort.tr(),
-                                    margin: filterBoxMargin,
-                                  ),
-
-                                  // Reservation status
-                                  FilterBox(
-                                    title: LocaleKeys.reservation_status.tr(),
-                                    isEnabled: true,
-                                    margin: filterBoxMargin,
-                                  ),
-
-                                  // Date
-                                  FilterBox(
-                                    title: LocaleKeys.date.tr(),
-                                    margin: filterBoxMargin,
-                                  ),
-
-                                  // Specialist
-                                  FilterBox(
-                                    title: LocaleKeys.specialist.tr(),
-                                    isEnabled: true,
-                                    margin: filterBoxMargin,
-                                  ),
-
-                                  // Service/package
-                                  FilterBox(
-                                    title: LocaleKeys
-                                        .services_and_packages_slash
-                                        .tr(),
-                                    isEnabled: true,
-                                    margin: filterBoxMargin,
-                                  ),
-                                ],
+                          onTap: () {
+                            context
+                                .read<ReservationManagementCubit>()
+                                .updateReservationGroup();
+                          },
+                          child: SizedBox(
+                            height: 60,
+                            child: ListView(
+                              scrollDirection: Axis.horizontal,
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 14.0,
+                                vertical: 12.0,
                               ),
-                            )),
+                              children: <Widget>[
+                                // Sort by
+                                FilterBox(
+                                  title: LocaleKeys.sort.tr(),
+                                  margin: filterBoxMargin,
+                                ),
+
+                                // Reservation status
+                                FilterBox(
+                                  title: LocaleKeys.reservation_status.tr(),
+                                  isEnabled: true,
+                                  margin: filterBoxMargin,
+                                ),
+
+                                // Date
+                                FilterBox(
+                                  title: LocaleKeys.date.tr(),
+                                  margin: filterBoxMargin,
+                                ),
+
+                                // Specialist
+                                FilterBox(
+                                  title: LocaleKeys.specialist.tr(),
+                                  isEnabled: true,
+                                  margin: filterBoxMargin,
+                                ),
+
+                                // Service/package
+                                FilterBox(
+                                  title: LocaleKeys.services_and_packages_slash
+                                      .tr(),
+                                  isEnabled: true,
+                                  margin: filterBoxMargin,
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
 
                         // List of reservations
                         Expanded(

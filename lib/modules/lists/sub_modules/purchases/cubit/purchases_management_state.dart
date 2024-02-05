@@ -5,13 +5,11 @@ class PurchasesManagementState extends Equatable {
   final Map<String, List<Purchase>> dailyPurchases;
   final RequestStatus requestStatus;
 
-
   const PurchasesManagementState({
     this.purchases = const <Purchase>[],
     this.dailyPurchases = const <String, List<Purchase>>{},
     this.requestStatus = RequestStatus.initial,
   });
-
 
   PurchasesManagementState copyWith({
     List<Purchase>? purchases,
@@ -23,8 +21,6 @@ class PurchasesManagementState extends Equatable {
         dailyPurchases: dailyPurchases ?? this.dailyPurchases,
         requestStatus: requestStatus ?? this.requestStatus,
       );
-
-
 
   @override
   List<Object> get props => <Object>[

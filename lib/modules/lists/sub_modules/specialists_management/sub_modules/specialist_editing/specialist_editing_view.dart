@@ -1,6 +1,5 @@
 import 'dart:io';
 
-import 'package:auto_route/annotations.dart';
 import 'package:auto_route/auto_route.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:country_picker/country_picker.dart';
@@ -126,9 +125,11 @@ class SpecialistEditingView extends StatelessWidget {
                             SpecialistEditingState current,
                           ) =>
                               previous.image != current.image,
-                          builder:
-                              (BuildContext context, SpecialistEditingState state) =>
-                                  GestureDetector(
+                          builder: (
+                            BuildContext context,
+                            SpecialistEditingState state,
+                          ) =>
+                              GestureDetector(
                             onTap: () async {
                               try {
                                 // Pick a single file
@@ -136,7 +137,8 @@ class SpecialistEditingView extends StatelessWidget {
                                     await FilePicker.platform.pickFiles(
                                   type: FileType.image,
                                 );
-                                final PlatformFile? pickedFile = result?.files.first;
+                                final PlatformFile? pickedFile =
+                                    result?.files.first;
 
                                 if (pickedFile != null) {
                                   pickedImage = pickedFile;
@@ -203,10 +205,13 @@ class SpecialistEditingView extends StatelessWidget {
                             SpecialistEditingState current,
                           ) =>
                               previous.isNameValid != current.isNameValid ||
-                              previous.currentFocusNode != current.currentFocusNode,
-                          builder:
-                              (BuildContext context, SpecialistEditingState state) =>
-                                  BorderlessTextField(
+                              previous.currentFocusNode !=
+                                  current.currentFocusNode,
+                          builder: (
+                            BuildContext context,
+                            SpecialistEditingState state,
+                          ) =>
+                              BorderlessTextField(
                             controller: nameController,
                             textInputAction: TextInputAction.next,
                             focusNode: nameFocusNode,
@@ -245,8 +250,9 @@ class SpecialistEditingView extends StatelessWidget {
                                     )
                                   : kEmptyIcon,
                             ),
-                            onChanged: (String value) =>
-                                context.read<SpecialistEditingCubit>().onFormChange(),
+                            onChanged: (String value) => context
+                                .read<SpecialistEditingCubit>()
+                                .onFormChange(),
                             onFocus: () {
                               if (nameFocusNode.hasPrimaryFocus) {
                                 context
@@ -268,9 +274,11 @@ class SpecialistEditingView extends StatelessWidget {
                             SpecialistEditingState current,
                           ) =>
                               previous.national != current.national,
-                          builder:
-                              (BuildContext context, SpecialistEditingState state) =>
-                                  BorderlessTextField(
+                          builder: (
+                            BuildContext context,
+                            SpecialistEditingState state,
+                          ) =>
+                              BorderlessTextField(
                             readOnly: true,
                             controller: nationalityController,
                             textInputAction: TextInputAction.next,
@@ -311,17 +319,21 @@ class SpecialistEditingView extends StatelessWidget {
                             SpecialistEditingState current,
                           ) =>
                               previous.isFormValid != current.isFormValid ||
-                              previous.currentFocusNode != current.currentFocusNode,
-                          builder:
-                              (BuildContext context, SpecialistEditingState state) =>
-                                  BorderlessTextField(
+                              previous.currentFocusNode !=
+                                  current.currentFocusNode,
+                          builder: (
+                            BuildContext context,
+                            SpecialistEditingState state,
+                          ) =>
+                              BorderlessTextField(
                             controller: serviceTimeController,
                             focusNode: serviceTimeFocusNode,
                             textInputAction: TextInputAction.next,
                             keyboardType: TextInputType.number,
                             autoHideSuffix: true,
                             isFocused: state.currentFocusNode == 'serviceTime',
-                            onEditingComplete: () => phoneFocusNode.requestFocus(),
+                            onEditingComplete: () =>
+                                phoneFocusNode.requestFocus(),
                             labelWidget: RichText(
                               text: TextSpan(
                                 text: LocaleKeys.ave_service_time.tr(),
@@ -351,8 +363,9 @@ class SpecialistEditingView extends StatelessWidget {
                                     )
                                   : kEmptyIcon,
                             ),
-                            onChanged: (String value) =>
-                                context.read<SpecialistEditingCubit>().onFormChange(),
+                            onChanged: (String value) => context
+                                .read<SpecialistEditingCubit>()
+                                .onFormChange(),
                             onFocus: () {
                               if (serviceTimeFocusNode.hasPrimaryFocus) {
                                 context
@@ -369,9 +382,11 @@ class SpecialistEditingView extends StatelessWidget {
                         padding: itemPadding,
                         child: BlocBuilder<SpecialistEditingCubit,
                             SpecialistEditingState>(
-                          builder:
-                              (BuildContext context, SpecialistEditingState state) =>
-                                  Directionality(
+                          builder: (
+                            BuildContext context,
+                            SpecialistEditingState state,
+                          ) =>
+                              Directionality(
                             textDirection: TextDirection.ltr,
                             child: BorderlessTextField(
                               focusNode: phoneFocusNode,
@@ -487,9 +502,11 @@ class SpecialistEditingView extends StatelessWidget {
                             SpecialistEditingState current,
                           ) =>
                               previous.isSupervisor != current.isSupervisor,
-                          builder:
-                              (BuildContext context, SpecialistEditingState state) =>
-                                  ListTile(
+                          builder: (
+                            BuildContext context,
+                            SpecialistEditingState state,
+                          ) =>
+                              ListTile(
                             tileColor: kTransparent,
                             shape: InputBorder.none,
                             leading: Image.asset(
@@ -515,11 +532,9 @@ class SpecialistEditingView extends StatelessWidget {
                           ),
                         ),
                       ),
-
                     ],
                   ),
                 ),
-
 
                 // 8- Confirm or next button
                 Padding(

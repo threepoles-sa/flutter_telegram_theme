@@ -42,8 +42,6 @@ class PurchaseDetailsView extends StatelessWidget {
     const EdgeInsetsGeometry cardPadding = EdgeInsets.symmetric(vertical: 12);
     final String languageCode = context.languageCode;
 
-
-
     return Container(
       decoration: kLinearGradientDecoration,
       child: Scaffold(
@@ -201,7 +199,7 @@ class PurchaseDetailsView extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: <Widget>[
                       for (final Product product in purchase.products)
-                        ProductCard(product: product)
+                        ProductCard(product: product),
                     ],
                   ),
                 ),

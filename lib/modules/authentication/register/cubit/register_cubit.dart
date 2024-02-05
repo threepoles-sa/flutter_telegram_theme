@@ -3,7 +3,6 @@ import 'dart:typed_data';
 
 import 'package:bloc/bloc.dart';
 import 'package:dartz/dartz.dart';
-import 'package:easy_localization/easy_localization.dart';
 import 'package:equatable/equatable.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
@@ -15,7 +14,6 @@ import 'package:salon_template/data/models/request_status.dart';
 import 'package:salon_template/data/repositories/error_handler/api_exceptions.dart';
 import 'package:salon_template/data/repositories/salon_repository.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
-import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/global.dart';
 import 'package:salon_template/routes/app_router.dart';
 
@@ -196,8 +194,11 @@ class RegisterCubit extends Cubit<RegisterState> {
                   .then(
                     (Either<ApiException, String> value) => value.fold(
                       (ApiException l) {
-                        emit(state.copyWith(
-                            requestStatus: RequestStatus.failure));
+                        emit(
+                          state.copyWith(
+                            requestStatus: RequestStatus.failure,
+                          ),
+                        );
                         context.showErrorSnackBar(message: l.message);
                       },
                       (String otp) {

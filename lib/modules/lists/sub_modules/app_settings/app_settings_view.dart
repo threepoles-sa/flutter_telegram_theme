@@ -16,7 +16,6 @@ import 'package:salon_template/data/models/user.dart';
 import 'package:salon_template/data/models/user_preferences.dart';
 import 'package:salon_template/data/repositories/salon_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
-import 'package:salon_template/global.dart';
 import 'package:salon_template/modules/lists/sub_modules/app_settings/cubit/app_settings_cubit.dart';
 import 'package:salon_template/widgets/borderless_text_field.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
@@ -211,8 +210,7 @@ class AppSettingsView extends StatelessWidget {
                                         .read<AppSettingsCubit>()
                                         .updateServicesOrderOption(
                                           index == 0
-                                              ? ServicesOrderOption
-                                                  .mostSelling
+                                              ? ServicesOrderOption.mostSelling
                                               : ServicesOrderOption.custom,
                                         );
                                   },
@@ -248,8 +246,7 @@ class AppSettingsView extends StatelessWidget {
                   // 2. App settings
                   // 2.1 App settings title
                   Padding(
-                    padding:
-                        const EdgeInsets.fromLTRB(12.0, 24.0, 12.0, 12.0),
+                    padding: const EdgeInsets.fromLTRB(12.0, 24.0, 12.0, 12.0),
                     child: Text(
                       LocaleKeys.app_settings.tr(),
                       style: textTheme.titleMedium?.copyWith(
@@ -263,9 +260,8 @@ class AppSettingsView extends StatelessWidget {
                     decoration: kContainerDecoration,
                     margin: const EdgeInsets.symmetric(horizontal: 12.0),
                     child: BlocBuilder<AppSettingsCubit, AppSettingsState>(
-                      builder:
-                          (BuildContext context, AppSettingsState state) =>
-                              Column(
+                      builder: (BuildContext context, AppSettingsState state) =>
+                          Column(
                         children: <Widget>[
                           // 2.2 Enable account switch
                           ListTile(
@@ -320,15 +316,13 @@ class AppSettingsView extends StatelessWidget {
                                     title: 'العربية',
                                     minWidth: 100.0,
                                     isSelected:
-                                        state.userPreferences.language ==
-                                            'ar',
+                                        state.userPreferences.language == 'ar',
                                   ),
                                   ToggleOption(
                                     title: 'English',
                                     minWidth: 100.0,
                                     isSelected:
-                                        state.userPreferences.language ==
-                                            'en',
+                                        state.userPreferences.language == 'en',
                                   ),
                                 ],
                               ),
@@ -396,8 +390,7 @@ class AppSettingsView extends StatelessWidget {
                                       );
                                 },
                                 isSelected: <bool>[
-                                  state.userPreferences.timeFormat ==
-                                      'h:mm a',
+                                  state.userPreferences.timeFormat == 'h:mm a',
                                   state.userPreferences.timeFormat == 'HH:mm',
                                 ],
                                 children: <Widget>[
@@ -447,8 +440,7 @@ class AppSettingsView extends StatelessWidget {
                                         Icons.calendar_today_outlined,
                                         color: kBlackColor,
                                       ),
-                                      labelStyle:
-                                          textTheme.bodyLarge?.copyWith(
+                                      labelStyle: textTheme.bodyLarge?.copyWith(
                                         color: kDarkWhiteColor400,
                                       ),
                                       disabledBorder: dropDownDecoration,
@@ -469,8 +461,8 @@ class AppSettingsView extends StatelessWidget {
                                             child: Text(
                                               DateFormat(value)
                                                   .format(DateTime.now()),
-                                              style: textTheme.bodyLarge
-                                                  ?.copyWith(
+                                              style:
+                                                  textTheme.bodyLarge?.copyWith(
                                                 color: kDarkWhiteColor400,
                                               ),
                                             ),

@@ -77,7 +77,8 @@ class PurchasesManagementView extends StatelessWidget {
 
                             // Title
                             Padding(
-                              padding: const EdgeInsets.symmetric(vertical: 6.0),
+                              padding:
+                                  const EdgeInsets.symmetric(vertical: 6.0),
                               child: Text(
                                 LocaleKeys.purchases.tr(),
                                 style: textTheme.headlineLarge
@@ -87,7 +88,8 @@ class PurchasesManagementView extends StatelessWidget {
 
                             // Subtitle
                             Padding(
-                              padding: const EdgeInsets.symmetric(vertical: 4.0),
+                              padding:
+                                  const EdgeInsets.symmetric(vertical: 4.0),
                               child: Text(
                                 LocaleKeys.there_no_purchases_currently.tr(),
                                 textAlign: TextAlign.center,
@@ -134,7 +136,8 @@ class PurchasesManagementView extends StatelessWidget {
                                   .updatePurchases();
                             },
                             child: Container(
-                              margin: const EdgeInsets.symmetric(vertical: 10.0),
+                              margin:
+                                  const EdgeInsets.symmetric(vertical: 10.0),
                               padding: const EdgeInsets.symmetric(
                                 horizontal: 10.0,
                                 vertical: 4.0,
@@ -144,7 +147,8 @@ class PurchasesManagementView extends StatelessWidget {
                                 borderRadius: BorderRadius.circular(10.0),
                               ),
                               child: Row(
-                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
                                 children: <Widget>[
                                   // Filter text
                                   Text(
@@ -196,10 +200,13 @@ class PurchasesManagementView extends StatelessWidget {
                                                   // Day name
                                                   Text(
                                                     firstPurchase.boughtAt
-                                                        .getDayName(languageCode),
+                                                        .getDayName(
+                                                      languageCode,
+                                                    ),
                                                     style: textTheme.titleMedium
                                                         ?.copyWith(
-                                                      fontWeight: FontWeight.w500,
+                                                      fontWeight:
+                                                          FontWeight.w500,
                                                     ),
                                                   ),
 
@@ -248,7 +255,8 @@ class PurchasesManagementView extends StatelessWidget {
                                             final Purchase purchase =
                                                 dailyPurchases[dayIndex]![i];
                                             return Padding(
-                                              padding: const EdgeInsets.symmetric(
+                                              padding:
+                                                  const EdgeInsets.symmetric(
                                                 vertical: 8.0,
                                               ),
                                               child: PurchaseCard(
@@ -262,7 +270,8 @@ class PurchasesManagementView extends StatelessWidget {
                                                       purchase: purchase,
                                                       createdBy: const User(
                                                         name: 'name',
-                                                        phoneNumber: '966123456789',
+                                                        phoneNumber:
+                                                            '966123456789',
                                                       ),
                                                       users: const <User>[
                                                         User(
@@ -289,7 +298,8 @@ class PurchasesManagementView extends StatelessWidget {
 
                           // New purchase button
                           Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 8.0),
+                            padding:
+                                const EdgeInsets.symmetric(horizontal: 8.0),
                             child: ElevatedButton(
                               onPressed: () {
                                 context.router.push(const NewPurchaseRoute());

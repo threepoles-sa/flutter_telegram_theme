@@ -8,8 +8,6 @@ part 'incentive.g.dart';
 
 @unfreezed
 class Incentive with _$Incentive {
-  const Incentive._();
-
   const factory Incentive({
     required final String salonId,
     required final String specialistId,
@@ -21,6 +19,7 @@ class Incentive with _$Incentive {
     final DateTime? cancelledDate,
     @Default(false) final bool isCancelled,
   }) = _Incentive;
+  const Incentive._();
 
   bool get isIncentive => amount > 0;
 

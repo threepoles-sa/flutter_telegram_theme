@@ -180,7 +180,10 @@ final class DateTimeUtilities {
   }
 
   /// Returns the month name based on the given locale and month string
-  static String? getMonthName({required String languageCode, required String month}) =>
+  static String? getMonthName({
+    required String languageCode,
+    required String month,
+  }) =>
       languageCode == 'ar' ? arMonths[month] : enMonths[month];
 
   static String? getMonthNameFromIndex({

@@ -23,11 +23,11 @@ class SimpleTableRow extends StatelessWidget {
     super.key,
     this.isDark = false,
   })  : assert(
-          (title != null || titleWidget != null) ,
+          (title != null || titleWidget != null),
           'title or titleWidget must be provided',
         ),
         assert(
-          (value != null || valueWidget != null) ,
+          (value != null || valueWidget != null),
           'value or valueWidget must be provided',
         );
 

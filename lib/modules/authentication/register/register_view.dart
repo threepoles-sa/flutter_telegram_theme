@@ -602,7 +602,7 @@ class RegisterView extends StatelessWidget {
                                   ? HeroDialogWidget(
                                       tag: 'commercial_register',
                                       dialogChild: Stack(
-                                        children: [
+                                        children: <Widget>[
                                           isPickedRegisterPhoto
                                               ? ClipRRect(
                                                   borderRadius: kDefaultRadius,
@@ -654,7 +654,8 @@ class RegisterView extends StatelessWidget {
                                                   context
                                                       .read<RegisterCubit>()
                                                       .commercialRegisterChanged(
-                                                          '');
+                                                        '',
+                                                      );
                                                 });
                                               },
                                               child: Container(

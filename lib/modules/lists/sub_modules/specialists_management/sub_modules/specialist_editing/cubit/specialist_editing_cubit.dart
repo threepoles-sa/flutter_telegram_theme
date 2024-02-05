@@ -7,12 +7,14 @@ part 'specialist_editing_state.dart';
 
 class SpecialistEditingCubit extends Cubit<SpecialistEditingState> {
   SpecialistEditingCubit({
-    bool isSupervisor=false,
+    bool isSupervisor = false,
     String? national,
-}) : super(SpecialistEditingState(
-    isSupervisor: isSupervisor,
-    national: national,
-  ));
+  }) : super(
+          SpecialistEditingState(
+            isSupervisor: isSupervisor,
+            national: national,
+          ),
+        );
 
   void validatePhoneNumber(String? phoneNumber) {
     if (phoneNumber == null || phoneNumber.length < 12) {
@@ -83,10 +85,10 @@ class SpecialistEditingCubit extends Cubit<SpecialistEditingState> {
         ),
       );
 
-  void onChangeNationality(String value)=> emit(
-      state.copyWith(
-        national: value,
-        requestStatus: RequestStatus.ready,
-      ),
-    );
+  void onChangeNationality(String value) => emit(
+        state.copyWith(
+          national: value,
+          requestStatus: RequestStatus.ready,
+        ),
+      );
 }

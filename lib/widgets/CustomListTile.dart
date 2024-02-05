@@ -129,7 +129,8 @@ class CustomListTile extends StatelessWidget {
                                         width: 100,
                                         decoration: BoxDecoration(
                                           image: DecorationImage(
-                                            image: image!, // <-- BACKGROUND IMAGE
+                                            image:
+                                                image!, // <-- BACKGROUND IMAGE
                                             colorFilter:
                                                 kImageDecorationColorFilter,
                                             fit: BoxFit.cover,
@@ -138,7 +139,6 @@ class CustomListTile extends StatelessWidget {
                                       ),
                                     ),
                                   ),
-
                                   if (imageWidget != null)
                                     Align(
                                       alignment: Alignment.bottomCenter,
@@ -330,7 +330,7 @@ class CustomListTile extends StatelessWidget {
                         Padding(
                           padding: const EdgeInsetsDirectional.only(start: 8.0),
                           child: Stack(
-                            children: [
+                            children: <Widget>[
                               CircleAvatar(
                                 radius: 30,
                                 backgroundColor: kWhiteColor200,

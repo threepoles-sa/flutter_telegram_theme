@@ -1,9 +1,9 @@
 import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
 import 'package:salon_template/data/models/contract.dart';
-import 'package:salon_template/data/models/user.dart';
 import 'package:salon_template/data/models/incentive.dart';
 import 'package:salon_template/data/models/request_status.dart';
+import 'package:salon_template/data/models/user.dart';
 
 part 'specialist_details_state.dart';
 

@@ -17,12 +17,9 @@ final class AppStrings {
       'assets/images/salon_black_placeholder.png';
   static const String servicePlaceholder =
       'assets/images/service_placeholder.png';
-  static const String onlineShop =
-      'assets/images/online_shop.png';
-  static const String offlineShop =
-      'assets/images/offline_shop.png';
-  static const String crown =
-      'assets/images/crown.png';
+  static const String onlineShop = 'assets/images/online_shop.png';
+  static const String offlineShop = 'assets/images/offline_shop.png';
+  static const String crown = 'assets/images/crown.png';
   static const String errorImage = 'assets/images/error.png';
   static const String warningImage = 'assets/images/warning.png';
   static const String successImage = 'assets/images/success.png';

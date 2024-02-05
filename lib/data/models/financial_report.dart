@@ -32,5 +32,6 @@ class FinancialReport with _$FinancialReport {
     @Default(<int, double>{}) final Map<int, double> incomeMap,
   }) = _FinancialReport;
 
-  factory FinancialReport.fromJson(Map<String, dynamic> json) => _$FinancialReportFromJson(json);
+  factory FinancialReport.fromJson(Map<String, dynamic> json) =>
+      _$FinancialReportFromJson(json);
 }

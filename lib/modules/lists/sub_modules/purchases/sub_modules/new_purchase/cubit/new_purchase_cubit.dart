@@ -47,9 +47,11 @@ class NewPurchaseCubit extends Cubit<NewPurchaseState> {
     emit(state.copyWith(users: users));
   }
 
-  void setPurchasedTime(DateTime time) => emit(state.copyWith(purchasedTime: time));
+  void setPurchasedTime(DateTime time) =>
+      emit(state.copyWith(purchasedTime: time));
 
-  void setPurchasedDate(DateTime date) => emit(state.copyWith(purchasedDate: date));
+  void setPurchasedDate(DateTime date) =>
+      emit(state.copyWith(purchasedDate: date));
 
   void addProduct(Product product) {
     final List<Product> products = state.products.toList();

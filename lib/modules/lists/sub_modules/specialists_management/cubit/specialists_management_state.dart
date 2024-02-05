@@ -2,7 +2,7 @@ part of 'specialists_management_cubit.dart';
 
 class SpecialistsManagementState extends Equatable {
   final RequestStatus moduleStatus;
-  final List<User> specialists ;
+  final List<User> specialists;
 
   const SpecialistsManagementState({
     this.moduleStatus = RequestStatus.initial,
@@ -12,14 +12,15 @@ class SpecialistsManagementState extends Equatable {
   SpecialistsManagementState copyWith({
     RequestStatus? moduleStatus,
     List<User>? specialists,
-  }) => SpecialistsManagementState(
-      moduleStatus: moduleStatus ?? this.moduleStatus,
-      specialists: specialists ?? this.specialists,
-    );
+  }) =>
+      SpecialistsManagementState(
+        moduleStatus: moduleStatus ?? this.moduleStatus,
+        specialists: specialists ?? this.specialists,
+      );
 
   @override
   List<Object?> get props => <Object?>[
-    moduleStatus,
-    specialists,
-  ];
+        moduleStatus,
+        specialists,
+      ];
 }

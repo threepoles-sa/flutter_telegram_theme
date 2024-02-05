@@ -15,7 +15,7 @@ class FilterBox extends StatelessWidget {
     this.isEnabled = false,
     this.filteredValue,
     this.onTab,
-    this.margin ,
+    this.margin,
     super.key,
   });
 
@@ -52,7 +52,7 @@ class FilterBox extends StatelessWidget {
                 Icons.expand_more_outlined,
                 size: 18,
                 color: kDarkWhiteColor500,
-              )
+              ),
             ],
           ),
         ),

@@ -23,7 +23,7 @@ class DateTimeHelper {
     final TextTheme textTheme = context.textTheme;
     DateTime pickedDateTime = DateTime.now();
     bool enableSaveButton = true;
-   return await CustomBottomSheet.show(
+    return await CustomBottomSheet.show(
       context,
       height: 420,
       title: title ?? LocaleKeys.select_time.tr(),
@@ -143,6 +143,5 @@ class DateTimeHelper {
         ],
       ),
     );
-
   }
 }

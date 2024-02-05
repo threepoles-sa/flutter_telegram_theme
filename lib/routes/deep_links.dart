@@ -1,5 +1,4 @@
 final class DeepLinks {
-
   DeepLinks._();
 
   static const String introScreen = '/intro_screen';
