@@ -75,6 +75,7 @@ const Color kCardBorderColor = Color(0xFFEEEDED);
 const Color kYellow = Color(0xFFFEBF21);
 const Color kLightYellow = Color(0xFFFFFFD0);
 const Color kPrimaryColor = kLightGreenColor;
+const Color kPrimaryColor50 = Color(0xFFFBFBFB);
 const Color kPrimaryColor100 = Color(0xFFF7FBFA);
 const Color kPrimaryColor200 = Color(0xFFDEEDEB);
 const Color kPrimaryColor300 = Color(0xFFD3E7E4);

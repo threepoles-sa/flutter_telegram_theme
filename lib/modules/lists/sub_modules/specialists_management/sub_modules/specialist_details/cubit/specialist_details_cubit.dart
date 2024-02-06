@@ -12,15 +12,35 @@ class SpecialistDetailsCubit extends Cubit<SpecialistDetailsState> {
       : super(
           SpecialistDetailsState(
             specialist: specialist,
-            contract: Contract(
-              salonId: 'salon_id',
-              id: 'id',
-              createdTime: DateTime.now(),
-              specialistId: 'specialist_id',
-              type: 'salary_percentage_of_income',
-              percentage: 0.40,
-              salary: 6000,
-            ),
+            contracts: <Contract>[
+              Contract(
+                salonId: 'salon_id',
+                id: 'id',
+                createdTime: DateTime.now(),
+                specialistId: 'specialist_id',
+                type: 'percentage_only',
+                percentage: 0.40,
+                salary: 4000,
+              ),
+              Contract(
+                salonId: 'salon_id',
+                id: 'id',
+                createdTime: DateTime.now(),
+                specialistId: 'specialist_id',
+                type: 'salary_only',
+                percentage: 0.40,
+                salary: 5000,
+              ),
+              Contract(
+                salonId: 'salon_id',
+                id: 'id',
+                createdTime: DateTime.now(),
+                specialistId: 'specialist_id',
+                type: 'salary_percentage_of_income',
+                percentage: 0.40,
+                salary: 6000,
+              ),
+            ],
             incentives: <Incentive>[
               Incentive(
                 salonId: 'salonId',

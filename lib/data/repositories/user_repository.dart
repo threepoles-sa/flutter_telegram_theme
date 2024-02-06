@@ -8,7 +8,7 @@ import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/global.dart';
 
 class UserRepository extends AbstractRepository {
-  final String userEndpoint = Endpoints.user;
+  final String userEndpoint = Endpoints.users;
   final String contractEndpoint = Endpoints.contract;
   final String incentiveEndpoint = Endpoints.incentive;
 
@@ -126,6 +126,8 @@ class UserRepository extends AbstractRepository {
     }
   }
 
+
+  /// Get all users(Specialists).
   Future<Either<ApiException, List<User>>> getUsers() async {
     try {
       final List<User> users = <User>[];

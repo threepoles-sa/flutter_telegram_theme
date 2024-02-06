@@ -8,6 +8,7 @@ class InfoCard extends StatelessWidget {
   final EdgeInsetsGeometry titlePadding;
   final Widget title;
   final Widget body;
+  final Color titleBackgroundColor;
 
   const InfoCard({
     required this.title,
@@ -17,6 +18,7 @@ class InfoCard extends StatelessWidget {
     this.bodyPadding = const EdgeInsets.all(16.0),
     this.titlePadding =
         const EdgeInsets.symmetric(horizontal: 12, vertical: 16),
+    this.titleBackgroundColor = kPrimaryColor100,
   });
 
   @override
@@ -32,7 +34,7 @@ class InfoCard extends StatelessWidget {
               Container(
                 padding: titlePadding,
                 decoration: kContainerDecoration.copyWith(
-                  color: kPrimaryColor100,
+                  color: titleBackgroundColor,
                   borderRadius: const BorderRadius.only(
                     topLeft: Radius.circular(kBorderRadius),
                     topRight: Radius.circular(kBorderRadius),

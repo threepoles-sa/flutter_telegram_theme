@@ -590,5 +590,12 @@ abstract class  LocaleKeys {
   static const please_fill_out_the_form = 'please_fill_out_the_form';
   static const reservation_added = 'reservation_added';
   static const reservation_confirmed = 'reservation_confirmed';
+  static const refreshing = 'refreshing';
+  static const refreshed_successfully = 'refreshed_successfully';
+  static const pull_to_refresh = 'pull_to_refresh';
+  static const drop_to_refresh = 'drop_to_refresh';
+  static const before_change = 'before_change';
+  static const after_change = 'after_change';
+  static const no_previous_contract_changes = 'no_previous_contract_changes';
 
 }

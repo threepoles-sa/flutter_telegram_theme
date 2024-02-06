@@ -587,5 +587,12 @@
   "clint": "Client",
   "please_fill_out_the_form": "Please fill out the form",
   "reservation_added": "Reservation added",
-  "reservation_confirmed": "Reservation confirmed"
+  "reservation_confirmed": "Reservation confirmed",
+  "refreshing": "Refreshing...",
+  "refreshed_successfully": "Refreshed successfully",
+  "pull_to_refresh": "Pull to refresh",
+  "drop_to_refresh": "Drop to refresh",
+  "before_change": "Before change",
+  "after_change": "After change",
+  "no_previous_contract_changes": "No previous contract changes"
 }

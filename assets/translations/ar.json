@@ -587,5 +587,12 @@
   "clint": "العميل",
   "please_fill_out_the_form": "الرجاء ملء النموذج",
   "reservation_added": "تمت إضافة الحجز",
-  "reservation_confirmed": "تم تأكيد الحجز"
+  "reservation_confirmed": "تم تأكيد الحجز",
+  "refreshing": "جاري التحديث...",
+  "refreshed_successfully": "تم التحديث بنجاح",
+  "pull_to_refresh": "اسحب للتحديث",
+  "drop_to_refresh": "افلت للتحديث",
+  "before_change": "قبل التغيير",
+  "after_change": "بعد التغيير",
+  "no_previous_contract_changes": "لا توجد تغييرات سابقة في العقد"
 }
