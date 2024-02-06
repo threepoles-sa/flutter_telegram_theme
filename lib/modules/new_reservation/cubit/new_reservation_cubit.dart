@@ -1,14 +1,20 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:equatable/equatable.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/extensions/date_time_x.dart';
+import 'package:salon_template/data/models/abstracts/abstract_repository.dart';
 import 'package:salon_template/data/models/client.dart';
 import 'package:salon_template/data/models/request_status.dart';
 import 'package:salon_template/data/models/reservation.dart';
 import 'package:salon_template/data/models/service.dart';
 import 'package:salon_template/data/models/services_package.dart';
 import 'package:salon_template/data/models/user.dart';
+import 'package:salon_template/data/repositories/error_handler/api_exceptions.dart';
 import 'package:salon_template/data/repositories/reservation_repository.dart';
 import 'package:salon_template/data/repositories/services_repository.dart';
+import 'package:salon_template/data/translations/locale_keys.g.dart';
 
 part 'new_reservation_state.dart';
 
@@ -237,35 +243,35 @@ class NewReservationCubit extends Cubit<NewReservationState> {
     ];
     final List<User> specialists = <User>[
       // Random users
-      User(
+      const User(
         id: '1',
         name: 'User1',
         phoneNumber: '1234567890',
         nationality: 'SA',
       ),
-      User(
+      const User(
         id: '2',
         name: 'User2',
         phoneNumber: '1234567890',
         nationality: 'EG',
       ),
-      User(
+      const User(
         id: '3',
         name: 'User3',
         phoneNumber: '123456789',
         nationality: 'EG',
       ),
-      User(
+      const User(
         id: '4',
         name: 'User4',
         phoneNumber: '1234567890',
       ),
-      User(
+      const User(
         id: '5',
         name: 'User5',
         phoneNumber: '1234567890',
       ),
-      User(
+      const User(
         id: '6',
         name: 'User6',
         phoneNumber: '1234567890',
@@ -373,5 +379,29 @@ class NewReservationCubit extends Cubit<NewReservationState> {
         requestStatus: RequestStatus.initial,
       ),
     );
+  }
+
+    Future<void> confirmReservation(
+    BuildContext context,
+    Reservation reservation,
+  ) async {
+    emit(state.copyWith(requestStatus: RequestStatus.loading));
+    await _reservationRepository.bookReservation(reservation).then(
+          (Either<ApiException, int> value) => value.fold(
+            (ApiException l) {
+              emit(state.copyWith(requestStatus: RequestStatus.failure));
+              context.showErrorSnackBar(message: l.message);
+            },
+            (int r) {
+              emit(state.copyWith(requestStatus: RequestStatus.success));
+              context.showSuccessSnackBar(
+                message: reservation.active
+                    ? LocaleKeys.reservation_added.tr()
+                    : LocaleKeys.reservation_confirmed.tr(),
+              );
+              context.appRouter.popUntilRoot();
+            },
+          ),
+        );
   }
 }
