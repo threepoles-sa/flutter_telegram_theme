@@ -1,6 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:json_annotation/json_annotation.dart';
-import 'package:salon_template/data/models/appointment_week_day.dart';
+import 'package:salon_template/data/models/reservation_week_day.dart';
 import 'package:salon_template/data/models/place_geometry.dart';
 import 'package:salon_template/data/models/user.dart';
 import 'package:salon_template/data/models/week_day.dart';
@@ -18,7 +18,7 @@ class Salon {
   final PlaceGeometry? placeGeometry;
   final List<String> specialists;
   final List<WeekDay> weekDays;
-  final List<AppointmentWeekDay>? appointmentWeekDays;
+  final List<ReservationWeekDay>? reservationWeekDays;
   final int lastOrder;
   final bool isUserSetup;
   final String? birthday;
@@ -38,7 +38,7 @@ class Salon {
     required this.placeGeometry,
     required this.specialists,
     required this.weekDays,
-    required this.appointmentWeekDays,
+    required this.reservationWeekDays,
     required this.commercialRegisterUrl,
     required this.lastOrder,
     required this.isUserSetup,
@@ -63,7 +63,7 @@ class Salon {
     PlaceGeometry? placeGeometry,
     List<String>? specialists,
     List<WeekDay>? weekDays,
-    List<AppointmentWeekDay>? appointmentWeekDays,
+    List<ReservationWeekDay>? reservationWeekDays,
     bool? isUserSetup,
     int? lastOrder,
     String? birthday,
@@ -84,7 +84,7 @@ class Salon {
         placeGeometry: placeGeometry ?? this.placeGeometry,
         specialists: specialists ?? this.specialists,
         weekDays: weekDays ?? this.weekDays,
-        appointmentWeekDays: appointmentWeekDays ?? this.appointmentWeekDays,
+        reservationWeekDays: reservationWeekDays ?? this.reservationWeekDays,
         commercialRegisterUrl:
             commercialRegisterUrl ?? this.commercialRegisterUrl,
         isUserSetup: isUserSetup ?? this.isUserSetup,
@@ -116,8 +116,8 @@ class Salon {
         'birthday': birthday,
         'enable_book_without_service': enableBookWithoutService,
         'disable_customer_info_input': disableCustomerInfoInput,
-        'appointment_week_days': appointmentWeekDays
-                ?.map((AppointmentWeekDay e) => e.toJson())
+        'reservation_week_days': reservationWeekDays
+                ?.map((ReservationWeekDay e) => e.toJson())
                 .toList() ??
             <Map<String, String>>[],
         'can_switch': canSwitch,
@@ -146,11 +146,11 @@ class Salon {
           map?['week_days']?.map((x) => WeekDay.fromMap(x)) ??
               const Iterable<WeekDay>.empty(),
         ),
-        appointmentWeekDays: List<AppointmentWeekDay>.from(
+        reservationWeekDays: List<ReservationWeekDay>.from(
           map?['week_days']
-                  ?.map((e) => AppointmentWeekDay.fromMap(e))
+                  ?.map((e) => ReservationWeekDay.fromMap(e))
                   .toList() ??
-              const Iterable<AppointmentWeekDay>.empty(),
+              const Iterable<ReservationWeekDay>.empty(),
         ),
         isUserSetup: map?['is_user_setup'] ?? false,
         birthday: map?['birthday'],
@@ -189,7 +189,7 @@ class Salon {
         other.lastOrder == lastOrder &&
         other.specialists == specialists &&
         other.weekDays == weekDays &&
-        other.appointmentWeekDays == appointmentWeekDays &&
+        other.reservationWeekDays == reservationWeekDays &&
         other.isUserSetup == isUserSetup &&
         other.birthday == birthday &&
         other.canSwitch == canSwitch &&
@@ -213,7 +213,7 @@ class Salon {
       enableBookWithoutService.hashCode ^
       disableCustomerInfoInput.hashCode ^
       weekDays.hashCode ^
-      appointmentWeekDays.hashCode ^
+      reservationWeekDays.hashCode ^
       isUserSetup.hashCode ^
       birthday.hashCode ^
       canSwitch.hashCode ^

@@ -28,7 +28,7 @@ class ReservationConfirmCubit extends Cubit<ReservationConfirmState> {
     Reservation reservation,
   ) async {
     emit(state.copyWith(requestStatus: RequestStatus.loading));
-    await _reservationRepository.bookAppointment(reservation).then(
+    await _reservationRepository.bookReservation(reservation).then(
           (Either<ApiException, int> value) => value.fold(
             (ApiException l) {
               emit(state.copyWith(requestStatus: RequestStatus.failure));
@@ -36,12 +36,12 @@ class ReservationConfirmCubit extends Cubit<ReservationConfirmState> {
             },
             (int r) {
               emit(state.copyWith(requestStatus: RequestStatus.success));
-              context.appRouter.popUntilRoot();
               context.showSuccessSnackBar(
                 message: reservation.active
                     ? LocaleKeys.reservation_added.tr()
                     : LocaleKeys.reservation_confirmed.tr(),
               );
+              context.appRouter.popUntilRoot();
             },
           ),
         );

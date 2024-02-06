@@ -500,9 +500,9 @@ const EdgeInsets kScaffoldPadding = EdgeInsets.all(14);
 /// Map of all showcases in the application
 /// Key is page page name : Value is map of showcase id inside the page and if the user saw it or not
 const Map<String, Map<String, bool>> kShowCases = <String, Map<String, bool>>{
-// AppointmentsHistory.name: <String, bool>{
-//   'appointments_date_filter': false,
-//   'appointments_status_filter': false,
+// ReservationsHistory.name: <String, bool>{
+//   'reservations_date_filter': false,
+//   'reservations_status_filter': false,
 // },
   ReservationManagementRoute.name: <String, bool>{
     'services_search': false,

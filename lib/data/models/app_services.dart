@@ -2,7 +2,7 @@ import 'package:salon_template/constants/app_strings.dart';
 import 'package:salon_template/data/base/cache_base.dart';
 import 'package:salon_template/data/cache/app_settings_cache.dart';
 import 'package:salon_template/data/models/app_settings.dart';
-import 'package:salon_template/data/models/appointment_week_day.dart';
+import 'package:salon_template/data/models/reservation_week_day.dart';
 import 'package:salon_template/data/models/period.dart';
 import 'package:salon_template/data/models/place_geometry.dart';
 import 'package:salon_template/data/models/salon.dart';
@@ -186,7 +186,7 @@ class AppServicesImplementation extends AppServices {
           ],
         ),
       ],
-      appointmentWeekDays: <AppointmentWeekDay>[],
+      reservationWeekDays: <ReservationWeekDay>[],
       commercialRegisterUrl:
           'https://img.freepik.com/free-vector/document-vector-colorful-design_341269-1262.jpg',
       lastOrder: 0,

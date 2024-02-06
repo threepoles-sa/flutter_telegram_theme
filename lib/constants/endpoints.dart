@@ -2,7 +2,7 @@
 final class Endpoints {
   Endpoints._();
 
-  static const String appointments = '/appointments';
+  static const String reservations = '/reservations';
   static const String services = '/services';
   static const String servicesPackage = '/services_package';
   static const String servicesGroup = '/services_group';

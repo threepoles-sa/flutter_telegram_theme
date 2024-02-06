@@ -1,20 +1,20 @@
-# Data keys of the appointment information.
+# Data keys of the reservation information.
 
 - **salon_name**: The name of the salon.
-- **creator_name**: The name of the appointment creator.
-- **appointment_id**: The id of the appointment.
+- **creator_name**: The name of the reservation creator.
+- **reservation_id**: The id of the reservation.
 - **specialist_name**: The name of the specialist.
-- **finish_date**: The date of the appointment.
-- **finish_time**: The time of the appointment.
-- **finish_date_and_time**: The date and time of the appointment.
-- **actual_price**: The final price of the appointment.
-- **discount**: The discount of the appointment.
-- **total_price**: The total price of the appointment.
-- **total_price_cash**: The total price of the appointment paid in cash.
-- **total_price_credit**: The total price of the appointment paid by credit card.
-- **tax**: The tax of the appointment.
-- **tax_percentage**: The tax percentage of the appointment.
-- **payment_method**: The payment method of the appointment.
+- **finish_date**: The date of the reservation.
+- **finish_time**: The time of the reservation.
+- **finish_date_and_time**: The date and time of the reservation.
+- **actual_price**: The final price of the reservation.
+- **discount**: The discount of the reservation.
+- **total_price**: The total price of the reservation.
+- **total_price_cash**: The total price of the reservation paid in cash.
+- **total_price_credit**: The total price of the reservation paid by credit card.
+- **tax**: The tax of the reservation.
+- **tax_percentage**: The tax percentage of the reservation.
+- **payment_method**: The payment method of the reservation.
 
 ### Example:
 

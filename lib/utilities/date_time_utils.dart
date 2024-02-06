@@ -1,8 +1,8 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:salon_template/data/extensions/date_time_x.dart';
-import 'package:salon_template/data/models/appointment_period.dart';
-import 'package:salon_template/data/models/booked_appointment.dart';
+import 'package:salon_template/data/models/reservation_period.dart';
+import 'package:salon_template/data/models/booked_reservation.dart';
 import 'package:salon_template/data/models/user_preferences.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 
@@ -62,36 +62,36 @@ final class DateTimeUtilities {
     return date;
   }
 
-  /// Generates booked timeslots based on the given appointments and interval
+  /// Generates booked timeslots based on the given reservations and interval
   static List<String> generateBookedTimeslots(
-    List<BookedAppointment> appointments,
+    List<BookedReservation> reservations,
     int interval,
   ) {
     List<String> timeslots = <String>[];
-    for (int i = 0; i < appointments.length; i++) {
-      if (i < appointments.length - 1) {
-        if (appointments[i + 1].startTime!.getDifferenceInMinutes(
-                  appointments[i].finishTime!,
+    for (int i = 0; i < reservations.length; i++) {
+      if (i < reservations.length - 1) {
+        if (reservations[i + 1].startTime!.getDifferenceInMinutes(
+                  reservations[i].finishTime!,
                 ) <
             interval) {
-          timeslots.add(formatDateToHoursMinutes(appointments[i].finishTime!));
+          timeslots.add(formatDateToHoursMinutes(reservations[i].finishTime!));
           timeslots
-              .add(formatDateToHoursMinutes(appointments[i + 1].startTime!));
+              .add(formatDateToHoursMinutes(reservations[i + 1].startTime!));
         }
       } else {
-        timeslots.add(formatDateToHoursMinutes(appointments.last.startTime!));
+        timeslots.add(formatDateToHoursMinutes(reservations.last.startTime!));
       }
     }
     return timeslots;
   }
 
-  /// Generates AppointmentPeriod objects based on the given timeSlots
-  static List<AppointmentPeriod> getSpacesPeriods(List<String> timeSlots) {
-    List<AppointmentPeriod> periods = <AppointmentPeriod>[];
+  /// Generates ReservationPeriod objects based on the given timeSlots
+  static List<ReservationPeriod> getSpacesPeriods(List<String> timeSlots) {
+    List<ReservationPeriod> periods = <ReservationPeriod>[];
     for (int i = 0; i < timeSlots.length; i++) {
       if (i < timeSlots.length - 1) {
         periods.add(
-          AppointmentPeriod(
+          ReservationPeriod(
             from: convertStringToDate(timeSlots[i]),
             to: convertStringToDate(timeSlots[i + 1]),
           ),
@@ -101,12 +101,12 @@ final class DateTimeUtilities {
     return periods;
   }
 
-  /// Sorts the list of booked appointments by date
-  static List<BookedAppointment> sortBookedAppointmentsByDate(
-    List<BookedAppointment> booked,
+  /// Sorts the list of booked reservations by date
+  static List<BookedReservation> sortBookedReservationsByDate(
+    List<BookedReservation> booked,
   ) {
     booked.sort(
-      (BookedAppointment a, BookedAppointment b) =>
+      (BookedReservation a, BookedReservation b) =>
           a.startTime!.compareTo(b.startTime!),
     );
     return booked;

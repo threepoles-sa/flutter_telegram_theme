@@ -21,8 +21,8 @@ Salon _$SalonFromJson(Map<String, dynamic> json) => Salon(
       weekDays: (json['weekDays'] as List<dynamic>)
           .map((e) => WeekDay.fromJson(e as String))
           .toList(),
-      appointmentWeekDays: (json['appointmentWeekDays'] as List<dynamic>?)
-          ?.map((e) => AppointmentWeekDay.fromJson(e as String))
+      reservationWeekDays: (json['reservationWeekDays'] as List<dynamic>?)
+          ?.map((e) => ReservationWeekDay.fromJson(e as String))
           .toList(),
       commercialRegisterUrl: json['commercialRegisterUrl'] as String,
       lastOrder: json['lastOrder'] as int,
@@ -50,7 +50,7 @@ Map<String, dynamic> _$SalonToJson(Salon instance) => <String, dynamic>{
       'placeGeometry': instance.placeGeometry,
       'specialists': instance.specialists,
       'weekDays': instance.weekDays,
-      'appointmentWeekDays': instance.appointmentWeekDays,
+      'reservationWeekDays': instance.reservationWeekDays,
       'lastOrder': instance.lastOrder,
       'isUserSetup': instance.isUserSetup,
       'birthday': instance.birthday,

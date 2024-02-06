@@ -6,7 +6,7 @@ enum OrderFilterPaymentMethod {
   cash_and_credit,
 }
 
-/// The [OrderFilter] class holds the data related to the salon appointments filter.
+/// The [OrderFilter] class holds the data related to the salon reservations filter.
 class OrderFilter {
   late String name;
   late List<OrderFilterPaymentMethod> orderFilterPaymentMethods;

@@ -10,13 +10,13 @@ final class NotificationChannels {
   static const String generalChannelDescription =
       'Notification channel for general notifications';
 
-  // appointment channel (for messages only)
-  static const String appointmentChannelKey = 'appointment_channel';
-  static const String appointmentChannelName = 'appointment channel';
-  static const String appointmentGroupKey = 'appointment group key';
-  static const String appointmentChannelGroupKey = 'appointment_channel_group';
-  static const String appointmentChannelGroupName =
-      'appointment notifications channels';
-  static const String appointmentChannelDescription =
-      'Appointment notifications channels';
+  // reservation channel (for messages only)
+  static const String reservationChannelKey = 'reservation_channel';
+  static const String reservationChannelName = 'reservation channel';
+  static const String reservationGroupKey = 'reservation group key';
+  static const String reservationChannelGroupKey = 'reservation_channel_group';
+  static const String reservationChannelGroupName =
+      'reservation notifications channels';
+  static const String reservationChannelDescription =
+      'Reservation notifications channels';
 }

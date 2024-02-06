@@ -64,12 +64,12 @@ class AppNotificationsServices {
             importance: NotificationImportance.Max,
           ),
           NotificationChannel(
-            channelGroupKey: NotificationChannels.appointmentChannelGroupKey,
-            channelKey: NotificationChannels.appointmentChannelKey,
-            channelName: NotificationChannels.appointmentChannelName,
-            groupKey: NotificationChannels.appointmentGroupKey,
+            channelGroupKey: NotificationChannels.reservationChannelGroupKey,
+            channelKey: NotificationChannels.reservationChannelKey,
+            channelName: NotificationChannels.reservationChannelName,
+            groupKey: NotificationChannels.reservationGroupKey,
             channelDescription:
-                NotificationChannels.appointmentChannelDescription,
+                NotificationChannels.reservationChannelDescription,
             defaultColor: Colors.green,
             ledColor: Colors.white,
             channelShowBadge: true,
@@ -83,8 +83,8 @@ class AppNotificationsServices {
             channelGroupName: NotificationChannels.generalChannelGroupName,
           ),
           NotificationChannelGroup(
-            channelGroupKey: NotificationChannels.appointmentChannelGroupKey,
-            channelGroupName: NotificationChannels.appointmentChannelGroupName,
+            channelGroupKey: NotificationChannels.reservationChannelGroupKey,
+            channelGroupName: NotificationChannels.reservationChannelGroupName,
           ),
         ],
       );

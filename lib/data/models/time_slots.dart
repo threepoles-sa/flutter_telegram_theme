@@ -1,22 +1,22 @@
 import 'package:salon_template/data/extensions/date_time_x.dart';
-import 'package:salon_template/data/models/appointment_period.dart';
-import 'package:salon_template/data/models/booked_appointment.dart';
+import 'package:salon_template/data/models/reservation_period.dart';
+import 'package:salon_template/data/models/booked_reservation.dart';
 import 'package:salon_template/utilities/date_time_utils.dart';
 
 class TimeSlots {
   DateTime startTime;
   DateTime? finishTime;
   DateTime closeTime;
-  List<BookedAppointment> sortedBookedAppointments;
+  List<BookedReservation> sortedBookedReservations;
   int interval;
   List<String> result = <String>[];
-  List<AppointmentPeriod> exceptionalResult = <AppointmentPeriod>[];
+  List<ReservationPeriod> exceptionalResult = <ReservationPeriod>[];
   int ignoreMinutes;
 
   TimeSlots(
     this.startTime,
     this.closeTime,
-    this.sortedBookedAppointments,
+    this.sortedBookedReservations,
     this.interval, {
     this.ignoreMinutes = 0,
   });
@@ -38,23 +38,23 @@ class TimeSlots {
     closeTime = closeTime.add(Duration(minutes: ignoreMinutes));
 
     /**
-     * ignore if appointment in past
+     * ignore if reservation in past
      * */
     // sortedBookedppointments
     //     .removeWhere((element) => element.finishTime!.isBefore(DateTime.now()));
     bool comparing = true;
 
     /**
-     * updating start and finish time and keep checking each to the appointment,
+     * updating start and finish time and keep checking each to the reservation,
      * unless it's return false then stop checking (depend on conditions in the method),
      * and move to the next loop to just adding
      * */
-    while (comparing && sortedBookedAppointments.isNotEmpty) {
-      comparing = checkWithAppointments();
+    while (comparing && sortedBookedReservations.isNotEmpty) {
+      comparing = checkWithReservations();
     }
 
     /**
-     * if there is no appointment or no need to check with appointments,
+     * if there is no reservation or no need to check with reservations,
      *  keep adding until hit the close time
      *  */
 
@@ -67,30 +67,30 @@ class TimeSlots {
     return result.toSet().toList();
   }
 
-  /// compare time slot to appointments and return if to continue compare next one or not
+  /// compare time slot to reservations and return if to continue compare next one or not
   ///
-  bool checkWithAppointments() {
-    for (BookedAppointment appointment in sortedBookedAppointments) {
+  bool checkWithReservations() {
+    for (BookedReservation reservation in sortedBookedReservations) {
       /**
        * stop when time reach close time
        * */
       if (closeTime.getDifferenceInMinutes(startTime) > interval) {
         bool isFinishBeforeStart = finishTime!.isBeforeInTime(
-          appointment.startTime!,
+          reservation.startTime!,
           ignoreMinutes: ignoreMinutes,
         );
         bool isStartAfterFinish =
-            startTime.isAfterInTime(appointment.finishTime!);
+            startTime.isAfterInTime(reservation.finishTime!);
 
         // for exceptionalTimes
         bool isStartBeforeStartAndLessThanEnough =
             startTime.getDifferenceInMinutes(
-                  appointment.startTime!,
+                  reservation.startTime!,
                 ) <
                 (interval - ignoreMinutes);
 
         /**
-         * case 1 : starting and finishing before appointment
+         * case 1 : starting and finishing before reservation
          * */
         if (isFinishBeforeStart) {
           result.add(DateTimeUtilities.formatDateToHoursMinutes(startTime));
@@ -100,12 +100,12 @@ class TimeSlots {
         }
 
         /**
-         * case 2 :  starting and finishing after appointment
+         * case 2 :  starting and finishing after reservation
          * ( return false to tell there is no need
-         * to continue checking with appointments next time)
+         * to continue checking with reservations next time)
          * */
         if (isStartAfterFinish &&
-            appointment.finishTime!
+            reservation.finishTime!
                 .add(const Duration(minutes: 1))
                 .isBeforeInTime(
                   closeTime,
@@ -113,11 +113,11 @@ class TimeSlots {
                 )) {
           result.add(
             DateTimeUtilities.formatDateToHoursMinutes(
-              appointment.finishTime!,
+              reservation.finishTime!,
             ),
           );
-          startTime = appointment.finishTime!;
-          finishTime = appointment.finishTime!.add(Duration(minutes: interval));
+          startTime = reservation.finishTime!;
+          finishTime = reservation.finishTime!.add(Duration(minutes: interval));
           return false;
         }
 
@@ -125,12 +125,12 @@ class TimeSlots {
          * special case : for saving time can be booked, but it is less than interval
          * **/
         if (isStartBeforeStartAndLessThanEnough) {
-          int localInterval = appointment.startTime!.getDifferenceInMinutes(
+          int localInterval = reservation.startTime!.getDifferenceInMinutes(
             startTime,
           );
           if (localInterval > 0) {
             exceptionalResult.add(
-              AppointmentPeriod(
+              ReservationPeriod(
                 from: startTime,
                 to: startTime.add(Duration(minutes: localInterval)),
                 duration: Duration(minutes: localInterval),
@@ -140,10 +140,10 @@ class TimeSlots {
         }
 
         /**
-         * case 3 : if non of before condition meet continue from appointment's finish time
+         * case 3 : if non of before condition meet continue from reservation's finish time
          * */
 
-        startTime = appointment.finishTime!.add(const Duration(minutes: 1));
+        startTime = reservation.finishTime!.add(const Duration(minutes: 1));
         finishTime = startTime.add(Duration(minutes: interval));
       } else {
         // stop checking next, it will be close !

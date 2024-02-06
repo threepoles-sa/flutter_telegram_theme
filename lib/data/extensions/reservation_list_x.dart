@@ -5,24 +5,24 @@ import 'package:salon_template/data/models/services_package.dart';
 import 'package:salon_template/data/models/user.dart';
 import 'package:salon_template/utilities/date_time_utils.dart';
 
-extension AppointmentListX on List<Reservation> {
+extension ReservationListX on List<Reservation> {
   /// This method responsible to return list separated based on their start time.
   /// Key => String of day.
-  /// Value => appointment starts in this day.
+  /// Value => reservation starts in this day.
   ///
   Map<String, List<Reservation>> groupIntoDays() {
     Map<String, List<Reservation>> daysGroups = <String, List<Reservation>>{};
 
     for (int index = 0; index < length; index++) {
-      final Reservation currentAppointment = this[(length - 1) - index];
+      final Reservation currentReservation = this[(length - 1) - index];
       final String currentDay =
-          DateTimeUtilities.formatDate(currentAppointment.startTime);
+          DateTimeUtilities.formatDate(currentReservation.startTime);
 
-      // Insert appointment to their start time
+      // Insert reservation to their start time
       if (daysGroups.containsKey(currentDay)) {
-        daysGroups[currentDay]?.add(currentAppointment);
+        daysGroups[currentDay]?.add(currentReservation);
       } else {
-        daysGroups[currentDay] = <Reservation>[currentAppointment];
+        daysGroups[currentDay] = <Reservation>[currentReservation];
       }
     }
 
@@ -31,47 +31,47 @@ extension AppointmentListX on List<Reservation> {
       daysGroups.entries.toList()
         ..sort(
           (
-            MapEntry<String, List<Reservation>> appointment1,
-            MapEntry<String, List<Reservation>> appointment2,
+            MapEntry<String, List<Reservation>> reservation1,
+            MapEntry<String, List<Reservation>> reservation2,
           ) =>
-              appointment2.key.compareTo(appointment1.key),
+              reservation2.key.compareTo(reservation1.key),
         ),
     );
   }
 
   /// Filter list based on payment method.
-  /// It returns list of appointments that their payment method is in the [paymentMethods] list.
+  /// It returns list of reservations that their payment method is in the [paymentMethods] list.
   List<Reservation> paymentMethodsFilter(
     List<OrderFilterPaymentMethod> paymentMethods,
   ) =>
       where(
-        (Reservation appointment) => paymentMethods
+        (Reservation reservation) => paymentMethods
             .where(
               (OrderFilterPaymentMethod paymentMethod) =>
-                  paymentMethod.name == appointment.paymentMethod,
+                  paymentMethod.name == reservation.paymentMethod,
             )
             .isNotEmpty,
       ).toList();
 
   /// Filter list based on specialist IDs.
-  /// It returns list of appointments that their specialist ID is in the [specialistsIds] list.
+  /// It returns list of reservations that their specialist ID is in the [specialistsIds] list.
   List<Reservation> specialistFilter(List<String> specialistsIds) => where(
-        (Reservation appointment) =>
-            specialistsIds.any((String id) => id == appointment.specialistId),
+        (Reservation reservation) =>
+            specialistsIds.any((String id) => id == reservation.specialistId),
       ).toList();
 
   /// Filter list based on services.
-  /// It returns list of appointments that their services is in the [servicesIds] list.
+  /// It returns list of reservations that their services is in the [servicesIds] list.
   List<Reservation> servicesFilter(List<String> servicesIds) => where(
-        (Reservation appointment) => appointment.services
+        (Reservation reservation) => reservation.services
             .any((Service element) => servicesIds.contains(element.id)),
       ).toList();
 
   /// Filter list based on services packages.
-  /// It returns list of appointments that their services packages is in the [servicesGroupIds] list.
+  /// It returns list of reservations that their services packages is in the [servicesGroupIds] list.
   List<Reservation> servicesGroupsFilter(List<String> servicesGroupIds) =>
       where(
-        (Reservation appointment) => appointment.servicesPackage.any(
+        (Reservation reservation) => reservation.servicesPackage.any(
           (ServicesPackage element) => servicesGroupIds.contains(element.id),
         ),
       ).toList();
@@ -89,7 +89,7 @@ extension AppointmentListX on List<Reservation> {
     Map<User, Map<String, double>> specialistDetails =
         <User, Map<String, double>>{};
 
-    // If the appointment filter is empty, will insert all specialist with 0 income
+    // If the reservation filter is empty, will insert all specialist with 0 income
     for (final User specialist in specialistList) {
       specialistDetails[specialist] = <String, double>{
         'total': 0,
@@ -98,32 +98,32 @@ extension AppointmentListX on List<Reservation> {
       };
     }
 
-    // If the appointment filter is not empty, will insert the specialist with their income
+    // If the reservation filter is not empty, will insert the specialist with their income
     if (isNotEmpty) {
-      forEach((Reservation appointment) {
-        // Check if the appointment is accepted, if accepted means the appointment is done.
-        if (appointment.isAccepted) {
-          // Get the specialist of the appointment
+      forEach((Reservation reservation) {
+        // Check if the reservation is accepted, if accepted means the reservation is done.
+        if (reservation.isAccepted) {
+          // Get the specialist of the reservation
           User specialist = specialistList
               .where(
-                (User specialist) => specialist.id == appointment.specialistId,
+                (User specialist) => specialist.id == reservation.specialistId,
               )
               .first;
 
           // Add income based on the type of payment either is via credit card, cash or both of them.
           // Add total income.
           specialistDetails[specialist]?['total'] =
-              specialistDetails[specialist]!['total']! + appointment.totalPrice;
+              specialistDetails[specialist]!['total']! + reservation.totalPrice;
 
           // Add total income from credit
           specialistDetails[specialist]!['credit'] =
               specialistDetails[specialist]!['credit']! +
-                  appointment.totalPriceCredit;
+                  reservation.totalPriceCredit;
 
           // Add total income from credit
           specialistDetails[specialist]!['cash'] =
               specialistDetails[specialist]!['cash']! +
-                  appointment.totalPriceCash;
+                  reservation.totalPriceCash;
         }
       });
     }

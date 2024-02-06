@@ -4,10 +4,10 @@ import 'package:salon_template/data/models/filter_data.dart';
 import 'package:salon_template/data/models/reservation.dart';
 
 class ReservationRepository extends AbstractRepository {
-  final String appointmentEndpoint = Endpoints.appointments;
-  final String appointmentCreate = '${Endpoints.appointments}/create';
-  final String appointmentAccept = '${Endpoints.appointments}/accept';
-  final String appointmentCancel = '${Endpoints.appointments}/cancel';
+  final String reservationEndpoint = Endpoints.reservations;
+  final String reservationCreate = '${Endpoints.reservations}/create';
+  final String reservationAccept = '${Endpoints.reservations}/accept';
+  final String reservationCancel = '${Endpoints.reservations}/cancel';
 
   ReservationRepository({
     required super.apiBaseHelper,
@@ -16,16 +16,16 @@ class ReservationRepository extends AbstractRepository {
     required super.salonId,
   });
 
-  /// Returns a list of appointments for the current user either is a specialist or a user.
-  /// - [appointmentFilter] is an optional parameter to filter the appointments.
+  /// Returns a list of reservations for the current user either is a specialist or a user.
+  /// - [reservationFilter] is an optional parameter to filter the reservations.
   ///
-  Future<Either<ApiException, List<Reservation>>> getAppointment({
-    FilterData? appointmentFilter,
+  Future<Either<ApiException, List<Reservation>>> getReservation({
+    FilterData? reservationFilter,
   }) async {
     try {
-      final List<Reservation> appointments = <Reservation>[];
+      final List<Reservation> reservations = <Reservation>[];
       final Map<String, dynamic> response = await apiBaseHelper.get(
-        appointmentEndpoint,
+        reservationEndpoint,
         queryParameters: <String, dynamic>{
           'salon_id': salonId,
           'is_specialist': isUserSpecialist,
@@ -37,30 +37,30 @@ class ReservationRepository extends AbstractRepository {
 
       if (response['data'] != null) {
         for (final Map<String, dynamic> item in response['data']) {
-          appointments.add(Reservation.fromMap(item));
+          reservations.add(Reservation.fromMap(item));
         }
       }
-      return Right<ApiException, List<Reservation>>(appointments);
+      return Right<ApiException, List<Reservation>>(reservations);
     } on ApiException catch (error) {
       return Left<ApiException, List<Reservation>>(error);
     } catch (error) {
       return Left<ApiException, List<Reservation>>(
-        UnknownException(message: error.toString(), url: appointmentEndpoint),
+        UnknownException(message: error.toString(), url: reservationEndpoint),
       );
     }
   }
 
-  /// Book new appointment.
-  /// - [appointment] is the appointment to be booked.
+  /// Book new reservation.
+  /// - [reservation] is the reservation to be booked.
   ///
-  /// Returns the id of the appointment.
-  Future<Either<ApiException, int>> bookAppointment(
-    Reservation appointment,
+  /// Returns the id of the reservation.
+  Future<Either<ApiException, int>> bookReservation(
+    Reservation reservation,
   ) async {
     try {
       final dynamic response = await apiBaseHelper.post(
-        endpoint: appointmentCreate,
-        body: appointment.toJson(),
+        endpoint: reservationCreate,
+        body: reservation.toJson(),
       );
 
       if (response['data'] != null) {
@@ -72,21 +72,21 @@ class ReservationRepository extends AbstractRepository {
       return Left<ApiException, int>(error);
     } catch (error) {
       return Left<ApiException, int>(
-        UnknownException(message: error.toString(), url: appointmentEndpoint),
+        UnknownException(message: error.toString(), url: reservationEndpoint),
       );
     }
   }
 
-  /// Accept appointment.
-  /// - [appointmentId] is the id of the appointment to be accepted.
-  Future<Either<ApiException, void>> acceptAppointment(
-    String appointmentId,
+  /// Accept reservation.
+  /// - [reservationId] is the id of the reservation to be accepted.
+  Future<Either<ApiException, void>> acceptReservation(
+    String reservationId,
   ) async {
     try {
       await apiBaseHelper.put(
-        endpoint: appointmentEndpoint,
+        endpoint: reservationEndpoint,
         body: <String, dynamic>{
-          'appointment_id': appointmentId,
+          'reservation_id': reservationId,
         },
       );
       return const Right<ApiException, void>(null);
@@ -94,21 +94,21 @@ class ReservationRepository extends AbstractRepository {
       return Left<ApiException, void>(error);
     } catch (error) {
       return Left<ApiException, void>(
-        UnknownException(message: error.toString(), url: appointmentEndpoint),
+        UnknownException(message: error.toString(), url: reservationEndpoint),
       );
     }
   }
 
-  /// Cancel appointment.
-  /// - [appointmentId] is the id of the appointment to be cancelled.
-  Future<Either<ApiException, void>> cancelAppointment(
-    String appointmentId,
+  /// Cancel reservation.
+  /// - [reservationId] is the id of the reservation to be cancelled.
+  Future<Either<ApiException, void>> cancelReservation(
+    String reservationId,
   ) async {
     try {
       await apiBaseHelper.put(
-        endpoint: appointmentEndpoint,
+        endpoint: reservationEndpoint,
         body: <String, dynamic>{
-          'appointment_id': appointmentId,
+          'reservation_id': reservationId,
         },
       );
       return const Right<ApiException, void>(null);
@@ -116,21 +116,21 @@ class ReservationRepository extends AbstractRepository {
       return Left<ApiException, void>(error);
     } catch (error) {
       return Left<ApiException, void>(
-        UnknownException(message: error.toString(), url: appointmentEndpoint),
+        UnknownException(message: error.toString(), url: reservationEndpoint),
       );
     }
   }
 
-  /// Confirm appointment.
-  /// - [appointmentId] is the id of the appointment to be confirmed.
-  Future<Either<ApiException, void>> confirmAppointment(
-    String appointmentId,
+  /// Confirm reservation.
+  /// - [reservationId] is the id of the reservation to be confirmed.
+  Future<Either<ApiException, void>> confirmReservation(
+    String reservationId,
   ) async {
     try {
       await apiBaseHelper.put(
-        endpoint: appointmentEndpoint,
+        endpoint: reservationEndpoint,
         body: <String, dynamic>{
-          'appointment_id': appointmentId,
+          'reservation_id': reservationId,
         },
       );
       return const Right<ApiException, void>(null);
@@ -138,7 +138,7 @@ class ReservationRepository extends AbstractRepository {
       return Left<ApiException, void>(error);
     } catch (error) {
       return Left<ApiException, void>(
-        UnknownException(message: error.toString(), url: appointmentEndpoint),
+        UnknownException(message: error.toString(), url: reservationEndpoint),
       );
     }
   }
@@ -163,7 +163,7 @@ class ReservationRepository extends AbstractRepository {
         return Left<ApiException, Client>(
           NotFoundException(
             message: 'Client not found',
-            url: appointmentEndpoint,
+            url: reservationEndpoint,
           ),
         );
       }
@@ -171,7 +171,7 @@ class ReservationRepository extends AbstractRepository {
       return Left<ApiException, Client>(error);
     } catch (error) {
       return Left<ApiException, Client>(
-        UnknownException(message: error.toString(), url: appointmentEndpoint),
+        UnknownException(message: error.toString(), url: reservationEndpoint),
       );
     }
   }

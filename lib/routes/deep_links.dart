@@ -39,5 +39,5 @@ final class DeepLinks {
   // * App links              *
   // **************************
   static const String placePicker = '/place_picker';
-  static const String appointmentsHistory = '/appointments_history';
+  static const String reservationsHistory = '/reservations_history';
 }

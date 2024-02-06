@@ -7,10 +7,10 @@ import 'package:salon_template/data/models/services_package.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/utilities/date_time_utils.dart';
 
-class AppointmentDetails extends StatelessWidget {
-  final Reservation appointment;
+class ReservationDetails extends StatelessWidget {
+  final Reservation reservation;
 
-  const AppointmentDetails({required this.appointment, super.key});
+  const ReservationDetails({required this.reservation, super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -27,7 +27,7 @@ class AppointmentDetails extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
-          // Appointment time
+          // Reservation time
           verticalSpace,
           Text(
             LocaleKeys.time.tr(),
@@ -35,21 +35,21 @@ class AppointmentDetails extends StatelessWidget {
           ),
           verticalSpace,
           Text(
-            '${LocaleKeys.start_date.tr()}: ${DateTimeUtilities.formatDate(appointment.startTime)}',
+            '${LocaleKeys.start_date.tr()}: ${DateTimeUtilities.formatDate(reservation.startTime)}',
             style: textBodyStyle,
           ),
           verticalSpace,
           Text(
             '${LocaleKeys.start_time.tr()}: ${DateTimeUtilities.formatDateToTime(
-              date: appointment.startTime,
+              date: reservation.startTime,
             )}',
             style: textBodyStyle,
           ),
 
           // All services
           verticalSpace,
-          if (appointment.servicesPackage.isNotEmpty &&
-              appointment.services.isNotEmpty)
+          if (reservation.servicesPackage.isNotEmpty &&
+              reservation.services.isNotEmpty)
             Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -62,7 +62,7 @@ class AppointmentDetails extends StatelessWidget {
                 ),
                 // Services packages
                 for (ServicesPackage servicesGroup
-                    in appointment.servicesPackage)
+                    in reservation.servicesPackage)
                   Column(
                     children: <Widget>[
                       verticalSpace,
@@ -74,7 +74,7 @@ class AppointmentDetails extends StatelessWidget {
                   ),
 
                 // Services
-                for (Service service in appointment.services)
+                for (Service service in reservation.services)
                   Column(
                     children: <Widget>[
                       verticalSpace,
@@ -89,7 +89,7 @@ class AppointmentDetails extends StatelessWidget {
               ],
             ),
 
-          // Appointment cost
+          // Reservation cost
           verticalSpace,
           Text(
             LocaleKeys.cost.tr(),
@@ -97,15 +97,15 @@ class AppointmentDetails extends StatelessWidget {
           ),
           verticalSpace,
           Text(
-            '${LocaleKeys.total.tr()}: ${appointment.totalPrice.toCurrency} ${LocaleKeys.sar.tr()}',
+            '${LocaleKeys.total.tr()}: ${reservation.totalPrice.toCurrency} ${LocaleKeys.sar.tr()}',
             style: textBodyStyle,
           ),
           verticalSpace,
-          if (appointment.discount > 0)
+          if (reservation.discount > 0)
             Column(
               children: <Widget>[
                 Text(
-                  '${LocaleKeys.discount.tr()}: ${appointment.discount.toCurrency} ${LocaleKeys.sar.tr()}',
+                  '${LocaleKeys.discount.tr()}: ${reservation.discount.toCurrency} ${LocaleKeys.sar.tr()}',
                   style: textBodyStyle,
                 ),
                 verticalSpace,

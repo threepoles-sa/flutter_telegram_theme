@@ -1,7 +1,7 @@
 /*
-* This file contains the code for generating a PDF invoice for an appointment.
+* This file contains the code for generating a PDF invoice for an reservation.
 * It includes functions for building the content of the invoice and saving the PDF file.
-* The invoice includes information such as salon name, appointment number, specialist name, appointment date and time, services provided, financial information (actual price, discount, total cash and credit, tax, total price), and the name of the appointment creator.
+* The invoice includes information such as salon name, reservation number, specialist name, reservation date and time, services provided, financial information (actual price, discount, total cash and credit, tax, total price), and the name of the reservation creator.
 * The generated PDF file can be previewed and downloaded.
 */
 
@@ -99,7 +99,7 @@ class InvoiceHelper {
   /// It takes the [context] and the [invoiceData] as parameters.
   /// The [invoiceData] contains the information needed to build the invoice.
   ///
-  Future<void> buildPdfAppointmentContent(
+  Future<void> buildPdfReservationContent(
     BuildContext context, {
     required InvoiceData invoiceData,
   }) async {
@@ -112,14 +112,14 @@ class InvoiceHelper {
     ];
     int servicesCounter = 1;
     final List<List<dynamic>> servicesRows = <List<dynamic>>[
-      ...invoiceData.appointment.servicesPackage.map(
+      ...invoiceData.reservation.servicesPackage.map(
         (ServicesPackage servicePackage) => <dynamic>[
           servicePackage.price.toString(),
           servicePackage.nameAr,
           (servicesCounter++).toString(),
         ],
       ),
-      ...invoiceData.appointment.services.map(
+      ...invoiceData.reservation.services.map(
         (Service service) => <dynamic>[
           service.price.toString(),
           service.nameAr,
@@ -156,7 +156,7 @@ class InvoiceHelper {
             crossAxisAlignment: pw.CrossAxisAlignment.start,
             mainAxisSize: pw.MainAxisSize.max,
             children: <pw.Widget>[
-              // Header (Salon name & appointment number)
+              // Header (Salon name & reservation number)
               pw.Row(
                 mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
                 crossAxisAlignment: pw.CrossAxisAlignment.start,
@@ -168,7 +168,7 @@ class InvoiceHelper {
                         style: textStyle.copyWith(fontSize: 16),
                       ),
                       pw.Text(
-                        invoiceData.appointment.reservationId.toString(),
+                        invoiceData.reservation.reservationId.toString(),
                         style: textStyle.copyWith(fontSize: 16),
                       ),
                     ],
@@ -188,7 +188,7 @@ class InvoiceHelper {
               horizontalLine.build(context),
               verticalSpace,
 
-              // Specialist date && appointment time
+              // Specialist date && reservation time
               pw.Padding(
                 padding: const pw.EdgeInsets.only(bottom: 6),
                 child: pw.Text(
@@ -203,11 +203,11 @@ class InvoiceHelper {
               pw.Row(
                 children: <pw.Widget>[
                   pw.Text(
-                    ' - ${DateTimeUtilities.formatDate(invoiceData.appointment.finishTime)}',
+                    ' - ${DateTimeUtilities.formatDate(invoiceData.reservation.finishTime)}',
                     style: textStyle,
                   ),
                   pw.Text(
-                    '${DateTimeUtilities.formatDateToTime(date: invoiceData.appointment.finishTime, onlyAr: true)} ',
+                    '${DateTimeUtilities.formatDateToTime(date: invoiceData.reservation.finishTime, onlyAr: true)} ',
                     style: textStyle,
                   ),
                 ],
@@ -264,7 +264,7 @@ class InvoiceHelper {
                           pw.Expanded(
                             flex: 2,
                             child: pw.Text(
-                              invoiceData.appointment.actualPrice.toCurrency,
+                              invoiceData.reservation.actualPrice.toCurrency,
                               style: financialTextStyle,
                             ),
                           ),
@@ -273,7 +273,7 @@ class InvoiceHelper {
                       smallVerticalSpace,
 
                       // Discount
-                      if (invoiceData.appointment.discount < 0) ...<pw.Widget>[
+                      if (invoiceData.reservation.discount < 0) ...<pw.Widget>[
                         pw.Row(
                           mainAxisAlignment: pw.MainAxisAlignment.start,
                           mainAxisSize: pw.MainAxisSize.max,
@@ -288,7 +288,7 @@ class InvoiceHelper {
                             pw.Expanded(
                               flex: 2,
                               child: pw.Text(
-                                (invoiceData.appointment.discount * -1)
+                                (invoiceData.reservation.discount * -1)
                                     .toCurrency,
                                 style: financialTextStyle,
                               ),
@@ -299,7 +299,7 @@ class InvoiceHelper {
                       ],
 
                       // Total cash and credit
-                      if (invoiceData.appointment.paymentMethod ==
+                      if (invoiceData.reservation.paymentMethod ==
                           OrderFilterPaymentMethod
                               .cash_and_credit.name) ...<pw.Widget>[
                         pw.Row(
@@ -317,7 +317,7 @@ class InvoiceHelper {
                               flex: 2,
                               child: pw.Text(
                                 invoiceData
-                                    .appointment.totalPriceCredit.toCurrency,
+                                    .reservation.totalPriceCredit.toCurrency,
                                 style: financialTextStyle,
                               ),
                             ),
@@ -339,7 +339,7 @@ class InvoiceHelper {
                               flex: 2,
                               child: pw.Text(
                                 invoiceData
-                                    .appointment.totalPriceCash.toCurrency,
+                                    .reservation.totalPriceCash.toCurrency,
                                 style: financialTextStyle,
                               ),
                             ),
@@ -356,15 +356,15 @@ class InvoiceHelper {
                           pw.Expanded(
                             flex: 4,
                             child: pw.Text(
-                              'الضريبة : (%${invoiceData.appointment.tax * 100})',
+                              'الضريبة : (%${invoiceData.reservation.tax * 100})',
                               style: financialTextStyle,
                             ),
                           ),
                           pw.Expanded(
                             flex: 2,
                             child: pw.Text(
-                              (invoiceData.appointment.totalPrice *
-                                      invoiceData.appointment.tax)
+                              (invoiceData.reservation.totalPrice *
+                                      invoiceData.reservation.tax)
                                   .toCurrency,
                               style: financialTextStyle,
                             ),
@@ -388,7 +388,7 @@ class InvoiceHelper {
                           pw.Expanded(
                             flex: 2,
                             child: pw.Text(
-                              invoiceData.appointment.totalPrice.toCurrency,
+                              invoiceData.reservation.totalPrice.toCurrency,
                               style: financialTextStyle,
                             ),
                           ),
@@ -403,7 +403,7 @@ class InvoiceHelper {
               horizontalLine.build(context),
               verticalSpace,
 
-              // Name of appointment creator
+              // Name of reservation creator
               pw.Text(
                 'أنشئ بواسطة: ${invoiceData.creatorName}',
                 style: textStyle,
@@ -429,7 +429,7 @@ class InvoiceHelper {
           IconButton(
             onPressed: () async => DeviceHelper.saveDocumentToLocal(
               fileBytes: pdfByte,
-              fileName: 'invoice_${invoiceData.appointment.reservationId}',
+              fileName: 'invoice_${invoiceData.reservation.reservationId}',
               onSuccess: () {
                 CustomSnackBar.successful(
                   context,
@@ -560,7 +560,7 @@ class InvoiceHelper {
             ),
             onPressed: () async => DeviceHelper.saveDocumentToLocal(
               fileBytes: pdfByte,
-              fileName: 'invoice_${invoiceData.appointment.reservationId}',
+              fileName: 'invoice_${invoiceData.reservation.reservationId}',
               onSuccess: () {
                 CustomSnackBar.successful(
                   context,
@@ -614,14 +614,14 @@ class InvoiceHelper {
             '#',
           ];
     final List<List<dynamic>> servicesRows = <List<dynamic>>[
-      ...invoiceData.appointment.servicesPackage.map(
+      ...invoiceData.reservation.servicesPackage.map(
         (ServicesPackage servicePackage) => <dynamic>[
           servicePackage.price.toString(),
           servicePackage.nameAr,
           (servicesCounter++).toString(),
         ],
       ),
-      ...invoiceData.appointment.services.map(
+      ...invoiceData.reservation.services.map(
         (Service service) => <dynamic>[
           service.price.toString(),
           service.nameAr,
@@ -879,20 +879,20 @@ class InvoiceHelper {
   ///
   /// Available keys:
   /// - salon_name: The name of the salon.
-  /// - creator_name: The name of the appointment creator.
-  /// - appointment_id: The id of the appointment.
+  /// - creator_name: The name of the reservation creator.
+  /// - reservation_id: The id of the reservation.
   /// - specialist_name: The name of the specialist.
-  /// - finish_date: The date of the appointment.
-  /// - finish_time: The time of the appointment.
-  /// - finish_date_and_time: The date and time of the appointment.
-  /// - actual_price: The final price of the appointment.
-  /// - discount: The discount of the appointment.
-  /// - total_price: The total price of the appointment.
-  /// - total_price_cash: The total price of the appointment paid in cash.
-  /// - total_price_credit: The total price of the appointment paid by credit card.
-  /// - tax: The tax of the appointment.
-  /// - tax_percentage: The tax percentage of the appointment.
-  /// - payment_method: The payment method of the appointment.
+  /// - finish_date: The date of the reservation.
+  /// - finish_time: The time of the reservation.
+  /// - finish_date_and_time: The date and time of the reservation.
+  /// - actual_price: The final price of the reservation.
+  /// - discount: The discount of the reservation.
+  /// - total_price: The total price of the reservation.
+  /// - total_price_cash: The total price of the reservation paid in cash.
+  /// - total_price_credit: The total price of the reservation paid by credit card.
+  /// - tax: The tax of the reservation.
+  /// - tax_percentage: The tax percentage of the reservation.
+  /// - payment_method: The payment method of the reservation.
   ///
   /// The function is used to retrieve the values of the invoice template. If the key is not found, it returns null.
   ///
@@ -904,39 +904,39 @@ class InvoiceHelper {
         return invoiceData.salonName;
       case 'creator_name':
         return invoiceData.creatorName;
-      case 'appointment_id':
-        return invoiceData.appointment.reservationId.toString();
+      case 'reservation_id':
+        return invoiceData.reservation.reservationId.toString();
       case 'specialist_name':
         return invoiceData.user.name;
       case 'finish_date':
-        return DateTimeUtilities.formatDate(invoiceData.appointment.finishTime);
+        return DateTimeUtilities.formatDate(invoiceData.reservation.finishTime);
       case 'finish_time':
         return DateTimeUtilities.formatDateToTime(
-          date: invoiceData.appointment.finishTime,
+          date: invoiceData.reservation.finishTime,
           onlyAr: true,
         );
 
       case 'finish_date_and_time':
         return DateTimeUtilities.formatDateWithTime(
-          date: invoiceData.appointment.finishTime,
+          date: invoiceData.reservation.finishTime,
           onlyAr: true,
         );
       case 'actual_price':
-        return invoiceData.appointment.actualPrice.toCurrency;
+        return invoiceData.reservation.actualPrice.toCurrency;
       case 'discount':
-        return invoiceData.appointment.discount.toCurrency;
+        return invoiceData.reservation.discount.toCurrency;
       case 'total_price':
-        return invoiceData.appointment.totalPrice.toCurrency;
+        return invoiceData.reservation.totalPrice.toCurrency;
       case 'total_price_cash':
-        return invoiceData.appointment.totalPriceCash.toCurrency;
+        return invoiceData.reservation.totalPriceCash.toCurrency;
       case 'total_price_credit':
-        return invoiceData.appointment.totalPriceCredit.toCurrency;
+        return invoiceData.reservation.totalPriceCredit.toCurrency;
       case 'tax':
-        return invoiceData.appointment.tax.toCurrency;
+        return invoiceData.reservation.tax.toCurrency;
       case 'tax_percentage':
-        return (invoiceData.appointment.tax * 100).toString();
+        return (invoiceData.reservation.tax * 100).toString();
       case 'payment_method':
-        return invoiceData.appointment.paymentMethod;
+        return invoiceData.reservation.paymentMethod;
       default:
         return null;
     }
