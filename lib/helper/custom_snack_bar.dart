@@ -1,3 +1,4 @@
+import 'package:auto_size_text/auto_size_text.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:salon_template/constants/app_constants.dart';
@@ -39,11 +40,14 @@ final class CustomSnackBar {
               padding: const EdgeInsetsDirectional.only(end: 16),
               child: icon,
             ),
-          Text(
-            message,
-            style: context.textTheme.titleLarge?.copyWith(
-              color: borderColor,
-              fontWeight: FontWeight.w500,
+          Expanded(
+            child: AutoSizeText(
+              message,
+              maxLines: 3,
+              style: context.textTheme.titleLarge?.copyWith(
+                color: borderColor,
+                fontWeight: FontWeight.w500,
+              ),
             ),
           ),
         ],

@@ -1,12 +1,13 @@
 import 'package:auto_route/annotations.dart';
 import 'package:cached_network_image/cached_network_image.dart';
-import 'package:easy_localization/easy_localization.dart';
+import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/extensions/date_time_x.dart';
 import 'package:salon_template/data/extensions/double_x.dart';
+import 'package:salon_template/data/extensions/string_extension.dart';
 import 'package:salon_template/data/models/abstracts/abstract_service.dart';
 import 'package:salon_template/data/models/reservation.dart';
 import 'package:salon_template/data/models/service.dart';
@@ -261,6 +262,38 @@ class ReservationDetailsView extends StatelessWidget {
                       ),
                     ),
                   ),
+                  kVerticalSpace,
+
+                  // Clint details (if available)
+                  if (state.reservation.clientName != null &&
+                      state.reservation.clientPhoneNumber != null)
+                    InfoCard(
+                      bodyPadding: EdgeInsets.zero,
+                      title: Text(LocaleKeys.clint.tr()),
+                      body: Column(
+                        children: <Widget>[
+                          // Reservation number
+                          if (state.reservation.clientName != null)
+                            SimpleTableRow(
+                              title: LocaleKeys.name.tr(),
+                              value: '${state.reservation.clientName}',
+                            ),
+
+                          // Reservation date and time
+                          if (state.reservation.clientPhoneNumber != null)
+                            SimpleTableRow(
+                              title: LocaleKeys.phone_number.tr(),
+                              valueWidget: Text(
+                                state.reservation.clientPhoneNumber
+                                        ?.formatPhoneNumber ??
+                                    '',
+                                textDirection: TextDirection.ltr,
+                              ),
+                              isDark: state.reservation.clientName != null,
+                            ),
+                        ],
+                      ),
+                    ),
                   kVerticalSpace,
 
                   // Services

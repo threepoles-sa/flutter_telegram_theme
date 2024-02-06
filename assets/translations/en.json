@@ -583,5 +583,9 @@
   "services_and_packages_slash": "Services/packages",
   "reservation_number": "Reservation number",
   "reservation_date": "Reservation date",
-  "amount_paid": "Amount paid"
+  "amount_paid": "Amount paid",
+  "clint": "Client",
+  "please_fill_out_the_form": "Please fill out the form",
+  "reservation_added": "Reservation added",
+  "reservation_confirmed": "Reservation confirmed"
 }

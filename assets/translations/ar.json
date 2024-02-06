@@ -583,5 +583,9 @@
   "services_and_packages_slash": "الخدمات/الباقات",
   "reservation_number": "رقم الحجز",
   "reservation_date": "تاريخ الحجز",
-  "amount_paid": "المبلغ المدفوع"
+  "amount_paid": "المبلغ المدفوع",
+  "clint": "العميل",
+  "please_fill_out_the_form": "الرجاء ملء النموذج",
+  "reservation_added": "تمت إضافة الحجز",
+  "reservation_confirmed": "تم تأكيد الحجز"
 }

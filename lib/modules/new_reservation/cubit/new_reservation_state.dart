@@ -4,7 +4,7 @@ class NewReservationState extends Equatable {
   final RequestStatus moduleStatus;
   final RequestStatus requestStatus;
   final DateTime selectedTime;
-  final User? selectedUser;
+  final BigInt? selectedSpecialistId;
   final List<Service> selectedServices;
   final List<ServicesPackage> selectedServicesPackages;
   final bool isClintDataEnabled;
@@ -23,7 +23,7 @@ class NewReservationState extends Equatable {
     required this.selectedTime,
     this.moduleStatus = RequestStatus.initial,
     this.requestStatus = RequestStatus.initial,
-    this.selectedUser,
+    this.selectedSpecialistId,
     this.selectedServices = const <Service>[],
     this.selectedServicesPackages = const <ServicesPackage>[],
     this.client,
@@ -38,7 +38,7 @@ class NewReservationState extends Equatable {
     RequestStatus? moduleStatus,
     RequestStatus? requestStatus,
     DateTime? selectedTime,
-    User? selectedUser,
+    BigInt? selectedSpecialistId,
     List<Service>? selectedServices,
     List<ServicesPackage>? selectedServicesPackages,
     Client? client,
@@ -52,7 +52,7 @@ class NewReservationState extends Equatable {
         moduleStatus: moduleStatus ?? this.moduleStatus,
         requestStatus: requestStatus ?? this.requestStatus,
         selectedTime: selectedTime ?? this.selectedTime,
-        selectedUser: selectedUser ?? this.selectedUser,
+        selectedSpecialistId: selectedSpecialistId ?? this.selectedSpecialistId,
         selectedServices: selectedServices ?? this.selectedServices,
         selectedServicesPackages:
             selectedServicesPackages ?? this.selectedServicesPackages,
@@ -70,7 +70,7 @@ class NewReservationState extends Equatable {
         moduleStatus,
         requestStatus,
         selectedTime,
-        selectedUser,
+        selectedSpecialistId,
         selectedServices,
         selectedServicesPackages,
         client,

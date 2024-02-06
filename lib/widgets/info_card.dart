@@ -22,6 +22,7 @@ class InfoCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Material(
         elevation: 0,
+        color: kTransparent,
         child: Container(
           margin: margin,
           decoration: kContainerDecoration,

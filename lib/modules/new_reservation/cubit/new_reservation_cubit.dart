@@ -1,7 +1,9 @@
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:salon_template/data/extensions/date_time_x.dart';
 import 'package:salon_template/data/models/client.dart';
 import 'package:salon_template/data/models/request_status.dart';
+import 'package:salon_template/data/models/reservation.dart';
 import 'package:salon_template/data/models/service.dart';
 import 'package:salon_template/data/models/services_package.dart';
 import 'package:salon_template/data/models/user.dart';
@@ -16,11 +18,26 @@ class NewReservationCubit extends Cubit<NewReservationState> {
 
   NewReservationCubit(
     this._reservationRepository,
-    this._servicesRepository,
-  ) : super(
+    this._servicesRepository, {
+    Reservation? reservation,
+  }) : super(
           NewReservationState(
             moduleStatus: RequestStatus.loading,
-            selectedTime: DateTime.now(),
+            selectedTime: reservation?.startTime ?? DateTime.now(),
+            selectedSpecialistId: reservation?.specialistId,
+            selectedServices: reservation?.services ?? <Service>[],
+            selectedServicesPackages:
+                reservation?.servicesPackage ?? <ServicesPackage>[],
+            client: reservation?.clientName != null &&
+                    reservation?.clientPhoneNumber != null
+                ? Client(
+                    name: reservation?.clientName,
+                    phoneNumber: reservation?.clientPhoneNumber,
+                  )
+                : null,
+            isDone: reservation?.startTime.isPast ?? true,
+            isClintDataEnabled: reservation?.clientName != null &&
+                reservation?.clientPhoneNumber != null,
           ),
         );
 
@@ -238,6 +255,21 @@ class NewReservationCubit extends Cubit<NewReservationState> {
         phoneNumber: '123456789',
         nationality: 'EG',
       ),
+      User(
+        id: BigInt.from(4),
+        name: 'User4',
+        phoneNumber: '1234567890',
+      ),
+      User(
+        id: BigInt.from(5),
+        name: 'User5',
+        phoneNumber: '1234567890',
+      ),
+      User(
+        id: BigInt.from(6),
+        name: 'User6',
+        phoneNumber: '1234567890',
+      ),
     ];
 
     emit(
@@ -280,9 +312,9 @@ class NewReservationCubit extends Cubit<NewReservationState> {
       );
 
   /// Update [state.selectedSpecialist] with the given [specialist].
-  void onSelectSpecialist(User specialist) => validateForm(
+  void onSelectSpecialist(BigInt specialistId) => validateForm(
         state.copyWith(
-          selectedUser: specialist,
+          selectedSpecialistId: specialistId,
         ),
       );
 
@@ -305,7 +337,7 @@ class NewReservationCubit extends Cubit<NewReservationState> {
     bool isValid = true;
     final NewReservationState state = customState ?? this.state;
 
-    if (state.selectedUser == null) {
+    if (state.selectedSpecialistId == null) {
       isValid = false;
     }
 

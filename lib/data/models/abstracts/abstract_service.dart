@@ -8,6 +8,7 @@ abstract class AbstractService {
   int orderCount;
   int order;
   String? imgUrl;
+  String? description;
 
   AbstractService({
     required this.id,
@@ -19,6 +20,7 @@ abstract class AbstractService {
     this.deleted = false,
     this.order = -1, // -1 means unordered
     this.imgUrl,
+    this.description,
   });
 
   String getName(String languageLocale) => languageLocale == 'ar'

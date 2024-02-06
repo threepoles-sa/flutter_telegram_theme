@@ -22,14 +22,7 @@ class SimpleTableRow extends StatelessWidget {
     this.valueWidget,
     super.key,
     this.isDark = false,
-  })  : assert(
-          (title != null || titleWidget != null),
-          'title or titleWidget must be provided',
-        ),
-        assert(
-          (value != null || valueWidget != null),
-          'value or valueWidget must be provided',
-        );
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -37,26 +30,29 @@ class SimpleTableRow extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(12),
       color: isDark ? kWhiteColor100 : kWhiteColor,
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: <Widget>[
-          titleWidget ??
-              Text(
-                title ?? '',
-                style: textTheme.titleMedium?.copyWith(
-                  color: kDarkWhiteColor500,
-                  fontWeight: FontWeight.w400,
+      child: DefaultTextStyle(
+        style: textTheme.titleMedium?.copyWith(
+              color: kDarkWhiteColor500,
+              fontWeight: FontWeight.w400,
+            ) ??
+            const TextStyle(
+              color: kDarkWhiteColor500,
+              fontWeight: FontWeight.w400,
+              fontSize: 16,
+            ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: <Widget>[
+            titleWidget ??
+                Text(
+                  title ?? '',
                 ),
-              ),
-          valueWidget ??
-              Text(
-                value ?? '',
-                style: textTheme.titleMedium?.copyWith(
-                  color: kDarkWhiteColor500,
-                  fontWeight: FontWeight.w400,
+            valueWidget ??
+                Text(
+                  value ?? '',
                 ),
-              ),
-        ],
+          ],
+        ),
       ),
     );
   }

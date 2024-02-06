@@ -27,7 +27,11 @@ class ServiceListTile extends StatelessWidget {
       behavior: HitTestBehavior.opaque,
       onTap: onTap,
       child: ListTile(
-        contentPadding: const EdgeInsets.all(0),
+        shape: const RoundedRectangleBorder(
+          side: BorderSide.none,
+          borderRadius: BorderRadius.zero,
+        ),
+        contentPadding: EdgeInsets.zero,
         title: Row(
           children: <Widget>[
             Checkbox(
@@ -65,6 +69,12 @@ class ServiceListTile extends StatelessWidget {
               style: textTheme.bodyLarge,
             ),
           ],
+        ),
+        subtitle: Text(
+          service.description ?? '',
+          style: textTheme.bodySmall?.copyWith(
+            color: kDarkWhiteColor500,
+          ),
         ),
         trailing: Text(
           '${service.price.toCurrency} ${LocaleKeys.sar.tr()}',

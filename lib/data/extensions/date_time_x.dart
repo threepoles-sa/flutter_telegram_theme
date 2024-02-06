@@ -156,4 +156,7 @@ extension DateTimeX on DateTime {
       GetIt.I<AppServices>().userPreferences.dateFormat,
     );
   }
+
+  /// Returns `true` if the current [DateTime] is in the past.
+  bool get isPast => isBeforeInTime(DateTime.now());
 }

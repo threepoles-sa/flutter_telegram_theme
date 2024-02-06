@@ -71,6 +71,7 @@ dependencies:
   dotted_border: ^2.1.0
   syncfusion_flutter_datepicker: ^24.2.3
   fl_chart: ^0.66.1
+  auto_size_text: ^3.0.0
 
   
   # Networking Libraries

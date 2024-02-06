@@ -567,6 +567,8 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
                 active: true,
                 isAccepted: true,
                 isDeleted: false,
+                clientName: 'clientName',
+                clientPhoneNumber: '966123456789',
                 services: <Service>[
                   Service(
                     serviceTypeId: 'serviceTypeId',
