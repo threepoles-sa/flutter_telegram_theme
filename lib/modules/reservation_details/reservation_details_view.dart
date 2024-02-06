@@ -176,7 +176,7 @@ class ReservationDetailsView extends StatelessWidget {
                         SimpleTableRow(
                           title: LocaleKeys.reservation_date.tr(),
                           value:
-                              '${DateTimeUtilities.getWeekDayNameFromIndex(weekDay: state.reservation.startTime.weekday, languageCode: languageCode)} ${state.reservation.startTime.formatDate()} | ${state.reservation.startTime.formatTime()}',
+                              '${DateTimeUtilities.getWeekDayNameFromIndex(weekDay: state.reservation.startTime.weekday, languageCode: languageCode)} ${state.reservation.startTime.formatDate()} | ${state.reservation.startTime.formatDateToTime()}',
                           isDark: true,
                         ),
 
@@ -184,7 +184,7 @@ class ReservationDetailsView extends StatelessWidget {
                         SimpleTableRow(
                           title: LocaleKeys.created_at.tr(),
                           value:
-                              '${DateTimeUtilities.getWeekDayNameFromIndex(weekDay: state.reservation.startTime.weekday, languageCode: languageCode)} ${state.reservation.timeCreated.formatDate()} | ${state.reservation.timeCreated.formatTime()}',
+                              '${DateTimeUtilities.getWeekDayNameFromIndex(weekDay: state.reservation.startTime.weekday, languageCode: languageCode)} ${state.reservation.timeCreated.formatDate()} | ${state.reservation.timeCreated.formatDateToTime()}',
                         ),
 
                         // Reservation status

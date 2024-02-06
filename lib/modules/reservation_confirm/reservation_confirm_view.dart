@@ -98,7 +98,7 @@ class ReservationConfirmView extends StatelessWidget {
                                   ),
                                   Text(
                                     reservation.startTime
-                                        .formatTime(languageCode: languageCode),
+                                        .formatDateToTime(),
                                     style: textTheme.bodyLarge?.copyWith(
                                       color: kGrayColor500,
                                     ),
