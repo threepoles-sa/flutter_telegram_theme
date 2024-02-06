@@ -8,17 +8,17 @@ import 'package:salon_template/utilities/date_time_utils.dart';
 
 class Reservation extends Equatable {
   /// Unique id of the reservation in the database.
-  final BigInt id;
+  final String id;
 
   /// Number of the reservation in the salon.
-  final BigInt reservationId;
-  final BigInt salonId;
+  final String reservationId;
+  final String salonId;
   final String salonImage;
   final String salonName;
   final PlaceGeometry salonPos;
 
   /// Id of the specialist who will provide the service.
-  final BigInt specialistId;
+  final String specialistId;
 
   /// The reason why the reservation was closed or canceled.
   final String closingCause;
@@ -76,9 +76,9 @@ class Reservation extends Equatable {
   final String paymentMethod;
 
   /// The id of the user who created the reservation.
-  final BigInt createdBy;
+  final String createdBy;
 
-  final BigInt? clientId;
+  final String? clientId;
   final String? clientName;
   final String? clientPhoneNumber;
 
@@ -191,13 +191,13 @@ class Reservation extends Equatable {
       'Appointment{ id: $id, reservationId: $reservationId, salonId: $salonId, salonImage: $salonImage, salonName: $salonName, salonPos: $salonPos, specialistId: $specialistId, userPhoneNumber: $clientPhoneNumber, closingCause: $closingCause, totalPriceCredit: $totalPriceCredit, totalPriceCash: $totalPriceCash, totalPrice: $totalPrice, actualPrice: $actualPrice, discount: $discount, totalTax: $totalTax, tax: $tax, startTime: $startTime, finishTime: $finishTime, date: $date, active: $active, isAccepted: $isAccepted, isDeleted: $isDeleted, services: $services, servicesGroup: $servicesPackage, timeCreated: $timeCreated, paymentMethod: $paymentMethod, createdBy: $createdBy, userName: $clientName,}';
 
   Reservation copyWith({
-    BigInt? id,
-    BigInt? reservationId,
-    BigInt? salonId,
+    String? id,
+    String? reservationId,
+    String? salonId,
     String? salonImage,
     String? salonName,
     PlaceGeometry? salonPos,
-    BigInt? specialistId,
+    String? specialistId,
     String? userPhoneNumber,
     String? closingCause,
     double? totalPriceCredit,
@@ -217,7 +217,7 @@ class Reservation extends Equatable {
     List<ServicesPackage>? servicesGroup,
     DateTime? timeCreated,
     String? paymentMethod,
-    BigInt? createdBy,
+    String? createdBy,
     String? userName,
   }) =>
       Reservation(
@@ -272,30 +272,30 @@ class Reservation extends Equatable {
         'total_price': totalPrice,
         'actual_price': actualPrice,
         'discount': discount,
-        'start_time': startTime,
-        'finish_time': finishTime,
         'total_tax': totalTax,
         'tax': tax,
-        'date': DateTimeUtilities.dateTimeAsIs(date),
         'active': active,
         'is_accepted': isAccepted,
         'is_deleted': isDeleted,
-        'create_time': timeCreated,
         'services': services.map((Service x) => x.toMap()).toList(),
         'services_package':
             servicesPackage.map((ServicesPackage x) => x.toMap()).toList(),
         'payment_method': paymentMethod,
-        'created_by': createdBy,
+        'date': DateTimeUtilities.dateTimeAsIs(date).toString(),
+        'created_by': createdBy.toString(),
+        'start_time': startTime.toString(),
+        'finish_time': finishTime.toString(),
+        'create_time': timeCreated.toString(),
       };
 
   factory Reservation.fromMap(Map<String, dynamic> map) => Reservation(
-        id: BigInt.parse(map['id']),
-        reservationId: BigInt.parse(map['reservation_id']),
-        salonId: BigInt.parse(map['salon_id']),
+        id: map['id'],
+        reservationId: map['reservation_id'],
+        salonId: map['salon_id'],
         salonImage: map['salon_image'] ?? '',
         salonName: map['salon_name'] ?? '',
         salonPos: PlaceGeometry.fromJson(map['salon_pos']),
-        specialistId: BigInt.parse(map['specialist_id']),
+        specialistId: map['specialist_id'],
         clientPhoneNumber: map['user_phone_number'] ?? '',
         // userId: map['user_id'] ?? '',
         clientName: map['user_name'] ?? '',
@@ -326,7 +326,7 @@ class Reservation extends Equatable {
               <ServicesPackage>[],
         ),
         paymentMethod: map['payment_method'] ?? 'cash',
-        createdBy: BigInt.parse(map['created_by']),
+        createdBy: map['created_by'],
       );
 
 //</editor-fold>

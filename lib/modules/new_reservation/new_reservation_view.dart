@@ -417,7 +417,7 @@ class NewReservationView extends StatelessWidget {
                                           onTap: () => context
                                               .read<NewReservationCubit>()
                                               .onSelectSpecialist(
-                                                specialist.id ?? BigInt.zero,
+                                                specialist.id ?? '0',
                                               ),
                                         ),
                                     ],
@@ -1101,9 +1101,9 @@ class NewReservationView extends StatelessWidget {
                                           state.selectedSpecialistId,
                                     ),
                                     reservation: Reservation(
-                                      id: BigInt.zero,
-                                      reservationId: BigInt.one,
-                                      salonId: BigInt.one,
+                                      id: '0',
+                                      reservationId: '1',
+                                      salonId: '1',
                                       active: !state.isDone,
                                       salonImage: '',
                                       salonName: '',
@@ -1113,7 +1113,7 @@ class NewReservationView extends StatelessWidget {
                                         longitude: 0,
                                       ),
                                       closingCause: '',
-                                      specialistId: BigInt.one,
+                                      specialistId: '1',
                                       totalPriceCredit: 0,
                                       totalPriceCash: 0,
                                       totalPrice: 0,
@@ -1133,7 +1133,7 @@ class NewReservationView extends StatelessWidget {
                                       paymentMethod: '',
                                       createdBy:
                                           GetIt.I.get<AppServices>().user?.id ??
-                                              BigInt.zero,
+                                              '0',
                                     ),
                                   ),
                                 );

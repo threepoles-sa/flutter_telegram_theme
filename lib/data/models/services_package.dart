@@ -38,7 +38,7 @@ class ServicesPackage extends AbstractService with EquatableMixin {
   });
 
   ServicesPackage copyWith({
-    BigInt? id,
+    String? id,
     String? nameEn,
     String? nameAr,
     double? price,

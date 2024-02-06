@@ -21,8 +21,8 @@ User _$UserFromJson(Map<String, dynamic> json) {
 /// @nodoc
 mixin _$User {
   String get name => throw _privateConstructorUsedError;
-  BigInt? get id => throw _privateConstructorUsedError;
-  BigInt? get salonId => throw _privateConstructorUsedError;
+  String? get id => throw _privateConstructorUsedError;
+  String? get salonId => throw _privateConstructorUsedError;
   String? get email => throw _privateConstructorUsedError;
   String? get password => throw _privateConstructorUsedError;
   bool get isSpecialist => throw _privateConstructorUsedError;
@@ -52,8 +52,8 @@ abstract class $UserCopyWith<$Res> {
   @useResult
   $Res call(
       {String name,
-      BigInt? id,
-      BigInt? salonId,
+      String? id,
+      String? salonId,
       String? email,
       String? password,
       bool isSpecialist,
@@ -105,11 +105,11 @@ class _$UserCopyWithImpl<$Res, $Val extends User>
       id: freezed == id
           ? _value.id
           : id // ignore: cast_nullable_to_non_nullable
-              as BigInt?,
+              as String?,
       salonId: freezed == salonId
           ? _value.salonId
           : salonId // ignore: cast_nullable_to_non_nullable
-              as BigInt?,
+              as String?,
       email: freezed == email
           ? _value.email
           : email // ignore: cast_nullable_to_non_nullable
@@ -171,8 +171,8 @@ abstract class _$$UserImplCopyWith<$Res> implements $UserCopyWith<$Res> {
   @useResult
   $Res call(
       {String name,
-      BigInt? id,
-      BigInt? salonId,
+      String? id,
+      String? salonId,
       String? email,
       String? password,
       bool isSpecialist,
@@ -221,11 +221,11 @@ class __$$UserImplCopyWithImpl<$Res>
       id: freezed == id
           ? _value.id
           : id // ignore: cast_nullable_to_non_nullable
-              as BigInt?,
+              as String?,
       salonId: freezed == salonId
           ? _value.salonId
           : salonId // ignore: cast_nullable_to_non_nullable
-              as BigInt?,
+              as String?,
       email: freezed == email
           ? _value.email
           : email // ignore: cast_nullable_to_non_nullable
@@ -304,9 +304,9 @@ class _$UserImpl implements _User {
   @override
   final String name;
   @override
-  final BigInt? id;
+  final String? id;
   @override
-  final BigInt? salonId;
+  final String? salonId;
   @override
   final String? email;
   @override
@@ -415,8 +415,8 @@ class _$UserImpl implements _User {
 abstract class _User implements User {
   const factory _User(
       {required final String name,
-      final BigInt? id,
-      final BigInt? salonId,
+      final String? id,
+      final String? salonId,
       final String? email,
       final String? password,
       final bool isSpecialist,
@@ -435,9 +435,9 @@ abstract class _User implements User {
   @override
   String get name;
   @override
-  BigInt? get id;
+  String? get id;
   @override
-  BigInt? get salonId;
+  String? get salonId;
   @override
   String? get email;
   @override

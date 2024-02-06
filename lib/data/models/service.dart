@@ -57,7 +57,7 @@ class Service extends AbstractService with EquatableMixin {
 
   Service copyWith({
     String? serviceTypeId,
-    BigInt? id,
+    String? id,
     String? nameEn,
     String? nameAr,
     double? price,

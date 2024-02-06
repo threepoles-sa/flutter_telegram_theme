@@ -20,10 +20,10 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
           ReservationManagementState(
             reservations: <Reservation>[
               Reservation(
-                id: BigInt.from(1),
-                salonId: BigInt.from(1),
-                reservationId: BigInt.from(1),
-                specialistId: BigInt.from(1),
+                id: '1',
+                salonId: '1',
+                reservationId: '1',
+                specialistId: '1',
                 salonImage: 'salonImage',
                 salonName: 'salonName',
                 salonPos: PlaceGeometry(
@@ -54,7 +54,7 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
                 services: <Service>[
                   Service(
                     serviceTypeId: 'serviceTypeId',
-                    id: BigInt.from(1),
+                    id: '1',
                     nameEn: 'service',
                     nameAr: 'خدمة',
                     price: 10,
@@ -62,7 +62,7 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
                   ),
                   Service(
                     serviceTypeId: 'serviceTypeId1',
-                    id: BigInt.from(2),
+                    id: '2',
                     nameEn: 'service1',
                     nameAr: 'خدمة1',
                     price: 10,
@@ -70,7 +70,7 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
                   ),
                   Service(
                     serviceTypeId: 'serviceTypeId2',
-                    id: BigInt.from(3),
+                    id: '3',
                     nameEn: 'service2',
                     nameAr: 'خدمة2',
                     price: 10,
@@ -78,7 +78,7 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
                   ),
                   Service(
                     serviceTypeId: 'serviceTypeId3',
-                    id: BigInt.from(4),
+                    id: '4',
                     nameEn: 'service3',
                     nameAr: 'خدمة3',
                     price: 10,
@@ -86,7 +86,7 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
                   ),
                   Service(
                     serviceTypeId: 'serviceTypeId4',
-                    id: BigInt.from(5),
+                    id: '5',
                     nameEn: 'service4',
                     nameAr: 'خدمة4',
                     price: 10,
@@ -94,7 +94,7 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
                   ),
                   Service(
                     serviceTypeId: 'serviceTypeId5',
-                    id: BigInt.from(6),
+                    id: '6',
                     nameEn: 'service5',
                     nameAr: 'خدمة5',
                     price: 10,
@@ -102,7 +102,7 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
                   ),
                   Service(
                     serviceTypeId: 'serviceTypeId6',
-                    id: BigInt.from(7),
+                    id: '7',
                     nameEn: 'service6',
                     nameAr: 'خدمة6',
                     price: 10,
@@ -111,7 +111,7 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
                 ],
                 servicesPackage: <ServicesPackage>[
                   ServicesPackage(
-                    id: BigInt.from(1),
+                    id: '1',
                     nameEn: 'Package1',
                     nameAr: 'باقة1',
                     price: 25,
@@ -119,7 +119,7 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
                     services: <Service>[
                       Service(
                         serviceTypeId: 'serviceTypeId1',
-                        id: BigInt.from(1),
+                        id: '1',
                         nameEn: 'service1',
                         nameAr: 'خدمة1',
                         price: 10,
@@ -127,7 +127,7 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
                       ),
                       Service(
                         serviceTypeId: 'serviceTypeId2',
-                        id: BigInt.from(2),
+                        id: '2',
                         nameEn: 'service2',
                         nameAr: 'خدمة2',
                         price: 10,
@@ -135,7 +135,7 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
                       ),
                       Service(
                         serviceTypeId: 'serviceTypeId3',
-                        id: BigInt.from(3),
+                        id: '3',
                         nameEn: 'service3',
                         nameAr: 'خدمة3',
                         price: 10,
@@ -144,7 +144,7 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
                     ],
                   ),
                   ServicesPackage(
-                    id: BigInt.from(2),
+                    id: '2',
                     nameEn: 'Package2',
                     nameAr: 'باقة2',
                     price: 25,
@@ -152,7 +152,7 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
                     services: <Service>[
                       Service(
                         serviceTypeId: 'serviceTypeId4',
-                        id: BigInt.from(4),
+                        id: '4',
                         nameEn: 'service4',
                         nameAr: 'خدمة4',
                         price: 10,
@@ -160,7 +160,7 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
                       ),
                       Service(
                         serviceTypeId: 'serviceTypeId5',
-                        id: BigInt.from(5),
+                        id: '5',
                         nameEn: 'service5',
                         nameAr: 'خدمة5',
                         price: 10,
@@ -168,7 +168,7 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
                       ),
                       Service(
                         serviceTypeId: 'serviceTypeId6',
-                        id: BigInt.from(6),
+                        id: '6',
                         nameEn: 'service6',
                         nameAr: 'خدمة6',
                         price: 10,
@@ -177,7 +177,7 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
                     ],
                   ),
                   ServicesPackage(
-                    id: BigInt.from(3),
+                    id: '3',
                     nameEn: 'Package3',
                     nameAr: 'باقة3',
                     price: 25,
@@ -185,7 +185,7 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
                     services: <Service>[
                       Service(
                         serviceTypeId: 'serviceTypeId1',
-                        id: BigInt.from(1),
+                        id: '1',
                         nameEn: 'service1',
                         nameAr: 'خدمة1',
                         price: 10,
@@ -193,7 +193,7 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
                       ),
                       Service(
                         serviceTypeId: 'serviceTypeId2',
-                        id: BigInt.from(2),
+                        id: '2',
                         nameEn: 'service2',
                         nameAr: 'خدمة2',
                         price: 10,
@@ -201,7 +201,7 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
                       ),
                       Service(
                         serviceTypeId: 'serviceTypeId3',
-                        id: BigInt.from(3),
+                        id: '3',
                         nameEn: 'service3',
                         nameAr: 'خدمة3',
                         price: 10,
@@ -210,7 +210,7 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
                     ],
                   ),
                   ServicesPackage(
-                    id: BigInt.from(4),
+                    id: '4',
                     nameEn: 'Package4',
                     nameAr: 'باقة4',
                     price: 25,
@@ -218,7 +218,7 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
                     services: <Service>[
                       Service(
                         serviceTypeId: 'serviceTypeId4',
-                        id: BigInt.from(4),
+                        id: '4',
                         nameEn: 'service4',
                         nameAr: 'خدمة4',
                         price: 10,
@@ -226,7 +226,7 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
                       ),
                       Service(
                         serviceTypeId: 'serviceTypeId5',
-                        id: BigInt.from(5),
+                        id: '5',
                         nameEn: 'service5',
                         nameAr: 'خدمة5',
                         price: 10,
@@ -234,7 +234,7 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
                       ),
                       Service(
                         serviceTypeId: 'serviceTypeId6',
-                        id: BigInt.from(6),
+                        id: '6',
                         nameEn: 'service6',
                         nameAr: 'خدمة6',
                         price: 10,
@@ -245,17 +245,17 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
                 ],
                 timeCreated: DateTime.now(),
                 paymentMethod: 'cash_and_credit',
-                createdBy: BigInt.from(1),
+                createdBy: '1',
               ),
               Reservation(
                 timeCreated: DateTime.now(),
                 paymentMethod: 'cash',
-                createdBy: BigInt.from(1),
+                createdBy: '1',
                 servicesPackage: const <ServicesPackage>[],
-                id: BigInt.from(2),
-                salonId: BigInt.from(2),
-                reservationId: BigInt.from(2),
-                specialistId: BigInt.from(2),
+                id: '2',
+                salonId: '2',
+                reservationId: '2',
+                specialistId: '2',
                 salonImage: 'salonImage',
                 salonName: 'salonName',
                 salonPos: PlaceGeometry(
@@ -286,7 +286,7 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
                 services: <Service>[
                   Service(
                     serviceTypeId: 'serviceTypeId',
-                    id: BigInt.from(1),
+                    id: '1',
                     nameEn: 'service',
                     nameAr: 'خدمة',
                     price: 10,
@@ -294,7 +294,7 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
                   ),
                   Service(
                     serviceTypeId: 'serviceTypeId1',
-                    id: BigInt.from(2),
+                    id: '2',
                     nameEn: 'service1',
                     nameAr: 'خدمة1',
                     price: 10,
@@ -302,7 +302,7 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
                   ),
                   Service(
                     serviceTypeId: 'serviceTypeId2',
-                    id: BigInt.from(3),
+                    id: '3',
                     nameEn: 'service2',
                     nameAr: 'خدمة2',
                     price: 10,
@@ -310,7 +310,7 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
                   ),
                   Service(
                     serviceTypeId: 'serviceTypeId3',
-                    id: BigInt.from(4),
+                    id: '4',
                     nameEn: 'service3',
                     nameAr: 'خدمة3',
                     price: 10,
@@ -318,7 +318,7 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
                   ),
                   Service(
                     serviceTypeId: 'serviceTypeId4',
-                    id: BigInt.from(5),
+                    id: '5',
                     nameEn: 'service4',
                     nameAr: 'خدمة4',
                     price: 10,
@@ -326,7 +326,7 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
                   ),
                   Service(
                     serviceTypeId: 'serviceTypeId5',
-                    id: BigInt.from(6),
+                    id: '6',
                     nameEn: 'service5',
                     nameAr: 'خدمة5',
                     price: 10,
@@ -337,12 +337,12 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
               Reservation(
                 timeCreated: DateTime.now(),
                 paymentMethod: 'credit',
-                createdBy: BigInt.from(1),
+                createdBy: '1',
                 servicesPackage: const <ServicesPackage>[],
-                id: BigInt.from(3),
-                salonId: BigInt.from(3),
-                reservationId: BigInt.from(3),
-                specialistId: BigInt.from(3),
+                id: '3',
+                salonId: '3',
+                reservationId: '3',
+                specialistId: '3',
                 salonImage: 'salonImage',
                 salonName: 'salonName',
                 salonPos: PlaceGeometry(
@@ -373,7 +373,7 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
                 services: <Service>[
                   Service(
                     serviceTypeId: 'serviceTypeId',
-                    id: BigInt.from(1),
+                    id: '1',
                     nameEn: 'service',
                     nameAr: 'خدمة',
                     price: 10,
@@ -381,7 +381,7 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
                   ),
                   Service(
                     serviceTypeId: 'serviceTypeId1',
-                    id: BigInt.from(2),
+                    id: '2',
                     nameEn: 'service1',
                     nameAr: 'خدمة1',
                     price: 10,
@@ -389,7 +389,7 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
                   ),
                   Service(
                     serviceTypeId: 'serviceTypeId2',
-                    id: BigInt.from(3),
+                    id: '3',
                     nameEn: 'service2',
                     nameAr: 'خدمة2',
                     price: 10,
@@ -397,7 +397,7 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
                   ),
                   Service(
                     serviceTypeId: 'serviceTypeId3',
-                    id: BigInt.from(4),
+                    id: '4',
                     nameEn: 'service3',
                     nameAr: 'خدمة3',
                     price: 10,
@@ -405,7 +405,7 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
                   ),
                   Service(
                     serviceTypeId: 'serviceTypeId4',
-                    id: BigInt.from(5),
+                    id: '5',
                     nameEn: 'service4',
                     nameAr: 'خدمة4',
                     price: 10,
@@ -416,12 +416,12 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
               Reservation(
                 timeCreated: DateTime.now(),
                 paymentMethod: 'cash',
-                createdBy: BigInt.from(1),
+                createdBy: '1',
                 servicesPackage: const <ServicesPackage>[],
-                id: BigInt.from(4),
-                salonId: BigInt.from(4),
-                reservationId: BigInt.from(4),
-                specialistId: BigInt.from(4),
+                id: '4',
+                salonId: '4',
+                reservationId: '4',
+                specialistId: '4',
                 salonImage: 'salonImage',
                 salonName: 'salonName',
                 salonPos: PlaceGeometry(
@@ -452,7 +452,7 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
                 services: <Service>[
                   Service(
                     serviceTypeId: 'serviceTypeId',
-                    id: BigInt.from(1),
+                    id: '1',
                     nameEn: 'service',
                     nameAr: 'خدمة',
                     price: 10,
@@ -460,7 +460,7 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
                   ),
                   Service(
                     serviceTypeId: 'serviceTypeId1',
-                    id: BigInt.from(2),
+                    id: '2',
                     nameEn: 'service1',
                     nameAr: 'خدمة1',
                     price: 10,
@@ -468,7 +468,7 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
                   ),
                   Service(
                     serviceTypeId: 'serviceTypeId2',
-                    id: BigInt.from(3),
+                    id: '3',
                     nameEn: 'service2',
                     nameAr: 'خدمة2',
                     price: 10,
@@ -479,12 +479,12 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
               Reservation(
                 timeCreated: DateTime.now(),
                 paymentMethod: 'credit',
-                createdBy: BigInt.from(1),
+                createdBy: '1',
                 servicesPackage: const <ServicesPackage>[],
-                id: BigInt.from(5),
-                salonId: BigInt.from(5),
-                reservationId: BigInt.from(5),
-                specialistId: BigInt.from(5),
+                id: '5',
+                salonId: '5',
+                reservationId: '5',
+                specialistId: '5',
                 salonImage: 'salonImage',
                 salonName: 'salonName',
                 salonPos: PlaceGeometry(
@@ -515,7 +515,7 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
                 services: <Service>[
                   Service(
                     serviceTypeId: 'serviceTypeId',
-                    id: BigInt.from(1),
+                    id: '1',
                     nameEn: 'service',
                     nameAr: 'خدمة',
                     price: 10,
@@ -523,7 +523,7 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
                   ),
                   Service(
                     serviceTypeId: 'serviceTypeId1',
-                    id: BigInt.from(2),
+                    id: '2',
                     nameEn: 'service1',
                     nameAr: 'خدمة1',
                     price: 10,
@@ -534,12 +534,12 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
               Reservation(
                 timeCreated: DateTime.now(),
                 paymentMethod: 'cash_and_credit',
-                createdBy: BigInt.from(1),
+                createdBy: '1',
                 servicesPackage: const <ServicesPackage>[],
-                id: BigInt.from(6),
-                salonId: BigInt.from(6),
-                reservationId: BigInt.from(6),
-                specialistId: BigInt.from(6),
+                id: '6',
+                salonId: '6',
+                reservationId: '6',
+                specialistId: '6',
                 salonImage: 'salonImage',
                 salonName: 'salonName',
                 salonPos: PlaceGeometry(
@@ -572,7 +572,7 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
                 services: <Service>[
                   Service(
                     serviceTypeId: 'serviceTypeId',
-                    id: BigInt.from(1),
+                    id: '1',
                     nameEn: 'service',
                     nameAr: 'خدمة',
                     price: 10,

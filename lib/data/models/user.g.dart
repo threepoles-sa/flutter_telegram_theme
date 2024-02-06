@@ -8,10 +8,8 @@ part of 'user.dart';
 
 _$UserImpl _$$UserImplFromJson(Map<String, dynamic> json) => _$UserImpl(
       name: json['name'] as String,
-      id: json['id'] == null ? null : BigInt.parse(json['id'] as String),
-      salonId: json['salonId'] == null
-          ? null
-          : BigInt.parse(json['salonId'] as String),
+      id: json['id'] as String?,
+      salonId: json['salonId'] as String?,
       email: json['email'] as String?,
       password: json['password'] as String?,
       isSpecialist: json['isSpecialist'] as bool? ?? true,
@@ -29,8 +27,8 @@ _$UserImpl _$$UserImplFromJson(Map<String, dynamic> json) => _$UserImpl(
 Map<String, dynamic> _$$UserImplToJson(_$UserImpl instance) =>
     <String, dynamic>{
       'name': instance.name,
-      'id': instance.id?.toString(),
-      'salonId': instance.salonId?.toString(),
+      'id': instance.id,
+      'salonId': instance.salonId,
       'email': instance.email,
       'password': instance.password,
       'isSpecialist': instance.isSpecialist,

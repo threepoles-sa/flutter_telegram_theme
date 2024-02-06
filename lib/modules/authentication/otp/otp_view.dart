@@ -62,8 +62,8 @@ class OtpView extends StatelessWidget {
             final OtpCubit cubit = OtpCubit(
               UserRepository(
                 apiBaseHelper: GetIt.I<ApiBaseHelper>(),
-                userId: BigInt.zero,
-                salonId: BigInt.zero,
+                userId: '0',
+                salonId: '0',
                 isUserSpecialist: false,
               ),
               otpCode: otp,

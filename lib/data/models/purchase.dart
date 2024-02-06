@@ -2,10 +2,10 @@ import 'package:salon_template/data/models/product.dart';
 import 'package:salon_template/data/models/supplier.dart';
 
 class Purchase {
-  final BigInt? id;
-  final BigInt salonId;
-  final BigInt creatorId;
-  final BigInt forWhoId;
+  final String? id;
+  final String salonId;
+  final String creatorId;
+  final String forWhoId;
   final String? sourceInvoiceId;
   final bool isCreatorSpecialist;
   final bool isForSpecialist;
@@ -20,7 +20,7 @@ class Purchase {
   final double totalTax;
   final double tax;
   final String paymentMethod;
-  final BigInt localInvoiceId;
+  final String localInvoiceId;
   final DateTime createdAt;
   final DateTime boughtAt;
   final bool isCanceled;
@@ -121,10 +121,10 @@ class Purchase {
       'Purchase{ id: $id, salonId: $salonId, creatorId: $creatorId, isCreatorSpecialist: $isCreatorSpecialist, isForSpecialist: $isForSpecialist, forWhoId: $forWhoId, sourceInvoiceId: $sourceInvoiceId, products: $products, supplier: $supplier, totalPriceCredit: $totalPriceCredit, totalPriceCash: $totalPriceCash, totalPrice: $totalPrice, actualPrice: $actualPrice, discount: $discount, totalTax: $totalTax, tax: $tax, paymentMethod: $paymentMethod, localInvoiceId: $localInvoiceId, createdAt: $createdAt, boughtAt: $boughtAt, isCanceled: $isCanceled, causeCancel: $causeCancel, categoryAr: $categoryAr, categoryEn: $categoryEn,}';
 
   Purchase copyWith({
-    BigInt? id,
-    BigInt? salonId,
-    BigInt? creatorId,
-    BigInt? forWhoId,
+    String? id,
+    String? salonId,
+    String? creatorId,
+    String? forWhoId,
     bool? isCreatorSpecialist,
     bool? isForSpecialist,
     String? sourceInvoiceId,
@@ -138,7 +138,7 @@ class Purchase {
     double? totalTax,
     double? tax,
     String? paymentMethod,
-    BigInt? localInvoiceId,
+    String? localInvoiceId,
     DateTime? createdAt,
     DateTime? boughtAt,
     bool? isCanceled,
@@ -201,10 +201,10 @@ class Purchase {
       };
 
   factory Purchase.fromMap(Map<String, dynamic> map) => Purchase(
-        id: BigInt.parse(map['id']),
-        salonId: BigInt.parse(map['salonId']),
-        creatorId: BigInt.parse(map['creatorId']),
-        forWhoId: BigInt.parse(map['forWhoId']),
+        id: map['id'],
+        salonId: map['salonId'],
+        creatorId: map['creatorId'],
+        forWhoId: map['forWhoId'],
         isCreatorSpecialist: map['isCreatorSpecialist'] as bool,
         isForSpecialist: map['isForSpecialist'] as bool,
         sourceInvoiceId: map['sourceInvoiceId'] as String?,
@@ -221,7 +221,7 @@ class Purchase {
         totalTax: map['totalTax'] as double,
         tax: map['tax'] as double,
         paymentMethod: map['paymentMethod'] as String,
-        localInvoiceId: BigInt.parse(map['localInvoiceId']),
+        localInvoiceId: map['localInvoiceId'],
         createdAt: map['createdAt'].toDate(),
         boughtAt: map['boughtAt'].toDate(),
         isCanceled: map['isCanceled'] as bool,

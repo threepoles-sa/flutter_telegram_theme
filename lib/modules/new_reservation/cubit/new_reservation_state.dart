@@ -4,7 +4,7 @@ class NewReservationState extends Equatable {
   final RequestStatus moduleStatus;
   final RequestStatus requestStatus;
   final DateTime selectedTime;
-  final BigInt? selectedSpecialistId;
+  final String? selectedSpecialistId;
   final List<Service> selectedServices;
   final List<ServicesPackage> selectedServicesPackages;
   final bool isClintDataEnabled;
@@ -38,7 +38,7 @@ class NewReservationState extends Equatable {
     RequestStatus? moduleStatus,
     RequestStatus? requestStatus,
     DateTime? selectedTime,
-    BigInt? selectedSpecialistId,
+    String? selectedSpecialistId,
     List<Service>? selectedServices,
     List<ServicesPackage>? selectedServicesPackages,
     Client? client,

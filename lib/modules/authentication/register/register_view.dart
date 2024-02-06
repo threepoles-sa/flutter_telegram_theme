@@ -85,14 +85,14 @@ class RegisterView extends StatelessWidget {
           create: (BuildContext context) => RegisterCubit(
             SalonRepository(
               apiBaseHelper: GetIt.I<ApiBaseHelper>(),
-              userId: BigInt.zero,
-              salonId: BigInt.zero,
+              userId: '0',
+              salonId: '0',
               isUserSpecialist: false,
             ),
             UserRepository(
               apiBaseHelper: GetIt.I<ApiBaseHelper>(),
-              userId: BigInt.zero,
-              salonId: BigInt.zero,
+              userId: '0',
+              salonId: '0',
               isUserSpecialist: false,
             ),
           ),

@@ -6,17 +6,17 @@ import 'package:salon_template/data/models/switch_account_settings.dart';
 import 'package:salon_template/data/models/user_preferences.dart';
 
 class AppSettingsCache {
-  final BigInt _userId;
+  final String _userId;
 
   final CacheBase _cacheBase;
 
   AppSettingsCache(
     this._cacheBase, {
-    BigInt? userId,
-  }) : _userId = userId ?? BigInt.zero;
+    String? userId,
+  }) : _userId = userId ?? '';
 
   AppSettingsCache copyWith({
-    BigInt? userId,
+    String? userId,
   }) =>
       AppSettingsCache(
         _cacheBase,

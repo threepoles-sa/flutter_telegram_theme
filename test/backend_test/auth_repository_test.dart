@@ -11,7 +11,7 @@ void main() {
   //     final ApiBaseHelper apiBaseHelper = ApiBaseHelper.light();
   //     authRepository = UserRepository(
   //       apiBaseHelper: apiBaseHelper,
-  //       userId: BigInt.one, salonId: BigInt.one,
+  //       userId: '1', salonId: '1',
   //     ); // Replace null with your implementation of apiBaseHelper
   //   });
   //

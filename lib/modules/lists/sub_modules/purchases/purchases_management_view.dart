@@ -44,7 +44,7 @@ class PurchasesManagementView extends StatelessWidget {
               PurchasesRepository(
                 apiBaseHelper: GetIt.I<ApiBaseHelper>(),
                 salonId: appServices.salonId,
-                userId: appServices.user?.id ?? BigInt.zero,
+                userId: appServices.user?.id ?? '0',
                 isUserSpecialist: true,
               ),
             ),

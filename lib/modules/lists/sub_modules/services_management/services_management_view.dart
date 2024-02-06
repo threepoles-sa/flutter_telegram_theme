@@ -152,7 +152,7 @@ class _ServicesManagementViewState extends State<ServicesManagementView>
             selectedServices: <Service>[
               Service(
                 serviceTypeId: 'serviceTypeId',
-                id: BigInt.from(1),
+                id: '1',
                 nameEn: 'service',
                 nameAr: 'خدمة',
                 price: 10,
@@ -162,7 +162,7 @@ class _ServicesManagementViewState extends State<ServicesManagementView>
               ),
               Service(
                 serviceTypeId: 'serviceTypeId1',
-                id: BigInt.from(2),
+                id: '2',
                 nameEn: 'service1',
                 nameAr: 'خدمة1',
                 price: 10,
@@ -170,7 +170,7 @@ class _ServicesManagementViewState extends State<ServicesManagementView>
               ),
               Service(
                 serviceTypeId: 'serviceTypeId2',
-                id: BigInt.from(3),
+                id: '3',
                 nameEn: 'service2',
                 nameAr: 'خدمة2',
                 price: 10,
@@ -178,7 +178,7 @@ class _ServicesManagementViewState extends State<ServicesManagementView>
               ),
               Service(
                 serviceTypeId: 'serviceTypeId3',
-                id: BigInt.from(4),
+                id: '4',
                 nameEn: 'service3',
                 nameAr: 'خدمة3',
                 price: 10,
@@ -186,7 +186,7 @@ class _ServicesManagementViewState extends State<ServicesManagementView>
               ),
               Service(
                 serviceTypeId: 'serviceTypeId4',
-                id: BigInt.from(5),
+                id: '5',
                 nameEn: 'service4',
                 nameAr: 'خدمة4',
                 price: 10,
@@ -194,7 +194,7 @@ class _ServicesManagementViewState extends State<ServicesManagementView>
               ),
               Service(
                 serviceTypeId: 'serviceTypeId5',
-                id: BigInt.from(6),
+                id: '6',
                 nameEn: 'service5',
                 nameAr: 'خدمة5',
                 price: 10,
@@ -202,7 +202,7 @@ class _ServicesManagementViewState extends State<ServicesManagementView>
               ),
               Service(
                 serviceTypeId: 'serviceTypeId6',
-                id: BigInt.from(7),
+                id: '7',
                 nameEn: 'service6',
                 nameAr: 'خدمة6',
                 price: 10,
@@ -211,7 +211,7 @@ class _ServicesManagementViewState extends State<ServicesManagementView>
             ],
             selectedServicePackages: <ServicesPackage>[
               ServicesPackage(
-                id: BigInt.from(1),
+                id: '1',
                 nameEn: 'Package1',
                 nameAr: 'باقة1',
                 price: 25,
@@ -219,7 +219,7 @@ class _ServicesManagementViewState extends State<ServicesManagementView>
                 services: <Service>[
                   Service(
                     serviceTypeId: 'serviceTypeId',
-                    id: BigInt.from(1),
+                    id: '1',
                     nameEn: 'service',
                     nameAr: 'خدمة',
                     price: 10,
@@ -229,7 +229,7 @@ class _ServicesManagementViewState extends State<ServicesManagementView>
                   ),
                   Service(
                     serviceTypeId: 'serviceTypeId1',
-                    id: BigInt.from(2),
+                    id: '2',
                     nameEn: 'service1',
                     nameAr: 'خدمة1',
                     price: 10,
@@ -237,7 +237,7 @@ class _ServicesManagementViewState extends State<ServicesManagementView>
                   ),
                   Service(
                     serviceTypeId: 'serviceTypeId2',
-                    id: BigInt.from(3),
+                    id: '3',
                     nameEn: 'service2',
                     nameAr: 'خدمة2',
                     price: 10,
@@ -246,7 +246,7 @@ class _ServicesManagementViewState extends State<ServicesManagementView>
                 ],
               ),
               ServicesPackage(
-                id: BigInt.from(2),
+                id: '2',
                 nameEn: 'Package2',
                 nameAr: 'باقة2',
                 price: 25,
@@ -254,7 +254,7 @@ class _ServicesManagementViewState extends State<ServicesManagementView>
                 services: <Service>[
                   Service(
                     serviceTypeId: 'serviceTypeId4',
-                    id: BigInt.from(4),
+                    id: '4',
                     nameEn: 'service4',
                     nameAr: 'خدمة4',
                     price: 10,
@@ -262,7 +262,7 @@ class _ServicesManagementViewState extends State<ServicesManagementView>
                   ),
                   Service(
                     serviceTypeId: 'serviceTypeId5',
-                    id: BigInt.from(5),
+                    id: '5',
                     nameEn: 'service5',
                     nameAr: 'خدمة5',
                     price: 10,
@@ -270,7 +270,7 @@ class _ServicesManagementViewState extends State<ServicesManagementView>
                   ),
                   Service(
                     serviceTypeId: 'serviceTypeId6',
-                    id: BigInt.from(6),
+                    id: '6',
                     nameEn: 'service6',
                     nameAr: 'خدمة6',
                     price: 10,
@@ -279,7 +279,7 @@ class _ServicesManagementViewState extends State<ServicesManagementView>
                 ],
               ),
               ServicesPackage(
-                id: BigInt.from(3),
+                id: '3',
                 nameEn: 'Package3',
                 nameAr: 'باقة3',
                 price: 25,
@@ -287,7 +287,7 @@ class _ServicesManagementViewState extends State<ServicesManagementView>
                 services: <Service>[
                   Service(
                     serviceTypeId: 'serviceTypeId',
-                    id: BigInt.from(1),
+                    id: '1',
                     nameEn: 'service',
                     nameAr: 'خدمة',
                     price: 10,
@@ -297,7 +297,7 @@ class _ServicesManagementViewState extends State<ServicesManagementView>
                   ),
                   Service(
                     serviceTypeId: 'serviceTypeId1',
-                    id: BigInt.from(2),
+                    id: '2',
                     nameEn: 'service1',
                     nameAr: 'خدمة1',
                     price: 10,
@@ -305,7 +305,7 @@ class _ServicesManagementViewState extends State<ServicesManagementView>
                   ),
                   Service(
                     serviceTypeId: 'serviceTypeId2',
-                    id: BigInt.from(3),
+                    id: '3',
                     nameEn: 'service2',
                     nameAr: 'خدمة2',
                     price: 10,
@@ -314,7 +314,7 @@ class _ServicesManagementViewState extends State<ServicesManagementView>
                 ],
               ),
               ServicesPackage(
-                id: BigInt.from(4),
+                id: '4',
                 nameEn: 'Package4',
                 nameAr: 'باقة4',
                 price: 25,
@@ -322,7 +322,7 @@ class _ServicesManagementViewState extends State<ServicesManagementView>
                 services: <Service>[
                   Service(
                     serviceTypeId: 'serviceTypeId4',
-                    id: BigInt.from(4),
+                    id: '4',
                     nameEn: 'service4',
                     nameAr: 'خدمة4',
                     price: 10,
@@ -330,7 +330,7 @@ class _ServicesManagementViewState extends State<ServicesManagementView>
                   ),
                   Service(
                     serviceTypeId: 'serviceTypeId5',
-                    id: BigInt.from(5),
+                    id: '5',
                     nameEn: 'service5',
                     nameAr: 'خدمة5',
                     price: 10,
@@ -338,7 +338,7 @@ class _ServicesManagementViewState extends State<ServicesManagementView>
                   ),
                   Service(
                     serviceTypeId: 'serviceTypeId6',
-                    id: BigInt.from(6),
+                    id: '6',
                     nameEn: 'service6',
                     nameAr: 'خدمة6',
                     price: 10,
@@ -462,7 +462,7 @@ class _ServicesManagementViewState extends State<ServicesManagementView>
                                           children: services
                                               .map(
                                                 (Service service) => Row(
-                                                  key: ValueKey<BigInt>(
+                                                  key: ValueKey<String>(
                                                     service.id,
                                                   ),
                                                   mainAxisSize:
@@ -649,7 +649,7 @@ class _ServicesManagementViewState extends State<ServicesManagementView>
                                                             servicePackage,
                                                       ) =>
                                                           Row(
-                                                        key: ValueKey<BigInt>(
+                                                        key: ValueKey<String>(
                                                           servicePackage.id,
                                                         ),
                                                         children: <Widget>[

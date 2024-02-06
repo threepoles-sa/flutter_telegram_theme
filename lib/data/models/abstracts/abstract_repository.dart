@@ -7,8 +7,8 @@ export 'package:salon_template/data/repositories/error_handler/api_exceptions.da
 
 abstract class AbstractRepository {
   final ApiBaseHelper apiBaseHelper;
-  BigInt? userId;
-  BigInt? salonId;
+  String? userId;
+  String? salonId;
   bool? isUserSpecialist;
 
   AbstractRepository({

@@ -17,7 +17,7 @@ import 'package:salon_template/services/one_signal_service.dart';
 /// `AppServicesImplementation` is the concrete implementation of `AppServices` and provides the actual implementation for the methods.
 abstract class AppServices {
   User? user;
-  BigInt salonId = BigInt.zero;
+  String salonId = '';
   Salon? currentSalon;
   bool isUserSpecialist = false;
 
@@ -64,12 +64,12 @@ abstract class AppServices {
 class AppServicesImplementation extends AppServices {
   AppServicesImplementation(CacheBase cacheBase) {
     appSettingsCache =
-        AppSettingsCache(cacheBase, userId: user?.id ?? BigInt.one);
+        AppSettingsCache(cacheBase, userId: user?.id ?? '');
     appSettings = appSettingsCache.getAppSettings();
 
     // TODO: Remove this in production
-    user = User(
-      id: BigInt.parse('1'),
+    user = const User(
+      id: '1',
       name: 'Test User',
       phoneNumber: '1234567890',
       isSpecialist: false,
@@ -200,7 +200,7 @@ class AppServicesImplementation extends AppServices {
 
     // Updating user id in cache object
     appSettingsCache =
-        appSettingsCache.copyWith(userId: user.id ?? BigInt.zero);
+        appSettingsCache.copyWith(userId: user.id ?? '1');
 
     // Updating user data in app services
     OneSignalService.setUserData(phoneNumber: user.phoneNumber);

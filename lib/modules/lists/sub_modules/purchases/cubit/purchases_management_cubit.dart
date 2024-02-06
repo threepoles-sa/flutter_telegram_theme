@@ -25,11 +25,11 @@ class PurchasesManagementCubit extends Cubit<PurchasesManagementState> {
     // TODO: implement updatePurchases, and remove these lines
     final List<Purchase> purchases = <Purchase>[
       Purchase(
-        salonId: BigInt.from(0),
-        creatorId: BigInt.from(0),
+        salonId: '0',
+        creatorId: '0',
         isCreatorSpecialist: false,
         isForSpecialist: true,
-        forWhoId: BigInt.from(0),
+        forWhoId: '0',
         products: <Product>[
           const Product(
             arName: 'منتج',
@@ -48,17 +48,17 @@ class PurchasesManagementCubit extends Cubit<PurchasesManagementState> {
         totalTax: 1,
         tax: 15,
         paymentMethod: 'cash',
-        localInvoiceId: BigInt.from(0),
+        localInvoiceId: '0',
         createdAt: DateTime.now(),
         boughtAt: DateTime.now(),
         isCanceled: false,
       ),
       Purchase(
-        salonId: BigInt.from(1),
-        creatorId: BigInt.from(1),
+        salonId: '1',
+        creatorId: '1',
         isCreatorSpecialist: false,
         isForSpecialist: true,
-        forWhoId: BigInt.from(1),
+        forWhoId: '1',
         products: <Product>[
           const Product(
             arName: 'منتج',
@@ -77,17 +77,17 @@ class PurchasesManagementCubit extends Cubit<PurchasesManagementState> {
         totalTax: 1,
         tax: 15,
         paymentMethod: 'cash',
-        localInvoiceId: BigInt.from(0),
+        localInvoiceId: '0',
         createdAt: DateTime.now(),
         boughtAt: DateTime.now(),
         isCanceled: true,
       ),
       Purchase(
-        salonId: BigInt.from(2),
-        creatorId: BigInt.from(2),
+        salonId: '2',
+        creatorId: '2',
         isCreatorSpecialist: false,
         isForSpecialist: true,
-        forWhoId: BigInt.from(2),
+        forWhoId: '2',
         products: <Product>[
           const Product(
             arName: 'كريم',
@@ -114,7 +114,7 @@ class PurchasesManagementCubit extends Cubit<PurchasesManagementState> {
         totalTax: 1,
         tax: 15,
         paymentMethod: 'cash',
-        localInvoiceId: BigInt.from(0),
+        localInvoiceId: '0',
         createdAt: DateTime.now(),
         boughtAt: DateTime.now(),
         isCanceled: false,

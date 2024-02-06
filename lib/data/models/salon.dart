@@ -9,7 +9,7 @@ part 'salon.g.dart';
 
 @JsonSerializable()
 class Salon {
-  final BigInt? id;
+  final String? id;
   final String name;
   final String imagePath;
   final bool isAvailable;
@@ -54,7 +54,7 @@ class Salon {
   });
 
   Salon copyWith({
-    BigInt? id,
+    String? id,
     String? name,
     String? imagePath,
     bool? isAvailable,

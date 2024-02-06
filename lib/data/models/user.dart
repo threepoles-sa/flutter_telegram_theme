@@ -8,8 +8,8 @@ part 'user.g.dart';
 class User with _$User {
   const factory User({
     required String name,
-    BigInt? id,
-    BigInt? salonId,
+    String? id,
+    String? salonId,
     String? email,
     String? password,
     @Default(true) bool isSpecialist,

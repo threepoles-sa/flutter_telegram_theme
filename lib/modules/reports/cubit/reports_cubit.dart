@@ -28,19 +28,19 @@ class ReportsCubit extends Cubit<ReportsState> {
             mostSpecialistsPurchases: <User>[
               // Random users
               User(
-                id: BigInt.from(1),
+                id: '1',
                 name: 'User1',
                 phoneNumber: '1234567890',
                 nationality: 'SA',
               ),
               User(
-                id: BigInt.from(2),
+                id: '2',
                 name: 'User2',
                 phoneNumber: '1234567890',
                 nationality: 'EG',
               ),
               User(
-                id: BigInt.from(3),
+                id: '3',
                 name: 'User3',
                 phoneNumber: '123456789',
                 nationality: 'EG',
