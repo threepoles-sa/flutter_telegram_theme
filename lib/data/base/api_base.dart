@@ -88,12 +88,14 @@ class ApiBaseHelper {
   /// PUT request
   Future<Response<Map<String, dynamic>>> put({
     required String endpoint,
+    Map<String, dynamic>? queryParameters,
     body,
   }) async {
     logger.d('Api put, endpoint $endpoint\nbody: $body');
     return await _request(
       method: RequestMethod.put,
       endpoint: endpoint,
+      queryParams: queryParameters,
       data: body,
     );
   }

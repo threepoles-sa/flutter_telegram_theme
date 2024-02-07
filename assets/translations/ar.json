@@ -442,7 +442,7 @@
   "there_are_no_incentives_or_deduction": "لا توجد اي حوافز أو خصومات",
   "options": "الخيارات",
   "edit_contract": "تعديل العقد",
-  "add_incentive_or_deduction": "إضافة حافز أو خصم",
+  "add_incentive_or_deduction": "إضافة حافز/خصم",
   "create_now": "إنشاء الأن",
   "the_contract_hasnt_been_created_yet": "لم يتم إنشاء العقد بعد.",
   "the_contract_hasnt_been_created_in_this_time": "لم يتم إنشاء العقد في هذا الوقت.",
@@ -594,5 +594,15 @@
   "drop_to_refresh": "افلت للتحديث",
   "before_change": "قبل التغيير",
   "after_change": "بعد التغيير",
-  "no_previous_contract_changes": "لا توجد تغييرات سابقة في العقد"
+  "no_previous_contract_changes": "لا توجد تغييرات سابقة في العقد",
+  "no_details_until_now": "لا توجد تفاصيل حتى الان",
+  "no_contracts_details_until_now": "لا توجد تفاصيل للعقد حتي الان, يمكنك إضافة تفاصيل",
+  "no_incentives_or_deductions_until_now": "لا توجد حوافز / خصومات حتى الان",
+  "no_incentives_or_discounts_have_been_added_yet": "لم يتم إضافة حوافز أو خصومات حتى الأن",
+  "no_changes_until_now": "لا توجد تغييرات حتى الان",
+  "no_changes_have_been_made_yet": "لم يتم إجراء أي تغييرات حتى الآن",
+  "are_you_sure_to_delete": "هل أنت متأكد من الحذف؟",
+  "yes_delete": "نعم, حذف",
+  "undo": "تراجع",
+  "add_contract_details": "إضافة تفاصيل العقد"
 }

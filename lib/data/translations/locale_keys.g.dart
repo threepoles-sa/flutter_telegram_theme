@@ -597,5 +597,15 @@ abstract class  LocaleKeys {
   static const before_change = 'before_change';
   static const after_change = 'after_change';
   static const no_previous_contract_changes = 'no_previous_contract_changes';
+  static const no_details_until_now = 'no_details_until_now';
+  static const no_contracts_details_until_now = 'no_contracts_details_until_now';
+  static const no_incentives_or_deductions_until_now = 'no_incentives_or_deductions_until_now';
+  static const no_incentives_or_discounts_have_been_added_yet = 'no_incentives_or_discounts_have_been_added_yet';
+  static const no_changes_until_now = 'no_changes_until_now';
+  static const no_changes_have_been_made_yet = 'no_changes_have_been_made_yet';
+  static const are_you_sure_to_delete = 'are_you_sure_to_delete';
+  static const yes_delete = 'yes_delete';
+  static const undo = 'undo';
+  static const add_contract_details = 'add_contract_details';
 
 }

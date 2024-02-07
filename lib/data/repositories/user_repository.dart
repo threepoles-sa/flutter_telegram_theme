@@ -126,7 +126,6 @@ class UserRepository extends AbstractRepository {
     }
   }
 
-
   /// Get all users(Specialists).
   Future<Either<ApiException, List<User>>> getUsers() async {
     try {
@@ -160,28 +159,29 @@ class UserRepository extends AbstractRepository {
   /// - [user] is the user to be created.
   ///
   /// Returns the id of the user.
-  Future<Either<ApiException, int>> createUser(
+  Future<Either<ApiException, void>> createUser(
     User user,
   ) async {
     try {
-      final dynamic response = await apiBaseHelper.post(
-        endpoint: userEndpoint,
-        body: user.toJson(),
-      );
-
-      if (response['data'] != null) {
-        return Right<ApiException, int>(response['data']['id'] as int);
-      }
-      return Left<ApiException, int>(
-        UnknownException(
-          message: response['message'],
-          url: userEndpoint,
-        ),
-      );
+      return await apiBaseHelper
+          .post(
+            endpoint: userEndpoint,
+            body: user.toJson(),
+          )
+          .then(
+            (Response<Map<String, dynamic>> response) => response.isSuccessful
+                ? const Right<ApiException, void>(null)
+                : Left<ApiException, void>(
+                    UnknownException(
+                      message: response.data?['message'],
+                      url: userEndpoint,
+                    ),
+                  ),
+          );
     } on ApiException catch (error) {
-      return Left<ApiException, int>(error);
+      return Left<ApiException, void>(error);
     } catch (error) {
-      return Left<ApiException, int>(
+      return Left<ApiException, void>(
         UnknownException(message: error.toString(), url: userEndpoint),
       );
     }
@@ -194,7 +194,7 @@ class UserRepository extends AbstractRepository {
   ) async {
     try {
       await apiBaseHelper.put(
-        endpoint: userEndpoint,
+        endpoint: '$userEndpoint/${user.id}',
         body: user.toJson(),
       );
       return const Right<ApiException, void>(null);

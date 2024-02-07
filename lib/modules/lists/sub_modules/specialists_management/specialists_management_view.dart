@@ -97,7 +97,8 @@ class SpecialistsManagementView extends StatelessWidget {
                           builder: (
                             BuildContext context,
                             SpecialistsManagementState state,
-                          ) => EasyRefresh(
+                          ) =>
+                              EasyRefresh(
                             refreshOnStart: true,
                             onRefresh: () async => context
                                 .read<SpecialistsManagementCubit>()
@@ -283,8 +284,10 @@ class SpecialistsManagementView extends StatelessWidget {
                                                       .read<
                                                           SpecialistsManagementCubit>()
                                                       .setSpecialistActiveStatus(
-                                                        index,
-                                                        value ?? false,
+                                                        context: context,
+                                                        index: index,
+                                                        isActive:
+                                                            value ?? false,
                                                       ),
                                                 )
                                               : null,

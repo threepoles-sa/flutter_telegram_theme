@@ -1,10 +1,14 @@
 import 'package:bloc/bloc.dart';
 import 'package:dartz/dartz.dart';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:equatable/equatable.dart';
+import 'package:flutter/cupertino.dart';
+import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/models/request_status.dart';
 import 'package:salon_template/data/models/user.dart';
 import 'package:salon_template/data/repositories/error_handler/api_exceptions.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
+import 'package:salon_template/data/translations/locale_keys.g.dart';
 
 part 'specialists_management_state.dart';
 
@@ -90,7 +94,11 @@ class SpecialistsManagementCubit extends Cubit<SpecialistsManagementState> {
     //     );
   }
 
-  void setSpecialistActiveStatus(int index, bool isActive) {
+  Future<void> setSpecialistActiveStatus({
+    required BuildContext context,
+    required int index,
+    required bool isActive,
+  }) async {
     final List<User> specialists = state.specialists.toList();
     specialists[index] = specialists[index].copyWith(isActivated: isActive);
     emit(
@@ -98,5 +106,35 @@ class SpecialistsManagementCubit extends Cubit<SpecialistsManagementState> {
         specialists: specialists,
       ),
     );
+    try {
+      await _userRepository.updateUser(specialists[index]).then(
+            (Either<ApiException, void> value) => value.fold(
+              (ApiException l) {
+                final List<User> specialists = state.specialists.toList();
+                // Revert the change
+                specialists[index] =
+                    specialists[index].copyWith(isActivated: !isActive);
+                emit(
+                  state.copyWith(
+                    specialists: specialists,
+                  ),
+                );
+
+                context.showErrorSnackBar(message: l.message);
+              },
+              (r) => null,
+            ),
+          );
+    } catch (e) {
+      final List<User> specialists = state.specialists.toList();
+      // Revert the change
+      specialists[index] = specialists[index].copyWith(isActivated: !isActive);
+      emit(
+        state.copyWith(
+          specialists: specialists,
+        ),
+      );
+      context.showErrorSnackBar(message: LocaleKeys.error_happend.tr());
+    }
   }
 }

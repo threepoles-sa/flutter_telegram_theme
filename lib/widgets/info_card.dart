@@ -29,7 +29,7 @@ class InfoCard extends StatelessWidget {
           margin: margin,
           decoration: kContainerDecoration,
           child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+            // crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
               Container(
                 padding: titlePadding,

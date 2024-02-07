@@ -65,7 +65,7 @@ class CustomListTile extends StatelessWidget {
     this.trailingMargin,
     this.topCorner,
     this.borderColor = kCardBorderColor,
-    this.backgroundColor,
+    this.backgroundColor = kWhiteColor,
     this.leadingPadding,
     this.image,
     this.imageWidget,

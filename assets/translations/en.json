@@ -442,7 +442,7 @@
   "there_are_no_incentives_or_deduction": "There are no incentives or deduction",
   "options": "Options",
   "edit_contract": "Edit contract",
-  "add_incentive_or_deduction": "Add incentive or deduction",
+  "add_incentive_or_deduction": "Add incentive/deduction",
   "create_now": "Create now",
   "the_contract_hasnt_been_created_yet": "The contract hasn't been created yet.",
   "the_contract_hasnt_been_created_in_this_time": "The contract hasn't been created in this time.",
@@ -594,5 +594,15 @@
   "drop_to_refresh": "Drop to refresh",
   "before_change": "Before change",
   "after_change": "After change",
-  "no_previous_contract_changes": "No previous contract changes"
+  "no_previous_contract_changes": "No previous contract changes",
+  "no_details_until_now": "No details until now",
+  "no_contracts_details_until_now": "No contracts details until now, you can add details",
+  "no_incentives_or_deductions_until_now": "No incentives / deductions until now",
+  "no_incentives_or_discounts_have_been_added_yet": "No incentives or discounts have been added yet",
+  "no_changes_until_now": "No changes until now",
+  "no_changes_have_been_made_yet": "No changes have been made yet",
+  "are_you_sure_to_delete": "Are you sure to delete?",
+  "yes_delete": "Yes, delete",
+  "undo": "Undo",
+  "add_contract_details": "Add contract details"
 }
