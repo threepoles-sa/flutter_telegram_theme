@@ -69,9 +69,14 @@ abstract class _$AppRouter extends RootStackRouter {
       );
     },
     NewContractRoute.name: (routeData) {
+      final args = routeData.argsAs<NewContractRouteArgs>();
       return AutoRoutePage<dynamic>(
         routeData: routeData,
-        child: const NewContractView(),
+        child: NewContractView(
+          specialistId: args.specialistId,
+          contract: args.contract,
+          key: args.key,
+        ),
       );
     },
     NewIncentiveRoute.name: (routeData) {
@@ -433,16 +438,45 @@ class NavigationBarRoute extends PageRouteInfo<void> {
 
 /// generated route for
 /// [NewContractView]
-class NewContractRoute extends PageRouteInfo<void> {
-  const NewContractRoute({List<PageRouteInfo>? children})
-      : super(
+class NewContractRoute extends PageRouteInfo<NewContractRouteArgs> {
+  NewContractRoute({
+    required String specialistId,
+    Contract? contract,
+    Key? key,
+    List<PageRouteInfo>? children,
+  }) : super(
           NewContractRoute.name,
+          args: NewContractRouteArgs(
+            specialistId: specialistId,
+            contract: contract,
+            key: key,
+          ),
           initialChildren: children,
         );
 
   static const String name = 'NewContractRoute';
 
-  static const PageInfo<void> page = PageInfo<void>(name);
+  static const PageInfo<NewContractRouteArgs> page =
+      PageInfo<NewContractRouteArgs>(name);
+}
+
+class NewContractRouteArgs {
+  const NewContractRouteArgs({
+    required this.specialistId,
+    this.contract,
+    this.key,
+  });
+
+  final String specialistId;
+
+  final Contract? contract;
+
+  final Key? key;
+
+  @override
+  String toString() {
+    return 'NewContractRouteArgs{specialistId: $specialistId, contract: $contract, key: $key}';
+  }
 }
 
 /// generated route for

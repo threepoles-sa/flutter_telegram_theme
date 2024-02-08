@@ -663,7 +663,10 @@ class SpecialistEditingView extends StatelessWidget {
                                                 child: ElevatedButton(
                                                   onPressed: () {
                                                     appRouter.replace(
-                                                      const NewContractRoute(),
+                                                      NewContractRoute(
+                                                        specialistId:
+                                                            user.id ?? '',
+                                                      ),
                                                     );
                                                   },
                                                   child: Text(

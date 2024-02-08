@@ -1,15 +1,281 @@
 import 'package:auto_route/annotations.dart';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:get_it/get_it.dart';
+import 'package:salon_template/constants/app_constants.dart';
+import 'package:salon_template/data/base/api_base.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
+import 'package:salon_template/data/models/app_services.dart';
+import 'package:salon_template/data/models/contract.dart';
+import 'package:salon_template/data/models/contract_type.dart';
+import 'package:salon_template/data/repositories/user_repository.dart';
+import 'package:salon_template/data/translations/locale_keys.g.dart';
+import 'package:salon_template/helper/numerical_range_formatter.dart';
+import 'package:salon_template/modules/lists/sub_modules/specialists_management/sub_modules/new_contract/cubit/new_contract_cubit.dart';
+import 'package:salon_template/widgets/borderless_text_field.dart';
+import 'package:salon_template/widgets/indicator_button.dart';
+import 'package:salon_template/widgets/toggle_option.dart';
 
 @RoutePage()
 class NewContractView extends StatelessWidget {
-  const NewContractView({super.key});
+  final String specialistId;
+  final Contract? contract;
+  final bool isEditing;
+
+  const NewContractView({required this.specialistId, this.contract, super.key})
+      : isEditing = contract != null;
 
   @override
   Widget build(BuildContext context) {
     final TextTheme textTheme = context.textTheme;
+    final Size size = MediaQuery.of(context).size;
+    final double width = size.width;
+    final TextEditingController salaryController = TextEditingController();
+    final TextEditingController percentageController = TextEditingController();
+    final AppServices appServices = GetIt.I<AppServices>();
 
-    return Container();
+    return Container(
+      decoration: kLinearGradientDecoration,
+      child: Scaffold(
+        appBar: AppBar(
+          title: Text(
+            LocaleKeys.contract_details.tr(),
+          ),
+        ),
+        body: BlocProvider<NewContractCubit>(
+          create: (BuildContext context) => NewContractCubit(
+            UserRepository(
+              userId: appServices.user?.id,
+              salonId: appServices.currentSalon?.id,
+              isUserSpecialist: appServices.user?.isSpecialist,
+              apiBaseHelper: GetIt.I<ApiBaseHelper>(),
+            ),
+          ),
+          child: Padding(
+            padding: kScaffoldPadding,
+            child: BlocBuilder<NewContractCubit, NewContractState>(
+              builder: (BuildContext context, NewContractState state) => Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  // Contract type title
+                  Text(
+                    LocaleKeys.contract_type.tr(),
+                    style: textTheme.titleLarge?.copyWith(
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+
+                  // Toggle buttons
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 16.0),
+                    child: ToggleButtons(
+                      color: kRed100,
+                      constraints: BoxConstraints(minWidth: (width - 36) / 3),
+                      isSelected: <bool>[
+                        state.contractType.isSalaryOnly,
+                        state.contractType.isPercentageOnly,
+                        state.contractType.isSalaryPercentageOfIncome,
+                      ],
+                      onPressed: (int index) {
+                        switch (index) {
+                          case 0:
+                            // Reset percentage
+                            percentageController.clear();
+                            context.read<NewContractCubit>().setPercentage(0);
+                            context
+                                .read<NewContractCubit>()
+                                .setContractType(ContractType.salary_only);
+                            break;
+                          case 1:
+                            // Reset salary
+                            salaryController.clear();
+                            context.read<NewContractCubit>().setSalary(0);
+                            context
+                                .read<NewContractCubit>()
+                                .setContractType(ContractType.percentage_only);
+                            break;
+                          case 2:
+                            context.read<NewContractCubit>().setContractType(
+                                  ContractType.salary_percentage_of_income,
+                                );
+                            break;
+                          default:
+                            break;
+                        }
+                      },
+                      children: <Widget>[
+                        ToggleOption(
+                          title: LocaleKeys.salary_only.tr(),
+                          isSelected: state.contractType.isSalaryOnly,
+                          minWidth: (width - 36) / 3,
+                        ),
+                        ToggleOption(
+                          title: LocaleKeys.percentage_of_income_only.tr(),
+                          isSelected: state.contractType.isPercentageOnly,
+                          minWidth: (width - 36) / 3,
+                        ),
+                        ToggleOption(
+                          title: LocaleKeys.salary_percentage_of_income.tr(),
+                          isSelected:
+                              state.contractType.isSalaryPercentageOfIncome,
+                          minWidth: (width - 36) / 3,
+                        ),
+                      ],
+                    ),
+                  ),
+
+                  Row(
+                    children: <Widget>[
+                      // Salary input
+                      if (state.contractType.isSalaryOnly ||
+                          state.contractType
+                              .isSalaryPercentageOfIncome) ...<Widget>[
+                        Expanded(
+                          child: BorderlessTextField(
+                            controller: salaryController,
+                            keyboardType: const TextInputType.numberWithOptions(
+                              decimal: true,
+                            ),
+                            inputFormatters: <TextInputFormatter>[
+                              FilteringTextInputFormatter.digitsOnly,
+                            ],
+                            suffixWidget: salaryController.text.isEmpty
+                                ? null
+                                : GestureDetector(
+                                    onTap: () {
+                                      context
+                                          .read<NewContractCubit>()
+                                          .setSalary(0);
+                                      salaryController.clear();
+                                    },
+                                    child: const Icon(
+                                      Icons.close,
+                                      color: kDarkWhiteColor500,
+                                    ),
+                                  ),
+                            labelWidget: RichText(
+                              text: TextSpan(
+                                text: LocaleKeys.salary.tr(),
+                                style: textTheme.titleMedium?.copyWith(
+                                  color: kDarkWhiteColor400,
+                                ),
+                                children: const <InlineSpan>[
+                                  kMandatoryField,
+                                ],
+                              ),
+                            ),
+                            prefixWidget: Padding(
+                              padding:
+                                  const EdgeInsetsDirectional.only(end: 8.0),
+                              child: Text(
+                                LocaleKeys.sar.tr(),
+                                style: textTheme.titleMedium?.copyWith(
+                                  color: kDarkWhiteColor400,
+                                ),
+                              ),
+                            ),
+                            onChanged: (String? value) =>
+                                context.read<NewContractCubit>().setSalary(
+                                      double.tryParse(value ?? '') ?? 0,
+                                    ),
+                          ),
+                        ),
+                        if (state.contractType.isSalaryPercentageOfIncome)
+                          kHorizontalSpace,
+                      ],
+
+                      // Percentage input
+                      if (state.contractType.isPercentageOnly ||
+                          state.contractType.isSalaryPercentageOfIncome)
+                        Expanded(
+                          child: BorderlessTextField(
+                            controller: percentageController,
+                            keyboardType: const TextInputType.numberWithOptions(
+                              decimal: true,
+                            ),
+                            inputFormatters: <TextInputFormatter>[
+                              FilteringTextInputFormatter.digitsOnly,
+                            ],
+                            suffixWidget: percentageController.text.isEmpty
+                                ? null
+                                : GestureDetector(
+                                    onTap: () {
+                                      context
+                                          .read<NewContractCubit>()
+                                          .setPercentage(0);
+                                      percentageController.clear();
+                                    },
+                                    child: const Icon(
+                                      Icons.close,
+                                      color: kDarkWhiteColor500,
+                                    ),
+                                  ),
+                            labelWidget: RichText(
+                              text: TextSpan(
+                                text: LocaleKeys.percentage_only.tr(),
+                                style: textTheme.titleMedium?.copyWith(
+                                  color: kDarkWhiteColor400,
+                                ),
+                                children: const <InlineSpan>[
+                                  kMandatoryField,
+                                ],
+                              ),
+                            ),
+                            onChanged: (String? value) =>
+                                context.read<NewContractCubit>().setPercentage(
+                                      double.tryParse(value ?? '') ?? 0,
+                                    ),
+                            prefixWidget: Padding(
+                              padding:
+                                  const EdgeInsetsDirectional.only(end: 8.0),
+                              child: Text(
+                                '%',
+                                style: textTheme.titleMedium?.copyWith(
+                                  color: kDarkWhiteColor400,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                  const Spacer(),
+
+                  // Confirm button
+                  IndicatorButton(
+                    onPressed: () {
+                      // Validate inputs
+                      if ((state.contractType.isSalaryOnly &&
+                              salaryController.text.isEmpty) ||
+                          (state.contractType.isPercentageOnly &&
+                              percentageController.text.isEmpty) ||
+                          (state.contractType.isSalaryPercentageOfIncome &&
+                              (salaryController.text.isEmpty ||
+                                  percentageController.text.isEmpty))) {
+                        context.showWarningSnackBar(
+                          message: LocaleKeys.please_fill_out_the_form.tr(),
+                        );
+                        return;
+                      }
+
+                      // Confirm
+                      context.read<NewContractCubit>().confirm(
+                            context: context,
+                            specialistId: specialistId,
+                          );
+                    },
+                    isLoading: state.requestStatus.isLoading,
+                    text: LocaleKeys.confirm_adding.tr(),
+                    onLoadingText: LocaleKeys.confirming.tr(),
+                  )
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
   }
 }

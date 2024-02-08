@@ -1,6 +1,5 @@
 class Contract {
   final String? id;
-  final String salonId;
   final String specialistId;
   final DateTime createdTime;
   final String? type;
@@ -18,7 +17,6 @@ class Contract {
 
 //<editor-fold desc="Data Methods">
   const Contract({
-    required this.salonId,
     required this.specialistId,
     required this.createdTime,
     this.id,
@@ -33,7 +31,6 @@ class Contract {
       (other is Contract &&
           runtimeType == other.runtimeType &&
           id == other.id &&
-          salonId == other.salonId &&
           specialistId == other.specialistId &&
           createdTime == other.createdTime &&
           type == other.type &&
@@ -43,7 +40,6 @@ class Contract {
   @override
   int get hashCode =>
       id.hashCode ^
-      salonId.hashCode ^
       specialistId.hashCode ^
       createdTime.hashCode ^
       type.hashCode ^
@@ -52,11 +48,10 @@ class Contract {
 
   @override
   String toString() =>
-      'Contract{ id: $id, salonId: $salonId, specialistId: $specialistId, createdTime: $createdTime, type: $type, salary: $salary, percentage: $percentage,}';
+      'Contract{ id: $id, specialistId: $specialistId, createdTime: $createdTime, type: $type, salary: $salary, percentage: $percentage,}';
 
   Contract copyWith({
     String? id,
-    String? salonId,
     String? specialistId,
     DateTime? createdTime,
     String? type,
@@ -65,7 +60,6 @@ class Contract {
   }) =>
       Contract(
         id: id ?? this.id,
-        salonId: salonId ?? this.salonId,
         specialistId: specialistId ?? this.specialistId,
         createdTime: createdTime ?? this.createdTime,
         type: type ?? this.type,
@@ -75,7 +69,6 @@ class Contract {
 
   Map<String, dynamic> toMap() => <String, dynamic>{
         'id': id,
-        'salonId': salonId,
         'specialistId': specialistId,
         'createdTime': createdTime,
         'type': type,
@@ -83,9 +76,10 @@ class Contract {
         'percentage': percentage,
       };
 
+  String toJson() => toMap().toString();
+
   factory Contract.fromMap(Map<String, dynamic> map) => Contract(
         id: map['salonId'] ?? '',
-        salonId: map['salonId'] as String,
         specialistId: map['specialistId'] as String,
         createdTime: map['createdTime'].toDate(),
         type: map['type'] as String?,

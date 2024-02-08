@@ -486,7 +486,7 @@ class UserRepository extends AbstractRepository {
     try {
       final dynamic response = await apiBaseHelper.post(
         endpoint: contractEndpoint,
-        body: contract.toMap(),
+        body: contract.toJson(),
       );
 
       if (response['data'] != null) {

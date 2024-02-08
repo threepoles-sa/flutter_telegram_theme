@@ -108,7 +108,6 @@ class SpecialistDetailsCubit extends Cubit<SpecialistDetailsState> {
                 state.copyWith(
                   contracts: <Contract>[
                     Contract(
-                      salonId: 'salon_id',
                       id: 'id',
                       createdTime: DateTime.now(),
                       specialistId: 'specialist_id',
@@ -117,7 +116,6 @@ class SpecialistDetailsCubit extends Cubit<SpecialistDetailsState> {
                       salary: 4000,
                     ),
                     Contract(
-                      salonId: 'salon_id',
                       id: 'id',
                       createdTime: DateTime.now(),
                       specialistId: 'specialist_id',
@@ -126,7 +124,6 @@ class SpecialistDetailsCubit extends Cubit<SpecialistDetailsState> {
                       salary: 5000,
                     ),
                     Contract(
-                      salonId: 'salon_id',
                       id: 'id',
                       createdTime: DateTime.now(),
                       specialistId: 'specialist_id',
@@ -141,7 +138,6 @@ class SpecialistDetailsCubit extends Cubit<SpecialistDetailsState> {
                 state.copyWith(
                   contracts: <Contract>[
                     Contract(
-                      salonId: 'salon_id',
                       id: 'id',
                       createdTime: DateTime.now(),
                       specialistId: 'specialist_id',
@@ -150,7 +146,6 @@ class SpecialistDetailsCubit extends Cubit<SpecialistDetailsState> {
                       salary: 4000,
                     ),
                     Contract(
-                      salonId: 'salon_id',
                       id: 'id',
                       createdTime: DateTime.now(),
                       specialistId: 'specialist_id',
@@ -159,7 +154,6 @@ class SpecialistDetailsCubit extends Cubit<SpecialistDetailsState> {
                       salary: 5000,
                     ),
                     Contract(
-                      salonId: 'salon_id',
                       id: 'id',
                       createdTime: DateTime.now(),
                       specialistId: 'specialist_id',
@@ -179,7 +173,9 @@ class SpecialistDetailsCubit extends Cubit<SpecialistDetailsState> {
 
   void updateSpecialist({
     required User specialist,
-  })  {
-    emit(state.copyWith(specialist: specialist,));
+  }) {
+    emit(state.copyWith(
+      specialist: specialist,
+    ));
   }
 }
