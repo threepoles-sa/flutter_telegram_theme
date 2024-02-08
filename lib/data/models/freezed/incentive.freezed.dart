@@ -20,7 +20,6 @@ Incentive _$IncentiveFromJson(Map<String, dynamic> json) {
 
 /// @nodoc
 mixin _$Incentive {
-  String get salonId => throw _privateConstructorUsedError;
   String get specialistId => throw _privateConstructorUsedError;
   double get amount => throw _privateConstructorUsedError;
   DateTime get createdTime => throw _privateConstructorUsedError;
@@ -42,8 +41,7 @@ abstract class $IncentiveCopyWith<$Res> {
       _$IncentiveCopyWithImpl<$Res, Incentive>;
   @useResult
   $Res call(
-      {String salonId,
-      String specialistId,
+      {String specialistId,
       double amount,
       DateTime createdTime,
       DateTime exchangeDate,
@@ -66,7 +64,6 @@ class _$IncentiveCopyWithImpl<$Res, $Val extends Incentive>
   @pragma('vm:prefer-inline')
   @override
   $Res call({
-    Object? salonId = null,
     Object? specialistId = null,
     Object? amount = null,
     Object? createdTime = null,
@@ -77,10 +74,6 @@ class _$IncentiveCopyWithImpl<$Res, $Val extends Incentive>
     Object? isCancelled = null,
   }) {
     return _then(_value.copyWith(
-      salonId: null == salonId
-          ? _value.salonId
-          : salonId // ignore: cast_nullable_to_non_nullable
-              as String,
       specialistId: null == specialistId
           ? _value.specialistId
           : specialistId // ignore: cast_nullable_to_non_nullable
@@ -126,8 +119,7 @@ abstract class _$$IncentiveImplCopyWith<$Res>
   @override
   @useResult
   $Res call(
-      {String salonId,
-      String specialistId,
+      {String specialistId,
       double amount,
       DateTime createdTime,
       DateTime exchangeDate,
@@ -148,7 +140,6 @@ class __$$IncentiveImplCopyWithImpl<$Res>
   @pragma('vm:prefer-inline')
   @override
   $Res call({
-    Object? salonId = null,
     Object? specialistId = null,
     Object? amount = null,
     Object? createdTime = null,
@@ -159,10 +150,6 @@ class __$$IncentiveImplCopyWithImpl<$Res>
     Object? isCancelled = null,
   }) {
     return _then(_$IncentiveImpl(
-      salonId: null == salonId
-          ? _value.salonId
-          : salonId // ignore: cast_nullable_to_non_nullable
-              as String,
       specialistId: null == specialistId
           ? _value.specialistId
           : specialistId // ignore: cast_nullable_to_non_nullable
@@ -203,8 +190,7 @@ class __$$IncentiveImplCopyWithImpl<$Res>
 @JsonSerializable()
 class _$IncentiveImpl extends _Incentive {
   const _$IncentiveImpl(
-      {required this.salonId,
-      required this.specialistId,
+      {required this.specialistId,
       required this.amount,
       required this.createdTime,
       required this.exchangeDate,
@@ -217,8 +203,6 @@ class _$IncentiveImpl extends _Incentive {
   factory _$IncentiveImpl.fromJson(Map<String, dynamic> json) =>
       _$$IncentiveImplFromJson(json);
 
-  @override
-  final String salonId;
   @override
   final String specialistId;
   @override
@@ -239,7 +223,7 @@ class _$IncentiveImpl extends _Incentive {
 
   @override
   String toString() {
-    return 'Incentive(salonId: $salonId, specialistId: $specialistId, amount: $amount, createdTime: $createdTime, exchangeDate: $exchangeDate, id: $id, note: $note, cancelledDate: $cancelledDate, isCancelled: $isCancelled)';
+    return 'Incentive(specialistId: $specialistId, amount: $amount, createdTime: $createdTime, exchangeDate: $exchangeDate, id: $id, note: $note, cancelledDate: $cancelledDate, isCancelled: $isCancelled)';
   }
 
   @JsonKey(ignore: true)
@@ -258,8 +242,7 @@ class _$IncentiveImpl extends _Incentive {
 
 abstract class _Incentive extends Incentive {
   const factory _Incentive(
-      {required final String salonId,
-      required final String specialistId,
+      {required final String specialistId,
       required final double amount,
       required final DateTime createdTime,
       required final DateTime exchangeDate,
@@ -272,8 +255,6 @@ abstract class _Incentive extends Incentive {
   factory _Incentive.fromJson(Map<String, dynamic> json) =
       _$IncentiveImpl.fromJson;
 
-  @override
-  String get salonId;
   @override
   String get specialistId;
   @override

@@ -609,5 +609,6 @@
   "a_new_specialist_has_been_added_you_can_add_contract": "تمت إضافة أخصائي جديد, يمكنك إضافة عقد جديد",
   "adding_contract": "إضافة عقد",
   "not_now": "ليس الآن",
-  "updated_successfully": "تم التحديث بنجاح"
+  "updated_successfully": "تم التحديث بنجاح",
+  "select_exchange_date": "حدد تاريخ الصرف"
 }

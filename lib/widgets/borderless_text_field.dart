@@ -19,6 +19,7 @@ class BorderlessTextField extends StatelessWidget {
   final TextInputAction? textInputAction;
   final FocusNode? focusNode;
   final bool isTextObscure;
+  final int maxLines;
 
   /// If true, the suffix will be hidden when the text field is empty.
   final bool autoHideSuffix;
@@ -56,6 +57,7 @@ class BorderlessTextField extends StatelessWidget {
     this.onTap,
     this.onFocus,
     this.textInputAction,
+    this.maxLines = 1,
     this.focusNode,
     this.isTextObscure = false,
     this.autoHideSuffix = false,
@@ -78,6 +80,7 @@ class BorderlessTextField extends StatelessWidget {
       children: <Widget>[
         GestureDetector(
           onTap: onTap,
+          behavior: HitTestBehavior.opaque,
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 8.0),
             decoration: BoxDecoration(
@@ -107,6 +110,7 @@ class BorderlessTextField extends StatelessWidget {
                       onChanged: onChanged,
                       enabled: enabled,
                       readOnly: readOnly,
+                      maxLines: maxLines,
                       initialValue: initialValue,
                       onTap: onTap,
                       validator: (String? value) {
@@ -126,7 +130,21 @@ class BorderlessTextField extends StatelessWidget {
                         focusedErrorBorder: InputBorder.none,
                         errorBorder: InputBorder.none,
                         disabledBorder: InputBorder.none,
-                        label: labelWidget,
+                        label: labelWidget != null
+                            ? DefaultTextStyle(
+                                style: context.textTheme.labelLarge?.copyWith(
+                                      color: kDarkWhiteColor400,
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.w400,
+                                    ) ??
+                                    const TextStyle(
+                                      fontSize: 16,
+                                      color: kDarkWhiteColor400,
+                                      fontWeight: FontWeight.w400,
+                                    ),
+                                child: labelWidget!,
+                              )
+                            : null,
                         counterText: '',
                       ),
                     ),

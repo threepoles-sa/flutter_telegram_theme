@@ -9,7 +9,6 @@ part 'incentive.g.dart';
 @unfreezed
 class Incentive with _$Incentive {
   const factory Incentive({
-    required final String salonId,
     required final String specialistId,
     required final double amount,
     required final DateTime createdTime,

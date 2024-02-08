@@ -446,16 +446,16 @@ class UserRepository extends AbstractRepository {
   }
 
   /// Create new incentives.
-  /// - [incentives] is the list of incentives to be created.
+  /// - [incentive] is the incentives to be created.
   ///
   /// Returns the id of the incentive.
-  Future<Either<ApiException, int>> createIncentives(
-    List<Incentive> incentives,
+  Future<Either<ApiException, int>> createIncentive(
+    Incentive incentive,
   ) async {
     try {
       final dynamic response = await apiBaseHelper.post(
         endpoint: incentiveEndpoint,
-        body: incentives.map((Incentive e) => e.toJson()).toList(),
+        body: incentive.toJson(),
       );
 
       if (response['data'] != null) {

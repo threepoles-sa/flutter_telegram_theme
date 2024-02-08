@@ -612,5 +612,6 @@ abstract class  LocaleKeys {
   static const adding_contract = 'adding_contract';
   static const not_now = 'not_now';
   static const updated_successfully = 'updated_successfully';
+  static const select_exchange_date = 'select_exchange_date';
 
 }

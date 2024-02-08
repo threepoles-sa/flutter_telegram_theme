@@ -609,5 +609,6 @@
   "a_new_specialist_has_been_added_you_can_add_contract": "A new specialist has been added. You can add a new contract",
   "not_now": "Not now",
   "adding_contract": "Adding contract",
-  "updated_successfully": "Updated successfully"
+  "updated_successfully": "Updated successfully",
+  "select_exchange_date": "Select exchange date"
 }

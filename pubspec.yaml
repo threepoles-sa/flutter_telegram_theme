@@ -74,6 +74,7 @@ dependencies:
   auto_size_text: ^3.0.0
   easy_refresh: ^3.3.4
   shimmer: ^3.0.0
+  mirai_dropdown_menu: ^0.0.8+2
 
   
   # Networking Libraries

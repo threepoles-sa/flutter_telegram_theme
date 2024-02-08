@@ -25,21 +25,21 @@ class SpecialistDetailsCubit extends Cubit<SpecialistDetailsState> {
             specialist: specialist,
             incentives: <Incentive>[
               Incentive(
-                salonId: 'salonId',
+
                 specialistId: 'specialistId',
                 amount: 100,
                 createdTime: DateTime.now(),
                 exchangeDate: DateTime.now(),
               ),
               Incentive(
-                salonId: 'salonId',
+
                 specialistId: 'specialistId',
                 amount: 100,
                 createdTime: DateTime.now(),
                 exchangeDate: DateTime.now(),
               ),
               Incentive(
-                salonId: 'salonId',
+
                 specialistId: 'specialistId',
                 amount: -100,
                 createdTime: DateTime.now(),

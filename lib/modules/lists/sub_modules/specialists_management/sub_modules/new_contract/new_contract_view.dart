@@ -18,7 +18,7 @@ import 'package:salon_template/widgets/borderless_text_field.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
 import 'package:salon_template/widgets/toggle_option.dart';
 
-@RoutePage()
+@RoutePage<Contract?>()
 class NewContractView extends StatelessWidget {
   final String specialistId;
   final Contract? contract;
@@ -32,8 +32,14 @@ class NewContractView extends StatelessWidget {
     final TextTheme textTheme = context.textTheme;
     final Size size = MediaQuery.of(context).size;
     final double width = size.width;
-    final TextEditingController salaryController = TextEditingController();
-    final TextEditingController percentageController = TextEditingController();
+    final TextEditingController salaryController = TextEditingController(
+      text: contract?.salary?.toString() ?? '',
+    );
+    final TextEditingController percentageController = TextEditingController(
+      text: contract?.percentage == null
+          ? null
+          : ((contract?.percentage ?? 0) * 100).toString(),
+    );
     final AppServices appServices = GetIt.I<AppServices>();
 
     return Container(
@@ -52,6 +58,7 @@ class NewContractView extends StatelessWidget {
               isUserSpecialist: appServices.user?.isSpecialist,
               apiBaseHelper: GetIt.I<ApiBaseHelper>(),
             ),
+            contract: contract,
           ),
           child: Padding(
             padding: kScaffoldPadding,

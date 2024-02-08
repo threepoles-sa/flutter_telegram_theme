@@ -70,7 +70,7 @@ abstract class _$AppRouter extends RootStackRouter {
     },
     NewContractRoute.name: (routeData) {
       final args = routeData.argsAs<NewContractRouteArgs>();
-      return AutoRoutePage<dynamic>(
+      return AutoRoutePage<Contract?>(
         routeData: routeData,
         child: NewContractView(
           specialistId: args.specialistId,
@@ -80,9 +80,13 @@ abstract class _$AppRouter extends RootStackRouter {
       );
     },
     NewIncentiveRoute.name: (routeData) {
+      final args = routeData.argsAs<NewIncentiveRouteArgs>();
       return AutoRoutePage<dynamic>(
         routeData: routeData,
-        child: const NewIncentiveView(),
+        child: NewIncentiveView(
+          specialistId: args.specialistId,
+          key: args.key,
+        ),
       );
     },
     NewPurchaseRoute.name: (routeData) {
@@ -481,16 +485,40 @@ class NewContractRouteArgs {
 
 /// generated route for
 /// [NewIncentiveView]
-class NewIncentiveRoute extends PageRouteInfo<void> {
-  const NewIncentiveRoute({List<PageRouteInfo>? children})
-      : super(
+class NewIncentiveRoute extends PageRouteInfo<NewIncentiveRouteArgs> {
+  NewIncentiveRoute({
+    required String specialistId,
+    Key? key,
+    List<PageRouteInfo>? children,
+  }) : super(
           NewIncentiveRoute.name,
+          args: NewIncentiveRouteArgs(
+            specialistId: specialistId,
+            key: key,
+          ),
           initialChildren: children,
         );
 
   static const String name = 'NewIncentiveRoute';
 
-  static const PageInfo<void> page = PageInfo<void>(name);
+  static const PageInfo<NewIncentiveRouteArgs> page =
+      PageInfo<NewIncentiveRouteArgs>(name);
+}
+
+class NewIncentiveRouteArgs {
+  const NewIncentiveRouteArgs({
+    required this.specialistId,
+    this.key,
+  });
+
+  final String specialistId;
+
+  final Key? key;
+
+  @override
+  String toString() {
+    return 'NewIncentiveRouteArgs{specialistId: $specialistId, key: $key}';
+  }
 }
 
 /// generated route for

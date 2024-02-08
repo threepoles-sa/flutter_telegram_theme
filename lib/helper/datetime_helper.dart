@@ -108,7 +108,6 @@ class DateTimeHelper {
     final TextTheme textTheme = context.textTheme;
     final Size size = MediaQuery.of(context).size;
     DateTime? pickedDateTime = initialDate;
-    bool enableSaveButton = true;
     return await CustomBottomSheet.show(
       context,
       height: 430,
@@ -135,9 +134,7 @@ class DateTimeHelper {
           ),
           const Spacer(),
           ElevatedButton(
-            onPressed: () => enableSaveButton
-                ? Navigator.of(context).pop(pickedDateTime)
-                : null,
+            onPressed: () => Navigator.of(context).pop(pickedDateTime),
             child: Text(LocaleKeys.confirm.tr()),
           ),
         ],

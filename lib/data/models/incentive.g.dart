@@ -8,7 +8,6 @@ part of 'incentive.dart';
 
 _$IncentiveImpl _$$IncentiveImplFromJson(Map<String, dynamic> json) =>
     _$IncentiveImpl(
-      salonId: json['salonId'] as String,
       specialistId: json['specialistId'] as String,
       amount: (json['amount'] as num).toDouble(),
       createdTime: DateTime.parse(json['createdTime'] as String),
@@ -23,7 +22,6 @@ _$IncentiveImpl _$$IncentiveImplFromJson(Map<String, dynamic> json) =>
 
 Map<String, dynamic> _$$IncentiveImplToJson(_$IncentiveImpl instance) =>
     <String, dynamic>{
-      'salonId': instance.salonId,
       'specialistId': instance.specialistId,
       'amount': instance.amount,
       'createdTime': instance.createdTime.toIso8601String(),
