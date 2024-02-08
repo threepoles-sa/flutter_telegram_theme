@@ -607,5 +607,10 @@ abstract class  LocaleKeys {
   static const yes_delete = 'yes_delete';
   static const undo = 'undo';
   static const add_contract_details = 'add_contract_details';
+  static const congratulations_added_successfully = 'congratulations_added_successfully';
+  static const a_new_specialist_has_been_added_you_can_add_contract = 'a_new_specialist_has_been_added_you_can_add_contract';
+  static const adding_contract = 'adding_contract';
+  static const not_now = 'not_now';
+  static const updated_successfully = 'updated_successfully';
 
 }

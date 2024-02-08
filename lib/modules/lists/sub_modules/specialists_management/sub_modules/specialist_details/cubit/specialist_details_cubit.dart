@@ -176,4 +176,10 @@ class SpecialistDetailsCubit extends Cubit<SpecialistDetailsState> {
       emit(state.copyWith(moduleStatus: RequestStatus.failure));
     }
   }
+
+  void updateSpecialist({
+    required User specialist,
+  })  {
+    emit(state.copyWith(specialist: specialist,));
+  }
 }

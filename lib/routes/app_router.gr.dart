@@ -68,6 +68,18 @@ abstract class _$AppRouter extends RootStackRouter {
         child: const NavigationBarView(),
       );
     },
+    NewContractRoute.name: (routeData) {
+      return AutoRoutePage<dynamic>(
+        routeData: routeData,
+        child: const NewContractView(),
+      );
+    },
+    NewIncentiveRoute.name: (routeData) {
+      return AutoRoutePage<dynamic>(
+        routeData: routeData,
+        child: const NewIncentiveView(),
+      );
+    },
     NewPurchaseRoute.name: (routeData) {
       return AutoRoutePage<dynamic>(
         routeData: routeData,
@@ -233,11 +245,12 @@ abstract class _$AppRouter extends RootStackRouter {
     SpecialistEditingRoute.name: (routeData) {
       final args = routeData.argsAs<SpecialistEditingRouteArgs>(
           orElse: () => const SpecialistEditingRouteArgs());
-      return AutoRoutePage<dynamic>(
+      return AutoRoutePage<User?>(
         routeData: routeData,
         child: SpecialistEditingView(
           specialist: args.specialist,
           key: args.key,
+          onSpecialistAdded: args.onSpecialistAdded,
         ),
       );
     },
@@ -414,6 +427,34 @@ class NavigationBarRoute extends PageRouteInfo<void> {
         );
 
   static const String name = 'NavigationBarRoute';
+
+  static const PageInfo<void> page = PageInfo<void>(name);
+}
+
+/// generated route for
+/// [NewContractView]
+class NewContractRoute extends PageRouteInfo<void> {
+  const NewContractRoute({List<PageRouteInfo>? children})
+      : super(
+          NewContractRoute.name,
+          initialChildren: children,
+        );
+
+  static const String name = 'NewContractRoute';
+
+  static const PageInfo<void> page = PageInfo<void>(name);
+}
+
+/// generated route for
+/// [NewIncentiveView]
+class NewIncentiveRoute extends PageRouteInfo<void> {
+  const NewIncentiveRoute({List<PageRouteInfo>? children})
+      : super(
+          NewIncentiveRoute.name,
+          initialChildren: children,
+        );
+
+  static const String name = 'NewIncentiveRoute';
 
   static const PageInfo<void> page = PageInfo<void>(name);
 }
@@ -983,12 +1024,14 @@ class SpecialistEditingRoute extends PageRouteInfo<SpecialistEditingRouteArgs> {
   SpecialistEditingRoute({
     User? specialist,
     Key? key,
+    void Function(User?)? onSpecialistAdded,
     List<PageRouteInfo>? children,
   }) : super(
           SpecialistEditingRoute.name,
           args: SpecialistEditingRouteArgs(
             specialist: specialist,
             key: key,
+            onSpecialistAdded: onSpecialistAdded,
           ),
           initialChildren: children,
         );
@@ -1003,15 +1046,18 @@ class SpecialistEditingRouteArgs {
   const SpecialistEditingRouteArgs({
     this.specialist,
     this.key,
+    this.onSpecialistAdded,
   });
 
   final User? specialist;
 
   final Key? key;
 
+  final void Function(User?)? onSpecialistAdded;
+
   @override
   String toString() {
-    return 'SpecialistEditingRouteArgs{specialist: $specialist, key: $key}';
+    return 'SpecialistEditingRouteArgs{specialist: $specialist, key: $key, onSpecialistAdded: $onSpecialistAdded}';
   }
 }
 

@@ -604,5 +604,10 @@
   "are_you_sure_to_delete": "هل أنت متأكد من الحذف؟",
   "yes_delete": "نعم, حذف",
   "undo": "تراجع",
-  "add_contract_details": "إضافة تفاصيل العقد"
+  "add_contract_details": "إضافة تفاصيل العقد",
+  "congratulations_added_successfully": "تهانينا, تمت الإضافة بنجاح",
+  "a_new_specialist_has_been_added_you_can_add_contract": "تمت إضافة أخصائي جديد, يمكنك إضافة عقد جديد",
+  "adding_contract": "إضافة عقد",
+  "not_now": "ليس الآن",
+  "updated_successfully": "تم التحديث بنجاح"
 }

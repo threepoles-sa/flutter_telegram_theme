@@ -29,6 +29,8 @@ final class DeepLinks {
   static const String specialistsManagement = 'specialists_management';
   static const String specialistDetails = 'specialist_details';
   static const String specialistEditing = 'specialist_editing';
+  static const String newContract = 'new_contract';
+  static const String newIncentive = 'new_incentive';
   static const String servicesManagement = 'services_management';
   static const String serviceEditing = 'service_editing';
   static const String servicesPackageEditing = 'services_package_editing';

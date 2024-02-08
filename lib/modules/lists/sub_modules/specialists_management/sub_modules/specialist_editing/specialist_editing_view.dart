@@ -8,29 +8,37 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flag/flag_widget.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/constants/app_strings.dart';
 import 'package:salon_template/data/base/api_base.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
+import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/models/user.dart';
+import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/global.dart';
+import 'package:salon_template/helper/custom_bottom_sheet.dart';
 import 'package:salon_template/helper/custom_snack_bar.dart';
 import 'package:salon_template/modules/lists/sub_modules/specialists_management/sub_modules/specialist_editing/cubit/specialist_editing_cubit.dart';
+import 'package:salon_template/routes/app_router.dart';
 import 'package:salon_template/widgets/borderless_text_field.dart';
 import 'package:salon_template/widgets/clear_widget.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
 
-@RoutePage()
+@RoutePage<User?>()
 class SpecialistEditingView extends StatelessWidget {
   final User? specialist;
   final bool isEditing;
 
+  final void Function(User?)? onSpecialistAdded;
+
   const SpecialistEditingView({
     this.specialist,
     super.key,
+    this.onSpecialistAdded,
   }) : isEditing = specialist != null;
 
   @override
@@ -38,6 +46,7 @@ class SpecialistEditingView extends StatelessWidget {
     final ThemeData appTheme = context.appTheme;
     final TextTheme textTheme = appTheme.textTheme;
     final StackRouter appRouter = context.appRouter;
+    final AppServices appServices = GetIt.I.get<AppServices>();
     final ApiBaseHelper apiHelper = GetIt.I.get<ApiBaseHelper>();
     final TextEditingController nameController =
         TextEditingController(text: specialist?.name);
@@ -48,6 +57,8 @@ class SpecialistEditingView extends StatelessWidget {
     final TextEditingController serviceTimeController = TextEditingController(
       text: specialist?.aveTime == null ? null : specialist?.aveTime.toString(),
     );
+    final ButtonStyle? elevatedButtonStyle =
+        context.appTheme.elevatedButtonTheme.style;
 
     final FocusNode nameFocusNode = FocusNode();
     final FocusNode phoneFocusNode = FocusNode();
@@ -101,6 +112,12 @@ class SpecialistEditingView extends StatelessWidget {
         ),
         body: BlocProvider<SpecialistEditingCubit>(
           create: (BuildContext context) => SpecialistEditingCubit(
+            UserRepository(
+              userId: appServices.user?.id ?? '',
+              salonId: appServices.currentSalon?.id ?? '',
+              isUserSpecialist: appServices.user?.isSpecialist,
+              apiBaseHelper: apiHelper,
+            ),
             isSupervisor: specialist?.isSupervisor ?? false,
             national: specialist?.nationality,
           ),
@@ -330,6 +347,9 @@ class SpecialistEditingView extends StatelessWidget {
                             focusNode: serviceTimeFocusNode,
                             textInputAction: TextInputAction.next,
                             keyboardType: TextInputType.number,
+                            inputFormatters: <TextInputFormatter>[
+                              FilteringTextInputFormatter.digitsOnly,
+                            ],
                             autoHideSuffix: true,
                             isFocused: state.currentFocusNode == 'serviceTime',
                             onEditingComplete: () =>
@@ -536,7 +556,7 @@ class SpecialistEditingView extends StatelessWidget {
                   ),
                 ),
 
-                // 8- Confirm or next button
+                // 8- Confirm button
                 Padding(
                   padding: itemPadding,
                   child: BlocBuilder<SpecialistEditingCubit,
@@ -545,12 +565,179 @@ class SpecialistEditingView extends StatelessWidget {
                         (BuildContext context, SpecialistEditingState state) =>
                             IndicatorButton(
                       text: isEditing
-                          ? LocaleKeys.confirm.tr()
-                          : LocaleKeys.next.tr(),
+                          ? LocaleKeys.update.tr()
+                          : LocaleKeys.confirm_adding.tr(),
                       alignment: Alignment.bottomCenter,
                       isLoading: state.requestStatus.isLoading,
                       onLoadingText: LocaleKeys.confirming.tr(),
-                      onPressed: () {},
+                      onPressed: () async {
+                        if (state.isFormValid) {
+                          if (isEditing) {
+                            await context
+                                .read<SpecialistEditingCubit>()
+                                .updateSpecialist(
+                                  context: context,
+                                  image: pickedImage,
+                                  specialist: specialist!.copyWith(
+                                    name: nameController.text,
+                                    phoneNumber: '966${phoneController.text}',
+                                    aveTime:
+                                        int.parse(serviceTimeController.text),
+                                    nationality: state.national,
+                                    isSupervisor: state.isSupervisor,
+                                  ),
+                                );
+                          } else {
+                            await context
+                                .read<SpecialistEditingCubit>()
+                                .createSpecialist(
+                                  context: context,
+                                  image: pickedImage,
+                                  specialist: User(
+                                    name: nameController.text,
+                                    phoneNumber: '966${phoneController.text}',
+                                    aveTime:
+                                        int.parse(serviceTimeController.text),
+                                    nationality: state.national,
+                                    isSupervisor: state.isSupervisor,
+                                  ),
+                                )
+                                .then(
+                              (User? user) async {
+                                if (user != null) {
+                                  onSpecialistAdded?.call(user);
+                                  await CustomBottomSheet.show(
+                                    context,
+                                    height: 350,
+                                    widget: Column(
+                                      children: <Widget>[
+                                        const Spacer(),
+                                        // New item asset image
+                                        Image.asset(
+                                          AppStrings.successfulAddingImage,
+                                          height: 130,
+                                          width: 130,
+                                        ),
+                                        kVerticalSpace,
+
+                                        // Title
+                                        Text(
+                                          LocaleKeys
+                                              .congratulations_added_successfully
+                                              .tr(),
+                                          style: textTheme.headlineMedium
+                                              ?.copyWith(
+                                            fontWeight: FontWeight.w500,
+                                          ),
+                                        ),
+
+                                        // Description
+                                        Padding(
+                                          padding: const EdgeInsets.only(
+                                            top: 8.0,
+                                          ),
+                                          child: Text(
+                                            LocaleKeys
+                                                .a_new_specialist_has_been_added_you_can_add_contract
+                                                .tr(),
+                                            style:
+                                                textTheme.titleMedium?.copyWith(
+                                              color: kGrayColor500,
+                                              fontWeight: FontWeight.w400,
+                                            ),
+                                          ),
+                                        ),
+                                        const Spacer(),
+
+                                        // Buttons
+                                        Padding(
+                                          padding: const EdgeInsets.only(
+                                            top: 12.0,
+                                          ),
+                                          child: Row(
+                                            mainAxisAlignment:
+                                                MainAxisAlignment.spaceBetween,
+                                            children: <Widget>[
+                                              // Move to new contract view
+                                              Expanded(
+                                                child: ElevatedButton(
+                                                  onPressed: () {
+                                                    appRouter.replace(
+                                                      const NewContractRoute(),
+                                                    );
+                                                  },
+                                                  child: Text(
+                                                    LocaleKeys.adding_contract
+                                                        .tr(),
+                                                  ),
+                                                ),
+                                              ),
+                                              kHorizontalSpace,
+
+                                              // Not now button
+                                              Expanded(
+                                                child: ElevatedButton(
+                                                  onPressed: () {
+                                                    appRouter
+                                                        .popUntilRouteWithName(
+                                                      SpecialistsManagementRoute
+                                                          .name,
+                                                    );
+                                                  },
+                                                  style: elevatedButtonStyle
+                                                      ?.copyWith(
+                                                    shape: MaterialStateProperty
+                                                        .all(
+                                                      RoundedRectangleBorder(
+                                                        borderRadius:
+                                                            BorderRadius
+                                                                .circular(
+                                                          kRadius,
+                                                        ),
+                                                        side: const BorderSide(
+                                                          color: kWhiteColor300,
+                                                        ),
+                                                      ),
+                                                    ),
+                                                    backgroundColor:
+                                                        MaterialStateProperty
+                                                            .all(
+                                                      kTransparent,
+                                                    ),
+                                                  ),
+                                                  child: Text(
+                                                    LocaleKeys.not_now.tr(),
+                                                    style: elevatedButtonStyle
+                                                        ?.textStyle
+                                                        ?.resolve(
+                                                          MaterialState.values
+                                                              .toSet(),
+                                                        )
+                                                        ?.copyWith(
+                                                          color:
+                                                              kDarkWhiteColor500,
+                                                        ),
+                                                  ),
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                        kVerticalSpace,
+                                      ],
+                                    ),
+                                  );
+                                }
+                              },
+                            );
+                          }
+                        } else {
+                          CustomSnackBar.error(
+                            context,
+                            message: LocaleKeys.please_fill_out_the_form.tr(),
+                          );
+                        }
+                      },
                     ),
                   ),
                 ),

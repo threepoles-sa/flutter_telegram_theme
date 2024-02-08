@@ -106,8 +106,11 @@ class SpecialistsManagementView extends StatelessWidget {
                             header: ClassicHeader(
                               showMessage: false,
                               spacing: 50,
-                              textBuilder: (BuildContext context,
-                                      IndicatorState state, String text) =>
+                              textBuilder: (
+                                BuildContext context,
+                                IndicatorState state,
+                                String text,
+                              ) =>
                                   Padding(
                                 padding: const EdgeInsets.symmetric(
                                   horizontal: 12,
@@ -291,11 +294,22 @@ class SpecialistsManagementView extends StatelessWidget {
                                                       ),
                                                 )
                                               : null,
-                                          onPress: () => appRouter.push(
-                                            SpecialistDetailsRoute(
-                                              specialist: specialist,
-                                            ),
-                                          ),
+                                          onPress: () => appRouter
+                                              .push<User?>(
+                                                SpecialistDetailsRoute(
+                                                  specialist: specialist,
+                                                ),
+                                              )
+                                              .then(
+                                                (User? value) => value == null
+                                                    ? null
+                                                    : context
+                                                        .read<
+                                                            SpecialistsManagementCubit>()
+                                                        .updateSpecialist(
+                                                          value,
+                                                        ),
+                                              ),
                                         ),
                                       );
                                     },
@@ -309,18 +323,30 @@ class SpecialistsManagementView extends StatelessWidget {
               ),
 
               // Add new specialist button
-              Align(
-                alignment: Alignment.bottomCenter,
-                child: Padding(
-                  padding: const EdgeInsets.all(16.0),
-                  child: ElevatedButton(
-                    onPressed: () {
-                      appRouter.push(
-                        SpecialistEditingRoute(),
-                      );
-                    },
-                    child: Text(
-                      LocaleKeys.add_new_specialist.tr(),
+              BlocBuilder<SpecialistsManagementCubit,
+                  SpecialistsManagementState>(
+                builder:
+                    (BuildContext context, SpecialistsManagementState state) =>
+                        Align(
+                  alignment: Alignment.bottomCenter,
+                  child: Padding(
+                    padding: const EdgeInsets.all(16.0),
+                    child: ElevatedButton(
+                      onPressed: () async {
+                        await appRouter.push(
+                          SpecialistEditingRoute(
+                            onSpecialistAdded: (User? specialist) =>
+                                specialist == null
+                                    ? null
+                                    : context
+                                        .read<SpecialistsManagementCubit>()
+                                        .addNewSpecialist(specialist),
+                          ),
+                        );
+                      },
+                      child: Text(
+                        LocaleKeys.add_new_specialist.tr(),
+                      ),
                     ),
                   ),
                 ),

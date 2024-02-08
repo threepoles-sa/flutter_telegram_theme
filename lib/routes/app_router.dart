@@ -25,6 +25,8 @@ import 'package:salon_template/modules/lists/sub_modules/services_management/ser
 import 'package:salon_template/modules/lists/sub_modules/services_management/sub_module/service_editing/service_editing_view.dart';
 import 'package:salon_template/modules/lists/sub_modules/services_management/sub_module/services_package_editing/services_package_editing_view.dart';
 import 'package:salon_template/modules/lists/sub_modules/specialists_management/specialists_management_view.dart';
+import 'package:salon_template/modules/lists/sub_modules/specialists_management/sub_modules/new_contract/new_contract_view.dart';
+import 'package:salon_template/modules/lists/sub_modules/specialists_management/sub_modules/new_incentive/new_incentive_view.dart';
 import 'package:salon_template/modules/lists/sub_modules/specialists_management/sub_modules/specialist_details/specialist_details_view.dart';
 import 'package:salon_template/modules/lists/sub_modules/specialists_management/sub_modules/specialist_editing/specialist_editing_view.dart';
 import 'package:salon_template/modules/lists/sub_modules/switch_account/switch_account_view.dart';
@@ -211,6 +213,16 @@ class AppRouter extends _$AppRouter {
                   guards: <AutoRouteGuard>[
                     CheckDataGuard(),
                   ],
+                ),
+                AutoRoute(
+                  page: NewContractRoute.page,
+                  path: DeepLinks.newContract,
+                  guards: <AutoRouteGuard>[CheckDataGuard()],
+                ),
+                AutoRoute(
+                  page: NewIncentiveRoute.page,
+                  path: DeepLinks.newIncentive,
+                  guards: <AutoRouteGuard>[CheckDataGuard()],
                 ),
                 AutoRoute(
                   page: ServicesManagementRoute.page,

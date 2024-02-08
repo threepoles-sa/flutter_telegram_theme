@@ -604,5 +604,10 @@
   "are_you_sure_to_delete": "Are you sure to delete?",
   "yes_delete": "Yes, delete",
   "undo": "Undo",
-  "add_contract_details": "Add contract details"
+  "add_contract_details": "Add contract details",
+  "congratulations_added_successfully": "Congratulations, added successfully",
+  "a_new_specialist_has_been_added_you_can_add_contract": "A new specialist has been added. You can add a new contract",
+  "not_now": "Not now",
+  "adding_contract": "Adding contract",
+  "updated_successfully": "Updated successfully"
 }

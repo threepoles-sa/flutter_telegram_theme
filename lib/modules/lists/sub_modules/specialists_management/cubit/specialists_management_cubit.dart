@@ -9,6 +9,7 @@ import 'package:salon_template/data/models/user.dart';
 import 'package:salon_template/data/repositories/error_handler/api_exceptions.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
+import 'package:salon_template/global.dart';
 
 part 'specialists_management_state.dart';
 
@@ -136,5 +137,19 @@ class SpecialistsManagementCubit extends Cubit<SpecialistsManagementState> {
       );
       context.showErrorSnackBar(message: LocaleKeys.error_happend.tr());
     }
+  }
+
+  void updateSpecialist(User specialist) {
+    final List<User> specialists = state.specialists.toList();
+    final int index = specialists.indexWhere((User element) => element.id == specialist.id);
+    specialists[index] = specialist;
+    emit(state.copyWith(specialists: specialists));
+  }
+
+  void addNewSpecialist(User specialist) {
+    logger.i('new specialist: $specialist');
+    final List<User> specialists = state.specialists.toList();
+    specialists.add(specialist);
+    emit(state.copyWith(specialists: specialists));
   }
 }

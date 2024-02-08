@@ -27,9 +27,12 @@ final class AppStrings {
   static const String supervisorIcon = 'assets/images/supervisor_icon.png';
   static const String contractImage = 'assets/images/contract.png';
   static const String incentivesImage = 'assets/images/incentives.png';
-  static const String contractChangesImage = 'assets/images/contract_changes.png';
+  static const String contractChangesImage =
+      'assets/images/contract_changes.png';
   static const String emptyBoxImage = 'assets/images/empty_box.png';
   static const String doubleArrowImage = 'assets/images/double_arrow.png';
+  static const String successfulAddingImage =
+      'assets/images/successful_adding.png';
 
   // Salon settings keys
   static const String disableCustomerInfoInputKey =
