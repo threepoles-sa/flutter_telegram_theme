@@ -102,8 +102,9 @@ class DateTimeHelper {
 
   static Future<DateTime?> datePicker({
     required BuildContext context,
-    DateTime? initialDate,
     String? title,
+    DateTime? initialDate,
+    DateTime? maxDate,
   }) async {
     final TextTheme textTheme = context.textTheme;
     final Size size = MediaQuery.of(context).size;
@@ -129,7 +130,7 @@ class DateTimeHelper {
               onSelectionChanged: (DateRangePickerSelectionChangedArgs args) {
                 pickedDateTime = args.value;
               },
-              maxDate: DateTime.now(),
+              maxDate: maxDate,
             ),
           ),
           const Spacer(),

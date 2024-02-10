@@ -4,14 +4,14 @@ class NewIncentiveState extends Equatable {
   final RequestStatus requestStatus;
   final bool isIncentive;
   final double incentiveValue;
-  final DateTime? paidAt;
+  final DateTime? exchangeDate;
   final String? description;
 
   const NewIncentiveState({
     this.requestStatus = RequestStatus.initial,
     this.isIncentive = true,
     this.incentiveValue = 0,
-    this.paidAt,
+    this.exchangeDate,
     this.description,
   });
 
@@ -19,14 +19,14 @@ class NewIncentiveState extends Equatable {
     RequestStatus? requestStatus,
     bool? isIncentive,
     double? incentiveValue,
-    DateTime? paidAt,
+    DateTime? exchangeDate,
     String? description,
   }) =>
       NewIncentiveState(
         requestStatus: requestStatus ?? this.requestStatus,
         isIncentive: isIncentive ?? this.isIncentive,
         incentiveValue: incentiveValue ?? this.incentiveValue,
-        paidAt: paidAt ?? this.paidAt,
+        exchangeDate: exchangeDate ?? this.exchangeDate,
         description: description ?? this.description,
       );
 
@@ -35,7 +35,7 @@ class NewIncentiveState extends Equatable {
         requestStatus,
         isIncentive,
         incentiveValue,
-        paidAt,
+        exchangeDate,
         description,
       ];
 }

@@ -37,12 +37,29 @@ class NewIncentiveView extends StatelessWidget {
     final TextEditingController dateController = TextEditingController();
     final TextEditingController descriptionController = TextEditingController();
     const SizedBox verticalSpace = SizedBox(height: 12);
+    final FocusNode valueFocusNode = FocusNode();
+    final FocusNode descriptionFocusNode = FocusNode();
     final TextStyle? textFiledLabelStyle =
         context.textTheme.labelLarge?.copyWith(
       color: kDarkWhiteColor400,
       fontWeight: FontWeight.w400,
       fontSize: 16,
     );
+
+    Future<void> onExchangeDateTap({
+      required BuildContext context,
+      DateTime? exchangeDate,
+    }) async {
+      final DateTime? date = await DateTimeHelper.datePicker(
+        context: context,
+        title: LocaleKeys.select_exchange_date.tr(),
+        initialDate: exchangeDate,
+      );
+      if (date != null) {
+        context.read<NewIncentiveCubit>().setExchangeDate(date);
+        dateController.text = date.formatDate();
+      }
+    }
 
     return Container(
       decoration: kLinearGradientDecoration,
@@ -77,7 +94,9 @@ class NewIncentiveView extends StatelessWidget {
                       itemBackgroundColor: kWhiteColor,
                       selectedItemBackgroundColor: kWhiteColor,
                       animationDuration: kThemeAnimationDuration,
+                      mode: MiraiPopupMenuMode.dropDownMenu,
                       showSelectedItemBackgroundColor: false,
+                      listThumbVisibility: false,
                       valueNotifier: ValueNotifier<String>(
                         state.isIncentive
                             ? LocaleKeys.incentive.tr()
@@ -110,19 +129,14 @@ class NewIncentiveView extends StatelessWidget {
                               value == LocaleKeys.incentive.tr(),
                             );
                         typeController.text = value ?? '';
+
+                        // Focus next field
+                        FocusScope.of(context).requestFocus(valueFocusNode);
                       },
                       child: BorderlessTextField(
                         key: GlobalKey(),
                         controller: typeController,
                         enabled: false,
-                        // labelWidget: RichText(
-                        //   text: TextSpan(
-                        //     text: state.isIncentive
-                        //         ? LocaleKeys.incentive.tr()
-                        //         : LocaleKeys.deduction.tr(),
-                        //     children: const <TextSpan>[kMandatoryField],
-                        //   ),
-                        // ),
                         suffixWidget: const Icon(
                           Icons.expand_more_outlined,
                           color: kDarkWhiteColor500,
@@ -142,6 +156,19 @@ class NewIncentiveView extends StatelessWidget {
                     builder: (BuildContext context, NewIncentiveState state) =>
                         BorderlessTextField(
                       controller: valueController,
+                      focusNode: valueFocusNode,
+                      keyboardType: TextInputType.number,
+                      textInputAction: TextInputAction.next,
+                      inputFormatters: <TextInputFormatter>[
+                        FilteringTextInputFormatter.digitsOnly,
+                      ],
+                      onEditingComplete: () {
+                        onExchangeDateTap(
+                          context: context,
+                          exchangeDate: state.exchangeDate,
+                        );
+                        FocusScope.of(context).unfocus();
+                      },
                       labelWidget: RichText(
                         text: TextSpan(
                           style: textFiledLabelStyle,
@@ -149,10 +176,12 @@ class NewIncentiveView extends StatelessWidget {
                           children: const <TextSpan>[kMandatoryField],
                         ),
                       ),
-                      keyboardType: TextInputType.number,
-                      inputFormatters: <TextInputFormatter>[
-                        FilteringTextInputFormatter.digitsOnly,
-                      ],
+                      suffixWidget: Text(
+                        LocaleKeys.sar.tr(),
+                        style: textTheme.titleMedium?.copyWith(
+                          color: kDarkWhiteColor400,
+                        ),
+                      ),
                       onChanged: (String value) {
                         context.read<NewIncentiveCubit>().setIncentiveValue(
                               double.parse(value),
@@ -162,17 +191,18 @@ class NewIncentiveView extends StatelessWidget {
                   ),
                   verticalSpace,
 
-                  // Paid at
+                  // Exchange date
                   BlocBuilder<NewIncentiveCubit, NewIncentiveState>(
                     buildWhen: (
                       NewIncentiveState previous,
                       NewIncentiveState current,
                     ) =>
-                        previous.paidAt != current.paidAt,
+                        previous.exchangeDate != current.exchangeDate,
                     builder: (BuildContext context, NewIncentiveState state) =>
                         BorderlessTextField(
                       controller: dateController,
                       enabled: false,
+                      textInputAction: TextInputAction.next,
                       labelWidget: RichText(
                         text: TextSpan(
                           text: LocaleKeys.exchange_date.tr(),
@@ -184,17 +214,12 @@ class NewIncentiveView extends StatelessWidget {
                         Icons.calendar_today_outlined,
                         color: kBlackColor,
                       ),
-                      onTap: () async {
-                        final DateTime? date = await DateTimeHelper.datePicker(
-                          context: context,
-                          title: LocaleKeys.select_exchange_date.tr(),
-                          initialDate: state.paidAt,
-                        );
-                        if (date != null) {
-                          context.read<NewIncentiveCubit>().setPaidAt(date);
-                          dateController.text = date.formatDate();
-                        }
-                      },
+                      onTap: () async => onExchangeDateTap(
+                        context: context,
+                        exchangeDate: state.exchangeDate,
+                      ),
+                      onEditingComplete: () => FocusScope.of(context)
+                          .requestFocus(descriptionFocusNode),
                     ),
                   ),
                   verticalSpace,
