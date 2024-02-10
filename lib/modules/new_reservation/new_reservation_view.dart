@@ -1107,7 +1107,7 @@ class NewReservationView extends StatelessWidget {
                                   );
                                 }
 
-                                final Salon salon = appServices.currentSalon!;
+                                final Salon salon = appServices.salon!;
                                 final double totalPrice =
                                     state.selectedServices.getTotalPrice +
                                         state.selectedServicesPackages
@@ -1610,7 +1610,7 @@ class NewReservationView extends StatelessWidget {
                                       (value) {
                                         final double totalPaid = cash + credit;
                                         final Salon salon =
-                                            appServices.currentSalon!;
+                                            appServices.salon!;
                                         return isFormValid
                                             ? context
                                                 .read<NewReservationCubit>()

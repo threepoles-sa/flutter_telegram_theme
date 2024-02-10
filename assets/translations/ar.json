@@ -610,5 +610,11 @@
   "adding_contract": "إضافة عقد",
   "not_now": "ليس الآن",
   "updated_successfully": "تم التحديث بنجاح",
-  "select_exchange_date": "حدد تاريخ الصرف"
+  "select_exchange_date": "حدد تاريخ الصرف",
+  "record_changes": "سجل التغييرات",
+  "show_more": "إظهار المزيد",
+  "the_change": "التغيير",
+  "record_type": "نوع السجل",
+  "reset": "إعادة تعيين",
+  "show_results": "إظهار النتائج"
 }

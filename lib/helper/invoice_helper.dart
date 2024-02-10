@@ -192,7 +192,7 @@ class InvoiceHelper {
               pw.Padding(
                 padding: const pw.EdgeInsets.only(bottom: 6),
                 child: pw.Text(
-                  invoiceData.user.name ?? '',
+                  invoiceData.user.name,
                   style: textStyle.copyWith(
                     font: mainFontExtraBold,
                     color: primaryColor,

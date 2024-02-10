@@ -83,7 +83,7 @@ class ListsView extends StatelessWidget {
     final AppServices appServices = GetIt.I.get<AppServices>();
     final bool isUserSpecialist = appServices.isUserSpecialist;
     final User user = appServices.user!;
-    final Salon salon = appServices.currentSalon!;
+    final Salon salon = appServices.salon!;
     final StackRouter router = context.router;
 
     return Scaffold(

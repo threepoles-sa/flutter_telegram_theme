@@ -385,7 +385,7 @@ class UserRepository extends AbstractRepository {
   /// Get all contracts.
   ///
   /// Returns a list of [Contract], for all users.
-  Future<Either<ApiException, List<Contract>>> getAllContracts() async {
+  Future<Either<ApiException, List<Contract>>> getContracts() async {
     try {
       final List<Contract> contracts = <Contract>[];
       final Map<String, dynamic> response = await apiBaseHelper.get(

@@ -74,7 +74,7 @@ class NewIncentiveView extends StatelessWidget {
               create: (BuildContext context) => NewIncentiveCubit(
                 UserRepository(
                   userId: appServices.user!.id,
-                  salonId: appServices.currentSalon!.id,
+                  salonId: appServices.salon!.id,
                   isUserSpecialist: appServices.user!.isSpecialist,
                   apiBaseHelper: GetIt.I<ApiBaseHelper>(),
                 ),

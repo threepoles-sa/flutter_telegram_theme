@@ -19,4 +19,15 @@ extension ContractListX on List<Contract> {
     }
     return null;
   }
+
+  /// Filter [Contract] by [startDate] and [endDate].
+  List<Contract> filterByDate(DateTime? startDate, DateTime? endDate) {
+    if (startDate == null || endDate == null) {
+      return this;
+    }
+    return where((Contract contract) {
+      final DateTime contractDate = contract.createdTime;
+      return contractDate.isAfter(startDate) && contractDate.isBefore(endDate.add(const Duration(days: 1)));
+    }).toList();
+  }
 }

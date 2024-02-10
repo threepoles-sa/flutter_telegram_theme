@@ -228,6 +228,21 @@ final class DateTimeUtilities {
     'December': 'December',
   };
 
+  static const List<String> months = <String>[
+    'january',
+    'february',
+    'march',
+    'april',
+    'may',
+    'june',
+    'july',
+    'august',
+    'september',
+    'october',
+    'november',
+    'december',
+  ];
+
   static String? getWeekDayName({
     required String languageCode,
     required String weekDay,

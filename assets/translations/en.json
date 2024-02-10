@@ -610,5 +610,11 @@
   "not_now": "Not now",
   "adding_contract": "Adding contract",
   "updated_successfully": "Updated successfully",
-  "select_exchange_date": "Select exchange date"
+  "select_exchange_date": "Select exchange date",
+  "record_changes": "Record changes",
+  "show_more": "Show more",
+  "the_change": "The change",
+  "record_type": "Record type",
+  "reset": "Reset",
+  "show_results": "Show results"
 }

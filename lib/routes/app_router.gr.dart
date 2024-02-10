@@ -33,6 +33,18 @@ abstract class _$AppRouter extends RootStackRouter {
         child: const AppSettingsView(),
       );
     },
+    FinancialHistoryRoute.name: (routeData) {
+      final args = routeData.argsAs<FinancialHistoryRouteArgs>();
+      return AutoRoutePage<dynamic>(
+        routeData: routeData,
+        child: FinancialHistoryView(
+          specialistId: args.specialistId,
+          allContracts: args.allContracts,
+          allIncentives: args.allIncentives,
+          key: args.key,
+        ),
+      );
+    },
     IntroRoute.name: (routeData) {
       final args = routeData.argsAs<IntroRouteArgs>(
           orElse: () => const IntroRouteArgs());
@@ -345,6 +357,54 @@ class AppSettingsRoute extends PageRouteInfo<void> {
   static const String name = 'AppSettingsRoute';
 
   static const PageInfo<void> page = PageInfo<void>(name);
+}
+
+/// generated route for
+/// [FinancialHistoryView]
+class FinancialHistoryRoute extends PageRouteInfo<FinancialHistoryRouteArgs> {
+  FinancialHistoryRoute({
+    required String specialistId,
+    List<Contract> allContracts = const <Contract>[],
+    List<Incentive> allIncentives = const <Incentive>[],
+    Key? key,
+    List<PageRouteInfo>? children,
+  }) : super(
+          FinancialHistoryRoute.name,
+          args: FinancialHistoryRouteArgs(
+            specialistId: specialistId,
+            allContracts: allContracts,
+            allIncentives: allIncentives,
+            key: key,
+          ),
+          initialChildren: children,
+        );
+
+  static const String name = 'FinancialHistoryRoute';
+
+  static const PageInfo<FinancialHistoryRouteArgs> page =
+      PageInfo<FinancialHistoryRouteArgs>(name);
+}
+
+class FinancialHistoryRouteArgs {
+  const FinancialHistoryRouteArgs({
+    required this.specialistId,
+    this.allContracts = const <Contract>[],
+    this.allIncentives = const <Incentive>[],
+    this.key,
+  });
+
+  final String specialistId;
+
+  final List<Contract> allContracts;
+
+  final List<Incentive> allIncentives;
+
+  final Key? key;
+
+  @override
+  String toString() {
+    return 'FinancialHistoryRouteArgs{specialistId: $specialistId, allContracts: $allContracts, allIncentives: $allIncentives, key: $key}';
+  }
 }
 
 /// generated route for

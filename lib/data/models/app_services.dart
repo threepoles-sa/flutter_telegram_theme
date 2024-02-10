@@ -18,7 +18,7 @@ import 'package:salon_template/services/one_signal_service.dart';
 abstract class AppServices {
   User? user;
   String salonId = '';
-  Salon? currentSalon;
+  Salon? salon;
   bool isUserSpecialist = false;
 
   /// Available services on the platform.
@@ -57,7 +57,7 @@ abstract class AppServices {
 
   @override
   String toString() =>
-      'AppServices{user: $user, salonId: $salonId, currentSalon: $currentSalon, isUserSpecialist: $isUserSpecialist, stageServices: $stageServices, appSettingsCache: $appSettingsCache, appSettings: $appSettings, userPreferences: $userPreferences, salonSettings: $salonSettings}';
+      'AppServices{user: $user, salonId: $salonId, currentSalon: $salon, isUserSpecialist: $isUserSpecialist, stageServices: $stageServices, appSettingsCache: $appSettingsCache, appSettings: $appSettings, userPreferences: $userPreferences, salonSettings: $salonSettings}';
 }
 
 /// The concrete implementation of `AppServices`.
@@ -73,7 +73,7 @@ class AppServicesImplementation extends AppServices {
       phoneNumber: '1234567890',
       isSpecialist: false,
     );
-    currentSalon = Salon(
+    salon = Salon(
       name: 'صالون',
       imagePath:
           'https://img.freepik.com/free-vector/document-vector-colorful-design_341269-1262.jpg',

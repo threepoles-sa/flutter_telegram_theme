@@ -75,7 +75,7 @@ class _ServicesManagementViewState extends State<ServicesManagementView>
     final StackRouter appRouter = context.appRouter;
     final AppServices appServices = GetIt.I<AppServices>();
     final AppSettings appSettings = appServices.appSettings;
-    final Salon salon = appServices.currentSalon!;
+    final Salon salon = appServices.salon!;
     final List<ServiceType> availableServiceTypes = appServices.stageServices;
     const EdgeInsets cardPadding =
         EdgeInsets.symmetric(vertical: 8, horizontal: 12);

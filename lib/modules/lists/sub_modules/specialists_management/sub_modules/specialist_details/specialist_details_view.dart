@@ -66,7 +66,7 @@ class SpecialistDetailsView extends StatelessWidget {
           create: (BuildContext context) => SpecialistDetailsCubit(
             UserRepository(
               userId: appServices.user?.id ?? '',
-              salonId: appServices.currentSalon?.id ?? '',
+              salonId: appServices.salon?.id ?? '',
               isUserSpecialist: appServices.user?.isSpecialist ?? false,
               apiBaseHelper: GetIt.I<ApiBaseHelper>(),
             ),
@@ -926,204 +926,249 @@ class SpecialistDetailsView extends StatelessWidget {
                                             ],
                                           )
                                         : Column(
-                                            children: List<Widget>.generate(
-                                                state.contracts.length,
-                                                (int index) {
-                                              final Contract contract =
-                                                  state.contracts[
-                                                      state.contracts.length -
-                                                          index -
-                                                          1];
-                                              final Contract? previousContract =
-                                                  state.contracts
-                                                      .getPrevious(contract);
+                                            children: <Widget>[
+                                              ...List<Widget>.generate(
+                                                  state.contracts.length,
+                                                  (int index) {
+                                                final Contract contract =
+                                                    state.contracts[
+                                                        state.contracts.length -
+                                                            index -
+                                                            1];
+                                                final Contract?
+                                                    previousContract = state
+                                                        .contracts
+                                                        .getPrevious(contract);
 
-                                              return InfoCard(
-                                                titleBackgroundColor:
-                                                    kPrimaryColor50,
-                                                margin: EdgeInsets.fromLTRB(
-                                                  16,
-                                                  state.contracts.last ==
-                                                          contract
-                                                      ? 16
-                                                      : 0,
-                                                  16,
-                                                  16,
-                                                ),
-                                                title: Row(
-                                                  mainAxisAlignment:
-                                                      MainAxisAlignment
-                                                          .spaceBetween,
-                                                  children: <Widget>[
-                                                    // Created date & time
-                                                    Text(
-                                                      '${contract.createdTime.formatDate()} | ${contract.createdTime.formatDateToTime()}',
-                                                    ),
+                                                return InfoCard(
+                                                  titleBackgroundColor:
+                                                      kPrimaryColor50,
+                                                  margin: EdgeInsets.fromLTRB(
+                                                    16,
+                                                    state.contracts.last ==
+                                                            contract
+                                                        ? 16
+                                                        : 0,
+                                                    16,
+                                                    16,
+                                                  ),
+                                                  title: Row(
+                                                    mainAxisAlignment:
+                                                        MainAxisAlignment
+                                                            .spaceBetween,
+                                                    children: <Widget>[
+                                                      // Created date & time
+                                                      Text(
+                                                        '${contract.createdTime.formatDate()} | ${contract.createdTime.formatDateToTime()}',
+                                                      ),
 
-                                                    // Contract type
-                                                    Text(
-                                                      contract.type?.tr() ?? '',
-                                                    ),
-                                                  ],
-                                                ),
-                                                body: Row(
-                                                  mainAxisAlignment:
-                                                      MainAxisAlignment.start,
-                                                  children: <Widget>[
-                                                    // Before
-                                                    Expanded(
-                                                      flex: 2,
-                                                      child: previousContract ==
-                                                              null
-                                                          ? Text(
-                                                              LocaleKeys
-                                                                  .no_previous_contract_changes
-                                                                  .tr(),
-                                                              style: textTheme
-                                                                  .titleSmall,
-                                                              maxLines: 3,
-                                                            )
-                                                          : Column(
-                                                              crossAxisAlignment:
-                                                                  CrossAxisAlignment
-                                                                      .start,
-                                                              children: <Widget>[
-                                                                Padding(
-                                                                  padding:
-                                                                      contractTextPadding,
-                                                                  child: Text(
+                                                      // Contract type
+                                                      Text(
+                                                        contract.type?.tr() ??
+                                                            '',
+                                                      ),
+                                                    ],
+                                                  ),
+                                                  body: Row(
+                                                    mainAxisAlignment:
+                                                        MainAxisAlignment.start,
+                                                    children: <Widget>[
+                                                      // Before
+                                                      Expanded(
+                                                        flex: 2,
+                                                        child:
+                                                            previousContract ==
+                                                                    null
+                                                                ? Text(
                                                                     LocaleKeys
-                                                                        .before_change
+                                                                        .no_previous_contract_changes
                                                                         .tr(),
                                                                     style: textTheme
-                                                                        .bodyLarge
-                                                                        ?.copyWith(
-                                                                      color:
-                                                                          kDarkWhiteColor400,
-                                                                      fontWeight:
-                                                                          FontWeight
-                                                                              .w400,
-                                                                    ),
+                                                                        .titleSmall,
+                                                                    maxLines: 3,
+                                                                  )
+                                                                : Column(
+                                                                    crossAxisAlignment:
+                                                                        CrossAxisAlignment
+                                                                            .start,
+                                                                    children: <Widget>[
+                                                                      Padding(
+                                                                        padding:
+                                                                            contractTextPadding,
+                                                                        child:
+                                                                            Text(
+                                                                          LocaleKeys
+                                                                              .before_change
+                                                                              .tr(),
+                                                                          style: textTheme
+                                                                              .bodyLarge
+                                                                              ?.copyWith(
+                                                                            color:
+                                                                                kDarkWhiteColor400,
+                                                                            fontWeight:
+                                                                                FontWeight.w400,
+                                                                          ),
+                                                                        ),
+                                                                      ),
+                                                                      if (previousContract
+                                                                              .isSalaryAndPercentage ||
+                                                                          previousContract
+                                                                              .isSalaryOnly)
+                                                                        Padding(
+                                                                          padding:
+                                                                              contractTextPadding,
+                                                                          child:
+                                                                              Text(
+                                                                            '${previousContract.salary!.toCurrency} ${LocaleKeys.sar.tr()}',
+                                                                            style:
+                                                                                textTheme.titleSmall?.copyWith(
+                                                                              fontWeight: FontWeight.w400,
+                                                                            ),
+                                                                          ),
+                                                                        ),
+                                                                      if (previousContract
+                                                                              .isSalaryAndPercentage ||
+                                                                          previousContract
+                                                                              .isPercentageOnly)
+                                                                        Padding(
+                                                                          padding:
+                                                                              contractTextPadding,
+                                                                          child:
+                                                                              Text(
+                                                                            '${(previousContract.percentage ?? 0) * 100}%',
+                                                                            style:
+                                                                                textTheme.titleSmall?.copyWith(
+                                                                              fontWeight: FontWeight.w400,
+                                                                            ),
+                                                                          ),
+                                                                        ),
+                                                                    ],
+                                                                  ),
+                                                      ),
+
+                                                      // Arrow image
+                                                      Expanded(
+                                                        flex: 2,
+                                                        child: Image.asset(
+                                                          AppStrings
+                                                              .doubleArrowImage,
+                                                          height: 24,
+                                                          width: 24,
+                                                        ),
+                                                      ),
+
+                                                      // After
+                                                      Expanded(
+                                                        flex: 3,
+                                                        child: Column(
+                                                          crossAxisAlignment:
+                                                              CrossAxisAlignment
+                                                                  .start,
+                                                          children: <Widget>[
+                                                            Padding(
+                                                              padding:
+                                                                  contractTextPadding,
+                                                              child: Text(
+                                                                LocaleKeys
+                                                                    .after_change
+                                                                    .tr(),
+                                                                style: textTheme
+                                                                    .bodyLarge
+                                                                    ?.copyWith(
+                                                                  color:
+                                                                      kDarkWhiteColor400,
+                                                                  fontWeight:
+                                                                      FontWeight
+                                                                          .w400,
+                                                                ),
+                                                              ),
+                                                            ),
+                                                            if (contract
+                                                                    .isSalaryAndPercentage ||
+                                                                contract
+                                                                    .isSalaryOnly)
+                                                              Padding(
+                                                                padding:
+                                                                    contractTextPadding,
+                                                                child: Text(
+                                                                  '${contract.salary!.toCurrency} ${LocaleKeys.sar.tr()}',
+                                                                  style: textTheme
+                                                                      .titleSmall
+                                                                      ?.copyWith(
+                                                                    fontWeight:
+                                                                        FontWeight
+                                                                            .w400,
                                                                   ),
                                                                 ),
-                                                                if (previousContract
-                                                                        .isSalaryAndPercentage ||
-                                                                    previousContract
-                                                                        .isSalaryOnly)
-                                                                  Padding(
-                                                                    padding:
-                                                                        contractTextPadding,
-                                                                    child: Text(
-                                                                      '${previousContract.salary!.toCurrency} ${LocaleKeys.sar.tr()}',
-                                                                      style: textTheme
-                                                                          .titleSmall
-                                                                          ?.copyWith(
-                                                                        fontWeight:
-                                                                            FontWeight.w400,
-                                                                      ),
-                                                                    ),
+                                                              ),
+                                                            if (contract
+                                                                    .isSalaryAndPercentage ||
+                                                                contract
+                                                                    .isPercentageOnly)
+                                                              Padding(
+                                                                padding:
+                                                                    contractTextPadding,
+                                                                child: Text(
+                                                                  '${(contract.percentage ?? 0) * 100}%',
+                                                                  style: textTheme
+                                                                      .titleSmall
+                                                                      ?.copyWith(
+                                                                    fontWeight:
+                                                                        FontWeight
+                                                                            .w400,
                                                                   ),
-                                                                if (previousContract
-                                                                        .isSalaryAndPercentage ||
-                                                                    previousContract
-                                                                        .isPercentageOnly)
-                                                                  Padding(
-                                                                    padding:
-                                                                        contractTextPadding,
-                                                                    child: Text(
-                                                                      '${(previousContract.percentage ?? 0) * 100}%',
-                                                                      style: textTheme
-                                                                          .titleSmall
-                                                                          ?.copyWith(
-                                                                        fontWeight:
-                                                                            FontWeight.w400,
-                                                                      ),
-                                                                    ),
-                                                                  ),
-                                                              ],
-                                                            ),
-                                                    ),
+                                                                ),
+                                                              ),
+                                                          ],
+                                                        ),
+                                                      ),
+                                                    ],
+                                                  ),
+                                                );
+                                              }),
 
-                                                    // Arrow image
-                                                    Expanded(
-                                                      flex: 2,
-                                                      child: Image.asset(
-                                                        AppStrings
-                                                            .doubleArrowImage,
-                                                        height: 24,
-                                                        width: 24,
+                                              // Show more button
+                                              GestureDetector(
+                                                onTap: () {
+                                                  appRouter.push(
+                                                    FinancialHistoryRoute(
+                                                      specialistId:
+                                                          specialist.id ?? '',
+                                                      allContracts: state.contracts,
+                                                      allIncentives: state.incentives,
+                                                    ),
+                                                  );
+                                                },
+                                                child: Row(
+                                                  mainAxisSize:
+                                                      MainAxisSize.min,
+                                                  mainAxisAlignment:
+                                                      MainAxisAlignment.center,
+                                                  children: <Widget>[
+                                                    const Padding(
+                                                      padding:
+                                                          EdgeInsetsDirectional
+                                                              .only(end: 6),
+                                                      child: Icon(
+                                                        Icons.add,
+                                                        color: kPrimaryColor,
                                                       ),
                                                     ),
-
-                                                    // After
-                                                    Expanded(
-                                                      flex: 3,
-                                                      child: Column(
-                                                        crossAxisAlignment:
-                                                            CrossAxisAlignment
-                                                                .start,
-                                                        children: <Widget>[
-                                                          Padding(
-                                                            padding:
-                                                                contractTextPadding,
-                                                            child: Text(
-                                                              LocaleKeys
-                                                                  .after_change
-                                                                  .tr(),
-                                                              style: textTheme
-                                                                  .bodyLarge
-                                                                  ?.copyWith(
-                                                                color:
-                                                                    kDarkWhiteColor400,
-                                                                fontWeight:
-                                                                    FontWeight
-                                                                        .w400,
-                                                              ),
-                                                            ),
-                                                          ),
-                                                          if (contract
-                                                                  .isSalaryAndPercentage ||
-                                                              contract
-                                                                  .isSalaryOnly)
-                                                            Padding(
-                                                              padding:
-                                                                  contractTextPadding,
-                                                              child: Text(
-                                                                '${contract.salary!.toCurrency} ${LocaleKeys.sar.tr()}',
-                                                                style: textTheme
-                                                                    .titleSmall
-                                                                    ?.copyWith(
-                                                                  fontWeight:
-                                                                      FontWeight
-                                                                          .w400,
-                                                                ),
-                                                              ),
-                                                            ),
-                                                          if (contract
-                                                                  .isSalaryAndPercentage ||
-                                                              contract
-                                                                  .isPercentageOnly)
-                                                            Padding(
-                                                              padding:
-                                                                  contractTextPadding,
-                                                              child: Text(
-                                                                '${(contract.percentage ?? 0) * 100}%',
-                                                                style: textTheme
-                                                                    .titleSmall
-                                                                    ?.copyWith(
-                                                                  fontWeight:
-                                                                      FontWeight
-                                                                          .w400,
-                                                                ),
-                                                              ),
-                                                            ),
-                                                        ],
+                                                    Text(
+                                                      LocaleKeys.show_more.tr(),
+                                                      style: textTheme
+                                                          .titleLarge
+                                                          ?.copyWith(
+                                                        color: kPrimaryColor,
+                                                        fontWeight:
+                                                            FontWeight.w400,
                                                       ),
                                                     ),
                                                   ],
                                                 ),
-                                              );
-                                            }),
+                                              ),
+                                              kVerticalSpace,
+                                            ],
                                           ),
                               ),
                             ),

@@ -53,7 +53,7 @@ class NewContractView extends StatelessWidget {
           create: (BuildContext context) => NewContractCubit(
             UserRepository(
               userId: appServices.user?.id,
-              salonId: appServices.currentSalon?.id,
+              salonId: appServices.salon?.id,
               isUserSpecialist: appServices.user?.isSpecialist,
               apiBaseHelper: GetIt.I<ApiBaseHelper>(),
             ),

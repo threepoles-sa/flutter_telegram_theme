@@ -709,7 +709,7 @@ class ReservationConfirmView extends StatelessWidget {
                           ).then(
                             (value) {
                               final double totalPaid = cash + credit;
-                              final Salon salon = appServices.currentSalon!;
+                              final Salon salon = appServices.salon!;
                               return isFormValid
                                   ? context
                                       .read<ReservationConfirmCubit>()

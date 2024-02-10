@@ -33,7 +33,7 @@ class AppSettingsView extends StatelessWidget {
     final AppServices appServices = GetIt.I.get<AppServices>();
     final UserPreferences userPreferences = appServices.userPreferences;
     final AppSettings appSettings = appServices.appSettings;
-    final Salon salon = appServices.currentSalon!;
+    final Salon salon = appServices.salon!;
     final User user = appServices.user!;
     final bool isUserSpecialist = appServices.isUserSpecialist;
     final TextEditingController taxPercentageController =
