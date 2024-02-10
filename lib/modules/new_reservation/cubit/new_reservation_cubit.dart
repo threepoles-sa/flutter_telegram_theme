@@ -11,7 +11,6 @@ import 'package:salon_template/data/models/reservation.dart';
 import 'package:salon_template/data/models/service.dart';
 import 'package:salon_template/data/models/services_package.dart';
 import 'package:salon_template/data/models/user.dart';
-import 'package:salon_template/data/repositories/error_handler/api_exceptions.dart';
 import 'package:salon_template/data/repositories/reservation_repository.dart';
 import 'package:salon_template/data/repositories/services_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
@@ -22,29 +21,30 @@ class NewReservationCubit extends Cubit<NewReservationState> {
   final ReservationRepository _reservationRepository;
   final ServicesRepository _servicesRepository;
 
-  NewReservationCubit(this._reservationRepository,
-      this._servicesRepository, {
-        Reservation? reservation,
-      }) : super(
-    NewReservationState(
-      moduleStatus: RequestStatus.loading,
-      selectedTime: reservation?.startTime ?? DateTime.now(),
-      selectedSpecialistId: reservation?.specialistId,
-      selectedServices: reservation?.services ?? <Service>[],
-      selectedServicesPackages:
-      reservation?.servicesPackage ?? <ServicesPackage>[],
-      client: reservation?.clientName != null &&
-          reservation?.clientPhoneNumber != null
-          ? Client(
-        name: reservation?.clientName,
-        phoneNumber: reservation?.clientPhoneNumber,
-      )
-          : null,
-      isDone: reservation?.startTime.isPast ?? true,
-      isClintDataEnabled: reservation?.clientName != null &&
-          reservation?.clientPhoneNumber != null,
-    ),
-  );
+  NewReservationCubit(
+    this._reservationRepository,
+    this._servicesRepository, {
+    Reservation? reservation,
+  }) : super(
+          NewReservationState(
+            moduleStatus: RequestStatus.loading,
+            selectedTime: reservation?.startTime ?? DateTime.now(),
+            selectedSpecialistId: reservation?.specialistId,
+            selectedServices: reservation?.services ?? <Service>[],
+            selectedServicesPackages:
+                reservation?.servicesPackage ?? <ServicesPackage>[],
+            client: reservation?.clientName != null &&
+                    reservation?.clientPhoneNumber != null
+                ? Client(
+                    name: reservation?.clientName,
+                    phoneNumber: reservation?.clientPhoneNumber,
+                  )
+                : null,
+            isDone: reservation?.startTime.isPast ?? true,
+            isClintDataEnabled: reservation?.clientName != null &&
+                reservation?.clientPhoneNumber != null,
+          ),
+        );
 
   // Update services and packages and specialists
   Future<void> insertSalonData() async {
@@ -124,8 +124,7 @@ class NewReservationCubit extends Cubit<NewReservationState> {
           ),
           Service(
             serviceTypeId: 'serviceTypeId2',
-            id
-            : '2',
+            id: '2',
             nameEn: 'service2',
             nameAr: 'خدمة2',
             price: 10,
@@ -288,16 +287,14 @@ class NewReservationCubit extends Cubit<NewReservationState> {
     );
   }
 
-  void updateReservationStatus(bool isDone) =>
-      validateForm(
+  void updateReservationStatus(bool isDone) => validateForm(
         state.copyWith(
           isDone: isDone,
         ),
       );
 
   /// Update [state.selectedTime] with the given [time].
-  void updateSelectedTime(DateTime time) =>
-      validateForm(
+  void updateSelectedTime(DateTime time) => validateForm(
         state.copyWith(
           selectedTime: time,
           isDone: time.isBefore(DateTime.now()),
@@ -305,8 +302,7 @@ class NewReservationCubit extends Cubit<NewReservationState> {
       );
 
   /// Update [state.selectedServices] with the given [services].
-  void updateSelectedServices(List<Service> services) =>
-      validateForm(
+  void updateSelectedServices(List<Service> services) => validateForm(
         state.copyWith(
           selectedServices: services,
         ),
@@ -321,24 +317,21 @@ class NewReservationCubit extends Cubit<NewReservationState> {
       );
 
   /// Update [state.selectedSpecialist] with the given [specialist].
-  void onSelectSpecialist(String specialistId) =>
-      validateForm(
+  void onSelectSpecialist(String specialistId) => validateForm(
         state.copyWith(
           selectedSpecialistId: specialistId,
         ),
       );
 
   /// Update [state.isClintDataEnabled].
-  void updateClintAvailability() =>
-      validateForm(
+  void updateClintAvailability() => validateForm(
         state.copyWith(
           isClintDataEnabled: !state.isClintDataEnabled,
         ),
       );
 
   /// Update [state.client] with the given [client].
-  void updateClient(Client client) =>
-      validateForm(
+  void updateClient(Client client) => validateForm(
         state.copyWith(
           client: client,
         ),
@@ -381,7 +374,7 @@ class NewReservationCubit extends Cubit<NewReservationState> {
     );
   }
 
-    Future<void> confirmReservation(
+  Future<void> confirmReservation(
     BuildContext context,
     Reservation reservation,
   ) async {

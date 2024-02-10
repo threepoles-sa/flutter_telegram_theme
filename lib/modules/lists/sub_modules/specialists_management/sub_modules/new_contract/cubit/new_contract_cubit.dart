@@ -9,7 +9,6 @@ import 'package:salon_template/data/models/contract_type.dart';
 import 'package:salon_template/data/models/request_status.dart';
 import 'package:salon_template/data/repositories/error_handler/api_exceptions.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
-import 'package:salon_template/routes/app_router.dart';
 
 part 'new_contract_state.dart';
 

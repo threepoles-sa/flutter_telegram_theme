@@ -32,7 +32,6 @@ import 'package:salon_template/global.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
 import 'package:salon_template/modules/new_reservation/cubit/new_reservation_cubit.dart';
 import 'package:salon_template/modules/new_reservation/widgets/service_list_tile.dart';
-import 'package:salon_template/routes/app_router.dart';
 import 'package:salon_template/widgets/borderless_text_field.dart';
 import 'package:salon_template/widgets/clear_widget.dart';
 import 'package:salon_template/widgets/indicator_button.dart';

@@ -141,7 +141,8 @@ class SpecialistsManagementCubit extends Cubit<SpecialistsManagementState> {
 
   void updateSpecialist(User specialist) {
     final List<User> specialists = state.specialists.toList();
-    final int index = specialists.indexWhere((User element) => element.id == specialist.id);
+    final int index =
+        specialists.indexWhere((User element) => element.id == specialist.id);
     specialists[index] = specialist;
     emit(state.copyWith(specialists: specialists));
   }

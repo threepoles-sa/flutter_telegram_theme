@@ -1,6 +1,6 @@
 import 'package:salon_template/data/extensions/date_time_x.dart';
-import 'package:salon_template/data/models/reservation_period.dart';
 import 'package:salon_template/data/models/booked_reservation.dart';
+import 'package:salon_template/data/models/reservation_period.dart';
 import 'package:salon_template/utilities/date_time_utils.dart';
 
 class TimeSlots {

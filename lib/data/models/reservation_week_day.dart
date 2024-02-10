@@ -1,9 +1,8 @@
 import 'dart:convert';
 
 import 'package:equatable/equatable.dart';
-import 'package:salon_template/data/models/reservation_period.dart';
 import 'package:salon_template/data/models/booked_reservation.dart';
-
+import 'package:salon_template/data/models/reservation_period.dart';
 
 class ReservationWeekDay extends Equatable {
   final List<BookedReservation>? bookedReservations;

@@ -9,8 +9,8 @@ part 'reports_state.dart';
 class ReportsCubit extends Cubit<ReportsState> {
   ReportsCubit()
       : super(
-          ReportsState(
-            financialReport: const FinancialReport(
+          const ReportsState(
+            financialReport: FinancialReport(
               totalPurchases: 1000,
               totalIncome: 2000,
               totalDiscounts: 3000,

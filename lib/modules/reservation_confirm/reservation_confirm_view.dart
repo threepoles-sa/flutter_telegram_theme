@@ -97,8 +97,7 @@ class ReservationConfirmView extends StatelessWidget {
                                     ),
                                   ),
                                   Text(
-                                    reservation.startTime
-                                        .formatDateToTime(),
+                                    reservation.startTime.formatDateToTime(),
                                     style: textTheme.bodyLarge?.copyWith(
                                       color: kGrayColor500,
                                     ),
@@ -234,7 +233,9 @@ class ReservationConfirmView extends StatelessWidget {
                       InfoCard(
                         margin: const EdgeInsets.symmetric(vertical: 8),
                         bodyPadding: const EdgeInsets.symmetric(
-                            vertical: 6, horizontal: 12),
+                          vertical: 6,
+                          horizontal: 12,
+                        ),
                         title: Text(
                           LocaleKeys.services_and_packages.tr(),
                           style: textTheme.titleLarge?.copyWith(

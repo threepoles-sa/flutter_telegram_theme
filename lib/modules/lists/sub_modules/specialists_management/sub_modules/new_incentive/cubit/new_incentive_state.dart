@@ -21,13 +21,14 @@ class NewIncentiveState extends Equatable {
     double? incentiveValue,
     DateTime? paidAt,
     String? description,
-  }) => NewIncentiveState(
-      requestStatus: requestStatus ?? this.requestStatus,
-      isIncentive: isIncentive ?? this.isIncentive,
-      incentiveValue: incentiveValue ?? this.incentiveValue,
-      paidAt: paidAt ?? this.paidAt,
-      description: description ?? this.description,
-    );
+  }) =>
+      NewIncentiveState(
+        requestStatus: requestStatus ?? this.requestStatus,
+        isIncentive: isIncentive ?? this.isIncentive,
+        incentiveValue: incentiveValue ?? this.incentiveValue,
+        paidAt: paidAt ?? this.paidAt,
+        description: description ?? this.description,
+      );
 
   @override
   List<Object?> get props => <Object?>[

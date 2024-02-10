@@ -1,7 +1,5 @@
-import 'package:auto_route/annotations.dart';
 import 'package:auto_route/auto_route.dart';
 import 'package:cached_network_image/cached_network_image.dart';
-import 'package:collection/collection.dart';
 import 'package:dotted_border/dotted_border.dart';
 import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:flutter/material.dart';
@@ -21,7 +19,6 @@ import 'package:salon_template/data/models/incentive.dart';
 import 'package:salon_template/data/models/user.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
-import 'package:salon_template/global.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
 import 'package:salon_template/modules/lists/sub_modules/specialists_management/sub_modules/specialist_details/cubit/specialist_details_cubit.dart';
 import 'package:salon_template/routes/app_router.dart';
@@ -707,9 +704,10 @@ class SpecialistDetailsView extends StatelessWidget {
                                                                 ElevatedButton(
                                                               onPressed: () =>
                                                                   Navigator.of(
-                                                                          context)
-                                                                      .pop(
-                                                                          true),
+                                                                context,
+                                                              ).pop(
+                                                                true,
+                                                              ),
                                                               style:
                                                                   elevatedButtonStyle
                                                                       ?.copyWith(
@@ -734,9 +732,10 @@ class SpecialistDetailsView extends StatelessWidget {
                                                                 ElevatedButton(
                                                               onPressed: () =>
                                                                   Navigator.of(
-                                                                          context)
-                                                                      .pop(
-                                                                          false),
+                                                                context,
+                                                              ).pop(
+                                                                false,
+                                                              ),
                                                               style:
                                                                   elevatedButtonStyle
                                                                       ?.copyWith(

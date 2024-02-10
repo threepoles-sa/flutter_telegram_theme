@@ -25,21 +25,18 @@ class SpecialistDetailsCubit extends Cubit<SpecialistDetailsState> {
             specialist: specialist,
             incentives: <Incentive>[
               Incentive(
-
                 specialistId: 'specialistId',
                 amount: 100,
                 createdTime: DateTime.now(),
                 exchangeDate: DateTime.now(),
               ),
               Incentive(
-
                 specialistId: 'specialistId',
                 amount: 100,
                 createdTime: DateTime.now(),
                 exchangeDate: DateTime.now(),
               ),
               Incentive(
-
                 specialistId: 'specialistId',
                 amount: -100,
                 createdTime: DateTime.now(),
@@ -63,7 +60,9 @@ class SpecialistDetailsCubit extends Cubit<SpecialistDetailsState> {
       ),
     );
 
-    updateUser(specialist).then((value) => value.fold((String l) {
+    updateUser(specialist).then(
+      (Either<String, void> value) => value.fold(
+        (String l) {
           context.showErrorSnackBar(message: l);
           emit(
             state.copyWith(
@@ -71,7 +70,10 @@ class SpecialistDetailsCubit extends Cubit<SpecialistDetailsState> {
                   state.specialist.copyWith(isSupervisor: !isSupervisor),
             ),
           );
-        }, (r) => null));
+        },
+        (r) => null,
+      ),
+    );
   }
 
   void removeIncentive(Incentive incentive) {
@@ -174,8 +176,10 @@ class SpecialistDetailsCubit extends Cubit<SpecialistDetailsState> {
   void updateSpecialist({
     required User specialist,
   }) {
-    emit(state.copyWith(
-      specialist: specialist,
-    ));
+    emit(
+      state.copyWith(
+        specialist: specialist,
+      ),
+    );
   }
 }
