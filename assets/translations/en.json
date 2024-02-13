@@ -616,5 +616,12 @@
   "the_change": "The change",
   "record_type": "Record type",
   "reset": "Reset",
-  "show_results": "Show results"
+  "show_results": "Show results",
+  "sort_by": "Sort by",
+  "newest": "Newest",
+  "oldest": "Oldest",
+  "the_highest_cost": "The highest cost",
+  "the_lowest_cost": "The lowest cost",
+  "sort_purchases_by": "Sort purchases by",
+  "sort_reservations_by": "Sort reservations by"
 }

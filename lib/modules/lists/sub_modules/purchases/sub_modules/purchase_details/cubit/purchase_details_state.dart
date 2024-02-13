@@ -1,6 +1,8 @@
 part of 'purchase_details_cubit.dart';
 
-@immutable
-abstract class PurchaseDetailsState {}
+class PurchaseDetailsState extends Equatable {
+  const PurchaseDetailsState();
 
-class PurchaseDetailsInitial extends PurchaseDetailsState {}
+  @override
+  List<Object> get props => [];
+}

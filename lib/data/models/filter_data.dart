@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:equatable/equatable.dart';
 import 'package:salon_template/data/extensions/list_extension.dart';
 
 enum PaymentMethod {
@@ -15,18 +16,21 @@ enum PaymentMethod {
 }
 
 enum SortBy {
-  date,
-  price,
-  rating;
+  newest,
+  rating,
+  highest,
+  lowest;
 
-  bool get isDate => this == SortBy.date;
-
-  bool get isPrice => this == SortBy.price;
+  bool get isNewest => this == SortBy.newest;
 
   bool get isRating => this == SortBy.rating;
+
+  bool get isHighest => this == SortBy.highest;
+
+  bool get isLowest => this == SortBy.lowest;
 }
 
-class FilterData {
+class FilterData extends Equatable {
   final String name;
   final List<PaymentMethod> paymentMethods;
   final List<String> specialistsIds;
@@ -34,7 +38,9 @@ class FilterData {
   final List<String> servicesPackageIds;
   final DateTime? startDate;
   final DateTime? endDate;
-  final SortBy sortBy;
+  final bool isDateFilterFixed;
+  final bool isAllMonthsSelected;
+  final SortBy? sortBy;
   final bool isSortAscending;
 
   const FilterData({
@@ -45,8 +51,10 @@ class FilterData {
     this.servicesPackageIds = const <String>[],
     this.startDate,
     this.endDate,
-    this.sortBy = SortBy.date,
+    this.sortBy,
     this.isSortAscending = true,
+    this.isDateFilterFixed = false,
+    this.isAllMonthsSelected = true,
   });
 
   FilterData copyWith({
@@ -59,6 +67,8 @@ class FilterData {
     DateTime? endDate,
     SortBy? sortBy,
     bool? isSortAscending,
+    bool? isDateFilterFixed,
+    bool? isAllMonthsSelected,
   }) =>
       FilterData(
         name: name ?? this.name,
@@ -70,6 +80,8 @@ class FilterData {
         endDate: endDate,
         sortBy: sortBy ?? this.sortBy,
         isSortAscending: isSortAscending ?? this.isSortAscending,
+        isAllMonthsSelected: isAllMonthsSelected ?? this.isAllMonthsSelected,
+        isDateFilterFixed: isDateFilterFixed ?? this.isDateFilterFixed,
       );
 
   FilterData clone() => FilterData(
@@ -82,6 +94,8 @@ class FilterData {
         endDate: endDate,
         sortBy: sortBy,
         isSortAscending: isSortAscending,
+        isAllMonthsSelected: isAllMonthsSelected,
+        isDateFilterFixed: isDateFilterFixed,
       );
 
   void onSelectPaymentMethod(PaymentMethod paymentMethod) =>
@@ -101,6 +115,7 @@ class FilterData {
       specialistsIds.isEmpty &&
       servicesIds.isEmpty &&
       servicesPackageIds.isEmpty &&
+      sortBy == null &&
       startDate == null &&
       endDate == null;
 
@@ -130,6 +145,8 @@ class FilterData {
         'endDate': endDate,
         'sortBy': sortBy.toString(),
         'isSortAscending': isSortAscending,
+        'isDateFilterFixed': isDateFilterFixed,
+        'isAllMonthsSelected': isAllMonthsSelected,
       };
 
   factory FilterData.fromMap(Map<String, dynamic> map) => FilterData(
@@ -144,7 +161,24 @@ class FilterData {
           (SortBy e) => e.toString() == map['sortBy'],
         ),
         isSortAscending: map['isSortAscending'] as bool,
+        isDateFilterFixed: map['isDateFilterFixed'] as bool,
+        isAllMonthsSelected: map['isAllMonthsSelected'] as bool,
       );
 
   String toJson() => json.encode(toMap());
+
+  @override
+  List<Object?> get props => <Object?>[
+        name,
+        paymentMethods,
+        specialistsIds,
+        servicesIds,
+        servicesPackageIds,
+        startDate,
+        endDate,
+        sortBy,
+        isSortAscending,
+        isDateFilterFixed,
+        isAllMonthsSelected,
+      ];
 }

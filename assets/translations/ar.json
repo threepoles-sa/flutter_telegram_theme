@@ -616,5 +616,12 @@
   "the_change": "التغيير",
   "record_type": "نوع السجل",
   "reset": "إعادة تعيين",
-  "show_results": "إظهار النتائج"
+  "show_results": "إظهار النتائج",
+  "sort_by": "ترتيب حسب",
+  "newest": "الأحدث",
+  "oldest": "الأقدم",
+  "the_highest_cost": "الأعلى تكلفة",
+  "the_lowest_cost": "الأقل تكلفة",
+  "sort_purchases_by": "ترتيب المشتريات حسب",
+  "sort_reservations_by": "ترتيب الحجوزات حسب"
 }

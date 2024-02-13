@@ -32,7 +32,6 @@ class ReservationCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final TextTheme textTheme = context.textTheme;
-    final bool isLtr = context.isLtr;
     final String languageCode = context.languageCode;
     final Size size = context.mediaQuery.size;
     const BorderRadius radius = BorderRadius.all(Radius.circular(kRadius));

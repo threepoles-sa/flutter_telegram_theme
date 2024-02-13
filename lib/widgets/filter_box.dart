@@ -20,20 +20,20 @@ class FilterBox extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) => GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: onTab,
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-          margin: margin,
-          decoration: kContainerDecoration.copyWith(
-            color: isEnabled ? kPrimaryColor100 : kWhiteColor,
-            border: Border.all(
-              color: isEnabled ? kPrimaryColor : kWhiteColor200,
-              width: 1,
-            ),
-            borderRadius: BorderRadius.circular(4),
+  Widget build(BuildContext context) => Container(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+        margin: margin,
+        decoration: kContainerDecoration.copyWith(
+          color: isEnabled ? kPrimaryColor100 : kWhiteColor,
+          border: Border.all(
+            color: isEnabled ? kPrimaryColor : kWhiteColor200,
+            width: 1,
           ),
+          borderRadius: BorderRadius.circular(4),
+        ),
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: onTab,
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.center,
             mainAxisAlignment: MainAxisAlignment.spaceBetween,

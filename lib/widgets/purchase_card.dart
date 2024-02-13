@@ -32,7 +32,6 @@ class PurchaseCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final TextTheme textTheme = context.textTheme;
-    final bool isLtr = context.isLtr;
     final String languageCode = context.languageCode;
     final Size size = context.mediaQuery.size;
     const BorderRadius radius = BorderRadius.all(Radius.circular(kRadius));
@@ -73,13 +72,13 @@ class PurchaseCard extends StatelessWidget {
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: <Widget>[
-                      // Reservation number and time
+                      // Purchase number and time
                       Row(
                         mainAxisSize: MainAxisSize.min,
                         crossAxisAlignment: CrossAxisAlignment.start,
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: <Widget>[
-                          // Reservation number
+                          // Purchase number
 
                           RichText(
                             text: TextSpan(
@@ -99,7 +98,7 @@ class PurchaseCard extends StatelessWidget {
                         ],
                       ),
 
-                      // Reservation status
+                      // Purchase status
                       Row(
                         mainAxisSize: MainAxisSize.min,
                         children: <Widget>[

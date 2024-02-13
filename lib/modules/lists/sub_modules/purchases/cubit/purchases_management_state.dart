@@ -1,30 +1,41 @@
 part of 'purchases_management_cubit.dart';
 
 class PurchasesManagementState extends Equatable {
+  final List<User> specialists;
+  final FilterData filterData;
   final List<Purchase> purchases;
   final Map<String, List<Purchase>> dailyPurchases;
   final RequestStatus requestStatus;
 
   const PurchasesManagementState({
+    this.requestStatus = RequestStatus.initial,
     this.purchases = const <Purchase>[],
     this.dailyPurchases = const <String, List<Purchase>>{},
-    this.requestStatus = RequestStatus.initial,
+    this.filterData = const FilterData(),
+    this.specialists = const <User>[],
   });
 
   PurchasesManagementState copyWith({
     List<Purchase>? purchases,
     Map<String, List<Purchase>>? dailyPurchases,
     RequestStatus? requestStatus,
+    FilterData? filterData,
+    List<User>? specialists,
   }) =>
       PurchasesManagementState(
         purchases: purchases ?? this.purchases,
         dailyPurchases: dailyPurchases ?? this.dailyPurchases,
         requestStatus: requestStatus ?? this.requestStatus,
+        filterData: filterData ?? this.filterData,
+        specialists: specialists ?? this.specialists,
       );
 
   @override
   List<Object> get props => <Object>[
         purchases,
         dailyPurchases,
+        requestStatus,
+        filterData,
+        specialists,
       ];
 }
