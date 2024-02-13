@@ -632,5 +632,6 @@
   "new_password": "New password",
   "confirm_password": "Confirm password",
   "passwords_do_not_match": "Passwords do not match",
-  "confimr_by_otp": "Confirm by OTP"
+  "confirm_by_otp": "Confirm by OTP",
+  "add_service_manually": "Add service manually"
 }

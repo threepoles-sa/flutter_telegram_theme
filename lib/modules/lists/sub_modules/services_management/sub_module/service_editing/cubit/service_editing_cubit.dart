@@ -1,16 +1,23 @@
 import 'package:bloc/bloc.dart';
+import 'package:dartz/dartz.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:salon_template/data/models/request_status.dart';
+import 'package:salon_template/data/models/service.dart';
 import 'package:salon_template/data/models/service_type.dart';
+import 'package:salon_template/data/repositories/error_handler/api_exceptions.dart';
+import 'package:salon_template/data/repositories/services_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/custom_snack_bar.dart';
 
 part 'service_editing_state.dart';
 
 class ServiceEditingCubit extends Cubit<ServiceEditingState> {
-  ServiceEditingCubit({
+  final ServicesRepository _servicesRepository;
+
+  ServiceEditingCubit(
+    this._servicesRepository, {
     required bool isActive,
     Object? image,
     ServiceType? serviceType,
@@ -26,8 +33,23 @@ class ServiceEditingCubit extends Cubit<ServiceEditingState> {
 
   void setImage(Object? image) => emit(state.copyWith(image: image));
 
-  void setServiceType(ServiceType serviceType) =>
-      emit(state.copyWith(serviceType: serviceType));
+  void setServiceType(ServiceType serviceType) => emit(
+        state.copyWith(serviceType: serviceType, clearCustomServiceType: true),
+      );
+
+  void setCustomServiceType({
+    String? arName,
+    String? enName,
+  }) =>
+      emit(
+        state.copyWith(
+          customServiceType: ServiceType(
+            arName: arName,
+            enName: enName,
+          ),
+          clearServiceType: true,
+        ),
+      );
 
   void setPrice(double price) => emit(state.copyWith(price: price));
 
@@ -38,7 +60,7 @@ class ServiceEditingCubit extends Cubit<ServiceEditingState> {
     required BuildContext context,
   }) {
     // Validate the form.
-    if (state.serviceType == null) {
+    if (state.serviceType == null || state.customServiceType == null) {
       CustomSnackBar.warning(
         context,
         message: LocaleKeys.you_should_select_service.tr(),
@@ -55,5 +77,36 @@ class ServiceEditingCubit extends Cubit<ServiceEditingState> {
     }
 
     // TODO: Implement the submit function.
+    _servicesRepository
+        .createService(state.serviceType != null
+            ? Service(
+                serviceTypeId: 'serviceTypeId',
+                id: 'id',
+                nameEn: state.serviceType?.enName ?? '',
+                nameAr: state.serviceType?.arName ?? '',
+                price: state.price ?? 0.0,
+                orderCount: 0,
+              )
+            : Service(
+                serviceTypeId: 'serviceTypeId',
+                id: 'id',
+                nameEn: state.customServiceType?.enName ?? '',
+                nameAr: state.customServiceType?.arName ?? '',
+                price: state.price ?? 0.0,
+                orderCount: 0,
+              ))
+        .then((Either<ApiException, int> value) => value.fold((ApiException l) {
+              CustomSnackBar.error(
+                context,
+                message: l.message,
+              );
+              emit(state.copyWith(requestStatus: RequestStatus.failure));
+            }, (int r) {
+              CustomSnackBar.successful(
+                context,
+                message: LocaleKeys.successfully_confirmed.tr(),
+              );
+              emit(state.copyWith(requestStatus: RequestStatus.success));
+            }));
   }
 }

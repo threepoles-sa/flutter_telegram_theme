@@ -20,9 +20,9 @@ ServiceType _$ServiceTypeFromJson(Map<String, dynamic> json) {
 
 /// @nodoc
 mixin _$ServiceType {
-  String get id => throw _privateConstructorUsedError;
-  String get arName => throw _privateConstructorUsedError;
-  String get enName => throw _privateConstructorUsedError;
+  String? get id => throw _privateConstructorUsedError;
+  String? get arName => throw _privateConstructorUsedError;
+  String? get enName => throw _privateConstructorUsedError;
 
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
   @JsonKey(ignore: true)
@@ -36,7 +36,7 @@ abstract class $ServiceTypeCopyWith<$Res> {
           ServiceType value, $Res Function(ServiceType) then) =
       _$ServiceTypeCopyWithImpl<$Res, ServiceType>;
   @useResult
-  $Res call({String id, String arName, String enName});
+  $Res call({String? id, String? arName, String? enName});
 }
 
 /// @nodoc
@@ -52,23 +52,23 @@ class _$ServiceTypeCopyWithImpl<$Res, $Val extends ServiceType>
   @pragma('vm:prefer-inline')
   @override
   $Res call({
-    Object? id = null,
-    Object? arName = null,
-    Object? enName = null,
+    Object? id = freezed,
+    Object? arName = freezed,
+    Object? enName = freezed,
   }) {
     return _then(_value.copyWith(
-      id: null == id
+      id: freezed == id
           ? _value.id
           : id // ignore: cast_nullable_to_non_nullable
-              as String,
-      arName: null == arName
+              as String?,
+      arName: freezed == arName
           ? _value.arName
           : arName // ignore: cast_nullable_to_non_nullable
-              as String,
-      enName: null == enName
+              as String?,
+      enName: freezed == enName
           ? _value.enName
           : enName // ignore: cast_nullable_to_non_nullable
-              as String,
+              as String?,
     ) as $Val);
   }
 }
@@ -81,7 +81,7 @@ abstract class _$$ServiceTypeImplCopyWith<$Res>
       __$$ServiceTypeImplCopyWithImpl<$Res>;
   @override
   @useResult
-  $Res call({String id, String arName, String enName});
+  $Res call({String? id, String? arName, String? enName});
 }
 
 /// @nodoc
@@ -95,23 +95,23 @@ class __$$ServiceTypeImplCopyWithImpl<$Res>
   @pragma('vm:prefer-inline')
   @override
   $Res call({
-    Object? id = null,
-    Object? arName = null,
-    Object? enName = null,
+    Object? id = freezed,
+    Object? arName = freezed,
+    Object? enName = freezed,
   }) {
     return _then(_$ServiceTypeImpl(
-      id: null == id
+      id: freezed == id
           ? _value.id
           : id // ignore: cast_nullable_to_non_nullable
-              as String,
-      arName: null == arName
+              as String?,
+      arName: freezed == arName
           ? _value.arName
           : arName // ignore: cast_nullable_to_non_nullable
-              as String,
-      enName: null == enName
+              as String?,
+      enName: freezed == enName
           ? _value.enName
           : enName // ignore: cast_nullable_to_non_nullable
-              as String,
+              as String?,
     ));
   }
 }
@@ -119,19 +119,17 @@ class __$$ServiceTypeImplCopyWithImpl<$Res>
 /// @nodoc
 @JsonSerializable()
 class _$ServiceTypeImpl extends _ServiceType {
-  const _$ServiceTypeImpl(
-      {required this.id, required this.arName, required this.enName})
-      : super._();
+  const _$ServiceTypeImpl({this.id, this.arName, this.enName}) : super._();
 
   factory _$ServiceTypeImpl.fromJson(Map<String, dynamic> json) =>
       _$$ServiceTypeImplFromJson(json);
 
   @override
-  final String id;
+  final String? id;
   @override
-  final String arName;
+  final String? arName;
   @override
-  final String enName;
+  final String? enName;
 
   @override
   String toString() {
@@ -168,20 +166,20 @@ class _$ServiceTypeImpl extends _ServiceType {
 
 abstract class _ServiceType extends ServiceType {
   const factory _ServiceType(
-      {required final String id,
-      required final String arName,
-      required final String enName}) = _$ServiceTypeImpl;
+      {final String? id,
+      final String? arName,
+      final String? enName}) = _$ServiceTypeImpl;
   const _ServiceType._() : super._();
 
   factory _ServiceType.fromJson(Map<String, dynamic> json) =
       _$ServiceTypeImpl.fromJson;
 
   @override
-  String get id;
+  String? get id;
   @override
-  String get arName;
+  String? get arName;
   @override
-  String get enName;
+  String? get enName;
   @override
   @JsonKey(ignore: true)
   _$$ServiceTypeImplCopyWith<_$ServiceTypeImpl> get copyWith =>

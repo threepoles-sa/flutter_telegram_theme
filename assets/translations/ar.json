@@ -632,5 +632,6 @@
   "new_password": "كلمة المرور الجديدة",
   "confirm_password": "تأكيد كلمة المرور",
   "passwords_do_not_match": "كلمات المرور غير متطابقة",
-  "confirm_by_otp": "تأكيد بواسطة رمز التحقق"
+  "confirm_by_otp": "تأكيد بواسطة رمز التحقق",
+  "add_service_manually": "إضافة خدمة يدويا"
 }

@@ -8,10 +8,14 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:get_it/get_it.dart';
 import 'package:salon_template/constants/app_constants.dart';
+import 'package:salon_template/data/base/api_base.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
+import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/models/service.dart';
 import 'package:salon_template/data/models/service_type.dart';
+import 'package:salon_template/data/repositories/services_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
 import 'package:salon_template/modules/lists/sub_modules/services_management/sub_module/service_editing/cubit/service_editing_cubit.dart';
@@ -40,6 +44,7 @@ class ServiceEditingView extends StatelessWidget {
     final TextEditingController priceController = TextEditingController(
       text: service?.price.toString(),
     );
+    final AppServices appServices = GetIt.I<AppServices>();
 
     return Container(
       decoration: kLinearGradientDecorationBrighter,
@@ -55,6 +60,12 @@ class ServiceEditingView extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 12),
           child: BlocProvider<ServiceEditingCubit>(
             create: (BuildContext context) => ServiceEditingCubit(
+              ServicesRepository(
+                salonId: appServices.salon?.id ?? '',
+                userId: appServices.user?.id ?? '',
+                isUserSpecialist: appServices.user?.isSpecialist ?? false,
+                apiBaseHelper: GetIt.I<ApiBaseHelper>(),
+              ),
               image: service?.imgUrl,
               serviceType: availableServiceTypes.firstWhereOrNull(
                 (ServiceType element) => element.id == service?.serviceTypeId,
@@ -173,18 +184,33 @@ class ServiceEditingView extends StatelessWidget {
                                 ) =>
                                     GestureDetector(
                                   onTap: () {
+                                    final TextEditingController
+                                        arNameController =
+                                        TextEditingController();
+                                    final TextEditingController
+                                        enNameController =
+                                        TextEditingController();
+                                    final FocusNode enNameFocusNode =
+                                        FocusNode();
                                     ServiceType? selectedServiceType =
                                         state.serviceType;
                                     CustomBottomSheet.show(
                                       context,
                                       title: LocaleKeys.all_services.tr(),
-                                      height: size.height * 0.6,
+                                      height: size.height * 0.8,
                                       onConfirm: () {
                                         if (selectedServiceType != null) {
                                           context
                                               .read<ServiceEditingCubit>()
                                               .setServiceType(
                                                 selectedServiceType!,
+                                              );
+                                        } else {
+                                          context
+                                              .read<ServiceEditingCubit>()
+                                              .setCustomServiceType(
+                                                arName: arNameController.text,
+                                                enName: enNameController.text,
                                               );
                                         }
                                         Navigator.pop(
@@ -199,86 +225,273 @@ class ServiceEditingView extends StatelessWidget {
                                             BuildContext context,
                                             setState,
                                           ) =>
-                                              SingleChildScrollView(
-                                            child: Column(
-                                              children:
-                                                  availableServiceTypes.map(
-                                                (ServiceType serviceType) {
-                                                  final bool isSelected =
-                                                      selectedServiceType ==
-                                                          serviceType;
-                                                  return GestureDetector(
-                                                    behavior:
-                                                        HitTestBehavior.opaque,
-                                                    onTap: () => setState(() {
-                                                      selectedServiceType =
-                                                          serviceType;
-                                                    }),
-                                                    child: Container(
-                                                      padding: const EdgeInsets
-                                                          .symmetric(
-                                                        vertical: 12.0,
-                                                      ),
-                                                      margin:
-                                                          const EdgeInsets.only(
-                                                        bottom: 12.0,
-                                                      ),
-                                                      decoration:
-                                                          kContainerDecoration
-                                                              .copyWith(
-                                                        color: isSelected
-                                                            ? kPrimaryColor100
-                                                            : kWhiteColor,
-                                                        border: Border.all(
-                                                          color: isSelected
-                                                              ? kPrimaryColor
-                                                              : kWhiteColor200,
-                                                        ),
-                                                      ),
-                                                      child: Row(
-                                                        children: <Widget>[
-                                                          // CheckBox widget
-                                                          OutlineRadioButton<
-                                                              ServiceType>(
-                                                            value: serviceType,
-                                                            groupValue:
-                                                                selectedServiceType,
-                                                            onChanged: (
-                                                              ServiceType?
-                                                                  value,
-                                                            ) =>
-                                                                setState(() {
+                                              Column(
+                                            children: <Widget>[
+                                              Expanded(
+                                                child: SingleChildScrollView(
+                                                  child: Column(
+                                                    children:
+                                                        availableServiceTypes
+                                                            .map(
+                                                      (ServiceType
+                                                          serviceType) {
+                                                        final bool isSelected =
+                                                            selectedServiceType ==
+                                                                serviceType;
+                                                        return GestureDetector(
+                                                          behavior:
+                                                              HitTestBehavior
+                                                                  .opaque,
+                                                          onTap: () {
+                                                            enNameController
+                                                                .clear();
+                                                            arNameController
+                                                                .clear();
+                                                            setState(() {
                                                               selectedServiceType =
                                                                   serviceType;
-                                                            }),
-                                                          ),
-
-                                                          Padding(
+                                                            });
+                                                          },
+                                                          child: Container(
                                                             padding:
-                                                                const EdgeInsetsDirectional
-                                                                    .only(
-                                                              end: 8.0,
+                                                                const EdgeInsets
+                                                                    .symmetric(
+                                                              vertical: 12.0,
                                                             ),
-                                                            child: Text(
-                                                              serviceType
-                                                                  .getName(
-                                                                languageCode,
+                                                            margin:
+                                                                const EdgeInsets
+                                                                    .only(
+                                                              bottom: 12.0,
+                                                            ),
+                                                            decoration:
+                                                                kContainerDecoration
+                                                                    .copyWith(
+                                                              color: isSelected
+                                                                  ? kPrimaryColor100
+                                                                  : kWhiteColor,
+                                                              border:
+                                                                  Border.all(
+                                                                color: isSelected
+                                                                    ? kPrimaryColor
+                                                                    : kWhiteColor200,
                                                               ),
-                                                              style: textTheme
-                                                                  .titleMedium
-                                                                  ?.copyWith(
-                                                                color:
-                                                                    kDarkWhiteColor500,
-                                                              ),
+                                                            ),
+                                                            child: Row(
+                                                              children: <Widget>[
+                                                                // CheckBox widget
+                                                                OutlineRadioButton<
+                                                                    ServiceType>(
+                                                                  value:
+                                                                      serviceType,
+                                                                  groupValue:
+                                                                      selectedServiceType,
+                                                                  onChanged: (
+                                                                    ServiceType?
+                                                                        value,
+                                                                  ) =>
+                                                                      setState(
+                                                                          () {
+                                                                    selectedServiceType =
+                                                                        serviceType;
+                                                                  }),
+                                                                ),
+
+                                                                Padding(
+                                                                  padding:
+                                                                      const EdgeInsetsDirectional
+                                                                          .only(
+                                                                    end: 8.0,
+                                                                  ),
+                                                                  child: Text(
+                                                                    serviceType
+                                                                            .getName(
+                                                                          languageCode,
+                                                                        ) ??
+                                                                        '',
+                                                                    style: textTheme
+                                                                        .titleMedium
+                                                                        ?.copyWith(
+                                                                      color:
+                                                                          kDarkWhiteColor500,
+                                                                    ),
+                                                                  ),
+                                                                ),
+                                                              ],
                                                             ),
                                                           ),
-                                                        ],
+                                                        );
+                                                      },
+                                                    ).toList(),
+                                                  ),
+                                                ),
+                                              ),
+
+                                              // If the service type is not in the list
+                                              // Add it
+                                              Padding(
+                                                padding:
+                                                    const EdgeInsets.symmetric(
+                                                        vertical: 12.0),
+                                                child: Row(
+                                                  children: <Widget>[
+                                                    // Horizontal line
+                                                    Expanded(
+                                                      child: Container(
+                                                        height: 1,
+                                                        color: kWhiteColor200,
                                                       ),
                                                     ),
-                                                  );
-                                                },
-                                              ).toList(),
-                                            ),
+
+                                                    // Add new service type
+                                                    Padding(
+                                                      padding: const EdgeInsets
+                                                          .symmetric(
+                                                        horizontal: 12.0,
+                                                      ),
+                                                      child: Text(
+                                                        LocaleKeys
+                                                            .add_service_manually
+                                                            .tr(),
+                                                        style: textTheme
+                                                            .titleMedium
+                                                            ?.copyWith(
+                                                          color:
+                                                              kDarkWhiteColor400,
+                                                        ),
+                                                      ),
+                                                    ),
+                                                    // Horizontal line
+                                                    Expanded(
+                                                      child: Container(
+                                                        height: 1,
+                                                        color: kWhiteColor200,
+                                                      ),
+                                                    ),
+                                                  ],
+                                                ),
+                                              ),
+
+                                              // Arabic name
+                                              Padding(
+                                                padding:
+                                                    const EdgeInsets.symmetric(
+                                                        vertical: 8),
+                                                child: BorderlessTextField(
+                                                  controller: arNameController,
+                                                  textInputAction:
+                                                      TextInputAction.next,
+                                                  onEditingComplete: () =>
+                                                      enNameFocusNode
+                                                          .requestFocus(),
+                                                  style: textTheme.titleMedium
+                                                      ?.copyWith(
+                                                    fontWeight: FontWeight.w400,
+                                                  ),
+                                                  labelWidget: RichText(
+                                                    text: TextSpan(
+                                                      text: LocaleKeys
+                                                          .enter_ar_package_name
+                                                          .tr(),
+                                                      style: textTheme.bodyLarge
+                                                          ?.copyWith(
+                                                        color:
+                                                            kDarkWhiteColor400,
+                                                      ),
+                                                      children: <TextSpan>[
+                                                        TextSpan(
+                                                          text: ' *',
+                                                          style: textTheme
+                                                              .titleMedium
+                                                              ?.copyWith(
+                                                            color: kRedColor,
+                                                          ),
+                                                        ),
+                                                      ],
+                                                    ),
+                                                  ),
+                                                  onChanged: (String value) {
+                                                    selectedServiceType = null;
+                                                    setState(() {});
+                                                  },
+                                                  suffixWidget: arNameController
+                                                          .text.isNotEmpty
+                                                      ? GestureDetector(
+                                                          onTap: () {
+                                                            arNameController
+                                                                .clear();
+                                                            // context
+                                                            //     .read<
+                                                            //         ServicesPackageEditingCubit>()
+                                                            //     .setArName('');
+                                                          },
+                                                          child: const Icon(
+                                                            Icons.close,
+                                                            color: kBlackColor,
+                                                          ),
+                                                        )
+                                                      : null,
+                                                ),
+                                              ),
+
+                                              // English name
+                                              Padding(
+                                                padding:
+                                                    const EdgeInsets.symmetric(
+                                                        vertical: 8),
+                                                child: BorderlessTextField(
+                                                  controller: enNameController,
+                                                  focusNode: enNameFocusNode,
+                                                  style: textTheme.titleMedium
+                                                      ?.copyWith(
+                                                    fontWeight: FontWeight.w400,
+                                                  ),
+                                                  labelWidget: RichText(
+                                                    text: TextSpan(
+                                                      text: LocaleKeys
+                                                          .enter_en_package_name
+                                                          .tr(),
+                                                      style: textTheme.bodyLarge
+                                                          ?.copyWith(
+                                                        color:
+                                                            kDarkWhiteColor400,
+                                                      ),
+                                                      children: <TextSpan>[
+                                                        TextSpan(
+                                                          text: ' *',
+                                                          style: textTheme
+                                                              .titleMedium
+                                                              ?.copyWith(
+                                                            color: kRedColor,
+                                                          ),
+                                                        ),
+                                                      ],
+                                                    ),
+                                                  ),
+                                                  onChanged: (String value) {
+                                                    selectedServiceType = null;
+
+                                                    setState(() {});
+                                                  },
+                                                  suffixWidget: enNameController
+                                                          .text.isNotEmpty
+                                                      ? GestureDetector(
+                                                          onTap: () {
+                                                            enNameController
+                                                                .clear();
+                                                            // context
+                                                            //     .read<
+                                                            //         ServicesPackageEditingCubit>()
+                                                            //     .setEnName('');
+                                                          },
+                                                          child: const Icon(
+                                                            Icons.close,
+                                                            color: kBlackColor,
+                                                          ),
+                                                        )
+                                                      : null,
+                                                ),
+                                              ),
+                                            ],
                                           ),
                                         ),
                                       ),
@@ -454,7 +667,9 @@ class ServiceEditingView extends StatelessWidget {
                       Padding(
                     padding: const EdgeInsets.only(bottom: 16.0),
                     child: IndicatorButton(
-                      onPressed: () {},
+                      onPressed: () async => context
+                          .read<ServiceEditingCubit>()
+                          .submit(context: context),
                       alignment: Alignment.bottomCenter,
                       isLoading: state.requestStatus.isLoading,
                       onLoadingText: LocaleKeys.saving_changes.tr(),

@@ -9,7 +9,7 @@ extension ServiceTypeX on List<ServiceType> {
   /// If the [languageCode] is not found in the list, it will return the service name in English.
   /// If the [languageCode] is not found in the list, it will return the service name in Arabic.
   ///
-  String getServiceName(
+  String? getServiceName(
     String serviceID,
     String languageCode,
   ) {
@@ -23,7 +23,7 @@ extension ServiceTypeX on List<ServiceType> {
 
   /// Returns the service name in Arabic for the given [serviceID].
   ///
-  String getServiceARName(
+  String? getServiceARName(
     String serviceID,
   ) {
     final ServiceType? serviceType = firstWhereOrNull(
@@ -36,7 +36,7 @@ extension ServiceTypeX on List<ServiceType> {
 
   /// Returns the service name in English for the given [serviceID].
   ///
-  String getServiceENName(
+  String? getServiceENName(
     String serviceID,
   ) {
     final ServiceType? serviceType = firstWhereOrNull(
