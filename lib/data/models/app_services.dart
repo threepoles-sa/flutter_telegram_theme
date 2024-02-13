@@ -17,9 +17,7 @@ import 'package:salon_template/services/one_signal_service.dart';
 /// `AppServicesImplementation` is the concrete implementation of `AppServices` and provides the actual implementation for the methods.
 abstract class AppServices {
   User? user;
-  String salonId = '';
   Salon? salon;
-  bool isUserSpecialist = false;
 
   /// Available services on the platform.
   List<ServiceType> stageServices = <ServiceType>[
@@ -57,7 +55,7 @@ abstract class AppServices {
 
   @override
   String toString() =>
-      'AppServices{user: $user, salonId: $salonId, currentSalon: $salon, isUserSpecialist: $isUserSpecialist, stageServices: $stageServices, appSettingsCache: $appSettingsCache, appSettings: $appSettings, userPreferences: $userPreferences, salonSettings: $salonSettings}';
+      'AppServices{user: $user, currentSalon: $salon, stageServices: $stageServices, appSettingsCache: $appSettingsCache, appSettings: $appSettings, userPreferences: $userPreferences, salonSettings: $salonSettings}';
 }
 
 /// The concrete implementation of `AppServices`.

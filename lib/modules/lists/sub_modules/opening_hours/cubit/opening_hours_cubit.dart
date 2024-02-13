@@ -1,19 +1,130 @@
 import 'package:bloc/bloc.dart';
+import 'package:dartz/dartz.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter/cupertino.dart';
+import 'package:geocoding/geocoding.dart';
 import 'package:salon_template/data/extensions/date_time_x.dart';
 import 'package:salon_template/data/models/period.dart';
+import 'package:salon_template/data/models/place_geometry.dart';
 import 'package:salon_template/data/models/request_status.dart';
 import 'package:salon_template/data/models/week_day.dart';
+import 'package:salon_template/data/repositories/error_handler/api_exceptions.dart';
+import 'package:salon_template/data/repositories/salon_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/custom_snack_bar.dart';
 
 part 'opening_hours_state.dart';
 
 class OpeningHoursCubit extends Cubit<OpeningHoursState> {
-  OpeningHoursCubit({required List<WeekDay> weekDay})
-      : super(OpeningHoursState(weekDays: weekDay));
+  final SalonRepository _salonRepository;
+
+  OpeningHoursCubit(
+    this._salonRepository,
+  ) : super(
+          OpeningHoursState(
+            weekDays: <WeekDay>[
+              WeekDay(
+                index: 0,
+                name: 'sunday',
+                periods: <Period>[
+                  Period(
+                    from: DateTime(2021, 1, 1, 8, 30),
+                    to: DateTime(2021, 1, 1, 13, 30),
+                  ),
+                  Period(
+                    from: DateTime(2021, 1, 1, 15, 30),
+                    to: DateTime(2021, 1, 1, 20, 30),
+                  ),
+                ],
+              ),
+              WeekDay(
+                index: 1,
+                name: 'monday',
+                periods: <Period>[
+                  Period(
+                    from: DateTime(2021, 1, 1, 8, 30),
+                    to: DateTime(2021, 1, 1, 13, 30),
+                  ),
+                  Period(
+                    from: DateTime(2021, 1, 1, 15, 30),
+                    to: DateTime(2021, 1, 1, 20, 30),
+                  ),
+                ],
+              ),
+              WeekDay(
+                index: 2,
+                name: 'tuesday',
+                periods: <Period>[
+                  Period(
+                    from: DateTime(2021, 1, 1, 8, 30),
+                    to: DateTime(2021, 1, 1, 13, 30),
+                  ),
+                  Period(
+                    from: DateTime(2021, 1, 1, 15, 30),
+                    to: DateTime(2021, 1, 1, 20, 30),
+                  ),
+                ],
+              ),
+              WeekDay(
+                index: 3,
+                name: 'wednesday',
+                periods: <Period>[
+                  Period(
+                    from: DateTime(2021, 1, 1, 8, 30),
+                    to: DateTime(2021, 1, 1, 13, 30),
+                  ),
+                  Period(
+                    from: DateTime(2021, 1, 1, 15, 30),
+                    to: DateTime(2021, 1, 1, 20, 30),
+                  ),
+                ],
+              ),
+              WeekDay(
+                index: 4,
+                name: 'thursday',
+                periods: <Period>[
+                  Period(
+                    from: DateTime(2021, 1, 1, 8, 30),
+                    to: DateTime(2021, 1, 1, 13, 30),
+                  ),
+                  Period(
+                    from: DateTime(2021, 1, 1, 15, 30),
+                    to: DateTime(2021, 1, 1, 20, 30),
+                  ),
+                ],
+              ),
+              WeekDay(
+                index: 5,
+                name: 'friday',
+                periods: <Period>[
+                  Period(
+                    from: DateTime(2021, 1, 1, 8, 30),
+                    to: DateTime(2021, 1, 1, 13, 30),
+                  ),
+                  Period(
+                    from: DateTime(2021, 1, 1, 15, 30),
+                    to: DateTime(2021, 1, 1, 20, 30),
+                  ),
+                ],
+              ),
+              WeekDay(
+                index: 6,
+                name: 'saturday',
+                periods: <Period>[
+                  Period(
+                    from: DateTime(2021, 1, 1, 8, 30),
+                    to: DateTime(2021, 1, 1, 13, 30),
+                  ),
+                  Period(
+                    from: DateTime(2021, 1, 1, 15, 30),
+                    to: DateTime(2021, 1, 1, 20, 30),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        );
 
   void addPeriod(int index, Period period) {
     final List<WeekDay> weekDays = state.weekDays.toList();
@@ -59,11 +170,67 @@ class OpeningHoursCubit extends Cubit<OpeningHoursState> {
     emit(state.copyWith(weekDays: weekDays));
   }
 
+  void setTime({
+    required int weekDayIndex,
+    required int periodIndex,
+    required DateTime time,
+    required bool isFrom,
+  }) {
+    final List<WeekDay> weekDays = state.weekDays.toList();
+    final WeekDay weekDay = weekDays[weekDayIndex];
+    final List<Period> periods = weekDay.periods.toList();
+    periods[periodIndex] = isFrom
+        ? periods[periodIndex].copyWith(from: time)
+        : periods[periodIndex].copyWith(to: time);
+    weekDays[weekDayIndex] = weekDay.copyWith(periods: periods);
+
+    emit(state.copyWith(weekDays: weekDays));
+  }
+
+  void changeFocusedDayIndex(int? index) {
+    emit(
+      state.copyWith(
+        focusedDayIndex: index,
+        clearFocusedDayIndex: index == null,
+      ),
+    );
+  }
+
+  void setFocusedDayIndex(int? index) {
+    emit(
+      state.copyWith(
+        focusedDayIndex: index,
+        clearFocusedDayIndex: index == null,
+      ),
+    );
+  }
+
+  /// Update address
+  ///
+  /// param:
+  /// - [Placemark] address
+  /// - [PlaceGeometry] placeGeometry
+  void updateWorkHors({
+    required Placemark address,
+    required PlaceGeometry placeGeometry,
+    required List<WeekDay> weekDays,
+  }) =>
+      emit(
+        state.copyWith(
+          address: address,
+          placeGeometry: placeGeometry,
+          weekDays: weekDays,
+        ),
+      );
+
   Future<void> submitForm({required BuildContext context}) async {
     // Validate form
     // Check if there any crossed time slots
-    final Map<int, List<Period>> crossedPeriods = <int, List<Period>>{};
-    final Map<int, List<Period>> startTimeErrorPeriods = <int, List<Period>>{};
+    final List<String> crossedPeriods = <String>[];
+    final List<String> startTimeErrorPeriods = <String>[];
+    int? errorDayIndex;
+
+    emit(state.copyWith(requestStatus: RequestStatus.loading));
 
     for (int weekDayIndex = 0; weekDayIndex < 7; weekDayIndex++) {
       final List<Period> periods = state.weekDays[weekDayIndex].periods;
@@ -73,17 +240,19 @@ class OpeningHoursCubit extends Cubit<OpeningHoursState> {
 
         // Check if the end time after start time
         if (currentShift.from.isAfterInTime(currentShift.to)) {
-          startTimeErrorPeriods[weekDayIndex] == null
-              ? startTimeErrorPeriods[weekDayIndex] = <Period>[currentShift]
-              : startTimeErrorPeriods[weekDayIndex]?.add(currentShift);
+          startTimeErrorPeriods.add(
+            state.weekDays[weekDayIndex].name,
+          );
+          errorDayIndex ??= weekDayIndex;
         }
 
         // Check if the current shit has crossed time slot
         if (previousShift != null) {
           if (previousShift.to.isAfterInTime(currentShift.from)) {
-            crossedPeriods[weekDayIndex] == null
-                ? crossedPeriods[weekDayIndex] = <Period>[currentShift]
-                : crossedPeriods[weekDayIndex]?.add(currentShift);
+            crossedPeriods.add(
+              state.weekDays[weekDayIndex].name,
+            );
+            errorDayIndex ??= weekDayIndex;
           }
         }
       }
@@ -93,8 +262,9 @@ class OpeningHoursCubit extends Cubit<OpeningHoursState> {
       emit(
         state.copyWith(
           requestStatus: RequestStatus.failure,
-          crossedPeriods: crossedPeriods,
-          startTimeErrorPeriods: startTimeErrorPeriods,
+          crossedErrors: crossedPeriods,
+          startTimeErrors: startTimeErrorPeriods,
+          focusedDayIndex: errorDayIndex,
         ),
       );
 
@@ -108,11 +278,21 @@ class OpeningHoursCubit extends Cubit<OpeningHoursState> {
               message: LocaleKeys.there_are_crossed_time_slots.tr(),
             );
     } else {
-      emit(state.copyWith(requestStatus: RequestStatus.success));
-      CustomSnackBar.successful(
-        context,
-        message: LocaleKeys.changes_saved.tr(),
-      );
+      await _salonRepository.updateOpeningHours(state.weekDays).then(
+            (Either<ApiException, void> value) => value.fold((ApiException l) {
+              emit(state.copyWith(requestStatus: RequestStatus.failure));
+              CustomSnackBar.error(
+                context,
+                message: l.message,
+              );
+            }, (r) {
+              emit(state.copyWith(requestStatus: RequestStatus.success));
+              CustomSnackBar.successful(
+                context,
+                message: LocaleKeys.changes_saved.tr(),
+              );
+            }),
+          );
     }
   }
 }

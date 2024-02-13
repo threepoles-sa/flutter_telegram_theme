@@ -109,31 +109,27 @@ class _LoginViewState extends State<LoginView> {
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 14),
                 child: BlocBuilder<LoginCubit, LoginState>(
-                  builder: (BuildContext context, LoginState state) {
-                    final bool isUserSpecialist =
-                        context.read<LoginCubit>().state.isUserSpecialist;
-
-                    return ToggleButtons(
-                      onPressed: (int index) =>
-                          _changeAccountType(context, index == 0),
-                      isSelected: <bool>[
-                        state.isUserSpecialist,
-                        !state.isUserSpecialist,
-                      ],
-                      children: <Widget>[
-                        ToggleOption(
-                          title: LocaleKeys.specialist.tr(),
-                          minWidth: 100.0,
-                          isSelected: state.isUserSpecialist,
-                        ),
-                        ToggleOption(
-                          title: LocaleKeys.owner.tr(),
-                          minWidth: 100.0,
-                          isSelected: !state.isUserSpecialist,
-                        ),
-                      ],
-                    );
-                  },
+                  builder: (BuildContext context, LoginState state) =>
+                      ToggleButtons(
+                    onPressed: (int index) =>
+                        _changeAccountType(context, index == 0),
+                    isSelected: <bool>[
+                      state.isUserSpecialist,
+                      !state.isUserSpecialist,
+                    ],
+                    children: <Widget>[
+                      ToggleOption(
+                        title: LocaleKeys.specialist.tr(),
+                        minWidth: 100.0,
+                        isSelected: state.isUserSpecialist,
+                      ),
+                      ToggleOption(
+                        title: LocaleKeys.owner.tr(),
+                        minWidth: 100.0,
+                        isSelected: !state.isUserSpecialist,
+                      ),
+                    ],
+                  ),
                 ),
               ),
 

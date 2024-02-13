@@ -4,42 +4,58 @@ class OpeningHoursState extends Equatable {
   final RequestStatus requestStatus;
   final List<WeekDay> weekDays;
 
-  /// Map of invalid periods
-  /// Key: index of week day
-  /// Value: list of invalid periods
-  final Map<int, List<Period>>? crossedPeriods;
+  /// List of crossed errors in day periods.
+  /// Contains names of days with crossed periods.
+  final List<String>? crossedErrors;
 
-  /// Map of invalid periods
-  /// Key: index of week day
-  /// Value: list of invalid periods
-  final Map<int, List<Period>>? startTimeErrorPeriods;
+  /// List of periods start before end.
+  final List<String>? startTimeErrors;
+
+  final int? focusedDayIndex;
+
+  final Placemark? address;
+  final PlaceGeometry? placeGeometry;
 
   const OpeningHoursState({
     this.requestStatus = RequestStatus.initial,
     this.weekDays = const <WeekDay>[],
-    this.crossedPeriods,
-    this.startTimeErrorPeriods,
+    this.crossedErrors,
+    this.startTimeErrors,
+    this.focusedDayIndex,
+    this.address,
+    this.placeGeometry,
   });
 
   OpeningHoursState copyWith({
     RequestStatus? requestStatus,
     List<WeekDay>? weekDays,
-    Map<int, List<Period>>? crossedPeriods,
-    Map<int, List<Period>>? startTimeErrorPeriods,
+    List<String>? crossedErrors,
+    List<String>? startTimeErrors,
+    int? focusedDayIndex,
+    bool clearFocusedDayIndex = false,
+    Placemark? address,
+    PlaceGeometry? placeGeometry,
   }) =>
       OpeningHoursState(
         requestStatus: requestStatus ?? this.requestStatus,
         weekDays: weekDays ?? this.weekDays,
-        crossedPeriods: crossedPeriods ?? this.crossedPeriods,
-        startTimeErrorPeriods:
-            startTimeErrorPeriods ?? this.startTimeErrorPeriods,
+        crossedErrors: crossedErrors ?? this.crossedErrors,
+        startTimeErrors: startTimeErrors ?? this.startTimeErrors,
+        focusedDayIndex: clearFocusedDayIndex
+            ? null
+            : focusedDayIndex ?? this.focusedDayIndex,
+        address: address ?? this.address,
+        placeGeometry: placeGeometry ?? this.placeGeometry,
       );
 
   @override
   List<Object?> get props => <Object?>[
         requestStatus,
         weekDays,
-        crossedPeriods,
-        startTimeErrorPeriods,
+        crossedErrors,
+        startTimeErrors,
+        focusedDayIndex,
+        address,
+        placeGeometry,
       ];
 }

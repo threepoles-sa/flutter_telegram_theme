@@ -81,9 +81,9 @@ class ListsView extends StatelessWidget {
       fontWeight: FontWeight.w400,
     );
     final AppServices appServices = GetIt.I.get<AppServices>();
-    final bool isUserSpecialist = appServices.isUserSpecialist;
     final User user = appServices.user!;
     final Salon salon = appServices.salon!;
+    final bool isUserSpecialist = user.isSpecialist;
     final StackRouter router = context.router;
 
     return Scaffold(
@@ -136,7 +136,7 @@ class ListsView extends StatelessWidget {
                   vertical: 2,
                 ),
                 child: Text(
-                  isUserSpecialist ? user.name ?? 'null' : salon.name,
+                  isUserSpecialist ? user.name : salon.name,
                   style: textTheme.headlineSmall?.copyWith(
                     fontWeight: FontWeight.w500,
                   ),
@@ -270,7 +270,7 @@ class ListsView extends StatelessWidget {
 
                   // 8.4- Opening hours
                   getRowItem(
-                    onTap: () => router.push(OpeningHoursRoute(salon: salon)),
+                    onTap: () => router.push(const OpeningHoursRoute()),
                     title: LocaleKeys.opening_hours.tr(),
                     textStyle: titleStyle,
                     icon: Icons.access_time_outlined,

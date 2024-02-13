@@ -79,15 +79,15 @@ class NewReservationView extends StatelessWidget {
           create: (BuildContext context) => NewReservationCubit(
             reservation: reservation,
             ReservationRepository(
-              salonId: appServices.salonId,
+              salonId: appServices.salon?.id,
+              isUserSpecialist: appServices.user?.isSpecialist ?? true,
               userId: appServices.user?.id,
-              isUserSpecialist: appServices.isUserSpecialist,
               apiBaseHelper: GetIt.I.get<ApiBaseHelper>(),
             ),
             ServicesRepository(
-              salonId: appServices.salonId,
+              salonId: appServices.salon?.id,
+              isUserSpecialist: appServices.user?.isSpecialist ?? true,
               userId: appServices.user?.id,
-              isUserSpecialist: appServices.isUserSpecialist,
               apiBaseHelper: GetIt.I.get<ApiBaseHelper>(),
             ),
           ),
@@ -1609,8 +1609,7 @@ class NewReservationView extends StatelessWidget {
                                     ).then(
                                       (value) {
                                         final double totalPaid = cash + credit;
-                                        final Salon salon =
-                                            appServices.salon!;
+                                        final Salon salon = appServices.salon!;
                                         return isFormValid
                                             ? context
                                                 .read<NewReservationCubit>()

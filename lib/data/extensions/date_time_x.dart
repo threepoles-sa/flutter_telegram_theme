@@ -159,4 +159,8 @@ extension DateTimeX on DateTime {
 
   /// Returns `true` if the current [DateTime] is in the past.
   bool get isPast => isBeforeInTime(DateTime.now());
+
+  /// Get the time in hours and minutes.
+  /// For example, if the current [DateTime] is `12:00 PM`, the method will return `12:00`.
+  String get toHoursMinutes => DateFormat('HH:mm').format(this);
 }

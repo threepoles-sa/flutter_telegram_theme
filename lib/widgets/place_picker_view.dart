@@ -2,22 +2,29 @@ import 'package:auto_route/annotations.dart';
 import 'package:dart_geohash/dart_geohash.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_google_maps_webservices/src/places.dart';
 import 'package:geocoding/geocoding.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:google_maps_place_picker_mb/google_maps_place_picker.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/constants/env.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
+import 'package:salon_template/data/models/period.dart';
 import 'package:salon_template/data/models/place_geometry.dart';
+import 'package:salon_template/data/models/week_day.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
+import 'package:salon_template/global.dart';
+import 'package:salon_template/utilities/date_time_utils.dart';
 
 @RoutePage()
 class PlacePickerView extends StatelessWidget {
   final LatLng? initialPosition;
+  final bool isPickOpeningHours;
 
   const PlacePickerView({
     super.key,
     this.initialPosition,
+    this.isPickOpeningHours = false,
   });
 
   @override
@@ -25,11 +32,50 @@ class PlacePickerView extends StatelessWidget {
     final TextTheme textTheme = context.textTheme;
     final String currentLanguageCode = context.languageCode;
     final bool isCurrentLocaleAr = currentLanguageCode == 'ar';
+    Placemark? placemark;
+    List<WeekDay> pickedWeekDays = <WeekDay>[
+      WeekDay(
+        index: 0,
+        name: LocaleKeys.sunday.tr(),
+        periods: const <Period>[],
+      ),
+      WeekDay(
+        index: 1,
+        name: LocaleKeys.monday.tr(),
+        periods: const <Period>[],
+      ),
+      WeekDay(
+        index: 2,
+        name: LocaleKeys.thursday.tr(),
+        periods: const <Period>[],
+      ),
+      WeekDay(
+        index: 3,
+        name: LocaleKeys.wednesday.tr(),
+        periods: const <Period>[],
+      ),
+      WeekDay(
+        index: 4,
+        name: LocaleKeys.tuesday.tr(),
+        periods: const <Period>[],
+      ),
+      WeekDay(
+        index: 5,
+        name: LocaleKeys.friday.tr(),
+        periods: const <Period>[],
+      ),
+      WeekDay(
+        index: 6,
+        name: LocaleKeys.saturday.tr(),
+        periods: const <Period>[],
+      ),
+    ];
+    PickResult? pickedResult;
 
     return PlacePicker(
       apiKey: Env.googleMapsApiKeyAndroid,
       initialPosition: initialPosition ?? const LatLng(24.713843, 46.762483),
-      enableMyLocationButton: false,
+      // enableMyLocationButton: false,
       enableMapTypeButton: false,
       useCurrentLocation: initialPosition == null ? true : false,
       initialMapType: MapType.terrain,
@@ -52,6 +98,63 @@ class PlacePickerView extends StatelessWidget {
         SearchingState state,
         bool isSearchBarFocused,
       ) {
+        pickedResult = pickResult;
+
+        // Extract opening hours from place details if is it exists
+        if (pickResult != null) {
+          final List<OpeningHoursPeriod>? periods =
+              pickResult.openingHours?.periods;
+
+          // loop for each weekday
+          for (int i = 0; i < 7; i++) {
+            List<OpeningHoursPeriod> openDay = periods
+                    ?.where((OpeningHoursPeriod day) => day.open?.day == i)
+                    .toList() ??
+                <OpeningHoursPeriod>[];
+            List<Period> openPeriods = <Period>[];
+
+            for (OpeningHoursPeriod element in openDay) {
+              if (element.close != null) {
+                logger.i('element.open!.time: ${element.open?.time}');
+                logger.i('element.close!.time: ${element.close?.time}');
+                logger.i(
+                  '-is equals-${element.open?.time}' == element.close?.time,
+                );
+                openPeriods.add(
+                  Period(
+                    from: DateTimeUtilities.parseGoogleMapsPeriod(
+                      element.open?.time ?? '0600',
+                    ),
+                    to: DateTimeUtilities.parseGoogleMapsPeriod(
+                      element.close?.time ?? '0600',
+                    ),
+                  ),
+                );
+              }
+            }
+
+            // if the day is open 24 hours
+            if ((pickResult.openingHours?.weekdayText[i == 0 ? 6 : i - 1]
+                        .contains('Open 24 hours') ??
+                    false) &&
+                openPeriods.isEmpty) {
+              logger.i('x:$i');
+
+              openPeriods.add(
+                Period(
+                  from: DateTime.parse('2023-01-01 06:00:00'),
+                  to: DateTime.parse('2023-01-01 04:00:00'),
+                ),
+              );
+            }
+
+            // if openDay ==
+            //     null mean is closed, because google api will skip the day
+            pickedWeekDays[i] =
+                pickedWeekDays[i].copyWith(periods: openPeriods);
+          }
+        }
+
         // Extract geo hash from lat & lng
         GeoHasher geoHasher = GeoHasher();
         final String geohash = geoHasher.encode(
@@ -95,10 +198,13 @@ class PlacePickerView extends StatelessWidget {
                             );
                           }
                           final Placemark? placemark = snapshot.data?.first;
+                          logger.i(
+                            'Placemark: ${pickResult.geometry?.location.lat}, ${pickResult.geometry?.location.lng}',
+                          );
 
                           return ListTile(
                             title: Text(
-                              placemark?.locality ?? '',
+                              pickedResult?.name ?? placemark?.locality ?? '',
                               style: textTheme.bodyLarge?.copyWith(
                                 fontWeight: FontWeight.w500,
                               ),
@@ -133,6 +239,7 @@ class PlacePickerView extends StatelessWidget {
                             ).then((List<Placemark> value) => value.first);
 
                             await context.appRouter.pop(<String, dynamic>{
+                              'opening_hours': pickedWeekDays,
                               'placemark':
                                   isCurrentLocaleAr ? placemarkAr : placemarkEn,
                               'placeGeometry': PlaceGeometry(
@@ -166,34 +273,6 @@ class PlacePickerView extends StatelessWidget {
           ),
         );
       },
-      // onPlacePicked: (PickResult pickResult) async {
-      //   // Print all pickResult data
-      //   logger.i(pickResult.id);
-      //   logger.i(pickResult.name);
-      //   logger.i(pickResult.formattedAddress);
-      //   logger.i(pickResult.geometry);
-      //   logger.i(pickResult.adrAddress);
-      //   logger.i('Opening hours: ${pickResult.openingHours?.periods}');
-      //   logger.i(pickResult.icon);
-      //   logger.i(pickResult.internationalPhoneNumber);
-      //   logger.i(pickResult.photos);
-      //   logger.i(pickResult.placeId);
-      //   logger.i(pickResult.rating);
-      //   logger.i(pickResult.reference);
-      //   logger.i(pickResult.types);
-      //   logger.i(pickResult.url);
-      //   logger.i(pickResult.utcOffset);
-      //   logger.i(pickResult.vicinity);
-      //   logger.i(pickResult.website);
-      //
-      //   // context.appRouter.pop(
-      //   //   PlaceGeometry(
-      //   //     latitude: pickResult.geometry?.location.lat ?? 0,
-      //   //     longitude: pickResult.geometry?.location.lng ?? 0,
-      //   //     address: pickResult.formattedAddress,
-      //   //   ),
-      //   // );
-      // },
     );
   }
 }

@@ -43,7 +43,7 @@ class PurchasesManagementView extends StatelessWidget {
             create: (BuildContext context) => PurchasesManagementCubit(
               PurchasesRepository(
                 apiBaseHelper: GetIt.I<ApiBaseHelper>(),
-                salonId: appServices.salonId,
+                salonId: appServices.salon?.id ?? '0',
                 userId: appServices.user?.id ?? '0',
                 isUserSpecialist: true,
               ),

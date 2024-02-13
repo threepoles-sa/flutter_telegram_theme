@@ -22,6 +22,7 @@ final class Endpoints {
   static const String storage = '/storage';
 
   static const String authentication = '/auth';
+  static const String workingHours = '$salons/workingHours';
   static const String sendOtp = '$authentication/send';
   static const String verifyOtp = '$authentication/verify';
   static const String resendOtp = '$authentication/resend';

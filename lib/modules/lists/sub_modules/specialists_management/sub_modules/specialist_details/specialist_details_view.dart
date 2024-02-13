@@ -1134,8 +1134,10 @@ class SpecialistDetailsView extends StatelessWidget {
                                                     FinancialHistoryRoute(
                                                       specialistId:
                                                           specialist.id ?? '',
-                                                      allContracts: state.contracts,
-                                                      allIncentives: state.incentives,
+                                                      allContracts:
+                                                          state.contracts,
+                                                      allIncentives:
+                                                          state.incentives,
                                                     ),
                                                   );
                                                 },

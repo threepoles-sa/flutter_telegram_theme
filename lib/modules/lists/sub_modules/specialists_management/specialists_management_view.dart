@@ -42,7 +42,7 @@ class SpecialistsManagementView extends StatelessWidget {
         body: BlocProvider<SpecialistsManagementCubit>(
           create: (BuildContext context) => SpecialistsManagementCubit(
             UserRepository(
-              salonId: appServices.salonId,
+              salonId: appServices.user!.salonId ?? '',
               userId: currentUser.id,
               isUserSpecialist: currentUser.isSpecialist,
               apiBaseHelper: GetIt.I.get<ApiBaseHelper>(),

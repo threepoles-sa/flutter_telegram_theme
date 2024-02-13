@@ -75,6 +75,7 @@ dependencies:
   easy_refresh: ^3.3.4
   shimmer: ^3.0.0
   mirai_dropdown_menu: ^0.0.8+2
+  expansion_tile_group: ^1.2.4
 
   
   # Networking Libraries

@@ -1,9 +1,12 @@
 import 'package:easy_localization/easy_localization.dart';
+import 'package:salon_template/data/extensions/date_time_x.dart';
 import 'package:salon_template/data/extensions/response_x.dart';
 import 'package:salon_template/data/models/abstracts/abstract_repository.dart';
+import 'package:salon_template/data/models/period.dart';
 import 'package:salon_template/data/models/place_geometry.dart';
 import 'package:salon_template/data/models/salon.dart';
 import 'package:salon_template/data/models/stage_settings.dart';
+import 'package:salon_template/data/models/week_day.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/global.dart';
 
@@ -247,6 +250,40 @@ class SalonRepository extends AbstractRepository {
         UnknownException(
           message: error.toString(),
           url: '$salonEndpoint/$salonId',
+        ),
+      );
+    }
+  }
+
+  /// Update opening hours.
+  /// - [weekDays] is the list of [WeekDay] to be updated.
+  ///
+  Future<Either<ApiException, void>> updateOpeningHours(
+    List<WeekDay> weekDays,
+  ) async {
+    try {
+      await apiBaseHelper.put(
+        endpoint: Endpoints.workingHours,
+        body: FormData.fromMap(
+          <String, dynamic>{
+            'opening_hours': <String, List<String>>{
+              for (final WeekDay day in weekDays)
+                day.name: <String>[
+                  for (final Period period in day.periods)
+                    '${period.from.toHoursMinutes}-${period.to.toHoursMinutes}',
+                ],
+            },
+          },
+        ),
+      );
+      return const Right<ApiException, void>(null);
+    } on ApiException catch (error) {
+      return Left<ApiException, void>(error);
+    } catch (error) {
+      return Left<ApiException, void>(
+        UnknownException(
+          message: error.toString(),
+          url: Endpoints.workingHours,
         ),
       );
     }

@@ -163,6 +163,9 @@ final class DateTimeUtilities {
           .replaceFirst('AM', LocaleKeys.am.tr())
           .replaceFirst('PM', LocaleKeys.pm.tr());
 
+  static DateTime parseGoogleMapsPeriod(String value) => DateFormat('hh/mm')
+      .parse('${value[0]}${value[1]}/${value[2]}${value[3]}');
+
   /// Returns seconds from the given seconds as an [int]
   /// - [seconds] the seconds to convert
   ///

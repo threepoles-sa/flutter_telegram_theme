@@ -119,13 +119,9 @@ abstract class _$AppRouter extends RootStackRouter {
       );
     },
     OpeningHoursRoute.name: (routeData) {
-      final args = routeData.argsAs<OpeningHoursRouteArgs>();
       return AutoRoutePage<dynamic>(
         routeData: routeData,
-        child: OpeningHoursView(
-          salon: args.salon,
-          key: args.key,
-        ),
+        child: const OpeningHoursView(),
       );
     },
     OtpRoute.name: (routeData) {
@@ -148,6 +144,7 @@ abstract class _$AppRouter extends RootStackRouter {
         child: PlacePickerView(
           key: args.key,
           initialPosition: args.initialPosition,
+          isPickOpeningHours: args.isPickOpeningHours,
         ),
       );
     },
@@ -635,40 +632,16 @@ class NewReservationRouteArgs {
 
 /// generated route for
 /// [OpeningHoursView]
-class OpeningHoursRoute extends PageRouteInfo<OpeningHoursRouteArgs> {
-  OpeningHoursRoute({
-    required Salon salon,
-    Key? key,
-    List<PageRouteInfo>? children,
-  }) : super(
+class OpeningHoursRoute extends PageRouteInfo<void> {
+  const OpeningHoursRoute({List<PageRouteInfo>? children})
+      : super(
           OpeningHoursRoute.name,
-          args: OpeningHoursRouteArgs(
-            salon: salon,
-            key: key,
-          ),
           initialChildren: children,
         );
 
   static const String name = 'OpeningHoursRoute';
 
-  static const PageInfo<OpeningHoursRouteArgs> page =
-      PageInfo<OpeningHoursRouteArgs>(name);
-}
-
-class OpeningHoursRouteArgs {
-  const OpeningHoursRouteArgs({
-    required this.salon,
-    this.key,
-  });
-
-  final Salon salon;
-
-  final Key? key;
-
-  @override
-  String toString() {
-    return 'OpeningHoursRouteArgs{salon: $salon, key: $key}';
-  }
+  static const PageInfo<void> page = PageInfo<void>(name);
 }
 
 /// generated route for
@@ -724,12 +697,14 @@ class PlacePickerRoute extends PageRouteInfo<PlacePickerRouteArgs> {
   PlacePickerRoute({
     Key? key,
     LatLng? initialPosition,
+    bool isPickOpeningHours = false,
     List<PageRouteInfo>? children,
   }) : super(
           PlacePickerRoute.name,
           args: PlacePickerRouteArgs(
             key: key,
             initialPosition: initialPosition,
+            isPickOpeningHours: isPickOpeningHours,
           ),
           initialChildren: children,
         );
@@ -744,15 +719,18 @@ class PlacePickerRouteArgs {
   const PlacePickerRouteArgs({
     this.key,
     this.initialPosition,
+    this.isPickOpeningHours = false,
   });
 
   final Key? key;
 
   final LatLng? initialPosition;
 
+  final bool isPickOpeningHours;
+
   @override
   String toString() {
-    return 'PlacePickerRouteArgs{key: $key, initialPosition: $initialPosition}';
+    return 'PlacePickerRouteArgs{key: $key, initialPosition: $initialPosition, isPickOpeningHours: $isPickOpeningHours}';
   }
 }
 

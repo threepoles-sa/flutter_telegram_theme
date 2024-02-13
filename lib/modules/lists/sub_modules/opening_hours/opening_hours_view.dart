@@ -1,29 +1,50 @@
 import 'package:auto_route/annotations.dart';
+import 'package:auto_route/src/router/controller/routing_controller.dart';
 import 'package:easy_localization/easy_localization.dart';
+import 'package:expansion_tile_group/expansion_tile_group.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:geocoding/geocoding.dart';
+import 'package:get_it/get_it.dart';
+import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:salon_template/constants/app_constants.dart';
+import 'package:salon_template/data/base/api_base.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
+import 'package:salon_template/data/extensions/color_x.dart';
 import 'package:salon_template/data/extensions/date_time_x.dart';
+import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/models/period.dart';
+import 'package:salon_template/data/models/place_geometry.dart';
 import 'package:salon_template/data/models/salon.dart';
+import 'package:salon_template/data/models/user.dart';
 import 'package:salon_template/data/models/week_day.dart';
+import 'package:salon_template/data/repositories/salon_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/global.dart';
+import 'package:salon_template/helper/datetime_helper.dart';
 import 'package:salon_template/modules/lists/sub_modules/opening_hours/cubit/opening_hours_cubit.dart';
+import 'package:salon_template/routes/app_router.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
-
-part './widget/opening_hour_card.dart';
 
 @RoutePage()
 class OpeningHoursView extends StatelessWidget {
-  final Salon salon;
-
-  const OpeningHoursView({required this.salon, super.key});
+  const OpeningHoursView({super.key});
 
   @override
   Widget build(BuildContext context) {
     final TextTheme textTheme = context.textTheme;
+    final AppServices appServices = GetIt.I<AppServices>();
+    final Salon salon = appServices.salon!;
+    final User user = appServices.user!;
+    final StackRouter appRouter = context.appRouter;
+
+    final List<GlobalKey<ExpansionTileCustomState>> expansionKeys =
+        List<GlobalKey<ExpansionTileCustomState>>.generate(
+      7,
+      (int index) => GlobalKey(),
+    );
+
     return Container(
       decoration: kLinearGradientDecorationBrighter,
       child: Scaffold(
@@ -31,59 +52,437 @@ class OpeningHoursView extends StatelessWidget {
           title: Text(LocaleKeys.opening_hours.tr()),
         ),
         body: BlocProvider<OpeningHoursCubit>(
-          create: (_) => OpeningHoursCubit(weekDay: salon.weekDays),
-          child: Stack(
+          create: (_) => OpeningHoursCubit(
+            SalonRepository(
+              userId: user.id ?? '',
+              salonId: salon.id ?? '',
+              isUserSpecialist: user.isSpecialist,
+              apiBaseHelper: GetIt.I<ApiBaseHelper>(),
+            ),
+          ),
+          child: Column(
             children: <Widget>[
-              BlocBuilder<OpeningHoursCubit, OpeningHoursState>(
-                buildWhen:
-                    (OpeningHoursState previous, OpeningHoursState current) =>
-                        previous.weekDays != current.weekDays ||
-                        previous.crossedPeriods != current.crossedPeriods ||
-                        previous.startTimeErrorPeriods !=
-                            current.startTimeErrorPeriods,
-                builder: (BuildContext context, OpeningHoursState state) =>
-                    SingleChildScrollView(
-                  child: Column(
-                    children: <Widget>[
-                      const SizedBox(height: 20),
-                      ...state.weekDays.map(
+              // Location picker
+              if (!kIsWeb)
+                Padding(
+                  padding: const EdgeInsets.all(12),
+                  child: BlocBuilder<OpeningHoursCubit, OpeningHoursState>(
+                    buildWhen: (
+                      OpeningHoursState previous,
+                      OpeningHoursState current,
+                    ) =>
+                        true,
+                    builder: (BuildContext context, OpeningHoursState state) =>
+                        GestureDetector(
+                      onTap: () async {
+                        Map<String, dynamic>? result;
+
+                        PlaceGeometry placeGeometry = state.placeGeometry ??
+                            PlaceGeometry(
+                              geohash: '',
+                              latitude: 24.774265,
+                              longitude: 46.738586,
+                            );
+
+                        await appRouter
+                            .push(
+                          PlacePickerRoute(
+                            initialPosition: placeGeometry.getLatLng,
+                          ),
+                        )
+                            .then((Object? value) {
+                          result = value as Map<String, dynamic>?;
+                        });
+
+                        if (result != null) {
+                          context.read<OpeningHoursCubit>().updateWorkHors(
+                                address: result?['placemark'] as Placemark,
+                                placeGeometry:
+                                    result?['placeGeometry'] as PlaceGeometry,
+                                weekDays:
+                                    result?['opening_hours'] ?? <WeekDay>[],
+                              );
+                        }
+                      },
+                      child: SizedBox(
+                        height: 80,
+                        width: double.maxFinite,
+                        child: ClipRRect(
+                          borderRadius: kDefaultRadius,
+                          child: Stack(
+                            children: <Widget>[
+                              GoogleMap(
+                                liteModeEnabled: kIsWeb ? false : true,
+                                mapToolbarEnabled: false,
+                                myLocationButtonEnabled: false,
+                                zoomControlsEnabled: false,
+                                myLocationEnabled: false,
+                                mapType: MapType.normal,
+                                markers: const <Marker>{},
+                                initialCameraPosition: CameraPosition(
+                                  target: LatLng(
+                                    state.placeGeometry?.latitude ?? 24.774265,
+                                    state.placeGeometry?.longitude ?? 46.738586,
+                                  ),
+                                  zoom: 14.4746,
+                                ),
+                              ),
+                              Container(
+                                height: 80,
+                                decoration: BoxDecoration(
+                                  color: kBlackColor.withOpacity2,
+                                ),
+                                child: Align(
+                                  alignment: Alignment.center,
+                                  child: Container(
+                                    constraints: const BoxConstraints(
+                                      minHeight: 36,
+                                      maxHeight: 56,
+                                    ),
+                                    padding: const EdgeInsets.symmetric(
+                                      vertical: 0,
+                                      horizontal: 16,
+                                    ),
+                                    margin: const EdgeInsets.symmetric(
+                                      horizontal: 16,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: kWhiteColor,
+                                      borderRadius: BorderRadius.circular(300),
+                                    ),
+                                    child: state.address == null
+                                        ? Column(
+                                            mainAxisAlignment:
+                                                MainAxisAlignment.center,
+                                            mainAxisSize: MainAxisSize.min,
+                                            children: <Widget>[
+                                              Text(
+                                                LocaleKeys.salon_location_on_map
+                                                    .tr(),
+                                                textAlign: TextAlign.center,
+                                                style: textTheme.bodyLarge
+                                                    ?.copyWith(
+                                                  color: kDarkWhiteColor500,
+                                                ),
+                                              ),
+                                            ],
+                                          )
+                                        : Column(
+                                            mainAxisAlignment:
+                                                MainAxisAlignment.center,
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.start,
+                                            mainAxisSize: MainAxisSize.min,
+                                            children: <Widget>[
+                                              Padding(
+                                                padding: const EdgeInsets.only(
+                                                  bottom: 3,
+                                                ),
+                                                child: Text(
+                                                  state.address?.locality ?? '',
+                                                  style: textTheme.bodyLarge,
+                                                ),
+                                              ),
+                                              Padding(
+                                                padding: const EdgeInsets.only(
+                                                  bottom: 4,
+                                                ),
+                                                child: Text(
+                                                  state.address?.street ?? '',
+                                                  textAlign: TextAlign.center,
+                                                  overflow:
+                                                      TextOverflow.ellipsis,
+                                                  style: textTheme.bodySmall
+                                                      ?.copyWith(
+                                                    color: kDarkWhiteColor500,
+                                                  ),
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              Expanded(
+                child: BlocBuilder<OpeningHoursCubit, OpeningHoursState>(
+                  buildWhen:
+                      (OpeningHoursState previous, OpeningHoursState current) =>
+                          previous.startTimeErrors != current.startTimeErrors ||
+                          previous.crossedErrors != current.crossedErrors,
+                  builder: (BuildContext context, OpeningHoursState state) =>
+                      SingleChildScrollView(
+                    padding: const EdgeInsets.fromLTRB(12, 20, 12, 120),
+                    child: ExpansionTileGroup(
+                      toggleType: ToggleType.expandOnlyCurrent,
+                      spaceBetweenItem: 12,
+                      onExpansionItemChanged: (int index, bool isExpanded) =>
+                          context
+                              .read<OpeningHoursCubit>()
+                              .changeFocusedDayIndex(
+                                isExpanded ? index : null,
+                              ),
+                      children: state.weekDays.map(
                         (WeekDay weekDay) {
+                          final bool hasError = (state.crossedErrors
+                                      ?.contains(weekDay.name) ??
+                                  false) ||
+                              (state.startTimeErrors?.contains(weekDay.name) ??
+                                  false);
                           final int weekDayIndex =
                               state.weekDays.indexOf(weekDay);
-                          return OpeningHourCard(
-                            weekDay: weekDay,
-                            onRemovePeriod: (int periodIndex) =>
-                                context.read<OpeningHoursCubit>().removePeriod(
-                                      weekDayIndex: weekDayIndex,
-                                      periodIndex: periodIndex,
-                                    ),
-                            onAddPeriod: () => context
-                                .read<OpeningHoursCubit>()
-                                .addPeriod(
-                                  weekDayIndex,
-                                  weekDay.periods.isEmpty
-                                      ? Period(
-                                          from: DateTime.now(),
-                                          to: DateTime.now()
-                                              .add(const Duration(hours: 1)),
-                                        )
-                                      : Period(
-                                          from: weekDay.periods.last.to
-                                              .add(const Duration(hours: 1)),
-                                          to: weekDay.periods.last.from
-                                              .add(const Duration(hours: 1)),
+
+                          return ExpansionTileBorderItem(
+                            key: expansionKeys[weekDayIndex],
+                            initiallyExpanded:
+                                weekDayIndex == state.focusedDayIndex,
+                            expendedBorderColor:
+                                hasError ? kRedColor : kPrimaryColor,
+                            collapsedBorderColor:
+                                hasError ? kRedColor : kWhiteColor200,
+                            expandedCrossAxisAlignment:
+                                CrossAxisAlignment.start,
+                            expandedAlignment: context.isRtl
+                                ? Alignment.centerRight
+                                : Alignment.centerLeft,
+                            title: Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              crossAxisAlignment: CrossAxisAlignment.center,
+                              children: <Widget>[
+                                // Day name and opening hours
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: <Widget>[
+                                      Padding(
+                                        padding: const EdgeInsets.only(
+                                          top: 16.0,
+                                          bottom: 8,
                                         ),
+                                        child: Text(
+                                          weekDay.name.tr(),
+                                          style: textTheme.titleMedium,
+                                        ),
+                                      ),
+                                      weekDay.isOpen
+                                          ? Text(
+                                              weekDay.periods
+                                                  .map(
+                                                    (Period e) =>
+                                                        '${e.from.formatDateToTime()} - ${e.to.formatDateToTime()}',
+                                                  )
+                                                  .join(' . '),
+                                              overflow: TextOverflow.ellipsis,
+                                              style:
+                                                  textTheme.bodyLarge?.copyWith(
+                                                color: kDarkWhiteColor400,
+                                              ),
+                                            )
+                                          : Text(
+                                              LocaleKeys.closed.tr(),
+                                              style:
+                                                  textTheme.bodyLarge?.copyWith(
+                                                color: kRedColor,
+                                              ),
+                                            ),
+                                    ],
+                                  ),
                                 ),
-                            onStatusChanged: (bool? status) =>
-                                context.read<OpeningHoursCubit>().changeStatus(
+
+                                // Status switch
+                                BlocBuilder<OpeningHoursCubit,
+                                    OpeningHoursState>(
+                                  buildWhen: (
+                                    OpeningHoursState previous,
+                                    OpeningHoursState current,
+                                  ) =>
+                                      previous.weekDays[weekDayIndex] !=
+                                      current.weekDays[weekDayIndex],
+                                  builder: (
+                                    BuildContext context,
+                                    OpeningHoursState state,
+                                  ) =>
+                                      Switch(
+                                    value: state.weekDays[weekDayIndex].isOpen,
+                                    onChanged: (bool? status) => context
+                                        .read<OpeningHoursCubit>()
+                                        .changeStatus(
+                                          weekDayIndex,
+                                          !state.weekDays[weekDayIndex].isOpen,
+                                        ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                            children: <Widget>[
+                              // Periods
+                              BlocBuilder<OpeningHoursCubit, OpeningHoursState>(
+                                builder: (
+                                  BuildContext context,
+                                  OpeningHoursState state,
+                                ) =>
+                                    Column(
+                                  children:
+                                      state.weekDays[weekDayIndex].periods.map(
+                                    (Period period) {
+                                      final int periodIndex = state
+                                          .weekDays[weekDayIndex].periods
+                                          .indexOf(period);
+                                      return Row(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.center,
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.center,
+                                        textBaseline: TextBaseline.ideographic,
+                                        children: <Widget>[
+                                          // From
+                                          Expanded(
+                                            child: GestureDetector(
+                                              behavior: HitTestBehavior.opaque,
+                                              onTap: () async {
+                                                final DateTime? pickedTime =
+                                                    await DateTimeHelper
+                                                        .timeDialogPicker(
+                                                  context: context,
+                                                  title: LocaleKeys
+                                                      .purchase_time
+                                                      .tr(),
+                                                  initialTime: state
+                                                      .weekDays[weekDayIndex]
+                                                      .periods[periodIndex]
+                                                      .from,
+                                                );
+                                                logger.i(pickedTime);
+                                                if (pickedTime != null) {
+                                                  context
+                                                      .read<OpeningHoursCubit>()
+                                                      .setTime(
+                                                        weekDayIndex:
+                                                            weekDayIndex,
+                                                        periodIndex:
+                                                            periodIndex,
+                                                        time: pickedTime,
+                                                        isFrom: true,
+                                                      );
+                                                }
+                                              },
+                                              child: FieldContainer(
+                                                text: period.from
+                                                    .formatDateToTime(),
+                                              ),
+                                            ),
+                                          ),
+
+                                          // To
+                                          Expanded(
+                                            child: GestureDetector(
+                                              behavior: HitTestBehavior.opaque,
+                                              onTap: () async {
+                                                final DateTime? pickedTime =
+                                                    await DateTimeHelper
+                                                        .timeDialogPicker(
+                                                  context: context,
+                                                  title: LocaleKeys
+                                                      .purchase_time
+                                                      .tr(),
+                                                  initialTime: state
+                                                      .weekDays[weekDayIndex]
+                                                      .periods[periodIndex]
+                                                      .to,
+                                                );
+                                                logger.i(pickedTime);
+                                                if (pickedTime != null) {
+                                                  context
+                                                      .read<OpeningHoursCubit>()
+                                                      .setTime(
+                                                        weekDayIndex:
+                                                            weekDayIndex,
+                                                        periodIndex:
+                                                            periodIndex,
+                                                        time: pickedTime,
+                                                        isFrom: false,
+                                                      );
+                                                }
+                                              },
+                                              child: FieldContainer(
+                                                text: period.to
+                                                    .formatDateToTime(),
+                                              ),
+                                            ),
+                                          ),
+
+                                          // Remove period
+                                          GestureDetector(
+                                            behavior: HitTestBehavior.opaque,
+                                            onTap: () => context
+                                                .read<OpeningHoursCubit>()
+                                                .removePeriod(
+                                                  weekDayIndex: weekDayIndex,
+                                                  periodIndex: periodIndex,
+                                                ),
+                                            child: const Icon(
+                                              Icons.delete_outlined,
+                                              color: kRedColor,
+                                            ),
+                                          ),
+                                        ],
+                                      );
+                                    },
+                                  ).toList(),
+                                ),
+                              ),
+
+                              // Add new period
+                              GestureDetector(
+                                behavior: HitTestBehavior.opaque,
+                                onTap: () => context
+                                    .read<OpeningHoursCubit>()
+                                    .addPeriod(
                                       weekDayIndex,
-                                      !weekDay.isOpen,
+                                      weekDay.periods.isEmpty
+                                          ? Period(
+                                              from: DateTime.now(),
+                                              to: DateTime.now().add(
+                                                const Duration(hours: 1),
+                                              ),
+                                            )
+                                          : Period(
+                                              from: weekDay.periods.last.to.add(
+                                                const Duration(hours: 1),
+                                              ),
+                                              to: weekDay.periods.last.from.add(
+                                                const Duration(hours: 1),
+                                              ),
+                                            ),
                                     ),
+                                child: RichText(
+                                  text: TextSpan(
+                                    style: textTheme.titleMedium?.copyWith(
+                                      color: kPrimaryColor,
+                                      fontWeight: FontWeight.w400,
+                                    ),
+                                    children: <InlineSpan>[
+                                      const WidgetSpan(child: Icon(Icons.add)),
+                                      TextSpan(
+                                        text:
+                                            ' ${LocaleKeys.add_work_hours.tr()}',
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ],
                           );
                         },
-                      ),
-                      const SizedBox(height: 120),
-                    ],
+                      ).toList(),
+                    ),
                   ),
                 ),
               ),
@@ -97,9 +496,8 @@ class OpeningHoursView extends StatelessWidget {
                       IndicatorButton(
                     isLoading: state.requestStatus.isLoading,
                     text: LocaleKeys.save_changes.tr(),
-                    alignment: Alignment.bottomCenter,
                     onLoadingText: LocaleKeys.saving_changes.tr(),
-                    onPressed: () async => await context
+                    onPressed: () async => context
                         .read<OpeningHoursCubit>()
                         .submitForm(context: context),
                   ),
@@ -111,4 +509,32 @@ class OpeningHoursView extends StatelessWidget {
       ),
     );
   }
+}
+
+class FieldContainer extends StatelessWidget {
+  final String text;
+
+  const FieldContainer({required this.text, super.key});
+
+  @override
+  Widget build(BuildContext context) => Container(
+        decoration: kInputDecoration,
+        height: 50,
+        margin: const EdgeInsetsDirectional.only(
+          end: 8.0,
+          top: 0.0,
+          bottom: 16.0,
+        ),
+        padding: const EdgeInsets.symmetric(
+          horizontal: 16.0,
+        ),
+        alignment: AlignmentDirectional.centerStart,
+        child: Text(
+          text,
+          style: context.textTheme.titleSmall?.copyWith(
+            color: kDarkWhiteColor400,
+            fontWeight: FontWeight.w400,
+          ),
+        ),
+      );
 }

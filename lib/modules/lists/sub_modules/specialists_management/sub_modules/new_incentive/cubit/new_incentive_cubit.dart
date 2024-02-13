@@ -19,7 +19,8 @@ class NewIncentiveCubit extends Cubit<NewIncentiveState> {
   void setIncentiveValue(double value) =>
       emit(state.copyWith(incentiveValue: value));
 
-  void setExchangeDate(DateTime? paidAt) => emit(state.copyWith(exchangeDate: paidAt));
+  void setExchangeDate(DateTime? paidAt) =>
+      emit(state.copyWith(exchangeDate: paidAt));
 
   void setDescription(String description) =>
       emit(state.copyWith(description: description));

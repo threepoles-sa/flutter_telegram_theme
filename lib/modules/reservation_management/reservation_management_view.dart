@@ -44,9 +44,9 @@ class ReservationManagementView extends StatelessWidget {
           create: (BuildContext context) => ReservationManagementCubit(
             ReservationRepository(
               apiBaseHelper: GetIt.I<ApiBaseHelper>(),
-              salonId: appServices.salonId,
+              salonId: appServices.salon?.id,
+              isUserSpecialist: appServices.user?.isSpecialist ?? true,
               userId: appServices.user?.id ?? '0',
-              isUserSpecialist: true,
             ),
           ),
           child: BlocBuilder<ReservationManagementCubit,

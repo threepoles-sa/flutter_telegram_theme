@@ -52,9 +52,9 @@ class ReservationConfirmView extends StatelessWidget {
       child: BlocProvider<ReservationConfirmCubit>(
         create: (_) => ReservationConfirmCubit(
           ReservationRepository(
-            salonId: appServices.salonId,
+            salonId: appServices.salon?.id,
+            isUserSpecialist: appServices.user?.isSpecialist ?? true,
             userId: appServices.user?.id,
-            isUserSpecialist: appServices.isUserSpecialist,
             apiBaseHelper: GetIt.I.get<ApiBaseHelper>(),
           ),
         ),

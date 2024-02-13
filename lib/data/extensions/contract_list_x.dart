@@ -27,7 +27,8 @@ extension ContractListX on List<Contract> {
     }
     return where((Contract contract) {
       final DateTime contractDate = contract.createdTime;
-      return contractDate.isAfter(startDate) && contractDate.isBefore(endDate.add(const Duration(days: 1)));
+      return contractDate.isAfter(startDate) &&
+          contractDate.isBefore(endDate.add(const Duration(days: 1)));
     }).toList();
   }
 }

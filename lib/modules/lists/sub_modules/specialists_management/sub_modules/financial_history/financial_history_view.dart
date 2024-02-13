@@ -1,4 +1,3 @@
-import 'package:auto_route/annotations.dart';
 import 'package:auto_route/auto_route.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
@@ -16,7 +15,6 @@ import 'package:salon_template/data/models/contract.dart';
 import 'package:salon_template/data/models/incentive.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
-import 'package:salon_template/global.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
 import 'package:salon_template/modules/lists/sub_modules/specialists_management/sub_modules/financial_history/cubit/financial_history_cubit.dart';
 import 'package:salon_template/utilities/date_time_utils.dart';
@@ -105,7 +103,7 @@ class FinancialHistoryView extends StatelessWidget {
             UserRepository(
               userId: appServices.user!.id,
               salonId: appServices.salon!.id,
-              isUserSpecialist: appServices.isUserSpecialist,
+              isUserSpecialist: appServices.user?.isSpecialist ?? true,
               apiBaseHelper: GetIt.I<ApiBaseHelper>(),
             ),
             initialContracts: allContracts,
@@ -278,7 +276,7 @@ class FinancialHistoryView extends StatelessWidget {
                                             showNavigationArrow: true,
                                             maxDate: DateTime.now(),
                                             headerHeight: 90,
-                                            onSubmit: (dynamic value) {
+                                            onSubmit: (Object? value) {
                                               if (value is PickerDateRange) {
                                                 dateRange = value;
                                               }
