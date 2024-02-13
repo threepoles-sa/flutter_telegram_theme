@@ -11,8 +11,11 @@ class NewPurchaseState extends Equatable {
   final PurchaseCategory? purchaseCategory;
   final List<User> users;
   final List<Product> products;
-  final PaymentMethod? paymentMethod;
-  final double? cost;
+  final List<Supplier> suppliers;
+  final PaymentMethod paymentMethod;
+  final double cost;
+  final double credit;
+  final double cash;
 
   const NewPurchaseState({
     this.purchasedTime,
@@ -25,8 +28,11 @@ class NewPurchaseState extends Equatable {
     this.purchaseCategory,
     this.users = const <User>[],
     this.products = const <Product>[],
-    this.paymentMethod,
-    this.cost,
+    this.suppliers = const <Supplier>[],
+    this.paymentMethod = PaymentMethod.credit,
+    this.cost=0,
+    this.credit = 0,
+    this.cash = 0,
   });
 
   NewPurchaseState copyWith({
@@ -44,9 +50,11 @@ class NewPurchaseState extends Equatable {
     bool clearPurchaseCategory = false,
     List<User>? users,
     List<Product>? products,
+    List<Supplier>? suppliers,
     PaymentMethod? paymentMethod,
     double? cost,
-    bool clearCost = false,
+    double? credit,
+    double? cash,
   }) =>
       NewPurchaseState(
         purchasedTime: purchasedTime ?? this.purchasedTime,
@@ -65,8 +73,11 @@ class NewPurchaseState extends Equatable {
             : purchaseCategory ?? this.purchaseCategory,
         users: users ?? this.users,
         products: products ?? this.products,
+        suppliers: suppliers ?? this.suppliers,
         paymentMethod: paymentMethod ?? this.paymentMethod,
-        cost: clearCost ? null : cost ?? this.cost,
+        cost: cost ?? this.cost,
+        credit: credit ?? this.credit,
+        cash: cash ?? this.cash,
       );
 
   @override
@@ -81,7 +92,11 @@ class NewPurchaseState extends Equatable {
         purchaseCategory,
         users,
         products,
+        suppliers,
+        paymentMethod,
         cost,
+        credit,
+        cash,
         paymentMethod,
       ];
 }

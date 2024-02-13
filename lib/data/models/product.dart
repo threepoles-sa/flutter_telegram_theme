@@ -13,6 +13,7 @@ class Product with _$Product {
     required double cost,
     required double totalCost,
     required int quantity,
+    String? category,
   }) = _Product;
 
   const Product._();

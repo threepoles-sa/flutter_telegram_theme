@@ -623,5 +623,7 @@
   "the_highest_cost": "الأعلى تكلفة",
   "the_lowest_cost": "الأقل تكلفة",
   "sort_purchases_by": "ترتيب المشتريات حسب",
-  "sort_reservations_by": "ترتيب الحجوزات حسب"
+  "sort_reservations_by": "ترتيب الحجوزات حسب",
+  "product_type": "نوع المنتج",
+  "please_add_products_to_the_invoice": "الرجاء إضافة منتجات إلى الفاتورة"
 }

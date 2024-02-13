@@ -1,15 +1,26 @@
 import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
+import 'package:salon_template/data/extensions/products_list.dart';
 import 'package:salon_template/data/models/filter_data.dart';
 import 'package:salon_template/data/models/product.dart';
 import 'package:salon_template/data/models/purchase_category.dart';
 import 'package:salon_template/data/models/request_status.dart';
+import 'package:salon_template/data/models/supplier.dart';
 import 'package:salon_template/data/models/user.dart';
 
 part 'new_purchase_state.dart';
 
 class NewPurchaseCubit extends Cubit<NewPurchaseState> {
-  NewPurchaseCubit() : super(const NewPurchaseState(activeIndex: 0));
+  NewPurchaseCubit()
+      : super(const NewPurchaseState(
+          activeIndex: 0,
+          suppliers: <Supplier>[
+            Supplier(name: 'ahmed', phoneNumber: '966123456789', salonId: 'a'),
+            Supplier(
+                name: 'mohamed', phoneNumber: '966111111111', salonId: 'a'),
+            Supplier(name: 'ali', phoneNumber: '966222222222', salonId: 'a'),
+          ],
+        ));
 
   void setActiveIndex(int index) => emit(state.copyWith(activeIndex: index));
 
@@ -57,14 +68,14 @@ class NewPurchaseCubit extends Cubit<NewPurchaseState> {
     final List<Product> products = state.products.toList();
     products.add(product);
 
-    emit(state.copyWith(products: products));
+    emit(state.copyWith(products: products, cost: products.getTotalCost));
   }
 
   void removeProduct(Product product) {
     final List<Product> products = state.products.toList();
     products.remove(product);
 
-    emit(state.copyWith(products: products));
+    emit(state.copyWith(products: products, cost: products.getTotalCost));
   }
 
   void updateProduct({required int index, required Product product}) {
@@ -76,8 +87,12 @@ class NewPurchaseCubit extends Cubit<NewPurchaseState> {
     emit(state.copyWith(products: products));
   }
 
+  /// Change payment method.
+  /// will also reset the cash and credit values.
   void selectPaymentMethod(PaymentMethod paymentMethod) =>
-      emit(state.copyWith(paymentMethod: paymentMethod));
+      emit(state.copyWith(paymentMethod: paymentMethod, cash: 0, credit: 0));
 
-  void updateCost(double cost) => emit(state.copyWith(cost: cost));
+  void updateCash(double cash) => emit(state.copyWith(cash: cash));
+
+  void updateCredit(double credit) => emit(state.copyWith(credit: credit));
 }

@@ -26,6 +26,7 @@ mixin _$Product {
   double get cost => throw _privateConstructorUsedError;
   double get totalCost => throw _privateConstructorUsedError;
   int get quantity => throw _privateConstructorUsedError;
+  String? get category => throw _privateConstructorUsedError;
 
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
   @JsonKey(ignore: true)
@@ -43,7 +44,8 @@ abstract class $ProductCopyWith<$Res> {
       String description,
       double cost,
       double totalCost,
-      int quantity});
+      int quantity,
+      String? category});
 }
 
 /// @nodoc
@@ -65,6 +67,7 @@ class _$ProductCopyWithImpl<$Res, $Val extends Product>
     Object? cost = null,
     Object? totalCost = null,
     Object? quantity = null,
+    Object? category = freezed,
   }) {
     return _then(_value.copyWith(
       arName: null == arName
@@ -91,6 +94,10 @@ class _$ProductCopyWithImpl<$Res, $Val extends Product>
           ? _value.quantity
           : quantity // ignore: cast_nullable_to_non_nullable
               as int,
+      category: freezed == category
+          ? _value.category
+          : category // ignore: cast_nullable_to_non_nullable
+              as String?,
     ) as $Val);
   }
 }
@@ -108,7 +115,8 @@ abstract class _$$ProductImplCopyWith<$Res> implements $ProductCopyWith<$Res> {
       String description,
       double cost,
       double totalCost,
-      int quantity});
+      int quantity,
+      String? category});
 }
 
 /// @nodoc
@@ -128,6 +136,7 @@ class __$$ProductImplCopyWithImpl<$Res>
     Object? cost = null,
     Object? totalCost = null,
     Object? quantity = null,
+    Object? category = freezed,
   }) {
     return _then(_$ProductImpl(
       arName: null == arName
@@ -154,6 +163,10 @@ class __$$ProductImplCopyWithImpl<$Res>
           ? _value.quantity
           : quantity // ignore: cast_nullable_to_non_nullable
               as int,
+      category: freezed == category
+          ? _value.category
+          : category // ignore: cast_nullable_to_non_nullable
+              as String?,
     ));
   }
 }
@@ -167,7 +180,8 @@ class _$ProductImpl extends _Product {
       required this.description,
       required this.cost,
       required this.totalCost,
-      required this.quantity})
+      required this.quantity,
+      this.category})
       : super._();
 
   factory _$ProductImpl.fromJson(Map<String, dynamic> json) =>
@@ -185,10 +199,12 @@ class _$ProductImpl extends _Product {
   final double totalCost;
   @override
   final int quantity;
+  @override
+  final String? category;
 
   @override
   String toString() {
-    return 'Product(arName: $arName, enName: $enName, description: $description, cost: $cost, totalCost: $totalCost, quantity: $quantity)';
+    return 'Product(arName: $arName, enName: $enName, description: $description, cost: $cost, totalCost: $totalCost, quantity: $quantity, category: $category)';
   }
 
   @override
@@ -204,13 +220,15 @@ class _$ProductImpl extends _Product {
             (identical(other.totalCost, totalCost) ||
                 other.totalCost == totalCost) &&
             (identical(other.quantity, quantity) ||
-                other.quantity == quantity));
+                other.quantity == quantity) &&
+            (identical(other.category, category) ||
+                other.category == category));
   }
 
   @JsonKey(ignore: true)
   @override
-  int get hashCode => Object.hash(
-      runtimeType, arName, enName, description, cost, totalCost, quantity);
+  int get hashCode => Object.hash(runtimeType, arName, enName, description,
+      cost, totalCost, quantity, category);
 
   @JsonKey(ignore: true)
   @override
@@ -233,7 +251,8 @@ abstract class _Product extends Product {
       required final String description,
       required final double cost,
       required final double totalCost,
-      required final int quantity}) = _$ProductImpl;
+      required final int quantity,
+      final String? category}) = _$ProductImpl;
   const _Product._() : super._();
 
   factory _Product.fromJson(Map<String, dynamic> json) = _$ProductImpl.fromJson;
@@ -250,6 +269,8 @@ abstract class _Product extends Product {
   double get totalCost;
   @override
   int get quantity;
+  @override
+  String? get category;
   @override
   @JsonKey(ignore: true)
   _$$ProductImplCopyWith<_$ProductImpl> get copyWith =>

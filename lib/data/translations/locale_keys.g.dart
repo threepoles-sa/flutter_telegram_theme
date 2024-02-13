@@ -626,5 +626,7 @@ abstract class  LocaleKeys {
   static const the_lowest_cost = 'the_lowest_cost';
   static const sort_purchases_by = 'sort_purchases_by';
   static const sort_reservations_by = 'sort_reservations_by';
+  static const product_type = 'product_type';
+  static const please_add_products_to_the_invoice = 'please_add_products_to_the_invoice';
 
 }

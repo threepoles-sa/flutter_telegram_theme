@@ -76,6 +76,7 @@ dependencies:
   shimmer: ^3.0.0
   mirai_dropdown_menu: ^0.0.8+2
   expansion_tile_group: ^1.2.4
+  autocomplete_textfield: ^2.0.1
 
   
   # Networking Libraries
