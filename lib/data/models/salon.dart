@@ -10,6 +10,7 @@ part 'salon.g.dart';
 @JsonSerializable()
 class Salon {
   final String? id;
+  final String? email;
   final String name;
   final String imagePath;
   final bool isAvailable;
@@ -43,6 +44,7 @@ class Salon {
     required this.lastOrder,
     required this.isUserSetup,
     this.id,
+    this.email,
     this.birthday,
     this.disableCustomerInfoInput = false,
     this.enableBookWithoutService = true,
@@ -55,6 +57,7 @@ class Salon {
 
   Salon copyWith({
     String? id,
+    String? email,
     String? name,
     String? imagePath,
     bool? isAvailable,
@@ -77,6 +80,7 @@ class Salon {
   }) =>
       Salon(
         id: id ?? this.id,
+        email: email ?? this.email,
         name: name ?? this.name,
         imagePath: imagePath ?? this.imagePath,
         isAvailable: isAvailable ?? this.isAvailable,
@@ -103,6 +107,7 @@ class Salon {
 
   Map<String, dynamic> toMap() => <String, dynamic>{
         'id': id,
+        'email': email,
         'name': name,
         'image_path': imagePath,
         'is_available': isAvailable,
@@ -132,6 +137,7 @@ class Salon {
   ) =>
       Salon(
         id: map?['id'],
+        email: map?['email'],
         name: map?['name'] ?? '',
         imagePath: map?['image_path'] ?? '',
         isAvailable: map?['is_available'] ?? true,
@@ -180,6 +186,7 @@ class Salon {
 
     return other is Salon &&
         other.name == name &&
+        email == other.email &&
         other.imagePath == imagePath &&
         other.isAvailable == isAvailable &&
         other.phoneNumber == phoneNumber &&
@@ -205,6 +212,7 @@ class Salon {
   int get hashCode =>
       name.hashCode ^
       imagePath.hashCode ^
+      email.hashCode ^
       isAvailable.hashCode ^
       phoneNumber.hashCode ^
       placeGeometry.hashCode ^

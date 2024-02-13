@@ -4,11 +4,20 @@ import 'package:flutter/foundation.dart';
 import 'package:geocoding/geocoding.dart';
 import 'package:salon_template/data/models/place_geometry.dart';
 import 'package:salon_template/data/models/request_status.dart';
+import 'package:salon_template/data/repositories/salon_repository.dart';
+import 'package:salon_template/data/repositories/user_repository.dart';
+import 'package:salon_template/global.dart';
 
 part 'account_information_state.dart';
 
 class AccountInformationCubit extends Cubit<AccountInformationState> {
-  AccountInformationCubit() : super(const AccountInformationState());
+  final SalonRepository _salonRepository;
+  final UserRepository _userRepository;
+
+  AccountInformationCubit(
+    this._salonRepository,
+    this._userRepository,
+  ) : super(const AccountInformationState());
 
   /// Update address
   ///
@@ -40,6 +49,33 @@ class AccountInformationCubit extends Cubit<AccountInformationState> {
       emit(
         state.copyWith(
           isPhoneNumberValid: true,
+          requestStatus: RequestStatus.ready,
+        ),
+      );
+    }
+  }
+
+  /// Validate email address
+  void validateEmail(String? email) {
+    if (email == null ||
+        !RegExp(r"(?:[a-z0-9!#$%&'*+/=?^_`{|}~-]+(?:\.[a-z0-9!#$%&'"
+                r'*+/=?^_`{|}~-]+)*|"(?:[\x01-\x08\x0b\x0c\x0e-\x1f\x21\x23-\x5b\x5d-'
+                r'\x7f]|\\[\x01-\x09\x0b\x0c\x0e-\x7f])*")@(?:(?:[a-z0-9](?:[a-z0-9-]*'
+                r'[a-z0-9])?\.)+[a-z0-9](?:[a-z0-9-]*[a-z0-9])?|\[(?:(?:(2(5[0-5]|[0-4]'
+                r'[0-9])|1[0-9][0-9]|[1-9]?[0-9]))\.){3}(?:(2(5[0-5]|[0-4][0-9])|1[0-9]'
+                r'[0-9]|[1-9]?[0-9])|[a-z0-9-]*[a-z0-9]:(?:[\x01-\x08\x0b\x0c\x0e-\x1f\'
+                r'x21-\x5a\x53-\x7f]|\\[\x01-\x09\x0b\x0c\x0e-\x7f])+)\])')
+            .hasMatch(email)) {
+      emit(
+        state.copyWith(
+          isEmailValid: false,
+          requestStatus: RequestStatus.initial,
+        ),
+      );
+    } else {
+      emit(
+        state.copyWith(
+          isEmailValid: true,
           requestStatus: RequestStatus.ready,
         ),
       );

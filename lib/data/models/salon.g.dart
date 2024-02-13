@@ -28,6 +28,7 @@ Salon _$SalonFromJson(Map<String, dynamic> json) => Salon(
       lastOrder: json['lastOrder'] as int,
       isUserSetup: json['isUserSetup'] as bool,
       id: json['id'] as String?,
+      email: json['email'] as String?,
       birthday: json['birthday'] as String?,
       disableCustomerInfoInput:
           json['disableCustomerInfoInput'] as bool? ?? false,
@@ -42,6 +43,7 @@ Salon _$SalonFromJson(Map<String, dynamic> json) => Salon(
 
 Map<String, dynamic> _$SalonToJson(Salon instance) => <String, dynamic>{
       'id': instance.id,
+      'email': instance.email,
       'name': instance.name,
       'imagePath': instance.imagePath,
       'isAvailable': instance.isAvailable,

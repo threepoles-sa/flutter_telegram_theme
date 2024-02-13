@@ -625,5 +625,12 @@
   "sort_purchases_by": "Sort purchases by",
   "sort_reservations_by": "Sort reservations by",
   "product_type": "Product type",
-  "please_add_products_to_the_invoice": "Please add products to the invoice"
+  "please_add_products_to_the_invoice": "Please add products to the invoice",
+  "email": "Email",
+  "you_must_enter_the_email_address_correctly": "You must enter the email address correctly",
+  "old_password": "Old password",
+  "new_password": "New password",
+  "confirm_password": "Confirm password",
+  "passwords_do_not_match": "Passwords do not match",
+  "confimr_by_otp": "Confirm by OTP"
 }

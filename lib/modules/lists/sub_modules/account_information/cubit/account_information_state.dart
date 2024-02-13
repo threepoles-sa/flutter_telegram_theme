@@ -27,6 +27,8 @@ class AccountInformationState extends Equatable {
   ///
   final bool isFormValid;
 
+  final bool isEmailValid;
+
   const AccountInformationState({
     this.requestStatus = RequestStatus.initial,
     this.image,
@@ -38,7 +40,8 @@ class AccountInformationState extends Equatable {
     this.isPasswordValid = true,
     this.isPasswordObscure = true,
     this.currentFocusNode,
-  }) : isFormValid = isSalonNameValid && isPhoneNumberValid && isPasswordValid;
+    this.isEmailValid = false,
+  }) : isFormValid = isSalonNameValid && isEmailValid &&isPhoneNumberValid && isPasswordValid;
 
   AccountInformationState copyWith({
     RequestStatus? requestStatus,
@@ -50,6 +53,7 @@ class AccountInformationState extends Equatable {
     bool? isSalonNameValid,
     bool? isPhoneNumberValid,
     bool? isPasswordValid,
+    bool? isEmailValid,
     String? currentFocusNode,
     bool clearCommercialRegister = false,
     bool clearCurrentFocusNode = false,
@@ -67,6 +71,7 @@ class AccountInformationState extends Equatable {
         isSalonNameValid: isSalonNameValid ?? this.isSalonNameValid,
         isPhoneNumberValid: isPhoneNumberValid ?? this.isPhoneNumberValid,
         isPasswordValid: isPasswordValid ?? this.isPasswordValid,
+        isEmailValid: isEmailValid ?? this.isEmailValid,
         currentFocusNode: clearCurrentFocusNode
             ? null
             : currentFocusNode ?? this.currentFocusNode,
@@ -85,5 +90,6 @@ class AccountInformationState extends Equatable {
         isPasswordObscure,
         currentFocusNode,
         isFormValid,
+        isEmailValid,
       ];
 }

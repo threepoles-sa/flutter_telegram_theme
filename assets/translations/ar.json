@@ -625,5 +625,12 @@
   "sort_purchases_by": "ترتيب المشتريات حسب",
   "sort_reservations_by": "ترتيب الحجوزات حسب",
   "product_type": "نوع المنتج",
-  "please_add_products_to_the_invoice": "الرجاء إضافة منتجات إلى الفاتورة"
+  "please_add_products_to_the_invoice": "الرجاء إضافة منتجات إلى الفاتورة",
+  "email": "البريد الإلكتروني",
+  "you_must_enter_the_email_address_correctly": "يجب عليك إدخال عنوان البريد الإلكتروني بشكل صحيح",
+  "old_password": "كلمة المرور القديمة",
+  "new_password": "كلمة المرور الجديدة",
+  "confirm_password": "تأكيد كلمة المرور",
+  "passwords_do_not_match": "كلمات المرور غير متطابقة",
+  "confirm_by_otp": "تأكيد بواسطة رمز التحقق"
 }

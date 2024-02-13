@@ -628,5 +628,12 @@ abstract class  LocaleKeys {
   static const sort_reservations_by = 'sort_reservations_by';
   static const product_type = 'product_type';
   static const please_add_products_to_the_invoice = 'please_add_products_to_the_invoice';
+  static const email = 'email';
+  static const you_must_enter_the_email_address_correctly = 'you_must_enter_the_email_address_correctly';
+  static const old_password = 'old_password';
+  static const new_password = 'new_password';
+  static const confirm_password = 'confirm_password';
+  static const passwords_do_not_match = 'passwords_do_not_match';
+  static const confirm_by_otp = 'confirm_by_otp';
 
 }
