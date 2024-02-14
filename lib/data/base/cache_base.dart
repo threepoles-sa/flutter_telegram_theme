@@ -62,6 +62,14 @@ final class CacheBase {
   /// Removes the specified [key] from the cache.
   Future<void> removeKey(String key) async => await _prefs?.remove(key);
 
+  /// Save list of string to cache.
+  /// [key] is the key to save the list.
+  /// [list] is the list of string to save.
+  Future<void> putStringList(String key, List<String> list) async =>
+      await _prefs?.setStringList(key, list);
+
+
+
   /// Clear all key.
   /// Expect quick_login_settings.
   /// This method is used when the user logs out.
@@ -69,17 +77,17 @@ final class CacheBase {
   Future<void> removeAllCacheData() async {
     /*
     * Except key:
-    * quick_login_settings
+    * auth_settings
     * deviceIdKey
     * */
-    final String quickLoginSettings = getString('quick_login_settings');
+    final String authSettings = getString('auth_settings');
     final String deviceId = getString(AppStrings.deviceIdKey);
 
     // Clear all key
     await _prefs?.clear();
 
     // Put back quick_login_settings and deviceIdKey
-    await putString('quick_login_settings', quickLoginSettings);
+    await putString('auth_settings', authSettings);
     await putString(AppStrings.deviceIdKey, deviceId);
   }
 }

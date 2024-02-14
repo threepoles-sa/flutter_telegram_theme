@@ -204,7 +204,7 @@ class RegisterCubit extends Cubit<RegisterState> {
                       (String otp) {
                         context.appRouter.push(
                           OtpRoute(
-                            isFromLogin: false,
+                            cameFrom: 'register',
                             phoneNumber: state.phoneNumber ?? '',
                             otp: otp,
                           ),

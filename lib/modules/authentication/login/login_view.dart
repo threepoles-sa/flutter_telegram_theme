@@ -42,7 +42,7 @@ class _LoginViewState extends State<LoginView> {
         // If validateUserInfo returns true, navigate to OTP screen.
         context.appRouter.push(
           OtpRoute(
-            isFromLogin: true,
+            cameFrom: 'login',
             phoneNumber: phoneNumber,
             otp: otpCode,
           ),

@@ -2,6 +2,7 @@ import 'package:salon_template/constants/app_strings.dart';
 import 'package:salon_template/data/base/cache_base.dart';
 import 'package:salon_template/data/cache/app_settings_cache.dart';
 import 'package:salon_template/data/models/app_settings.dart';
+import 'package:salon_template/data/models/auth_settings.dart';
 import 'package:salon_template/data/models/period.dart';
 import 'package:salon_template/data/models/place_geometry.dart';
 import 'package:salon_template/data/models/reservation_week_day.dart';
@@ -16,8 +17,10 @@ import 'package:salon_template/services/one_signal_service.dart';
 /// `AppServices` defines the methods and properties required for managing the application services.
 /// `AppServicesImplementation` is the concrete implementation of `AppServices` and provides the actual implementation for the methods.
 abstract class AppServices {
+  String? userToken;
   User? user;
   Salon? salon;
+  AuthSettings? authSettings;
 
   /// Available services on the platform.
   List<ServiceType> stageServices = <ServiceType>[
@@ -197,6 +200,9 @@ class AppServicesImplementation extends AppServices {
 
     // Updating user id in cache object
     appSettingsCache = appSettingsCache.copyWith(userId: user.id ?? '1');
+
+    // Save user data in cache
+
 
     // Updating user data in app services
     OneSignalService.setUserData(phoneNumber: user.phoneNumber);

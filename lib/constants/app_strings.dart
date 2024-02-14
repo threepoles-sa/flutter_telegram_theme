@@ -25,6 +25,7 @@ final class AppStrings {
   static const String successImage = 'assets/images/success.png';
   static const String ownerIcon = 'assets/images/owner_icon.png';
   static const String supervisorIcon = 'assets/images/supervisor_icon.png';
+  static const String specialistIcon = 'assets/images/specialist_icon.png';
   static const String contractImage = 'assets/images/contract.png';
   static const String incentivesImage = 'assets/images/incentives.png';
   static const String contractChangesImage =

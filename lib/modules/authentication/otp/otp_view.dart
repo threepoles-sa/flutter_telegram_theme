@@ -16,18 +16,25 @@ import 'package:salon_template/routes/app_router.dart';
 import 'package:salon_template/utilities/date_time_utils.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
 
-@RoutePage()
+@RoutePage<bool>()
 class OtpView extends StatelessWidget {
   final String phoneNumber;
   final String otp;
-  final bool isFromLogin;
+
+  /// The name of the route that the user came from.
+  /// It can be:
+  /// - 'login'
+  /// - 'register'
+  /// - 'forgot_password'
+  /// - 'switch_account'
+  final String cameFrom;
 
   final TextEditingController otpController = TextEditingController();
 
   OtpView({
     required this.phoneNumber,
     required this.otp,
-    required this.isFromLogin,
+    required this.cameFrom,
     super.key,
   });
 

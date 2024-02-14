@@ -642,5 +642,6 @@ abstract class  LocaleKeys {
   static const ability_to_create_new_reservation_without_selecting_service = 'ability_to_create_new_reservation_without_selecting_service';
   static const you_can_sign_in_with_your_bio_either_in_switch_account_or_quick_login = 'you_can_sign_in_with_your_bio_either_in_switch_account_or_quick_login';
   static const the_way_to_arrange_services_packages_in_the_app = 'the_way_to_arrange_services_packages_in_the_app';
+  static const salon_manager = 'salon_manager';
 
 }

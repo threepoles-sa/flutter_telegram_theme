@@ -126,12 +126,12 @@ abstract class _$AppRouter extends RootStackRouter {
     },
     OtpRoute.name: (routeData) {
       final args = routeData.argsAs<OtpRouteArgs>();
-      return AutoRoutePage<dynamic>(
+      return AutoRoutePage<bool>(
         routeData: routeData,
         child: OtpView(
           phoneNumber: args.phoneNumber,
           otp: args.otp,
-          isFromLogin: args.isFromLogin,
+          cameFrom: args.cameFrom,
           key: args.key,
         ),
       );
@@ -650,7 +650,7 @@ class OtpRoute extends PageRouteInfo<OtpRouteArgs> {
   OtpRoute({
     required String phoneNumber,
     required String otp,
-    required bool isFromLogin,
+    required String cameFrom,
     Key? key,
     List<PageRouteInfo>? children,
   }) : super(
@@ -658,7 +658,7 @@ class OtpRoute extends PageRouteInfo<OtpRouteArgs> {
           args: OtpRouteArgs(
             phoneNumber: phoneNumber,
             otp: otp,
-            isFromLogin: isFromLogin,
+            cameFrom: cameFrom,
             key: key,
           ),
           initialChildren: children,
@@ -673,7 +673,7 @@ class OtpRouteArgs {
   const OtpRouteArgs({
     required this.phoneNumber,
     required this.otp,
-    required this.isFromLogin,
+    required this.cameFrom,
     this.key,
   });
 
@@ -681,13 +681,13 @@ class OtpRouteArgs {
 
   final String otp;
 
-  final bool isFromLogin;
+  final String cameFrom;
 
   final Key? key;
 
   @override
   String toString() {
-    return 'OtpRouteArgs{phoneNumber: $phoneNumber, otp: $otp, isFromLogin: $isFromLogin, key: $key}';
+    return 'OtpRouteArgs{phoneNumber: $phoneNumber, otp: $otp, cameFrom: $cameFrom, key: $key}';
   }
 }
 

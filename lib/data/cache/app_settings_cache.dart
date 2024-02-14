@@ -2,7 +2,7 @@ import 'dart:convert';
 
 import 'package:salon_template/data/base/cache_base.dart';
 import 'package:salon_template/data/models/app_settings.dart';
-import 'package:salon_template/data/models/switch_account_settings.dart';
+import 'package:salon_template/data/models/auth_settings.dart';
 import 'package:salon_template/data/models/user_preferences.dart';
 
 class AppSettingsCache {
@@ -54,21 +54,25 @@ class AppSettingsCache {
         userPreferences.toJson(),
       );
 
-  SwitchAccountSettings? get getSwitchSettings {
-    String value = _cacheBase.getString('switch_settings');
+  AuthSettings? get getAuthSettings {
+    String value = _cacheBase.getString('auth_settings');
 
-    return value.isNotEmpty
-        ? SwitchAccountSettings.fromJson(jsonDecode(value))
-        : null;
+    return value.isNotEmpty ? AuthSettings.fromJson(jsonDecode(value)) : null;
   }
 
-  Future<void> putSwitchSettings(
-    SwitchAccountSettings switchAccountSettings,
+  Future<void> putAuthSettings(
+    AuthSettings authSettings,
   ) async =>
       _cacheBase.putString(
-        'switch_settings',
-        jsonEncode(switchAccountSettings.toJson()),
+        'auth_settings',
+        jsonEncode(authSettings.toJson()),
       );
+
+  Future<Map<String, dynamic>> getUsersTokens() async =>
+      _cacheBase.getMap('users_tokens');
+
+  Future<void> putUsersTokens(Map<String, dynamic> tokens) async =>
+      _cacheBase.putMap('users_tokens', tokens);
 
   Future<void> clearSwitchSettings() async =>
       _cacheBase.removeKey('switch_settings');
