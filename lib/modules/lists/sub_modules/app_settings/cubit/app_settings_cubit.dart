@@ -3,6 +3,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:get_it/get_it.dart';
+import 'package:salon_template/data/base/cache_base.dart';
 import 'package:salon_template/data/cache/app_settings_cache.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/models/app_services.dart';
@@ -21,6 +22,8 @@ import 'package:salon_template/helper/language_helper.dart';
 part 'app_settings_state.dart';
 
 class AppSettingsCubit extends Cubit<AppSettingsState> {
+  final AppSettingsCache _appSettingsCache =
+      AppSettingsCache(GetIt.I.get<CacheBase>());
   final SalonRepository _salonRepository;
 
   AppSettingsCubit({
@@ -64,7 +67,7 @@ class AppSettingsCubit extends Cubit<AppSettingsState> {
         ),
       );
 
-  void updateBookingWithoutServiceStatus(bool status) => emit(
+  void changeEnableBookWithoutService(bool status) => emit(
         state.copyWith(
           salon: state.salon.copyWith(
             enableBookWithoutService: status,

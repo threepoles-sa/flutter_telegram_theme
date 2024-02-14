@@ -635,5 +635,10 @@
   "confirm_by_otp": "تأكيد بواسطة رمز التحقق",
   "add_service_manually": "إضافة خدمة يدويا",
   "price_including_tax": "السعر شامل الضريبة",
-  "coming_soon": "قادم قريبًا..."
+  "coming_soon": "قادم قريبًا...",
+  "the_tax_will_be_updated_automatically_depending_on_your_country": "سيتم تحديث الضريبة تلقائيًا اعتمادًا على بلدك",
+  "ability_to_create_new_reservation_without_selecting_service": "القدرة على إنشاء حجز جديد دون تحديد خدمة",
+  "you_can_sign_in_with_your_bio_either_in_switch_account_or_quick_login": "يمكنك تسجيل الدخول باستخدام البصمة سواء في تبديل الحساب أو تسجيل الدخول السريع",
+  "the_way_to_arrange_services_packages_in_the_app": "طريقة ترتيب الخدمات والباقات في التطبيق"
+
 }

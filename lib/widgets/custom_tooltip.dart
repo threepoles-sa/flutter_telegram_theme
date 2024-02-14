@@ -12,14 +12,14 @@ class CustomTooltip extends StatelessWidget {
   final bool preferBelow;
   final Widget? icon;
   final InlineSpan? messageChild;
-  final EdgeInsets margin;
+  final EdgeInsetsGeometry margin;
 
   const CustomTooltip({
     super.key,
     this.message,
     this.messageChild,
     this.showDuration,
-    this.backgroundColor = kPrimaryColorBrighter,
+    this.backgroundColor = kPrimaryColor100,
     this.preferBelow = true,
     this.size,
     this.icon,
