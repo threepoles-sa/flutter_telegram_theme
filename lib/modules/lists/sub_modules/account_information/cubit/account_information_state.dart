@@ -40,7 +40,7 @@ class AccountInformationState extends Equatable {
     this.isPasswordValid = true,
     this.isPasswordObscure = true,
     this.currentFocusNode,
-    this.isEmailValid = false,
+    this.isEmailValid = true,
   }) : isFormValid = isSalonNameValid && isEmailValid &&isPhoneNumberValid && isPasswordValid;
 
   AccountInformationState copyWith({

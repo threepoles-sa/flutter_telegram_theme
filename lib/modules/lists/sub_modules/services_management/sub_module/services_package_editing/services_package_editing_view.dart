@@ -608,7 +608,7 @@ class ServicesPackageEditingView extends StatelessWidget {
                             ),
                             labelWidget: RichText(
                               text: TextSpan(
-                                text: LocaleKeys.price.tr(),
+                                text: LocaleKeys.price_including_tax.tr(),
                                 style: textTheme.bodyLarge?.copyWith(
                                   color: kDarkWhiteColor400,
                                 ),

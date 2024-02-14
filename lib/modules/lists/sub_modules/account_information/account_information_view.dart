@@ -53,6 +53,7 @@ class AccountInformationView extends StatelessWidget {
     final TextTheme textTheme = appTheme.textTheme;
     final StackRouter appRouter = context.appRouter;
     final ApiBaseHelper apiHelper = GetIt.I.get<ApiBaseHelper>();
+    final bool isRtl = context.isRtl;
     final TextEditingController nameController = TextEditingController(
       text: isUserSpecialist ? user.name : salon.name,
     );
@@ -65,6 +66,7 @@ class AccountInformationView extends StatelessWidget {
     );
 
     final FocusNode phoneFocusNode = FocusNode();
+    final FocusNode emailFocusNode = FocusNode();
     PlatformFile? pickedImage;
     PlatformFile? commercialRegister;
     bool isPickedRegisterPhoto = false;
@@ -146,7 +148,7 @@ class AccountInformationView extends StatelessWidget {
                                   radius: 36,
                                   backgroundColor: kWhiteColor200,
                                   backgroundImage: state.image == null
-                                      ? user.isSpecialist ?? false
+                                      ? user.isSpecialist
                                           ? user.imgUrl == null
                                               ? kPersonPlaceholder.image
                                               : CachedNetworkImageProvider(
@@ -260,6 +262,10 @@ class AccountInformationView extends StatelessWidget {
                               errorText: LocaleKeys
                                   .you_must_enter_the_phone_number_correctly
                                   .tr(),
+                              errorTextDirection:
+                                  isRtl ? TextDirection.rtl : null,
+                              onEditingComplete: () =>
+                                  emailFocusNode.requestFocus(),
                               onFocus: () {
                                 if (phoneFocusNode.hasPrimaryFocus) {
                                   context
@@ -267,8 +273,6 @@ class AccountInformationView extends StatelessWidget {
                                       .updateCurrentFocusNode('phone');
                                 }
                               },
-                              errorTextDirection:
-                                  context.isRtl ? TextDirection.rtl : null,
                               labelWidget: Row(
                                 mainAxisSize: MainAxisSize.min,
                                 children: <Widget>[
@@ -363,6 +367,7 @@ class AccountInformationView extends StatelessWidget {
                               AccountInformationState state,
                             ) =>
                                 BorderlessTextField(
+                              focusNode: emailFocusNode,
                               controller: emailController,
                               keyboardType: TextInputType.emailAddress,
                               isValid: state.isEmailValid,
@@ -370,6 +375,8 @@ class AccountInformationView extends StatelessWidget {
                               errorText: LocaleKeys
                                   .you_must_enter_the_email_address_correctly
                                   .tr(),
+                              errorTextDirection:
+                                  isRtl ? TextDirection.rtl : null,
                               prefixWidget: const Padding(
                                 padding: EdgeInsetsDirectional.only(end: 12.0),
                                 child: Icon(

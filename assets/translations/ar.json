@@ -633,5 +633,7 @@
   "confirm_password": "تأكيد كلمة المرور",
   "passwords_do_not_match": "كلمات المرور غير متطابقة",
   "confirm_by_otp": "تأكيد بواسطة رمز التحقق",
-  "add_service_manually": "إضافة خدمة يدويا"
+  "add_service_manually": "إضافة خدمة يدويا",
+  "price_including_tax": "السعر شامل الضريبة",
+  "coming_soon": "قادم قريبًا..."
 }

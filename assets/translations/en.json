@@ -633,5 +633,7 @@
   "confirm_password": "Confirm password",
   "passwords_do_not_match": "Passwords do not match",
   "confirm_by_otp": "Confirm by OTP",
-  "add_service_manually": "Add service manually"
+  "add_service_manually": "Add service manually",
+  "price_including_tax": "Price including tax",
+  "coming_soon": "Coming soon..."
 }

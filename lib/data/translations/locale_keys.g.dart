@@ -636,5 +636,7 @@ abstract class  LocaleKeys {
   static const passwords_do_not_match = 'passwords_do_not_match';
   static const confirm_by_otp = 'confirm_by_otp';
   static const add_service_manually = 'add_service_manually';
+  static const price_including_tax = 'price_including_tax';
+  static const coming_soon = 'coming_soon';
 
 }
