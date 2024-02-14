@@ -80,7 +80,8 @@ class ReservationPurchaseShimmerCard extends StatelessWidget {
                           children: <Widget>[
                             // Specialist image
                             Padding(
-                              padding: const EdgeInsetsDirectional.only(end: 8.0),
+                              padding:
+                                  const EdgeInsetsDirectional.only(end: 8.0),
                               child: getShimmerBox(
                                 width: 40,
                                 height: 40,

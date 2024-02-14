@@ -17,7 +17,8 @@ class ServiceType with _$ServiceType {
   const ServiceType._();
 
   /// Returns the service name for the given [languageCode] of current device locale.
-  String? getName(String languageCode) => languageCode == 'ar' ? arName : enName;
+  String? getName(String languageCode) =>
+      languageCode == 'ar' ? arName : enName;
 
   factory ServiceType.fromJson(Map<String, Object?> json) =>
       _$ServiceTypeFromJson(json);

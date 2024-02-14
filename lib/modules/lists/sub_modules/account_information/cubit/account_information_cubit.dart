@@ -6,7 +6,6 @@ import 'package:salon_template/data/models/place_geometry.dart';
 import 'package:salon_template/data/models/request_status.dart';
 import 'package:salon_template/data/repositories/salon_repository.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
-import 'package:salon_template/global.dart';
 
 part 'account_information_state.dart';
 

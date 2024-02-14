@@ -78,35 +78,39 @@ class ServiceEditingCubit extends Cubit<ServiceEditingState> {
 
     // TODO: Implement the submit function.
     _servicesRepository
-        .createService(state.serviceType != null
-            ? Service(
-                serviceTypeId: 'serviceTypeId',
-                id: 'id',
-                nameEn: state.serviceType?.enName ?? '',
-                nameAr: state.serviceType?.arName ?? '',
-                price: state.price ?? 0.0,
-                orderCount: 0,
-              )
-            : Service(
-                serviceTypeId: 'serviceTypeId',
-                id: 'id',
-                nameEn: state.customServiceType?.enName ?? '',
-                nameAr: state.customServiceType?.arName ?? '',
-                price: state.price ?? 0.0,
-                orderCount: 0,
-              ))
-        .then((Either<ApiException, int> value) => value.fold((ApiException l) {
-              CustomSnackBar.error(
-                context,
-                message: l.message,
-              );
-              emit(state.copyWith(requestStatus: RequestStatus.failure));
-            }, (int r) {
-              CustomSnackBar.successful(
-                context,
-                message: LocaleKeys.successfully_confirmed.tr(),
-              );
-              emit(state.copyWith(requestStatus: RequestStatus.success));
-            }));
+        .createService(
+          state.serviceType != null
+              ? Service(
+                  serviceTypeId: 'serviceTypeId',
+                  id: 'id',
+                  nameEn: state.serviceType?.enName ?? '',
+                  nameAr: state.serviceType?.arName ?? '',
+                  price: state.price ?? 0.0,
+                  orderCount: 0,
+                )
+              : Service(
+                  serviceTypeId: 'serviceTypeId',
+                  id: 'id',
+                  nameEn: state.customServiceType?.enName ?? '',
+                  nameAr: state.customServiceType?.arName ?? '',
+                  price: state.price ?? 0.0,
+                  orderCount: 0,
+                ),
+        )
+        .then(
+          (Either<ApiException, int> value) => value.fold((ApiException l) {
+            CustomSnackBar.error(
+              context,
+              message: l.message,
+            );
+            emit(state.copyWith(requestStatus: RequestStatus.failure));
+          }, (int r) {
+            CustomSnackBar.successful(
+              context,
+              message: LocaleKeys.successfully_confirmed.tr(),
+            );
+            emit(state.copyWith(requestStatus: RequestStatus.success));
+          }),
+        );
   }
 }

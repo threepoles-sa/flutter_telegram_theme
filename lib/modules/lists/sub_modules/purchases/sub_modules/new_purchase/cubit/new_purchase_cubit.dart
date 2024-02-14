@@ -12,15 +12,24 @@ part 'new_purchase_state.dart';
 
 class NewPurchaseCubit extends Cubit<NewPurchaseState> {
   NewPurchaseCubit()
-      : super(const NewPurchaseState(
-          activeIndex: 0,
-          suppliers: <Supplier>[
-            Supplier(name: 'ahmed', phoneNumber: '966123456789', salonId: 'a'),
-            Supplier(
-                name: 'mohamed', phoneNumber: '966111111111', salonId: 'a'),
-            Supplier(name: 'ali', phoneNumber: '966222222222', salonId: 'a'),
-          ],
-        ));
+      : super(
+          const NewPurchaseState(
+            activeIndex: 0,
+            suppliers: <Supplier>[
+              Supplier(
+                name: 'ahmed',
+                phoneNumber: '966123456789',
+                salonId: 'a',
+              ),
+              Supplier(
+                name: 'mohamed',
+                phoneNumber: '966111111111',
+                salonId: 'a',
+              ),
+              Supplier(name: 'ali', phoneNumber: '966222222222', salonId: 'a'),
+            ],
+          ),
+        );
 
   void setActiveIndex(int index) => emit(state.copyWith(activeIndex: index));
 

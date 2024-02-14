@@ -221,7 +221,7 @@ class PurchasesManagementView extends StatelessWidget {
                                           const Spacer(),
 
                                           Row(
-                                            children: [
+                                            children: <Widget>[
                                               // Apply button
                                               Expanded(
                                                 flex: 4,

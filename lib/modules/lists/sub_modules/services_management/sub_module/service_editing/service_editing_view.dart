@@ -233,8 +233,9 @@ class ServiceEditingView extends StatelessWidget {
                                                     children:
                                                         availableServiceTypes
                                                             .map(
-                                                      (ServiceType
-                                                          serviceType) {
+                                                      (
+                                                        ServiceType serviceType,
+                                                      ) {
                                                         final bool isSelected =
                                                             selectedServiceType ==
                                                                 serviceType;
@@ -331,7 +332,8 @@ class ServiceEditingView extends StatelessWidget {
                                               Padding(
                                                 padding:
                                                     const EdgeInsets.symmetric(
-                                                        vertical: 12.0),
+                                                  vertical: 12.0,
+                                                ),
                                                 child: Row(
                                                   children: <Widget>[
                                                     // Horizontal line
@@ -375,7 +377,8 @@ class ServiceEditingView extends StatelessWidget {
                                               Padding(
                                                 padding:
                                                     const EdgeInsets.symmetric(
-                                                        vertical: 8),
+                                                  vertical: 8,
+                                                ),
                                                 child: BorderlessTextField(
                                                   controller: arNameController,
                                                   textInputAction:
@@ -437,7 +440,8 @@ class ServiceEditingView extends StatelessWidget {
                                               Padding(
                                                 padding:
                                                     const EdgeInsets.symmetric(
-                                                        vertical: 8),
+                                                  vertical: 8,
+                                                ),
                                                 child: BorderlessTextField(
                                                   controller: enNameController,
                                                   focusNode: enNameFocusNode,

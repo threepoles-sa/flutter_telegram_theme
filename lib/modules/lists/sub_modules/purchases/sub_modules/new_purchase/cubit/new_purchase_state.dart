@@ -30,7 +30,7 @@ class NewPurchaseState extends Equatable {
     this.products = const <Product>[],
     this.suppliers = const <Supplier>[],
     this.paymentMethod = PaymentMethod.credit,
-    this.cost=0,
+    this.cost = 0,
     this.credit = 0,
     this.cash = 0,
   });

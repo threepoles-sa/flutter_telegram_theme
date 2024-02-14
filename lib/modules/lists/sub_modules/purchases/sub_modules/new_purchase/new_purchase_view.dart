@@ -13,7 +13,6 @@ import 'package:salon_template/constants/app_strings.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/extensions/date_time_x.dart';
 import 'package:salon_template/data/extensions/double_x.dart';
-import 'package:salon_template/data/extensions/products_list.dart';
 import 'package:salon_template/data/extensions/string_extension.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/models/filter_data.dart';
@@ -23,11 +22,9 @@ import 'package:salon_template/data/models/salon.dart';
 import 'package:salon_template/data/models/supplier.dart';
 import 'package:salon_template/data/models/user.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
-import 'package:salon_template/global.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
 import 'package:salon_template/helper/custom_snack_bar.dart';
 import 'package:salon_template/helper/datetime_helper.dart';
-import 'package:salon_template/helper/numerical_range_formatter.dart';
 import 'package:salon_template/modules/lists/sub_modules/purchases/sub_modules/new_purchase/cubit/new_purchase_cubit.dart';
 import 'package:salon_template/widgets/borderless_text_field.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
@@ -539,7 +536,8 @@ class NewPurchaseView extends StatelessWidget {
                                                 context
                                                     .read<NewPurchaseCubit>()
                                                     .setPurchasedDate(
-                                                        pickedDate);
+                                                      pickedDate,
+                                                    );
                                               }
                                             },
                                             labelWidget: RichText(
@@ -579,7 +577,8 @@ class NewPurchaseView extends StatelessWidget {
                                                 context
                                                     .read<NewPurchaseCubit>()
                                                     .setPurchasedTime(
-                                                        pickedTime);
+                                                      pickedTime,
+                                                    );
                                               }
                                             },
                                             labelWidget: RichText(
@@ -697,8 +696,10 @@ class NewPurchaseView extends StatelessWidget {
                                           keyboardType: TextInputType.phone,
                                           inputFormatters:
                                               kPhoneNumberFormatter,
-                                          itemSorter: (Supplier? a,
-                                                  Supplier? b) =>
+                                          itemSorter: (
+                                            Supplier? a,
+                                            Supplier? b,
+                                          ) =>
                                               a?.name == b?.name
                                                   ? 0
                                                   : (a?.name.length ?? 0) >
@@ -728,8 +729,10 @@ class NewPurchaseView extends StatelessWidget {
 
                                             return value;
                                           },
-                                          itemFilter: (Supplier? suggestion,
-                                              String input) {
+                                          itemFilter: (
+                                            Supplier? suggestion,
+                                            String input,
+                                          ) {
                                             final String namePattern =
                                                 (suggestion?.name ?? '')
                                                     .toLowerCase();
@@ -743,11 +746,15 @@ class NewPurchaseView extends StatelessWidget {
                                                 phoneNumberPattern
                                                     .contains(input);
                                           },
-                                          itemBuilder: (BuildContext context,
-                                                  Supplier? suggestion) =>
+                                          itemBuilder: (
+                                            BuildContext context,
+                                            Supplier? suggestion,
+                                          ) =>
                                               Padding(
                                             padding: const EdgeInsets.symmetric(
-                                                vertical: 12, horizontal: 18),
+                                              vertical: 12,
+                                              horizontal: 18,
+                                            ),
                                             child: Text(
                                               '${suggestion?.name ?? ''} ${(suggestion?.phoneNumber.isNotEmpty ?? false) ? '| ${suggestion?.phoneNumber.formatPhoneNumber}' : null}',
                                               style: textTheme.bodyLarge,
@@ -784,7 +791,8 @@ class NewPurchaseView extends StatelessWidget {
                                                   children: <Widget>[
                                                     const Padding(
                                                       padding: EdgeInsets.only(
-                                                          left: 6.0),
+                                                        left: 6.0,
+                                                      ),
                                                       child: Flag.fromString(
                                                         'SA',
                                                         height: 16,
@@ -930,7 +938,8 @@ class NewPurchaseView extends StatelessWidget {
                                               : context
                                                   .read<NewPurchaseCubit>()
                                                   .setPurchaseCategory(
-                                                      category),
+                                                    category,
+                                                  ),
                                           child: Container(
                                             margin: const EdgeInsetsDirectional
                                                 .only(
@@ -1051,7 +1060,7 @@ class NewPurchaseView extends StatelessWidget {
                                                 .read<NewPurchaseCubit>()
                                                 .onSelectUser(user),
                                           ),
-                                        )
+                                        ),
                                       ],
                                     ),
                                   ),
@@ -1363,7 +1372,8 @@ class NewPurchaseView extends StatelessWidget {
                                             context
                                                 .read<NewPurchaseCubit>()
                                                 .selectPaymentMethod(
-                                                    paymentMethod);
+                                                  paymentMethod,
+                                                );
                                           },
                                           child: Container(
                                             margin: const EdgeInsetsDirectional
@@ -1587,9 +1597,10 @@ class NewPurchaseView extends StatelessWidget {
                                                                 .read<
                                                                     NewPurchaseCubit>()
                                                                 .updateCash(
-                                                                    actualPrice -
-                                                                        state
-                                                                            .credit);
+                                                                  actualPrice -
+                                                                      state
+                                                                          .credit,
+                                                                );
                                                           } else {
                                                             context
                                                                 .read<
@@ -1674,9 +1685,10 @@ class NewPurchaseView extends StatelessWidget {
                                                                 .read<
                                                                     NewPurchaseCubit>()
                                                                 .updateCredit(
-                                                                    actualPrice -
-                                                                        state
-                                                                            .cash);
+                                                                  actualPrice -
+                                                                      state
+                                                                          .cash,
+                                                                );
                                                           } else {
                                                             context
                                                                 .read<
@@ -1737,8 +1749,9 @@ class NewPurchaseView extends StatelessWidget {
                                                           .read<
                                                               NewPurchaseCubit>()
                                                           .updateCredit(
-                                                              actualPrice -
-                                                                  state.cash);
+                                                            actualPrice -
+                                                                state.cash,
+                                                          );
                                                     } else {
                                                       context
                                                           .read<

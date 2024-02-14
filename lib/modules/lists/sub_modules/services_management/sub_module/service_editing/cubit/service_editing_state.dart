@@ -34,8 +34,9 @@ class ServiceEditingState extends Equatable {
       ServiceEditingState(
         image: image ?? this.image,
         serviceType: clearServiceType ? null : serviceType ?? this.serviceType,
-        customServiceType:
-            clearCustomServiceType ? null : customServiceType ?? this.customServiceType,
+        customServiceType: clearCustomServiceType
+            ? null
+            : customServiceType ?? this.customServiceType,
         price: price ?? this.price,
         isActive: isActive ?? this.isActive,
         requestStatus: requestStatus ?? this.requestStatus,
