@@ -11,6 +11,7 @@ import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/models/user.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
+import 'package:salon_template/global.dart';
 import 'package:salon_template/modules/navigation_bar/custom_animated_bottom_bar.dart';
 import 'package:salon_template/routes/app_router.dart';
 
@@ -36,7 +37,6 @@ class CustomSalonNavBarWidget extends StatelessWidget {
     final StackRouter appRouter = context.appRouter;
     const Color inactiveColor = kDarkWhiteColor;
     const Color activeColor = kPrimaryColor;
-    final StackRouter router = context.appRouter;
 
     final AppServices appServices = GetIt.I<AppServices>();
     final User user = appServices.user!;
@@ -54,13 +54,19 @@ class CustomSalonNavBarWidget extends StatelessWidget {
       animationDuration: const Duration(milliseconds: 200),
       onActionItemSelected: () {
         _updateIndex(0);
-        return router.push(NewReservationRoute());
+        return appRouter.push(NewReservationRoute());
       },
 
       // If the current index is the same as the selected index, then go back to the root if there is a child.
-      onItemSelected: (int index) async => index == currentIndex
-          ? await appRouter.popTop()
-          : _updateIndex(index),
+      onItemSelected: (int index) {
+        if (index == currentIndex) {
+          if (pageController.canPop()) {
+            appRouter.popTop();
+          }
+        } else {
+          _updateIndex(index);
+        }
+      },
       items: <BottomNavyBarItem>[
         // Bookings tab
         BottomNavyBarItem(

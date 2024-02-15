@@ -29,18 +29,26 @@ class NavigationBarView extends StatelessWidget {
             PageController pageController,
           ) {
             final TabsRouter tabsRouter = AutoTabsRouter.of(context);
-            return Scaffold(
-              body: BlocBuilder<NavigationCubit, NavigationState>(
-                builder: (BuildContext context, NavigationState state) => child,
-              ),
-              bottomNavigationBar:
-                  BlocBuilder<NavigationCubit, NavigationState>(
-                builder: (BuildContext context, NavigationState state) => Theme(
+            final int index = tabsRouter.activeIndex;
+
+            return PopScope(
+              canPop: false,
+              onPopInvoked: (bool value) =>
+                  context.read<NavigationCubit>().onPop(
+                        context: context,
+                        page: tabsRouter.pageCount,
+                      ),
+              child: Scaffold(
+                body: BlocBuilder<NavigationCubit, NavigationState>(
+                  builder: (BuildContext context, NavigationState state) =>
+                      child,
+                ),
+                bottomNavigationBar: Theme(
                   data: context.appTheme.copyWith(
                     splashColor: kTransparent,
                   ),
                   child: CustomSalonNavBarWidget(
-                    currentIndex: state.currentPage,
+                    currentIndex: index > 1 ? index + 1 : index,
                     pageController: tabsRouter,
                     onChanged: (int newIndex) =>
                         context.read<NavigationCubit>().changePage(newIndex),

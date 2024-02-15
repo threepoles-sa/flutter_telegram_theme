@@ -640,5 +640,6 @@
   "ability_to_create_new_reservation_without_selecting_service": "The possibility of creating a new reservation without selecting a service",
   "you_can_sign_in_with_your_bio_either_in_switch_account_or_quick_login": "You can sign in with your biometric either in switch account or quick login",
   "the_way_to_arrange_services_packages_in_the_app": "The way to arrange services and packages in the app",
-  "salon_manager": "Salon manager"
+  "salon_manager": "Salon manager",
+  "yes_exit": "Yes, exit"
 }

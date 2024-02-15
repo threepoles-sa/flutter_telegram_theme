@@ -380,6 +380,36 @@ Widget kFlightShuttleBuilder(
       child: toHeroContext.widget,
     );
 
+final ButtonStyle kElevatedOutlinedButtonTheme = ButtonStyle(
+  shadowColor: MaterialStateProperty.all(kTransparent),
+  minimumSize: MaterialStateProperty.all<Size>(
+    const Size(double.infinity, kButtonHeight),
+  ),
+  shape: MaterialStateProperty.all<RoundedRectangleBorder>(
+    RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(kRadius),
+      side: const BorderSide(color: kWhiteColor300),
+    ),
+  ),
+  backgroundColor: MaterialStateProperty.all<Color>(
+    kWhiteColor,
+  ),
+  textStyle: MaterialStateProperty.all<TextStyle>(
+    const TextStyle(
+      fontFamily: kAppFont,
+      fontSize: 17,
+      fontWeight: FontWeight.w500,
+      color: kDarkWhiteColor500,
+    ),
+  ),
+
+  // shadowColor: MaterialStateProperty.all(kTransparent),
+  // Text color
+  foregroundColor: MaterialStateProperty.all<Color>(
+    kDarkWhiteColor500,
+  ), //text (and icon)
+);
+
 /// This list for determining the available countries in [IntlPhoneField]
 const List<Country> kCountries = <Country>[
   Country(

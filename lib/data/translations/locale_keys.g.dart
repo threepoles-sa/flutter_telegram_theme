@@ -643,5 +643,6 @@ abstract class  LocaleKeys {
   static const you_can_sign_in_with_your_bio_either_in_switch_account_or_quick_login = 'you_can_sign_in_with_your_bio_either_in_switch_account_or_quick_login';
   static const the_way_to_arrange_services_packages_in_the_app = 'the_way_to_arrange_services_packages_in_the_app';
   static const salon_manager = 'salon_manager';
+  static const yes_exit = 'yes_exit';
 
 }

@@ -134,7 +134,6 @@ class AppRouter extends _$AppRouter {
                   path: DeepLinks.reservationDetails,
                   guards: <AutoRouteGuard>[
                     CheckDataGuard(),
-                    CheckDataGuard(),
                   ],
                 ),
               ],

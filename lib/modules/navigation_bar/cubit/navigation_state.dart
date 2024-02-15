@@ -9,7 +9,6 @@ class NavigationState extends Equatable {
 
   NavigationState copyWith({
     int? currentPage,
-    PageController? pageController,
   }) =>
       NavigationState(
         currentPage: currentPage ?? this.currentPage,
