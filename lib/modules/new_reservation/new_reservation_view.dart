@@ -109,6 +109,7 @@ class NewReservationView extends StatelessWidget {
                       children: <Widget>[
                         Expanded(
                           child: ListView(
+                            padding: const EdgeInsets.only(bottom: 70),
                             children: <Widget>[
                               // Time picker & reservation status
                               Container(
@@ -890,15 +891,6 @@ class NewReservationView extends StatelessWidget {
                                                     ?.copyWith(
                                                   color: kDarkWhiteColor400,
                                                 ),
-                                                children: <InlineSpan>[
-                                                  TextSpan(
-                                                    text: ' *',
-                                                    style: textTheme.bodyLarge
-                                                        ?.copyWith(
-                                                      color: kRedColor,
-                                                    ),
-                                                  ),
-                                                ],
                                               ),
                                             ),
                                             suffixWidget: state.client?.name
@@ -1098,9 +1090,7 @@ class NewReservationView extends StatelessWidget {
                                         state.selectedServicesPackages
                                             .isEmpty) ||
                                     (state.isClintDataEnabled &&
-                                        (clientNameController.text.isEmpty ||
-                                            clientPhoneController
-                                                .text.isEmpty))) {
+                                        clientPhoneController.text.isEmpty)) {
                                   return context.showWarningSnackBar(
                                     message: LocaleKeys.please_fill_out_the_form
                                         .tr(),
