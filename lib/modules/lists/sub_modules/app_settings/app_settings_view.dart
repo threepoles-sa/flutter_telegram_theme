@@ -43,8 +43,8 @@ class AppSettingsView extends StatelessWidget {
 
     const EdgeInsetsDirectional tooltipPadding =
         EdgeInsetsDirectional.only(start: 6.0);
-    const EdgeInsets rowPadding = EdgeInsets.only(
-      bottom: 16,
+    const BoxConstraints toggleButtonConstraints = BoxConstraints(
+      maxHeight: 36.0,
     );
     const OutlineInputBorder dropDownDecoration = OutlineInputBorder(
       borderRadius: kDefaultRadius,
@@ -53,6 +53,33 @@ class AppSettingsView extends StatelessWidget {
         color: kWhiteColor200,
       ),
     );
+
+    Widget getSettingItem({
+      required Widget trailing,
+      String? title,
+      Widget? titleWidget,
+    }) =>
+        Padding(
+          padding: const EdgeInsets.all(8.0),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: <Widget>[
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsetsDirectional.only(end: 10.0),
+                  child: titleWidget ??
+                      Text(
+                        title ?? '',
+                        style: textTheme.bodyLarge,
+                        maxLines: 2,
+                      ),
+                ),
+              ),
+              // const Spacer(),
+              trailing,
+            ],
+          ),
+        );
 
     return Container(
       decoration: kLinearGradientDecorationBrighter,
@@ -112,11 +139,8 @@ class AppSettingsView extends StatelessWidget {
                           children: <Widget>[
                             if (!isUserSpecialist) ...<Widget>[
                               // 1.2 Salon availability status
-                              ListTile(
-                                title: Text(
-                                  LocaleKeys.salon_availability.tr(),
-                                  style: textTheme.bodyLarge,
-                                ),
+                              getSettingItem(
+                                title: LocaleKeys.salon_availability.tr(),
                                 trailing: Switch(
                                   value: state.salon.isAvailable,
                                   onChanged: (bool value) => context
@@ -126,31 +150,23 @@ class AppSettingsView extends StatelessWidget {
                               ),
 
                               // 1.3 TAX percentage
-                              Padding(
-                                padding: const EdgeInsets.symmetric(
-                                  vertical: 8.0,
-                                ),
-                                child: ListTile(
-                                  title: Text(
-                                    LocaleKeys.tax_percentage.tr(),
-                                    style: textTheme.bodyLarge,
-                                  ),
-                                  trailing: SizedBox(
-                                    width: 70.0,
-                                    child: BorderlessTextField(
-                                      controller: taxPercentageController,
-                                      keyboardType: TextInputType.number,
-                                      onChanged: (String value) => context
-                                          .read<AppSettingsCubit>()
-                                          .updateTax(double.parse(value)),
+                              getSettingItem(
+                                title: LocaleKeys.tax_percentage.tr(),
+                                trailing: SizedBox(
+                                  width: 70.0,
+                                  child: BorderlessTextField(
+                                    controller: taxPercentageController,
+                                    keyboardType: TextInputType.number,
+                                    onChanged: (String value) => context
+                                        .read<AppSettingsCubit>()
+                                        .updateTax(double.parse(value)),
+                                    style: textTheme.bodyLarge?.copyWith(
+                                      color: kDarkWhiteColor400,
+                                    ),
+                                    prefixWidget: Text(
+                                      '%',
                                       style: textTheme.bodyLarge?.copyWith(
                                         color: kDarkWhiteColor400,
-                                      ),
-                                      prefixWidget: Text(
-                                        '%',
-                                        style: textTheme.bodyLarge?.copyWith(
-                                          color: kDarkWhiteColor400,
-                                        ),
                                       ),
                                     ),
                                   ),
@@ -158,8 +174,8 @@ class AppSettingsView extends StatelessWidget {
                               ),
 
                               // 1.4 Auto check TAX
-                              ListTile(
-                                title: Row(
+                              getSettingItem(
+                                titleWidget: Row(
                                   children: <Widget>[
                                     Text(
                                       LocaleKeys.auto_check_tax.tr(),
@@ -200,24 +216,26 @@ class AppSettingsView extends StatelessWidget {
                             // ),
 
                             // 1.6 Enable book without service
-                            ListTile(
-                              title: Row(
-                                children: [
-                                  Text(
-                                    LocaleKeys.enable_book_without_service.tr(),
-                                    style: textTheme.bodyLarge,
-                                  ),
-
-                                  // Tooltip
-                                  Padding(
-                                    padding: tooltipPadding,
-                                    child: CustomTooltip(
-                                      message: LocaleKeys
-                                          .ability_to_create_new_reservation_without_selecting_service
-                                          .tr(),
+                            getSettingItem(
+                              titleWidget: RichText(
+                                maxLines: 2,
+                                text: TextSpan(
+                                  text: LocaleKeys.enable_book_without_service
+                                      .tr(),
+                                  style: textTheme.bodyLarge,
+                                  children: <InlineSpan>[
+                                    WidgetSpan(
+                                      child: Padding(
+                                        padding: tooltipPadding,
+                                        child: CustomTooltip(
+                                          message: LocaleKeys
+                                              .ability_to_create_new_reservation_without_selecting_service
+                                              .tr(),
+                                        ),
+                                      ),
                                     ),
-                                  ),
-                                ],
+                                  ],
+                                ),
                               ),
                               trailing: Switch(
                                 value: state.salon.enableBookWithoutService,
@@ -228,61 +246,58 @@ class AppSettingsView extends StatelessWidget {
                             ),
 
                             // 1.7 The way to order services
-                            Padding(
-                              padding: const EdgeInsets.only(
-                                top: 10.0,
-                                bottom: 16,
-                              ),
-                              child: ListTile(
-                                title: Row(
-                                  children: [
-                                    Text(
-                                      LocaleKeys.way_to_arrange_services.tr(),
-                                      style: textTheme.bodyLarge,
-                                    ),
-
+                            getSettingItem(
+                              titleWidget: RichText(
+                                maxLines: 2,
+                                text: TextSpan(
+                                  text: LocaleKeys.way_to_arrange_services.tr(),
+                                  style: textTheme.bodyLarge,
+                                  children: <InlineSpan>[
                                     // Tooltip
-                                    Padding(
-                                      padding: tooltipPadding,
-                                      child: CustomTooltip(
-                                        message: LocaleKeys
-                                            .the_way_to_arrange_services_packages_in_the_app
-                                            .tr(),
+                                    WidgetSpan(
+                                      child: Padding(
+                                        padding: tooltipPadding,
+                                        child: CustomTooltip(
+                                          message: LocaleKeys
+                                              .the_way_to_arrange_services_packages_in_the_app
+                                              .tr(),
+                                        ),
                                       ),
                                     ),
                                   ],
                                 ),
-                                trailing: ToggleButtons(
-                                  onPressed: (int index) {
-                                    context
-                                        .read<AppSettingsCubit>()
-                                        .updateServicesOrderOption(
-                                          index == 0
-                                              ? ServicesOrderOption.mostSelling
-                                              : ServicesOrderOption.custom,
-                                        );
-                                  },
-                                  isSelected: <bool>[
-                                    state.appSettings.servicesOrderOption
-                                        .isMostSelling,
-                                    state.appSettings.servicesOrderOption
-                                        .isCustom,
-                                  ],
-                                  children: <Widget>[
-                                    ToggleOption(
-                                      title: LocaleKeys.most_selling.tr(),
-                                      minWidth: 100.0,
-                                      isSelected: state.appSettings
-                                          .servicesOrderOption.isMostSelling,
-                                    ),
-                                    ToggleOption(
-                                      title: LocaleKeys.custom.tr(),
-                                      minWidth: 100.0,
-                                      isSelected: state.appSettings
-                                          .servicesOrderOption.isCustom,
-                                    ),
-                                  ],
-                                ),
+                              ),
+                              trailing: ToggleButtons(
+                                constraints: toggleButtonConstraints,
+                                onPressed: (int index) {
+                                  context
+                                      .read<AppSettingsCubit>()
+                                      .updateServicesOrderOption(
+                                        index == 0
+                                            ? ServicesOrderOption.mostSelling
+                                            : ServicesOrderOption.custom,
+                                      );
+                                },
+                                isSelected: <bool>[
+                                  state.appSettings.servicesOrderOption
+                                      .isMostSelling,
+                                  state
+                                      .appSettings.servicesOrderOption.isCustom,
+                                ],
+                                children: <Widget>[
+                                  ToggleOption(
+                                    title: LocaleKeys.most_selling.tr(),
+                                    minWidth: 100.0,
+                                    isSelected: state.appSettings
+                                        .servicesOrderOption.isMostSelling,
+                                  ),
+                                  ToggleOption(
+                                    title: LocaleKeys.custom.tr(),
+                                    minWidth: 100.0,
+                                    isSelected: state.appSettings
+                                        .servicesOrderOption.isCustom,
+                                  ),
+                                ],
                               ),
                             ),
                           ],
@@ -327,9 +342,9 @@ class AppSettingsView extends StatelessWidget {
                             // ),
 
                             // 2.3 Enable quick login
-                            ListTile(
-                              title: Row(
-                                children: [
+                            getSettingItem(
+                              titleWidget: Row(
+                                children: <Widget>[
                                   Text(
                                     LocaleKeys.enable_quick_login.tr(),
                                     style: textTheme.bodyLarge,
@@ -355,54 +370,51 @@ class AppSettingsView extends StatelessWidget {
                             ),
 
                             // 2.4 Language toggle
-                            Padding(
-                              padding: rowPadding,
-                              child: ListTile(
-                                title: Text(
-                                  LocaleKeys.app_language.tr(),
-                                  style: textTheme.bodyLarge,
-                                ),
-                                trailing: ToggleButtons(
-                                  onPressed: (int index) {
-                                    context
-                                        .read<AppSettingsCubit>()
-                                        .updateLanguage(
-                                          index == 0 ? 'ar' : 'en',
-                                        );
-                                  },
-                                  isSelected: <bool>[
-                                    state.userPreferences.language == 'ar',
-                                    state.userPreferences.language == 'en',
-                                  ],
-                                  children: <Widget>[
-                                    ToggleOption(
-                                      title: 'العربية',
-                                      minWidth: 100.0,
-                                      isSelected:
-                                          state.userPreferences.language ==
-                                              'ar',
-                                    ),
-                                    ToggleOption(
-                                      title: 'English',
-                                      minWidth: 100.0,
-                                      isSelected:
-                                          state.userPreferences.language ==
-                                              'en',
-                                    ),
-                                  ],
-                                ),
+                            getSettingItem(
+                              titleWidget: Text(
+                                LocaleKeys.app_language.tr(),
+                                style: textTheme.bodyLarge,
+                              ),
+                              trailing: ToggleButtons(
+                                constraints: toggleButtonConstraints,
+                                onPressed: (int index) {
+                                  context
+                                      .read<AppSettingsCubit>()
+                                      .updateLanguage(
+                                        index == 0 ? 'ar' : 'en',
+                                      );
+                                },
+                                isSelected: <bool>[
+                                  state.userPreferences.language == 'ar',
+                                  state.userPreferences.language == 'en',
+                                ],
+                                children: <Widget>[
+                                  ToggleOption(
+                                    title: 'العربية',
+                                    minWidth: 100.0,
+                                    isSelected:
+                                        state.userPreferences.language == 'ar',
+                                  ),
+                                  ToggleOption(
+                                    title: 'English',
+                                    minWidth: 100.0,
+                                    isSelected:
+                                        state.userPreferences.language == 'en',
+                                  ),
+                                ],
                               ),
                             ),
 
                             // 2.5 Font size
                             // Padding(
                             //   padding: rowPadding,
-                            //   child: ListTile(
+                            //   child: getSettingItem(
                             //     title: Text(
                             //       LocaleKeys.font_size.tr(),
                             //       style: textTheme.bodyLarge,
                             //     ),
-                            //     trailing: ToggleButtons(
+                            //     trailing: ToggleButtons(                                constraints: toggleButtonConstraints,
+
                             //       splashColor: kTransparent,
                             //       highlightColor: kTransparent,
                             //       hoverColor: kTransparent,
@@ -439,104 +451,97 @@ class AppSettingsView extends StatelessWidget {
                             // ),
 
                             // 2.6 Time format
-                            Padding(
-                              padding: rowPadding,
-                              child: ListTile(
-                                title: Text(
-                                  LocaleKeys.time_format.tr(),
-                                  style: textTheme.bodyLarge,
-                                ),
-                                trailing: ToggleButtons(
-                                  onPressed: (int index) {
-                                    context
-                                        .read<AppSettingsCubit>()
-                                        .updateTimeFormat(
-                                          index == 0 ? 'h:mm a' : 'HH:mm',
-                                        );
-                                  },
-                                  isSelected: <bool>[
-                                    state.userPreferences.timeFormat ==
-                                        'h:mm a',
-                                    state.userPreferences.timeFormat == 'HH:mm',
-                                  ],
-                                  children: <Widget>[
-                                    ToggleOption(
-                                      title: LocaleKeys.h_12.tr(),
-                                      minWidth: 100.0,
-                                      isSelected:
-                                          state.userPreferences.timeFormat ==
-                                              'h:mm a',
-                                    ),
-                                    ToggleOption(
-                                      title: LocaleKeys.h_24.tr(),
-                                      minWidth: 100.0,
-                                      isSelected:
-                                          state.userPreferences.timeFormat ==
-                                              'HH:mm',
-                                    ),
-                                  ],
-                                ),
+                            getSettingItem(
+                              titleWidget: Text(
+                                LocaleKeys.time_format.tr(),
+                                style: textTheme.bodyLarge,
+                              ),
+                              trailing: ToggleButtons(
+                                constraints: toggleButtonConstraints,
+                                onPressed: (int index) {
+                                  context
+                                      .read<AppSettingsCubit>()
+                                      .updateTimeFormat(
+                                        index == 0 ? 'h:mm a' : 'HH:mm',
+                                      );
+                                },
+                                isSelected: <bool>[
+                                  state.userPreferences.timeFormat == 'h:mm a',
+                                  state.userPreferences.timeFormat == 'HH:mm',
+                                ],
+                                children: <Widget>[
+                                  ToggleOption(
+                                    title: LocaleKeys.h_12.tr(),
+                                    minWidth: 100.0,
+                                    isSelected:
+                                        state.userPreferences.timeFormat ==
+                                            'h:mm a',
+                                  ),
+                                  ToggleOption(
+                                    title: LocaleKeys.h_24.tr(),
+                                    minWidth: 100.0,
+                                    isSelected:
+                                        state.userPreferences.timeFormat ==
+                                            'HH:mm',
+                                  ),
+                                ],
                               ),
                             ),
 
                             // 2.7 Date format dropdown
-                            Padding(
-                              padding: rowPadding,
-                              child: ListTile(
-                                title: Text(
-                                  LocaleKeys.date_format.tr(),
-                                  style: textTheme.bodyLarge,
-                                ),
-                                trailing: SizedBox(
-                                  width: 200,
-                                  child: Material(
-                                    child: DropdownButtonFormField<String>(
-                                      isExpanded: true,
-                                      value: state.userPreferences.dateFormat,
-                                      style: textTheme.bodyLarge
-                                          ?.copyWith(color: kWhiteColor200),
-                                      icon: const Icon(
-                                        Icons.expand_more_outlined,
+                            getSettingItem(
+                              titleWidget: Text(
+                                LocaleKeys.date_format.tr(),
+                                style: textTheme.bodyLarge,
+                              ),
+                              trailing: SizedBox(
+                                width: 200,
+                                child: Material(
+                                  child: DropdownButtonFormField<String>(
+                                    isExpanded: true,
+                                    value: state.userPreferences.dateFormat,
+                                    style: textTheme.bodyLarge
+                                        ?.copyWith(color: kWhiteColor200),
+                                    icon: const Icon(
+                                      Icons.expand_more_outlined,
+                                      color: kBlackColor,
+                                    ),
+                                    decoration:
+                                        kTimeTextFieldDecoration.copyWith(
+                                      fillColor: kInputBackgroundColor,
+                                      prefixIcon: const Icon(
+                                        Icons.calendar_today_outlined,
                                         color: kBlackColor,
                                       ),
-                                      decoration:
-                                          kTimeTextFieldDecoration.copyWith(
-                                        fillColor: kInputBackgroundColor,
-                                        prefixIcon: const Icon(
-                                          Icons.calendar_today_outlined,
-                                          color: kBlackColor,
-                                        ),
-                                        labelStyle:
-                                            textTheme.bodyLarge?.copyWith(
-                                          color: kDarkWhiteColor400,
-                                        ),
-                                        disabledBorder: dropDownDecoration,
-                                        focusedBorder: dropDownDecoration,
-                                        border: dropDownDecoration,
-                                        enabledBorder: dropDownDecoration,
+                                      labelStyle: textTheme.bodyLarge?.copyWith(
+                                        color: kDarkWhiteColor400,
                                       ),
-                                      onChanged: (String? newValue) {
-                                        context
-                                            .read<AppSettingsCubit>()
-                                            .updateDateFormat(newValue!);
-                                      },
-                                      items: kAvailableDateTimeFormats
-                                          .map<DropdownMenuItem<String>>(
-                                            (String value) =>
-                                                DropdownMenuItem<String>(
-                                              value: value,
-                                              child: Text(
-                                                DateFormat(value)
-                                                    .format(DateTime.now()),
-                                                style: textTheme.bodyLarge
-                                                    ?.copyWith(
-                                                  color: kDarkWhiteColor400,
-                                                ),
+                                      disabledBorder: dropDownDecoration,
+                                      focusedBorder: dropDownDecoration,
+                                      border: dropDownDecoration,
+                                      enabledBorder: dropDownDecoration,
+                                    ),
+                                    onChanged: (String? newValue) {
+                                      context
+                                          .read<AppSettingsCubit>()
+                                          .updateDateFormat(newValue!);
+                                    },
+                                    items: kAvailableDateTimeFormats
+                                        .map<DropdownMenuItem<String>>(
+                                          (String value) =>
+                                              DropdownMenuItem<String>(
+                                            value: value,
+                                            child: Text(
+                                              DateFormat(value)
+                                                  .format(DateTime.now()),
+                                              style:
+                                                  textTheme.bodyLarge?.copyWith(
+                                                color: kDarkWhiteColor400,
                                               ),
                                             ),
-                                          )
-                                          .toList(),
-                                    ),
+                                          ),
+                                        )
+                                        .toList(),
                                   ),
                                 ),
                               ),

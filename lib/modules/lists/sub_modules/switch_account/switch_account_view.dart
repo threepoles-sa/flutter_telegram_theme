@@ -67,14 +67,8 @@ class SwitchAccountView extends StatelessWidget {
           padding: kScaffoldPadding,
           child: BlocProvider<SwitchAccountCubit>(
             create: (_) {
-              final SwitchAccountCubit cubit = SwitchAccountCubit(
-                UserRepository(
-                  userId: appServices.user?.id,
-                  salonId: appServices.salon?.id,
-                  isUserSpecialist: appServices.user?.isSpecialist,
-                  apiBaseHelper: GetIt.I<ApiBaseHelper>(),
-                ),
-              );
+              final SwitchAccountCubit cubit =
+                  SwitchAccountCubit(userRepository);
               // cubit.getUsers(
               //   context: context,
               //   expectedUserId: authSettings?.userId,
@@ -89,87 +83,88 @@ class SwitchAccountView extends StatelessWidget {
                       shrinkWrap: true,
                       gridDelegate: gridSettings,
                       children: List<Widget>.generate(
-                          6,
-                          (int index) => Container(
-                                width: 100,
-                                // height: 100,
-                                padding: const EdgeInsets.all(16),
-                                decoration: const ShapeDecoration(
-                                  shape: RoundedRectangleBorder(
-                                    side: BorderSide(
-                                      width: 1,
-                                      color: kWhiteColor200,
+                        6,
+                        (int index) => Container(
+                          width: 100,
+                          // height: 100,
+                          padding: const EdgeInsets.all(16),
+                          decoration: const ShapeDecoration(
+                            shape: RoundedRectangleBorder(
+                              side: BorderSide(
+                                width: 1,
+                                color: kWhiteColor200,
+                              ),
+                              borderRadius: kDefaultRadius,
+                            ),
+                          ),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            crossAxisAlignment: CrossAxisAlignment.center,
+                            children: <Widget>[
+                              // Image & country flag
+                              Shimmer.fromColors(
+                                baseColor: kBlackColor,
+                                highlightColor: Colors.white,
+                                child: Container(
+                                  width: 60,
+                                  height: 60,
+                                  decoration: BoxDecoration(
+                                    shape: BoxShape.circle,
+                                    color: Colors.black.withOpacity(
+                                      0.04,
                                     ),
-                                    borderRadius: kDefaultRadius,
                                   ),
                                 ),
-                                child: Column(
-                                  mainAxisSize: MainAxisSize.min,
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  crossAxisAlignment: CrossAxisAlignment.center,
-                                  children: <Widget>[
-                                    // Image & country flag
-                                    Shimmer.fromColors(
-                                      baseColor: kBlackColor,
-                                      highlightColor: Colors.white,
-                                      child: Container(
-                                        width: 60,
-                                        height: 60,
-                                        decoration: BoxDecoration(
-                                          shape: BoxShape.circle,
-                                          color: Colors.black.withOpacity(
-                                            0.04,
-                                          ),
-                                        ),
+                              ),
+                              verticalSpace,
+
+                              // Name
+                              Shimmer.fromColors(
+                                baseColor: kBlackColor,
+                                highlightColor: Colors.white,
+                                child: Container(
+                                  width: 80,
+                                  height: 16,
+                                  decoration: BoxDecoration(
+                                    color: Colors.black.withOpacity(
+                                      0.04,
+                                    ),
+                                    borderRadius: const BorderRadius.all(
+                                      Radius.circular(
+                                        6,
                                       ),
                                     ),
-                                    verticalSpace,
-
-                                    // Name
-                                    Shimmer.fromColors(
-                                      baseColor: kBlackColor,
-                                      highlightColor: Colors.white,
-                                      child: Container(
-                                        width: 80,
-                                        height: 16,
-                                        decoration: BoxDecoration(
-                                          color: Colors.black.withOpacity(
-                                            0.04,
-                                          ),
-                                          borderRadius: const BorderRadius.all(
-                                            Radius.circular(
-                                              6,
-                                            ),
-                                          ),
-                                        ),
-                                      ),
-                                    ),
-                                    verticalSpace,
-
-                                    // User position either is owner, supervisor or specialist
-                                    Shimmer.fromColors(
-                                      baseColor: kBlackColor,
-                                      highlightColor: Colors.white,
-                                      child: Container(
-                                        width: 120,
-                                        height: 16,
-                                        decoration: BoxDecoration(
-                                          color: Colors.black.withOpacity(
-                                            0.04,
-                                          ),
-                                          borderRadius: const BorderRadius.all(
-                                            Radius.circular(
-                                              6,
-                                            ),
-                                          ),
-                                        ),
-                                      ),
-                                    ),
-
-                                    // kVerticalSpace,
-                                  ],
+                                  ),
                                 ),
-                              )),
+                              ),
+                              verticalSpace,
+
+                              // User position either is owner, supervisor or specialist
+                              Shimmer.fromColors(
+                                baseColor: kBlackColor,
+                                highlightColor: Colors.white,
+                                child: Container(
+                                  width: 120,
+                                  height: 16,
+                                  decoration: BoxDecoration(
+                                    color: Colors.black.withOpacity(
+                                      0.04,
+                                    ),
+                                    borderRadius: const BorderRadius.all(
+                                      Radius.circular(
+                                        6,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ),
+
+                              // kVerticalSpace,
+                            ],
+                          ),
+                        ),
+                      ),
                     )
                   : GridView.builder(
                       shrinkWrap: true,
@@ -368,7 +363,8 @@ class SwitchAccountView extends StatelessWidget {
                                       backgroundImage: user.imgUrl == null
                                           ? kPersonPlaceholder.image
                                           : CachedNetworkImageProvider(
-                                              user.imgUrl!),
+                                              user.imgUrl!,
+                                            ),
                                     ),
 
                                     // Is main account
@@ -383,7 +379,9 @@ class SwitchAccountView extends StatelessWidget {
                                             color: kBlueColor,
                                             shape: OvalBorder(
                                               side: BorderSide(
-                                                  width: 2, color: kWhiteColor),
+                                                width: 2,
+                                                color: kWhiteColor,
+                                              ),
                                             ),
                                           ),
                                         ),
