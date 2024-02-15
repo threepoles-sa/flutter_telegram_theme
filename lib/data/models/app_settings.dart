@@ -2,8 +2,6 @@ import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/models/app_settings_enumerate.dart';
 
 class AppSettings {
-
-
   // This settings for customize service order and service packages
   final ServicesOrderOption servicesOrderOption;
 

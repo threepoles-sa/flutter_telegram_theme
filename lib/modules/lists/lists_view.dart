@@ -86,26 +86,31 @@ class ListsView extends StatelessWidget {
     final bool isUserSpecialist = user.isSpecialist;
     final StackRouter router = context.router;
 
-    return Scaffold(
-      body: Container(
-        decoration: kLinearGradientDecoration,
-        child: ListView(
+    return Container(
+      decoration: kLinearGradientDecoration,
+      child: Scaffold(
+        appBar: AppBar(
+          title: Text(
+            LocaleKeys.the_list.tr(),
+          ),
+        ),
+        body: ListView(
           padding: const EdgeInsets.only(bottom: 60),
           children: <Widget>[
             // 1- Title
-            Padding(
-              padding: const EdgeInsetsDirectional.only(
-                top: 60.0,
-                bottom: 16,
-                start: 16,
-              ),
-              child: Text(
-                LocaleKeys.the_list.tr(),
-                style: textTheme.headlineMedium?.copyWith(
-                  fontWeight: FontWeight.w500,
-                ),
-              ),
-            ),
+            // Padding(
+            //   padding: const EdgeInsetsDirectional.only(
+            //     top: 60.0,
+            //     bottom: 16,
+            //     start: 16,
+            //   ),
+            //   child: Text(
+            //     LocaleKeys.the_list.tr(),
+            //     style: textTheme.headlineMedium?.copyWith(
+            //       fontWeight: FontWeight.w500,
+            //     ),
+            //   ),
+            // ),
 
             // 2- User image
             Center(

@@ -23,13 +23,17 @@ class UserRepository extends AbstractRepository {
   ///
   /// params:
   /// - [phoneNumber] is the phone number of the user.
-  Future<Either<ApiException, String>> login(String phoneNumber) async {
+  Future<Either<ApiException, String>> login({
+    required String phoneNumber,
+    bool isSpecialist = true,
+  }) async {
     const String sendOtpEndpoint = Endpoints.sendOtp;
     try {
       final Response<Map<String, dynamic>> response = await apiBaseHelper.post(
         endpoint: sendOtpEndpoint,
         body: <String, dynamic>{
           'username': phoneNumber,
+          'type': isSpecialist ? 'specialist' : 'admin',
         },
       );
 

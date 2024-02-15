@@ -64,7 +64,6 @@ class SwitchAccountCubit extends Cubit<SwitchAccountState> {
           ),
         );
 
-
   /// Get all users.
   Future<void> getUsers({
     required BuildContext context,

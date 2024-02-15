@@ -21,6 +21,8 @@ class OtpView extends StatelessWidget {
   final String phoneNumber;
   final String otp;
 
+  final bool isUserSpecialist;
+
   /// The name of the route that the user came from.
   /// It can be:
   /// - 'login'
@@ -34,6 +36,7 @@ class OtpView extends StatelessWidget {
   OtpView({
     required this.phoneNumber,
     required this.otp,
+    required this.isUserSpecialist,
     required this.cameFrom,
     super.key,
   });
@@ -41,6 +44,7 @@ class OtpView extends StatelessWidget {
   Future<void> _submitForm(BuildContext context) async {
     if (await context.read<OtpCubit>().validateOtp(
           otp: otpController.text,
+          isUserSpecialist: isUserSpecialist,
           phoneNumber: phoneNumber,
         )) {
       // Navigate to the home page.
@@ -198,6 +202,7 @@ class OtpView extends StatelessWidget {
                           ? GestureDetector(
                               onTap: () async =>
                                   context.read<OtpCubit>().resendOtp(
+                                        isUserSpecialist: isUserSpecialist,
                                         context: context,
                                         phoneNumber: phoneNumber,
                                       ),

@@ -68,8 +68,6 @@ final class CacheBase {
   Future<void> putStringList(String key, List<String> list) async =>
       await _prefs?.setStringList(key, list);
 
-
-
   /// Clear all key.
   /// Expect quick_login_settings.
   /// This method is used when the user logs out.

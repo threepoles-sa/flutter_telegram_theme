@@ -314,6 +314,8 @@ class SwitchAccountView extends StatelessWidget {
                                                   onPressed: () {
                                                     appRouter.push(
                                                       OtpRoute(
+                                                        isUserSpecialist:
+                                                            user.isSpecialist,
                                                         cameFrom:
                                                             'switch_account',
                                                         phoneNumber:

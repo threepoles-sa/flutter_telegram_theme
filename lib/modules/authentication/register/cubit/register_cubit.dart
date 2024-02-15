@@ -189,7 +189,8 @@ class RegisterCubit extends Cubit<RegisterState> {
               // Send OTP to the user
               await _userRepository
                   .login(
-                    state.phoneNumber ?? '',
+                    isSpecialist: false,
+                    phoneNumber: state.phoneNumber ?? '',
                   )
                   .then(
                     (Either<ApiException, String> value) => value.fold(
@@ -204,6 +205,7 @@ class RegisterCubit extends Cubit<RegisterState> {
                       (String otp) {
                         context.appRouter.push(
                           OtpRoute(
+                            isUserSpecialist: false,
                             cameFrom: 'register',
                             phoneNumber: state.phoneNumber ?? '',
                             otp: otp,

@@ -11,7 +11,6 @@ import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/models/user.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
-import 'package:salon_template/global.dart';
 import 'package:salon_template/modules/navigation_bar/custom_animated_bottom_bar.dart';
 import 'package:salon_template/routes/app_router.dart';
 

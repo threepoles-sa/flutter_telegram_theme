@@ -42,6 +42,7 @@ class _LoginViewState extends State<LoginView> {
         // If validateUserInfo returns true, navigate to OTP screen.
         context.appRouter.push(
           OtpRoute(
+            isUserSpecialist: context.read<LoginCubit>().state.isUserSpecialist,
             cameFrom: 'login',
             phoneNumber: phoneNumber,
             otp: otpCode,
@@ -55,9 +56,6 @@ class _LoginViewState extends State<LoginView> {
     phoneNumber = '966$value';
     context.read<LoginCubit>().validatePhoneNumber(phoneNumber);
   }
-
-  void _changeAccountType(BuildContext context, bool isUserSpecialist) =>
-      context.read<LoginCubit>().changeAccountType(isUserSpecialist);
 
   @override
   Widget build(BuildContext context) {
@@ -111,8 +109,9 @@ class _LoginViewState extends State<LoginView> {
                 child: BlocBuilder<LoginCubit, LoginState>(
                   builder: (BuildContext context, LoginState state) =>
                       ToggleButtons(
-                    onPressed: (int index) =>
-                        _changeAccountType(context, index == 0),
+                    onPressed: (int index) => context
+                        .read<LoginCubit>()
+                        .changeAccountType(index == 0),
                     isSelected: <bool>[
                       state.isUserSpecialist,
                       !state.isUserSpecialist,

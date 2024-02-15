@@ -37,7 +37,12 @@ class LoginCubit extends Cubit<LoginState> {
       String? otpCode;
 
       // Login user.
-      await _userRepository.login(state.phoneNumber).then(
+      await _userRepository
+          .login(
+            isSpecialist: state.isUserSpecialist,
+            phoneNumber: state.phoneNumber,
+          )
+          .then(
             (Either<ApiException, String> value) =>
                 value.fold((ApiException l) {
               CustomSnackBar.error(
@@ -84,7 +89,7 @@ class LoginCubit extends Cubit<LoginState> {
   Future<void> changeAccountType(bool isUserSpecialist) async {
     final LoginState loginState = state.copyWith(
       isUserSpecialist: isUserSpecialist,
-      loginStatus: state.phoneNumber.length == 12 ? RequestStatus.ready : null,
+      loginStatus: state.phoneNumber.length == 10 ? RequestStatus.ready : null,
     );
 
     emit(loginState);

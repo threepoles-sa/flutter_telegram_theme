@@ -26,10 +26,29 @@ import 'package:sentry_flutter/sentry_flutter.dart';
 enum RequestMethod { post, get, delete, put }
 
 class ApiBaseHelper {
-  final Dio _dio = Dio();
+  final Dio _dio = Dio(
+    BaseOptions(
+      headers: <String, dynamic>{
+        'Accept': 'application/x.salon.v1+json',
+        'Content-Type': 'application/json',
+      },
+    ),
+  );
   final String _baseUrl = Env.apiUrl;
 
   final String _defaultErrorMessage = LocaleKeys.error_happend.tr();
+
+  /// Update the token to be used for authentication.
+  /// - [token] is the token to be used for authentication.
+  void updateToken(String token) {
+    _dio.options.headers['Authorization'] = 'Bearer $token';
+  }
+
+  /// Remove the token from the headers.
+  /// This is used when the user logs out.
+  void removeToken() {
+    _dio.options.headers.remove('Authorization');
+  }
 
   /// Constructor
   ApiBaseHelper._(String? dir) {
@@ -229,10 +248,6 @@ class ApiBaseHelper {
         queryParameters: queryParams,
         options: Options(
           method: method.name,
-          headers: <String, dynamic>{
-            'Accept': 'application/x.salon.v1+json',
-            // 'Content-Type': 'multipart/form-data',
-          },
         ),
       );
 
