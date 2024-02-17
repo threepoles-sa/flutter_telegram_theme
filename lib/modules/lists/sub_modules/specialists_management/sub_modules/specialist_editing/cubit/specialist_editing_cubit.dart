@@ -5,6 +5,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
+import 'package:salon_template/data/extensions/string_extension.dart';
 import 'package:salon_template/data/models/abstracts/abstract_repository.dart';
 import 'package:salon_template/data/models/request_status.dart';
 import 'package:salon_template/data/models/user.dart';
@@ -59,6 +60,25 @@ class SpecialistEditingCubit extends Cubit<SpecialistEditingState> {
       emit(
         state.copyWith(
           isPasswordValid: true,
+          requestStatus: RequestStatus.ready,
+        ),
+      );
+    }
+  }
+
+  /// Validate email
+  void validateEmail(String? email) {
+    if (email == null || !email.isEmail) {
+      emit(
+        state.copyWith(
+          isEmailValid: false,
+          requestStatus: RequestStatus.initial,
+        ),
+      );
+    } else {
+      emit(
+        state.copyWith(
+          isEmailValid: true,
           requestStatus: RequestStatus.ready,
         ),
       );

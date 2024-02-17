@@ -17,7 +17,6 @@ import 'package:salon_template/services/one_signal_service.dart';
 /// `AppServices` defines the methods and properties required for managing the application services.
 /// `AppServicesImplementation` is the concrete implementation of `AppServices` and provides the actual implementation for the methods.
 abstract class AppServices {
-  String? userToken;
   User? user;
   Salon? salon;
   AuthSettings? authSettings;
@@ -214,6 +213,7 @@ class AppServicesImplementation extends AppServices {
     await prefs.removeAllCacheData();
 
     user = null;
+    salon = null;
   }
 
   @override

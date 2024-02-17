@@ -161,6 +161,7 @@ class SpecialistDetailsView extends StatelessWidget {
 
                                     // Edit specialists button
                                     GestureDetector(
+                                      behavior: HitTestBehavior.opaque,
                                       onTap: () async {
                                         final User? updatedSpecialist =
                                             await context.appRouter.push<User?>(
@@ -213,6 +214,8 @@ class SpecialistDetailsView extends StatelessWidget {
                                 body: CustomListTile(
                                   selectable: false,
                                   borderColor: kTransparent,
+                                  leadingHeight:
+                                      specialist.email.isBlank ? null : 150,
                                   image: state.specialist.imgUrl.isBlank
                                       ? kPersonPlaceholder.image
                                       : CachedNetworkImageProvider(
@@ -224,11 +227,23 @@ class SpecialistDetailsView extends StatelessWidget {
                                   ),
                                   subTitle1: Row(
                                     children: <Widget>[
-                                      Text(
-                                        state.specialist.phoneNumber
-                                                ?.formatPhoneNumber ??
-                                            '',
-                                        textDirection: TextDirection.ltr,
+                                      Column(
+                                        // mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: <Widget>[
+                                          Text(
+                                            state.specialist.phoneNumber
+                                                    ?.formatPhoneNumber ??
+                                                '',
+                                            textDirection: TextDirection.ltr,
+                                          ),
+                                          if (!specialist.email.isBlank)
+                                            Text(
+                                              state.specialist.email ?? '',
+                                              textDirection: TextDirection.ltr,
+                                            ),
+                                        ],
                                       ),
                                     ],
                                   ),
@@ -300,6 +315,7 @@ class SpecialistDetailsView extends StatelessWidget {
 
                                   // Edit contract button
                                   GestureDetector(
+                                    behavior: HitTestBehavior.opaque,
                                     onTap: () async {
                                       final Contract? updatedSpecialist =
                                           await context.appRouter
@@ -419,6 +435,8 @@ class SpecialistDetailsView extends StatelessWidget {
                                                 padding:
                                                     const EdgeInsets.all(26),
                                                 child: GestureDetector(
+                                                  behavior:
+                                                      HitTestBehavior.opaque,
                                                   onTap: () {},
                                                   child: DottedBorder(
                                                     borderType:
@@ -647,6 +665,7 @@ class SpecialistDetailsView extends StatelessWidget {
                                             ),
                                           ),
                                           trailing: GestureDetector(
+                                            behavior: HitTestBehavior.opaque,
                                             onTap: () {
                                               /// Show confirmation bottom sheet before send request to API.
                                               /// Return true if the user confirm the action, otherwise return false.
@@ -809,6 +828,7 @@ class SpecialistDetailsView extends StatelessWidget {
                                         top: 14,
                                       ),
                                       child: GestureDetector(
+                                        behavior: HitTestBehavior.opaque,
                                         onTap: () {
                                           appRouter.push(
                                             NewIncentiveRoute(
@@ -1129,6 +1149,8 @@ class SpecialistDetailsView extends StatelessWidget {
 
                                               // Show more button
                                               GestureDetector(
+                                                behavior:
+                                                    HitTestBehavior.opaque,
                                                 onTap: () {
                                                   appRouter.push(
                                                     FinancialHistoryRoute(

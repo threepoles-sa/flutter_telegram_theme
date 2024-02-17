@@ -17,6 +17,9 @@ class SpecialistEditingState extends Equatable {
   /// Is password valid.
   final bool isPasswordValid;
 
+  /// Is email valid.
+  final bool isEmailValid;
+
   final String? national;
 
   /// Current focus node.
@@ -39,10 +42,11 @@ class SpecialistEditingState extends Equatable {
     this.isPhoneNumberValid = true,
     this.isPasswordValid = true,
     this.isPasswordObscure = true,
+    this.isEmailValid = true,
     this.currentFocusNode,
     this.isSupervisor = false,
     this.national,
-  }) : isFormValid = isNameValid && isPhoneNumberValid && isPasswordValid;
+  }) : isFormValid = isEmailValid&&isNameValid && isPhoneNumberValid && isPasswordValid;
 
   SpecialistEditingState copyWith({
     RequestStatus? requestStatus,
@@ -52,6 +56,7 @@ class SpecialistEditingState extends Equatable {
     bool? isNameValid,
     bool? isPhoneNumberValid,
     bool? isPasswordValid,
+    bool? isEmailValid,
     String? currentFocusNode,
     bool clearCommercialRegister = false,
     bool clearCurrentFocusNode = false,
@@ -67,6 +72,7 @@ class SpecialistEditingState extends Equatable {
         isNameValid: isNameValid ?? this.isNameValid,
         isPhoneNumberValid: isPhoneNumberValid ?? this.isPhoneNumberValid,
         isPasswordValid: isPasswordValid ?? this.isPasswordValid,
+        isEmailValid: isEmailValid ?? this.isEmailValid,
         currentFocusNode: clearCurrentFocusNode
             ? null
             : currentFocusNode ?? this.currentFocusNode,
@@ -82,6 +88,7 @@ class SpecialistEditingState extends Equatable {
         isPasswordObscure,
         isNameValid,
         isPhoneNumberValid,
+        isEmailValid,
         isPasswordValid,
         currentFocusNode,
         isFormValid,

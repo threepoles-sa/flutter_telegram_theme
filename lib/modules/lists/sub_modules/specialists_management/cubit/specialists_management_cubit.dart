@@ -39,6 +39,7 @@ class SpecialistsManagementCubit extends Cubit<SpecialistsManagementState> {
           const User(
             name: 'Ahmed',
             phoneNumber: '966123456789',
+            email: 'ahmed@gmail.com',
             nationality: 'Egyptian',
             isSupervisor: true,
           ),

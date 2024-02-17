@@ -57,14 +57,19 @@ class SpecialistEditingView extends StatelessWidget {
     final TextEditingController serviceTimeController = TextEditingController(
       text: specialist?.aveTime == null ? null : specialist?.aveTime.toString(),
     );
+    final TextEditingController emailController =
+        TextEditingController(text: specialist?.email);
     final ButtonStyle? elevatedButtonStyle =
         context.appTheme.elevatedButtonTheme.style;
 
     final FocusNode nameFocusNode = FocusNode();
     final FocusNode phoneFocusNode = FocusNode();
     final FocusNode serviceTimeFocusNode = FocusNode();
+    final FocusNode emailFocusNode = FocusNode();
     PlatformFile? pickedImage;
     const EdgeInsets itemPadding = EdgeInsets.symmetric(vertical: 8);
+
+    final bool isRtl = context.isRtl;
 
     void openCountryPicker(BuildContext context) {
       showCountryPicker(
@@ -429,7 +434,7 @@ class SpecialistEditingView extends StatelessWidget {
                                 }
                               },
                               errorTextDirection:
-                                  context.isRtl ? TextDirection.rtl : null,
+                                  isRtl ? TextDirection.rtl : null,
                               labelWidget: Row(
                                 mainAxisSize: MainAxisSize.min,
                                 children: <Widget>[
@@ -512,7 +517,50 @@ class SpecialistEditingView extends StatelessWidget {
                         ),
                       ),
 
-                      // 7- Supervision status
+                      // 7- Email
+                      Padding(
+                        padding: itemPadding,
+                        child: Directionality(
+                          textDirection: TextDirection.ltr,
+                          child: BlocBuilder<SpecialistEditingCubit,
+                              SpecialistEditingState>(
+                            builder: (
+                              BuildContext context,
+                              SpecialistEditingState state,
+                            ) =>
+                                BorderlessTextField(
+                              focusNode: emailFocusNode,
+                              controller: emailController,
+                              keyboardType: TextInputType.emailAddress,
+                              isValid: state.isEmailValid,
+                              isFocused: state.currentFocusNode == 'email',
+                              errorText: LocaleKeys
+                                  .you_must_enter_the_email_address_correctly
+                                  .tr(),
+                              errorTextDirection:
+                                  isRtl ? TextDirection.rtl : null,
+                              prefixWidget: const Padding(
+                                padding: EdgeInsetsDirectional.only(end: 12.0),
+                                child: Icon(
+                                  Icons.email_outlined,
+                                  color: kBlackColor,
+                                ),
+                              ),
+                              labelWidget: Text(
+                                LocaleKeys.email.tr(),
+                                style: textTheme.bodyMedium?.copyWith(
+                                  color: kDarkWhiteColor400,
+                                ),
+                              ),
+                              onChanged: (String value) => context
+                                  .read<SpecialistEditingCubit>()
+                                  .validateEmail(value),
+                            ),
+                          ),
+                        ),
+                      ),
+
+                      // 8- Supervision status
                       Padding(
                         padding: itemPadding,
                         child: BlocBuilder<SpecialistEditingCubit,
@@ -556,7 +604,7 @@ class SpecialistEditingView extends StatelessWidget {
                   ),
                 ),
 
-                // 8- Confirm button
+                // 9- Confirm button
                 Padding(
                   padding: itemPadding,
                   child: BlocBuilder<SpecialistEditingCubit,
