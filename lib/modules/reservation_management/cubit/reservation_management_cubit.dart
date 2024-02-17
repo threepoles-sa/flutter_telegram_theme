@@ -1,4 +1,5 @@
 import 'package:bloc/bloc.dart';
+import 'package:dartz/dartz.dart';
 import 'package:equatable/equatable.dart';
 import 'package:salon_template/data/extensions/reservation_list_x.dart';
 import 'package:salon_template/data/models/filter_data.dart';
@@ -8,15 +9,20 @@ import 'package:salon_template/data/models/reservation.dart';
 import 'package:salon_template/data/models/service.dart';
 import 'package:salon_template/data/models/services_package.dart';
 import 'package:salon_template/data/models/user.dart';
+import 'package:salon_template/data/repositories/error_handler/api_exceptions.dart';
 import 'package:salon_template/data/repositories/reservation_repository.dart';
+import 'package:salon_template/data/repositories/user_repository.dart';
 
 part 'reservation_management_state.dart';
 
 class ReservationManagementCubit extends Cubit<ReservationManagementState> {
   final ReservationRepository _reservationRepository;
+  final UserRepository _userRepository;
 
-  ReservationManagementCubit(this._reservationRepository)
-      : super(
+  ReservationManagementCubit(
+    this._reservationRepository,
+    this._userRepository,
+  ) : super(
           ReservationManagementState(
             reservations: <Reservation>[
               Reservation(
@@ -591,4 +597,24 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
           dailyReservations: state.reservations.groupIntoDays(),
         ),
       );
+
+  /// Retrieve all salon specialists.
+  Future<void> getSpecialists() async {
+    emit(state.copyWith(requestStatus: RequestStatus.loading));
+    await _userRepository.getUsers().then(
+          (Either<ApiException, List<User>> value) => value.fold(
+            (ApiException error) {
+              emit(state.copyWith(requestStatus: RequestStatus.failure));
+            },
+            (List<User> value) {
+              emit(
+                state.copyWith(
+                  specialists: value,
+                  requestStatus: RequestStatus.success,
+                ),
+              );
+            },
+          ),
+        );
+  }
 }

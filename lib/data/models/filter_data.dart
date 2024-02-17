@@ -30,6 +30,18 @@ enum SortBy {
   bool get isLowest => this == SortBy.lowest;
 }
 
+enum ElementStatus {
+  newElement,
+  completed,
+  canceled;
+
+  bool get isNewElement => this == ElementStatus.newElement;
+
+  bool get isCompleted => this == ElementStatus.completed;
+
+  bool get isCanceled => this == ElementStatus.canceled;
+}
+
 class FilterData extends Equatable {
   final String name;
   final List<PaymentMethod> paymentMethods;
@@ -42,6 +54,7 @@ class FilterData extends Equatable {
   final bool isAllMonthsSelected;
   final SortBy? sortBy;
   final bool isSortAscending;
+  final List<ElementStatus> statuses;
 
   const FilterData({
     this.name = '',
@@ -49,6 +62,7 @@ class FilterData extends Equatable {
     this.specialistsIds = const <String>[],
     this.servicesIds = const <String>[],
     this.servicesPackageIds = const <String>[],
+    this.statuses = const <ElementStatus>[],
     this.startDate,
     this.endDate,
     this.sortBy,
@@ -66,6 +80,7 @@ class FilterData extends Equatable {
     DateTime? startDate,
     DateTime? endDate,
     SortBy? sortBy,
+    List<ElementStatus>? statuses,
     bool? isSortAscending,
     bool? isDateFilterFixed,
     bool? isAllMonthsSelected,
@@ -76,9 +91,10 @@ class FilterData extends Equatable {
         specialistsIds: specialistsIds ?? this.specialistsIds,
         servicesIds: servicesIds ?? this.servicesIds,
         servicesPackageIds: servicesPackageIds ?? this.servicesPackageIds,
-        startDate: startDate,
-        endDate: endDate,
+        startDate: startDate ?? this.startDate,
+        endDate: endDate ?? this.endDate,
         sortBy: sortBy ?? this.sortBy,
+        statuses: statuses ?? this.statuses,
         isSortAscending: isSortAscending ?? this.isSortAscending,
         isAllMonthsSelected: isAllMonthsSelected ?? this.isAllMonthsSelected,
         isDateFilterFixed: isDateFilterFixed ?? this.isDateFilterFixed,
@@ -90,6 +106,7 @@ class FilterData extends Equatable {
         specialistsIds: specialistsIds.toList(),
         servicesIds: servicesIds.toList(),
         servicesPackageIds: servicesPackageIds.toList(),
+        statuses: statuses.toList(),
         startDate: startDate,
         endDate: endDate,
         sortBy: sortBy,
@@ -109,12 +126,15 @@ class FilterData extends Equatable {
   void onSelectServicesGroup(String servicesPackageId) =>
       servicesPackageIds.onSelect(servicesPackageId);
 
+  void onSelectStatus(ElementStatus status) => statuses.onSelect(status);
+
   // Checking if the filter empty or not
   bool isEmpty() =>
       paymentMethods.isEmpty &&
       specialistsIds.isEmpty &&
       servicesIds.isEmpty &&
       servicesPackageIds.isEmpty &&
+      statuses.isEmpty &&
       sortBy == null &&
       startDate == null &&
       endDate == null;
@@ -124,6 +144,7 @@ class FilterData extends Equatable {
       specialistsIds.isNotEmpty ||
       servicesIds.isNotEmpty ||
       servicesPackageIds.isNotEmpty ||
+      statuses.isNotEmpty ||
       startDate != null ||
       endDate != null;
 
@@ -133,6 +154,7 @@ class FilterData extends Equatable {
     specialistsIds.clear();
     servicesIds.clear();
     servicesPackageIds.clear();
+    statuses.clear();
   }
 
   Map<String, dynamic> toMap() => <String, dynamic>{
@@ -141,6 +163,7 @@ class FilterData extends Equatable {
         'specialistsIds': specialistsIds,
         'servicesIds': servicesIds,
         'servicesPackageIds': servicesPackageIds,
+        'statuses': statuses,
         'startDate': startDate,
         'endDate': endDate,
         'sortBy': sortBy.toString(),
@@ -160,6 +183,9 @@ class FilterData extends Equatable {
         sortBy: SortBy.values.firstWhere(
           (SortBy e) => e.toString() == map['sortBy'],
         ),
+        statuses: ElementStatus.values
+            .where((ElementStatus e) => map['statuses'].contains(e.toString()))
+            .toList(),
         isSortAscending: map['isSortAscending'] as bool,
         isDateFilterFixed: map['isDateFilterFixed'] as bool,
         isAllMonthsSelected: map['isAllMonthsSelected'] as bool,
@@ -174,6 +200,7 @@ class FilterData extends Equatable {
         specialistsIds,
         servicesIds,
         servicesPackageIds,
+        statuses,
         startDate,
         endDate,
         sortBy,

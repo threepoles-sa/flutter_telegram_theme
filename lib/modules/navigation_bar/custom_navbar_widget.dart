@@ -36,6 +36,7 @@ class CustomSalonNavBarWidget extends StatelessWidget {
     final StackRouter appRouter = context.appRouter;
     const Color inactiveColor = kDarkWhiteColor;
     const Color activeColor = kPrimaryColor;
+    final bool isRtl = context.isRtl;
 
     final AppServices appServices = GetIt.I<AppServices>();
     final User user = appServices.user!;
@@ -135,7 +136,8 @@ class CustomSalonNavBarWidget extends StatelessWidget {
                   bottom: 4,
                   child: Container(
                     padding: const EdgeInsets.all(2),
-                    transform: Matrix4.translationValues(8.0, 0.0, 0.0),
+                    transform:
+                        Matrix4.translationValues(isRtl ? 8 : -8, 0.0, 0.0),
                     decoration: const BoxDecoration(
                       color: kWhiteColor,
                       shape: BoxShape.circle,

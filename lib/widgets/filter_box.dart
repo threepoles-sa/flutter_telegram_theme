@@ -6,7 +6,7 @@ class FilterBox extends StatelessWidget {
   final String title;
   final String? filteredValue;
   final bool isEnabled;
-  final Function()? onTab;
+  final Function()? onTap;
 
   final EdgeInsetsGeometry? margin;
 
@@ -14,7 +14,7 @@ class FilterBox extends StatelessWidget {
     required this.title,
     this.isEnabled = false,
     this.filteredValue,
-    this.onTab,
+    this.onTap,
     this.margin,
     super.key,
   });
@@ -33,7 +33,7 @@ class FilterBox extends StatelessWidget {
         ),
         child: GestureDetector(
           behavior: HitTestBehavior.opaque,
-          onTap: onTab,
+          onTap: onTap,
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.center,
             mainAxisAlignment: MainAxisAlignment.spaceBetween,

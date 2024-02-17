@@ -105,7 +105,7 @@ class PurchasesManagementView extends StatelessWidget {
                               FilterBox(
                                 title: LocaleKeys.sort.tr(),
                                 margin: filterBoxMargin,
-                                onTab: () {
+                                onTap: () {
                                   SortBy? sortBy = state.filterData.sortBy;
 
                                   CustomBottomSheet.show(
@@ -247,20 +247,8 @@ class PurchasesManagementView extends StatelessWidget {
                                                           .filterData.sortBy;
                                                     });
                                                   },
-                                                  style: elevatedButtonStyle
-                                                      ?.copyWith(
-                                                    side: MaterialStateProperty
-                                                        .all(
-                                                      const BorderSide(
-                                                        color: kWhiteColor300,
-                                                      ),
-                                                    ),
-                                                    backgroundColor:
-                                                        MaterialStateProperty
-                                                            .all(
-                                                      kWhiteColor,
-                                                    ),
-                                                  ),
+                                                  style:
+                                                      kElevatedOutlinedButtonTheme,
                                                   child: Text(
                                                     LocaleKeys.reset.tr(),
                                                     style: elevatedButtonStyle
@@ -291,7 +279,7 @@ class PurchasesManagementView extends StatelessWidget {
                               FilterBox(
                                 title: LocaleKeys.date.tr(),
                                 margin: filterBoxMargin,
-                                onTab: () {
+                                onTap: () {
                                   PickerDateRange? dateRange = PickerDateRange(
                                     state.filterData.startDate,
                                     state.filterData.endDate,
@@ -781,20 +769,8 @@ class PurchasesManagementView extends StatelessWidget {
                                                       curve: Curves.easeInOut,
                                                     );
                                                   },
-                                                  style: elevatedButtonStyle
-                                                      ?.copyWith(
-                                                    side: MaterialStateProperty
-                                                        .all(
-                                                      const BorderSide(
-                                                        color: kWhiteColor300,
-                                                      ),
-                                                    ),
-                                                    backgroundColor:
-                                                        MaterialStateProperty
-                                                            .all(
-                                                      kWhiteColor,
-                                                    ),
-                                                  ),
+                                                  style:
+                                                      kElevatedOutlinedButtonTheme,
                                                   child: Text(
                                                     LocaleKeys.reset.tr(),
                                                     style: elevatedButtonStyle
@@ -826,7 +802,7 @@ class PurchasesManagementView extends StatelessWidget {
                                 title: LocaleKeys.specialist.tr(),
                                 isEnabled: true,
                                 margin: filterBoxMargin,
-                                onTab: () {
+                                onTap: () {
                                   List<String> selectedSpecialistsIds =
                                       state.filterData.specialistsIds.toList();
 
@@ -934,20 +910,8 @@ class PurchasesManagementView extends StatelessWidget {
                                                               .specialistsIds;
                                                     });
                                                   },
-                                                  style: elevatedButtonStyle
-                                                      ?.copyWith(
-                                                    side: MaterialStateProperty
-                                                        .all(
-                                                      const BorderSide(
-                                                        color: kWhiteColor300,
-                                                      ),
-                                                    ),
-                                                    backgroundColor:
-                                                        MaterialStateProperty
-                                                            .all(
-                                                      kWhiteColor,
-                                                    ),
-                                                  ),
+                                                  style:
+                                                      kElevatedOutlinedButtonTheme,
                                                   child: Text(
                                                     LocaleKeys.reset.tr(),
                                                     style: elevatedButtonStyle
@@ -976,7 +940,7 @@ class PurchasesManagementView extends StatelessWidget {
                               FilterBox(
                                 title: LocaleKeys.payment_method.tr(),
                                 margin: filterBoxMargin,
-                                onTab: () {
+                                onTap: () {
                                   List<PaymentMethod> selectedPaymentMethods =
                                       state.filterData.paymentMethods.toList();
 
@@ -1084,20 +1048,8 @@ class PurchasesManagementView extends StatelessWidget {
                                                               .paymentMethods;
                                                     });
                                                   },
-                                                  style: elevatedButtonStyle
-                                                      ?.copyWith(
-                                                    side: MaterialStateProperty
-                                                        .all(
-                                                      const BorderSide(
-                                                        color: kWhiteColor300,
-                                                      ),
-                                                    ),
-                                                    backgroundColor:
-                                                        MaterialStateProperty
-                                                            .all(
-                                                      kWhiteColor,
-                                                    ),
-                                                  ),
+                                                  style:
+                                                      kElevatedOutlinedButtonTheme,
                                                   child: Text(
                                                     LocaleKeys.reset.tr(),
                                                     style: elevatedButtonStyle

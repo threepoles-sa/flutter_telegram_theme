@@ -239,7 +239,7 @@ class ApiBaseHelper {
       method.name,
       bindToScope: true,
       startTimestamp: DateTime.now(),
-      description: 'API request',
+      description: 'API request $endpoint',
     );
     try {
       final Response<Map<String, dynamic>> response = await _dio.request(
