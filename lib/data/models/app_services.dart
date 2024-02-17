@@ -1,4 +1,6 @@
+import 'package:get_it/get_it.dart';
 import 'package:salon_template/constants/app_strings.dart';
+import 'package:salon_template/data/base/api_base.dart';
 import 'package:salon_template/data/base/cache_base.dart';
 import 'package:salon_template/data/cache/app_settings_cache.dart';
 import 'package:salon_template/data/models/app_settings.dart';
@@ -209,9 +211,12 @@ class AppServicesImplementation extends AppServices {
   @override
   Future<void> signOut() async {
     // Remove old data
-    final CacheBase prefs = await CacheBase.getInstance();
-    await prefs.removeAllCacheData();
+    await GetIt.I<CacheBase>().removeAllCacheData();
 
+    // Remove token from ApiBaseHelper
+    GetIt.I<ApiBaseHelper>().removeToken();
+
+    // Clear user data
     user = null;
     salon = null;
   }
