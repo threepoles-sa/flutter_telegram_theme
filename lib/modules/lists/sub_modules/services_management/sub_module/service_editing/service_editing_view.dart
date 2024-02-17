@@ -47,7 +47,7 @@ class ServiceEditingView extends StatelessWidget {
     final AppServices appServices = GetIt.I<AppServices>();
 
     return Container(
-      decoration: kLinearGradientDecorationBrighter,
+      decoration: kLinearGradientDecoration,
       child: Scaffold(
         appBar: AppBar(
           title: Text(

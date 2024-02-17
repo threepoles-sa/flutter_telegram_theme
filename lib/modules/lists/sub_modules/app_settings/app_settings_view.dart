@@ -82,7 +82,7 @@ class AppSettingsView extends StatelessWidget {
         );
 
     return Container(
-      decoration: kLinearGradientDecorationBrighter,
+      decoration: kLinearGradientDecoration,
       child: Scaffold(
         appBar: AppBar(
           title: Text(

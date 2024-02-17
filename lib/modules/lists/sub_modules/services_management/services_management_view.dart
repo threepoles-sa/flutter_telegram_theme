@@ -132,7 +132,7 @@ class _ServicesManagementViewState extends State<ServicesManagementView>
         );
 
     return Container(
-      decoration: kLinearGradientDecorationBrighter,
+      decoration: kLinearGradientDecoration,
       child: BlocProvider<ServicesManagementCubit>(
         create: (BuildContext context) {
           final ServicesManagementCubit cubit = ServicesManagementCubit(

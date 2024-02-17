@@ -133,7 +133,7 @@ class _ReportsViewState extends State<ReportsView>
         );
 
     return Container(
-      decoration: kLinearGradientDecorationBrighter,
+      decoration: kLinearGradientDecoration,
       child: BlocProvider<ReportsCubit>(
         create: (_) {
           final ReportsCubit cubit = ReportsCubit();

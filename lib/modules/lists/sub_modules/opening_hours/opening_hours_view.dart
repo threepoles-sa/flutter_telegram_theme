@@ -46,7 +46,7 @@ class OpeningHoursView extends StatelessWidget {
     );
 
     return Container(
-      decoration: kLinearGradientDecorationBrighter,
+      decoration: kLinearGradientDecoration,
       child: Scaffold(
         appBar: AppBar(
           title: Text(LocaleKeys.opening_hours.tr()),

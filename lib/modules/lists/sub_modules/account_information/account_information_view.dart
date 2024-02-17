@@ -72,7 +72,7 @@ class AccountInformationView extends StatelessWidget {
     const EdgeInsets itemPadding = EdgeInsets.symmetric(vertical: 8);
 
     return Container(
-      decoration: kLinearGradientDecorationBrighter,
+      decoration: kLinearGradientDecoration,
       child: Scaffold(
         appBar: AppBar(
           title: Text(LocaleKeys.account_data.tr()),
