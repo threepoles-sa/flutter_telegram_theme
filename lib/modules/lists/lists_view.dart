@@ -10,12 +10,15 @@ import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/models/salon.dart';
 import 'package:salon_template/data/models/user.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
+import 'package:salon_template/helper/setup_salon_helper.dart';
 import 'package:salon_template/routes/app_router.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 @RoutePage()
 class ListsView extends StatelessWidget {
-  const ListsView({super.key});
+  const ListsView({
+    super.key,
+  });
 
   Widget getRowItem({
     required Function() onTap,
@@ -84,7 +87,26 @@ class ListsView extends StatelessWidget {
     final User user = appServices.user!;
     final Salon salon = appServices.salon!;
     final bool isUserSpecialist = user.isSpecialist;
-    final StackRouter router = context.router;
+    final StackRouter appRouter = context.appRouter;
+
+    // Check setup status
+    if (GetIt.I.isRegistered<SetupSalonHelper>()) {
+      final SetupSalonHelper setupSalonHelper = GetIt.I.get<SetupSalonHelper>();
+
+      if (setupSalonHelper.startSpecialistSetup) {
+        appRouter.push(
+          const SpecialistsManagementRoute(),
+        );
+      } else if (setupSalonHelper.startServicesSetup) {
+        appRouter.push(
+          const ServicesManagementRoute(),
+        );
+      } else if (setupSalonHelper.startOpeningHoursSetup) {
+        appRouter.push(
+          const OpeningHoursRoute(),
+        );
+      }
+    }
 
     return Container(
       decoration: kLinearGradientDecoration,
@@ -197,7 +219,7 @@ class ListsView extends StatelessWidget {
                 children: <Widget>[
                   // 6.1- Account information
                   getRowItem(
-                    onTap: () => router.push(
+                    onTap: () => appRouter.push(
                       AccountInformationRoute(
                         isUserSpecialist: isUserSpecialist,
                         salon: salon,
@@ -211,7 +233,8 @@ class ListsView extends StatelessWidget {
 
                   // 6.2- Purchase
                   getRowItem(
-                    onTap: () => router.push(const PurchasesManagementRoute()),
+                    onTap: () =>
+                        appRouter.push(const PurchasesManagementRoute()),
                     title: LocaleKeys.purchases.tr(),
                     textStyle: titleStyle,
                     icon: Icons.shopping_cart_outlined,
@@ -250,7 +273,7 @@ class ListsView extends StatelessWidget {
                 children: <Widget>[
                   // 8.1- App settings
                   getRowItem(
-                    onTap: () => router.push(const AppSettingsRoute()),
+                    onTap: () => appRouter.push(const AppSettingsRoute()),
                     title: LocaleKeys.app_settings.tr(),
                     textStyle: titleStyle,
                     icon: Icons.settings_outlined,
@@ -259,7 +282,7 @@ class ListsView extends StatelessWidget {
                   // 8.2- Specialists management
                   getRowItem(
                     onTap: () =>
-                        router.push(const SpecialistsManagementRoute()),
+                        appRouter.push(const SpecialistsManagementRoute()),
                     title: LocaleKeys.specialists.tr(),
                     textStyle: titleStyle,
                     icon: Icons.person_add_alt_1_outlined,
@@ -267,7 +290,8 @@ class ListsView extends StatelessWidget {
 
                   // 8.3- Services management
                   getRowItem(
-                    onTap: () => router.push(const ServicesManagementRoute()),
+                    onTap: () =>
+                        appRouter.push(const ServicesManagementRoute()),
                     title: LocaleKeys.services_and_packages.tr(),
                     textStyle: titleStyle,
                     icon: Icons.playlist_add,
@@ -275,7 +299,7 @@ class ListsView extends StatelessWidget {
 
                   // 8.4- Opening hours
                   getRowItem(
-                    onTap: () => router.push(const OpeningHoursRoute()),
+                    onTap: () => appRouter.push(const OpeningHoursRoute()),
                     title: LocaleKeys.opening_hours.tr(),
                     textStyle: titleStyle,
                     icon: Icons.access_time_outlined,
@@ -324,7 +348,7 @@ class ListsView extends StatelessWidget {
 
                   // 10.2- Switch account
                   getRowItem(
-                    onTap: () => router.push(const SwitchAccountRoute()),
+                    onTap: () => appRouter.push(const SwitchAccountRoute()),
                     title: LocaleKeys.switch_account.tr(),
                     textStyle: titleStyle,
                     icon: Icons.swap_horiz_outlined,
@@ -332,9 +356,9 @@ class ListsView extends StatelessWidget {
 
                   // 10.3- Logout
                   getRowItem(
-                    onTap: () async => router
+                    onTap: () async => appRouter
                         .replace(const LoginRoute())
-                        .then((value) => appServices.signOut()),
+                        .then((Object? value) => appServices.signOut()),
                     title: LocaleKeys.sign_out.tr(),
                     textStyle: titleStyle.copyWith(color: kRedColor),
                     icon: Icons.logout_outlined,

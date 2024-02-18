@@ -20,6 +20,7 @@ final class DeepLinks {
   static const String reservationDetails = 'reservation_details';
   static const String store = 'store';
   static const String reports = 'reports';
+  static const String listsBase = 'lists_base';
   static const String lists = 'lists';
   static const String accountInformation = 'account_information';
   static const String purchasesManagement = 'purchases_management';

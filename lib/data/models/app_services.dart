@@ -33,7 +33,9 @@ abstract class AppServices {
     const ServiceType(id: 'id6', arName: 'خدمة6', enName: 'service6'),
   ];
   late AppSettingsCache appSettingsCache;
-  AppSettings appSettings = AppSettings();
+  AppSettings appSettings = AppSettings(
+    isSpecialistsCompleted: false,
+  );
   UserPreferences userPreferences = const UserPreferences();
   Map<String, bool> salonSettings = <String, bool>{
     AppStrings.disableCustomerInfoInputKey: false,
@@ -56,6 +58,27 @@ abstract class AppServices {
 
   /// Signs out the current user.
   Future<void> signOut();
+
+  /// Update specialists setup status.
+  /// - [permanently] if true the status will be updated in the cache.
+  Future<void> updateSpecialistsSetupStatus({
+    bool isSpecialistsCompleted = true,
+    bool permanently = false,
+  });
+
+  /// Update services setup status.
+  /// - [permanently] if true the status will be updated in the cache.
+  Future<void> updateServicesSetupStatus({
+    bool isServicesCompleted = true,
+    bool permanently = false,
+  });
+
+  /// Update working hours setup status.
+  /// - [permanently] if true the status will be updated in the cache.
+  Future<void> updateWorkingHoursSetupStatus({
+    bool isWorkingHoursCompleted = true,
+    bool permanently = false,
+  });
 
   @override
   String toString() =>
@@ -227,7 +250,7 @@ class AppServicesImplementation extends AppServices {
     appSettings = newAppSettings;
 
     // Updating in cache
-    appSettingsCache.putAppSettings(appSettings);
+    await appSettingsCache.putAppSettings(appSettings);
   }
 
   @override
@@ -247,4 +270,47 @@ class AppServicesImplementation extends AppServices {
       // });
     }
   }
+
+  @override
+  Future<void> updateSpecialistsSetupStatus({
+    bool isSpecialistsCompleted = true,
+    bool permanently = false,
+  }) async {
+    appSettings =
+        appSettings.copyWith(isSpecialistsCompleted: isSpecialistsCompleted);
+
+    if (permanently) {
+      await updateAppSettings(appSettings);
+    }
+  }
+
+  @override
+  Future<void> updateServicesSetupStatus({
+    bool isServicesCompleted = true,
+    bool permanently = false,
+  }) async {
+    appSettings =
+        appSettings.copyWith(isServicesCompleted: isServicesCompleted);
+
+    if (permanently) {
+      await updateAppSettings(appSettings);
+    }
+  }
+
+  @override
+  Future<void> updateWorkingHoursSetupStatus({
+    bool isWorkingHoursCompleted = true,
+    bool permanently = false,
+  }) async {
+    appSettings =
+        appSettings.copyWith(isWorkingHoursCompleted: isWorkingHoursCompleted);
+
+    if (permanently) {
+      await updateAppSettings(appSettings);
+    }
+  }
+
+  @override
+  String toString() =>
+      'AppServices{user: $user, currentSalon: $salon, stageServices: $stageServices, appSettingsCache: $appSettingsCache, appSettings: $appSettings, userPreferences: $userPreferences, salonSettings: $salonSettings}';
 }

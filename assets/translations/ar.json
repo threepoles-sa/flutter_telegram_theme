@@ -641,5 +641,8 @@
   "you_can_sign_in_with_your_bio_either_in_switch_account_or_quick_login": "يمكنك تسجيل الدخول باستخدام البصمة سواء في تبديل الحساب أو تسجيل الدخول السريع",
   "the_way_to_arrange_services_packages_in_the_app": "طريقة ترتيب الخدمات والباقات في التطبيق",
   "salon_manager": "مدير الصالون",
-  "yes_exit": "نعم, خروج"
+  "yes_exit": "نعم, خروج",
+  "complete_your_data": "أكمل بياناتك",
+  "complete_your_data_to_improve_your_experience": "أكمل البيانات لتحسين تجربتك والاستفادة من خدماتنا",
+  "completing": "إستكمال"
 }

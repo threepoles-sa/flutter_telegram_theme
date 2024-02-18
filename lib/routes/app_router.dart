@@ -104,6 +104,7 @@ class AppRouter extends _$AppRouter {
                 CheckDataGuard(),
               ],
               children: <AutoRoute>[
+                // Main Reservation Management View
                 AutoRoute(
                   page: ReservationManagementRoute.page,
                   initial: true,
@@ -156,11 +157,12 @@ class AppRouter extends _$AppRouter {
             // Lists
             AutoRoute(
               page: ListsViewBaseRoute.page,
-              path: DeepLinks.lists,
+              path: DeepLinks.listsBase,
               guards: <AutoRouteGuard>[CheckDataGuard()],
               children: <AutoRoute>[
                 AutoRoute(
                   page: ListsRoute.page,
+                  path: DeepLinks.lists,
                   initial: true,
                   guards: <AutoRouteGuard>[CheckDataGuard()],
                 ),

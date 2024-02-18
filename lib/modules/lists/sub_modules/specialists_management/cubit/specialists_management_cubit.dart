@@ -17,10 +17,12 @@ class SpecialistsManagementCubit extends Cubit<SpecialistsManagementState> {
   final UserRepository _userRepository;
 
   SpecialistsManagementCubit(
-    this._userRepository,
-  ) : super(
-          const SpecialistsManagementState(
-            moduleStatus: RequestStatus.loading,
+    this._userRepository, {
+    required bool isSetup,
+  }) : super(
+          SpecialistsManagementState(
+            moduleStatus:
+                isSetup ? RequestStatus.initial : RequestStatus.loading,
           ),
         );
 

@@ -4,11 +4,11 @@ import 'package:salon_template/data/cache/app_settings_cache.dart';
 import 'package:salon_template/data/extensions/services_list_x.dart';
 import 'package:salon_template/data/extensions/services_packages_list_x.dart';
 import 'package:salon_template/data/models/app_services.dart';
-import 'package:salon_template/data/models/app_settings.dart';
 import 'package:salon_template/data/models/request_status.dart';
 import 'package:salon_template/data/models/service.dart';
 import 'package:salon_template/data/models/service_type.dart';
 import 'package:salon_template/data/models/services_package.dart';
+import 'package:salon_template/data/models/user_preferences.dart';
 import 'package:salon_template/data/repositories/services_repository.dart';
 
 part 'services_management_state.dart';
@@ -70,16 +70,16 @@ class ServicesManagementCubit extends Cubit<ServicesManagementState> {
     final Service service = newSelectedServices.removeAt(oldIndex);
     newSelectedServices.insert(index, service);
 
-    final AppSettings newAppSettings = appServices.appSettings
+    final UserPreferences newAppSettings = appServices.userPreferences
         .copyWith(serviceOrder: newSelectedServices.getOrderMap());
 
     emit(state.copyWith(selectedServices: newSelectedServices));
 
     // Update current app settings
-    appServices.appSettings = newAppSettings;
+    appServices.userPreferences = newAppSettings;
 
     // Save new setting to cache
-    await appSettingsCache.putAppSettings(newAppSettings);
+    await appSettingsCache.putUserPreferences(newAppSettings);
 
     // Save new arrangement in the Firestore if the user is the owner
     // if (!isUserSpecialist) {
@@ -97,17 +97,17 @@ class ServicesManagementCubit extends Cubit<ServicesManagementState> {
         newSelectedServicePackages.removeAt(oldIndex);
     newSelectedServicePackages.insert(index, servicePackage);
 
-    final AppSettings newAppSettings = appServices.appSettings.copyWith(
+    final UserPreferences newAppSettings = appServices.userPreferences.copyWith(
       servicePackageOrder: newSelectedServicePackages.getOrderMap(),
     );
 
     emit(state.copyWith(selectedServicePackages: newSelectedServicePackages));
 
     // Update current app settings
-    appServices.appSettings = newAppSettings;
+    appServices.userPreferences = newAppSettings;
 
     // Save new setting to cache
-    await appSettingsCache.putAppSettings(newAppSettings);
+    await appSettingsCache.putUserPreferences(newAppSettings);
 
     // Save new arrangement in the Firestore if the user is the owner
     // if (!isUserSpecialist) {

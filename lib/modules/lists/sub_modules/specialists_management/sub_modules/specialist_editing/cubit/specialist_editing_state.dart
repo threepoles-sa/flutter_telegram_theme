@@ -46,7 +46,10 @@ class SpecialistEditingState extends Equatable {
     this.currentFocusNode,
     this.isSupervisor = false,
     this.national,
-  }) : isFormValid = isEmailValid&&isNameValid && isPhoneNumberValid && isPasswordValid;
+  }) : isFormValid = isEmailValid &&
+            isNameValid &&
+            isPhoneNumberValid &&
+            isPasswordValid;
 
   SpecialistEditingState copyWith({
     RequestStatus? requestStatus,

@@ -41,7 +41,8 @@ class AppSettingsCache {
         appSettings.toMap(),
       );
 
-  AppSettings getUserPreferences({String? userId}) => AppSettings.fromMap(
+  UserPreferences getUserPreferences({String? userId}) =>
+      UserPreferences.fromMap(
         _cacheBase.getMap('${userId ?? _userId}-user_preferences'),
       );
 
@@ -51,7 +52,7 @@ class AppSettingsCache {
   }) async =>
       _cacheBase.putMap(
         '${userId ?? _userId}-user_preferences',
-        userPreferences.toJson(),
+        userPreferences.toMap(),
       );
 
   AuthSettings? get getAuthSettings {

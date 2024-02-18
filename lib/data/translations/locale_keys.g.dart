@@ -711,4 +711,8 @@ abstract class LocaleKeys {
       'the_way_to_arrange_services_packages_in_the_app';
   static const salon_manager = 'salon_manager';
   static const yes_exit = 'yes_exit';
+  static const complete_your_data = 'complete_your_data';
+  static const complete_your_data_to_improve_your_experience =
+      'complete_your_data_to_improve_your_experience';
+  static const completing = 'completing';
 }

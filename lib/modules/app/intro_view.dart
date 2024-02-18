@@ -10,6 +10,7 @@ import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/global.dart';
+import 'package:salon_template/helper/setup_salon_helper.dart';
 import 'package:salon_template/routes/app_router.dart';
 
 @RoutePage()
@@ -45,6 +46,8 @@ class _IntroViewState extends State<IntroView> {
         // These classes are used by the Repository class.
         final ApiBaseHelper apiBaseHelper = await ApiBaseHelper.instance();
         final CacheBase cacheBase = await CacheBase.getInstance();
+        final AppServicesImplementation appServices =
+            AppServicesImplementation(cacheBase);
 
         // Set up singleton instance of
         // [ApiBaseHelper], [CacheBase], and [AppServices].
@@ -55,8 +58,18 @@ class _IntroViewState extends State<IntroView> {
           cacheBase,
         );
         GetIt.I.registerSingleton<AppServices>(
-          AppServicesImplementation(cacheBase),
+          appServices,
         );
+
+        // Register the setup helper if the user is a salon owner, and the setup is not completed.
+        if (!(appServices.user?.isSpecialist ?? true) &&
+            (!appServices.appSettings.isSpecialistsCompleted ||
+                !appServices.appSettings.isServicesCompleted ||
+                !appServices.appSettings.isWorkingHoursCompleted)) {
+          GetIt.I.registerSingleton<SetupSalonHelper>(
+            SetupSalonHelperImpl(),
+          );
+        }
 
         await GetIt.I.allReady();
       }

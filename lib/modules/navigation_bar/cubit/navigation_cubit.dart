@@ -23,6 +23,18 @@ class NavigationCubit extends Cubit<NavigationState> {
     emit(state.copyWith(currentPage: page));
   }
 
+  void updateSpecialistSetupStatus(bool status) {
+    emit(state.copyWith(isSpecialistsCompleted: status));
+  }
+
+  void updateServicesSetupStatus(bool status) {
+    emit(state.copyWith(isServicesCompleted: status));
+  }
+
+  void updateOpeningHoursSetupStatus(bool status) {
+    emit(state.copyWith(isWorkingHoursCompleted: status));
+  }
+
   bool onPop({
     required BuildContext context,
     required int page,

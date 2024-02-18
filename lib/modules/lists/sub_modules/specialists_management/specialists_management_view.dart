@@ -29,7 +29,7 @@ class SpecialistsManagementView extends StatelessWidget {
     final StackRouter appRouter = context.appRouter;
     final AppServices appServices = GetIt.I<AppServices>();
     final User currentUser = appServices.user!;
-    // final EasyRefreshController easyRefreshController = EasyRefreshController();
+    final bool isSetup = !appServices.appSettings.isSpecialistsCompleted;
 
     return Container(
       decoration: kLinearGradientDecoration,
@@ -47,6 +47,7 @@ class SpecialistsManagementView extends StatelessWidget {
               isUserSpecialist: currentUser.isSpecialist,
               apiBaseHelper: GetIt.I.get<ApiBaseHelper>(),
             ),
+            isSetup: isSetup,
           ),
           child: Stack(
             children: <Widget>[
@@ -99,7 +100,7 @@ class SpecialistsManagementView extends StatelessWidget {
                             SpecialistsManagementState state,
                           ) =>
                               EasyRefresh(
-                            refreshOnStart: true,
+                            refreshOnStart: !isSetup,
                             onRefresh: () async => context
                                 .read<SpecialistsManagementCubit>()
                                 .getAllSpecialists(),

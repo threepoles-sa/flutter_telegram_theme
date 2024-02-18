@@ -12,6 +12,7 @@ import 'package:salon_template/data/extensions/list_extension.dart';
 import 'package:salon_template/data/extensions/services_list_x.dart';
 import 'package:salon_template/data/extensions/services_packages_list_x.dart';
 import 'package:salon_template/data/models/app_services.dart';
+import 'package:salon_template/data/models/app_settings.dart';
 import 'package:salon_template/data/models/filter_data.dart';
 import 'package:salon_template/data/models/reservation.dart';
 import 'package:salon_template/data/models/service.dart';
@@ -20,7 +21,9 @@ import 'package:salon_template/data/models/user.dart';
 import 'package:salon_template/data/repositories/reservation_repository.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
+import 'package:salon_template/global.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
+import 'package:salon_template/helper/setup_salon_helper.dart';
 import 'package:salon_template/modules/new_reservation/widgets/service_list_tile.dart';
 import 'package:salon_template/modules/reservation_management/cubit/reservation_management_cubit.dart';
 import 'package:salon_template/routes/app_router.dart';
@@ -32,21 +35,71 @@ import 'package:salon_template/widgets/toggle_option.dart';
 import 'package:syncfusion_flutter_datepicker/datepicker.dart';
 
 @RoutePage()
-class ReservationManagementView extends StatelessWidget {
+class ReservationManagementView extends StatefulWidget {
   const ReservationManagementView({super.key});
+
+  @override
+  State<ReservationManagementView> createState() =>
+      _ReservationManagementViewState();
+}
+
+class _ReservationManagementViewState extends State<ReservationManagementView> {
+  // bool isInitialized = false;
+
+  final AppServices appServices = GetIt.I<AppServices>();
+  late final AppSettings appSettings = appServices.appSettings;
+
+  @override
+  void initState() {
+    super.initState();
+
+    WidgetsBinding.instance.addPostFrameCallback(
+      (_) {
+        // Execute callback if page is mounted
+        if (mounted) {
+          // isInitialized = true;
+          // if (isInitialized) {
+          logger.i('mounted');
+          if (GetIt.I.isRegistered<SetupSalonHelper>()) {
+            GetIt.I.get<SetupSalonHelper>().checkSetup(
+                  context: context,
+                  isSpecialistsCompleted:
+                      appServices.appSettings.isSpecialistsCompleted,
+                  isServicesCompleted:
+                      appServices.appSettings.isServicesCompleted,
+                  isWorkingHoursCompleted:
+                      appServices.appSettings.isWorkingHoursCompleted,
+                  onCompleteSetup: () {
+                    AutoTabsRouter.of(context).setActiveIndex(3);
+                    // appRouter.push(
+                    //   const SpecialistsManagementRoute(),
+                    // );
+
+                    // logger.i(SpecialistsManagementRoute().routeName);
+                    // SpecialistsManagementRoute().push(context);
+                    // context.appRouter.pushNamed(
+                    //   '${DeepLinks.navigationBar}/${DeepLinks.listsBase}/${DeepLinks.lists}/${DeepLinks.specialistsManagement}',
+                    //   includePrefixMatches: true,
+                    // );
+                  },
+                );
+          }
+          // }
+        }
+      },
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
     final TextTheme textTheme = context.textTheme;
     final Size size = context.mediaQuery.size;
     final String languageCode = context.languageCode;
-    final AppServices appServices = GetIt.I<AppServices>();
     const EdgeInsetsGeometry filterBoxMargin =
         EdgeInsets.symmetric(horizontal: 4);
     final StackRouter appRouter = context.appRouter;
     final ButtonStyle? elevatedButtonStyle =
         context.appTheme.elevatedButtonTheme.style;
-
     return Container(
       decoration: kLinearGradientDecoration,
       child: Scaffold(
@@ -56,20 +109,24 @@ class ReservationManagementView extends StatelessWidget {
           ),
         ),
         body: BlocProvider<ReservationManagementCubit>(
-          create: (BuildContext context) => ReservationManagementCubit(
-            ReservationRepository(
-              apiBaseHelper: GetIt.I<ApiBaseHelper>(),
-              salonId: appServices.salon?.id,
-              isUserSpecialist: appServices.user?.isSpecialist ?? true,
-              userId: appServices.user?.id ?? '0',
-            ),
-            UserRepository(
-              apiBaseHelper: GetIt.I<ApiBaseHelper>(),
-              salonId: appServices.salon?.id,
-              isUserSpecialist: appServices.user?.isSpecialist ?? true,
-              userId: appServices.user?.id ?? '0',
-            ),
-          ),
+          create: (BuildContext context) {
+            final ReservationManagementCubit cubit = ReservationManagementCubit(
+              ReservationRepository(
+                apiBaseHelper: GetIt.I<ApiBaseHelper>(),
+                salonId: appServices.salon?.id,
+                isUserSpecialist: appServices.user?.isSpecialist ?? true,
+                userId: appServices.user?.id ?? '0',
+              ),
+              UserRepository(
+                apiBaseHelper: GetIt.I<ApiBaseHelper>(),
+                salonId: appServices.salon?.id,
+                isUserSpecialist: appServices.user?.isSpecialist ?? true,
+                userId: appServices.user?.id ?? '0',
+              ),
+            );
+
+            return cubit;
+          },
           child: BlocBuilder<ReservationManagementCubit,
               ReservationManagementState>(
             buildWhen: (

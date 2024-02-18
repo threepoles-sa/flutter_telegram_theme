@@ -78,7 +78,7 @@ class AppSettingsCubit extends Cubit<AppSettingsState> {
   void updateServicesOrderOption(ServicesOrderOption servicesOrderOption) {
     emit(
       state.copyWith(
-        appSettings: state.appSettings.copyWith(
+        userPreferences: state.userPreferences.copyWith(
           servicesOrderOption: servicesOrderOption,
         ),
       ),
@@ -135,7 +135,7 @@ class AppSettingsCubit extends Cubit<AppSettingsState> {
 
   /// Submit the changes.
   /// There are three things to do:
-  /// 1. Update the [AppSettings] in the [AppServices].
+  /// 1. Update the [UserPreferences] in the [AppServices].
   /// 2. Update the [UserPreferences] in the [AppServices].
   /// 3. Update Salon setting in the [AppServices] & [SalonRepository].
   Future<void> submit({required BuildContext context}) async {

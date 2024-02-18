@@ -1,6 +1,6 @@
-import 'package:salon_template/data/models/app_settings.dart';
 import 'package:salon_template/data/models/app_settings_enumerate.dart';
 import 'package:salon_template/data/models/services_package.dart';
+import 'package:salon_template/data/models/user_preferences.dart';
 
 extension ServicesPackagesX on List<ServicesPackage> {
   /// This method is responsible to add a services package if it does not exist, and removing it if exists before.
@@ -22,16 +22,16 @@ extension ServicesPackagesX on List<ServicesPackage> {
 
   /// Sorting service based on most order.
   /// If the service order equals 0 the sort will based on saved order on the database.
-  List<ServicesPackage> customSort(AppSettings appSettings) {
-    if (appSettings.servicesOrderOption == ServicesOrderOption.custom) {
-      if (appSettings.servicePackageOrder.isEmpty) {
+  List<ServicesPackage> customSort(UserPreferences userPreferences) {
+    if (userPreferences.servicesOrderOption == ServicesOrderOption.custom) {
+      if (userPreferences.servicePackageOrder.isEmpty) {
         // Sorting based on the salon services arrangement saved on the database
         sort((ServicesPackage a, ServicesPackage b) => a.order - b.order);
       } else {
         // Sorting based on the saved arrangement in local storage
         sort((ServicesPackage a, ServicesPackage b) {
-          final int aOrder = appSettings.servicePackageOrder[a.id] ?? 0;
-          final int bOrder = appSettings.servicePackageOrder[b.id] ?? 0;
+          final int aOrder = userPreferences.servicePackageOrder[a.id] ?? 0;
+          final int bOrder = userPreferences.servicePackageOrder[b.id] ?? 0;
 
           return aOrder - bOrder;
         });

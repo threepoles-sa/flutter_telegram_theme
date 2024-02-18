@@ -13,12 +13,12 @@ import 'package:salon_template/data/cache/app_settings_cache.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/extensions/double_x.dart';
 import 'package:salon_template/data/models/app_services.dart';
-import 'package:salon_template/data/models/app_settings.dart';
 import 'package:salon_template/data/models/app_settings_enumerate.dart';
 import 'package:salon_template/data/models/salon.dart';
 import 'package:salon_template/data/models/service.dart';
 import 'package:salon_template/data/models/service_type.dart';
 import 'package:salon_template/data/models/services_package.dart';
+import 'package:salon_template/data/models/user_preferences.dart';
 import 'package:salon_template/data/repositories/services_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/global.dart';
@@ -74,7 +74,7 @@ class _ServicesManagementViewState extends State<ServicesManagementView>
     final Size size = MediaQuery.of(context).size;
     final StackRouter appRouter = context.appRouter;
     final AppServices appServices = GetIt.I<AppServices>();
-    final AppSettings appSettings = appServices.appSettings;
+    final UserPreferences userPreferences = appServices.userPreferences;
     final Salon salon = appServices.salon!;
     final List<ServiceType> availableServiceTypes = appServices.stageServices;
     const EdgeInsets cardPadding =
@@ -468,7 +468,7 @@ class _ServicesManagementViewState extends State<ServicesManagementView>
                                                   mainAxisSize:
                                                       MainAxisSize.min,
                                                   children: <Widget>[
-                                                    if (appSettings
+                                                    if (userPreferences
                                                             .servicesOrderOption ==
                                                         ServicesOrderOption
                                                             .custom)
@@ -653,7 +653,7 @@ class _ServicesManagementViewState extends State<ServicesManagementView>
                                                           servicePackage.id,
                                                         ),
                                                         children: <Widget>[
-                                                          if (appSettings
+                                                          if (userPreferences
                                                                   .servicesOrderOption ==
                                                               ServicesOrderOption
                                                                   .custom)

@@ -1,6 +1,6 @@
-import 'package:salon_template/data/models/app_settings.dart';
 import 'package:salon_template/data/models/app_settings_enumerate.dart';
 import 'package:salon_template/data/models/service.dart';
+import 'package:salon_template/data/models/user_preferences.dart';
 
 extension ServicesListX on List<Service> {
   /// Check if the list contains the [service].
@@ -28,16 +28,16 @@ extension ServicesListX on List<Service> {
   /// If the [ServicesOrderOption] is not [ServicesOrderOption.custom], sort the list based on the order count.
   /// If the [ServicesOrderOption] is [ServicesOrderOption.mostSelling], sort the list in descending order of order count.
   ///
-  List<Service> customSort(AppSettings appSettings) {
-    if (appSettings.servicesOrderOption == ServicesOrderOption.custom) {
-      if (appSettings.serviceOrder.isEmpty) {
+  List<Service> customSort(UserPreferences userPreferences) {
+    if (userPreferences.servicesOrderOption == ServicesOrderOption.custom) {
+      if (userPreferences.serviceOrder.isEmpty) {
         // Sorting based on the salon services arrangement saved on the database
         sort((Service a, Service b) => a.order - b.order);
       } else {
         // Sorting based on the saved arrangement in local storage
         sort((Service a, Service b) {
-          final int aOrder = appSettings.serviceOrder[a.id] ?? 0;
-          final int bOrder = appSettings.serviceOrder[b.id] ?? 0;
+          final int aOrder = userPreferences.serviceOrder[a.id] ?? 0;
+          final int bOrder = userPreferences.serviceOrder[b.id] ?? 0;
 
           return aOrder - bOrder;
         });

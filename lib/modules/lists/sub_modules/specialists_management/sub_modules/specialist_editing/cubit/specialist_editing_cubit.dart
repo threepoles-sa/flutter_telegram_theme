@@ -4,12 +4,15 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:get_it/get_it.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/extensions/string_extension.dart';
 import 'package:salon_template/data/models/abstracts/abstract_repository.dart';
+import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/models/request_status.dart';
 import 'package:salon_template/data/models/user.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
+import 'package:salon_template/helper/setup_salon_helper.dart';
 
 part 'specialist_editing_state.dart';
 
@@ -152,14 +155,31 @@ class SpecialistEditingCubit extends Cubit<SpecialistEditingState> {
     PlatformFile? image,
   }) async {
     emit(state.copyWith(requestStatus: RequestStatus.loading));
+
     try {
-      return specialist;
-      await _userRepository.createUser(specialist).then(
+      return await _userRepository.createUser(specialist).then(
             (Either<ApiException, void> value) => value.fold(
               (ApiException l) {
                 emit(state.copyWith(requestStatus: RequestStatus.failure));
+                context.showErrorSnackBar(message: l.message);
+                return null;
               },
-              (r) => emit(state.copyWith(requestStatus: RequestStatus.success)),
+              (r) async {
+                // Update setup data
+                if (GetIt.I.isRegistered<SetupSalonHelper>()) {
+                  GetIt.I<SetupSalonHelper>()
+                      .updateSpecialistSetupStatus(false);
+
+                  // Update locla data
+                  await GetIt.I<AppServices>().updateSpecialistsSetupStatus(
+                    isSpecialistsCompleted: true,
+                    permanently: true,
+                  );
+                }
+
+                emit(state.copyWith(requestStatus: RequestStatus.success));
+                return specialist;
+              },
             ),
           );
     } catch (e) {

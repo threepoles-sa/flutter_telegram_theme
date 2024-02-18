@@ -8,9 +8,14 @@ import 'package:salon_template/modules/navigation_bar/custom_navbar_widget.dart'
 import 'package:salon_template/routes/app_router.dart';
 
 @RoutePage()
-class NavigationBarView extends StatelessWidget {
+class NavigationBarView extends StatefulWidget {
   const NavigationBarView({super.key});
 
+  @override
+  State<NavigationBarView> createState() => _NavigationBarViewState();
+}
+
+class _NavigationBarViewState extends State<NavigationBarView> {
   @override
   Widget build(BuildContext context) => BlocProvider<NavigationCubit>(
         create: (BuildContext context) => NavigationCubit(),
@@ -39,10 +44,7 @@ class NavigationBarView extends StatelessWidget {
                         page: tabsRouter.pageCount,
                       ),
               child: Scaffold(
-                body: BlocBuilder<NavigationCubit, NavigationState>(
-                  builder: (BuildContext context, NavigationState state) =>
-                      child,
-                ),
+                body: child,
                 bottomNavigationBar: Theme(
                   data: context.appTheme.copyWith(
                     splashColor: kTransparent,

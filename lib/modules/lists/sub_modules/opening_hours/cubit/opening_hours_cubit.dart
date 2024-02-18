@@ -4,7 +4,9 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:geocoding/geocoding.dart';
+import 'package:get_it/get_it.dart';
 import 'package:salon_template/data/extensions/date_time_x.dart';
+import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/models/period.dart';
 import 'package:salon_template/data/models/place_geometry.dart';
 import 'package:salon_template/data/models/request_status.dart';
@@ -13,6 +15,7 @@ import 'package:salon_template/data/repositories/error_handler/api_exceptions.da
 import 'package:salon_template/data/repositories/salon_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/custom_snack_bar.dart';
+import 'package:salon_template/helper/setup_salon_helper.dart';
 
 part 'opening_hours_state.dart';
 
@@ -286,6 +289,16 @@ class OpeningHoursCubit extends Cubit<OpeningHoursState> {
                 message: l.message,
               );
             }, (r) {
+              // Update setup data
+              if (GetIt.I.isRegistered<SetupSalonHelper>()) {
+                GetIt.I<SetupSalonHelper>().updateSpecialistSetupStatus(false);
+
+                // Update locla data
+                GetIt.I<AppServices>().updateWorkingHoursSetupStatus(
+                  isWorkingHoursCompleted: true,
+                  permanently: true,
+                );
+              }
               emit(state.copyWith(requestStatus: RequestStatus.success));
               CustomSnackBar.successful(
                 context,

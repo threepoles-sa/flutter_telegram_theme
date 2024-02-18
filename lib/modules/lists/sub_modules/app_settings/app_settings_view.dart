@@ -279,22 +279,22 @@ class AppSettingsView extends StatelessWidget {
                                       );
                                 },
                                 isSelected: <bool>[
-                                  state.appSettings.servicesOrderOption
+                                  state.userPreferences.servicesOrderOption
                                       .isMostSelling,
-                                  state
-                                      .appSettings.servicesOrderOption.isCustom,
+                                  state.userPreferences.servicesOrderOption
+                                      .isCustom,
                                 ],
                                 children: <Widget>[
                                   ToggleOption(
                                     title: LocaleKeys.most_selling.tr(),
                                     minWidth: 100.0,
-                                    isSelected: state.appSettings
+                                    isSelected: state.userPreferences
                                         .servicesOrderOption.isMostSelling,
                                   ),
                                   ToggleOption(
                                     title: LocaleKeys.custom.tr(),
                                     minWidth: 100.0,
-                                    isSelected: state.appSettings
+                                    isSelected: state.userPreferences
                                         .servicesOrderOption.isCustom,
                                   ),
                                 ],
