@@ -3,6 +3,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 import 'package:package_info_plus/package_info_plus.dart';
+import 'package:platform_device_id_v3/platform_device_id.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/base/api_base.dart';
 import 'package:salon_template/data/base/cache_base.dart';
@@ -70,6 +71,9 @@ class _IntroViewState extends State<IntroView> {
             SetupSalonHelperImpl(),
           );
         }
+
+        // await PlatformDeviceId.getDeviceId
+        //     .then((String? value) => logger.i('Device ID: $value'));
 
         await GetIt.I.allReady();
       }
