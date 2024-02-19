@@ -46,6 +46,7 @@ class CustomBottomSheet {
     Color? backgroundColor,
     bool? isScrollControlled,
     double? height,
+    EdgeInsetsGeometry? margin,
   }) async {
     const EdgeInsets actionPadding = EdgeInsets.symmetric(
       horizontal: 0,
@@ -65,12 +66,13 @@ class CustomBottomSheet {
       isScrollControlled: true,
       routeSettings: settings,
       builder: (BuildContext context) => Container(
-        margin: EdgeInsets.fromLTRB(
-          0,
-          8,
-          0,
-          mediaQuery.viewInsets.bottom,
-        ),
+        margin: margin ??
+            EdgeInsets.fromLTRB(
+              0,
+              8,
+              0,
+              mediaQuery.viewInsets.bottom,
+            ),
         padding: sheetPadding,
         decoration: const BoxDecoration(
           color: Colors.white,

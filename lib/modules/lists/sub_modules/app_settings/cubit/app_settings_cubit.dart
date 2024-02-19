@@ -9,6 +9,7 @@ import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/models/app_settings.dart';
 import 'package:salon_template/data/models/app_settings_enumerate.dart';
+import 'package:salon_template/data/models/auth_settings.dart';
 import 'package:salon_template/data/models/request_status.dart';
 import 'package:salon_template/data/models/salon.dart';
 import 'package:salon_template/data/models/user.dart';
@@ -33,6 +34,7 @@ class AppSettingsCubit extends Cubit<AppSettingsState> {
     required User user,
     required AppSettingsCache appSettingsCache,
     required SalonRepository salonRepository,
+    AuthSettings? authSettings,
   })  : _salonRepository = salonRepository,
         super(
           AppSettingsState(
@@ -40,6 +42,17 @@ class AppSettingsCubit extends Cubit<AppSettingsState> {
             salon: salon,
             userPreferences: userPreferences,
             user: user,
+            authSettings: authSettings ??
+                AuthSettings(
+                  userId: user.id ?? '',
+                  salonId: salon.id ?? '',
+                  isUserSpecialist: false,
+                  isMainAccountLogged: false,
+                  isMainAccountSpecialist: false,
+                  isQuickLoginEnable: false,
+                  isOtherAccountsLogged: false,
+                  switchedAccountId: '',
+                ),
           ),
         );
 
@@ -93,13 +106,24 @@ class AppSettingsCubit extends Cubit<AppSettingsState> {
         ),
       );
 
-  void updateQuickLoginStatus(bool status) => emit(
-        state.copyWith(
-          user: state.user.copyWith(
-            canQuickLogin: status,
-          ),
-        ),
-      );
+  void updateQuickLoginStatus(bool status) {
+    logger.i('Before: ${state.authSettings}');
+
+    final AuthSettings authSettings = AuthSettings.fromJson(
+      state.authSettings.toJson(),
+    );
+
+    authSettings.quickLoginUserId = status ? state.user.id : null;
+    authSettings.isQuickLoginEnable = status;
+
+    logger.i('After: $authSettings');
+
+    emit(
+      state.copyWith(
+        authSettings: authSettings,
+      ),
+    );
+  }
 
   void updateLanguage(String language) => emit(
         state.copyWith(
@@ -159,15 +183,19 @@ class AppSettingsCubit extends Cubit<AppSettingsState> {
       if (appServices.userPreferences.extraFontSize !=
           state.userPreferences.extraFontSize) {}
 
-      // Update the [AppSettings], if there is any change.
-      if (appServices.appSettings != state.appSettings) {
-        await appServices.updateAppSettings(state.appSettings);
-      }
+      await Future.wait(<Future<void>>[
+        // Update the [AppSettings], if there is any change.
+        if (appServices.appSettings != state.appSettings)
+          appServices.updateAppSettings(state.appSettings),
 
-      // Update the [UserPreferences], if there is any change.
-      if (appServices.userPreferences != state.userPreferences) {
-        await appServices.updateUserPreferences(state.userPreferences);
-      }
+        // Update the [UserPreferences], if there is any change.
+        if (appServices.userPreferences != state.userPreferences)
+          appServices.updateUserPreferences(state.userPreferences),
+
+        // Update the [AuthSettings], if there is any change.
+        if (appServices.authSettings != state.authSettings)
+          appServices.updateAuthSettings(state.authSettings),
+      ]);
 
       // Update the [Salon] setting, if there is any change.
       // if (appServices.salon != state.salon) {

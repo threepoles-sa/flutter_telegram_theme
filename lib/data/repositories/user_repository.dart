@@ -270,6 +270,46 @@ class UserRepository extends AbstractRepository {
     }
   }
 
+  /// Get user by phone number.
+  /// - [phoneNumber] is the phone number of the user to be fetched.
+  /// - [isSpecialist] is the type of the user to be fetched.
+  Future<Either<ApiException, User>> getUserByPhoneNumber({
+    required String phoneNumber,
+    bool isSpecialist = true,
+  }) async {
+    try {
+      final Map<String, dynamic> response = await apiBaseHelper.get(
+        userEndpoint,
+        queryParameters: <String, dynamic>{
+          'phone_number': phoneNumber,
+          'type': isSpecialist ? 'specialist' : 'admin',
+        },
+      ).then(
+        (Response<Map<String, dynamic>> value) =>
+            value.data ?? <String, dynamic>{},
+      );
+
+      if (response['data'] != null) {
+        return Right<ApiException, User>(
+          User.fromJson(response['data']),
+        );
+      } else {
+        return Left<ApiException, User>(
+          UnknownException(
+            message: 'No user found with phone number $phoneNumber',
+            url: userEndpoint,
+          ),
+        );
+      }
+    } on ApiException catch (error) {
+      return Left<ApiException, User>(error);
+    } catch (error) {
+      return Left<ApiException, User>(
+        UnknownException(message: error.toString(), url: userEndpoint),
+      );
+    }
+  }
+
   /// Check if user is exist.
   /// - [phoneNumber] is the phone number of the user.
   Future<Either<ApiException, bool>> isUserExist(

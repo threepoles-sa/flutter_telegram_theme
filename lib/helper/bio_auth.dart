@@ -85,7 +85,7 @@ class BiometricAuthHelper {
   ///
   /// Returns `true` if the device is capable of checking biometrics or
   /// is able to fail over to device credentials, otherwise returns `false`.
-  Future<bool> isDeviceSupported() async =>
+  Future<bool> get isDeviceSupported async =>
       LocalAuthPlatform.instance.isDeviceSupported();
 
   /// Retrieves a list of enrolled biometrics on the device.

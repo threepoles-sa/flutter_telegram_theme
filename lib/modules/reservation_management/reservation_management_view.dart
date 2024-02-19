@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_sticky_header/flutter_sticky_header.dart';
 import 'package:get_it/get_it.dart';
+import 'package:platform_device_id_v3/platform_device_id.dart';
 import 'package:responsive_framework/utils/scroll_behavior.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/base/api_base.dart';
@@ -472,13 +473,6 @@ class _ReservationManagementViewState extends State<ReservationManagementView> {
                               if (value != null && value) {}
                             });
                           },
-                        ),
-
-                        // Reservation status
-                        FilterBox(
-                          title: LocaleKeys.reservation_status.tr(),
-                          isEnabled: true,
-                          margin: filterBoxMargin,
                         ),
 
                         // Date
@@ -1322,9 +1316,9 @@ class _ReservationManagementViewState extends State<ReservationManagementView> {
                       header: ClassicHeader(
                         position: IndicatorPosition.locator,
                         showMessage: false,
-                        safeArea: false,
+                        safeArea: true,
                         clamping: true,
-                        spacing: 50,
+                        spacing: 0,
                         textBuilder: (
                           BuildContext context,
                           IndicatorState state,

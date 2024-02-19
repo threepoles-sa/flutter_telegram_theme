@@ -1,4 +1,5 @@
 import 'package:auto_route/annotations.dart';
+import 'package:auto_size_text/auto_size_text.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -8,14 +9,18 @@ import 'package:salon_template/data/base/api_base.dart';
 import 'package:salon_template/data/base/cache_base.dart';
 import 'package:salon_template/data/cache/app_settings_cache.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
+import 'package:salon_template/data/extensions/string_extension.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/models/app_settings.dart';
 import 'package:salon_template/data/models/app_settings_enumerate.dart';
+import 'package:salon_template/data/models/auth_settings.dart';
 import 'package:salon_template/data/models/salon.dart';
 import 'package:salon_template/data/models/user.dart';
 import 'package:salon_template/data/models/user_preferences.dart';
 import 'package:salon_template/data/repositories/salon_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
+import 'package:salon_template/global.dart';
+import 'package:salon_template/helper/bio_auth.dart';
 import 'package:salon_template/modules/lists/sub_modules/app_settings/cubit/app_settings_cubit.dart';
 import 'package:salon_template/widgets/borderless_text_field.dart';
 import 'package:salon_template/widgets/custom_tooltip.dart';
@@ -34,12 +39,14 @@ class AppSettingsView extends StatelessWidget {
     final AppServices appServices = GetIt.I.get<AppServices>();
     final UserPreferences userPreferences = appServices.userPreferences;
     final AppSettings appSettings = appServices.appSettings;
+    final AuthSettings? authSettings = appServices.authSettings;
     final Salon salon = appServices.salon!;
     final User user = appServices.user!;
     final bool isUserSpecialist = user.isSpecialist;
     final TextEditingController taxPercentageController =
         TextEditingController();
     final String currentLanguage = context.languageCode;
+    final BiometricAuthHelper bioAuth = BiometricAuthHelper();
 
     const EdgeInsetsDirectional tooltipPadding =
         EdgeInsetsDirectional.only(start: 6.0);
@@ -98,6 +105,10 @@ class AppSettingsView extends StatelessWidget {
             appSettings: appSettings,
             salon: salon,
             user: user,
+            authSettings: authSettings?.copyWith(
+              isQuickLoginEnable: authSettings.quickLoginUserId == user.id &&
+                  !authSettings.quickLoginUserId.isBlank,
+            ),
             userPreferences: userPreferences.copyWith(
               language: currentLanguage,
             ),
@@ -323,6 +334,12 @@ class AppSettingsView extends StatelessWidget {
                       decoration: kContainerDecoration,
                       margin: const EdgeInsets.symmetric(horizontal: 12.0),
                       child: BlocBuilder<AppSettingsCubit, AppSettingsState>(
+                        buildWhen: (
+                          AppSettingsState previous,
+                          AppSettingsState next,
+                        ) =>
+                            previous.authSettings != next.authSettings ||
+                            previous.userPreferences != next.userPreferences,
                         builder:
                             (BuildContext context, AppSettingsState state) =>
                                 Column(
@@ -341,7 +358,7 @@ class AppSettingsView extends StatelessWidget {
                             //   ),
                             // ),
 
-                            // 2.3 Enable quick login
+                            // 2.3 Enable quick login (only if the quick login isn't enabled yet || the user is the owner of the bio)
                             getSettingItem(
                               titleWidget: Row(
                                 children: <Widget>[
@@ -362,10 +379,49 @@ class AppSettingsView extends StatelessWidget {
                                 ],
                               ),
                               trailing: Switch(
-                                value: state.user.canQuickLogin,
-                                onChanged: (bool value) => context
-                                    .read<AppSettingsCubit>()
-                                    .updateQuickLoginStatus(value),
+                                value: state.authSettings.isQuickLoginEnable,
+                                onChanged: (bool newValue) async {
+                                  // If the user never set up the bio, show the dialog.
+                                  if (!state.authSettings.isQuickLoginEnable) {
+                                    final bool isDeviceSupported =
+                                        await bioAuth.isDeviceSupported;
+
+                                    isDeviceSupported
+                                        ? await bioAuth
+                                            .isQuickLoginAuthEnabled()
+                                            .then(
+                                            (bool value) {
+                                              if (value) {
+                                                context
+                                                    .read<AppSettingsCubit>()
+                                                    .updateQuickLoginStatus(
+                                                      newValue,
+                                                    );
+                                              } else {
+                                                context.showWarningSnackBar(
+                                                  message: LocaleKeys
+                                                      .the_auth_process_was_not_completed
+                                                      .tr(),
+                                                );
+                                              }
+                                            },
+                                          )
+                                        :
+                                        // If the device doesn't support the bio, show the snackbar.
+                                        context.showWarningSnackBar(
+                                            message: LocaleKeys
+                                                .your_device_not_enabled_locking_security
+                                                .tr(),
+                                          );
+                                  } else {
+                                    // Directly update the status.
+                                    context
+                                        .read<AppSettingsCubit>()
+                                        .updateQuickLoginStatus(
+                                          newValue,
+                                        );
+                                  }
+                                },
                               ),
                             ),
 
@@ -532,8 +588,10 @@ class AppSettingsView extends StatelessWidget {
                                               DropdownMenuItem<String>(
                                             value: value,
                                             child: Text(
-                                              DateFormat(value)
-                                                  .format(DateTime.now()),
+                                              DateFormat(
+                                                value,
+                                                kEnLocale.languageCode,
+                                              ).format(DateTime.now()),
                                               style:
                                                   textTheme.bodyLarge?.copyWith(
                                                 color: kDarkWhiteColor400,
@@ -567,7 +625,7 @@ class AppSettingsView extends StatelessWidget {
                     alignment: Alignment.bottomCenter,
                     isLoading: state.requestStatus.isLoading,
                     onLoadingText: LocaleKeys.saving_changes.tr(),
-                    onPressed: () => context
+                    onPressed: () async => context
                         .read<AppSettingsCubit>()
                         .submit(context: context),
                   ),

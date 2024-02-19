@@ -7,8 +7,13 @@ import 'package:platform_device_id_v3/platform_device_id.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/base/api_base.dart';
 import 'package:salon_template/data/base/cache_base.dart';
+import 'package:salon_template/data/cache/app_settings_cache.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/models/app_services.dart';
+import 'package:salon_template/data/models/app_settings.dart';
+import 'package:salon_template/data/models/auth_settings.dart';
+import 'package:salon_template/data/repositories/salon_repository.dart';
+import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/global.dart';
 import 'package:salon_template/helper/setup_salon_helper.dart';
@@ -47,8 +52,27 @@ class _IntroViewState extends State<IntroView> {
         // These classes are used by the Repository class.
         final ApiBaseHelper apiBaseHelper = await ApiBaseHelper.instance();
         final CacheBase cacheBase = await CacheBase.getInstance();
-        final AppServicesImplementation appServices =
-            AppServicesImplementation(cacheBase);
+
+        // TODO: get data from the cache if is available
+        final AppSettingsCache appSettingsCache = AppSettingsCache(cacheBase);
+        final AuthSettings? authSettings = appSettingsCache.getAuthSettings;
+        final UserRepository userRepository = UserRepository(
+          apiBaseHelper: apiBaseHelper,
+          userId: authSettings?.userId ?? '',
+          salonId: authSettings?.salonId ?? '',
+        );
+        final SalonRepository salonRepository = SalonRepository(
+          apiBaseHelper: apiBaseHelper,
+          userId: authSettings?.userId ?? '',
+          salonId: authSettings?.salonId ?? '',
+          isUserSpecialist: authSettings?.isUserSpecialist ?? false,
+        );
+
+        final AppServicesImplementation appServices = AppServicesImplementation(
+          cacheBase: cacheBase,
+          deviceId: await PlatformDeviceId.getDeviceId,
+          authSettings: authSettings,
+        );
 
         // Set up singleton instance of
         // [ApiBaseHelper], [CacheBase], and [AppServices].
@@ -71,9 +95,6 @@ class _IntroViewState extends State<IntroView> {
             SetupSalonHelperImpl(),
           );
         }
-
-        // await PlatformDeviceId.getDeviceId
-        //     .then((String? value) => logger.i('Device ID: $value'));
 
         await GetIt.I.allReady();
       }

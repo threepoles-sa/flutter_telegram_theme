@@ -106,7 +106,7 @@ class SpecialistsManagementView extends StatelessWidget {
                                 .getAllSpecialists(),
                             header: ClassicHeader(
                               showMessage: false,
-                              spacing: 50,
+                              spacing: 0,
                               textBuilder: (
                                 BuildContext context,
                                 IndicatorState state,

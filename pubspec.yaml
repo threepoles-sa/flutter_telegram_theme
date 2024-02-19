@@ -46,10 +46,9 @@ dependencies:
   hijri: ^3.0.0
   url_launcher: ^6.2.4
   permission_handler: ^11.3.0
-#  platform_device_id:
-#    git:
-#      url: git@github.com:tommysolsen/platform_device_id.git
-#      path: platform_device_id
+  flutter_device_id: ^1.0.1
+
+
   # UI Libraries
   intl_phone_field: ^3.2.0
   pinput: ^4.0.0

@@ -1120,7 +1120,7 @@ class PurchasesManagementView extends StatelessWidget {
                               showMessage: false,
                               safeArea: false,
                               clamping: true,
-                              spacing: 50,
+                              spacing: 0,
                               textBuilder: (
                                 BuildContext context,
                                 IndicatorState state,

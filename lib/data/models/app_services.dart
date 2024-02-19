@@ -22,6 +22,7 @@ abstract class AppServices {
   User? user;
   Salon? salon;
   AuthSettings? authSettings;
+  String? deviceId;
 
   /// Available services on the platform.
   List<ServiceType> stageServices = <ServiceType>[
@@ -34,7 +35,9 @@ abstract class AppServices {
   ];
   late AppSettingsCache appSettingsCache;
   AppSettings appSettings = AppSettings(
-    isSpecialistsCompleted: false,
+    isSpecialistsCompleted: true,
+    isServicesCompleted: true,
+    isWorkingHoursCompleted: true,
   );
   UserPreferences userPreferences = const UserPreferences();
   Map<String, bool> salonSettings = <String, bool>{
@@ -52,6 +55,10 @@ abstract class AppServices {
   /// Updates the user preferences with the provided new preferences.
   /// This method also updates the preferences in the cache.
   Future<void> updateUserPreferences(UserPreferences userPreferences);
+
+  /// Update [authSettings] with the provided new settings.
+  /// This method also updates the settings in the cache.
+  Future<void> updateAuthSettings(AuthSettings newAuthSettings);
 
   /// Signs in the user with the provided user object.
   Future<void> signIn({required User user});
@@ -87,18 +94,29 @@ abstract class AppServices {
 
 /// The concrete implementation of `AppServices`.
 class AppServicesImplementation extends AppServices {
-  AppServicesImplementation(CacheBase cacheBase) {
+  AppServicesImplementation({
+    required CacheBase cacheBase,
+    String? deviceId,
+    User? user,
+    Salon? salon,
+    AuthSettings? authSettings,
+  }) {
+    super.deviceId = deviceId;
+    super.user = user;
+    super.salon = salon;
+    super.authSettings = authSettings;
+
     appSettingsCache = AppSettingsCache(cacheBase, userId: user?.id ?? '');
     appSettings = appSettingsCache.getAppSettings();
 
     // TODO: Remove this in production
-    user = const User(
-      id: '1',
-      name: 'Test User',
-      phoneNumber: '1234567890',
-      isSpecialist: false,
-    );
-    salon = Salon(
+    // super.user = const User(
+    //   id: '2',
+    //   name: 'Test User',
+    //   phoneNumber: '1234567890',
+    //   isSpecialist: false,
+    // );
+    super.salon = Salon(
       name: 'صالون',
       imagePath:
           'https://img.freepik.com/free-vector/document-vector-colorful-design_341269-1262.jpg',
@@ -257,6 +275,12 @@ class AppServicesImplementation extends AppServices {
   Future<void> updateUserPreferences(UserPreferences userPreferences) async {
     this.userPreferences = userPreferences;
     appSettingsCache.putUserPreferences(userPreferences);
+  }
+
+  @override
+  Future<void> updateAuthSettings(AuthSettings newAuthSettings) async {
+    authSettings = newAuthSettings;
+    appSettingsCache.putAuthSettings(newAuthSettings);
   }
 
   @override

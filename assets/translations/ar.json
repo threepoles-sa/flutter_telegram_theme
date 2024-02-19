@@ -644,5 +644,12 @@
   "yes_exit": "نعم, خروج",
   "complete_your_data": "أكمل بياناتك",
   "complete_your_data_to_improve_your_experience": "أكمل البيانات لتحسين تجربتك والاستفادة من خدماتنا",
-  "completing": "إستكمال"
+  "completing": "إستكمال",
+  "your_device_not_enabled_locking_security": "لم يتم تمكين قفل الأمان لجهازك، انتقل إلى الإعدادات وقم بتمكين قفل الجهاز",
+  "the_auth_process_was_not_completed": "لم تكتمل عملية المصادقة",
+  "quick_login_has_been_enabled_activated_by_another_account": "تم تفعيل الدخول السريع باستخدام حساب اخر على نفس الجهاز",
+  "use_fingerprint_or_face_id_to_login": "استخدم بصمة الإصبع أو بصمة الوجه لتسجيل الدخول",
+  "using_fingerprint": "إستخدام البصمة",
+  "using_password": "إستخدام كلمة المرور",
+  "login_by_password": "الدخول بكلمة المرور"
 }

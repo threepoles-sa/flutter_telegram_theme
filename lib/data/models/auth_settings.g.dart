@@ -8,24 +8,26 @@ part of 'auth_settings.dart';
 
 _$AuthSettingsImpl _$$AuthSettingsImplFromJson(Map<String, dynamic> json) =>
     _$AuthSettingsImpl(
-      salonId: json['salonId'] as String,
-      userId: json['userId'] as String,
-      isUserSpecialist: json['isUserSpecialist'] as bool,
-      switchedAccountId: json['switchedAccountId'] as String?,
       isMainAccountLogged: json['isMainAccountLogged'] as bool,
       isMainAccountSpecialist: json['isMainAccountSpecialist'] as bool,
-      isOtherAccountsLogged: json['isOtherAccountsLogged'] as bool? ?? true,
-      isQuickLoginEnable: json['isQuickLoginEnable'] as bool? ?? true,
+      switchedAccountId: json['switchedAccountId'] as String?,
+      salonId: json['salonId'] as String?,
+      userId: json['userId'] as String?,
+      isUserSpecialist: json['isUserSpecialist'] as bool? ?? true,
+      quickLoginUserId: json['quickLoginUserId'] as String?,
+      isOtherAccountsLogged: json['isOtherAccountsLogged'] as bool? ?? false,
+      isQuickLoginEnable: json['isQuickLoginEnable'] as bool? ?? false,
     );
 
 Map<String, dynamic> _$$AuthSettingsImplToJson(_$AuthSettingsImpl instance) =>
     <String, dynamic>{
+      'isMainAccountLogged': instance.isMainAccountLogged,
+      'isMainAccountSpecialist': instance.isMainAccountSpecialist,
+      'switchedAccountId': instance.switchedAccountId,
       'salonId': instance.salonId,
       'userId': instance.userId,
       'isUserSpecialist': instance.isUserSpecialist,
-      'switchedAccountId': instance.switchedAccountId,
-      'isMainAccountLogged': instance.isMainAccountLogged,
-      'isMainAccountSpecialist': instance.isMainAccountSpecialist,
+      'quickLoginUserId': instance.quickLoginUserId,
       'isOtherAccountsLogged': instance.isOtherAccountsLogged,
       'isQuickLoginEnable': instance.isQuickLoginEnable,
     };

@@ -34,6 +34,7 @@ final class AppStrings {
   static const String doubleArrowImage = 'assets/images/double_arrow.png';
   static const String successfulAddingImage =
       'assets/images/successful_adding.png';
+  static const String fingerprintImage = 'assets/images/fingerprint.png';
 
   // Salon settings keys
   static const String disableCustomerInfoInputKey =

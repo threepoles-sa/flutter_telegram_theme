@@ -644,5 +644,11 @@
   "yes_exit": "Yes, exit",
   "complete_your_data": "Complete your data",
   "complete_your_data_to_improve_your_experience": "Complete the data to improve your experience and benefit from our services",
-  "completing": "Completing"
+  "completing": "Completing",
+  "your_device_not_enabled_locking_security": "Your device not enabled locking security, go to settings and enable device locking",
+  "the_auth_process_was_not_completed": "The authentication process was not completed",
+  "quick_login_has_been_enabled_activated_by_another_account": "Quick login has been enabled by another account on the same device",
+  "use_fingerprint_or_face_id_to_login": "Use fingerprint or face ID to log in",
+  "using_password": "Using password",
+  "login_by_password": "Login by password"
 }
