@@ -85,6 +85,12 @@ class AppRouter extends _$AppRouter {
           guards: <AutoRouteGuard>[CheckDataGuard()],
         ),
 
+        AutoRoute(
+          page: SwitchAccountRoute.page,
+          path: '/${DeepLinks.switchAccount}',
+          guards: <AutoRouteGuard>[CheckDataGuard(), AuthRouteGuard()],
+        ),
+
         // **************************
         // * App Routes             *
         // **************************
@@ -100,17 +106,11 @@ class AppRouter extends _$AppRouter {
             AutoRoute(
               page: ReservationManagementBaseRoute.page,
               path: DeepLinks.reservationManagement,
-              guards: <AutoRouteGuard>[
-                CheckDataGuard(),
-              ],
               children: <AutoRoute>[
                 // Main Reservation Management View
                 AutoRoute(
                   page: ReservationManagementRoute.page,
                   initial: true,
-                  guards: <AutoRouteGuard>[
-                    CheckDataGuard(),
-                  ],
                 ),
                 // New Reservation
                 AutoRoute(
@@ -118,24 +118,17 @@ class AppRouter extends _$AppRouter {
                       '${route.name}-${route.pathParams.get('id')}',
                   page: NewReservationRoute.page,
                   path: DeepLinks.newReservation,
-                  guards: <AutoRouteGuard>[
-                    NewReservationGuard(),
-                    CheckDataGuard(),
-                  ],
+                  guards: <AutoRouteGuard>[NewReservationGuard()],
                 ),
                 // Confirm Reservation
                 AutoRoute(
                   page: ReservationConfirmRoute.page,
                   path: DeepLinks.reservationConfirm,
-                  guards: <AutoRouteGuard>[CheckDataGuard()],
                 ),
                 // Confirm Reservation
                 AutoRoute(
                   page: ReservationDetailsRoute.page,
                   path: DeepLinks.reservationDetails,
-                  guards: <AutoRouteGuard>[
-                    CheckDataGuard(),
-                  ],
                 ),
               ],
             ),
@@ -144,32 +137,27 @@ class AppRouter extends _$AppRouter {
             AutoRoute(
               page: StoreRoute.page,
               path: DeepLinks.store,
-              guards: <AutoRouteGuard>[CheckDataGuard()],
             ),
 
             // Reports
             AutoRoute(
               page: ReportsRoute.page,
               path: DeepLinks.reports,
-              guards: <AutoRouteGuard>[CheckDataGuard()],
             ),
 
             // Lists
             AutoRoute(
               page: ListsViewBaseRoute.page,
               path: DeepLinks.listsBase,
-              guards: <AutoRouteGuard>[CheckDataGuard()],
               children: <AutoRoute>[
                 AutoRoute(
                   page: ListsRoute.page,
                   path: DeepLinks.lists,
                   initial: true,
-                  guards: <AutoRouteGuard>[CheckDataGuard()],
                 ),
                 AutoRoute(
                   page: AccountInformationRoute.page,
                   path: DeepLinks.accountInformation,
-                  guards: <AutoRouteGuard>[CheckDataGuard()],
                 ),
                 AutoRoute(
                   page: PurchasesBaseRoute.page,
@@ -181,12 +169,10 @@ class AppRouter extends _$AppRouter {
                     AutoRoute(
                       page: PurchasesManagementRoute.page,
                       initial: true,
-                      guards: <AutoRouteGuard>[CheckDataGuard()],
                     ),
                     AutoRoute(
                       page: NewPurchaseRoute.page,
                       path: DeepLinks.newPurchase,
-                      guards: <AutoRouteGuard>[CheckDataGuard()],
                     ),
                     AutoRoute(
                       page: PurchaseDetailsRoute.page,
@@ -200,12 +186,10 @@ class AppRouter extends _$AppRouter {
                 AutoRoute(
                   page: AppSettingsRoute.page,
                   path: DeepLinks.appSettings,
-                  guards: <AutoRouteGuard>[CheckDataGuard()],
                 ),
                 AutoRoute(
                   page: SpecialistsManagementRoute.page,
                   path: DeepLinks.specialistsManagement,
-                  guards: <AutoRouteGuard>[CheckDataGuard()],
                 ),
                 AutoRoute(
                   page: SpecialistEditingRoute.page,
@@ -221,42 +205,34 @@ class AppRouter extends _$AppRouter {
                 AutoRoute(
                   page: FinancialHistoryRoute.page,
                   path: DeepLinks.financialHistory,
-                  guards: <AutoRouteGuard>[CheckDataGuard()],
                 ),
                 AutoRoute(
                   page: NewContractRoute.page,
                   path: DeepLinks.newContract,
-                  guards: <AutoRouteGuard>[CheckDataGuard()],
                 ),
                 AutoRoute(
                   page: NewIncentiveRoute.page,
                   path: DeepLinks.newIncentive,
-                  guards: <AutoRouteGuard>[CheckDataGuard()],
                 ),
                 AutoRoute(
                   page: ServicesManagementRoute.page,
                   path: DeepLinks.servicesManagement,
-                  guards: <AutoRouteGuard>[CheckDataGuard()],
                 ),
                 AutoRoute(
                   page: ServiceEditingRoute.page,
                   path: DeepLinks.serviceEditing,
-                  guards: <AutoRouteGuard>[CheckDataGuard()],
                 ),
                 AutoRoute(
                   page: ServicesPackageEditingRoute.page,
                   path: DeepLinks.servicesPackageEditing,
-                  guards: <AutoRouteGuard>[CheckDataGuard()],
                 ),
                 AutoRoute(
                   page: OpeningHoursRoute.page,
                   path: DeepLinks.openingHours,
-                  guards: <AutoRouteGuard>[CheckDataGuard()],
                 ),
                 AutoRoute(
                   page: SwitchAccountRoute.page,
                   path: DeepLinks.switchAccount,
-                  guards: <AutoRouteGuard>[CheckDataGuard()],
                 ),
               ],
             ),

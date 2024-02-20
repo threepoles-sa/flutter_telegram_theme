@@ -7,11 +7,11 @@ import 'package:salon_template/routes/app_router.dart';
 class AuthRouteGuard extends AutoRouteGuard {
   @override
   void onNavigation(NavigationResolver resolver, StackRouter router) {
-    if (GetIt.I<AppServices>().user != null) {
-      // if we already have a logged in user, we push them to our home page
+    if (GetIt.I<AppServices>().salon != null) {
+      // if we already have a logged in user, we push them to our home page.
       resolver.next(true);
     } else {
-      // if we do not have a user yet, we resume navigation to the sign in page
+      // if we do not have a user yet, we resume navigation to the sign in page.
       resolver.redirect(const LoginRoute());
     }
   }
