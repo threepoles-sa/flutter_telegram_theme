@@ -11,6 +11,12 @@ import 'package:salon_template/data/cache/app_settings_cache.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/models/auth_settings.dart';
+import 'package:salon_template/data/models/period.dart';
+import 'package:salon_template/data/models/place_geometry.dart';
+import 'package:salon_template/data/models/reservation_week_day.dart';
+import 'package:salon_template/data/models/salon.dart';
+import 'package:salon_template/data/models/user.dart';
+import 'package:salon_template/data/models/week_day.dart';
 import 'package:salon_template/data/repositories/salon_repository.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
@@ -43,6 +49,8 @@ class _IntroViewState extends State<IntroView> {
     // Fetch data from the backend
     logger.d('Loading data... from IntroView');
 
+    AppServicesImplementation? appServices;
+
     try {
       if (!(GetIt.I.isRegistered<AppServices>() &&
           GetIt.I.isRegistered<ApiBaseHelper>() &&
@@ -52,9 +60,10 @@ class _IntroViewState extends State<IntroView> {
         final ApiBaseHelper apiBaseHelper = await ApiBaseHelper.instance();
         final CacheBase cacheBase = await CacheBase.getInstance();
 
-        // TODO: get data from the cache if is available
         final AppSettingsCache appSettingsCache = AppSettingsCache(cacheBase);
         final AuthSettings? authSettings = appSettingsCache.getAuthSettings;
+
+        // TODO: Retrieve the user and salon data from the backend.
         final UserRepository userRepository = UserRepository(
           apiBaseHelper: apiBaseHelper,
           userId: authSettings?.userId ?? '',
@@ -66,11 +75,134 @@ class _IntroViewState extends State<IntroView> {
           salonId: authSettings?.salonId ?? '',
           isUserSpecialist: authSettings?.isUserSpecialist ?? false,
         );
-
-        final AppServicesImplementation appServices = AppServicesImplementation(
+        appServices = AppServicesImplementation(
           cacheBase: cacheBase,
           deviceId: await PlatformDeviceId.getDeviceId,
           authSettings: authSettings,
+          user: const User(
+            id: '2',
+            name: 'Test User',
+            phoneNumber: '1234567890',
+            isSpecialist: false,
+          ),
+          salon: Salon(
+            name: 'صالون',
+            imagePath:
+                'https://img.freepik.com/free-vector/document-vector-colorful-design_341269-1262.jpg',
+            isAvailable: true,
+            phoneNumber: '966123456789',
+            placeGeometry: PlaceGeometry(
+              geohash: 'th3jp9h3pjz7',
+              latitude: 24.7908525,
+              longitude: 46.7419865,
+            ),
+            specialists: <String>[],
+            weekDays: <WeekDay>[
+              WeekDay(
+                index: 0,
+                name: 'sunday',
+                periods: <Period>[
+                  Period(
+                    from: DateTime(2021, 1, 1, 8, 30),
+                    to: DateTime(2021, 1, 1, 13, 30),
+                  ),
+                  Period(
+                    from: DateTime(2021, 1, 1, 15, 30),
+                    to: DateTime(2021, 1, 1, 20, 30),
+                  ),
+                ],
+              ),
+              WeekDay(
+                index: 1,
+                name: 'monday',
+                periods: <Period>[
+                  Period(
+                    from: DateTime(2021, 1, 1, 8, 30),
+                    to: DateTime(2021, 1, 1, 13, 30),
+                  ),
+                  Period(
+                    from: DateTime(2021, 1, 1, 15, 30),
+                    to: DateTime(2021, 1, 1, 20, 30),
+                  ),
+                ],
+              ),
+              WeekDay(
+                index: 2,
+                name: 'tuesday',
+                periods: <Period>[
+                  Period(
+                    from: DateTime(2021, 1, 1, 8, 30),
+                    to: DateTime(2021, 1, 1, 13, 30),
+                  ),
+                  Period(
+                    from: DateTime(2021, 1, 1, 15, 30),
+                    to: DateTime(2021, 1, 1, 20, 30),
+                  ),
+                ],
+              ),
+              WeekDay(
+                index: 3,
+                name: 'wednesday',
+                periods: <Period>[
+                  Period(
+                    from: DateTime(2021, 1, 1, 8, 30),
+                    to: DateTime(2021, 1, 1, 13, 30),
+                  ),
+                  Period(
+                    from: DateTime(2021, 1, 1, 15, 30),
+                    to: DateTime(2021, 1, 1, 20, 30),
+                  ),
+                ],
+              ),
+              WeekDay(
+                index: 4,
+                name: 'thursday',
+                periods: <Period>[
+                  Period(
+                    from: DateTime(2021, 1, 1, 8, 30),
+                    to: DateTime(2021, 1, 1, 13, 30),
+                  ),
+                  Period(
+                    from: DateTime(2021, 1, 1, 15, 30),
+                    to: DateTime(2021, 1, 1, 20, 30),
+                  ),
+                ],
+              ),
+              WeekDay(
+                index: 5,
+                name: 'friday',
+                periods: <Period>[
+                  Period(
+                    from: DateTime(2021, 1, 1, 8, 30),
+                    to: DateTime(2021, 1, 1, 13, 30),
+                  ),
+                  Period(
+                    from: DateTime(2021, 1, 1, 15, 30),
+                    to: DateTime(2021, 1, 1, 20, 30),
+                  ),
+                ],
+              ),
+              WeekDay(
+                index: 6,
+                name: 'saturday',
+                periods: <Period>[
+                  Period(
+                    from: DateTime(2021, 1, 1, 8, 30),
+                    to: DateTime(2021, 1, 1, 13, 30),
+                  ),
+                  Period(
+                    from: DateTime(2021, 1, 1, 15, 30),
+                    to: DateTime(2021, 1, 1, 20, 30),
+                  ),
+                ],
+              ),
+            ],
+            reservationWeekDays: <ReservationWeekDay>[],
+            commercialRegisterUrl:
+                'https://img.freepik.com/free-vector/document-vector-colorful-design_341269-1262.jpg',
+            lastOrder: 0,
+            isUserSetup: false,
+          ),
         );
 
         // Set up singleton instance of
@@ -98,7 +230,10 @@ class _IntroViewState extends State<IntroView> {
         await GetIt.I.allReady();
       }
 
-      if (widget.routeTo != null) {
+      if (appServices?.salon != null && appServices?.user == null) {
+        // if we have a salon but no user, we push the user to the switch account page.
+        context.appRouter.replace(const SwitchAccountRoute());
+      } else if (widget.routeTo != null) {
         context.appRouter.replaceNamed(widget.routeTo!);
       } else {
         context.appRouter.replace(const NavigationBarRoute());

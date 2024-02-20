@@ -1,0 +1,307 @@
+import 'package:auto_route/auto_route.dart';
+import 'package:easy_localization/easy_localization.dart';
+import 'package:flutter/material.dart';
+import 'package:salon_template/constants/app_constants.dart';
+import 'package:salon_template/constants/app_strings.dart';
+import 'package:salon_template/data/extensions/build_context_x.dart';
+import 'package:salon_template/data/models/auth_settings.dart';
+import 'package:salon_template/data/models/request_status.dart';
+import 'package:salon_template/data/models/user.dart';
+import 'package:salon_template/data/translations/locale_keys.g.dart';
+import 'package:salon_template/helper/bio_auth.dart';
+import 'package:salon_template/helper/custom_bottom_sheet.dart';
+import 'package:salon_template/helper/custom_snack_bar.dart';
+import 'package:salon_template/widgets/borderless_text_field.dart';
+import 'package:salon_template/widgets/indicator_button.dart';
+
+class AuthHelper {
+  AuthHelper._();
+
+  static Future<void> startAuthProcess({
+    required BuildContext context,
+    required User user,
+
+    /// This function will be called if the user wants to login using the OTP.
+    required Future<void> Function() onMoveToOTP,
+
+    /// This function will be called after the user successfully logged in using the quick login feature or the password.
+    ///
+    /// param:
+    /// - [String?] password: The entered password.
+    required Future<void> Function(String?) onSubmitForm,
+    AuthSettings? authSettings,
+  }) async {
+    final TextTheme textTheme = context.textTheme;
+    final BiometricAuthHelper biometricAuthHelper = BiometricAuthHelper();
+    final StackRouter appRouter = context.router;
+
+    if (user.id == authSettings?.quickLoginUserId) {
+      await CustomBottomSheet.show(
+        context,
+        height: 350,
+        margin: const EdgeInsets.only(top: 16),
+        widget: StatefulBuilder(
+          builder: (BuildContext _, setState) => Column(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            mainAxisAlignment: MainAxisAlignment.center,
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              const Spacer(),
+              // Fingerprint image
+              Container(
+                margin: const EdgeInsets.only(bottom: 18),
+                padding: const EdgeInsets.all(20),
+                decoration: const BoxDecoration(
+                  color: kWhiteColor100,
+                  shape: BoxShape.circle,
+                ),
+                child: Image.asset(
+                  AppStrings.fingerprintImage,
+                  height: 60,
+                  width: 60,
+                ),
+              ),
+
+              // Title
+              Text(
+                LocaleKeys.use_fingerprint_or_face_id_to_login.tr(),
+                textAlign: TextAlign.center,
+                style: textTheme.headlineSmall?.copyWith(
+                  fontWeight: FontWeight.w500,
+                ),
+                maxLines: 4,
+              ),
+              const Spacer(),
+
+              Row(
+                children: <Widget>[
+                  // Use fingerprint button
+                  Expanded(
+                    child: ElevatedButton(
+                      onPressed: () async {
+                        final bool isAuthorized =
+                            await biometricAuthHelper.isAuthorizedToLogin();
+                        if (isAuthorized) {
+                          // Close the bottom sheet
+                          await appRouter.pop();
+
+                          // Login via fingerprint
+                          await onSubmitForm.call(
+                            null,
+                          );
+                        } else {
+                          if (!context.mounted) {
+                            return;
+                          }
+                          CustomSnackBar.error(
+                            context,
+                            message: LocaleKeys
+                                .the_auth_process_was_not_completed
+                                .tr(),
+                          );
+                        }
+                      },
+                      child: Text(
+                        LocaleKeys.using_fingerprint.tr(),
+                      ),
+                    ),
+                  ),
+                  kHorizontalSpace,
+
+                  Expanded(
+                    // Use password button (if the password is exist)
+                    // or send verification code button (if the password is not exist)
+                    child: user.password?.isNotEmpty ?? false
+                        ? ElevatedButton(
+                            style: kElevatedOutlinedButtonTheme,
+                            onPressed: () async {
+                              // Close the current bottom sheet
+                              await appRouter.pop();
+
+                              // Open the password bottom sheet
+                              if (!context.mounted) {
+                                return;
+                              }
+                              await openPasswordSheet(
+                                context: context,
+                                onMoveToOTP: onMoveToOTP,
+                                onSubmitForm: onSubmitForm,
+                              );
+                            },
+                            child: Text(
+                              LocaleKeys.using_password.tr(),
+                            ),
+                          )
+                        : ElevatedButton(
+                            onPressed: () async {
+                              // Close the bottom sheet
+                              appRouter.pop();
+
+                              // Login via OTP
+                              await onMoveToOTP.call();
+                            },
+                            style: kElevatedOutlinedButtonTheme,
+                            child: Text(
+                              LocaleKeys.send_verification_code.tr(),
+                              style: const TextStyle(
+                                color: Colors.grey,
+                              ),
+                            ),
+                          ),
+                  ),
+                ],
+              ),
+              kVerticalSpace,
+            ],
+          ),
+        ),
+      );
+    } else if (user.password != null) {
+      await openPasswordSheet(
+        context: context,
+        onMoveToOTP: onMoveToOTP,
+        onSubmitForm: onSubmitForm,
+      );
+    } else {
+      // Login via OTP
+      if (!context.mounted) {
+        return;
+      }
+      await onMoveToOTP.call();
+    }
+  }
+
+  static Future<void> openPasswordSheet({
+    required BuildContext context,
+    required Future<void> Function() onMoveToOTP,
+
+    /// This function will be called after the user successfully logged in using the quick login feature or the password.
+    required Future<void> Function(String?) onSubmitForm,
+  }) async {
+    final TextTheme textTheme = context.textTheme;
+    final StackRouter appRouter = context.router;
+    const EdgeInsets itemPadding = EdgeInsets.symmetric(vertical: 8);
+
+    // Open the password bottom sheet
+    RequestStatus requestStatus = RequestStatus.initial;
+    final TextEditingController passwordController = TextEditingController();
+
+    bool isPasswordVisible = false;
+
+    if (!context.mounted) {
+      return;
+    }
+    CustomBottomSheet.show(
+      context,
+      title: LocaleKeys.login_by_password.tr(),
+      height: 250,
+      widget: Center(
+        child: StatefulBuilder(
+          builder: (
+            BuildContext _,
+            setState,
+          ) =>
+              Column(
+            children: <Widget>[
+              const Spacer(),
+
+              // Password
+              Padding(
+                padding: itemPadding,
+                child: BorderlessTextField(
+                  autofocus: true,
+                  isTextObscure: !isPasswordVisible,
+                  labelWidget: RichText(
+                    text: TextSpan(
+                      text: LocaleKeys.password.tr(),
+                      style: textTheme.bodyMedium?.copyWith(
+                        color: kDarkWhiteColor400,
+                      ),
+                      children: <TextSpan>[
+                        TextSpan(
+                          text: ' *',
+                          style: textTheme.bodyMedium?.copyWith(
+                            color: kRedColor,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  suffixWidget: GestureDetector(
+                    onTap: () {
+                      setState(() {
+                        isPasswordVisible = !isPasswordVisible;
+                      });
+                    },
+                    child: Icon(
+                      isPasswordVisible
+                          ? Icons.visibility
+                          : Icons.visibility_off,
+                      color: kBlackColor,
+                    ),
+                  ),
+                ),
+              ),
+              const Spacer(),
+
+              // Confirm button
+              Padding(
+                padding: itemPadding,
+                child: Row(
+                  children: <Widget>[
+                    Expanded(
+                      child: IndicatorButton(
+                        text: LocaleKeys.confirm.tr(),
+                        onLoadingText: LocaleKeys.saving_changes.tr(),
+                        isLoading: requestStatus.isLoading,
+                        onPressed: () async {
+                          // Validate form
+                          if (passwordController.text.isEmpty) {
+                            CustomSnackBar.error(
+                              context,
+                              message:
+                                  LocaleKeys.please_enter_account_password.tr(),
+                            );
+                          } else {
+                            // Verify password and switch account
+                            await onSubmitForm.call(
+                              passwordController.text,
+                            );
+                          }
+                        },
+                      ),
+                    ),
+                    kHorizontalSpace,
+
+                    // Confirm by OTP
+                    Expanded(
+                      child: ElevatedButton(
+                        style: kElevatedOutlinedButtonTheme,
+                        child: Text(
+                          LocaleKeys.confirm_by_otp.tr(),
+                          textAlign: TextAlign.center,
+                        ),
+                        onPressed: () async {
+                          // Close the bottom sheet
+                          await appRouter.pop();
+
+                          // Close the keyboard
+                          if (!context.mounted) {
+                            return;
+                          }
+                          FocusScope.of(context).unfocus();
+
+                          await onMoveToOTP.call();
+                        },
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

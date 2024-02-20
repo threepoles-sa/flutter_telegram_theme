@@ -16,6 +16,8 @@ import 'package:salon_template/data/models/request_status.dart';
 import 'package:salon_template/data/models/user.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
+import 'package:salon_template/global.dart';
+import 'package:salon_template/helper/auth_helper.dart';
 import 'package:salon_template/helper/bio_auth.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
 import 'package:salon_template/helper/custom_snack_bar.dart';
@@ -31,7 +33,6 @@ class SwitchAccountView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ThemeData appTheme = context.appTheme;
     final TextTheme textTheme = context.textTheme;
     final StackRouter appRouter = context.router;
     final AppServices appServices = GetIt.I<AppServices>();
@@ -81,6 +82,7 @@ class SwitchAccountView extends StatelessWidget {
                       .requestStatus.isLoading
                   ? GridView(
                       shrinkWrap: true,
+                      physics: const NeverScrollableScrollPhysics(),
                       gridDelegate: gridSettings,
                       children: List<Widget>.generate(
                         6,
@@ -168,6 +170,7 @@ class SwitchAccountView extends StatelessWidget {
                     )
                   : GridView.builder(
                       shrinkWrap: true,
+                      physics: const NeverScrollableScrollPhysics(),
                       itemCount: state.users.length,
                       gridDelegate: gridSettings,
                       itemBuilder: (BuildContext context, int index) {
@@ -175,167 +178,54 @@ class SwitchAccountView extends StatelessWidget {
                         return GestureDetector(
                           behavior: HitTestBehavior.opaque,
                           onTap: () async {
-                            if (user.id != authSettings?.userId &&
-                                (authSettings?.isQuickLoginEnable ?? false)) {
-                              await biometricAuthHelper.isAuthorizedToLogin();
-                            } else {
-                              RequestStatus requestStatus =
-                                  RequestStatus.initial;
-                              final TextEditingController passwordController =
-                                  TextEditingController();
-
-                              bool isPasswordVisible = false;
-
-                              CustomBottomSheet.show(
-                                context,
-                                title: LocaleKeys.change_password.tr(),
-                                height: 250,
-                                widget: Center(
-                                  child: StatefulBuilder(
-                                    builder: (BuildContext context, setState) =>
-                                        Column(
-                                      children: <Widget>[
-                                        const Spacer(),
-
-                                        // Password
-                                        Padding(
-                                          padding: itemPadding,
-                                          child: BorderlessTextField(
-                                            isTextObscure: !isPasswordVisible,
-                                            labelWidget: RichText(
-                                              text: TextSpan(
-                                                text: LocaleKeys.password.tr(),
-                                                style: textTheme.bodyMedium
-                                                    ?.copyWith(
-                                                  color: kDarkWhiteColor400,
-                                                ),
-                                                children: <TextSpan>[
-                                                  TextSpan(
-                                                    text: ' *',
-                                                    style: textTheme.bodyMedium
-                                                        ?.copyWith(
-                                                      color: kRedColor,
-                                                    ),
-                                                  ),
-                                                ],
-                                              ),
-                                            ),
-                                            suffixWidget: GestureDetector(
-                                              onTap: () {
-                                                setState(() {
-                                                  isPasswordVisible =
-                                                      !isPasswordVisible;
-                                                });
-                                              },
-                                              child: Icon(
-                                                isPasswordVisible
-                                                    ? Icons.visibility
-                                                    : Icons.visibility_off,
-                                                color: kBlackColor,
-                                              ),
-                                            ),
-                                          ),
-                                        ),
-                                        const Spacer(),
-
-                                        // 7.4- Save button
-                                        Padding(
-                                          padding: itemPadding,
-                                          child: Row(
-                                            children: <Widget>[
-                                              Expanded(
-                                                child: IndicatorButton(
-                                                  text: LocaleKeys.confirm.tr(),
-                                                  onLoadingText: LocaleKeys
-                                                      .saving_changes
-                                                      .tr(),
-                                                  isLoading:
-                                                      requestStatus.isLoading,
-                                                  onPressed: () {
-                                                    // Validate form
-                                                    if (passwordController
-                                                        .text.isEmpty) {
-                                                      CustomSnackBar.error(
-                                                        context,
-                                                        message: LocaleKeys
-                                                            .please_enter_account_password
-                                                            .tr(),
-                                                      );
-                                                    } else {
-                                                      // Verify password and switch account
-                                                    }
-                                                  },
-                                                ),
-                                              ),
-                                              kHorizontalSpace,
-
-                                              // Confirm by OTP
-                                              Expanded(
-                                                child: ElevatedButton(
-                                                  style: appTheme
-                                                      .elevatedButtonTheme.style
-                                                      ?.copyWith(
-                                                    shape: MaterialStateProperty
-                                                        .all(
-                                                      RoundedRectangleBorder(
-                                                        side: const BorderSide(
-                                                          color: kWhiteColor300,
-                                                          width: 1,
-                                                        ),
-                                                        borderRadius:
-                                                            BorderRadius
-                                                                .circular(
-                                                          kRadius,
-                                                        ),
-                                                      ),
-                                                    ),
-                                                    backgroundColor:
-                                                        MaterialStateProperty
-                                                            .all(
-                                                      kWhiteColor,
-                                                    ),
-                                                  ),
-                                                  child: Text(
-                                                    LocaleKeys.confirm_by_otp
-                                                        .tr(),
-                                                    textAlign: TextAlign.center,
-                                                    style: appTheme
-                                                        .elevatedButtonTheme
-                                                        .style
-                                                        ?.textStyle
-                                                        ?.resolve(
-                                                          MaterialState.values
-                                                              .toSet(),
-                                                        )
-                                                        ?.copyWith(
-                                                          color: kBlackColor,
-                                                        ),
-                                                  ),
-                                                  onPressed: () {
-                                                    appRouter.push(
-                                                      OtpRoute(
-                                                        isUserSpecialist:
-                                                            user.isSpecialist,
-                                                        cameFrom:
-                                                            'switch_account',
-                                                        phoneNumber:
-                                                            user.phoneNumber ??
-                                                                '0',
-                                                        otp: '',
-                                                      ),
-                                                    );
-                                                  },
-                                                ),
-                                              ),
-                                            ],
-                                          ),
-                                        ),
-                                      ],
+                            logger.i(user);
+                            await AuthHelper.startAuthProcess(
+                              context: context,
+                              user: user,
+                              onMoveToOTP: () async {
+                                final String? otpCode = await context
+                                    .read<SwitchAccountCubit>()
+                                    .validateUserInfo(context: context);
+                                if (otpCode != null) {
+                                  // If validateUserInfo returns true, navigate to OTP screen.
+                                  if (!context.mounted) {
+                                    return;
+                                  }
+                                  context.appRouter.push(
+                                    OtpRoute(
+                                      isUserSpecialist: context
+                                          .read<SwitchAccountCubit>()
+                                          .state
+                                          .isUserSpecialist,
+                                      cameFrom: 'login',
+                                      phoneNumber: user.phoneNumber ?? '',
+                                      otp: otpCode,
                                     ),
-                                  ),
-                                ),
-                              );
-                            }
+                                  );
+                                }
+                              },
+                              onSubmitForm: (String? password) async {
+                                if (password == null) {
+                                  CustomSnackBar.error(
+                                    context,
+                                    message: LocaleKeys
+                                        .please_enter_a_password_that_is_not_less_than_6_characters
+                                        .tr(),
+                                  );
+                                } else {
+                                  // If the user has a password, navigate to the password screen.
+                                  if (!context.mounted) {
+                                    return;
+                                  }
+                                  await context
+                                      .read<SwitchAccountCubit>()
+                                      .submitViaPassword(
+                                        context: context,
+                                        password: password,
+                                      );
+                                }
+                              },
+                            );
                           },
                           child: Container(
                             width: 100,

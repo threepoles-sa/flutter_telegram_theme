@@ -1,5 +1,6 @@
 import 'package:dartz/dartz.dart';
 import 'package:equatable/equatable.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
@@ -112,5 +113,29 @@ class LoginCubit extends Cubit<LoginState> {
     );
 
     emit(loginState);
+  }
+
+  Future<void> submitViaPassword({
+    required BuildContext context,
+    required String password,
+  }) async {
+    emit(state.copyWith(loginStatus: RequestStatus.loading));
+    // await _userRepository
+    //     .loginViaPassword(
+    //       phoneNumber: state.phoneNumber,
+    //       password: password,
+    //     )
+    //     .then(
+    //       (Either<ApiException, User> value) => value.fold((ApiException l) {
+    //         CustomSnackBar.error(
+    //           context,
+    //           message: l.message,
+    //         );
+    //         emit(state.copyWith(loginStatus: RequestStatus.failure));
+    //       }, (User user) {
+    //         GetIt.I<AppServices>().user = user;
+    //         emit(state.copyWith(loginStatus: RequestStatus.success));
+    //       }),
+    //     );
   }
 }

@@ -17,6 +17,7 @@ import 'package:salon_template/data/models/user.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/global.dart';
+import 'package:salon_template/helper/auth_helper.dart';
 import 'package:salon_template/helper/bio_auth.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
 import 'package:salon_template/helper/custom_snack_bar.dart';
@@ -45,25 +46,6 @@ class _LoginViewState extends State<LoginView> {
   final BiometricAuthHelper biometricAuthHelper = BiometricAuthHelper();
   final FocusNode _focusNode = FocusNode();
 
-  Future<void> submitForm(BuildContext context) async {
-    if (formKey.currentState?.validate() ?? false) {
-      final String? otpCode =
-          await context.read<LoginCubit>().validateUserInfo(context: context);
-      if (otpCode != null) {
-        // If validateUserInfo returns true, navigate to OTP screen.
-        if (!context.mounted) return;
-        context.appRouter.push(
-          OtpRoute(
-            isUserSpecialist: context.read<LoginCubit>().state.isUserSpecialist,
-            cameFrom: 'login',
-            phoneNumber: phoneNumber,
-            otp: otpCode,
-          ),
-        );
-      }
-    }
-  }
-
   void validatePhoneNumber(BuildContext context, String value) {
     phoneNumber = '966$value';
     context.read<LoginCubit>().validatePhoneNumber(phoneNumber);
@@ -77,124 +59,6 @@ class _LoginViewState extends State<LoginView> {
     final StackRouter appRouter = context.appRouter;
     Locale currentLocale = context.locale;
     const EdgeInsets itemPadding = EdgeInsets.symmetric(vertical: 8);
-
-    Future<void> openPasswordSheet(BuildContext context) async {
-      // Open the password bottom sheet
-      RequestStatus requestStatus = RequestStatus.initial;
-      final TextEditingController passwordController = TextEditingController();
-
-      bool isPasswordVisible = false;
-
-      if (!context.mounted) return;
-      CustomBottomSheet.show(
-        context,
-        title: LocaleKeys.login_by_password.tr(),
-        height: 250,
-        widget: Center(
-          child: StatefulBuilder(
-            builder: (
-              BuildContext _,
-              setState,
-            ) =>
-                Column(
-              children: <Widget>[
-                const Spacer(),
-
-                // Password
-                Padding(
-                  padding: itemPadding,
-                  child: BorderlessTextField(
-                    autofocus: true,
-                    isTextObscure: !isPasswordVisible,
-                    labelWidget: RichText(
-                      text: TextSpan(
-                        text: LocaleKeys.password.tr(),
-                        style: textTheme.bodyMedium?.copyWith(
-                          color: kDarkWhiteColor400,
-                        ),
-                        children: <TextSpan>[
-                          TextSpan(
-                            text: ' *',
-                            style: textTheme.bodyMedium?.copyWith(
-                              color: kRedColor,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    suffixWidget: GestureDetector(
-                      onTap: () {
-                        setState(() {
-                          isPasswordVisible = !isPasswordVisible;
-                        });
-                      },
-                      child: Icon(
-                        isPasswordVisible
-                            ? Icons.visibility
-                            : Icons.visibility_off,
-                        color: kBlackColor,
-                      ),
-                    ),
-                  ),
-                ),
-                const Spacer(),
-
-                // Confirm button
-                Padding(
-                  padding: itemPadding,
-                  child: Row(
-                    children: <Widget>[
-                      Expanded(
-                        child: IndicatorButton(
-                          text: LocaleKeys.confirm.tr(),
-                          onLoadingText: LocaleKeys.saving_changes.tr(),
-                          isLoading: requestStatus.isLoading,
-                          onPressed: () {
-                            // Validate form
-                            if (passwordController.text.isEmpty) {
-                              CustomSnackBar.error(
-                                context,
-                                message: LocaleKeys
-                                    .please_enter_account_password
-                                    .tr(),
-                              );
-                            } else {
-                              // Verify password and switch account
-                            }
-                          },
-                        ),
-                      ),
-                      kHorizontalSpace,
-
-                      // Confirm by OTP
-                      Expanded(
-                        child: ElevatedButton(
-                          style: kElevatedOutlinedButtonTheme,
-                          child: Text(
-                            LocaleKeys.confirm_by_otp.tr(),
-                            textAlign: TextAlign.center,
-                          ),
-                          onPressed: () async {
-                            // Close the bottom sheet
-                            await appRouter.pop();
-
-                            // Close the keyboard
-                            if (!context.mounted) return;
-                            FocusScope.of(context).unfocus();
-
-                            await submitForm(context);
-                          },
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      );
-    }
 
     return Scaffold(
       resizeToAvoidBottomInset: false,
@@ -380,133 +244,56 @@ class _LoginViewState extends State<LoginView> {
                               .fetchUserData(context);
 
                           if (userData != null) {
-                            if (!context.mounted) return;
-
-                            // If the user enabled quick login, show quick login sheet.
-                            if (userData.id == authSettings?.quickLoginUserId) {
-                              await CustomBottomSheet.show(
-                                context,
-                                height: 350,
-                                margin: const EdgeInsets.only(top: 16),
-                                widget: StatefulBuilder(
-                                  builder: (BuildContext _, setState) => Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.center,
-                                    mainAxisAlignment: MainAxisAlignment.center,
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: <Widget>[
-                                      const Spacer(),
-                                      // Fingerprint image
-                                      Container(
-                                        margin:
-                                            const EdgeInsets.only(bottom: 18),
-                                        padding: const EdgeInsets.all(20),
-                                        decoration: const BoxDecoration(
-                                          color: kWhiteColor100,
-                                          shape: BoxShape.circle,
-                                        ),
-                                        child: Image.asset(
-                                          AppStrings.fingerprintImage,
-                                          height: 60,
-                                          width: 60,
-                                        ),
-                                      ),
-
-                                      // Title
-                                      Text(
-                                        LocaleKeys
-                                            .use_fingerprint_or_face_id_to_login
-                                            .tr(),
-                                        textAlign: TextAlign.center,
-                                        style:
-                                            textTheme.headlineSmall?.copyWith(
-                                          fontWeight: FontWeight.w500,
-                                        ),
-                                        maxLines: 4,
-                                      ),
-                                      const Spacer(),
-
-                                      Row(
-                                        children: <Widget>[
-                                          // Use fingerprint button
-                                          Expanded(
-                                            child: ElevatedButton(
-                                              onPressed: () async {
-                                                final bool isAuthorized =
-                                                    await biometricAuthHelper
-                                                        .isAuthorizedToLogin();
-                                                if (isAuthorized) {}
-                                              },
-                                              child: Text(
-                                                LocaleKeys.using_fingerprint
-                                                    .tr(),
-                                              ),
-                                            ),
-                                          ),
-                                          kHorizontalSpace,
-
-                                          Expanded(
-                                            // Use password button (if the password is exist)
-                                            // or send verification code button (if the password is not exist)
-                                            child: userData
-                                                        .password?.isNotEmpty ??
-                                                    false
-                                                ? ElevatedButton(
-                                                    style:
-                                                        kElevatedOutlinedButtonTheme,
-                                                    onPressed: () async {
-                                                      // Close the current bottom sheet
-                                                      await appRouter.pop();
-
-                                                      // Open the password bottom sheet
-
-                                                      if (!context.mounted)
-                                                        return;
-                                                      await openPasswordSheet(
-                                                        context,
-                                                      );
-                                                    },
-                                                    child: Text(
-                                                      LocaleKeys.using_password
-                                                          .tr(),
-                                                    ),
-                                                  )
-                                                : ElevatedButton(
-                                                    onPressed: () async {
-                                                      // Close the bottom sheet
-                                                      appRouter.pop();
-
-                                                      // Login via OTP
-                                                      await submitForm(
-                                                        context,
-                                                      );
-                                                    },
-                                                    style:
-                                                        kElevatedOutlinedButtonTheme,
-                                                    child: Text(
-                                                      LocaleKeys
-                                                          .send_verification_code
-                                                          .tr(),
-                                                      style: const TextStyle(
-                                                        color: Colors.grey,
-                                                      ),
-                                                    ),
-                                                  ),
-                                          ),
-                                        ],
-                                      ),
-                                      kVerticalSpace,
-                                    ],
-                                  ),
-                                ),
-                              );
-                            } else if (userData.password != null) {
-                              await openPasswordSheet(context);
-                            } else {
-                              // Login via OTP
-                              if (!context.mounted) return;
-                              await submitForm(context);
+                            if (!context.mounted) {
+                              return;
                             }
+                            await AuthHelper.startAuthProcess(
+                              context: context,
+                              user: userData,
+                              onMoveToOTP: () async {
+                                final String? otpCode = await context
+                                    .read<LoginCubit>()
+                                    .validateUserInfo(context: context);
+                                if (otpCode != null) {
+                                  // If validateUserInfo returns true, navigate to OTP screen.
+                                  if (!context.mounted) {
+                                    return;
+                                  }
+                                  context.appRouter.push(
+                                    OtpRoute(
+                                      isUserSpecialist: context
+                                          .read<LoginCubit>()
+                                          .state
+                                          .isUserSpecialist,
+                                      cameFrom: 'login',
+                                      phoneNumber: phoneNumber,
+                                      otp: otpCode,
+                                    ),
+                                  );
+                                }
+                              },
+                              onSubmitForm: (String? password) async {
+                                if (password == null) {
+                                  CustomSnackBar.error(
+                                    context,
+                                    message: LocaleKeys
+                                        .please_enter_a_password_that_is_not_less_than_6_characters
+                                        .tr(),
+                                  );
+                                } else {
+                                  // If the user has a password, navigate to the password screen.
+                                  if (!context.mounted) {
+                                    return;
+                                  }
+                                  await context
+                                      .read<LoginCubit>()
+                                      .submitViaPassword(
+                                        context: context,
+                                        password: password,
+                                      );
+                                }
+                              },
+                            );
                           }
                         }
                       }
