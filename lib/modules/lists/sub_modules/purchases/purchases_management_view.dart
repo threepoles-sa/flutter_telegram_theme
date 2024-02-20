@@ -101,7 +101,9 @@ class PurchasesManagementView extends StatelessWidget {
                               PurchasesManagementState current,
                             ) =>
                                 previous.filterData != current.filterData,
-                            builder: (context, state) => ListView(
+                            builder: (BuildContext context,
+                                    PurchasesManagementState state) =>
+                                ListView(
                               scrollDirection: Axis.horizontal,
                               padding: const EdgeInsets.symmetric(
                                 horizontal: 14.0,

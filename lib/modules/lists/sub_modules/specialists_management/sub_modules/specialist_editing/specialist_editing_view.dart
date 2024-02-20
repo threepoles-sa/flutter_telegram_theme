@@ -55,7 +55,7 @@ class SpecialistEditingView extends StatelessWidget {
     final TextEditingController nationalityController =
         TextEditingController(text: specialist?.nationality);
     final TextEditingController serviceTimeController = TextEditingController(
-      text: specialist?.aveTime == null ? null : specialist?.aveTime.toString(),
+      text: specialist?.aveTime.toString(),
     );
     final TextEditingController emailController =
         TextEditingController(text: specialist?.email);

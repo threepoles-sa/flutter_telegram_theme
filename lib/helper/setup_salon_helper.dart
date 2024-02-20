@@ -40,7 +40,6 @@ abstract class SetupSalonHelper {
 }
 
 class SetupSalonHelperImpl extends SetupSalonHelper {
-
   // Note: enabling setup of any module is by checkSetup method.
   SetupSalonHelperImpl()
       : super(

@@ -3,7 +3,6 @@ import 'package:dartz/dartz.dart';
 import 'package:equatable/equatable.dart';
 import 'package:salon_template/data/extensions/reservation_list_x.dart';
 import 'package:salon_template/data/models/filter_data.dart';
-import 'package:salon_template/data/models/place_geometry.dart';
 import 'package:salon_template/data/models/request_status.dart';
 import 'package:salon_template/data/models/reservation.dart';
 import 'package:salon_template/data/models/service.dart';
@@ -599,7 +598,7 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
     //     ],
     //   ),
     // ];
-    final List<Reservation> list =[];
+    final List<Reservation> list = <Reservation>[];
     emit(
       state.copyWith(
         reservations: list,
