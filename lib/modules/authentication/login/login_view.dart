@@ -16,6 +16,7 @@ import 'package:salon_template/data/models/request_status.dart';
 import 'package:salon_template/data/models/user.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
+import 'package:salon_template/global.dart';
 import 'package:salon_template/helper/bio_auth.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
 import 'package:salon_template/helper/custom_snack_bar.dart';
@@ -77,7 +78,7 @@ class _LoginViewState extends State<LoginView> {
     Locale currentLocale = context.locale;
     const EdgeInsets itemPadding = EdgeInsets.symmetric(vertical: 8);
 
-    Future<void> openPasswordSheet() async {
+    Future<void> openPasswordSheet(BuildContext context) async {
       // Open the password bottom sheet
       RequestStatus requestStatus = RequestStatus.initial;
       final TextEditingController passwordController = TextEditingController();
@@ -103,6 +104,7 @@ class _LoginViewState extends State<LoginView> {
                 Padding(
                   padding: itemPadding,
                   child: BorderlessTextField(
+                    autofocus: true,
                     isTextObscure: !isPasswordVisible,
                     labelWidget: RichText(
                       text: TextSpan(
@@ -176,8 +178,11 @@ class _LoginViewState extends State<LoginView> {
                             // Close the bottom sheet
                             await appRouter.pop();
 
+                            // Close the keyboard
                             if (!context.mounted) return;
-                            submitForm(context);
+                            FocusScope.of(context).unfocus();
+
+                            await submitForm(context);
                           },
                         ),
                       ),
@@ -375,12 +380,10 @@ class _LoginViewState extends State<LoginView> {
                               .fetchUserData(context);
 
                           if (userData != null) {
+                            if (!context.mounted) return;
+
                             // If the user enabled quick login, show quick login sheet.
                             if (userData.id == authSettings?.quickLoginUserId) {
-                              if (!context.mounted) return;
-
-                              // Close the keyboard
-                              FocusScope.of(context).unfocus();
                               await CustomBottomSheet.show(
                                 context,
                                 height: 350,
@@ -456,7 +459,12 @@ class _LoginViewState extends State<LoginView> {
                                                       await appRouter.pop();
 
                                                       // Open the password bottom sheet
-                                                      openPasswordSheet();
+
+                                                      if (!context.mounted)
+                                                        return;
+                                                      await openPasswordSheet(
+                                                        context,
+                                                      );
                                                     },
                                                     child: Text(
                                                       LocaleKeys.using_password
@@ -493,7 +501,7 @@ class _LoginViewState extends State<LoginView> {
                                 ),
                               );
                             } else if (userData.password != null) {
-                              openPasswordSheet();
+                              await openPasswordSheet(context);
                             } else {
                               // Login via OTP
                               if (!context.mounted) return;

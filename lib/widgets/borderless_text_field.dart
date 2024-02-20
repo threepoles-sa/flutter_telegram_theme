@@ -42,6 +42,8 @@ class BorderlessTextField extends StatelessWidget {
   final String? initialValue;
   final TextStyle? style;
 
+  final bool autofocus;
+
   const BorderlessTextField({
     super.key,
     this.prefixWidget,
@@ -69,6 +71,7 @@ class BorderlessTextField extends StatelessWidget {
     this.readOnly = false,
     this.initialValue,
     this.style,
+    this.autofocus = false,
   });
 
   @override
@@ -104,6 +107,7 @@ class BorderlessTextField extends StatelessWidget {
                     child: TextFormField(
                       key: initialValue == null ? null : Key(initialValue!),
                       controller: controller,
+                      autofocus: autofocus,
                       maxLength: maxLength,
                       keyboardType: keyboardType,
                       inputFormatters: inputFormatters,

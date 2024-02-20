@@ -22,33 +22,23 @@ class LoginCubit extends Cubit<LoginState> {
         super(const LoginState.empty());
 
   /// Get user id from server.
-  Future<User?> fetchUserData(BuildContext context) async {
-    return const User(
-      id: '2',
-      name: 'Test User',
-      phoneNumber: '1234567890',
-      password: '123',
-      isSpecialist: false,
-    );
-
-    return _userRepository
-        .getUserByPhoneNumber(
-          phoneNumber: state.phoneNumber,
-          isSpecialist: state.isUserSpecialist,
-        )
-        .then(
-          (Either<ApiException, User> value) => value.fold(
-            (ApiException l) {
-              CustomSnackBar.error(
-                context,
-                message: l.message,
-              );
-              return null;
-            },
-            (User user) => user,
-          ),
-        );
-  }
+  Future<User?> fetchUserData(BuildContext context) async => _userRepository
+      .getUserByPhoneNumber(
+        phoneNumber: state.phoneNumber,
+        isSpecialist: state.isUserSpecialist,
+      )
+      .then(
+        (Either<ApiException, User> value) => value.fold(
+          (ApiException l) {
+            CustomSnackBar.error(
+              context,
+              message: l.message,
+            );
+            return null;
+          },
+          (User user) => user,
+        ),
+      );
 
   /// Start the login process.
   /// return true if the login process is successful, otherwise return false.

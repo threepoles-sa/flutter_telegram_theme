@@ -54,7 +54,6 @@ class CustomBottomSheet {
     );
     const EdgeInsets sheetPadding =
         EdgeInsets.symmetric(horizontal: 15, vertical: 8);
-    final MediaQueryData mediaQuery = MediaQuery.of(context);
 
     return showModalBottomSheet(
       isDismissible: isDismissible ?? true,
@@ -66,13 +65,12 @@ class CustomBottomSheet {
       isScrollControlled: true,
       routeSettings: settings,
       builder: (BuildContext context) => Container(
-        margin: margin ??
-            EdgeInsets.fromLTRB(
-              0,
-              8,
-              0,
-              mediaQuery.viewInsets.bottom,
-            ),
+        margin: EdgeInsets.fromLTRB(
+          0,
+          8,
+          0,
+          MediaQuery.of(context).viewInsets.bottom,
+        ),
         padding: sheetPadding,
         decoration: const BoxDecoration(
           color: Colors.white,

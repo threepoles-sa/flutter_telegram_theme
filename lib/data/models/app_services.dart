@@ -110,12 +110,12 @@ class AppServicesImplementation extends AppServices {
     appSettings = appSettingsCache.getAppSettings();
 
     // TODO: Remove this in production
-    // super.user = const User(
-    //   id: '2',
-    //   name: 'Test User',
-    //   phoneNumber: '1234567890',
-    //   isSpecialist: false,
-    // );
+    super.user = const User(
+      id: '2',
+      name: 'Test User',
+      phoneNumber: '1234567890',
+      isSpecialist: false,
+    );
     super.salon = Salon(
       name: 'صالون',
       imagePath:
