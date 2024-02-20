@@ -16,6 +16,7 @@ import 'package:salon_template/data/models/request_status.dart';
 import 'package:salon_template/data/models/user.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
+import 'package:salon_template/global.dart';
 import 'package:salon_template/helper/bio_auth.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
 import 'package:salon_template/helper/custom_snack_bar.dart';
@@ -76,6 +77,120 @@ class _LoginViewState extends State<LoginView> {
     final StackRouter appRouter = context.appRouter;
     Locale currentLocale = context.locale;
     const EdgeInsets itemPadding = EdgeInsets.symmetric(vertical: 8);
+
+    Future<void> openPasswordSheet() async {
+      // Open the password bottom sheet
+      RequestStatus requestStatus = RequestStatus.initial;
+      final TextEditingController passwordController = TextEditingController();
+
+      bool isPasswordVisible = false;
+
+      if (!context.mounted) return;
+      CustomBottomSheet.show(
+        context,
+        title: LocaleKeys.login_by_password.tr(),
+        height: 250,
+        widget: Center(
+          child: StatefulBuilder(
+            builder: (
+              BuildContext _,
+              setState,
+            ) =>
+                Column(
+              children: <Widget>[
+                const Spacer(),
+
+                // Password
+                Padding(
+                  padding: itemPadding,
+                  child: BorderlessTextField(
+                    isTextObscure: !isPasswordVisible,
+                    labelWidget: RichText(
+                      text: TextSpan(
+                        text: LocaleKeys.password.tr(),
+                        style: textTheme.bodyMedium?.copyWith(
+                          color: kDarkWhiteColor400,
+                        ),
+                        children: <TextSpan>[
+                          TextSpan(
+                            text: ' *',
+                            style: textTheme.bodyMedium?.copyWith(
+                              color: kRedColor,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    suffixWidget: GestureDetector(
+                      onTap: () {
+                        setState(() {
+                          isPasswordVisible = !isPasswordVisible;
+                        });
+                      },
+                      child: Icon(
+                        isPasswordVisible
+                            ? Icons.visibility
+                            : Icons.visibility_off,
+                        color: kBlackColor,
+                      ),
+                    ),
+                  ),
+                ),
+                const Spacer(),
+
+                // Confirm button
+                Padding(
+                  padding: itemPadding,
+                  child: Row(
+                    children: <Widget>[
+                      Expanded(
+                        child: IndicatorButton(
+                          text: LocaleKeys.confirm.tr(),
+                          onLoadingText: LocaleKeys.saving_changes.tr(),
+                          isLoading: requestStatus.isLoading,
+                          onPressed: () {
+                            // Validate form
+                            if (passwordController.text.isEmpty) {
+                              CustomSnackBar.error(
+                                context,
+                                message: LocaleKeys
+                                    .please_enter_account_password
+                                    .tr(),
+                              );
+                            } else {
+                              // Verify password and switch account
+                            }
+                          },
+                        ),
+                      ),
+                      kHorizontalSpace,
+
+                      // Confirm by OTP
+                      Expanded(
+                        child: ElevatedButton(
+                          style: kElevatedOutlinedButtonTheme,
+                          child: Text(
+                            LocaleKeys.confirm_by_otp.tr(),
+                            textAlign: TextAlign.center,
+                          ),
+                          onPressed: () async {
+                            // Close the bottom sheet
+                            await appRouter.pop();
+
+                            if (!context.mounted) return;
+                            submitForm(context);
+                          },
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
 
     return Scaffold(
       resizeToAvoidBottomInset: false,
@@ -331,182 +446,45 @@ class _LoginViewState extends State<LoginView> {
                                           Expanded(
                                             // Use password button (if the password is exist)
                                             // or send verification code button (if the password is not exist)
-                                            child:
-                                                userData.password?.isNotEmpty ??
-                                                        false
-                                                    ? ElevatedButton(
-                                                        style:
-                                                            kElevatedOutlinedButtonTheme,
-                                                        onPressed: () async {
-                                                          // Close the current bottom sheet
-                                                          await appRouter.pop();
+                                            child: userData
+                                                        .password?.isNotEmpty ??
+                                                    false
+                                                ? ElevatedButton(
+                                                    style:
+                                                        kElevatedOutlinedButtonTheme,
+                                                    onPressed: () async {
+                                                      // Close the current bottom sheet
+                                                      await appRouter.pop();
 
-                                                          // Open the password bottom sheet
-                                                          RequestStatus
-                                                              requestStatus =
-                                                              RequestStatus
-                                                                  .initial;
-                                                          final TextEditingController
-                                                              passwordController =
-                                                              TextEditingController();
+                                                      // Open the password bottom sheet
+                                                      openPasswordSheet();
+                                                    },
+                                                    child: Text(
+                                                      LocaleKeys.using_password
+                                                          .tr(),
+                                                    ),
+                                                  )
+                                                : ElevatedButton(
+                                                    onPressed: () async {
+                                                      // Close the bottom sheet
+                                                      appRouter.pop();
 
-                                                          bool
-                                                              isPasswordVisible =
-                                                              false;
-
-                                                          if (!context.mounted)
-                                                            return;
-                                                          CustomBottomSheet
-                                                              .show(
-                                                            context,
-                                                            title: LocaleKeys
-                                                                .login_by_password
-                                                                .tr(),
-                                                            height: 250,
-                                                            widget: Center(
-                                                              child:
-                                                                  StatefulBuilder(
-                                                                builder: (
-                                                                  BuildContext
-                                                                      _,
-                                                                  setState,
-                                                                ) =>
-                                                                    Column(
-                                                                  children: <Widget>[
-                                                                    const Spacer(),
-
-                                                                    // Password
-                                                                    Padding(
-                                                                      padding:
-                                                                          itemPadding,
-                                                                      child:
-                                                                          BorderlessTextField(
-                                                                        isTextObscure:
-                                                                            !isPasswordVisible,
-                                                                        labelWidget:
-                                                                            RichText(
-                                                                          text:
-                                                                              TextSpan(
-                                                                            text:
-                                                                                LocaleKeys.password.tr(),
-                                                                            style:
-                                                                                textTheme.bodyMedium?.copyWith(
-                                                                              color: kDarkWhiteColor400,
-                                                                            ),
-                                                                            children: <TextSpan>[
-                                                                              TextSpan(
-                                                                                text: ' *',
-                                                                                style: textTheme.bodyMedium?.copyWith(
-                                                                                  color: kRedColor,
-                                                                                ),
-                                                                              ),
-                                                                            ],
-                                                                          ),
-                                                                        ),
-                                                                        suffixWidget:
-                                                                            GestureDetector(
-                                                                          onTap:
-                                                                              () {
-                                                                            setState(() {
-                                                                              isPasswordVisible = !isPasswordVisible;
-                                                                            });
-                                                                          },
-                                                                          child:
-                                                                              Icon(
-                                                                            isPasswordVisible
-                                                                                ? Icons.visibility
-                                                                                : Icons.visibility_off,
-                                                                            color:
-                                                                                kBlackColor,
-                                                                          ),
-                                                                        ),
-                                                                      ),
-                                                                    ),
-                                                                    const Spacer(),
-
-                                                                    // Confirm button
-                                                                    Padding(
-                                                                      padding:
-                                                                          itemPadding,
-                                                                      child:
-                                                                          Row(
-                                                                        children: <Widget>[
-                                                                          Expanded(
-                                                                            child:
-                                                                                IndicatorButton(
-                                                                              text: LocaleKeys.confirm.tr(),
-                                                                              onLoadingText: LocaleKeys.saving_changes.tr(),
-                                                                              isLoading: requestStatus.isLoading,
-                                                                              onPressed: () {
-                                                                                // Validate form
-                                                                                if (passwordController.text.isEmpty) {
-                                                                                  CustomSnackBar.error(
-                                                                                    context,
-                                                                                    message: LocaleKeys.please_enter_account_password.tr(),
-                                                                                  );
-                                                                                } else {
-                                                                                  // Verify password and switch account
-                                                                                }
-                                                                              },
-                                                                            ),
-                                                                          ),
-                                                                          kHorizontalSpace,
-
-                                                                          // Confirm by OTP
-                                                                          Expanded(
-                                                                            child:
-                                                                                ElevatedButton(
-                                                                              style: kElevatedOutlinedButtonTheme,
-                                                                              child: Text(
-                                                                                LocaleKeys.confirm_by_otp.tr(),
-                                                                                textAlign: TextAlign.center,
-                                                                              ),
-                                                                              onPressed: () async {
-                                                                                // Close the bottom sheet
-                                                                                await appRouter.pop();
-
-                                                                                if (!context.mounted) return;
-                                                                                submitForm(context);
-                                                                              },
-                                                                            ),
-                                                                          ),
-                                                                        ],
-                                                                      ),
-                                                                    ),
-                                                                  ],
-                                                                ),
-                                                              ),
-                                                            ),
-                                                          );
-                                                        },
-                                                        child: Text(
-                                                          LocaleKeys
-                                                              .using_password
-                                                              .tr(),
-                                                        ),
-                                                      )
-                                                    : ElevatedButton(
-                                                        onPressed: () async {
-                                                          // Close the bottom sheet
-                                                          appRouter.pop();
-
-                                                          // Login via OTP
-                                                          await submitForm(
-                                                            context,
-                                                          );
-                                                        },
-                                                        style:
-                                                            kElevatedOutlinedButtonTheme,
-                                                        child: Text(
-                                                          LocaleKeys
-                                                              .send_verification_code
-                                                              .tr(),
-                                                          style:
-                                                              const TextStyle(
-                                                            color: Colors.grey,
-                                                          ),
-                                                        ),
+                                                      // Login via OTP
+                                                      await submitForm(
+                                                        context,
+                                                      );
+                                                    },
+                                                    style:
+                                                        kElevatedOutlinedButtonTheme,
+                                                    child: Text(
+                                                      LocaleKeys
+                                                          .send_verification_code
+                                                          .tr(),
+                                                      style: const TextStyle(
+                                                        color: Colors.grey,
                                                       ),
+                                                    ),
+                                                  ),
                                           ),
                                         ],
                                       ),
@@ -515,6 +493,12 @@ class _LoginViewState extends State<LoginView> {
                                   ),
                                 ),
                               );
+                            } else if (userData.password != null) {
+                              openPasswordSheet();
+                            } else {
+                              // Login via OTP
+                              if (!context.mounted) return;
+                              await submitForm(context);
                             }
                           }
                         }
