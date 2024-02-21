@@ -27,10 +27,10 @@ dependencies:
   auto_route: ^7.8.4
   equatable: ^2.0.5
   geocoding: ^2.2.0
-  geolocator: ^10.1.1
+  geolocator: ^11.0.0
   envied: ^0.5.3
   collection: ^1.18.0
-  package_info_plus: ^4.1.0
+  package_info_plus: ^5.0.1
   local_auth: ^2.1.8
   pdf: ^3.10.7
   printing: ^5.11.1
@@ -94,6 +94,7 @@ dependencies:
     git:
       url: https://github.com/AHED200/google_maps_place_picker_mb.git
       ref: search_widget
+
 
 dev_dependencies:
   flutter_test:
