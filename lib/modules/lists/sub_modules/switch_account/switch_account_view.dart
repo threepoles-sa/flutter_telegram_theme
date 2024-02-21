@@ -177,9 +177,7 @@ class SwitchAccountView extends StatelessWidget {
                         final User user = state.users[index];
                         return GestureDetector(
                           behavior: HitTestBehavior.opaque,
-                          onTap: () async {
-                            logger.i(user);
-                            await AuthHelper.startAuthProcess(
+                          onTap: () async => await AuthHelper.startAuthProcess(
                               context: context,
                               user: user,
                               onMoveToOTP: () async {
@@ -225,8 +223,7 @@ class SwitchAccountView extends StatelessWidget {
                                       );
                                 }
                               },
-                            );
-                          },
+                            ),
                           child: Container(
                             width: 100,
                             // height: 100,

@@ -28,7 +28,6 @@ import 'package:salon_template/data/models/user.dart';
 import 'package:salon_template/data/repositories/reservation_repository.dart';
 import 'package:salon_template/data/repositories/services_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
-import 'package:salon_template/global.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
 import 'package:salon_template/modules/new_reservation/cubit/new_reservation_cubit.dart';
 import 'package:salon_template/modules/new_reservation/widgets/service_list_tile.dart';
@@ -447,6 +446,7 @@ class NewReservationView extends StatelessWidget {
                                     NewReservationState state,
                                   ) =>
                                       GestureDetector(
+                                    behavior: HitTestBehavior.opaque,
                                     onTap: () async {
                                       String searchQuery = '';
                                       final List<Service> selectedService =
@@ -474,8 +474,6 @@ class NewReservationView extends StatelessWidget {
                                         widget: StatefulBuilder(
                                           builder:
                                               (BuildContext context, setter) {
-                                            final Size size =
-                                                context.mediaQuery.size;
                                             final List<Service>
                                                 foundedServices =
                                                 availableServices
@@ -485,8 +483,6 @@ class NewReservationView extends StatelessWidget {
                                                 availableServicesPackages
                                                     .search(searchQuery);
 
-                                            logger.i('pageIndex: $pageIndex');
-
                                             return Column(
                                               children: <Widget>[
                                                 // Services & packages toggle buttons
@@ -495,48 +491,56 @@ class NewReservationView extends StatelessWidget {
                                                       .symmetric(
                                                     vertical: 12.0,
                                                   ),
-                                                  child: ToggleButtons(
-                                                    isSelected: <bool>[
-                                                      pageIndex == 0,
-                                                      pageIndex == 1,
-                                                    ],
-                                                    onPressed: (int selected) {
-                                                      logger.i(
-                                                        'selected: $selected',
-                                                      );
-                                                      pageIndex = selected;
-                                                      searchQuery =
-                                                          selected == 0
-                                                              ? ''
-                                                              : searchQuery;
-                                                      pageController
-                                                          .animateToPage(
-                                                        selected,
-                                                        duration:
-                                                            kThemeAnimationDuration,
-                                                        curve: Curves.easeInOut,
-                                                      );
-                                                    },
-                                                    children: <Widget>[
-                                                      ToggleOption(
-                                                        isSelected:
-                                                            pageIndex == 0,
-                                                        title: LocaleKeys
-                                                            .services
-                                                            .tr(),
-                                                        minWidth:
-                                                            size.width * .45,
+                                                  child: LayoutBuilder(
+                                                    builder: (
+                                                      BuildContext context,
+                                                      BoxConstraints
+                                                          constraints,
+                                                    ) =>
+                                                        ToggleButtons(
+                                                      isSelected: <bool>[
+                                                        pageIndex == 0,
+                                                        pageIndex == 1,
+                                                      ],
+                                                      constraints:
+                                                          BoxConstraints.expand(
+                                                        width: constraints
+                                                                .maxWidth *
+                                                            0.45,
                                                       ),
-                                                      ToggleOption(
-                                                        isSelected:
-                                                            pageIndex == 1,
-                                                        title: LocaleKeys
-                                                            .services_packages
-                                                            .tr(),
-                                                        minWidth:
-                                                            size.width * .45,
-                                                      ),
-                                                    ],
+                                                      onPressed:
+                                                          (int selected) {
+                                                        pageIndex = selected;
+                                                        searchQuery =
+                                                            selected == 0
+                                                                ? ''
+                                                                : searchQuery;
+                                                        pageController
+                                                            .animateToPage(
+                                                          selected,
+                                                          duration:
+                                                              kThemeAnimationDuration,
+                                                          curve:
+                                                              Curves.easeInOut,
+                                                        );
+                                                      },
+                                                      children: <Widget>[
+                                                        ToggleOption(
+                                                          isSelected:
+                                                              pageIndex == 0,
+                                                          title: LocaleKeys
+                                                              .services
+                                                              .tr(),
+                                                        ),
+                                                        ToggleOption(
+                                                          isSelected:
+                                                              pageIndex == 1,
+                                                          title: LocaleKeys
+                                                              .services_packages
+                                                              .tr(),
+                                                        ),
+                                                      ],
+                                                    ),
                                                   ),
                                                 ),
 

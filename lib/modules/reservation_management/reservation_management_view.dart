@@ -1102,7 +1102,6 @@ class _ReservationManagementViewState extends State<ReservationManagementView> {
                               title: LocaleKeys.select_service_and_package.tr(),
                               widget: StatefulBuilder(
                                 builder: (BuildContext context, setter) {
-                                  final Size size = context.mediaQuery.size;
                                   final List<Service> foundedServices =
                                       availableServices.search(searchQuery);
                                   final List<ServicesPackage>
@@ -1117,36 +1116,45 @@ class _ReservationManagementViewState extends State<ReservationManagementView> {
                                         padding: const EdgeInsets.symmetric(
                                           vertical: 12.0,
                                         ),
-                                        child: ToggleButtons(
-                                          isSelected: <bool>[
-                                            pageIndex == 0,
-                                            pageIndex == 1,
-                                          ],
-                                          onPressed: (int selected) {
-                                            pageIndex = selected;
-                                            searchQuery = selected == 0
-                                                ? ''
-                                                : searchQuery;
-                                            pageController.animateToPage(
-                                              selected,
-                                              duration: kThemeAnimationDuration,
-                                              curve: Curves.easeInOut,
-                                            );
-                                          },
-                                          children: <Widget>[
-                                            ToggleOption(
-                                              isSelected: pageIndex == 0,
-                                              title: LocaleKeys.services.tr(),
-                                              minWidth: size.width * .45,
+                                        child: LayoutBuilder(
+                                          builder: (
+                                            BuildContext context,
+                                            BoxConstraints constraints,
+                                          ) =>
+                                              ToggleButtons(
+                                            isSelected: <bool>[
+                                              pageIndex == 0,
+                                              pageIndex == 1,
+                                            ],
+                                            constraints: BoxConstraints.expand(
+                                              width:
+                                                  constraints.maxWidth * 0.45,
                                             ),
-                                            ToggleOption(
-                                              isSelected: pageIndex == 1,
-                                              title: LocaleKeys
-                                                  .services_packages
-                                                  .tr(),
-                                              minWidth: size.width * .45,
-                                            ),
-                                          ],
+                                            onPressed: (int selected) {
+                                              pageIndex = selected;
+                                              searchQuery = selected == 0
+                                                  ? ''
+                                                  : searchQuery;
+                                              pageController.animateToPage(
+                                                selected,
+                                                duration:
+                                                    kThemeAnimationDuration,
+                                                curve: Curves.easeInOut,
+                                              );
+                                            },
+                                            children: <Widget>[
+                                              ToggleOption(
+                                                isSelected: pageIndex == 0,
+                                                title: LocaleKeys.services.tr(),
+                                              ),
+                                              ToggleOption(
+                                                isSelected: pageIndex == 1,
+                                                title: LocaleKeys
+                                                    .services_packages
+                                                    .tr(),
+                                              ),
+                                            ],
+                                          ),
                                         ),
                                       ),
 

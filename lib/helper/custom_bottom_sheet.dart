@@ -35,6 +35,7 @@ class CustomBottomSheet {
   static Future<dynamic> show(
     BuildContext context, {
     required Widget widget,
+    Widget Function(BuildContext)? builder,
     String? title,
     bool? isDismissible,
     Function()? onConfirm,
