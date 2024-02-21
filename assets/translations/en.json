@@ -650,5 +650,6 @@
   "quick_login_has_been_enabled_activated_by_another_account": "Quick login has been enabled by another account on the same device",
   "use_fingerprint_or_face_id_to_login": "Use fingerprint or face ID to log in",
   "using_password": "Using password",
-  "login_by_password": "Login by password"
+  "login_by_password": "Login by password",
+  "add_password_to_your_account": "Add password to your account"
 }

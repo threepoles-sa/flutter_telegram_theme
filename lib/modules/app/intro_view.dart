@@ -10,9 +10,11 @@ import 'package:salon_template/data/base/cache_base.dart';
 import 'package:salon_template/data/cache/app_settings_cache.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/models/app_services.dart';
+import 'package:salon_template/data/models/app_settings.dart';
 import 'package:salon_template/data/models/auth_settings.dart';
 import 'package:salon_template/data/models/period.dart';
 import 'package:salon_template/data/models/place_geometry.dart';
+import 'package:salon_template/data/models/request_status.dart';
 import 'package:salon_template/data/models/reservation_week_day.dart';
 import 'package:salon_template/data/models/salon.dart';
 import 'package:salon_template/data/models/user.dart';
@@ -21,8 +23,11 @@ import 'package:salon_template/data/repositories/salon_repository.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/global.dart';
+import 'package:salon_template/helper/custom_bottom_sheet.dart';
+import 'package:salon_template/helper/custom_snack_bar.dart';
 import 'package:salon_template/helper/setup_salon_helper.dart';
 import 'package:salon_template/routes/app_router.dart';
+import 'package:salon_template/widgets/borderless_text_field.dart';
 
 @RoutePage()
 class IntroView extends StatefulWidget {
@@ -236,7 +241,167 @@ class _IntroViewState extends State<IntroView> {
       } else if (widget.routeTo != null) {
         context.appRouter.replaceNamed(widget.routeTo!);
       } else {
-        context.appRouter.replace(const NavigationBarRoute());
+        final User? user = appServices?.user;
+        final AppSettings appSettings = GetIt.I<AppServices>().appSettings;
+        logger.i(appSettings);
+
+        if (appServices?.user?.password == null &&
+            !appSettings.isPasswordSheetShown) {
+          await GetIt.I<AppServices>().updateAppSettings(
+            appSettings.copyWith(
+              isPasswordSheetShown: true,
+            ),
+          );
+        }
+
+        context.appRouter.replace(
+          NavigationBarRoute(
+            onInit: () {
+              // Show password sheet if the user not have a password.
+              if (appServices?.user?.password == null&&
+                  !appSettings.isPasswordSheetShown) {
+                final TextEditingController oldPasswordController =
+                    TextEditingController();
+                final TextEditingController newPasswordController =
+                    TextEditingController();
+                final TextEditingController confirmPasswordController =
+                    TextEditingController();
+
+                bool isNewPasswordVisible = false;
+                bool isConfirmPasswordVisible = false;
+                const EdgeInsets itemPadding =
+                    EdgeInsets.symmetric(vertical: 8);
+
+                CustomBottomSheet.show(
+                  context,
+                  title: LocaleKeys.add_password_to_your_account.tr(),
+                  height: 300,
+                  widget: Center(
+                    child: StatefulBuilder(
+                      builder: (BuildContext context, setState) {
+                        final TextTheme textTheme = context.textTheme;
+
+                        return Column(
+                          children: <Widget>[
+                            // - New password
+                            Padding(
+                              padding: itemPadding,
+                              child: BorderlessTextField(
+                                isTextObscure: !isNewPasswordVisible,
+                                labelWidget: RichText(
+                                  text: TextSpan(
+                                    text: LocaleKeys.new_password.tr(),
+                                    style: textTheme.bodyMedium?.copyWith(
+                                      color: kDarkWhiteColor400,
+                                    ),
+                                    children: <TextSpan>[
+                                      TextSpan(
+                                        text: ' *',
+                                        style: textTheme.bodyMedium?.copyWith(
+                                          color: kRedColor,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                suffixWidget: GestureDetector(
+                                  onTap: () {
+                                    setState(() {
+                                      isNewPasswordVisible =
+                                          !isNewPasswordVisible;
+                                    });
+                                  },
+                                  child: Icon(
+                                    isNewPasswordVisible
+                                        ? Icons.visibility
+                                        : Icons.visibility_off,
+                                    color: kBlackColor,
+                                  ),
+                                ),
+                              ),
+                            ),
+
+                            // - Confirm password
+                            Padding(
+                              padding: itemPadding,
+                              child: BorderlessTextField(
+                                isTextObscure: !isConfirmPasswordVisible,
+                                labelWidget: RichText(
+                                  text: TextSpan(
+                                    text: LocaleKeys.confirm_password.tr(),
+                                    style: textTheme.bodyMedium?.copyWith(
+                                      color: kDarkWhiteColor400,
+                                    ),
+                                    children: <TextSpan>[
+                                      TextSpan(
+                                        text: ' *',
+                                        style: textTheme.bodyMedium?.copyWith(
+                                          color: kRedColor,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                suffixWidget: GestureDetector(
+                                  onTap: () {
+                                    setState(() {
+                                      isConfirmPasswordVisible =
+                                          !isConfirmPasswordVisible;
+                                    });
+                                  },
+                                  child: Icon(
+                                    isConfirmPasswordVisible
+                                        ? Icons.visibility
+                                        : Icons.visibility_off,
+                                    color: kBlackColor,
+                                  ),
+                                ),
+                              ),
+                            ),
+                            const Spacer(),
+
+                            // - Save button
+                            Padding(
+                              padding: itemPadding,
+                              child: ElevatedButton(
+                                child: Text(
+                                  LocaleKeys.confirm_by_otp.tr(),
+                                ),
+                                onPressed: () {
+                                  // Validate form
+                                  if (newPasswordController.text !=
+                                      confirmPasswordController.text) {
+                                    CustomSnackBar.error(
+                                      context,
+                                      message: LocaleKeys.passwords_do_not_match
+                                          .tr(),
+                                    );
+                                  } else if (oldPasswordController
+                                          .text.isEmpty ||
+                                      newPasswordController.text.isEmpty ||
+                                      confirmPasswordController.text.isEmpty) {
+                                    CustomSnackBar.error(
+                                      context,
+                                      message: LocaleKeys
+                                          .please_fill_out_the_form
+                                          .tr(),
+                                    );
+                                  } else {
+                                    // Confirm by OTP
+                                  }
+                                },
+                              ),
+                            ),
+                          ],
+                        );
+                      },
+                    ),
+                  ),
+                );
+              }
+            },
+          ),
+        );
       }
     } catch (e) {
       logger.e('Error occurred while loading data: $e');

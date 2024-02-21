@@ -9,7 +9,12 @@ import 'package:salon_template/routes/app_router.dart';
 
 @RoutePage()
 class NavigationBarView extends StatefulWidget {
-  const NavigationBarView({super.key});
+  final Function()? onInit;
+
+  const NavigationBarView({
+    super.key,
+    this.onInit,
+  });
 
   @override
   State<NavigationBarView> createState() => _NavigationBarViewState();
@@ -81,4 +86,12 @@ class _NavigationBarViewState extends State<NavigationBarView> {
           // ),
         ),
       );
+
+  @override
+  void initState() {
+    super.initState();
+    Future<void>.delayed(const Duration(milliseconds: 100), () {
+      widget.onInit?.call();
+    });
+  }
 }

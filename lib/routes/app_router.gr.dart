@@ -75,9 +75,14 @@ abstract class _$AppRouter extends RootStackRouter {
       );
     },
     NavigationBarRoute.name: (routeData) {
+      final args = routeData.argsAs<NavigationBarRouteArgs>(
+          orElse: () => const NavigationBarRouteArgs());
       return AutoRoutePage<dynamic>(
         routeData: routeData,
-        child: const NavigationBarView(),
+        child: NavigationBarView(
+          key: args.key,
+          onInit: args.onInit,
+        ),
       );
     },
     NewContractRoute.name: (routeData) {
@@ -486,16 +491,40 @@ class LoginRoute extends PageRouteInfo<void> {
 
 /// generated route for
 /// [NavigationBarView]
-class NavigationBarRoute extends PageRouteInfo<void> {
-  const NavigationBarRoute({List<PageRouteInfo>? children})
-      : super(
+class NavigationBarRoute extends PageRouteInfo<NavigationBarRouteArgs> {
+  NavigationBarRoute({
+    Key? key,
+    dynamic Function()? onInit,
+    List<PageRouteInfo>? children,
+  }) : super(
           NavigationBarRoute.name,
+          args: NavigationBarRouteArgs(
+            key: key,
+            onInit: onInit,
+          ),
           initialChildren: children,
         );
 
   static const String name = 'NavigationBarRoute';
 
-  static const PageInfo<void> page = PageInfo<void>(name);
+  static const PageInfo<NavigationBarRouteArgs> page =
+      PageInfo<NavigationBarRouteArgs>(name);
+}
+
+class NavigationBarRouteArgs {
+  const NavigationBarRouteArgs({
+    this.key,
+    this.onInit,
+  });
+
+  final Key? key;
+
+  final dynamic Function()? onInit;
+
+  @override
+  String toString() {
+    return 'NavigationBarRouteArgs{key: $key, onInit: $onInit}';
+  }
 }
 
 /// generated route for

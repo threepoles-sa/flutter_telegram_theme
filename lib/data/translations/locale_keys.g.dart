@@ -654,5 +654,6 @@ abstract class  LocaleKeys {
   static const using_fingerprint = 'using_fingerprint';
   static const using_password = 'using_password';
   static const login_by_password = 'login_by_password';
+  static const add_password_to_your_account = 'add_password_to_your_account';
 
 }

@@ -651,5 +651,6 @@
   "use_fingerprint_or_face_id_to_login": "استخدم بصمة الإصبع أو بصمة الوجه لتسجيل الدخول",
   "using_fingerprint": "إستخدام البصمة",
   "using_password": "إستخدام كلمة المرور",
-  "login_by_password": "الدخول بكلمة المرور"
+  "login_by_password": "الدخول بكلمة المرور",
+  "add_password_to_your_account": "أضف كلمة مرور لحسابك"
 }

@@ -963,42 +963,22 @@ class AccountInformationView extends StatelessWidget {
                                             // Confirm by OTP
                                             Expanded(
                                               child: ElevatedButton(
-                                                style: appTheme
-                                                    .elevatedButtonTheme.style
-                                                    ?.copyWith(
-                                                  shape:
-                                                      MaterialStateProperty.all(
-                                                    RoundedRectangleBorder(
-                                                      side: const BorderSide(
-                                                        color: kWhiteColor300,
-                                                        width: 1,
-                                                      ),
-                                                      borderRadius:
-                                                          BorderRadius.circular(
-                                                        kRadius,
-                                                      ),
-                                                    ),
-                                                  ),
-                                                  backgroundColor:
-                                                      MaterialStateProperty.all(
-                                                    kWhiteColor,
-                                                  ),
-                                                ),
+                                                style:
+                                                    kElevatedOutlinedButtonTheme,
                                                 child: Text(
                                                   LocaleKeys.confirm_by_otp
                                                       .tr(),
                                                   textAlign: TextAlign.center,
-                                                  style: appTheme
-                                                      .elevatedButtonTheme
-                                                      .style
-                                                      ?.textStyle
-                                                      ?.resolve(
-                                                        MaterialState.values
-                                                            .toSet(),
-                                                      )
-                                                      ?.copyWith(
-                                                        color: kBlackColor,
-                                                      ),
+                                                  style:
+                                                      kElevatedOutlinedButtonTheme
+                                                          .textStyle
+                                                          ?.resolve(
+                                                            MaterialState.values
+                                                                .toSet(),
+                                                          )
+                                                          ?.copyWith(
+                                                            color: kBlackColor,
+                                                          ),
                                                 ),
                                                 onPressed: () {
                                                   // Validate form

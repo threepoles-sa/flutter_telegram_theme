@@ -48,7 +48,7 @@ class OtpView extends StatelessWidget {
           phoneNumber: phoneNumber,
         )) {
       // Navigate to the home page.
-      context.appRouter.replace(const NavigationBarRoute());
+      context.appRouter.replace(NavigationBarRoute());
     } else {
       // Show error message.
       CustomSnackBar.error(
