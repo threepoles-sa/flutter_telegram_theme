@@ -12,6 +12,7 @@ import 'package:salon_template/data/base/cache_base.dart';
 import 'package:salon_template/data/cache/app_settings_cache.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/extensions/double_x.dart';
+import 'package:salon_template/data/extensions/string_extension.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/models/app_settings_enumerate.dart';
 import 'package:salon_template/data/models/salon.dart';
@@ -426,7 +427,9 @@ class _ServicesManagementViewState extends State<ServicesManagementView>
                                               MainAxisAlignment.spaceBetween,
                                           children: <Widget>[
                                             Text(
-                                              LocaleKeys.the_services.tr(),
+                                              LocaleKeys.the_services
+                                                  .tr()
+                                                  .capitalizeFirst,
                                               style: textTheme.titleMedium,
                                             ),
 

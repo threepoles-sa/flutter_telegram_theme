@@ -12,19 +12,14 @@ import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/extensions/string_extension.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/models/auth_settings.dart';
-import 'package:salon_template/data/models/request_status.dart';
 import 'package:salon_template/data/models/user.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
-import 'package:salon_template/global.dart';
 import 'package:salon_template/helper/auth_helper.dart';
 import 'package:salon_template/helper/bio_auth.dart';
-import 'package:salon_template/helper/custom_bottom_sheet.dart';
 import 'package:salon_template/helper/custom_snack_bar.dart';
 import 'package:salon_template/modules/lists/sub_modules/switch_account/cubit/switch_account_cubit.dart';
 import 'package:salon_template/routes/app_router.dart';
-import 'package:salon_template/widgets/borderless_text_field.dart';
-import 'package:salon_template/widgets/indicator_button.dart';
 import 'package:shimmer/shimmer.dart';
 
 @RoutePage()
@@ -178,52 +173,52 @@ class SwitchAccountView extends StatelessWidget {
                         return GestureDetector(
                           behavior: HitTestBehavior.opaque,
                           onTap: () async => await AuthHelper.startAuthProcess(
-                              context: context,
-                              user: user,
-                              onMoveToOTP: () async {
-                                final String? otpCode = await context
+                            context: context,
+                            user: user,
+                            onMoveToOTP: () async {
+                              final String? otpCode = await context
+                                  .read<SwitchAccountCubit>()
+                                  .validateUserInfo(context: context);
+                              if (otpCode != null) {
+                                // If validateUserInfo returns true, navigate to OTP screen.
+                                if (!context.mounted) {
+                                  return;
+                                }
+                                context.appRouter.push(
+                                  OtpRoute(
+                                    isUserSpecialist: context
+                                        .read<SwitchAccountCubit>()
+                                        .state
+                                        .isUserSpecialist,
+                                    cameFrom: 'login',
+                                    phoneNumber: user.phoneNumber ?? '',
+                                    otp: otpCode,
+                                  ),
+                                );
+                              }
+                            },
+                            onSubmitForm: (String? password) async {
+                              if (password == null) {
+                                CustomSnackBar.error(
+                                  context,
+                                  message: LocaleKeys
+                                      .please_enter_a_password_that_is_not_less_than_6_characters
+                                      .tr(),
+                                );
+                              } else {
+                                // If the user has a password, navigate to the password screen.
+                                if (!context.mounted) {
+                                  return;
+                                }
+                                await context
                                     .read<SwitchAccountCubit>()
-                                    .validateUserInfo(context: context);
-                                if (otpCode != null) {
-                                  // If validateUserInfo returns true, navigate to OTP screen.
-                                  if (!context.mounted) {
-                                    return;
-                                  }
-                                  context.appRouter.push(
-                                    OtpRoute(
-                                      isUserSpecialist: context
-                                          .read<SwitchAccountCubit>()
-                                          .state
-                                          .isUserSpecialist,
-                                      cameFrom: 'login',
-                                      phoneNumber: user.phoneNumber ?? '',
-                                      otp: otpCode,
-                                    ),
-                                  );
-                                }
-                              },
-                              onSubmitForm: (String? password) async {
-                                if (password == null) {
-                                  CustomSnackBar.error(
-                                    context,
-                                    message: LocaleKeys
-                                        .please_enter_a_password_that_is_not_less_than_6_characters
-                                        .tr(),
-                                  );
-                                } else {
-                                  // If the user has a password, navigate to the password screen.
-                                  if (!context.mounted) {
-                                    return;
-                                  }
-                                  await context
-                                      .read<SwitchAccountCubit>()
-                                      .submitViaPassword(
-                                        context: context,
-                                        password: password,
-                                      );
-                                }
-                              },
-                            ),
+                                    .submitViaPassword(
+                                      context: context,
+                                      password: password,
+                                    );
+                              }
+                            },
+                          ),
                           child: Container(
                             width: 100,
                             // height: 100,

@@ -450,13 +450,17 @@ const List<Country> kCountries = <Country>[
 // RGL is abbreviation of Responsive Grid List
 const double kMinItemWidthRGL = 300.0;
 const int kMaxItemsPerRowRGL = 2;
-const double kVerticalGridSpacingRGL = 5.0;
+const double kVerticalGridSpacingRGL = 14.0;
+const double kHorizontalGridSpacingRGL = 14.0;
+const double kVerticalGridMargin = 30;
 final ListViewBuilderOptions kListViewBuilderOptionsRGL =
     ListViewBuilderOptions(
   shrinkWrap: true,
   physics: const BouncingScrollPhysics(),
   padding: const EdgeInsets.only(bottom: 50, top: 8),
 );
+final SliverChildBuilderDelegateOptions kSliverChildBuilderDelegateOptionsRGL =
+    SliverChildBuilderDelegateOptions();
 
 const ColorFilter kImageDecorationColorFilter =
     ColorFilter.mode(kPrimaryColorBrighter, BlendMode.dstATop);

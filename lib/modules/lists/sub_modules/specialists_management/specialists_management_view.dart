@@ -5,6 +5,8 @@ import 'package:easy_refresh/easy_refresh.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
+import 'package:responsive_framework/responsive_framework.dart';
+import 'package:responsive_grid_list/responsive_grid_list.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/constants/app_strings.dart';
 import 'package:salon_template/data/base/api_base.dart';
@@ -30,6 +32,7 @@ class SpecialistsManagementView extends StatelessWidget {
     final AppServices appServices = GetIt.I<AppServices>();
     final User currentUser = appServices.user!;
     final bool isSetup = !appServices.appSettings.isSpecialistsCompleted;
+    final ScrollController scrollController = ScrollController();
 
     return Container(
       decoration: kLinearGradientDecoration,
@@ -99,13 +102,19 @@ class SpecialistsManagementView extends StatelessWidget {
                             BuildContext context,
                             SpecialistsManagementState state,
                           ) =>
-                              EasyRefresh(
+                              EasyRefresh.builder(
                             refreshOnStart: !isSetup,
+                            scrollBehaviorBuilder: (ScrollPhysics? physics) =>
+                                BouncingScrollBehavior(),
+                            scrollController: scrollController,
                             onRefresh: () async => context
                                 .read<SpecialistsManagementCubit>()
                                 .getAllSpecialists(),
                             header: ClassicHeader(
+                              position: IndicatorPosition.locator,
                               showMessage: false,
+                              safeArea: true,
+                              clamping: true,
                               spacing: 0,
                               textBuilder: (
                                 BuildContext context,
@@ -130,191 +139,205 @@ class SpecialistsManagementView extends StatelessWidget {
                               processedText:
                                   LocaleKeys.refreshed_successfully.tr(),
                             ),
-                            child: state.moduleStatus.isLoading &&
-                                    state.specialists.isEmpty
-                                ? ListView(
-                                    padding: const EdgeInsets.only(
-                                      top: 16,
-                                      bottom: 150,
-                                    ),
-                                    children: <Widget>[
-                                      // Specialists shimmer cards
-                                      for (int i = 0; i < 8; i++)
-                                        Padding(
-                                          padding: const EdgeInsets.symmetric(
-                                            vertical: 6,
-                                          ),
-                                          child:
-                                              // Shimmer.fromColors(
-                                              //   baseColor: kBlackColor,
-                                              //   highlightColor: Colors.white,
-                                              //   child: Container(
-                                              //     width: 80,
-                                              //     height: 20,
-                                              //     decoration: BoxDecoration(
-                                              //       color: Colors.black
-                                              //           .withOpacity(0.04),
-                                              //       borderRadius:
-                                              //           const BorderRadius.all(
-                                              //         Radius.circular(
-                                              //           6,
-                                              //         ),
-                                              //       ),
-                                              //     ),
-                                              //   ),
-                                              // ),
-
-                                              CustomListTile(
-                                            leadingHeight: 70,
-                                            selectable: false,
-                                            padding: EdgeInsets.zero,
-                                            leading: Shimmer.fromColors(
-                                              baseColor: kBlackColor,
-                                              highlightColor: Colors.white,
-                                              child: Container(
-                                                width: 80,
-                                                height: 80,
-                                                decoration: BoxDecoration(
-                                                  color:
-                                                      Colors.black.withOpacity(
-                                                    0.04,
-                                                  ),
-                                                  shape: BoxShape.circle,
-                                                ),
-                                              ),
-                                            ),
-                                            title: Shimmer.fromColors(
-                                              baseColor: kBlackColor,
-                                              highlightColor: Colors.white,
-                                              child: Container(
-                                                width: 80,
-                                                height: 20,
-                                                decoration: BoxDecoration(
-                                                  color:
-                                                      Colors.black.withOpacity(
-                                                    0.04,
-                                                  ),
-                                                  borderRadius:
-                                                      const BorderRadius.all(
-                                                    Radius.circular(
-                                                      6,
+                            childBuilder: (
+                              BuildContext context,
+                              ScrollPhysics physics,
+                            ) =>
+                                NestedScrollView(
+                              physics: physics,
+                              headerSliverBuilder: (
+                                BuildContext context,
+                                bool innerBoxIsScrolled,
+                              ) =>
+                                  <Widget>[
+                                const HeaderLocator.sliver(
+                                  clearExtent: false,
+                                ),
+                              ],
+                              body: CustomScrollView(
+                                physics: physics,
+                                controller: scrollController,
+                                slivers: <Widget>[
+                                  state.moduleStatus.isLoading &&
+                                          state.specialists.isEmpty
+                                      ? ResponsiveSliverGridList(
+                                          minItemWidth: kMinItemWidthRGL,
+                                          maxItemsPerRow: kMaxItemsPerRowRGL,
+                                          verticalGridSpacing:
+                                              kVerticalGridSpacingRGL + 10,
+                                          sliverChildBuilderDelegateOptions:
+                                              kSliverChildBuilderDelegateOptionsRGL,
+                                          verticalGridMargin:
+                                              kVerticalGridMargin,
+                                          horizontalGridMargin:
+                                              kHorizontalGridSpacingRGL,
+                                          children: List<Widget>.generate(
+                                            10,
+                                            (int i) => CustomListTile(
+                                              leadingHeight: 70,
+                                              selectable: false,
+                                              padding: EdgeInsets.zero,
+                                              leading: Shimmer.fromColors(
+                                                baseColor: kBlackColor,
+                                                highlightColor: Colors.white,
+                                                child: Container(
+                                                  width: 80,
+                                                  height: 80,
+                                                  decoration: BoxDecoration(
+                                                    color: Colors.black
+                                                        .withOpacity(
+                                                      0.04,
                                                     ),
-                                                  ),
-                                                ),
-                                              ),
-                                            ),
-                                            subTitle1: Shimmer.fromColors(
-                                              baseColor: kBlackColor,
-                                              highlightColor: Colors.white,
-                                              child: Container(
-                                                width: 80,
-                                                height: 20,
-                                                decoration: BoxDecoration(
-                                                  color:
-                                                      Colors.black.withOpacity(
-                                                    0.04,
-                                                  ),
-                                                  borderRadius:
-                                                      const BorderRadius.all(
-                                                    Radius.circular(
-                                                      6,
-                                                    ),
-                                                  ),
-                                                ),
-                                              ),
-                                            ),
-                                          ),
-                                        ),
-                                    ],
-                                  )
-                                : ListView.builder(
-                                    shrinkWrap: true,
-                                    padding: const EdgeInsets.only(
-                                      top: 16,
-                                      bottom: 150,
-                                    ),
-                                    itemCount: state.specialists.length,
-                                    itemBuilder:
-                                        (BuildContext context, int index) {
-                                      final User specialist =
-                                          state.specialists[index];
-
-                                      return Padding(
-                                        padding: const EdgeInsets.symmetric(
-                                          vertical: 6,
-                                        ),
-                                        child: CustomListTile(
-                                          leadingHeight: 80,
-                                          selectable: false,
-                                          padding: EdgeInsets.zero,
-                                          image: specialist.imgUrl.isBlank
-                                              ? kPersonPlaceholder.image
-                                              : CachedNetworkImageProvider(
-                                                  specialist.imgUrl ?? '',
-                                                ),
-                                          imageWidget: specialist.isSupervisor
-                                              ? Container(
-                                                  padding:
-                                                      const EdgeInsets.all(5),
-                                                  decoration:
-                                                      const BoxDecoration(
-                                                    color: Colors.white,
                                                     shape: BoxShape.circle,
                                                   ),
-                                                  child: Image.asset(
-                                                    AppStrings.crown,
+                                                ),
+                                              ),
+                                              title: Shimmer.fromColors(
+                                                baseColor: kBlackColor,
+                                                highlightColor: Colors.white,
+                                                child: Container(
+                                                  width: 80,
+                                                  height: 20,
+                                                  decoration: BoxDecoration(
+                                                    color: Colors.black
+                                                        .withOpacity(
+                                                      0.04,
+                                                    ),
+                                                    borderRadius:
+                                                        const BorderRadius.all(
+                                                      Radius.circular(
+                                                        6,
+                                                      ),
+                                                    ),
                                                   ),
-                                                )
-                                              : null,
-                                          title: Text(
-                                            specialist.name,
-                                            style: textTheme.titleMedium,
-                                          ),
-                                          subTitle1: Text(
-                                            specialist.isSupervisor
-                                                ? LocaleKeys.supervisor.tr()
-                                                : LocaleKeys.specialist.tr(),
-                                            style:
-                                                textTheme.titleMedium?.copyWith(
-                                              color: kDarkWhiteColor500,
-                                              fontWeight: FontWeight.w400,
+                                                ),
+                                              ),
+                                              subTitle1: Shimmer.fromColors(
+                                                baseColor: kBlackColor,
+                                                highlightColor: Colors.white,
+                                                child: Container(
+                                                  width: 80,
+                                                  height: 20,
+                                                  decoration: BoxDecoration(
+                                                    color: Colors.black
+                                                        .withOpacity(
+                                                      0.04,
+                                                    ),
+                                                    borderRadius:
+                                                        const BorderRadius.all(
+                                                      Radius.circular(
+                                                        6,
+                                                      ),
+                                                    ),
+                                                  ),
+                                                ),
+                                              ),
                                             ),
                                           ),
-                                          trailing: currentUser.isSupervisor ||
-                                                  !currentUser.isSpecialist
-                                              ? Switch(
-                                                  value: specialist.isActivated,
-                                                  onChanged: (bool? value) => context
-                                                      .read<
-                                                          SpecialistsManagementCubit>()
-                                                      .setSpecialistActiveStatus(
-                                                        context: context,
-                                                        index: index,
-                                                        isActive:
-                                                            value ?? false,
+                                        )
+                                      : ResponsiveSliverGridList(
+                                          minItemWidth: kMinItemWidthRGL,
+                                          maxItemsPerRow: kMaxItemsPerRowRGL,
+                                          verticalGridSpacing:
+                                              kVerticalGridSpacingRGL,
+                                          sliverChildBuilderDelegateOptions:
+                                              kSliverChildBuilderDelegateOptionsRGL,
+                                          verticalGridMargin:
+                                              kVerticalGridMargin,
+                                          horizontalGridMargin:
+                                              kHorizontalGridSpacingRGL,
+                                          children: List<Widget>.generate(
+                                              state.specialists.length,
+                                              (int index) {
+                                            final User specialist =
+                                                state.specialists[index];
+
+                                            return CustomListTile(
+                                              leadingHeight: 80,
+                                              selectable: false,
+                                              padding: EdgeInsets.zero,
+                                              image: specialist.imgUrl.isBlank
+                                                  ? kPersonPlaceholder.image
+                                                  : CachedNetworkImageProvider(
+                                                      specialist.imgUrl ?? '',
+                                                    ),
+                                              imageWidget: specialist
+                                                      .isSupervisor
+                                                  ? Container(
+                                                      padding:
+                                                          const EdgeInsets.all(
+                                                        5,
                                                       ),
-                                                )
-                                              : null,
-                                          onPress: () => appRouter
-                                              .push<User?>(
-                                                SpecialistDetailsRoute(
-                                                  specialist: specialist,
-                                                ),
-                                              )
-                                              .then(
-                                                (User? value) => value == null
-                                                    ? null
-                                                    : context
-                                                        .read<
-                                                            SpecialistsManagementCubit>()
-                                                        .updateSpecialist(
-                                                          value,
-                                                        ),
+                                                      decoration:
+                                                          const BoxDecoration(
+                                                        color: Colors.white,
+                                                        shape: BoxShape.circle,
+                                                      ),
+                                                      child: Image.asset(
+                                                        AppStrings.crown,
+                                                      ),
+                                                    )
+                                                  : null,
+                                              title: Text(
+                                                specialist.name,
+                                                style: textTheme.titleMedium,
                                               ),
+                                              subTitle1: Text(
+                                                specialist.isSupervisor
+                                                    ? LocaleKeys.supervisor.tr()
+                                                    : LocaleKeys.specialist
+                                                        .tr(),
+                                                style: textTheme.titleMedium
+                                                    ?.copyWith(
+                                                  color: kDarkWhiteColor500,
+                                                  fontWeight: FontWeight.w400,
+                                                ),
+                                              ),
+                                              trailing: currentUser
+                                                          .isSupervisor ||
+                                                      !currentUser.isSpecialist
+                                                  ? Switch(
+                                                      value: specialist
+                                                          .isActivated,
+                                                      onChanged: (
+                                                        bool? value,
+                                                      ) =>
+                                                          context
+                                                              .read<
+                                                                  SpecialistsManagementCubit>()
+                                                              .setSpecialistActiveStatus(
+                                                                context:
+                                                                    context,
+                                                                index: index,
+                                                                isActive:
+                                                                    value ??
+                                                                        false,
+                                                              ),
+                                                    )
+                                                  : null,
+                                              onPress: () => appRouter
+                                                  .push<User?>(
+                                                    SpecialistDetailsRoute(
+                                                      specialist: specialist,
+                                                    ),
+                                                  )
+                                                  .then(
+                                                    (User? value) => value ==
+                                                            null
+                                                        ? null
+                                                        : context
+                                                            .read<
+                                                                SpecialistsManagementCubit>()
+                                                            .updateSpecialist(
+                                                              value,
+                                                            ),
+                                                  ),
+                                            );
+                                          }),
                                         ),
-                                      );
-                                    },
-                                  ),
+                                ],
+                              ),
+                            ),
                           ),
                         ),
                       ),

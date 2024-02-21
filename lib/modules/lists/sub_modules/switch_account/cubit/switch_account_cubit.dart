@@ -112,7 +112,7 @@ class SwitchAccountCubit extends Cubit<SwitchAccountState> {
       await _userRepository
           .login(
             isSpecialist: state.isUserSpecialist,
-            phoneNumber: state.phoneNumber??'',
+            phoneNumber: state.phoneNumber ?? '',
           )
           .then(
             (Either<ApiException, String> value) =>
@@ -121,12 +121,18 @@ class SwitchAccountCubit extends Cubit<SwitchAccountState> {
                 context,
                 message: l.message,
               );
-              emit(switchAccountState.copyWith(
-                  requestStatus: RequestStatus.failure));
+              emit(
+                switchAccountState.copyWith(
+                  requestStatus: RequestStatus.failure,
+                ),
+              );
             }, (String otp) {
               otpCode = otp;
-              emit(switchAccountState.copyWith(
-                  requestStatus: RequestStatus.success));
+              emit(
+                switchAccountState.copyWith(
+                  requestStatus: RequestStatus.success,
+                ),
+              );
             }),
           );
 

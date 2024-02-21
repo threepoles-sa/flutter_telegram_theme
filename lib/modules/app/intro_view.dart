@@ -14,7 +14,6 @@ import 'package:salon_template/data/models/app_settings.dart';
 import 'package:salon_template/data/models/auth_settings.dart';
 import 'package:salon_template/data/models/period.dart';
 import 'package:salon_template/data/models/place_geometry.dart';
-import 'package:salon_template/data/models/request_status.dart';
 import 'package:salon_template/data/models/reservation_week_day.dart';
 import 'package:salon_template/data/models/salon.dart';
 import 'package:salon_template/data/models/user.dart';
@@ -243,7 +242,6 @@ class _IntroViewState extends State<IntroView> {
       } else {
         final User? user = appServices?.user;
         final AppSettings appSettings = GetIt.I<AppServices>().appSettings;
-        logger.i(appSettings);
 
         if (appServices?.user?.password == null &&
             !appSettings.isPasswordSheetShown) {
@@ -258,7 +256,7 @@ class _IntroViewState extends State<IntroView> {
           NavigationBarRoute(
             onInit: () {
               // Show password sheet if the user not have a password.
-              if (appServices?.user?.password == null&&
+              if (appServices?.user?.password == null &&
                   !appSettings.isPasswordSheetShown) {
                 final TextEditingController oldPasswordController =
                     TextEditingController();

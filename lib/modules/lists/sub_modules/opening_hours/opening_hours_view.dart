@@ -13,6 +13,7 @@ import 'package:salon_template/data/base/api_base.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/extensions/color_x.dart';
 import 'package:salon_template/data/extensions/date_time_x.dart';
+import 'package:salon_template/data/extensions/string_extension.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/models/period.dart';
 import 'package:salon_template/data/models/place_geometry.dart';
@@ -267,7 +268,7 @@ class OpeningHoursView extends StatelessWidget {
                                           bottom: 8,
                                         ),
                                         child: Text(
-                                          weekDay.name.tr(),
+                                          weekDay.name.tr().capitalizeFirst,
                                           style: textTheme.titleMedium,
                                         ),
                                       ),

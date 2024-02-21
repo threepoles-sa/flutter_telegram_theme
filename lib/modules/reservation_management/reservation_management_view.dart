@@ -6,6 +6,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_sticky_header/flutter_sticky_header.dart';
 import 'package:get_it/get_it.dart';
 import 'package:responsive_framework/utils/scroll_behavior.dart';
+import 'package:responsive_grid_list/responsive_grid_list.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/base/api_base.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
@@ -1459,143 +1460,130 @@ class _ReservationManagementViewState extends State<ReservationManagementView> {
                                             ),
                                           ),
                                         )
-                                      : SliverList(
-                                          delegate: SliverChildBuilderDelegate(
-                                            (
-                                              BuildContext context,
-                                              int i,
-                                            ) =>
-                                                const Padding(
-                                              padding: EdgeInsets.all(14.0),
-                                              child:
-                                                  ReservationPurchaseShimmerCard(),
-                                            ),
-                                            childCount: 10,
+                                      : ResponsiveSliverGridList(
+                                          minItemWidth: kMinItemWidthRGL,
+                                          maxItemsPerRow: kMaxItemsPerRowRGL,
+                                          verticalGridMargin:
+                                              kVerticalGridMargin,
+                                          verticalGridSpacing:
+                                              kVerticalGridSpacingRGL + 10,
+                                          sliverChildBuilderDelegateOptions:
+                                              kSliverChildBuilderDelegateOptionsRGL,
+                                          horizontalGridMargin:
+                                              kHorizontalGridSpacingRGL,
+                                          children: List<Widget>.generate(
+                                            10,
+                                            (int i) =>
+                                                const ReservationPurchaseShimmerCard(),
                                           ),
                                         ),
                                 ]
                               : <Widget>[
                                   for (String dayIndex
                                       in dailyReservations.keys)
-                                    SliverPadding(
-                                      padding: const EdgeInsets.all(
-                                        14.0,
-                                      ),
-                                      sliver: SliverStickyHeader.builder(
-                                        builder: (
-                                          BuildContext context,
-                                          SliverStickyHeaderState state,
-                                        ) {
-                                          final Reservation firstReservation =
-                                              dailyReservations[dayIndex]!
-                                                  .first;
-                                          return Container(
-                                            width: size.width,
-                                            color: kPrimaryColor100,
-                                            padding: const EdgeInsets.symmetric(
-                                              vertical: 14.0,
-                                            ),
-                                            child: Row(
-                                              mainAxisAlignment:
-                                                  MainAxisAlignment
-                                                      .spaceBetween,
-                                              children: <Widget>[
-                                                // Date
-                                                Column(
-                                                  mainAxisSize:
-                                                      MainAxisSize.min,
-                                                  crossAxisAlignment:
-                                                      CrossAxisAlignment.start,
-                                                  children: <Widget>[
-                                                    // Day name
-                                                    Text(
-                                                      firstReservation.startTime
-                                                          .getDayName(
-                                                        languageCode,
-                                                      ),
-                                                      style: textTheme
-                                                          .titleMedium
-                                                          ?.copyWith(
-                                                        fontWeight:
-                                                            FontWeight.w500,
-                                                      ),
+                                    SliverStickyHeader.builder(
+                                      builder: (
+                                        BuildContext context,
+                                        SliverStickyHeaderState state,
+                                      ) {
+                                        final Reservation firstReservation =
+                                            dailyReservations[dayIndex]!.first;
+                                        return Container(
+                                          width: size.width,
+                                          color: kPrimaryColor100,
+                                          padding: const EdgeInsets.all(14),
+                                          child: Row(
+                                            mainAxisAlignment:
+                                                MainAxisAlignment.spaceBetween,
+                                            children: <Widget>[
+                                              // Date
+                                              Column(
+                                                mainAxisSize: MainAxisSize.min,
+                                                crossAxisAlignment:
+                                                    CrossAxisAlignment.start,
+                                                children: <Widget>[
+                                                  // Day name
+                                                  Text(
+                                                    firstReservation.startTime
+                                                        .getDayName(
+                                                      languageCode,
                                                     ),
-
-                                                    // Date
-                                                    RichText(
-                                                      text: TextSpan(
-                                                        style: textTheme
-                                                            .bodyLarge
-                                                            ?.copyWith(
-                                                          color: kGrayColor500,
-                                                        ),
-                                                        children: <InlineSpan>[
-                                                          // Hijri date
-                                                          TextSpan(
-                                                            text:
-                                                                '${firstReservation.startTime.getHijriDate(
-                                                              languageCode,
-                                                            )} ${LocaleKeys.hijri.tr()}',
-                                                          ),
-
-                                                          // Gregorian date
-                                                          TextSpan(
-                                                            text:
-                                                                ' - ${firstReservation.startTime.formatDate()} ${LocaleKeys.gregorian.tr()}',
-                                                          ),
-                                                        ],
-                                                      ),
+                                                    style: textTheme.titleMedium
+                                                        ?.copyWith(
+                                                      fontWeight:
+                                                          FontWeight.w500,
                                                     ),
-                                                  ],
-                                                ),
-
-                                                // Numbers of reservations in this day
-                                                Text(
-                                                  '(${dailyReservations[dayIndex]!.length})',
-                                                  style: textTheme.titleMedium
-                                                      ?.copyWith(
-                                                    fontWeight: FontWeight.w500,
                                                   ),
-                                                ),
-                                              ],
-                                            ),
-                                          );
-                                        },
-                                        sliver: SliverList(
-                                          delegate: SliverChildBuilderDelegate(
-                                            (
-                                              BuildContext context,
-                                              int i,
-                                            ) =>
-                                                Padding(
-                                              padding:
-                                                  const EdgeInsets.symmetric(
-                                                vertical: 8.0,
+
+                                                  // Date
+                                                  RichText(
+                                                    text: TextSpan(
+                                                      style: textTheme.bodyLarge
+                                                          ?.copyWith(
+                                                        color: kGrayColor500,
+                                                      ),
+                                                      children: <InlineSpan>[
+                                                        // Hijri date
+                                                        TextSpan(
+                                                          text:
+                                                              '${firstReservation.startTime.getHijriDate(
+                                                            languageCode,
+                                                          )} ${LocaleKeys.hijri.tr()}',
+                                                        ),
+
+                                                        // Gregorian date
+                                                        TextSpan(
+                                                          text:
+                                                              ' - ${firstReservation.startTime.formatDate()} ${LocaleKeys.gregorian.tr()}',
+                                                        ),
+                                                      ],
+                                                    ),
+                                                  ),
+                                                ],
                                               ),
-                                              child: ReservationCard(
+
+                                              // Numbers of reservations in this day
+                                              Text(
+                                                '(${dailyReservations[dayIndex]!.length})',
+                                                style: textTheme.titleMedium
+                                                    ?.copyWith(
+                                                  fontWeight: FontWeight.w500,
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                        );
+                                      },
+                                      sliver: ResponsiveSliverGridList(
+                                        minItemWidth: kMinItemWidthRGL,
+                                        maxItemsPerRow: kMaxItemsPerRowRGL,
+                                        verticalGridSpacing:
+                                            kVerticalGridSpacingRGL,
+                                        sliverChildBuilderDelegateOptions:
+                                            kSliverChildBuilderDelegateOptionsRGL,
+                                        verticalGridMargin: kVerticalGridMargin,
+                                        horizontalGridMargin:
+                                            kHorizontalGridSpacingRGL,
+                                        children: List<Widget>.generate(
+                                          dailyReservations[dayIndex]!.length,
+                                          (int i) => ReservationCard(
+                                            reservation:
+                                                dailyReservations[dayIndex]![i],
+                                            specialist: const User(
+                                              name: 'ahmed',
+                                            ),
+                                            onPress: () => appRouter.push(
+                                              ReservationDetailsRoute(
                                                 reservation: dailyReservations[
                                                     dayIndex]![i],
                                                 specialist: const User(
                                                   name: 'ahmed',
                                                 ),
-                                                onPress: () => appRouter.push(
-                                                  ReservationDetailsRoute(
-                                                    reservation:
-                                                        dailyReservations[
-                                                            dayIndex]![i],
-                                                    specialist: const User(
-                                                      name: 'ahmed',
-                                                    ),
-                                                    createdBy: const User(
-                                                      name: 'ahmed',
-                                                    ),
-                                                  ),
+                                                createdBy: const User(
+                                                  name: 'ahmed',
                                                 ),
                                               ),
                                             ),
-                                            childCount:
-                                                dailyReservations[dayIndex]!
-                                                    .length,
                                           ),
                                         ),
                                       ),
