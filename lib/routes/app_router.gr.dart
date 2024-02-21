@@ -167,12 +167,6 @@ abstract class _$AppRouter extends RootStackRouter {
         ),
       );
     },
-    PurchasesBaseRoute.name: (routeData) {
-      return AutoRoutePage<dynamic>(
-        routeData: routeData,
-        child: const PurchasesBaseView(),
-      );
-    },
     PurchasesManagementRoute.name: (routeData) {
       return AutoRoutePage<dynamic>(
         routeData: routeData,
@@ -820,20 +814,6 @@ class PurchaseDetailsRouteArgs {
   String toString() {
     return 'PurchaseDetailsRouteArgs{purchase: $purchase, users: $users, createdBy: $createdBy, isNewPurchase: $isNewPurchase, key: $key}';
   }
-}
-
-/// generated route for
-/// [PurchasesBaseView]
-class PurchasesBaseRoute extends PageRouteInfo<void> {
-  const PurchasesBaseRoute({List<PageRouteInfo>? children})
-      : super(
-          PurchasesBaseRoute.name,
-          initialChildren: children,
-        );
-
-  static const String name = 'PurchasesBaseRoute';
-
-  static const PageInfo<void> page = PageInfo<void>(name);
 }
 
 /// generated route for

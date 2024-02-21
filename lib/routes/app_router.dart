@@ -160,27 +160,18 @@ class AppRouter extends _$AppRouter {
                   path: DeepLinks.accountInformation,
                 ),
                 AutoRoute(
-                  page: PurchasesBaseRoute.page,
+                  page: PurchasesManagementRoute.page,
                   path: DeepLinks.purchasesManagement,
+                ),
+                AutoRoute(
+                  page: NewPurchaseRoute.page,
+                  path: DeepLinks.newPurchase,
+                ),
+                AutoRoute(
+                  page: PurchaseDetailsRoute.page,
+                  path: DeepLinks.purchaseDetails,
                   guards: <AutoRouteGuard>[
                     CheckDataGuard(),
-                  ],
-                  children: <AutoRoute>[
-                    AutoRoute(
-                      page: PurchasesManagementRoute.page,
-                      initial: true,
-                    ),
-                    AutoRoute(
-                      page: NewPurchaseRoute.page,
-                      path: DeepLinks.newPurchase,
-                    ),
-                    AutoRoute(
-                      page: PurchaseDetailsRoute.page,
-                      path: DeepLinks.purchaseDetails,
-                      guards: <AutoRouteGuard>[
-                        CheckDataGuard(),
-                      ],
-                    ),
                   ],
                 ),
                 AutoRoute(
