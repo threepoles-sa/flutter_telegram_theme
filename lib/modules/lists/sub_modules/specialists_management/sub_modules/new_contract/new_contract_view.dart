@@ -13,7 +13,7 @@ import 'package:salon_template/data/models/contract_type.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/modules/lists/sub_modules/specialists_management/sub_modules/new_contract/cubit/new_contract_cubit.dart';
-import 'package:salon_template/widgets/borderless_text_field.dart';
+import 'package:salon_template/widgets/borderless_test_field/borderless_text_field.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
 import 'package:salon_template/widgets/toggle_option.dart';
 

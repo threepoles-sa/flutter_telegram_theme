@@ -11,12 +11,14 @@ class ProductCard extends StatelessWidget {
   final Product product;
   final Function()? onPress;
   final Function()? onRemove;
+  final EdgeInsetsGeometry margin;
 
   const ProductCard({
     required this.product,
     super.key,
     this.onPress,
     this.onRemove,
+    this.margin = const EdgeInsets.symmetric(vertical: 8),
   });
 
   @override
@@ -29,7 +31,7 @@ class ProductCard extends StatelessWidget {
       selectable: false,
       leadingHeight: 100,
       onPress: onPress,
-      padding: const EdgeInsets.symmetric(vertical: 8),
+      padding: margin,
       title: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisAlignment: MainAxisAlignment.center,

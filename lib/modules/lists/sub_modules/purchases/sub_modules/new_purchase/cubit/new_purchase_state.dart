@@ -17,6 +17,8 @@ class NewPurchaseState extends Equatable {
   final double credit;
   final double cash;
 
+  final bool isSupplierPhoneNumberValid;
+
   const NewPurchaseState({
     this.purchasedTime,
     this.purchasedDate,
@@ -33,6 +35,7 @@ class NewPurchaseState extends Equatable {
     this.cost = 0,
     this.credit = 0,
     this.cash = 0,
+    this.isSupplierPhoneNumberValid = true,
   });
 
   NewPurchaseState copyWith({
@@ -55,6 +58,8 @@ class NewPurchaseState extends Equatable {
     double? cost,
     double? credit,
     double? cash,
+    List<String>? unvalidatedFields,
+    bool? isSupplierPhoneNumberValid,
   }) =>
       NewPurchaseState(
         purchasedTime: purchasedTime ?? this.purchasedTime,
@@ -78,6 +83,8 @@ class NewPurchaseState extends Equatable {
         cost: cost ?? this.cost,
         credit: credit ?? this.credit,
         cash: cash ?? this.cash,
+        isSupplierPhoneNumberValid:
+            isSupplierPhoneNumberValid ?? this.isSupplierPhoneNumberValid,
       );
 
   @override
@@ -98,5 +105,6 @@ class NewPurchaseState extends Equatable {
         credit,
         cash,
         paymentMethod,
+        isSupplierPhoneNumberValid,
       ];
 }

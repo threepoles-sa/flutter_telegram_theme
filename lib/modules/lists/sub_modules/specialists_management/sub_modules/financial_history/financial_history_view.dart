@@ -19,7 +19,7 @@ import 'package:salon_template/helper/custom_bottom_sheet.dart';
 import 'package:salon_template/modules/lists/sub_modules/specialists_management/sub_modules/financial_history/cubit/financial_history_cubit.dart';
 import 'package:salon_template/utilities/date_time_utils.dart';
 import 'package:salon_template/widgets/CustomListTile.dart';
-import 'package:salon_template/widgets/borderless_text_field.dart';
+import 'package:salon_template/widgets/borderless_test_field/borderless_text_field.dart';
 import 'package:salon_template/widgets/info_card.dart';
 import 'package:salon_template/widgets/toggle_option.dart';
 import 'package:syncfusion_flutter_datepicker/datepicker.dart';

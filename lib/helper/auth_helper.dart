@@ -11,7 +11,7 @@ import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/bio_auth.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
 import 'package:salon_template/helper/custom_snack_bar.dart';
-import 'package:salon_template/widgets/borderless_text_field.dart';
+import 'package:salon_template/widgets/borderless_test_field/borderless_text_field.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
 
 class AuthHelper {

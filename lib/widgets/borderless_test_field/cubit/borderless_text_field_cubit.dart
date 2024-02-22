@@ -1,0 +1,15 @@
+import 'package:bloc/bloc.dart';
+import 'package:equatable/equatable.dart';
+
+part 'borderless_text_field_state.dart';
+
+class BorderlessTextFieldCubit extends Cubit<BorderlessTextFieldState> {
+  BorderlessTextFieldCubit() : super(const BorderlessTextFieldState());
+
+  void setErrorMessage(String? errorMessage) => emit(
+        state.copyWith(
+          errorMessage: errorMessage,
+          clearErrorMessage: errorMessage == null,
+        ),
+      );
+}

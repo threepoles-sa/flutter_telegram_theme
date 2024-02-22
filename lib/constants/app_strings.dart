@@ -48,4 +48,16 @@ final class AppStrings {
   static const String almaraiExtraBoldFontPath =
       'assets/fonts/Almarai/Almarai-ExtraBold.ttf';
   static const String deviceIdKey = 'device_id';
+
+  static const List<String> productsCategories = <String>[
+    'shampoos_and_conditioners',
+    'styling_products',
+    'hair_color_products',
+    'hair_treatments',
+    'hair_tools',
+    'perming_and_straightening_products',
+    'accessories',
+    'specialty_products',
+    'salon_equipment',
+  ];
 }

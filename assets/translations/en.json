@@ -651,5 +651,22 @@
   "use_fingerprint_or_face_id_to_login": "Use fingerprint or face ID to log in",
   "using_password": "Using password",
   "login_by_password": "Login by password",
-  "add_password_to_your_account": "Add password to your account"
+  "add_password_to_your_account": "Add password to your account",
+  "add_purchase_time": "Add purchase time",
+  "add_purchase_date": "Add purchase date",
+  "add_supplier_name": "Add supplier name",
+  "add_supplier_phone_number": "Add supplier phone number",
+  "shampoos_and_conditioners": "Shampoos and Conditioners",
+  "styling_products": "Styling Products",
+  "hair_color_products": "Hair Color Products",
+  "hair_treatments": "Hair Treatments",
+  "hair_tools": "Hair Tools",
+  "perming_and_straightening_products": "Perming and Straightening Products",
+  "accessories": "Accessories",
+  "specialty_products": "Specialty Products",
+  "salon_equipment": "Salon Equipment",
+  "enter_product_name": "Enter product name",
+  "enter_product_price": "Enter product price",
+  "enter_product_quantity": "Enter product quantity",
+  "select_product_type": "Select product type"
 }

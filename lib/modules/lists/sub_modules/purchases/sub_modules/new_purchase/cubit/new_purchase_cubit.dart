@@ -104,4 +104,7 @@ class NewPurchaseCubit extends Cubit<NewPurchaseState> {
   void updateCash(double cash) => emit(state.copyWith(cash: cash));
 
   void updateCredit(double credit) => emit(state.copyWith(credit: credit));
+
+  void setSupplierPhoneNumberValidation(bool isValid) =>
+      emit(state.copyWith(isSupplierPhoneNumberValid: isValid));
 }

@@ -655,5 +655,22 @@ abstract class  LocaleKeys {
   static const using_password = 'using_password';
   static const login_by_password = 'login_by_password';
   static const add_password_to_your_account = 'add_password_to_your_account';
+  static const add_purchase_time = 'add_purchase_time';
+  static const add_purchase_date = 'add_purchase_date';
+  static const add_supplier_name = 'add_supplier_name';
+  static const add_supplier_phone_number = 'add_supplier_phone_number';
+  static const shampoos_and_conditioners = 'shampoos_and_conditioners';
+  static const styling_products = 'styling_products';
+  static const hair_color_products = 'hair_color_products';
+  static const hair_treatments = 'hair_treatments';
+  static const hair_tools = 'hair_tools';
+  static const perming_and_straightening_products = 'perming_and_straightening_products';
+  static const accessories = 'accessories';
+  static const specialty_products = 'specialty_products';
+  static const salon_equipment = 'salon_equipment';
+  static const enter_product_name = 'enter_product_name';
+  static const enter_product_price = 'enter_product_price';
+  static const enter_product_quantity = 'enter_product_quantity';
+  static const select_product_type = 'select_product_type';
 
 }

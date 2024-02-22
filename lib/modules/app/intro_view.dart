@@ -26,7 +26,7 @@ import 'package:salon_template/helper/custom_bottom_sheet.dart';
 import 'package:salon_template/helper/custom_snack_bar.dart';
 import 'package:salon_template/helper/setup_salon_helper.dart';
 import 'package:salon_template/routes/app_router.dart';
-import 'package:salon_template/widgets/borderless_text_field.dart';
+import 'package:salon_template/widgets/borderless_test_field/borderless_text_field.dart';
 
 @RoutePage()
 class IntroView extends StatefulWidget {

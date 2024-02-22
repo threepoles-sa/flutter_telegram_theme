@@ -13,6 +13,7 @@ import 'package:intl_phone_field/intl_phone_field.dart';
 import 'package:pinput/pinput.dart';
 import 'package:responsive_grid_list/responsive_grid_list.dart';
 import 'package:salon_template/constants/app_strings.dart';
+import 'package:salon_template/helper/price_input_formatter.dart';
 import 'package:salon_template/routes/app_router.dart';
 
 const String kAppFont = 'DinNext';
@@ -529,6 +530,9 @@ final List<TextInputFormatter> kPhoneNumberFormatter = <TextInputFormatter>[
   FilteringTextInputFormatter.allow(RegExp('[0-9]')),
   FilteringTextInputFormatter.digitsOnly,
   LengthLimitingTextInputFormatter(9),
+];
+final List<TextInputFormatter> kPriceFormatter = <TextInputFormatter>[
+  PriceInputFormatter(),
 ];
 
 const EdgeInsets kScaffoldPadding = EdgeInsets.all(14);

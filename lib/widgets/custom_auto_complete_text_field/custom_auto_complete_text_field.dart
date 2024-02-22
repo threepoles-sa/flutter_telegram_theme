@@ -1,9 +1,14 @@
+import 'package:autocomplete_textfield/autocomplete_textfield.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
+import 'package:salon_template/data/extensions/string_extension.dart';
+import 'package:salon_template/global.dart';
+import 'package:salon_template/widgets/borderless_test_field/cubit/borderless_text_field_cubit.dart';
 
-class BorderlessTextField extends StatelessWidget {
+class CustomAutoCompleteTextField<T> extends StatelessWidget {
   final TextEditingController? controller;
   final Widget? prefixWidget;
   final Widget? suffixWidget;
@@ -44,8 +49,29 @@ class BorderlessTextField extends StatelessWidget {
 
   final bool autofocus;
 
-  const BorderlessTextField({
+  final GlobalKey<AutoCompleteTextFieldState<T>> autoCompleteFieldKey;
+
+  final List<T> suggestions;
+
+  final Function(String) textChanged;
+  final int Function(T, T) itemSorter;
+  final T Function(T)? itemSubmitted;
+
+  /// Item filter
+  final bool Function(T, String) itemFilter;
+
+  /// Item builder
+  final Widget Function(BuildContext, T) itemBuilder;
+
+
+  const CustomAutoCompleteTextField({
+    required this.autoCompleteFieldKey,
+    required this.textChanged,
+    required this.itemSorter,
+    required this.itemFilter,
+    required this.itemBuilder,
     super.key,
+    this.itemSubmitted,
     this.prefixWidget,
     this.suffixWidget,
     this.controller,
@@ -72,11 +98,13 @@ class BorderlessTextField extends StatelessWidget {
     this.initialValue,
     this.style,
     this.autofocus = false,
+    this.suggestions = const [],
   });
 
   @override
   Widget build(BuildContext context) {
     final bool isSuffixHided = !isFocused && autoHideSuffix;
+
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.center,
@@ -104,36 +132,24 @@ class BorderlessTextField extends StatelessWidget {
                     onFocusChange: (bool hasFocus) {
                       onFocus?.call();
                     },
-                    child: TextFormField(
-                      key: initialValue == null ? null : Key(initialValue!),
+                    child: AutoCompleteTextField<T>(
+                      key: autoCompleteFieldKey,
                       controller: controller,
-                      autofocus: autofocus,
-                      maxLength: maxLength,
-                      keyboardType: keyboardType,
-                      inputFormatters: inputFormatters,
-                      onChanged: onChanged,
-                      enabled: enabled,
-                      readOnly: readOnly,
-                      maxLines: maxLines,
-                      initialValue: initialValue,
-                      onTap: onTap,
-                      validator: (String? value) {
-                        final String? error = validator?.call(value);
-                        return null;
-                      },
-                      cursorColor: kSecondaryColor,
-                      textInputAction: textInputAction,
+                      suggestions: suggestions,
+                      clearOnSubmit: false,
+                      textChanged: textChanged,
                       focusNode: focusNode,
-                      obscureText: isTextObscure,
-                      onEditingComplete: onEditingComplete,
+                      textInputAction: TextInputAction.next,
+                      keyboardType: TextInputType.phone,
+                      inputFormatters: kPhoneNumberFormatter,
+                      itemSorter: itemSorter,
+                      itemSubmitted: itemSubmitted,
+                      itemFilter: itemFilter,
+                      itemBuilder: itemBuilder,
+                      autofocus: autofocus,
+                      cursorColor: kSecondaryColor,
                       style: style,
                       decoration: InputDecoration(
-                        border: InputBorder.none,
-                        enabledBorder: InputBorder.none,
-                        focusedBorder: InputBorder.none,
-                        focusedErrorBorder: InputBorder.none,
-                        errorBorder: InputBorder.none,
-                        disabledBorder: InputBorder.none,
                         label: labelWidget != null
                             ? DefaultTextStyle(
                                 style: context.textTheme.labelLarge?.copyWith(
@@ -149,7 +165,12 @@ class BorderlessTextField extends StatelessWidget {
                                 child: labelWidget!,
                               )
                             : null,
-                        counterText: '',
+                        border: InputBorder.none,
+                        focusedBorder: InputBorder.none,
+                        enabledBorder: InputBorder.none,
+                        focusedErrorBorder: InputBorder.none,
+                        errorBorder: InputBorder.none,
+                        disabledBorder: InputBorder.none,
                       ),
                     ),
                   ),
@@ -164,28 +185,33 @@ class BorderlessTextField extends StatelessWidget {
         ),
 
         // Error text
-        if (!isValid && errorText != null)
-          Padding(
-            padding: const EdgeInsetsDirectional.only(top: 4.0, start: 4),
-            child: Directionality(
-              textDirection: errorTextDirection ?? context.direction,
-              child: Row(
-                children: <Widget>[
-                  Flexible(
-                    child: Text(
-                      errorText!,
-                      maxLines: 3,
-                      softWrap: true,
-                      overflow: TextOverflow.ellipsis,
-                      style: context.textTheme.bodySmall?.copyWith(
-                        color: kRedColor,
-                      ),
+        // if (!state.errorMessage.isBlank)
+        AnimatedSwitcher(
+          duration: kThemeAnimationDuration,
+          child: isValid
+              ? kEmptyWidget
+              : Padding(
+                  padding: const EdgeInsetsDirectional.only(top: 4.0, start: 4),
+                  child: Directionality(
+                    textDirection: errorTextDirection ?? context.direction,
+                    child: Row(
+                      children: <Widget>[
+                        Flexible(
+                          child: Text(
+                            errorText ?? '',
+                            maxLines: 3,
+                            softWrap: true,
+                            overflow: TextOverflow.ellipsis,
+                            style: context.textTheme.bodySmall?.copyWith(
+                              color: kRedColor,
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                   ),
-                ],
-              ),
-            ),
-          ),
+                ),
+        ),
       ],
     );
   }

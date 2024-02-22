@@ -652,5 +652,22 @@
   "using_fingerprint": "إستخدام البصمة",
   "using_password": "إستخدام كلمة المرور",
   "login_by_password": "الدخول بكلمة المرور",
-  "add_password_to_your_account": "أضف كلمة مرور لحسابك"
+  "add_password_to_your_account": "أضف كلمة مرور لحسابك",
+  "add_purchase_time": "أضف وقت الشراء",
+  "add_purchase_date": "أضف تاريخ الشراء",
+  "add_supplier_name": "أضف اسم المورد",
+  "add_supplier_phone_number": "أضف رقم جوال المورد",
+  "shampoos_and_conditioners": "الشامبو والبلسم",
+  "styling_products": "منتجات التصفيف",
+  "hair_color_products": "منتجات صبغ الشعر",
+  "hair_treatments": "علاجات الشعر",
+  "hair_tools": "أدوات الشعر",
+  "perming_and_straightening_products": "منتجات التجعيد وتقويس الشعر",
+  "accessories": "الإكسسوارات",
+  "specialty_products": "منتجات متخصصة",
+  "salon_equipment": "معدات الصالون",
+  "enter_product_name": "أدخل اسم المنتج",
+  "enter_product_price": "أدخل سعر المنتج",
+  "enter_product_quantity": "أدخل كمية المنتج",
+  "select_product_type": "حدد نوع المنتج"
 }
