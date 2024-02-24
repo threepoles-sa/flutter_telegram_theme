@@ -61,21 +61,21 @@ class MyApp extends StatelessWidget {
           maxWidth: 1920,
           child: Builder(
             builder: (BuildContext context) => ResponsiveScaledBox(
-              width: ResponsiveValue<double>(
+              width: ResponsiveValue<double?>(
                 context,
-                conditionalValues: <Condition<double>>[
-                  Condition<double>.equals(name: MOBILE, value: 450),
-                  Condition<double>.between(
+                conditionalValues: <Condition<double?>>[
+                  Condition<double?>.equals(name: MOBILE, value: 450),
+                  Condition<double?>.between(
                     start: 451,
                     end: 800,
                     value: 700,
                   ),
-                  Condition<double>.between(
+                  Condition<double?>.between(
                     start: 801,
                     end: 1200,
                     value: 1100,
                   ),
-                  Condition<double>.between(
+                  Condition<double?>.between(
                     start: 1201,
                     end: 1920,
                     value: 1800,
