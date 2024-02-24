@@ -669,5 +669,8 @@
   "enter_product_name": "أدخل اسم المنتج",
   "enter_product_price": "أدخل سعر المنتج",
   "enter_product_quantity": "أدخل كمية المنتج",
-  "select_product_type": "حدد نوع المنتج"
+  "select_product_type": "حدد نوع المنتج",
+  "enter_total_invoice_cost": "أدخل إجمالي تكلفة الفاتورة",
+  "enter_total_credit_cost": "أدخل إجمالي المدفوع بالبطاقة",
+  "enter_total_cash_cost": "أدخل إجمالي المدفوع نقدا"
 }

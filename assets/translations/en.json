@@ -668,5 +668,8 @@
   "enter_product_name": "Enter product name",
   "enter_product_price": "Enter product price",
   "enter_product_quantity": "Enter product quantity",
-  "select_product_type": "Select product type"
+  "select_product_type": "Select product type",
+  "enter_total_invoice_cost": "Enter total invoice cost",
+  "enter_total_credit_cost": "Enter total credit cost",
+  "enter_total_cash_cost": "Enter total cash cost"
 }

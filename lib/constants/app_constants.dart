@@ -355,11 +355,7 @@ const BoxDecoration kCardTopCornerDecoration = BoxDecoration(
 );
 
 // Currency format
-final NumberFormat kCurrencyFormat = kIsWeb
-    ? NumberFormat.simpleCurrency(name: '', decimalDigits: 0)
-    : NumberFormat.simpleCurrency(
-        name: '',
-      );
+final NumberFormat kCurrencyFormat = NumberFormat('#,##0.00', 'en_US');
 
 const TextStyle kTextButtonStyle = TextStyle(
   color: kPrimaryColor,

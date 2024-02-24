@@ -672,5 +672,8 @@ abstract class  LocaleKeys {
   static const enter_product_price = 'enter_product_price';
   static const enter_product_quantity = 'enter_product_quantity';
   static const select_product_type = 'select_product_type';
+  static const enter_total_invoice_cost = 'enter_total_invoice_cost';
+  static const enter_total_credit_cost = 'enter_total_credit_cost';
+  static const enter_total_cash_cost = 'enter_total_cash_cost';
 
 }

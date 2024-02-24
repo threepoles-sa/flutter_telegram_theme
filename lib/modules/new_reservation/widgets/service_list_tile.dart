@@ -3,7 +3,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
-import 'package:salon_template/data/extensions/double_x.dart';
+import 'package:salon_template/data/extensions/num_x.dart';
 import 'package:salon_template/data/models/abstracts/abstract_service.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 
