@@ -26,6 +26,7 @@ import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
 import 'package:salon_template/helper/setup_salon_helper.dart';
+import 'package:salon_template/helper/snack_bar/app_snack_bar.dart';
 import 'package:salon_template/modules/new_reservation/widgets/service_list_tile.dart';
 import 'package:salon_template/modules/reservation_management/cubit/reservation_management_cubit.dart';
 import 'package:salon_template/routes/app_router.dart';
@@ -74,7 +75,6 @@ class _ReservationManagementViewState extends State<ReservationManagementView> {
                   },
                 );
           }
-          // }
         }
       },
     );

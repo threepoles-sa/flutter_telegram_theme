@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:responsive_framework/responsive_framework.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/routes/app_router.dart';
+import 'package:salon_template/routes/observer/global_navigation_observer.dart';
 import 'package:salon_template/themes/app_theme.dart';
 import 'package:sentry_flutter/sentry_flutter.dart';
 
@@ -48,6 +49,7 @@ class MyApp extends StatelessWidget {
       // Flutter web url navigation and deep linking
       routerConfig: appRouter.config(
         navigatorObservers: () => <NavigatorObserver>[
+          GlobalNavigationObserver(),
           SentryNavigatorObserver(
             // autoFinishAfter: const Duration(seconds: 5),
             setRouteNameAsTransaction: true,
