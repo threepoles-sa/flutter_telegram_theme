@@ -4,6 +4,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:get_it/get_it.dart';
+import 'package:salon_template/data/extensions/string_extension.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/models/request_status.dart';
 import 'package:salon_template/data/models/service.dart';
@@ -37,21 +38,7 @@ class ServiceEditingCubit extends Cubit<ServiceEditingState> {
   void setImage(Object? image) => emit(state.copyWith(image: image));
 
   void setServiceType(ServiceType serviceType) => emit(
-        state.copyWith(serviceType: serviceType, clearCustomServiceType: true),
-      );
-
-  void setCustomServiceType({
-    String? arName,
-    String? enName,
-  }) =>
-      emit(
-        state.copyWith(
-          customServiceType: ServiceType(
-            arName: arName,
-            enName: enName,
-          ),
-          clearServiceType: true,
-        ),
+        state.copyWith(serviceType: serviceType),
       );
 
   void setPrice(double price) => emit(state.copyWith(price: price));
@@ -63,7 +50,7 @@ class ServiceEditingCubit extends Cubit<ServiceEditingState> {
     required BuildContext context,
   }) {
     // Validate the form.
-    if (state.serviceType == null || state.customServiceType == null) {
+    if (state.serviceType == null) {
       CustomSnackBar.warning(
         context,
         message: LocaleKeys.you_should_select_service.tr(),
@@ -81,25 +68,14 @@ class ServiceEditingCubit extends Cubit<ServiceEditingState> {
 
     // TODO: Implement the submit function.
     _servicesRepository
-        .createService(
-          state.serviceType != null
-              ? Service(
-                  serviceTypeId: 'serviceTypeId',
-                  id: 'id',
-                  nameEn: state.serviceType?.enName ?? '',
-                  nameAr: state.serviceType?.arName ?? '',
-                  price: state.price ?? 0.0,
-                  orderCount: 0,
-                )
-              : Service(
-                  serviceTypeId: 'serviceTypeId',
-                  id: 'id',
-                  nameEn: state.customServiceType?.enName ?? '',
-                  nameAr: state.customServiceType?.arName ?? '',
-                  price: state.price ?? 0.0,
-                  orderCount: 0,
-                ),
-        )
+        .createService(Service(
+          serviceTypeId: state.serviceType?.id ?? '',
+          id: 'id',
+          nameEn: state.serviceType?.enName ?? '',
+          nameAr: state.serviceType?.arName ?? '',
+          price: state.price ?? 0,
+          orderCount: 0,
+        ))
         .then(
           (Either<ApiException, int> value) => value.fold((ApiException l) {
             CustomSnackBar.error(

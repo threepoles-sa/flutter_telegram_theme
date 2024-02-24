@@ -671,5 +671,12 @@
   "select_product_type": "Select product type",
   "enter_total_invoice_cost": "Enter total invoice cost",
   "enter_total_credit_cost": "Enter total credit cost",
-  "enter_total_cash_cost": "Enter total cash cost"
+  "enter_total_cash_cost": "Enter total cash cost",
+  "enter_specialist_name": "Enter the specialist's name",
+  "select_specialist_nationality": "Select the specialist's nationality",
+  "enter_specialist_phone_number": "Enter the specialist's phone number",
+  "enter_service_average_time": "Enter the average service time",
+  "you_should_specify_the_service": "You should specify the service",
+  "enter_service_name_in_ar": "Enter the service name in Arabic",
+    "enter_service_name_in_en": "Enter the service name in English"
 }

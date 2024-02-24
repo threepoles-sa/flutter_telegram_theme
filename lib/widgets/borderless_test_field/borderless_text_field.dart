@@ -134,7 +134,7 @@ class BorderlessTextField extends StatelessWidget {
                             context
                                 .read<BorderlessTextFieldCubit>()
                                 .setErrorMessage(error);
-                            return null;
+                            return error.isBlank ? null : '';
                           },
                           cursorColor: kSecondaryColor,
                           textInputAction: textInputAction,
@@ -147,8 +147,8 @@ class BorderlessTextField extends StatelessWidget {
                             enabledBorder: InputBorder.none,
                             focusedBorder: InputBorder.none,
                             focusedErrorBorder: InputBorder.none,
-                            errorBorder: InputBorder.none,
                             disabledBorder: InputBorder.none,
+                            errorStyle: const TextStyle(height: 0, fontSize: 0),
                             label: labelWidget != null
                                 ? DefaultTextStyle(
                                     style:
@@ -181,34 +181,33 @@ class BorderlessTextField extends StatelessWidget {
 
             // Error text
             // if (!state.errorMessage.isBlank)
-              AnimatedSwitcher(
-                duration: kThemeAnimationDuration,
-                child: state.errorMessage.isBlank
-                    ? kEmptyWidget
-                    : Padding(
-                        padding: const EdgeInsetsDirectional.only(
-                            top: 4.0, start: 4),
-                        child: Directionality(
-                          textDirection:
-                              errorTextDirection ?? context.direction,
-                          child: Row(
-                            children: <Widget>[
-                              Flexible(
-                                child: Text(
-                                  state.errorMessage ?? '',
-                                  maxLines: 3,
-                                  softWrap: true,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: context.textTheme.bodySmall?.copyWith(
-                                    color: kRedColor,
-                                  ),
+            AnimatedSwitcher(
+              duration: kThemeAnimationDuration,
+              child: state.errorMessage.isBlank
+                  ? kEmptyWidget
+                  : Padding(
+                      padding:
+                          const EdgeInsetsDirectional.only(top: 4.0, start: 4),
+                      child: Directionality(
+                        textDirection: errorTextDirection ?? context.direction,
+                        child: Row(
+                          children: <Widget>[
+                            Flexible(
+                              child: Text(
+                                state.errorMessage ?? '',
+                                maxLines: 3,
+                                softWrap: true,
+                                overflow: TextOverflow.ellipsis,
+                                style: context.textTheme.bodySmall?.copyWith(
+                                  color: kRedColor,
                                 ),
                               ),
-                            ],
-                          ),
+                            ),
+                          ],
                         ),
                       ),
-              ),
+                    ),
+            ),
           ],
         ),
       ),

@@ -45,7 +45,7 @@ class NewPurchaseView extends StatelessWidget {
   Widget getStepIndicator(bool isActive) => Container(
         decoration: BoxDecoration(
           shape: BoxShape.circle,
-          color: isActive ? kGreenColor : kPrimaryColor,
+          color: isActive ? kPrimaryColor : kDarkWhiteColor400,
         ),
         child: const Icon(
           Icons.circle,
@@ -62,7 +62,7 @@ class NewPurchaseView extends StatelessWidget {
     final StackRouter appRouter = context.router;
     final String languageCode = context.languageCode;
     final TextStyle? fieldLabelTextStyle =
-        textTheme.titleSmall?.copyWith(color: kDarkWhiteColor400);
+        textTheme.titleSmall?.copyWith(color: kWhiteColor300);
     const EdgeInsets pagePadding = EdgeInsets.symmetric(horizontal: 0.0);
     const EdgeInsets rowPadding =
         EdgeInsets.symmetric(vertical: 8.0, horizontal: 16.0);
@@ -79,6 +79,7 @@ class NewPurchaseView extends StatelessWidget {
       imgUrl: salon.imagePath,
       isActivated: salon.isAvailable,
     );
+    final bool isRtl = context.isRtl;
 
     const List<User> users = <User>[
       User(name: 'User1', nationality: 'EG'),
@@ -500,10 +501,10 @@ class NewPurchaseView extends StatelessWidget {
                     },
                     child: AnotherStepper(
                       stepperDirection: Axis.horizontal,
-                      activeIndex: state.activeIndex + 1,
-                      activeBarColor: kGreenColor,
+                      activeIndex: state.activeIndex,
+                      activeBarColor: kPrimaryColor,
                       inverted: true,
-                      inActiveBarColor: kPrimaryColor,
+                      inActiveBarColor: kWhiteColor300,
                       stepperList: <StepperData>[
                         StepperData(
                           title: StepperText(
@@ -786,6 +787,9 @@ class NewPurchaseView extends StatelessWidget {
                                                 .add_supplier_phone_number
                                                 .tr(),
                                             controller: supplierPhoneController,
+                                            errorTextDirection: isRtl
+                                                ? TextDirection.rtl
+                                                : null,
                                             suggestions: state.suppliers,
                                             textChanged: (String value) {
                                               context

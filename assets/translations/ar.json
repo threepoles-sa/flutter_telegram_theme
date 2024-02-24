@@ -672,5 +672,12 @@
   "select_product_type": "حدد نوع المنتج",
   "enter_total_invoice_cost": "أدخل إجمالي تكلفة الفاتورة",
   "enter_total_credit_cost": "أدخل إجمالي المدفوع بالبطاقة",
-  "enter_total_cash_cost": "أدخل إجمالي المدفوع نقدا"
+  "enter_total_cash_cost": "أدخل إجمالي المدفوع نقدا",
+  "enter_specialist_name": "أدخل اسم الأخصائي",
+  "select_specialist_nationality": "حدد جنسية الأخصائي",
+  "enter_specialist_phone_number": "أدخل رقم جوال الأخصائي",
+  "enter_service_average_time": "أدخل متوسط وقت الخدمة",
+  "you_should_specify_the_service": "يجب عليك تحديد الخدمة",
+  "enter_service_name_in_ar": "أدخل اسم الخدمة باللغة العربية",
+  "enter_service_name_in_en": "أدخل اسم الخدمة باللغة الإنجليزية"
 }

@@ -1,5 +1,6 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
+import 'package:salon_template/data/extensions/text_direction_x.dart';
 import 'package:salon_template/helper/custom_snack_bar.dart';
 import 'package:salon_template/helper/snack_bar/app_snack_bar.dart';
 import 'package:showcaseview/showcaseview.dart';
@@ -15,9 +16,9 @@ extension BuildContextX on BuildContext {
 
   TextDirection get direction => Directionality.of(this);
 
-  bool get isRtl => direction == TextDirection.rtl;
+  bool get isRtl => direction.isRtl;
 
-  bool get isLtr => direction == TextDirection.ltr;
+  bool get isLtr => direction.isLtr;
 
   /// Returns the [StackRouter] of the current context.
   StackRouter get appRouter => AutoRouter.of(this);

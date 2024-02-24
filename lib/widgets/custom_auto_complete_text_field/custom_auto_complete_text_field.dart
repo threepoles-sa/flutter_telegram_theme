@@ -1,12 +1,9 @@
 import 'package:autocomplete_textfield/autocomplete_textfield.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
-import 'package:salon_template/data/extensions/string_extension.dart';
-import 'package:salon_template/global.dart';
-import 'package:salon_template/widgets/borderless_test_field/cubit/borderless_text_field_cubit.dart';
+import 'package:salon_template/data/extensions/text_direction_x.dart';
 
 class CustomAutoCompleteTextField<T> extends StatelessWidget {
   final TextEditingController? controller;
@@ -63,7 +60,6 @@ class CustomAutoCompleteTextField<T> extends StatelessWidget {
   /// Item builder
   final Widget Function(BuildContext, T) itemBuilder;
 
-
   const CustomAutoCompleteTextField({
     required this.autoCompleteFieldKey,
     required this.textChanged,
@@ -98,7 +94,7 @@ class CustomAutoCompleteTextField<T> extends StatelessWidget {
     this.initialValue,
     this.style,
     this.autofocus = false,
-    this.suggestions = const [],
+    this.suggestions = const <Never>[],
   });
 
   @override
@@ -196,15 +192,13 @@ class CustomAutoCompleteTextField<T> extends StatelessWidget {
                     textDirection: errorTextDirection ?? context.direction,
                     child: Row(
                       children: <Widget>[
-                        Flexible(
-                          child: Text(
-                            errorText ?? '',
-                            maxLines: 3,
-                            softWrap: true,
-                            overflow: TextOverflow.ellipsis,
-                            style: context.textTheme.bodySmall?.copyWith(
-                              color: kRedColor,
-                            ),
+                        Text(
+                          errorText ?? '',
+                          maxLines: 3,
+                          softWrap: true,
+                          overflow: TextOverflow.ellipsis,
+                          style: context.textTheme.bodySmall?.copyWith(
+                            color: kRedColor,
                           ),
                         ),
                       ],

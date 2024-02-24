@@ -12,6 +12,23 @@ class FormValidator {
   /// Check if email is valid.
   ///
   /// - [message] Error message.
-  static String? email(String? value, String message) =>
-      !value.isBlank && (value?.isEmail ?? false) ? message : null;
+  static String? email(
+    String? value,
+    String message,
+  ) =>
+      (value ?? '').isEmail ? null : message;
+
+  /// Check if phone number is valid.
+  ///
+  /// - [message] Error message.
+  static String? phoneNumber(String? value, String message) =>
+      value.isBlank || value?.length != 9 ? message : null;
+
+  /// Check if password is valid.
+  ///
+  /// - [message] Error message.
+  static String? password(String? value, String message) =>
+      !value.isBlank && value!.length >= 6 && !value.contains(RegExp(r'\s'))
+          ? message
+          : null;
 }

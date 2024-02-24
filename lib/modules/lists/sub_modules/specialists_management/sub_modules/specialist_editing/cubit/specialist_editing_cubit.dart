@@ -34,14 +34,29 @@ class SpecialistEditingCubit extends Cubit<SpecialistEditingState> {
     if (phoneNumber == null || phoneNumber.length < 12) {
       emit(
         state.copyWith(
-          isPhoneNumberValid: false,
           requestStatus: RequestStatus.initial,
         ),
       );
     } else {
       emit(
         state.copyWith(
-          isPhoneNumberValid: true,
+          requestStatus: RequestStatus.ready,
+        ),
+      );
+    }
+  }
+
+  /// Validate average service time
+  void validateAverageServiceTime(String? averageServiceTime) {
+    if (averageServiceTime == null || averageServiceTime.isBlank) {
+      emit(
+        state.copyWith(
+          requestStatus: RequestStatus.initial,
+        ),
+      );
+    } else {
+      emit(
+        state.copyWith(
           requestStatus: RequestStatus.ready,
         ),
       );
@@ -55,14 +70,12 @@ class SpecialistEditingCubit extends Cubit<SpecialistEditingState> {
         password.contains(RegExp(r'\s'))) {
       emit(
         state.copyWith(
-          isPasswordValid: false,
           requestStatus: RequestStatus.initial,
         ),
       );
     } else {
       emit(
         state.copyWith(
-          isPasswordValid: true,
           requestStatus: RequestStatus.ready,
         ),
       );
@@ -74,14 +87,12 @@ class SpecialistEditingCubit extends Cubit<SpecialistEditingState> {
     if (email == null || !email.isEmail) {
       emit(
         state.copyWith(
-          isEmailValid: false,
           requestStatus: RequestStatus.initial,
         ),
       );
     } else {
       emit(
         state.copyWith(
-          isEmailValid: true,
           requestStatus: RequestStatus.ready,
         ),
       );

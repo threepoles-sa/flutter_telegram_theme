@@ -675,5 +675,12 @@ abstract class  LocaleKeys {
   static const enter_total_invoice_cost = 'enter_total_invoice_cost';
   static const enter_total_credit_cost = 'enter_total_credit_cost';
   static const enter_total_cash_cost = 'enter_total_cash_cost';
+  static const enter_specialist_name = 'enter_specialist_name';
+  static const select_specialist_nationality = 'select_specialist_nationality';
+  static const enter_specialist_phone_number = 'enter_specialist_phone_number';
+  static const enter_service_average_time = 'enter_service_average_time';
+  static const you_should_specify_the_service = 'you_should_specify_the_service';
+  static const enter_service_name_in_ar = 'enter_service_name_in_ar';
+  static const enter_service_name_in_en = 'enter_service_name_in_en';
 
 }
