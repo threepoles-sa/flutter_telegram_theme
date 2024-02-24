@@ -60,7 +60,7 @@ dependencies:
   animations: ^2.0.11
   flutter_offline: ^3.0.1
   showcaseview: ^2.0.3
-  responsive_framework: ^1.1.1
+  responsive_framework: ^1.2.0
   flutter_native_splash: ^2.3.10
   flag: ^7.0.0
   country_picker: ^2.0.24
