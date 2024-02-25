@@ -7,6 +7,9 @@ To run this application, you'll need to set the following environment variables:
 - `API_KEY`: The base URL for API endpoints.
 - `SENTRY_URL`: The sentry URL for error reporting.
 - `ONE_SIGNAL_KEY`: The OneSignal key for push notifications
+- `GOOGLE_MAPS_API_KEY_ANDROID`: The Google Maps API key for Android
+- `GEOCODING_KEY`: The Google Geocoding API key
+- `PLACE_DETAILS_KEY`: The Google Place Details API key
 
 ### Setting Environment Variables
 
@@ -17,6 +20,9 @@ to the `.env` file:
 API_URL=https://api.example.com
 SENTRY_URL=https://sentry.example.com
 ONE_SIGNAL_KEY=KEY
+GOOGLE_MAPS_API_KEY_ANDROID=KEY
+GEOCODING_KEY=KEY
+PLACE_DETAILS_KEY=KEY
 ```
 
 Then run the following command to generate the environment variables:
