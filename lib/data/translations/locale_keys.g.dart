@@ -682,5 +682,9 @@ abstract class  LocaleKeys {
   static const you_should_specify_the_service = 'you_should_specify_the_service';
   static const enter_service_name_in_ar = 'enter_service_name_in_ar';
   static const enter_service_name_in_en = 'enter_service_name_in_en';
+  static const editing_reservation = 'editing_reservation';
+  static const login_short = 'login_short';
+  static const enter_your_name = 'enter_your_name';
+  static const enter_your_salon_name = 'enter_your_salon_name';
 
 }

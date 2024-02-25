@@ -40,14 +40,12 @@ class AccountInformationCubit extends Cubit<AccountInformationState> {
     if (phoneNumber == null || phoneNumber.length < 12) {
       emit(
         state.copyWith(
-          isPhoneNumberValid: false,
           requestStatus: RequestStatus.initial,
         ),
       );
     } else {
       emit(
         state.copyWith(
-          isPhoneNumberValid: true,
           requestStatus: RequestStatus.ready,
         ),
       );
@@ -67,14 +65,12 @@ class AccountInformationCubit extends Cubit<AccountInformationState> {
             .hasMatch(email)) {
       emit(
         state.copyWith(
-          isEmailValid: false,
           requestStatus: RequestStatus.initial,
         ),
       );
     } else {
       emit(
         state.copyWith(
-          isEmailValid: true,
           requestStatus: RequestStatus.ready,
         ),
       );
@@ -88,14 +84,12 @@ class AccountInformationCubit extends Cubit<AccountInformationState> {
         password.contains(RegExp(r'\s'))) {
       emit(
         state.copyWith(
-          isPasswordValid: false,
           requestStatus: RequestStatus.initial,
         ),
       );
     } else {
       emit(
         state.copyWith(
-          isPasswordValid: true,
           requestStatus: RequestStatus.ready,
         ),
       );

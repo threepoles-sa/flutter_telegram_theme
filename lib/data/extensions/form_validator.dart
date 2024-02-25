@@ -29,6 +29,66 @@ class FormValidator {
   /// - [message] Error message.
   static String? password(String? value, String message) =>
       !value.isBlank && value!.length >= 6 && !value.contains(RegExp(r'\s'))
-          ? message
-          : null;
+          ? null
+          : message;
+
+  /// Check if value is equal to another value.
+  ///
+  /// - [message] Error message.
+  /// - [otherValue] The other value to compare with.
+  /// - [value] The value to compare.
+  static String? equalTo(
+    String? value,
+    String? otherValue,
+    String message,
+  ) =>
+      value != otherValue ? message : null;
+
+  /// Check if value is not equal to another value.
+  ///
+  /// - [message] Error message.
+  /// - [otherValue] The other value to compare with.
+  /// - [value] The value to compare.
+  static String? notEqualTo(
+    String? value,
+    String? otherValue,
+    String message,
+  ) =>
+      value == otherValue ? message : null;
+
+  /// Check if value is less than the minimum length.
+  ///
+  /// - [message] Error message.
+  /// - [options] Validator options.
+  /// - [value] The value to compare.
+  static String? minLength(
+    String? value,
+    ValidatorOptions options,
+    String message,
+  ) =>
+      value.isBlank || value!.length < options.minLength! ? message : null;
+
+  /// Check if value is greater than the maximum length.
+  ///
+  /// - [message] Error message.
+  /// - [options] Validator options.
+  /// - [value] The value to compare.
+  static String? maxLength(
+    String? value,
+    ValidatorOptions options,
+    String message,
+  ) =>
+      value.isBlank || value!.length > options.maxLength! ? message : null;
+}
+
+/// Validator options for the validation of the form.
+///
+class ValidatorOptions {
+  final int? minLength;
+  final int? maxLength;
+
+  ValidatorOptions({
+    this.minLength,
+    this.maxLength,
+  });
 }

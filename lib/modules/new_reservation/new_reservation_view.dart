@@ -13,6 +13,7 @@ import 'package:overflow_view/overflow_view.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/base/api_base.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
+import 'package:salon_template/data/extensions/form_validator.dart';
 import 'package:salon_template/data/extensions/list_extension.dart';
 import 'package:salon_template/data/extensions/services_list_x.dart';
 import 'package:salon_template/data/extensions/services_packages_list_x.dart';
@@ -28,7 +29,10 @@ import 'package:salon_template/data/models/user.dart';
 import 'package:salon_template/data/repositories/reservation_repository.dart';
 import 'package:salon_template/data/repositories/services_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
+import 'package:salon_template/global.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
+import 'package:salon_template/helper/numerical_range_formatter.dart';
+import 'package:salon_template/helper/price_input_formatter.dart';
 import 'package:salon_template/modules/new_reservation/cubit/new_reservation_cubit.dart';
 import 'package:salon_template/modules/new_reservation/widgets/service_list_tile.dart';
 import 'package:salon_template/widgets/borderless_test_field/borderless_text_field.dart';
@@ -71,7 +75,11 @@ class NewReservationView extends StatelessWidget {
       decoration: kLinearGradientDecoration,
       child: Scaffold(
         appBar: AppBar(
-          title: Text(LocaleKeys.adding_reservation.tr()),
+          title: Text(
+            isEdit
+                ? LocaleKeys.editing_reservation.tr()
+                : LocaleKeys.adding_reservation.tr(),
+          ),
           automaticallyImplyLeading: true,
         ),
         body: BlocProvider<NewReservationCubit>(
@@ -1164,9 +1172,11 @@ class NewReservationView extends StatelessWidget {
                                     );
                                     final FocusNode creditFocusNode =
                                         FocusNode();
+                                    final GlobalKey<FormState> formKey =
+                                        GlobalKey<FormState>();
                                     double cash = 0;
                                     double credit = actualPrice;
-                                    bool isFormValid = false;
+                                    bool isSubmitReady = false;
 
                                     await CustomBottomSheet.show(
                                       context,
@@ -1181,7 +1191,7 @@ class NewReservationView extends StatelessWidget {
                                             Padding(
                                               padding: const EdgeInsets.only(
                                                 top: 30.0,
-                                                bottom: 16,
+                                                bottom: 8,
                                               ),
                                               child: SizedBox(
                                                 height: 54,
@@ -1320,246 +1330,267 @@ class NewReservationView extends StatelessWidget {
                                             ),
 
                                             // Total cost editing
-                                            selectedPaymentMethod
-                                                    .isCashAndCredit
-                                                ? Row(
-                                                    children: <Widget>[
-                                                      // Cash
-                                                      Expanded(
-                                                        flex: 1,
-                                                        child:
-                                                            BorderlessTextField(
-                                                          controller:
-                                                              cashController,
-                                                          labelWidget: RichText(
-                                                            text: TextSpan(
-                                                              children: <InlineSpan>[
-                                                                TextSpan(
-                                                                  text:
-                                                                      LocaleKeys
-                                                                          .cash
-                                                                          .tr(),
-                                                                  style: textTheme
-                                                                      .titleMedium
-                                                                      ?.copyWith(
-                                                                    color:
-                                                                        kDarkWhiteColor500,
+                                            Form(
+                                              key: formKey,
+                                              child: selectedPaymentMethod
+                                                      .isCashAndCredit
+                                                  ? Row(
+                                                      children: <Widget>[
+                                                        // Cash
+                                                        Expanded(
+                                                          flex: 1,
+                                                          child:
+                                                              BorderlessTextField(
+                                                            controller:
+                                                                cashController,
+                                                            labelWidget:
+                                                                RichText(
+                                                              text: TextSpan(
+                                                                children: <InlineSpan>[
+                                                                  TextSpan(
+                                                                    text: LocaleKeys
+                                                                        .cash
+                                                                        .tr(),
+                                                                    style: textTheme
+                                                                        .titleMedium
+                                                                        ?.copyWith(
+                                                                      color:
+                                                                          kDarkWhiteColor500,
+                                                                    ),
                                                                   ),
-                                                                ),
-                                                                kMandatoryField,
-                                                              ],
-                                                            ),
-                                                          ),
-                                                          suffixWidget: Text(
-                                                            LocaleKeys.sar.tr(),
-                                                            style: textTheme
-                                                                .titleMedium
-                                                                ?.copyWith(
-                                                              color:
-                                                                  kDarkWhiteColor500,
-                                                            ),
-                                                          ),
-                                                          keyboardType:
-                                                              const TextInputType
-                                                                  .numberWithOptions(
-                                                            decimal: true,
-                                                          ),
-                                                          textInputAction:
-                                                              TextInputAction
-                                                                  .next,
-                                                          onEditingComplete:
-                                                              () {
-                                                            creditFocusNode
-                                                                .requestFocus();
-                                                          },
-                                                          onChanged:
-                                                              (String value) {
-                                                            final double
-                                                                cashValue =
-                                                                double.tryParse(
-                                                                      value,
-                                                                    ) ??
-                                                                    0;
-
-                                                            setState(
-                                                              () {
-                                                                if ((cashValue +
-                                                                        credit) >
-                                                                    actualPrice) {
-                                                                  cashController
-                                                                      .text = (actualPrice -
-                                                                          credit)
-                                                                      .toString();
-                                                                  cash =
-                                                                      actualPrice -
-                                                                          credit;
-                                                                } else {
-                                                                  cash =
-                                                                      cashValue;
-                                                                }
-                                                              },
-                                                            );
-                                                          },
-                                                          inputFormatters: <TextInputFormatter>[
-                                                            FilteringTextInputFormatter
-                                                                .allow(
-                                                              RegExp(
-                                                                r'[0-9.]',
+                                                                  kMandatoryField,
+                                                                ],
                                                               ),
                                                             ),
-                                                          ],
+                                                            suffixWidget: Text(
+                                                              LocaleKeys.sar
+                                                                  .tr(),
+                                                              style: textTheme
+                                                                  .titleMedium
+                                                                  ?.copyWith(
+                                                                color:
+                                                                    kDarkWhiteColor500,
+                                                              ),
+                                                            ),
+                                                            keyboardType:
+                                                                const TextInputType
+                                                                    .numberWithOptions(
+                                                              decimal: true,
+                                                            ),
+                                                            textInputAction:
+                                                                TextInputAction
+                                                                    .next,
+                                                            onEditingComplete:
+                                                                () {
+                                                              creditFocusNode
+                                                                  .requestFocus();
+                                                            },
+                                                            onChanged:
+                                                                (String value) {
+                                                              final double
+                                                                  cashValue =
+                                                                  double.tryParse(
+                                                                        value,
+                                                                      ) ??
+                                                                      0;
+
+                                                              cash = cashValue;
+                                                              // setState(
+                                                              //   () {
+                                                              //     if ((cashValue +
+                                                              //             credit) >
+                                                              //         actualPrice) {
+                                                              //       cashController
+                                                              //           .text = (actualPrice -
+                                                              //               credit)
+                                                              //           .toString();
+                                                              //       cash = actualPrice -
+                                                              //           credit;
+                                                              //     } else {
+                                                              //     }
+                                                              //   },
+                                                              // );
+                                                            },
+                                                            inputFormatters: <TextInputFormatter>[
+                                                              PriceInputFormatter(),
+                                                              NumericalRangeFormatter(
+                                                                min: 0,
+                                                                max:
+                                                                    actualPrice -
+                                                                        credit,
+                                                              ),
+                                                            ],
+                                                            validator: (
+                                                              String? value,
+                                                            ) =>
+                                                                FormValidator
+                                                                    .required(
+                                                              value,
+                                                              LocaleKeys
+                                                                  .enter_total_cash_cost
+                                                                  .tr(),
+                                                            ),
+                                                          ),
                                                         ),
-                                                      ),
-                                                      kHorizontalSpace,
+                                                        kHorizontalSpace,
 
-                                                      // Credit
-                                                      Expanded(
-                                                        flex: 1,
-                                                        child:
-                                                            BorderlessTextField(
-                                                          focusNode:
-                                                              creditFocusNode,
-                                                          controller:
-                                                              creditController,
-                                                          labelWidget: RichText(
-                                                            text: TextSpan(
-                                                              children: <InlineSpan>[
-                                                                TextSpan(
-                                                                  text:
-                                                                      LocaleKeys
-                                                                          .credit
-                                                                          .tr(),
-                                                                  style: textTheme
-                                                                      .titleMedium
-                                                                      ?.copyWith(
-                                                                    color:
-                                                                        kDarkWhiteColor500,
+                                                        // Credit
+                                                        Expanded(
+                                                          flex: 1,
+                                                          child:
+                                                              BorderlessTextField(
+                                                            focusNode:
+                                                                creditFocusNode,
+                                                            controller:
+                                                                creditController,
+                                                            labelWidget:
+                                                                RichText(
+                                                              text: TextSpan(
+                                                                children: <InlineSpan>[
+                                                                  TextSpan(
+                                                                    text: LocaleKeys
+                                                                        .credit
+                                                                        .tr(),
+                                                                    style: textTheme
+                                                                        .titleMedium
+                                                                        ?.copyWith(
+                                                                      color:
+                                                                          kDarkWhiteColor500,
+                                                                    ),
                                                                   ),
-                                                                ),
-                                                                kMandatoryField,
-                                                              ],
+                                                                  kMandatoryField,
+                                                                ],
+                                                              ),
                                                             ),
-                                                          ),
-                                                          suffixWidget: Text(
-                                                            LocaleKeys.sar.tr(),
-                                                            style: textTheme
-                                                                .titleMedium
-                                                                ?.copyWith(
-                                                              color:
-                                                                  kDarkWhiteColor500,
+                                                            suffixWidget: Text(
+                                                              LocaleKeys.sar
+                                                                  .tr(),
+                                                              style: textTheme
+                                                                  .titleMedium
+                                                                  ?.copyWith(
+                                                                color:
+                                                                    kDarkWhiteColor500,
+                                                              ),
                                                             ),
-                                                          ),
-                                                          keyboardType:
-                                                              const TextInputType
-                                                                  .numberWithOptions(
-                                                            decimal: true,
-                                                          ),
-                                                          onChanged:
-                                                              (String value) {
-                                                            final double
-                                                                creditValue =
-                                                                double.tryParse(
-                                                                      value,
-                                                                    ) ??
-                                                                    0;
+                                                            keyboardType:
+                                                                const TextInputType
+                                                                    .numberWithOptions(
+                                                              decimal: true,
+                                                            ),
+                                                            onChanged:
+                                                                (String value) {
+                                                              final double
+                                                                  creditValue =
+                                                                  double.tryParse(
+                                                                        value,
+                                                                      ) ??
+                                                                      0;
 
-                                                            setState(
-                                                              () {
-                                                                if ((cash +
-                                                                        creditValue) >
-                                                                    actualPrice) {
-                                                                  creditController
-                                                                      .text = (actualPrice -
-                                                                          cash)
-                                                                      .toString();
-                                                                  credit =
-                                                                      actualPrice -
-                                                                          cash;
-                                                                } else {
+                                                              setState(
+                                                                () {
                                                                   credit =
                                                                       creditValue;
-                                                                }
-                                                              },
-                                                            );
-                                                          },
-                                                          inputFormatters: <TextInputFormatter>[
-                                                            FilteringTextInputFormatter
-                                                                .allow(
-                                                              RegExp(
-                                                                r'[0-9.]',
+                                                                },
+                                                              );
+                                                            },
+                                                            inputFormatters: <TextInputFormatter>[
+                                                              PriceInputFormatter(),
+                                                              NumericalRangeFormatter(
+                                                                min: 0,
+                                                                max:
+                                                                    actualPrice -
+                                                                        cash,
+                                                              ),
+                                                            ],
+                                                            validator: (
+                                                              String? value,
+                                                            ) =>
+                                                                FormValidator
+                                                                    .required(
+                                                              value,
+                                                              LocaleKeys
+                                                                  .enter_total_credit_cost
+                                                                  .tr(),
+                                                            ),
+                                                          ),
+                                                        ),
+                                                      ],
+                                                    )
+                                                  : BorderlessTextField(
+                                                      controller:
+                                                          creditController,
+                                                      labelWidget: RichText(
+                                                        text: TextSpan(
+                                                          children: <InlineSpan>[
+                                                            TextSpan(
+                                                              text: LocaleKeys
+                                                                  .amount_paid
+                                                                  .tr(),
+                                                              style: textTheme
+                                                                  .titleMedium
+                                                                  ?.copyWith(
+                                                                color:
+                                                                    kDarkWhiteColor500,
                                                               ),
                                                             ),
+                                                            kMandatoryField,
                                                           ],
                                                         ),
                                                       ),
-                                                    ],
-                                                  )
-                                                : BorderlessTextField(
-                                                    controller:
-                                                        creditController,
-                                                    labelWidget: RichText(
-                                                      text: TextSpan(
-                                                        children: <InlineSpan>[
-                                                          TextSpan(
-                                                            text: LocaleKeys
-                                                                .amount_paid
-                                                                .tr(),
-                                                            style: textTheme
-                                                                .titleMedium
-                                                                ?.copyWith(
-                                                              color:
-                                                                  kDarkWhiteColor500,
-                                                            ),
-                                                          ),
-                                                          kMandatoryField,
-                                                        ],
-                                                      ),
-                                                    ),
-                                                    onChanged: (String value) {
-                                                      final double creditValue =
-                                                          double.tryParse(
-                                                                value,
-                                                              ) ??
-                                                              0;
+                                                      onChanged:
+                                                          (String value) {
+                                                        final double
+                                                            creditValue =
+                                                            double.tryParse(
+                                                                  value,
+                                                                ) ??
+                                                                0;
 
-                                                      setState(
-                                                        () {
-                                                          if (creditValue >
-                                                              actualPrice) {
-                                                            creditController
-                                                                    .text =
-                                                                actualPrice
-                                                                    .toString();
-                                                            credit =
-                                                                actualPrice;
-                                                          } else {
+                                                        setState(
+                                                          () {
                                                             credit =
                                                                 creditValue;
-                                                          }
-                                                        },
-                                                      );
-                                                    },
-                                                    keyboardType:
-                                                        const TextInputType
-                                                            .numberWithOptions(
-                                                      decimal: true,
-                                                    ),
-                                                    suffixWidget: Text(
-                                                      LocaleKeys.sar.tr(),
-                                                      style: textTheme
-                                                          .titleMedium
-                                                          ?.copyWith(
-                                                        color:
-                                                            kDarkWhiteColor500,
+                                                          },
+                                                        );
+                                                      },
+                                                      keyboardType:
+                                                          const TextInputType
+                                                              .numberWithOptions(
+                                                        decimal: true,
+                                                      ),
+                                                      suffixWidget: Text(
+                                                        LocaleKeys.sar.tr(),
+                                                        style: textTheme
+                                                            .titleMedium
+                                                            ?.copyWith(
+                                                          color:
+                                                              kDarkWhiteColor500,
+                                                        ),
+                                                      ),
+                                                      inputFormatters: <TextInputFormatter>[
+                                                        PriceInputFormatter(),
+                                                        NumericalRangeFormatter(
+                                                          min: 0,
+                                                          max: actualPrice,
+                                                        ),
+                                                      ],
+                                                      validator: (
+                                                        String? value,
+                                                      ) =>
+                                                          FormValidator
+                                                              .required(
+                                                        value,
+                                                        selectedPaymentMethod
+                                                                .isCash
+                                                            ? LocaleKeys
+                                                                .enter_total_cash_cost
+                                                                .tr()
+                                                            : LocaleKeys
+                                                                .enter_total_credit_cost
+                                                                .tr(),
                                                       ),
                                                     ),
-                                                    inputFormatters: <TextInputFormatter>[
-                                                      FilteringTextInputFormatter
-                                                          .allow(
-                                                        RegExp(r'[0-9.]'),
-                                                      ),
-                                                    ],
-                                                  ),
+                                            ),
                                             const Spacer(),
 
                                             // Confirm button
@@ -1570,26 +1601,9 @@ class NewReservationView extends StatelessWidget {
                                               ),
                                               child: ElevatedButton(
                                                 onPressed: () {
-                                                  if (selectedPaymentMethod
-                                                      .isCashAndCredit) {
-                                                    isFormValid = cashController
-                                                            .text.isNotEmpty &&
-                                                        creditController
-                                                            .text.isNotEmpty;
-                                                  } else {
-                                                    isFormValid =
-                                                        creditController
-                                                            .text.isNotEmpty;
-                                                  }
-
-                                                  if (isFormValid) {
-                                                    Navigator.of(context).pop();
-                                                  } else {
-                                                    context.showWarningSnackBar(
-                                                      message: LocaleKeys
-                                                          .please_fill_out_the_form
-                                                          .tr(),
-                                                    );
+                                                  if (formKey.currentState!
+                                                      .validate()) {
+                                                    isSubmitReady = true;
                                                   }
                                                 },
                                                 child: Text(
@@ -1604,7 +1618,7 @@ class NewReservationView extends StatelessWidget {
                                       (value) {
                                         final double totalPaid = cash + credit;
                                         final Salon salon = appServices.salon!;
-                                        return isFormValid
+                                        return isSubmitReady
                                             ? context
                                                 .read<NewReservationCubit>()
                                                 .confirmReservation(

@@ -87,6 +87,8 @@ class _IntroViewState extends State<IntroView> {
             id: '2',
             name: 'Test User',
             phoneNumber: '1234567890',
+            password: '123456',
+            email: 'test@test.com',
             isSpecialist: false,
           ),
           salon: Salon(
@@ -95,6 +97,7 @@ class _IntroViewState extends State<IntroView> {
                 'https://img.freepik.com/free-vector/document-vector-colorful-design_341269-1262.jpg',
             isAvailable: true,
             phoneNumber: '966123456789',
+            email: 'test@test.com',
             placeGeometry: PlaceGeometry(
               geohash: 'th3jp9h3pjz7',
               latitude: 24.7908525,

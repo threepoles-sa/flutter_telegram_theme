@@ -678,5 +678,9 @@
   "enter_service_average_time": "Enter the average service time",
   "you_should_specify_the_service": "You should specify the service",
   "enter_service_name_in_ar": "Enter the service name in Arabic",
-    "enter_service_name_in_en": "Enter the service name in English"
+  "enter_service_name_in_en": "Enter the service name in English",
+  "editing_reservation": "Editing reservation",
+  "login_short": "Log in",
+  "enter_your_name": "Enter your name",
+  "enter_your_salon_name": "Enter your salon name"
 }

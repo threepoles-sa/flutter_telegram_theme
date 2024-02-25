@@ -632,7 +632,7 @@
   "new_password": "كلمة المرور الجديدة",
   "confirm_password": "تأكيد كلمة المرور",
   "passwords_do_not_match": "كلمات المرور غير متطابقة",
-  "confirm_by_otp": "تأكيد بواسطة رمز التحقق",
+  "confirm_by_otp": "تأكيد عبر رمز التحقق",
   "add_service_manually": "إضافة خدمة يدويا",
   "price_including_tax": "السعر شامل الضريبة",
   "coming_soon": "قادم قريبًا...",
@@ -679,5 +679,9 @@
   "enter_service_average_time": "أدخل متوسط وقت الخدمة",
   "you_should_specify_the_service": "يجب عليك تحديد الخدمة",
   "enter_service_name_in_ar": "أدخل اسم الخدمة باللغة العربية",
-  "enter_service_name_in_en": "أدخل اسم الخدمة باللغة الإنجليزية"
+  "enter_service_name_in_en": "أدخل اسم الخدمة باللغة الإنجليزية",
+  "editing_reservation": "تعديل الحجز",
+  "login_short": "دخول",
+  "enter_your_name": "أدخل اسمك",
+  "enter_your_salon_name": "أدخل اسم صالونك"
 }
