@@ -137,7 +137,7 @@ abstract class _$AppRouter extends RootStackRouter {
           phoneNumber: args.phoneNumber,
           otp: args.otp,
           isUserSpecialist: args.isUserSpecialist,
-          cameFrom: args.cameFrom,
+          verificationPurpose: args.verificationPurpose,
           key: args.key,
         ),
       );
@@ -675,7 +675,7 @@ class OtpRoute extends PageRouteInfo<OtpRouteArgs> {
     required String phoneNumber,
     required String otp,
     required bool isUserSpecialist,
-    required String cameFrom,
+    required VerificationPurpose verificationPurpose,
     Key? key,
     List<PageRouteInfo>? children,
   }) : super(
@@ -684,7 +684,7 @@ class OtpRoute extends PageRouteInfo<OtpRouteArgs> {
             phoneNumber: phoneNumber,
             otp: otp,
             isUserSpecialist: isUserSpecialist,
-            cameFrom: cameFrom,
+            verificationPurpose: verificationPurpose,
             key: key,
           ),
           initialChildren: children,
@@ -700,7 +700,7 @@ class OtpRouteArgs {
     required this.phoneNumber,
     required this.otp,
     required this.isUserSpecialist,
-    required this.cameFrom,
+    required this.verificationPurpose,
     this.key,
   });
 
@@ -710,13 +710,13 @@ class OtpRouteArgs {
 
   final bool isUserSpecialist;
 
-  final String cameFrom;
+  final VerificationPurpose verificationPurpose;
 
   final Key? key;
 
   @override
   String toString() {
-    return 'OtpRouteArgs{phoneNumber: $phoneNumber, otp: $otp, isUserSpecialist: $isUserSpecialist, cameFrom: $cameFrom, key: $key}';
+    return 'OtpRouteArgs{phoneNumber: $phoneNumber, otp: $otp, isUserSpecialist: $isUserSpecialist, verificationPurpose: $verificationPurpose, key: $key}';
   }
 }
 

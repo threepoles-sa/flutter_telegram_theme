@@ -18,6 +18,7 @@ import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/auth_helper.dart';
 import 'package:salon_template/helper/bio_auth.dart';
 import 'package:salon_template/helper/custom_snack_bar.dart';
+import 'package:salon_template/modules/authentication/otp/otp_view.dart';
 import 'package:salon_template/modules/lists/sub_modules/switch_account/cubit/switch_account_cubit.dart';
 import 'package:salon_template/routes/app_router.dart';
 import 'package:shimmer/shimmer.dart';
@@ -190,7 +191,8 @@ class SwitchAccountView extends StatelessWidget {
                                         .read<SwitchAccountCubit>()
                                         .state
                                         .isUserSpecialist,
-                                    cameFrom: 'login',
+                                    verificationPurpose:
+                                        VerificationPurpose.switchAccount,
                                     phoneNumber: user.phoneNumber ?? '',
                                     otp: otpCode,
                                   ),

@@ -1,6 +1,5 @@
 import 'package:flutter/cupertino.dart';
-import 'package:responsive_framework/responsive_breakpoints.dart';
-import 'package:responsive_framework/responsive_value.dart';
+import 'package:responsive_framework/responsive_framework.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 
 extension ResponsiveX on BuildContext {

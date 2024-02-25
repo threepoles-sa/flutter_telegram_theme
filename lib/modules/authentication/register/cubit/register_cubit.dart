@@ -15,6 +15,7 @@ import 'package:salon_template/data/repositories/error_handler/api_exceptions.da
 import 'package:salon_template/data/repositories/salon_repository.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/global.dart';
+import 'package:salon_template/modules/authentication/otp/otp_view.dart';
 import 'package:salon_template/routes/app_router.dart';
 
 part 'register_state.dart';
@@ -206,7 +207,7 @@ class RegisterCubit extends Cubit<RegisterState> {
                         context.appRouter.push(
                           OtpRoute(
                             isUserSpecialist: false,
-                            cameFrom: 'register',
+                                      verificationPurpose: VerificationPurpose.register,
                             phoneNumber: state.phoneNumber ?? '',
                             otp: otp,
                           ),

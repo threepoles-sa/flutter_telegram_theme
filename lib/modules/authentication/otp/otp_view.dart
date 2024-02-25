@@ -16,6 +16,18 @@ import 'package:salon_template/routes/app_router.dart';
 import 'package:salon_template/utilities/date_time_utils.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
 
+enum VerificationPurpose {
+  login,
+  register,
+  updatePassword,
+  switchAccount;
+
+  bool get isLogin => this == VerificationPurpose.login;
+  bool get isRegister => this == VerificationPurpose.register;
+  bool get isUpdatePassword => this == VerificationPurpose.updatePassword;
+  bool get isSwitchAccount => this == VerificationPurpose.switchAccount;
+}
+
 @RoutePage<bool>()
 class OtpView extends StatelessWidget {
   final String phoneNumber;
@@ -23,13 +35,10 @@ class OtpView extends StatelessWidget {
 
   final bool isUserSpecialist;
 
-  /// The name of the route that the user came from.
-  /// It can be:
-  /// - 'login'
-  /// - 'register'
-  /// - 'forgot_password'
-  /// - 'switch_account'
-  final String cameFrom;
+  /// The purpose of the verification. It can be used for login, register, update password, or switch account.
+  /// It is used to show the correct message to the user.
+  /// It is also used to navigate to the correct page after the verification is successful.
+  final VerificationPurpose verificationPurpose;
 
   final TextEditingController otpController = TextEditingController();
 
@@ -37,7 +46,7 @@ class OtpView extends StatelessWidget {
     required this.phoneNumber,
     required this.otp,
     required this.isUserSpecialist,
-    required this.cameFrom,
+    required this.verificationPurpose,
     super.key,
   });
 
