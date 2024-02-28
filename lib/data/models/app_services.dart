@@ -1,14 +1,21 @@
+import 'package:dartz/dartz.dart';
 import 'package:get_it/get_it.dart';
 import 'package:salon_template/constants/app_strings.dart';
 import 'package:salon_template/data/base/api_base.dart';
 import 'package:salon_template/data/base/cache_base.dart';
 import 'package:salon_template/data/cache/app_settings_cache.dart';
+import 'package:salon_template/data/extensions/string_extension.dart';
 import 'package:salon_template/data/models/app_settings.dart';
 import 'package:salon_template/data/models/auth_settings.dart';
 import 'package:salon_template/data/models/salon.dart';
 import 'package:salon_template/data/models/service_type.dart';
+import 'package:salon_template/data/models/temp_cache.dart';
 import 'package:salon_template/data/models/user.dart';
 import 'package:salon_template/data/models/user_preferences.dart';
+import 'package:salon_template/data/repositories/error_handler/api_exceptions.dart';
+import 'package:salon_template/data/repositories/salon_repository.dart';
+import 'package:salon_template/data/repositories/user_repository.dart';
+import 'package:salon_template/global.dart';
 import 'package:salon_template/services/one_signal_service.dart';
 
 /// This file contains the abstract class `AppServices` and its implementation `AppServicesImplementation`.
@@ -57,6 +64,10 @@ abstract class AppServices {
   Future<void> updateAuthSettings(AuthSettings newAuthSettings);
 
   /// Signs in the user with the provided user object.
+  /// This method also updates the user data in the cache.
+  /// It will update token in the ApiBaseHelper.
+  /// It will also update the user data in the OneSignalService.
+  /// it will also update the user data in the cache.
   Future<void> signIn({required User user});
 
   /// Signs out the current user.
@@ -83,6 +94,9 @@ abstract class AppServices {
     bool permanently = false,
   });
 
+  /// Update temporary cache data.
+  Future<void> updateTempCacheData(TempCache tempCache);
+
   @override
   String toString() =>
       'AppServices{user: $user, currentSalon: $salon, stageServices: $stageServices, appSettingsCache: $appSettingsCache, appSettings: $appSettings, userPreferences: $userPreferences, salonSettings: $salonSettings}';
@@ -107,13 +121,51 @@ class AppServicesImplementation extends AppServices {
   }
 
   @override
-  Future<void> signIn({required User user}) async {
-    this.user = user;
-
+  Future<void> signIn({
+    required User user,
+  }) async {
     // Updating user id in cache object
-    appSettingsCache = appSettingsCache.copyWith(userId: user.id ?? '1');
+    appSettingsCache = appSettingsCache.copyWith(userId: user.id ?? '0');
 
-    // Save user data in cache
+    // Updating token in ApiBaseHelper
+    GetIt.I<ApiBaseHelper>().updateToken(user.token ?? '');
+
+    final UserRepository userRepository = UserRepository(
+      userId: user.id,
+      apiBaseHelper: GetIt.I<ApiBaseHelper>(),
+      salonId: '',
+      isUserSpecialist: user.isSpecialist,
+    );
+
+    // Get user data & salon data
+    await userRepository.getCurrentUser().then(
+          (Either<ApiException, Map<String, dynamic>> value) =>
+              value.fold((ApiException l) => null, (Map<String, dynamic> r) {
+            salon = r['salon'];
+            this.user = r['user'];
+          }),
+        );
+
+    if (authSettings == null) {
+      // Create new auth settings
+      final AuthSettings newAuthSettings = AuthSettings(
+        activeUserId: this.user?.id,
+        loggedUserData: <String, User>{this.user?.id ?? '1': this.user ?? user},
+      );
+
+      await updateAuthSettings(newAuthSettings);
+    } else {
+      final Map<String, User> users =
+          Map<String, User>.from(authSettings!.loggedUserData);
+      users[user.id ?? '1'] = user;
+
+      final AuthSettings updatedAuthSettings = authSettings!.copyWith(
+        activeUserId: user.id,
+        loggedUserData: users,
+      );
+
+      await updateAuthSettings(updatedAuthSettings);
+    }
 
     // Updating user data in app services
     OneSignalService.setUserData(phoneNumber: user.phoneNumber);
@@ -121,11 +173,21 @@ class AppServicesImplementation extends AppServices {
 
   @override
   Future<void> signOut() async {
+    // Update [authSettings]
+    await updateAuthSettings(
+      AuthSettings(
+        quickLoginUserId: authSettings?.quickLoginUserId,
+        loggedUserData: authSettings?.loggedUserData ?? <String, User>{},
+      ),
+    );
+
     // Remove old data
     await GetIt.I<CacheBase>().removeAllCacheData();
 
     // Remove token from ApiBaseHelper
     GetIt.I<ApiBaseHelper>().removeToken();
+
+    logger.i('authSettings: $authSettings');
 
     // Clear user data
     user = null;
@@ -144,13 +206,13 @@ class AppServicesImplementation extends AppServices {
   @override
   Future<void> updateUserPreferences(UserPreferences userPreferences) async {
     this.userPreferences = userPreferences;
-    appSettingsCache.putUserPreferences(userPreferences);
+    await appSettingsCache.putUserPreferences(userPreferences);
   }
 
   @override
   Future<void> updateAuthSettings(AuthSettings newAuthSettings) async {
     authSettings = newAuthSettings;
-    appSettingsCache.putAuthSettings(newAuthSettings);
+    await appSettingsCache.putAuthSettings(newAuthSettings);
   }
 
   @override
@@ -203,6 +265,10 @@ class AppServicesImplementation extends AppServices {
       await updateAppSettings(appSettings);
     }
   }
+
+  @override
+  Future<void> updateTempCacheData(TempCache tempCache) async =>
+      appSettingsCache.putTempCache(tempCache.toMap());
 
   @override
   String toString() =>

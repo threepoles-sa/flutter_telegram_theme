@@ -827,14 +827,14 @@ class AccountInformationView extends StatelessWidget {
                               CustomBottomSheet.show(
                                 context,
                                 title: LocaleKeys.change_password.tr(),
-                                height: user.password == null ? 300 : 370,
+                                height: user.hasPassword? 300 : 370,
                                 widget: Center(
                                   child: StatefulBuilder(
                                     builder: (BuildContext context, setState) =>
                                         Column(
                                       children: <Widget>[
                                         // 7.1- Old password
-                                        if (user.password != null)
+                                        if (!user.hasPassword)
                                           Padding(
                                             padding: itemPadding,
                                             child: Form(
@@ -1033,8 +1033,7 @@ class AccountInformationView extends StatelessWidget {
                                           padding: itemPadding,
                                           child: Row(
                                             children: <Widget>[
-                                              if (user.password !=
-                                                  null) ...<Widget>[
+                                              if (user.hasPassword) ...<Widget>[
                                                 Expanded(
                                                   child: IndicatorButton(
                                                     text:

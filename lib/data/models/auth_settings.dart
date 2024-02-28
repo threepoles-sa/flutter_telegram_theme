@@ -1,4 +1,5 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:salon_template/data/models/user.dart';
 
 part 'freezed/auth_settings.freezed.dart';
 
@@ -7,29 +8,49 @@ part 'auth_settings.g.dart';
 @unfreezed
 class AuthSettings with _$AuthSettings {
   factory AuthSettings({
-    /// The user who enabled the quick login feature on the device.
-    required bool isMainAccountLogged,
+    // /// The user who enabled the quick login feature on the device.
+    // required bool isMainAccountLogged,
+    //
+    // /// Is the device owner a specialist.
+    // required bool isMainAccountSpecialist,
+    // String? mainSalonId,
+    // String? mainUserId,
+    //
+    // /// The user who switched to his account.
+    // String? switchedAccountId,
+    // @Default(true) bool isUserSpecialist,
+    //
+    // /// Quick login user id.
 
-    /// Is the device owner a specialist.
-    required bool isMainAccountSpecialist,
+    //
+    // /// Is there any account logged either a main account or a switched account.
+    // @Default(false) bool isOtherAccountsLogged,
+    //
+    // /// Is the quick login feature enabled on this device.
+    // @Default(false) bool isQuickLoginEnable,
+    //
+    // /// User token.
+    // /// key: user id, value: user token.
+    // Map<String, String>? userTokens,
 
-    /// The user who switched to his account.
-    String? switchedAccountId,
-    String? salonId,
-    String? userId,
-    @Default(true) bool isUserSpecialist,
+    /// The user who logged in to the device.
+    /// key: user id, value: user data.
+    @Default(<String, User>{}) Map<String, User> loggedUserData,
 
-    /// Quick login user id.
     /// The user who enabled the quick login feature on the device.
     String? quickLoginUserId,
 
-    /// Is there any account logged either a main account or a switched account.
-    @Default(false) bool isOtherAccountsLogged,
-
-    /// Is the quick login feature enabled on this device.
-    @Default(false) bool isQuickLoginEnable,
+    /// The user who active on the device.
+    String? activeUserId,
   }) = _AuthSettings;
+
+  AuthSettings._();
 
   factory AuthSettings.fromJson(Map<String, Object?> json) =>
       _$AuthSettingsFromJson(json);
+
+  bool get isQuickLoginEnable => quickLoginUserId != null;
+
+  /// The user who logged in to the device.
+  User? get getActiveUser => loggedUserData[activeUserId];
 }

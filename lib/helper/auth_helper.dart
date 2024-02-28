@@ -111,7 +111,7 @@ class AuthHelper {
                   Expanded(
                     // Use password button (if the password is exist)
                     // or send verification code button (if the password is not exist)
-                    child: user.password?.isNotEmpty ?? false
+                    child: user.hasPassword
                         ? ElevatedButton(
                             style: kElevatedOutlinedButtonTheme,
                             onPressed: () async {
@@ -156,7 +156,7 @@ class AuthHelper {
           ),
         ),
       );
-    } else if (user.password != null) {
+    } else if (user.hasPassword) {
       await openPasswordSheet(
         context: context,
         onMoveToOTP: onMoveToOTP,

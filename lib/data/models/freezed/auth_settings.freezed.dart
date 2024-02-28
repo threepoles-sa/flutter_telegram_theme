@@ -20,49 +20,71 @@ AuthSettings _$AuthSettingsFromJson(Map<String, dynamic> json) {
 
 /// @nodoc
 mixin _$AuthSettings {
-  /// The user who enabled the quick login feature on the device.
-  bool get isMainAccountLogged => throw _privateConstructorUsedError;
+// /// The user who enabled the quick login feature on the device.
+// required bool isMainAccountLogged,
+//
+// /// Is the device owner a specialist.
+// required bool isMainAccountSpecialist,
+// String? mainSalonId,
+// String? mainUserId,
+//
+// /// The user who switched to his account.
+// String? switchedAccountId,
+// @Default(true) bool isUserSpecialist,
+//
+// /// Quick login user id.
+//
+// /// Is there any account logged either a main account or a switched account.
+// @Default(false) bool isOtherAccountsLogged,
+//
+// /// Is the quick login feature enabled on this device.
+// @Default(false) bool isQuickLoginEnable,
+//
+// /// User token.
+// /// key: user id, value: user token.
+// Map<String, String>? userTokens,
+  /// The user who logged in to the device.
+  /// key: user id, value: user data.
+  Map<String, User> get loggedUserData =>
+      throw _privateConstructorUsedError; // /// The user who enabled the quick login feature on the device.
+// required bool isMainAccountLogged,
+//
+// /// Is the device owner a specialist.
+// required bool isMainAccountSpecialist,
+// String? mainSalonId,
+// String? mainUserId,
+//
+// /// The user who switched to his account.
+// String? switchedAccountId,
+// @Default(true) bool isUserSpecialist,
+//
+// /// Quick login user id.
+//
+// /// Is there any account logged either a main account or a switched account.
+// @Default(false) bool isOtherAccountsLogged,
+//
+// /// Is the quick login feature enabled on this device.
+// @Default(false) bool isQuickLoginEnable,
+//
+// /// User token.
+// /// key: user id, value: user token.
+// Map<String, String>? userTokens,
+  /// The user who logged in to the device.
+  /// key: user id, value: user data.
+  set loggedUserData(Map<String, User> value) =>
+      throw _privateConstructorUsedError;
 
-  /// The user who enabled the quick login feature on the device.
-  set isMainAccountLogged(bool value) => throw _privateConstructorUsedError;
-
-  /// Is the device owner a specialist.
-  bool get isMainAccountSpecialist => throw _privateConstructorUsedError;
-
-  /// Is the device owner a specialist.
-  set isMainAccountSpecialist(bool value) => throw _privateConstructorUsedError;
-
-  /// The user who switched to his account.
-  String? get switchedAccountId => throw _privateConstructorUsedError;
-
-  /// The user who switched to his account.
-  set switchedAccountId(String? value) => throw _privateConstructorUsedError;
-  String? get salonId => throw _privateConstructorUsedError;
-  set salonId(String? value) => throw _privateConstructorUsedError;
-  String? get userId => throw _privateConstructorUsedError;
-  set userId(String? value) => throw _privateConstructorUsedError;
-  bool get isUserSpecialist => throw _privateConstructorUsedError;
-  set isUserSpecialist(bool value) => throw _privateConstructorUsedError;
-
-  /// Quick login user id.
   /// The user who enabled the quick login feature on the device.
   String? get quickLoginUserId => throw _privateConstructorUsedError;
 
-  /// Quick login user id.
   /// The user who enabled the quick login feature on the device.
   set quickLoginUserId(String? value) => throw _privateConstructorUsedError;
 
-  /// Is there any account logged either a main account or a switched account.
-  bool get isOtherAccountsLogged => throw _privateConstructorUsedError;
+  /// The user who active on the device.
+  String? get activeUserId => throw _privateConstructorUsedError;
 
-  /// Is there any account logged either a main account or a switched account.
-  set isOtherAccountsLogged(bool value) => throw _privateConstructorUsedError;
-
-  /// Is the quick login feature enabled on this device.
-  bool get isQuickLoginEnable => throw _privateConstructorUsedError;
-
-  /// Is the quick login feature enabled on this device.
-  set isQuickLoginEnable(bool value) => throw _privateConstructorUsedError;
+  /// The user who active on the device.
+  set activeUserId(String? value) => throw _privateConstructorUsedError;
 
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
   @JsonKey(ignore: true)
@@ -77,15 +99,9 @@ abstract class $AuthSettingsCopyWith<$Res> {
       _$AuthSettingsCopyWithImpl<$Res, AuthSettings>;
   @useResult
   $Res call(
-      {bool isMainAccountLogged,
-      bool isMainAccountSpecialist,
-      String? switchedAccountId,
-      String? salonId,
-      String? userId,
-      bool isUserSpecialist,
+      {Map<String, User> loggedUserData,
       String? quickLoginUserId,
-      bool isOtherAccountsLogged,
-      bool isQuickLoginEnable});
+      String? activeUserId});
 }
 
 /// @nodoc
@@ -101,53 +117,23 @@ class _$AuthSettingsCopyWithImpl<$Res, $Val extends AuthSettings>
   @pragma('vm:prefer-inline')
   @override
   $Res call({
-    Object? isMainAccountLogged = null,
-    Object? isMainAccountSpecialist = null,
-    Object? switchedAccountId = freezed,
-    Object? salonId = freezed,
-    Object? userId = freezed,
-    Object? isUserSpecialist = null,
+    Object? loggedUserData = null,
     Object? quickLoginUserId = freezed,
-    Object? isOtherAccountsLogged = null,
-    Object? isQuickLoginEnable = null,
+    Object? activeUserId = freezed,
   }) {
     return _then(_value.copyWith(
-      isMainAccountLogged: null == isMainAccountLogged
-          ? _value.isMainAccountLogged
-          : isMainAccountLogged // ignore: cast_nullable_to_non_nullable
-              as bool,
-      isMainAccountSpecialist: null == isMainAccountSpecialist
-          ? _value.isMainAccountSpecialist
-          : isMainAccountSpecialist // ignore: cast_nullable_to_non_nullable
-              as bool,
-      switchedAccountId: freezed == switchedAccountId
-          ? _value.switchedAccountId
-          : switchedAccountId // ignore: cast_nullable_to_non_nullable
-              as String?,
-      salonId: freezed == salonId
-          ? _value.salonId
-          : salonId // ignore: cast_nullable_to_non_nullable
-              as String?,
-      userId: freezed == userId
-          ? _value.userId
-          : userId // ignore: cast_nullable_to_non_nullable
-              as String?,
-      isUserSpecialist: null == isUserSpecialist
-          ? _value.isUserSpecialist
-          : isUserSpecialist // ignore: cast_nullable_to_non_nullable
-              as bool,
+      loggedUserData: null == loggedUserData
+          ? _value.loggedUserData
+          : loggedUserData // ignore: cast_nullable_to_non_nullable
+              as Map<String, User>,
       quickLoginUserId: freezed == quickLoginUserId
           ? _value.quickLoginUserId
           : quickLoginUserId // ignore: cast_nullable_to_non_nullable
               as String?,
-      isOtherAccountsLogged: null == isOtherAccountsLogged
-          ? _value.isOtherAccountsLogged
-          : isOtherAccountsLogged // ignore: cast_nullable_to_non_nullable
-              as bool,
-      isQuickLoginEnable: null == isQuickLoginEnable
-          ? _value.isQuickLoginEnable
-          : isQuickLoginEnable // ignore: cast_nullable_to_non_nullable
-              as bool,
+      activeUserId: freezed == activeUserId
+          ? _value.activeUserId
+          : activeUserId // ignore: cast_nullable_to_non_nullable
+              as String?,
     ) as $Val);
   }
 }
@@ -161,15 +147,9 @@ abstract class _$$AuthSettingsImplCopyWith<$Res>
   @override
   @useResult
   $Res call(
-      {bool isMainAccountLogged,
-      bool isMainAccountSpecialist,
-      String? switchedAccountId,
-      String? salonId,
-      String? userId,
-      bool isUserSpecialist,
+      {Map<String, User> loggedUserData,
       String? quickLoginUserId,
-      bool isOtherAccountsLogged,
-      bool isQuickLoginEnable});
+      String? activeUserId});
 }
 
 /// @nodoc
@@ -183,111 +163,79 @@ class __$$AuthSettingsImplCopyWithImpl<$Res>
   @pragma('vm:prefer-inline')
   @override
   $Res call({
-    Object? isMainAccountLogged = null,
-    Object? isMainAccountSpecialist = null,
-    Object? switchedAccountId = freezed,
-    Object? salonId = freezed,
-    Object? userId = freezed,
-    Object? isUserSpecialist = null,
+    Object? loggedUserData = null,
     Object? quickLoginUserId = freezed,
-    Object? isOtherAccountsLogged = null,
-    Object? isQuickLoginEnable = null,
+    Object? activeUserId = freezed,
   }) {
     return _then(_$AuthSettingsImpl(
-      isMainAccountLogged: null == isMainAccountLogged
-          ? _value.isMainAccountLogged
-          : isMainAccountLogged // ignore: cast_nullable_to_non_nullable
-              as bool,
-      isMainAccountSpecialist: null == isMainAccountSpecialist
-          ? _value.isMainAccountSpecialist
-          : isMainAccountSpecialist // ignore: cast_nullable_to_non_nullable
-              as bool,
-      switchedAccountId: freezed == switchedAccountId
-          ? _value.switchedAccountId
-          : switchedAccountId // ignore: cast_nullable_to_non_nullable
-              as String?,
-      salonId: freezed == salonId
-          ? _value.salonId
-          : salonId // ignore: cast_nullable_to_non_nullable
-              as String?,
-      userId: freezed == userId
-          ? _value.userId
-          : userId // ignore: cast_nullable_to_non_nullable
-              as String?,
-      isUserSpecialist: null == isUserSpecialist
-          ? _value.isUserSpecialist
-          : isUserSpecialist // ignore: cast_nullable_to_non_nullable
-              as bool,
+      loggedUserData: null == loggedUserData
+          ? _value.loggedUserData
+          : loggedUserData // ignore: cast_nullable_to_non_nullable
+              as Map<String, User>,
       quickLoginUserId: freezed == quickLoginUserId
           ? _value.quickLoginUserId
           : quickLoginUserId // ignore: cast_nullable_to_non_nullable
               as String?,
-      isOtherAccountsLogged: null == isOtherAccountsLogged
-          ? _value.isOtherAccountsLogged
-          : isOtherAccountsLogged // ignore: cast_nullable_to_non_nullable
-              as bool,
-      isQuickLoginEnable: null == isQuickLoginEnable
-          ? _value.isQuickLoginEnable
-          : isQuickLoginEnable // ignore: cast_nullable_to_non_nullable
-              as bool,
+      activeUserId: freezed == activeUserId
+          ? _value.activeUserId
+          : activeUserId // ignore: cast_nullable_to_non_nullable
+              as String?,
     ));
   }
 }
 
 /// @nodoc
 @JsonSerializable()
-class _$AuthSettingsImpl implements _AuthSettings {
+class _$AuthSettingsImpl extends _AuthSettings {
   _$AuthSettingsImpl(
-      {required this.isMainAccountLogged,
-      required this.isMainAccountSpecialist,
-      this.switchedAccountId,
-      this.salonId,
-      this.userId,
-      this.isUserSpecialist = true,
+      {this.loggedUserData = const <String, User>{},
       this.quickLoginUserId,
-      this.isOtherAccountsLogged = false,
-      this.isQuickLoginEnable = false});
+      this.activeUserId})
+      : super._();
 
   factory _$AuthSettingsImpl.fromJson(Map<String, dynamic> json) =>
       _$$AuthSettingsImplFromJson(json);
 
-  /// The user who enabled the quick login feature on the device.
-  @override
-  bool isMainAccountLogged;
-
-  /// Is the device owner a specialist.
-  @override
-  bool isMainAccountSpecialist;
-
-  /// The user who switched to his account.
-  @override
-  String? switchedAccountId;
-  @override
-  String? salonId;
-  @override
-  String? userId;
+// /// The user who enabled the quick login feature on the device.
+// required bool isMainAccountLogged,
+//
+// /// Is the device owner a specialist.
+// required bool isMainAccountSpecialist,
+// String? mainSalonId,
+// String? mainUserId,
+//
+// /// The user who switched to his account.
+// String? switchedAccountId,
+// @Default(true) bool isUserSpecialist,
+//
+// /// Quick login user id.
+//
+// /// Is there any account logged either a main account or a switched account.
+// @Default(false) bool isOtherAccountsLogged,
+//
+// /// Is the quick login feature enabled on this device.
+// @Default(false) bool isQuickLoginEnable,
+//
+// /// User token.
+// /// key: user id, value: user token.
+// Map<String, String>? userTokens,
+  /// The user who logged in to the device.
+  /// key: user id, value: user data.
   @override
   @JsonKey()
-  bool isUserSpecialist;
+  Map<String, User> loggedUserData;
 
-  /// Quick login user id.
   /// The user who enabled the quick login feature on the device.
   @override
   String? quickLoginUserId;
 
-  /// Is there any account logged either a main account or a switched account.
+  /// The user who active on the device.
   @override
-  @JsonKey()
-  bool isOtherAccountsLogged;
-
-  /// Is the quick login feature enabled on this device.
-  @override
-  @JsonKey()
-  bool isQuickLoginEnable;
+  String? activeUserId;
 
   @override
   String toString() {
-    return 'AuthSettings(isMainAccountLogged: $isMainAccountLogged, isMainAccountSpecialist: $isMainAccountSpecialist, switchedAccountId: $switchedAccountId, salonId: $salonId, userId: $userId, isUserSpecialist: $isUserSpecialist, quickLoginUserId: $quickLoginUserId, isOtherAccountsLogged: $isOtherAccountsLogged, isQuickLoginEnable: $isQuickLoginEnable)';
+    return 'AuthSettings(loggedUserData: $loggedUserData, quickLoginUserId: $quickLoginUserId, activeUserId: $activeUserId)';
   }
 
   @JsonKey(ignore: true)
@@ -304,74 +252,82 @@ class _$AuthSettingsImpl implements _AuthSettings {
   }
 }
 
-abstract class _AuthSettings implements AuthSettings {
+abstract class _AuthSettings extends AuthSettings {
   factory _AuthSettings(
-      {required bool isMainAccountLogged,
-      required bool isMainAccountSpecialist,
-      String? switchedAccountId,
-      String? salonId,
-      String? userId,
-      bool isUserSpecialist,
+      {Map<String, User> loggedUserData,
       String? quickLoginUserId,
-      bool isOtherAccountsLogged,
-      bool isQuickLoginEnable}) = _$AuthSettingsImpl;
+      String? activeUserId}) = _$AuthSettingsImpl;
+  _AuthSettings._() : super._();
 
   factory _AuthSettings.fromJson(Map<String, dynamic> json) =
       _$AuthSettingsImpl.fromJson;
 
+  @override // /// The user who enabled the quick login feature on the device.
+// required bool isMainAccountLogged,
+//
+// /// Is the device owner a specialist.
+// required bool isMainAccountSpecialist,
+// String? mainSalonId,
+// String? mainUserId,
+//
+// /// The user who switched to his account.
+// String? switchedAccountId,
+// @Default(true) bool isUserSpecialist,
+//
+// /// Quick login user id.
+//
+// /// Is there any account logged either a main account or a switched account.
+// @Default(false) bool isOtherAccountsLogged,
+//
+// /// Is the quick login feature enabled on this device.
+// @Default(false) bool isQuickLoginEnable,
+//
+// /// User token.
+// /// key: user id, value: user token.
+// Map<String, String>? userTokens,
+  /// The user who logged in to the device.
+  /// key: user id, value: user data.
+  Map<String, User>
+      get loggedUserData; // /// The user who enabled the quick login feature on the device.
+// required bool isMainAccountLogged,
+//
+// /// Is the device owner a specialist.
+// required bool isMainAccountSpecialist,
+// String? mainSalonId,
+// String? mainUserId,
+//
+// /// The user who switched to his account.
+// String? switchedAccountId,
+// @Default(true) bool isUserSpecialist,
+//
+// /// Quick login user id.
+//
+// /// Is there any account logged either a main account or a switched account.
+// @Default(false) bool isOtherAccountsLogged,
+//
+// /// Is the quick login feature enabled on this device.
+// @Default(false) bool isQuickLoginEnable,
+//
+// /// User token.
+// /// key: user id, value: user token.
+// Map<String, String>? userTokens,
+  /// The user who logged in to the device.
+  /// key: user id, value: user data.
+  set loggedUserData(Map<String, User> value);
   @override
 
-  /// The user who enabled the quick login feature on the device.
-  bool get isMainAccountLogged;
-
-  /// The user who enabled the quick login feature on the device.
-  set isMainAccountLogged(bool value);
-  @override
-
-  /// Is the device owner a specialist.
-  bool get isMainAccountSpecialist;
-
-  /// Is the device owner a specialist.
-  set isMainAccountSpecialist(bool value);
-  @override
-
-  /// The user who switched to his account.
-  String? get switchedAccountId;
-
-  /// The user who switched to his account.
-  set switchedAccountId(String? value);
-  @override
-  String? get salonId;
-  set salonId(String? value);
-  @override
-  String? get userId;
-  set userId(String? value);
-  @override
-  bool get isUserSpecialist;
-  set isUserSpecialist(bool value);
-  @override
-
-  /// Quick login user id.
   /// The user who enabled the quick login feature on the device.
   String? get quickLoginUserId;
 
-  /// Quick login user id.
   /// The user who enabled the quick login feature on the device.
   set quickLoginUserId(String? value);
   @override
 
-  /// Is there any account logged either a main account or a switched account.
-  bool get isOtherAccountsLogged;
+  /// The user who active on the device.
+  String? get activeUserId;
 
-  /// Is there any account logged either a main account or a switched account.
-  set isOtherAccountsLogged(bool value);
-  @override
-
-  /// Is the quick login feature enabled on this device.
-  bool get isQuickLoginEnable;
-
-  /// Is the quick login feature enabled on this device.
-  set isQuickLoginEnable(bool value);
+  /// The user who active on the device.
+  set activeUserId(String? value);
   @override
   @JsonKey(ignore: true)
   _$$AuthSettingsImplCopyWith<_$AuthSettingsImpl> get copyWith =>

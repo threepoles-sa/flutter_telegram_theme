@@ -682,5 +682,6 @@
   "editing_reservation": "Editing reservation",
   "login_short": "Log in",
   "enter_your_name": "Enter your name",
-  "enter_your_salon_name": "Enter your salon name"
+  "enter_your_salon_name": "Enter your salon name",
+  "logging_in": "Logging in..."
 }

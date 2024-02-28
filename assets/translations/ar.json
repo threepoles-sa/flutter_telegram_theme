@@ -683,5 +683,6 @@
   "editing_reservation": "تعديل الحجز",
   "login_short": "دخول",
   "enter_your_name": "أدخل اسمك",
-  "enter_your_salon_name": "أدخل اسم صالونك"
+  "enter_your_salon_name": "أدخل اسم صالونك",
+  "logging_in": "جاري الدخول..."
 }

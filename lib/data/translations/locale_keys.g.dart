@@ -686,5 +686,6 @@ abstract class  LocaleKeys {
   static const login_short = 'login_short';
   static const enter_your_name = 'enter_your_name';
   static const enter_your_salon_name = 'enter_your_salon_name';
+  static const logging_in = 'logging_in';
 
 }

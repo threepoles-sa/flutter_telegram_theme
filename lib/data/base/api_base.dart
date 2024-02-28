@@ -9,6 +9,7 @@
 library;
 
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:dio/dio.dart';
@@ -28,9 +29,12 @@ enum RequestMethod { post, get, delete, put }
 class ApiBaseHelper {
   final Dio _dio = Dio(
     BaseOptions(
-      headers: <String, dynamic>{
+      baseUrl: Env.apiUrl,
+      headers: <String, String>{
+        // 'Content-Type': 'multipart/form-data',
         'Accept': 'application/x.salon.v1+json',
-        'Content-Type': 'application/json',
+        'Connection': 'keep-alive',
+        'Authorization': 'Bearer ',
       },
     ),
   );
@@ -61,6 +65,14 @@ class ApiBaseHelper {
         ),
       ),
     );
+
+    // _dio.options.baseUrl = _baseUrl;
+    // _dio.options.headers['Content-Type'] = 'application/json';
+    // _dio.options.headers['Accept-Encoding'] = 'gzip, deflate, br';
+    // _dio.options.headers['Content-Type'] = 'multipart/form-data';
+    // _dio.options.headers['Accept'] = 'application/x.salon.v1+json;';
+    // _dio.options.headers['Connection'] = 'keep-alive';
+    // _dio.options.headers['Authorization'] = 'Bearer';
   }
 
   /// Create a singleton instance of ApiBaseHelper
@@ -81,12 +93,14 @@ class ApiBaseHelper {
   Future<Response<Map<String, dynamic>>> get(
     String endpoint, {
     Map<String, dynamic>? queryParameters,
+    Map<String, dynamic>? data,
   }) async {
     logger.d('Api Get, endpoint $endpoint\nqueryParameters: $queryParameters');
     return await _request(
       method: RequestMethod.get,
       endpoint: endpoint,
       queryParams: queryParameters,
+      data: data,
     );
   }
 
@@ -97,11 +111,15 @@ class ApiBaseHelper {
   }) async {
     logger.d('Api Post, endpoint $endpoint\nbody: $body');
 
-    return await _request(
+    final Response<Map<String, dynamic>> response = await _request(
       method: RequestMethod.post,
       endpoint: endpoint,
       data: body,
     );
+
+    logger.i(response);
+
+    return response;
   }
 
   /// PUT request
@@ -243,11 +261,12 @@ class ApiBaseHelper {
     );
     try {
       final Response<Map<String, dynamic>> response = await _dio.request(
-        _baseUrl + endpoint,
+        endpoint,
         data: data,
         queryParameters: queryParams,
         options: Options(
           method: method.name,
+          responseType: ResponseType.json,
         ),
       );
 
@@ -285,7 +304,7 @@ class ApiBaseHelper {
       stackTrace: stackTrace,
     );
     logger.e(
-      'Type: ${dioException.type} \nMessage: ${dioException.message}\n${dioException.response}',
+      'Type: ${dioException.type} \nMessage: ${dioException.message}\nstatusMessage: ${dioException.response?.statusMessage}\n${dioException.response}',
       error: dioException,
       stackTrace: stackTrace,
     );
@@ -298,8 +317,7 @@ class ApiBaseHelper {
           status: const SpanStatus.deadlineExceeded(),
         );
         throw TimeoutException(
-          message: dioException.response?.data['message'].toString() ??
-              _defaultErrorMessage,
+          message: getErrorMessage(dioException),
         );
       case DioExceptionType.cancel:
         break;
@@ -322,8 +340,7 @@ class ApiBaseHelper {
               status: const SpanStatus.invalidArgument(),
             );
             throw BadRequestException(
-              message: dioException.response?.data['message'].toString() ??
-                  _defaultErrorMessage,
+              message: getErrorMessage(dioException),
             );
           case 401:
             await transaction.finish(
@@ -331,8 +348,7 @@ class ApiBaseHelper {
               status: const SpanStatus.unauthenticated(),
             );
             throw UnauthorizedException(
-              message: dioException.response?.data['message'].toString() ??
-                  _defaultErrorMessage,
+              message: getErrorMessage(dioException),
             );
           case 404:
             await transaction.finish(
@@ -340,8 +356,7 @@ class ApiBaseHelper {
               status: const SpanStatus.notFound(),
             );
             throw NotFoundException(
-              message: dioException.response?.data['message'].toString() ??
-                  _defaultErrorMessage,
+              message: getErrorMessage(dioException),
             );
           case 409:
             await transaction.finish(
@@ -349,8 +364,16 @@ class ApiBaseHelper {
               status: const SpanStatus.alreadyExists(),
             );
             throw ConflictException(
-              message: dioException.response?.data['message'].toString() ??
-                  _defaultErrorMessage,
+              message: getErrorMessage(dioException),
+            );
+          case 413:
+            await transaction.finish(
+              endTimestamp: DateTime.now(),
+              status: const SpanStatus.resourceExhausted(),
+            );
+            throw PayloadTooLargeException(
+              message:
+                  dioException.response?.statusMessage ?? _defaultErrorMessage,
             );
           case 500:
             await transaction.finish(
@@ -358,8 +381,7 @@ class ApiBaseHelper {
               status: const SpanStatus.unauthenticated(),
             );
             throw InternalServerErrorException(
-              message: dioException.response?.data['message'].toString() ??
-                  _defaultErrorMessage,
+              message: getErrorMessage(dioException),
             );
           default:
             await transaction.finish(
@@ -367,12 +389,16 @@ class ApiBaseHelper {
               status: const SpanStatus.internalError(),
             );
             throw UnknownException(
-              message: dioException.response?.data['message'].toString() ??
-                  _defaultErrorMessage,
+              message: getErrorMessage(dioException),
             );
         }
     }
   }
+
+  /// Get the error message from the response.
+  /// - [dioException] is the DioException that was thrown.
+  String getErrorMessage(DioException dioException) =>
+      dioException.response?.data['message'].toString() ?? _defaultErrorMessage;
 
   /// Close the Dio client
   void close() {

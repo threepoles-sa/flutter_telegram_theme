@@ -42,6 +42,11 @@ class SalonRepository extends AbstractRepository {
   }) async {
     const String registerEndpoint = Endpoints.register;
     try {
+      //Log all image data
+      logger.i('Imgaes: ${salonLogo?.filename}, $commercialRegister');
+      logger.i('Address: ${placeGeometry}');
+      logger.i('phone: $phoneNumber, password: $password, name: $name');
+
       final Response<Map<String, dynamic>> response = await apiBaseHelper.post(
         endpoint: registerEndpoint,
         body: FormData.fromMap(<String, dynamic>{
@@ -53,7 +58,7 @@ class SalonRepository extends AbstractRepository {
           // Salon location parameters
           if (placeGeometry != null)
             'location':
-                '${placeGeometry.latitude},${placeGeometry.longitude},${placeGeometry.geohash},${placeGeometry.countryCode},${placeGeometry.cityCode},${placeGeometry.addressAr},',
+                '${placeGeometry.latitude},${placeGeometry.longitude},${placeGeometry.geohash},${placeGeometry.countryCode},${placeGeometry.cityCode},${placeGeometry.addressAr}',
 
           // Files
           // TODO: Check if this is the correct way to send files.
@@ -63,6 +68,8 @@ class SalonRepository extends AbstractRepository {
             'commercial_register': commercialRegister,
         }),
       );
+
+      logger.e('Register: $response');
 
       if (response.isSuccessful) {
         logger.i('All: $response');

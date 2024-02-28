@@ -103,10 +103,7 @@ class AppSettingsView extends StatelessWidget {
             appSettings: appSettings,
             salon: salon,
             user: user,
-            authSettings: authSettings?.copyWith(
-              isQuickLoginEnable: authSettings.quickLoginUserId == user.id &&
-                  !authSettings.quickLoginUserId.isBlank,
-            ),
+            authSettings: authSettings,
             userPreferences: userPreferences.copyWith(
               language: currentLanguage,
             ),

@@ -356,9 +356,10 @@ class ListsView extends StatelessWidget {
 
                   // 10.3- Logout
                   getRowItem(
-                    onTap: () async => appRouter
-                        .replace(const LoginRoute())
-                        .then((Object? value) => appServices.signOut()),
+                    onTap: () async => Future.wait(<Future<void>>[
+                      appRouter.replace(const LoginRoute()),
+                      appServices.signOut(),
+                    ]),
                     title: LocaleKeys.sign_out.tr(),
                     textStyle: titleStyle.copyWith(color: kRedColor),
                     icon: Icons.logout_outlined,

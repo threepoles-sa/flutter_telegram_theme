@@ -81,4 +81,5 @@ class WeekDay extends Equatable {
         periods,
         isOpen,
       ];
+
 }

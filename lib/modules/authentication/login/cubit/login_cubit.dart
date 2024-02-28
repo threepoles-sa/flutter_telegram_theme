@@ -23,23 +23,27 @@ class LoginCubit extends Cubit<LoginState> {
         super(const LoginState.empty());
 
   /// Get user id from server.
-  Future<User?> fetchUserData(BuildContext context) async => _userRepository
-      .getUserByPhoneNumber(
-        phoneNumber: state.phoneNumber,
-        isSpecialist: state.isUserSpecialist,
-      )
-      .then(
-        (Either<ApiException, User> value) => value.fold(
-          (ApiException l) {
-            CustomSnackBar.error(
-              context,
-              message: l.message,
-            );
-            return null;
-          },
-          (User user) => user,
-        ),
-      );
+  Future<User?> fetchUserData(BuildContext context) async {
+    startLoginProcess();
+    return _userRepository
+        .getUserByPhoneNumber(
+          phoneNumber: state.phoneNumber,
+          isSpecialist: state.isUserSpecialist,
+        )
+        .then(
+          (Either<ApiException, User> value) => value.fold(
+            (ApiException l) {
+              CustomSnackBar.error(
+                context,
+                message: l.message,
+              );
+              emit(state.copyWith(loginStatus: RequestStatus.failure));
+              return null;
+            },
+            (User user) => user,
+          ),
+        );
+  }
 
   /// Start the login process.
   /// return true if the login process is successful, otherwise return false.
@@ -47,11 +51,6 @@ class LoginCubit extends Cubit<LoginState> {
   Future<String?> validateUserInfo({
     required BuildContext context,
   }) async {
-    LoginState loginState = state.copyWith(
-      loginStatus: RequestStatus.loading,
-    );
-    emit(loginState);
-
     try {
       const User user = User(name: '');
       String? otpCode;
@@ -60,7 +59,7 @@ class LoginCubit extends Cubit<LoginState> {
       await _userRepository
           .login(
             isSpecialist: state.isUserSpecialist,
-            phoneNumber: state.phoneNumber,
+            phoneNumber: state.phoneNumber.replaceFirst('0', '+966'),
           )
           .then(
             (Either<ApiException, String> value) =>
@@ -69,10 +68,10 @@ class LoginCubit extends Cubit<LoginState> {
                 context,
                 message: l.message,
               );
-              emit(loginState.copyWith(loginStatus: RequestStatus.failure));
+              emit(state.copyWith(loginStatus: RequestStatus.failure));
             }, (String otp) {
               otpCode = otp;
-              emit(loginState.copyWith(loginStatus: RequestStatus.success));
+              emit(state.copyWith(loginStatus: RequestStatus.success));
             }),
           );
 
@@ -81,7 +80,7 @@ class LoginCubit extends Cubit<LoginState> {
 
       return otpCode;
     } catch (error) {
-      emit(loginState.copyWith(loginStatus: RequestStatus.failure));
+      emit(state.copyWith(loginStatus: RequestStatus.failure));
       logger.e(error);
       return null;
     }
@@ -114,6 +113,9 @@ class LoginCubit extends Cubit<LoginState> {
 
     emit(loginState);
   }
+
+  void startLoginProcess() =>
+      emit(state.copyWith(loginStatus: RequestStatus.loading));
 
   Future<void> submitViaPassword({
     required BuildContext context,

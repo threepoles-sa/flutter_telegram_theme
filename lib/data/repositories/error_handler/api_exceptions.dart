@@ -62,6 +62,11 @@ class TimeoutException extends ApiException {
       : super(message, 'Timeout Exception', url);
 }
 
+class PayloadTooLargeException extends ApiException {
+  PayloadTooLargeException({required String message, String? url})
+      : super(message, 'Payload Too Large', url);
+}
+
 class UnknownException extends ApiException {
   UnknownException({required String message, String? url})
       : super(message, 'Unknown Exception', url);

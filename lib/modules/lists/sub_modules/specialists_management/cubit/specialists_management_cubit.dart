@@ -50,6 +50,7 @@ class SpecialistsManagementCubit extends Cubit<SpecialistsManagementState> {
             phoneNumber: '966123456789',
             nationality: 'Saudi',
             isSupervisor: false,
+            isActivated: false,
           ),
           const User(
             name: 'Ali',

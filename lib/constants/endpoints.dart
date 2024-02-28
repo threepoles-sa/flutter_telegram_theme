@@ -27,4 +27,5 @@ final class Endpoints {
   static const String verifyOtp = '$authentication/verify';
   static const String resendOtp = '$authentication/resend';
   static const String register = '$authentication/register';
+  static const String me = '$authentication/me';
 }

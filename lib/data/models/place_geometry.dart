@@ -46,6 +46,28 @@ class PlaceGeometry with _$PlaceGeometry {
   factory PlaceGeometry.fromJson(Map<String, Object?> json) =>
       _$PlaceGeometryFromJson(json);
 
+  factory PlaceGeometry.fromString(String placeGeometry) {
+    final List<String> placeGeometryList = placeGeometry.split(',');
+    if (placeGeometryList.length != 6) {
+      logger.e('PlaceGeometry.fromString: placeGeometryList.length != 6\n'
+          'placeGeometry: $placeGeometry');
+      return PlaceGeometry(
+        geohash: '',
+        latitude: 0.0,
+        longitude: 0.0,
+      );
+    }else {
+      return PlaceGeometry(
+      latitude: double.parse(placeGeometryList[0]),
+      longitude: double.parse(placeGeometryList[1]),
+      geohash: placeGeometryList[2],
+      address: placeGeometryList[3],
+      countryCode: placeGeometryList[4],
+      cityCode: placeGeometryList[5],
+    );
+    }
+  }
+
   LatLng get getLatLng => LatLng(latitude, longitude);
 
   Future<String?> getReadableAddress(String languageCode) async {

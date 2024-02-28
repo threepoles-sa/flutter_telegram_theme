@@ -14,7 +14,9 @@ import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/base/api_base.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/extensions/color_x.dart';
+import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/models/place_geometry.dart';
+import 'package:salon_template/data/models/temp_cache.dart';
 import 'package:salon_template/data/repositories/salon_repository.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
@@ -77,6 +79,7 @@ class RegisterView extends StatelessWidget {
     final ThemeData appTheme = context.appTheme;
     final TextTheme textTheme = appTheme.textTheme;
     final StackRouter appRouter = context.appRouter;
+    final AppServices appServices = GetIt.I<AppServices>();
 
     return Container(
       decoration: kLinearGradientDecoration,
@@ -446,6 +449,15 @@ class RegisterView extends StatelessWidget {
                                       placeGeometry: result?['placeGeometry']
                                           as PlaceGeometry,
                                     );
+
+                                // Save working hours if is it exist in cache
+                                if (result?['opening_hours'] != null) {
+                                  await appServices.updateTempCacheData(
+                                    TempCache(
+                                      workingHours: result?['opening_hours'],
+                                    ),
+                                  );
+                                }
                               }
                             },
                             child: SizedBox(

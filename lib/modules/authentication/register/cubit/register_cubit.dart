@@ -15,6 +15,7 @@ import 'package:salon_template/data/repositories/error_handler/api_exceptions.da
 import 'package:salon_template/data/repositories/salon_repository.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/global.dart';
+import 'package:salon_template/helper/custom_snack_bar.dart';
 import 'package:salon_template/modules/authentication/otp/otp_view.dart';
 import 'package:salon_template/routes/app_router.dart';
 
@@ -141,29 +142,6 @@ class RegisterCubit extends Cubit<RegisterState> {
     PlatformFile? salonLogo,
     PlatformFile? commercialRegister,
   }) async {
-    if (!state.isFormValid) {
-      // String message = '';
-
-      /// There is an error in the form. Check if salon name, phone number and password are valid.
-      validatePassword(state.password);
-      validatePhoneNumber(state.phoneNumber);
-      validateSalonName(state.salonName);
-
-      // /// There is an error in the form. Check if commercial register and location are valid.
-      // if (state.commercialRegister == null) {
-      //   message = '* ${LocaleKeys.you_should_attache_commercial_register.tr()}';
-      // }
-      // if (state.address == null) {
-      //   message =
-      //       '$message\n* ${LocaleKeys.you_should_select_salon_location_on_map.tr()}';
-      // }
-      //
-      // if (message.isNotEmpty) {
-      //   CustomSnackBar.warning(context, message: message, duration: 10.seconds);
-      // }
-
-      return;
-    }
     emit(
       state.copyWith(
         requestStatus: RequestStatus.loading,
@@ -187,6 +165,7 @@ class RegisterCubit extends Cubit<RegisterState> {
               emit(state.copyWith(requestStatus: RequestStatus.failure));
               context.showErrorSnackBar(message: l.message);
             }, (bool r) async {
+              logger.i('Salon registered successfully');
               // Send OTP to the user
               await _userRepository
                   .login(
@@ -204,10 +183,13 @@ class RegisterCubit extends Cubit<RegisterState> {
                         context.showErrorSnackBar(message: l.message);
                       },
                       (String otp) {
+                        // TODO: Delete this line after API integration
+                        CustomSnackBar.show(context: context, message: otp);
+
                         context.appRouter.push(
                           OtpRoute(
                             isUserSpecialist: false,
-                                      verificationPurpose: VerificationPurpose.register,
+                            verificationPurpose: VerificationPurpose.register,
                             phoneNumber: state.phoneNumber ?? '',
                             otp: otp,
                           ),

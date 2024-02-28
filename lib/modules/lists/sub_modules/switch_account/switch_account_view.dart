@@ -253,8 +253,8 @@ class SwitchAccountView extends StatelessWidget {
                                             ),
                                     ),
 
-                                    // Is main account
-                                    if (authSettings?.userId == user.id)
+                                    // Is quick login user?
+                                    if (authSettings?.quickLoginUserId == user.id)
                                       Positioned(
                                         top: 0,
                                         right: 0,

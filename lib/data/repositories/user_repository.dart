@@ -1,14 +1,21 @@
+import 'dart:convert';
+
+import 'package:collection/collection.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:salon_template/data/extensions/response_x.dart';
 import 'package:salon_template/data/models/abstracts/abstract_repository.dart';
 import 'package:salon_template/data/models/contract.dart';
 import 'package:salon_template/data/models/incentive.dart';
+import 'package:salon_template/data/models/place_geometry.dart';
+import 'package:salon_template/data/models/salon.dart';
 import 'package:salon_template/data/models/user.dart';
+import 'package:salon_template/data/models/week_day.dart';
+import 'package:salon_template/data/repositories/error_handler/api_exceptions.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/global.dart';
 
 class UserRepository extends AbstractRepository {
-  final String userEndpoint = Endpoints.users;
+  final String usersEndpoint = Endpoints.users;
   final String contractEndpoint = Endpoints.contract;
   final String incentiveEndpoint = Endpoints.incentive;
 
@@ -22,7 +29,7 @@ class UserRepository extends AbstractRepository {
   /// Login user. This method is used to send OTP to the user.
   ///
   /// params:
-  /// - [phoneNumber] is the phone number of the user.
+  /// - [phoneNumber] is the phone number of the user. with the country code, e.g. +966123456789
   Future<Either<ApiException, String>> login({
     required String phoneNumber,
     bool isSpecialist = true,
@@ -36,10 +43,9 @@ class UserRepository extends AbstractRepository {
           'type': isSpecialist ? 'specialist' : 'admin',
         },
       );
+      logger.i(response);
 
       final Map<String, dynamic> data = response.data ?? <String, dynamic>{};
-
-      logger.i(response);
 
       final String? code = data['code'];
 
@@ -69,9 +75,10 @@ class UserRepository extends AbstractRepository {
   /// - [otp] is the OTP sent to the user.
   ///
   /// returns:
-  /// [bool] if the user is verified or not.
-  Future<Either<ApiException, bool>> verify({
+  /// Map<String, dynamic> containing the user data & token.
+  Future<Either<ApiException, Map<String, dynamic>>> verify({
     required String phoneNumber,
+    required bool isUserSpecialist,
     required String otp,
   }) async {
     const String verifyEndpoint = Endpoints.verifyOtp;
@@ -80,14 +87,17 @@ class UserRepository extends AbstractRepository {
         endpoint: verifyEndpoint,
         body: <String, dynamic>{
           'username': phoneNumber,
+          'type': isUserSpecialist ? 'specialist' : 'admin',
           'code': otp,
         },
       );
 
       if (response.isSuccessful) {
-        return const Right<ApiException, bool>(true);
+        return Right<ApiException, Map<String, dynamic>>(
+          response.data ?? <String, dynamic>{},
+        );
       } else {
-        return Left<ApiException, bool>(
+        return Left<ApiException, Map<String, dynamic>>(
           UnknownException(
             message: response.data?['message'] ?? LocaleKeys.error_happend.tr(),
             url: verifyEndpoint,
@@ -95,12 +105,103 @@ class UserRepository extends AbstractRepository {
         );
       }
     } on ApiException catch (error) {
-      return Left<ApiException, bool>(error);
+      return Left<ApiException, Map<String, dynamic>>(error);
     } catch (error) {
-      return Left<ApiException, bool>(
+      return Left<ApiException, Map<String, dynamic>>(
         UnknownException(message: error.toString(), url: verifyEndpoint),
       );
     }
+  }
+
+  /// Get current user.
+  ///
+  /// Returns the current user & salon data.
+  ///
+  Future<Either<ApiException, Map<String, dynamic>>> getCurrentUser() async {
+    // try {
+    final Map<String, dynamic> response = await apiBaseHelper
+        .get(
+          Endpoints.me,
+        )
+        .then(
+          (Response<Map<String, dynamic>> value) =>
+              value.data ?? <String, dynamic>{},
+        );
+
+    if (response['data'] != null) {
+      /// Data is map containing the user data & salon data.
+      /// The user data is under the key 'included'.
+      /// The salon data is under the key 'data'.
+      ///
+      ///
+      logger.i('data: ${response['data']}');
+
+      final Map<String, dynamic> userAttributes =
+          response['included'][0]['attributes'];
+      final Map<String, dynamic> salonAttributes =
+          response['data']['attributes'];
+      final Map<String, dynamic> salonRelationships =
+          response['data']['relationships'];
+      return Right<ApiException, Map<String, dynamic>>(<String, dynamic>{
+        'user': User(
+          salonId: response['data']['id'].toString(),
+          id: response['included'][0]['id'].toString(),
+          isSpecialist: userAttributes['role'] == 'specialist',
+          isActivated: userAttributes['is_activated'] ?? true,
+          isSupervisor: userAttributes['is_supervisor'] ?? false,
+          name: userAttributes['name'],
+          phoneNumber: userAttributes['phone'],
+          imgUrl: userAttributes['image_url'],
+          email: userAttributes['email'],
+          nationality: userAttributes['nationality'],
+          aveTime: int.tryParse(userAttributes['ave_time'] ?? '0') ?? 0,
+        ),
+        'salon': Salon(
+          name: salonAttributes['name'],
+          phoneNumber: userAttributes['phone'],
+          weekDays: (salonAttributes['working_hours'] as List<dynamic>?)
+                  ?.map<WeekDay>(
+                    (e) => WeekDay.fromMap(
+                      jsonDecode(e) as Map<String, dynamic>,
+                    ),
+                  )
+                  .toList() ??
+              <WeekDay>[],
+          imagePath: salonAttributes['image'],
+          commercialRegisterUrl: salonAttributes['commercial_register'],
+          isAvailable: salonAttributes['is_available'] ?? true,
+          specialists: (salonRelationships['users']['data'] as List<dynamic>)
+              .map<String>(
+                (e) => e['id'].toString(),
+              )
+              .toList(),
+          isUserSetup: salonAttributes['is_user_setup'] ?? true,
+          lastOrder: 0,
+          placeGeometry: salonAttributes.containsKey('address_description') &&
+                  salonAttributes['address_description'].isNotEmpty
+              ? PlaceGeometry.fromString(
+                  salonAttributes['address_description'],
+                )
+              : null,
+        ),
+      });
+    } else {
+      return Left<ApiException, Map<String, dynamic>>(
+        UnknownException(
+          message: 'No user found with id $userId',
+          url: usersEndpoint,
+        ),
+      );
+    }
+    // } on ApiException catch (error) {
+    //   logger.e('Error: $error');
+    //   return Left<ApiException, Map<String, dynamic>>(error);
+    // } catch (error) {
+    //   logger.e('Error: $error');
+    //   return Left<ApiException, Map<String, dynamic>>(
+    //     UnknownException(message: error.toString(), url: userEndpoint),
+    //   );
+    // }
   }
 
   /// Update account account switch status.
@@ -114,7 +215,7 @@ class UserRepository extends AbstractRepository {
   }) async {
     try {
       await apiBaseHelper.put(
-        endpoint: userEndpoint,
+        endpoint: usersEndpoint,
         body: <String, dynamic>{
           'user_id': userId ?? this.userId,
           'can_switch': canSwitch,
@@ -125,7 +226,7 @@ class UserRepository extends AbstractRepository {
       return Left<ApiException, void>(error);
     } catch (error) {
       return Left<ApiException, void>(
-        UnknownException(message: error.toString(), url: userEndpoint),
+        UnknownException(message: error.toString(), url: usersEndpoint),
       );
     }
   }
@@ -135,7 +236,7 @@ class UserRepository extends AbstractRepository {
     try {
       final List<User> users = <User>[];
       final Map<String, dynamic> response = await apiBaseHelper.get(
-        userEndpoint,
+        usersEndpoint,
         queryParameters: <String, dynamic>{
           'salon_id': salonId,
         },
@@ -154,7 +255,7 @@ class UserRepository extends AbstractRepository {
       return Left<ApiException, List<User>>(error);
     } catch (error) {
       return Left<ApiException, List<User>>(
-        UnknownException(message: error.toString(), url: userEndpoint),
+        UnknownException(message: error.toString(), url: usersEndpoint),
       );
     }
   }
@@ -163,14 +264,24 @@ class UserRepository extends AbstractRepository {
   /// - [user] is the user to be created.
   ///
   /// Returns the id of the user.
-  Future<Either<ApiException, void>> createUser(
-    User user,
-  ) async {
+  Future<Either<ApiException, void>> createUser({
+    required User user,
+    MultipartFile? image,
+  }) async {
+    logger.i('phone number: ${user.phoneNumber}');
     try {
       return await apiBaseHelper
           .post(
-            endpoint: userEndpoint,
-            body: user.toJson(),
+            endpoint: usersEndpoint,
+            body: FormData.fromMap(<String, dynamic>{
+              'name': user.name,
+              'phone': user.phoneNumber,
+              'email': user.email,
+              'nationality': user.nationality,
+              'avgTime': user.aveTime,
+              'status': 'active',
+              'img': image,
+            }),
           )
           .then(
             (Response<Map<String, dynamic>> response) => response.isSuccessful
@@ -178,7 +289,7 @@ class UserRepository extends AbstractRepository {
                 : Left<ApiException, void>(
                     UnknownException(
                       message: response.data?['message'],
-                      url: userEndpoint,
+                      url: usersEndpoint,
                     ),
                   ),
           );
@@ -186,7 +297,7 @@ class UserRepository extends AbstractRepository {
       return Left<ApiException, void>(error);
     } catch (error) {
       return Left<ApiException, void>(
-        UnknownException(message: error.toString(), url: userEndpoint),
+        UnknownException(message: error.toString(), url: usersEndpoint),
       );
     }
   }
@@ -198,7 +309,7 @@ class UserRepository extends AbstractRepository {
   ) async {
     try {
       await apiBaseHelper.put(
-        endpoint: '$userEndpoint/${user.id}',
+        endpoint: '$usersEndpoint/${user.id}',
         body: user.toJson(),
       );
       return const Right<ApiException, void>(null);
@@ -206,7 +317,7 @@ class UserRepository extends AbstractRepository {
       return Left<ApiException, void>(error);
     } catch (error) {
       return Left<ApiException, void>(
-        UnknownException(message: error.toString(), url: userEndpoint),
+        UnknownException(message: error.toString(), url: usersEndpoint),
       );
     }
   }
@@ -218,7 +329,7 @@ class UserRepository extends AbstractRepository {
   ) async {
     try {
       await apiBaseHelper.delete(
-        endpoint: userEndpoint,
+        endpoint: usersEndpoint,
         body: <String, dynamic>{
           'user_id': userId,
         },
@@ -228,7 +339,7 @@ class UserRepository extends AbstractRepository {
       return Left<ApiException, void>(error);
     } catch (error) {
       return Left<ApiException, void>(
-        UnknownException(message: error.toString(), url: userEndpoint),
+        UnknownException(message: error.toString(), url: usersEndpoint),
       );
     }
   }
@@ -240,7 +351,7 @@ class UserRepository extends AbstractRepository {
   ) async {
     try {
       final Map<String, dynamic> response = await apiBaseHelper.get(
-        userEndpoint,
+        usersEndpoint,
         queryParameters: <String, dynamic>{
           'user_id': userId,
         },
@@ -257,7 +368,7 @@ class UserRepository extends AbstractRepository {
         return Left<ApiException, User>(
           UnknownException(
             message: 'No user found with id $userId',
-            url: userEndpoint,
+            url: usersEndpoint,
           ),
         );
       }
@@ -265,7 +376,7 @@ class UserRepository extends AbstractRepository {
       return Left<ApiException, User>(error);
     } catch (error) {
       return Left<ApiException, User>(
-        UnknownException(message: error.toString(), url: userEndpoint),
+        UnknownException(message: error.toString(), url: usersEndpoint),
       );
     }
   }
@@ -278,10 +389,11 @@ class UserRepository extends AbstractRepository {
     bool isSpecialist = true,
   }) async {
     try {
+      final String phone = phoneNumber.replaceFirst('0', '+966');
       final Map<String, dynamic> response = await apiBaseHelper.get(
-        userEndpoint,
-        queryParameters: <String, dynamic>{
-          'phone_number': phoneNumber,
+        usersEndpoint,
+        data: <String, dynamic>{
+          'phone_number': phone,
           'type': isSpecialist ? 'specialist' : 'admin',
         },
       ).then(
@@ -289,23 +401,57 @@ class UserRepository extends AbstractRepository {
             value.data ?? <String, dynamic>{},
       );
 
+      logger.i('Data: ${response['data']}');
+      logger
+          .i('Type: ${(response['data'] as List<dynamic>).first.runtimeType}');
+
       if (response['data'] != null) {
-        return Right<ApiException, User>(
-          User.fromJson(response['data']),
-        );
+        final Map<String, dynamic>? user =
+            (response['data'] as List<dynamic>).firstWhereOrNull((element) {
+                  logger.i(
+                    'Element: $element\nType: ${element.runtimeType}\phone: ${phone}',
+                  );
+                  logger.i(element['attributes']['phone']);
+                  return element['attributes']['phone'] == phone;
+                  return false;
+                }) ??
+                <String, dynamic>{};
+
+        final Map<String, dynamic>? userAttributes = user?['attributes'];
+        User? userObj;
+
+        if(userAttributes != null){
+          userObj = User(
+            id: user?['id'].toString(),
+            name: userAttributes['name'],
+            phoneNumber: userAttributes['phone'],
+            isSpecialist: userAttributes['role'] == 'specialist',
+            hasPassword: userAttributes['has_password'] ?? false,
+          );
+
+          return Right<ApiException, User>(userObj);
+        }else{
+          return Left<ApiException, User>(
+            NotFoundException(
+              message: LocaleKeys.there_is_no_user_registered.tr(),
+              url: usersEndpoint,
+            ),
+          );
+        }
       } else {
         return Left<ApiException, User>(
           UnknownException(
             message: 'No user found with phone number $phoneNumber',
-            url: userEndpoint,
+            url: usersEndpoint,
           ),
         );
       }
     } on ApiException catch (error) {
       return Left<ApiException, User>(error);
     } catch (error) {
+      logger.e('Error: $error');
       return Left<ApiException, User>(
-        UnknownException(message: error.toString(), url: userEndpoint),
+        UnknownException(message: error.toString(), url: usersEndpoint),
       );
     }
   }
@@ -317,7 +463,7 @@ class UserRepository extends AbstractRepository {
   ) async {
     try {
       final Map<String, dynamic> response = await apiBaseHelper.get(
-        userEndpoint,
+        usersEndpoint,
         queryParameters: <String, dynamic>{
           'phone_number': phoneNumber,
         },
@@ -335,7 +481,7 @@ class UserRepository extends AbstractRepository {
       return Left<ApiException, bool>(error);
     } catch (error) {
       return Left<ApiException, bool>(
-        UnknownException(message: error.toString(), url: userEndpoint),
+        UnknownException(message: error.toString(), url: usersEndpoint),
       );
     }
   }
@@ -349,7 +495,7 @@ class UserRepository extends AbstractRepository {
   }) async {
     try {
       await apiBaseHelper.put(
-        endpoint: userEndpoint,
+        endpoint: usersEndpoint,
         body: <String, dynamic>{
           'user_id': userId ?? this.userId,
           'password': password,
@@ -360,7 +506,7 @@ class UserRepository extends AbstractRepository {
       return Left<ApiException, void>(error);
     } catch (error) {
       return Left<ApiException, void>(
-        UnknownException(message: error.toString(), url: userEndpoint),
+        UnknownException(message: error.toString(), url: usersEndpoint),
       );
     }
   }
@@ -374,7 +520,7 @@ class UserRepository extends AbstractRepository {
   }) async {
     try {
       await apiBaseHelper.put(
-        endpoint: userEndpoint,
+        endpoint: usersEndpoint,
         body: <String, dynamic>{
           'user_id': userId ?? this.userId,
           'is_available': isAvailable,
@@ -385,7 +531,7 @@ class UserRepository extends AbstractRepository {
       return Left<ApiException, void>(error);
     } catch (error) {
       return Left<ApiException, void>(
-        UnknownException(message: error.toString(), url: userEndpoint),
+        UnknownException(message: error.toString(), url: usersEndpoint),
       );
     }
   }

@@ -1,5 +1,7 @@
+import 'package:auto_size_text/auto_size_text.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flag/flag_widget.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
@@ -89,12 +91,16 @@ class SmallSpecialistCard extends StatelessWidget {
               ),
 
               // Name
-              Padding(
-                padding: const EdgeInsets.only(top: 6),
-                child: Text(
-                  specialist.name ?? '',
-                  style:
-                      context.textTheme.titleSmall?.copyWith(color: kGrayColor),
+              Flexible(
+                child: Padding(
+                  padding: const EdgeInsets.only(top: 6),
+                  child: AutoSizeText(
+                    specialist.name ?? '',
+                    style:
+                        context.textTheme.titleSmall?.copyWith(color: kGrayColor),
+                    maxLines: 2,
+                    textAlign: TextAlign.center,
+                  ),
                 ),
               ),
             ],

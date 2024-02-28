@@ -230,11 +230,18 @@ class _LoginViewState extends State<LoginView> {
                 child: BlocBuilder<LoginCubit, LoginState>(
                   builder: (BuildContext context, LoginState state) =>
                       IndicatorButton(
+                    text: LocaleKeys.login_short.tr(),
+                    onLoadingText: LocaleKeys.logging_in.tr(),
+                    isLoading: state.loginStatus.isLoading,
+                    isEnabled: state.loginStatus.isReady ||
+                        state.loginStatus.isLoading,
                     onPressed: () async {
                       if (!state.loginStatus.isLoading &&
                           state.loginStatus.isReady &&
                           !state.loginStatus.isFailure) {
                         if (formKey.currentState?.validate() ?? false) {
+                          context.read<LoginCubit>().startLoginProcess();
+
                           // Fetch user info from the server.
                           final User? userData = await context
                               .read<LoginCubit>()
@@ -262,7 +269,8 @@ class _LoginViewState extends State<LoginView> {
                                           .read<LoginCubit>()
                                           .state
                                           .isUserSpecialist,
-                                      verificationPurpose: VerificationPurpose.login,
+                                      verificationPurpose:
+                                          VerificationPurpose.login,
                                       phoneNumber: phoneNumber,
                                       otp: otpCode,
                                     ),
@@ -295,11 +303,6 @@ class _LoginViewState extends State<LoginView> {
                         }
                       }
                     },
-                    text: LocaleKeys.login.tr(),
-                    onLoadingText: LocaleKeys.sending_verification_code.tr(),
-                    isLoading: state.loginStatus.isLoading,
-                    isEnabled: state.loginStatus.isReady ||
-                        state.loginStatus.isLoading,
                   ),
                 ),
               ),

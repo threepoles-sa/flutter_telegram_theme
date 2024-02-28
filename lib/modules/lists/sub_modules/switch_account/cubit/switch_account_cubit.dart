@@ -36,7 +36,7 @@ class SwitchAccountCubit extends Cubit<SwitchAccountState> {
                 name: 'Mohammed',
                 phoneNumber: '966123456789',
                 nationality: 'SA',
-                password: '123456',
+                hasPassword: true,
                 isSupervisor: true,
               ),
               User(

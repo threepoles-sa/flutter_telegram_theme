@@ -44,14 +44,9 @@ class AppSettingsCubit extends Cubit<AppSettingsState> {
             user: user,
             authSettings: authSettings ??
                 AuthSettings(
-                  userId: user.id ?? '',
-                  salonId: salon.id ?? '',
-                  isUserSpecialist: false,
-                  isMainAccountLogged: false,
-                  isMainAccountSpecialist: false,
-                  isQuickLoginEnable: false,
-                  isOtherAccountsLogged: false,
-                  switchedAccountId: '',
+                  quickLoginUserId: user.id,
+                  activeUserId: user.id,
+                  loggedUserData: <String, User>{user.id ?? '1': user},
                 ),
           ),
         );
@@ -98,14 +93,6 @@ class AppSettingsCubit extends Cubit<AppSettingsState> {
     );
   }
 
-  void updateSwitchStatus(bool status) => emit(
-        state.copyWith(
-          user: state.user.copyWith(
-            canSwitch: status,
-          ),
-        ),
-      );
-
   void updateQuickLoginStatus(bool status) {
     logger.i('Before: ${state.authSettings}');
 
@@ -114,7 +101,6 @@ class AppSettingsCubit extends Cubit<AppSettingsState> {
     );
 
     authSettings.quickLoginUserId = status ? state.user.id : null;
-    authSettings.isQuickLoginEnable = status;
 
     logger.i('After: $authSettings');
 

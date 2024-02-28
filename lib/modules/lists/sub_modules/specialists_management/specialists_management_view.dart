@@ -245,7 +245,7 @@ class SpecialistsManagementView extends StatelessWidget {
                                           verticalGridMargin:
                                               kVerticalGridMargin,
                                           horizontalGridMargin:
-                                              kHorizontalGridSpacingRGL,
+                                              5,
                                           children: List<Widget>.generate(
                                               state.specialists.length,
                                               (int index) {

@@ -659,11 +659,14 @@ class SpecialistEditingView extends StatelessWidget {
                                   image: pickedImage,
                                   specialist: specialist!.copyWith(
                                     name: nameController.text,
-                                    phoneNumber: '966${phoneController.text}',
-                                    aveTime:
-                                        int.parse(serviceTimeController.text),
+                                    phoneNumber: '0${phoneController.text}',
+                                    aveTime: int.tryParse(
+                                          serviceTimeController.text,
+                                        ) ??
+                                        0,
                                     nationality: state.national,
                                     isSupervisor: state.isSupervisor,
+                                    email: emailController.text,
                                   ),
                                 );
                           } else {
@@ -674,13 +677,14 @@ class SpecialistEditingView extends StatelessWidget {
                                   image: pickedImage,
                                   specialist: User(
                                     name: nameController.text,
-                                    phoneNumber: '966${phoneController.text}',
+                                    phoneNumber: '0${phoneController.text}',
                                     aveTime: int.tryParse(
                                           serviceTimeController.text,
                                         ) ??
                                         0,
                                     nationality: state.national,
                                     isSupervisor: state.isSupervisor,
+                                    email: emailController.text,
                                   ),
                                 )
                                 .then(

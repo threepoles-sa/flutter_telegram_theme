@@ -16,10 +16,9 @@ class Salon {
   final bool isAvailable;
   final String phoneNumber;
   final String commercialRegisterUrl;
-  final PlaceGeometry? placeGeometry;
+  PlaceGeometry? placeGeometry;
   final List<String> specialists;
   final List<WeekDay> weekDays;
-  final List<ReservationWeekDay>? reservationWeekDays;
   final int lastOrder;
   final bool isUserSetup;
   final String? birthday;
@@ -39,7 +38,6 @@ class Salon {
     required this.placeGeometry,
     required this.specialists,
     required this.weekDays,
-    required this.reservationWeekDays,
     required this.commercialRegisterUrl,
     required this.lastOrder,
     required this.isUserSetup,
@@ -88,7 +86,6 @@ class Salon {
         placeGeometry: placeGeometry ?? this.placeGeometry,
         specialists: specialists ?? this.specialists,
         weekDays: weekDays ?? this.weekDays,
-        reservationWeekDays: reservationWeekDays ?? this.reservationWeekDays,
         commercialRegisterUrl:
             commercialRegisterUrl ?? this.commercialRegisterUrl,
         isUserSetup: isUserSetup ?? this.isUserSetup,
@@ -121,10 +118,6 @@ class Salon {
         'birthday': birthday,
         'enable_book_without_service': enableBookWithoutService,
         'disable_customer_info_input': disableCustomerInfoInput,
-        'reservation_week_days': reservationWeekDays
-                ?.map((ReservationWeekDay e) => e.toJson())
-                .toList() ??
-            <Map<String, String>>[],
         'can_switch': canSwitch,
         'switch_password': switchPassword,
         'tax': tax,
@@ -151,12 +144,6 @@ class Salon {
         weekDays: List<WeekDay>.from(
           map?['week_days']?.map((x) => WeekDay.fromMap(x)) ??
               const Iterable<WeekDay>.empty(),
-        ),
-        reservationWeekDays: List<ReservationWeekDay>.from(
-          map?['week_days']
-                  ?.map((e) => ReservationWeekDay.fromMap(e))
-                  .toList() ??
-              const Iterable<ReservationWeekDay>.empty(),
         ),
         isUserSetup: map?['is_user_setup'] ?? false,
         birthday: map?['birthday'],
@@ -196,7 +183,6 @@ class Salon {
         other.lastOrder == lastOrder &&
         other.specialists == specialists &&
         other.weekDays == weekDays &&
-        other.reservationWeekDays == reservationWeekDays &&
         other.isUserSetup == isUserSetup &&
         other.birthday == birthday &&
         other.canSwitch == canSwitch &&
@@ -221,7 +207,6 @@ class Salon {
       enableBookWithoutService.hashCode ^
       disableCustomerInfoInput.hashCode ^
       weekDays.hashCode ^
-      reservationWeekDays.hashCode ^
       isUserSetup.hashCode ^
       birthday.hashCode ^
       canSwitch.hashCode ^

@@ -6,6 +6,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
+import 'package:salon_template/data/extensions/file_picker_x.dart';
 import 'package:salon_template/data/extensions/string_extension.dart';
 import 'package:salon_template/data/models/abstracts/abstract_repository.dart';
 import 'package:salon_template/data/models/app_services.dart';
@@ -168,7 +169,12 @@ class SpecialistEditingCubit extends Cubit<SpecialistEditingState> {
     emit(state.copyWith(requestStatus: RequestStatus.loading));
 
     try {
-      return await _userRepository.createUser(specialist).then(
+      return await _userRepository
+          .createUser(
+            user: specialist,
+            image: await image?.createMultipartFile(),
+          )
+          .then(
             (Either<ApiException, void> value) => value.fold(
               (ApiException l) {
                 emit(state.copyWith(requestStatus: RequestStatus.failure));
@@ -181,7 +187,7 @@ class SpecialistEditingCubit extends Cubit<SpecialistEditingState> {
                   GetIt.I<SetupSalonHelper>()
                       .updateSpecialistSetupStatus(false);
 
-                  // Update locla data
+                  // Update local data
                   await GetIt.I<AppServices>().updateSpecialistsSetupStatus(
                     isSpecialistsCompleted: true,
                     permanently: true,

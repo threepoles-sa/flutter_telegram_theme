@@ -69,12 +69,11 @@ class AppSettingsCache {
         jsonEncode(authSettings.toJson()),
       );
 
-  Future<Map<String, dynamic>> getUsersTokens() async =>
-      _cacheBase.getMap('users_tokens');
-
-  Future<void> putUsersTokens(Map<String, dynamic> tokens) async =>
-      _cacheBase.putMap('users_tokens', tokens);
-
   Future<void> clearSwitchSettings() async =>
       _cacheBase.removeKey('switch_settings');
+
+  Future<void> putTempCache(Map<String, dynamic> tempCache) async =>
+      _cacheBase.putMap('temp_cache', tempCache);
+
+  Map<String, dynamic> getTempCache() => _cacheBase.getMap('temp_cache');
 }

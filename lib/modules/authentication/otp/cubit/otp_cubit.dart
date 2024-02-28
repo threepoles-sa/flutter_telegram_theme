@@ -43,19 +43,33 @@ class OtpCubit extends Cubit<OtpState> {
     emit(otpSate);
 
     try {
-      await _userRepository.verify(phoneNumber: phoneNumber, otp: otp).then(
-            (Either<ApiException, bool> value) => value.fold((ApiException l) {
+      await _userRepository
+          .verify(
+            phoneNumber: phoneNumber,
+            otp: otp,
+            isUserSpecialist: isUserSpecialist,
+          )
+          .then(
+            (Either<ApiException, Map<String, dynamic>> value) =>
+                value.fold((ApiException l) {
               emit(otpSate.copyWith(requestStatus: RequestStatus.ready));
-            }, (bool r) async {
-              isOtpValid = true;
+            }, (Map<String, dynamic> data) async {
+              final Map<String, dynamic> attributes =
+                  data['data']['attributes'] ?? <String, dynamic>{};
+
+              logger.i('attributes: ${data['id']}');
 
               // Updating locale data
               await GetIt.I<AppServices>().signIn(
                 user: User(
+                  id: data['id'] ?? '',
                   phoneNumber: phoneNumber,
+                  isSpecialist: isUserSpecialist,
                   name: '',
+                  token: attributes['jwt'] ?? '',
                 ),
               );
+              isOtpValid = true;
               emit(otpSate.copyWith(requestStatus: RequestStatus.success));
             }),
           );

@@ -31,8 +31,7 @@ extension ResponsiveX on BuildContext {
               value: defaultValue + 10,
             ),
           ],
-        ).value ??
-        defaultValue;
+        ).value;
   }
 
   double get mediumTitleSize {
@@ -50,8 +49,7 @@ extension ResponsiveX on BuildContext {
               value: defaultValue + 10,
             ),
           ],
-        ).value ??
-        defaultValue;
+        ).value;
   }
 
   double get largeTitleSize {
@@ -69,7 +67,6 @@ extension ResponsiveX on BuildContext {
               value: defaultValue + 10,
             ),
           ],
-        ).value ??
-        defaultValue;
+        ).value;
   }
 }

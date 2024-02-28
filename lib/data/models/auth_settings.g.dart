@@ -8,26 +8,17 @@ part of 'auth_settings.dart';
 
 _$AuthSettingsImpl _$$AuthSettingsImplFromJson(Map<String, dynamic> json) =>
     _$AuthSettingsImpl(
-      isMainAccountLogged: json['isMainAccountLogged'] as bool,
-      isMainAccountSpecialist: json['isMainAccountSpecialist'] as bool,
-      switchedAccountId: json['switchedAccountId'] as String?,
-      salonId: json['salonId'] as String?,
-      userId: json['userId'] as String?,
-      isUserSpecialist: json['isUserSpecialist'] as bool? ?? true,
+      loggedUserData: (json['loggedUserData'] as Map<String, dynamic>?)?.map(
+            (k, e) => MapEntry(k, User.fromJson(e as Map<String, dynamic>)),
+          ) ??
+          const <String, User>{},
       quickLoginUserId: json['quickLoginUserId'] as String?,
-      isOtherAccountsLogged: json['isOtherAccountsLogged'] as bool? ?? false,
-      isQuickLoginEnable: json['isQuickLoginEnable'] as bool? ?? false,
+      activeUserId: json['activeUserId'] as String?,
     );
 
 Map<String, dynamic> _$$AuthSettingsImplToJson(_$AuthSettingsImpl instance) =>
     <String, dynamic>{
-      'isMainAccountLogged': instance.isMainAccountLogged,
-      'isMainAccountSpecialist': instance.isMainAccountSpecialist,
-      'switchedAccountId': instance.switchedAccountId,
-      'salonId': instance.salonId,
-      'userId': instance.userId,
-      'isUserSpecialist': instance.isUserSpecialist,
+      'loggedUserData': instance.loggedUserData,
       'quickLoginUserId': instance.quickLoginUserId,
-      'isOtherAccountsLogged': instance.isOtherAccountsLogged,
-      'isQuickLoginEnable': instance.isQuickLoginEnable,
+      'activeUserId': instance.activeUserId,
     };
