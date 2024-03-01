@@ -2,6 +2,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:salon_template/data/extensions/date_time_x.dart';
 import 'package:salon_template/data/models/booked_reservation.dart';
+import 'package:salon_template/data/models/period.dart';
 import 'package:salon_template/data/models/reservation_period.dart';
 import 'package:salon_template/data/models/user_preferences.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
@@ -182,6 +183,18 @@ final class DateTimeUtilities {
     return '$minutesStr:$secondsStr';
   }
 
+  /// Get [Period] from the given [String] day.
+  /// example: '09:00-13:00' => [DateTime] 09:00, [DateTime] 13:00
+  ///
+  static Period getPeriodFromString(String day) {
+    final List<String> periods = day.split('-');
+    return Period(
+      from: convertStringToDate(periods[0]),
+      to: convertStringToDate(periods[1]),
+    );
+  }
+
+
   /// Returns the month name based on the given locale and month string
   static String? getMonthName({
     required String languageCode,
@@ -273,6 +286,16 @@ final class DateTimeUtilities {
     'Friday': 'Friday',
     'Saturday': 'Saturday',
   };
+
+  static const List<String> weekDays = <String>[
+    'sunday',
+    'monday',
+    'tuesday',
+    'wednesday',
+    'thursday',
+    'friday',
+    'saturday',
+  ];
 
   static const Map<String, String> arWeekDays = <String, String>{
     'Sunday': 'الأحد',

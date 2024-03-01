@@ -1,4 +1,5 @@
 import 'package:bloc/bloc.dart';
+import 'package:dartz/dartz.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter/cupertino.dart';
@@ -12,8 +13,10 @@ import 'package:salon_template/data/models/app_settings_enumerate.dart';
 import 'package:salon_template/data/models/auth_settings.dart';
 import 'package:salon_template/data/models/request_status.dart';
 import 'package:salon_template/data/models/salon.dart';
+import 'package:salon_template/data/models/salon_settings.dart';
 import 'package:salon_template/data/models/user.dart';
 import 'package:salon_template/data/models/user_preferences.dart';
+import 'package:salon_template/data/repositories/error_handler/api_exceptions.dart';
 import 'package:salon_template/data/repositories/salon_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/global.dart';
@@ -30,6 +33,7 @@ class AppSettingsCubit extends Cubit<AppSettingsState> {
   AppSettingsCubit({
     required AppSettings appSettings,
     required Salon salon,
+    required SalonSettings salonSettings,
     required UserPreferences userPreferences,
     required User user,
     required AppSettingsCache appSettingsCache,
@@ -42,6 +46,7 @@ class AppSettingsCubit extends Cubit<AppSettingsState> {
             salon: salon,
             userPreferences: userPreferences,
             user: user,
+            salonSettings: salonSettings,
             authSettings: authSettings ??
                 AuthSettings(
                   quickLoginUserId: user.id,
@@ -53,7 +58,7 @@ class AppSettingsCubit extends Cubit<AppSettingsState> {
 
   void updateSalonAvailability(bool status) => emit(
         state.copyWith(
-          salon: state.salon.copyWith(
+          salonSettings: state.salonSettings.copyWith(
             isAvailable: status,
           ),
         ),
@@ -61,7 +66,7 @@ class AppSettingsCubit extends Cubit<AppSettingsState> {
 
   void updateTax(double tax) => emit(
         state.copyWith(
-          salon: state.salon.copyWith(
+          salonSettings: state.salonSettings.copyWith(
             tax: tax,
           ),
         ),
@@ -69,7 +74,7 @@ class AppSettingsCubit extends Cubit<AppSettingsState> {
 
   void updateAutoTaxCheckStatus(bool status) => emit(
         state.copyWith(
-          salon: state.salon.copyWith(
+          salonSettings: state.salonSettings.copyWith(
             autoCheckTax: status,
           ),
         ),
@@ -77,21 +82,31 @@ class AppSettingsCubit extends Cubit<AppSettingsState> {
 
   void changeEnableBookWithoutService(bool status) => emit(
         state.copyWith(
-          salon: state.salon.copyWith(
+          salonSettings: state.salonSettings.copyWith(
             enableBookWithoutService: status,
           ),
         ),
       );
 
-  void updateServicesOrderOption(ServicesOrderOption servicesOrderOption) {
-    emit(
-      state.copyWith(
-        userPreferences: state.userPreferences.copyWith(
-          servicesOrderOption: servicesOrderOption,
-        ),
-      ),
-    );
-  }
+  void updateServicesOrderOption(ServicesOrderOption servicesOrderOption) =>
+      state.user.isSpecialist
+          ? emit(
+              state.copyWith(
+                userPreferences: state.userPreferences.copyWith(
+                  servicesOrderOption: servicesOrderOption,
+                ),
+              ),
+            )
+          : emit(
+              state.copyWith(
+                salonSettings: state.salonSettings.copyWith(
+                  servicesOrderOption: servicesOrderOption,
+                ),
+                userPreferences: state.userPreferences.copyWith(
+                  servicesOrderOption: servicesOrderOption,
+                ),
+              ),
+            );
 
   void updateQuickLoginStatus(bool status) {
     logger.i('Before: ${state.authSettings}');
@@ -169,30 +184,53 @@ class AppSettingsCubit extends Cubit<AppSettingsState> {
       if (appServices.userPreferences.extraFontSize !=
           state.userPreferences.extraFontSize) {}
 
-      await Future.wait(<Future<void>>[
+      await Future.wait<bool>(<Future<bool>>[
         // Update the [AppSettings], if there is any change.
         if (appServices.appSettings != state.appSettings)
-          appServices.updateAppSettings(state.appSettings),
+          GetIt.I<AppServices>()
+              .updateAppSettings(state.appSettings)
+              .then((value) => true),
 
         // Update the [UserPreferences], if there is any change.
         if (appServices.userPreferences != state.userPreferences)
-          appServices.updateUserPreferences(state.userPreferences),
+          GetIt.I<AppServices>()
+              .updateUserPreferences(state.userPreferences)
+              .then((value) => true),
 
         // Update the [AuthSettings], if there is any change.
         if (appServices.authSettings != state.authSettings)
-          appServices.updateAuthSettings(state.authSettings),
-      ]);
+          GetIt.I<AppServices>()
+              .updateAuthSettings(state.authSettings)
+              .then((value) => true),
 
-      // Update the [Salon] setting, if there is any change.
-      // if (appServices.salon != state.salon) {
-      //   logger.i('Updating the salon setting...');
-      //   await _salonRepository.updateSalon(state.salon);
-      // }
-
-      emit(state.copyWith(requestStatus: RequestStatus.success));
-      CustomSnackBar.successful(
-        context,
-        message: LocaleKeys.saved_successfully.tr(),
+        // Update the [SalonSettings], if there is any change.
+        if (appServices.salonSettings != state.salonSettings &&
+            !state.user.isSpecialist)
+          _salonRepository.updateSalonSettings(state.salonSettings).then(
+                (Either<ApiException, void> value) => value.fold(
+                  (ApiException l) {
+                    CustomSnackBar.error(context, message: l.message);
+                    return false;
+                  },
+                  (r) {
+                    // Update local data
+                    GetIt.I<AppServices>().salonSettings = state.salonSettings;
+                    return true;
+                  },
+                ),
+              ),
+      ]).then(
+        (List<bool> value) {
+          if (value.contains(false)) {
+            emit(state.copyWith(requestStatus: RequestStatus.failure));
+          } else {
+            emit(state.copyWith(requestStatus: RequestStatus.success));
+            CustomSnackBar.successful(
+              context,
+              message: LocaleKeys.saved_successfully.tr(),
+            );
+          }
+        },
       );
     } catch (e) {
       logger.e(e.toString());

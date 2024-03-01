@@ -11,6 +11,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
+import 'package:intl/date_symbol_data_local.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/constants/app_strings.dart';
 import 'package:salon_template/data/base/api_base.dart';
@@ -98,11 +99,12 @@ class SpecialistEditingView extends StatelessWidget {
             ),
           ),
         ),
-        onSelect: (Country value) {
-          nationalityController.text = value.name;
+        onSelect: (Country value) async {
+          nationalityController.text =
+              value.getTranslatedName(context) ?? value.name;
           context
               .read<SpecialistEditingCubit>()
-              .onChangeNationality(value.countryCode.toLowerCase());
+              .onChangeNationality(value.countryCode);
           serviceTimeFocusNode.requestFocus();
         },
       );

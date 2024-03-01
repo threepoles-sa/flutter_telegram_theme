@@ -118,90 +118,116 @@ class UserRepository extends AbstractRepository {
   /// Returns the current user & salon data.
   ///
   Future<Either<ApiException, Map<String, dynamic>>> getCurrentUser() async {
-    // try {
-    final Map<String, dynamic> response = await apiBaseHelper
-        .get(
-          Endpoints.me,
-        )
-        .then(
-          (Response<Map<String, dynamic>> value) =>
-              value.data ?? <String, dynamic>{},
-        );
+    try {
+      final Map<String, dynamic> response = await apiBaseHelper
+          .get(
+            Endpoints.me,
+          )
+          .then(
+            (Response<Map<String, dynamic>> value) =>
+                value.data ?? <String, dynamic>{},
+          );
 
-    if (response['data'] != null) {
-      /// Data is map containing the user data & salon data.
-      /// The user data is under the key 'included'.
-      /// The salon data is under the key 'data'.
-      ///
-      ///
-      logger.i('data: ${response['data']}');
+      if (response['data'] != null) {
+        /// Data is map containing the user data & salon data.
+        /// The user data is under the key 'included'.
+        /// The salon data is under the key 'data'.
+        ///
+        ///
+        logger.i('data: ${response['data']}');
+        logger.i('working hours: ${response['data']['attributes']}');
 
-      final Map<String, dynamic> userAttributes =
-          response['included'][0]['attributes'];
-      final Map<String, dynamic> salonAttributes =
-          response['data']['attributes'];
-      final Map<String, dynamic> salonRelationships =
-          response['data']['relationships'];
-      return Right<ApiException, Map<String, dynamic>>(<String, dynamic>{
-        'user': User(
-          salonId: response['data']['id'].toString(),
-          id: response['included'][0]['id'].toString(),
-          isSpecialist: userAttributes['role'] == 'specialist',
-          isActivated: userAttributes['is_activated'] ?? true,
-          isSupervisor: userAttributes['is_supervisor'] ?? false,
-          name: userAttributes['name'],
-          phoneNumber: userAttributes['phone'],
-          imgUrl: userAttributes['image_url'],
-          email: userAttributes['email'],
-          nationality: userAttributes['nationality'],
-          aveTime: int.tryParse(userAttributes['ave_time'] ?? '0') ?? 0,
-        ),
-        'salon': Salon(
-          name: salonAttributes['name'],
-          phoneNumber: userAttributes['phone'],
-          weekDays: (salonAttributes['working_hours'] as List<dynamic>?)
-                  ?.map<WeekDay>(
-                    (e) => WeekDay.fromMap(
-                      jsonDecode(e) as Map<String, dynamic>,
-                    ),
-                  )
-                  .toList() ??
-              <WeekDay>[],
-          imagePath: salonAttributes['image'],
-          commercialRegisterUrl: salonAttributes['commercial_register'],
-          isAvailable: salonAttributes['is_available'] ?? true,
-          specialists: (salonRelationships['users']['data'] as List<dynamic>)
-              .map<String>(
-                (e) => e['id'].toString(),
-              )
-              .toList(),
-          isUserSetup: salonAttributes['is_user_setup'] ?? true,
-          lastOrder: 0,
-          placeGeometry: salonAttributes.containsKey('address_description') &&
-                  salonAttributes['address_description'].isNotEmpty
-              ? PlaceGeometry.fromString(
-                  salonAttributes['address_description'],
+        final Map<String, dynamic> userAttributes =
+            response['included'][0]['attributes'];
+        final Map<String, dynamic> salonAttributes =
+            response['data']['attributes'];
+        final Map<String, dynamic> salonRelationships =
+            response['data']['relationships'];
+        return Right<ApiException, Map<String, dynamic>>(<String, dynamic>{
+          'user': User(
+            salonId: response['data']['id'].toString(),
+            id: response['included'][0]['id'].toString(),
+            isSpecialist: userAttributes['role'] == 'specialist',
+            isActivated: userAttributes['is_activated'] ?? true,
+            isSupervisor: userAttributes['is_supervisor'] ?? false,
+            name: userAttributes['name'],
+            phoneNumber: userAttributes['phone'],
+            imgUrl: userAttributes['image_url'],
+            email: userAttributes['email'],
+            nationality: userAttributes['nationality'],
+            aveTime: int.tryParse(userAttributes['ave_time'] ?? '0') ?? 0,
+            hasPassword: userAttributes['has_password'] ?? false,
+          ),
+          'salon': Salon(
+            name: salonAttributes['name'],
+            phoneNumber: userAttributes['phone'],
+            weekDays: (salonAttributes['working_hours'] is List<dynamic>)
+                ? (salonAttributes['working_hours'] as List<dynamic>)
+                    .map<WeekDay>(
+                      (e) => WeekDay.fromMapLocal(e as Map<String, dynamic>),
+                    )
+                    .toList()
+                    .cast<WeekDay>()
+                : (((salonAttributes['working_hours']
+                                as Map<dynamic, dynamic>?)?['opening_hours']
+                            as Map<dynamic, dynamic>?) ??
+                        <dynamic, dynamic>{})
+                    .map<dynamic, WeekDay>(
+                      (key, value) => MapEntry<dynamic, WeekDay>(
+                        key,
+                        WeekDay.fromString(
+                          dayName: key,
+                          periods: value as List<dynamic>,
+                        ),
+                      ),
+                    )
+                    .values
+                    .toList(),
+            imagePath: salonAttributes['image'],
+            commercialRegisterUrl: salonAttributes['commercial_register'],
+            specialists: (salonRelationships['users']['data'] as List<dynamic>)
+                .map<String>(
+                  (e) => e['id'].toString(),
                 )
-              : null,
-        ),
-      });
-    } else {
+                .toList(),
+            services: (salonRelationships['services']['data'] as List<dynamic>)
+                .map<String>(
+                  (e) => e['id'].toString(),
+                )
+                .toList(),
+            servicesPackages:
+                (salonRelationships['packages']['data'] as List<dynamic>)
+                    .map<String>(
+                      (e) => e['id'].toString(),
+                    )
+                    .toList(),
+            isUserSetup: salonAttributes['is_user_setup'] ?? true,
+            lastOrder: 0,
+            placeGeometry: salonAttributes.containsKey('address_description') &&
+                    salonAttributes['address_description'].isNotEmpty
+                ? PlaceGeometry.fromString(
+                    salonAttributes['address_description'],
+                  )
+                : null,
+          ),
+        });
+      } else {
+        return Left<ApiException, Map<String, dynamic>>(
+          UnknownException(
+            message: 'No user found with id $userId',
+            url: usersEndpoint,
+          ),
+        );
+      }
+    } on ApiException catch (error) {
+      logger.e('Error: $error');
+      return Left<ApiException, Map<String, dynamic>>(error);
+    } catch (error) {
+      logger.e('Error: $error');
       return Left<ApiException, Map<String, dynamic>>(
-        UnknownException(
-          message: 'No user found with id $userId',
-          url: usersEndpoint,
-        ),
+        UnknownException(message: error.toString(), url: usersEndpoint),
       );
     }
-    // } on ApiException catch (error) {
-    //   logger.e('Error: $error');
-    //   return Left<ApiException, Map<String, dynamic>>(error);
-    // } catch (error) {
-    //   logger.e('Error: $error');
-    //   return Left<ApiException, Map<String, dynamic>>(
-    //     UnknownException(message: error.toString(), url: userEndpoint),
-    //   );
-    // }
   }
 
   /// Update account account switch status.
@@ -280,7 +306,10 @@ class UserRepository extends AbstractRepository {
               'nationality': user.nationality,
               'avgTime': user.aveTime,
               'status': 'active',
-              'img': image,
+              if (image != null) 'img': image,
+
+              // TODO: Delete this line after the backend is fixed
+              'password': '12345678',
             }),
           )
           .then(
@@ -293,6 +322,8 @@ class UserRepository extends AbstractRepository {
                     ),
                   ),
           );
+
+      // TODO: Add request to set supervision status
     } on ApiException catch (error) {
       return Left<ApiException, void>(error);
     } catch (error) {
@@ -420,7 +451,7 @@ class UserRepository extends AbstractRepository {
         final Map<String, dynamic>? userAttributes = user?['attributes'];
         User? userObj;
 
-        if(userAttributes != null){
+        if (userAttributes != null) {
           userObj = User(
             id: user?['id'].toString(),
             name: userAttributes['name'],
@@ -430,7 +461,7 @@ class UserRepository extends AbstractRepository {
           );
 
           return Right<ApiException, User>(userObj);
-        }else{
+        } else {
           return Left<ApiException, User>(
             NotFoundException(
               message: LocaleKeys.there_is_no_user_registered.tr(),

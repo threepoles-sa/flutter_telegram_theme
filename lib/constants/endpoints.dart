@@ -4,8 +4,7 @@ final class Endpoints {
 
   static const String reservations = '/reservations';
   static const String services = '/services';
-  static const String servicesPackage = '/services_package';
-  static const String servicesGroup = '/services_group';
+  static const String servicesPackage = '/packages';
   static const String stageSettings = '/stage_settings';
   static const String serviceTypes = '/service_types';
   static const String specialists = '/specialists';
@@ -28,4 +27,5 @@ final class Endpoints {
   static const String resendOtp = '$authentication/resend';
   static const String register = '$authentication/register';
   static const String me = '$authentication/me';
+  static const String settings = '/Settings';
 }

@@ -18,6 +18,7 @@ import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/models/app_settings.dart';
 import 'package:salon_template/data/models/filter_data.dart';
 import 'package:salon_template/data/models/reservation.dart';
+import 'package:salon_template/data/models/salon.dart';
 import 'package:salon_template/data/models/service.dart';
 import 'package:salon_template/data/models/services_package.dart';
 import 'package:salon_template/data/models/user.dart';
@@ -50,7 +51,7 @@ class _ReservationManagementViewState extends State<ReservationManagementView> {
   // bool isInitialized = false;
 
   final AppServices appServices = GetIt.I<AppServices>();
-  late final AppSettings appSettings = appServices.appSettings;
+  late final Salon? salon = appServices.salon;
 
   @override
   void initState() {
@@ -64,14 +65,10 @@ class _ReservationManagementViewState extends State<ReservationManagementView> {
             GetIt.I.get<SetupSalonHelper>().checkSetup(
                   context: context,
                   isSpecialistsCompleted:
-                      appServices.appSettings.isSpecialistsCompleted,
-                  isServicesCompleted:
-                      appServices.appSettings.isServicesCompleted,
-                  isWorkingHoursCompleted:
-                      appServices.appSettings.isWorkingHoursCompleted,
-                  onCompleteSetup: () {
-                    AutoTabsRouter.of(context).setActiveIndex(3);
-                  },
+                      salon?.specialists.isNotEmpty ?? false,
+                  isServicesCompleted: salon?.services.isNotEmpty ?? false,
+                  isWorkingHoursCompleted: salon?.weekDays.isNotEmpty ?? false,
+                  onCompleteSetup: () => AutoTabsRouter.of(context).setActiveIndex(3),
                 );
           }
         }

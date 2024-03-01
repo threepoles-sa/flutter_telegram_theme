@@ -1,10 +1,14 @@
+import 'dart:convert';
+
 import 'package:easy_localization/easy_localization.dart';
 import 'package:salon_template/data/extensions/date_time_x.dart';
 import 'package:salon_template/data/extensions/response_x.dart';
 import 'package:salon_template/data/models/abstracts/abstract_repository.dart';
+import 'package:salon_template/data/models/app_settings_enumerate.dart';
 import 'package:salon_template/data/models/period.dart';
 import 'package:salon_template/data/models/place_geometry.dart';
 import 'package:salon_template/data/models/salon.dart';
+import 'package:salon_template/data/models/salon_settings.dart';
 import 'package:salon_template/data/models/stage_settings.dart';
 import 'package:salon_template/data/models/week_day.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
@@ -269,19 +273,28 @@ class SalonRepository extends AbstractRepository {
     List<WeekDay> weekDays,
   ) async {
     try {
-      await apiBaseHelper.put(
+      await apiBaseHelper.post(
         endpoint: Endpoints.workingHours,
-        body: FormData.fromMap(
-          <String, dynamic>{
-            'opening_hours': <String, List<String>>{
-              for (final WeekDay day in weekDays)
-                day.name: <String>[
-                  for (final Period period in day.periods)
-                    '${period.from.toHoursMinutes}-${period.to.toHoursMinutes}',
-                ],
-            },
+        body: jsonEncode(<String, Map<String, List<String>>>{
+          'opening_hours': <String, List<String>>{
+            for (final WeekDay day in weekDays)
+              day.name: <String>[
+                for (final Period period in day.periods)
+                  '${period.from.toHoursMinutes}-${period.to.toHoursMinutes}',
+              ],
           },
-        ),
+        }),
+        // FormData.fromMap(
+        //   <String, dynamic>{
+        //     'opening_hours': <String, List<String>>{
+        //       for (final WeekDay day in weekDays)
+        //         day.name: <String>[
+        //           for (final Period period in day.periods)
+        //             '${period.from.toHoursMinutes}-${period.to.toHoursMinutes}',
+        //         ],
+        //     },
+        //   },
+        // ),
       );
       return const Right<ApiException, void>(null);
     } on ApiException catch (error) {
@@ -291,6 +304,113 @@ class SalonRepository extends AbstractRepository {
         UnknownException(
           message: error.toString(),
           url: Endpoints.workingHours,
+        ),
+      );
+    }
+  }
+
+  /// Get [SalonSettings] data.
+  Future<Either<ApiException, SalonSettings>> getSalonSettings() async {
+    try {
+      logger.i('Start getSalonSettings');
+      final Map<String, dynamic> response =
+          await apiBaseHelper.get(Endpoints.settings).then(
+                (Response<Map<String, dynamic>> value) =>
+                    value.data ?? <String, dynamic>{},
+              );
+
+      bool isAvailable = true;
+      bool enableBookWithoutService = false;
+      bool autoCheckTax = false;
+      ServicesOrderOption servicesOrderOption = ServicesOrderOption.mostSelling;
+      double tax = 0;
+
+      if (response['settings'] != null) {
+        for (final dynamic element in (response['settings'] as List<dynamic>)) {
+          final Map<String, dynamic> map = (element as Map<String, dynamic>);
+
+          switch (map['name']) {
+            case 'is_available':
+              isAvailable = map['val'] == 'true';
+              break;
+            case 'booking_way':
+              enableBookWithoutService = map['val'] == 'true';
+              break;
+            case 'check_auto_tax':
+              autoCheckTax = map['val'] == 'true';
+              break;
+            case 'sort':
+              servicesOrderOption = map['val'] == 'most_popular'
+                  ? ServicesOrderOption.mostSelling
+                  : ServicesOrderOption.custom;
+              break;
+            case 'tax':
+              tax = double.tryParse(map['val']) ?? 0.0;
+              break;
+          }
+        }
+        return Right<ApiException, SalonSettings>(
+          SalonSettings(
+            tax: tax,
+            autoCheckTax: autoCheckTax,
+            enableBookWithoutService: enableBookWithoutService,
+            isAvailable: isAvailable,
+            servicesOrderOption: servicesOrderOption,
+          ),
+        );
+      } else {
+        return Left<ApiException, SalonSettings>(
+          UnknownException(
+            message: response['message'],
+            url: Endpoints.settings,
+          ),
+        );
+      }
+    } on ApiException catch (error) {
+      logger.e('ApiException: $error');
+      return Left<ApiException, SalonSettings>(error);
+    } catch (error) {
+      logger.e('UnknownException: $error');
+      return Left<ApiException, SalonSettings>(
+        UnknownException(
+          message: error.toString(),
+          url: Endpoints.settings,
+        ),
+      );
+    }
+  }
+
+  /// Update [SalonSettings] data.
+  ///
+  Future<Either<ApiException, void>> updateSalonSettings(
+    SalonSettings salonSettings,
+  ) async {
+    try {
+      await apiBaseHelper.post(
+        endpoint: Endpoints.settings,
+        queryParameters: <String, dynamic>{
+          '_method': 'PATCH',
+        },
+        body: FormData.fromMap(<String, dynamic>{
+          'is_available': salonSettings.isAvailable,
+          'booking_way': salonSettings.enableBookWithoutService,
+          'check_auto_tax': salonSettings.autoCheckTax,
+          'sort': salonSettings.servicesOrderOption.isMostSelling
+              ? 'most_popular'
+              : 'custom',
+          'tax': salonSettings.tax.toString(),
+        }),
+      );
+      return const Right<ApiException, void>(null);
+    } on ApiException catch (error) {
+      logger.e('ApiException: $error');
+      return Left<ApiException, void>(error);
+    } catch (error) {
+      logger.e('UnknownException: $error');
+      return Left<ApiException, void>(
+        UnknownException(
+          message: error.toString(),
+          url: Endpoints.settings,
         ),
       );
     }

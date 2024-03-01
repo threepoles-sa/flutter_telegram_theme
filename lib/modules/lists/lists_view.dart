@@ -87,6 +87,7 @@ class ListsView extends StatelessWidget {
     final User user = appServices.user!;
     final Salon salon = appServices.salon!;
     final bool isUserSpecialist = user.isSpecialist;
+    final bool isUserSupervisor = user.isSupervisor;
     final StackRouter appRouter = context.appRouter;
 
     // Check setup status
@@ -279,14 +280,15 @@ class ListsView extends StatelessWidget {
                     icon: Icons.settings_outlined,
                   ),
 
-                  // 8.2- Specialists management
-                  getRowItem(
-                    onTap: () =>
-                        appRouter.push(const SpecialistsManagementRoute()),
-                    title: LocaleKeys.specialists.tr(),
-                    textStyle: titleStyle,
-                    icon: Icons.person_add_alt_1_outlined,
-                  ),
+                  // 8.2- Specialists management (only for owner & supervisor)
+                  if (!isUserSpecialist || isUserSupervisor)
+                    getRowItem(
+                      onTap: () =>
+                          appRouter.push(const SpecialistsManagementRoute()),
+                      title: LocaleKeys.specialists.tr(),
+                      textStyle: titleStyle,
+                      icon: Icons.person_add_alt_1_outlined,
+                    ),
 
                   // 8.3- Services management
                   getRowItem(

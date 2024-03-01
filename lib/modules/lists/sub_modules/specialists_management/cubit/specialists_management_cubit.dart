@@ -33,70 +33,65 @@ class SpecialistsManagementCubit extends Cubit<SpecialistsManagementState> {
       ),
     );
 
-    await Future.delayed(const Duration(seconds: 2));
-    emit(
-      state.copyWith(
-        moduleStatus: RequestStatus.success,
-        specialists: <User>[
-          const User(
-            name: 'Ahmed',
-            phoneNumber: '966123456789',
-            email: 'ahmed@gmail.com',
-            nationality: 'Egyptian',
-            isSupervisor: true,
-          ),
-          const User(
-            name: 'Mohammed',
-            phoneNumber: '966123456789',
-            nationality: 'Saudi',
-            isSupervisor: false,
-            isActivated: false,
-          ),
-          const User(
-            name: 'Ali',
-            phoneNumber: '966123456789',
-            nationality: 'Saudi',
-            isSupervisor: false,
-          ),
-          const User(
-            name: 'Khalid',
-            nationality: 'Japanese',
-            phoneNumber: '966123456789',
-            isSupervisor: false,
-          ),
-          const User(
-            name: 'Abdullah',
-            phoneNumber: '966123456789',
-            isSupervisor: false,
-          ),
-          const User(
-            name: 'Nasser',
-            phoneNumber: '966123456789',
-            isSupervisor: false,
-          ),
-        ],
-      ),
-    );
+    // await Future.delayed(const Duration(seconds: 2));
     // emit(
     //   state.copyWith(
-    //     moduleStatus: RequestStatus.loading,
+    //     moduleStatus: RequestStatus.success,
+    //     specialists: <User>[
+    //       const User(
+    //         name: 'Ahmed',
+    //         phoneNumber: '966123456789',
+    //         email: 'ahmed@gmail.com',
+    //         nationality: 'Egyptian',
+    //         isSupervisor: true,
+    //       ),
+    //       const User(
+    //         name: 'Mohammed',
+    //         phoneNumber: '966123456789',
+    //         nationality: 'Saudi',
+    //         isSupervisor: false,
+    //         isActivated: false,
+    //       ),
+    //       const User(
+    //         name: 'Ali',
+    //         phoneNumber: '966123456789',
+    //         nationality: 'Saudi',
+    //         isSupervisor: false,
+    //       ),
+    //       const User(
+    //         name: 'Khalid',
+    //         nationality: 'Japanese',
+    //         phoneNumber: '966123456789',
+    //         isSupervisor: false,
+    //       ),
+    //       const User(
+    //         name: 'Abdullah',
+    //         phoneNumber: '966123456789',
+    //         isSupervisor: false,
+    //       ),
+    //       const User(
+    //         name: 'Nasser',
+    //         phoneNumber: '966123456789',
+    //         isSupervisor: false,
+    //       ),
+    //     ],
     //   ),
     // );
-    // return _userRepository.getUsers().then(
-    //       (Either<ApiException, List<User>> value) => value.fold(
-    //         (ApiException failure) => emit(
-    //           state.copyWith(
-    //             moduleStatus: RequestStatus.failure,
-    //           ),
-    //         ),
-    //         (List<User> specialists) => emit(
-    //           state.copyWith(
-    //             moduleStatus: RequestStatus.success,
-    //             specialists: specialists,
-    //           ),
-    //         ),
-    //       ),
-    //     );
+    return _userRepository.getUsers().then(
+          (Either<ApiException, List<User>> value) => value.fold(
+            (ApiException failure) => emit(
+              state.copyWith(
+                moduleStatus: RequestStatus.failure,
+              ),
+            ),
+            (List<User> specialists) => emit(
+              state.copyWith(
+                moduleStatus: RequestStatus.success,
+                specialists: specialists,
+              ),
+            ),
+          ),
+        );
   }
 
   Future<void> setSpecialistActiveStatus({

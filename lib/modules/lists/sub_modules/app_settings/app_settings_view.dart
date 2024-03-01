@@ -1,6 +1,7 @@
 import 'package:auto_route/annotations.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/src/services/text_formatter.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
 import 'package:salon_template/constants/app_constants.dart';
@@ -14,11 +15,14 @@ import 'package:salon_template/data/models/app_settings.dart';
 import 'package:salon_template/data/models/app_settings_enumerate.dart';
 import 'package:salon_template/data/models/auth_settings.dart';
 import 'package:salon_template/data/models/salon.dart';
+import 'package:salon_template/data/models/salon_settings.dart';
 import 'package:salon_template/data/models/user.dart';
 import 'package:salon_template/data/models/user_preferences.dart';
 import 'package:salon_template/data/repositories/salon_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
+import 'package:salon_template/global.dart';
 import 'package:salon_template/helper/bio_auth.dart';
+import 'package:salon_template/helper/price_input_formatter.dart';
 import 'package:salon_template/modules/lists/sub_modules/app_settings/cubit/app_settings_cubit.dart';
 import 'package:salon_template/widgets/borderless_test_field/borderless_text_field.dart';
 import 'package:salon_template/widgets/custom_tooltip.dart';
@@ -37,12 +41,13 @@ class AppSettingsView extends StatelessWidget {
     final AppServices appServices = GetIt.I.get<AppServices>();
     final UserPreferences userPreferences = appServices.userPreferences;
     final AppSettings appSettings = appServices.appSettings;
+    final SalonSettings salonSettings = appServices.salonSettings!;
     final AuthSettings? authSettings = appServices.authSettings;
     final Salon salon = appServices.salon!;
     final User user = appServices.user!;
     final bool isUserSpecialist = user.isSpecialist;
     final TextEditingController taxPercentageController =
-        TextEditingController();
+        TextEditingController(text: salonSettings.tax.toString());
     final String currentLanguage = context.languageCode;
     final BiometricAuthHelper bioAuth = BiometricAuthHelper();
 
@@ -96,6 +101,7 @@ class AppSettingsView extends StatelessWidget {
         ),
         body: BlocProvider<AppSettingsCubit>(
           create: (BuildContext context) => AppSettingsCubit(
+            salonSettings: salonSettings,
             appSettingsCache: AppSettingsCache(
               GetIt.I.get<CacheBase>(),
               userId: user.id,
@@ -148,7 +154,7 @@ class AppSettingsView extends StatelessWidget {
                               getSettingItem(
                                 title: LocaleKeys.salon_availability.tr(),
                                 trailing: Switch(
-                                  value: state.salon.isAvailable,
+                                  value: state.salonSettings.isAvailable,
                                   onChanged: (bool value) => context
                                       .read<AppSettingsCubit>()
                                       .updateSalonAvailability(value),
@@ -163,9 +169,12 @@ class AppSettingsView extends StatelessWidget {
                                   child: BorderlessTextField(
                                     controller: taxPercentageController,
                                     keyboardType: TextInputType.number,
+                                    inputFormatters: <TextInputFormatter>[
+                                      PriceInputFormatter(),
+                                    ],
                                     onChanged: (String value) => context
                                         .read<AppSettingsCubit>()
-                                        .updateTax(double.parse(value)),
+                                        .updateTax(double.tryParse(value)??0),
                                     style: textTheme.bodyLarge?.copyWith(
                                       color: kDarkWhiteColor400,
                                     ),
@@ -200,7 +209,7 @@ class AppSettingsView extends StatelessWidget {
                                   ],
                                 ),
                                 trailing: Switch(
-                                  value: state.salon.autoCheckTax,
+                                  value: state.salonSettings.autoCheckTax,
                                   onChanged: (bool value) => context
                                       .read<AppSettingsCubit>()
                                       .updateAutoTaxCheckStatus(value),
@@ -244,7 +253,8 @@ class AppSettingsView extends StatelessWidget {
                                 ),
                               ),
                               trailing: Switch(
-                                value: state.salon.enableBookWithoutService,
+                                value: state
+                                    .salonSettings.enableBookWithoutService,
                                 onChanged: (bool value) => context
                                     .read<AppSettingsCubit>()
                                     .changeEnableBookWithoutService(value),

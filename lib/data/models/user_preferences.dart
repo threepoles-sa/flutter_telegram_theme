@@ -92,7 +92,7 @@ class UserPreferences {
         'dateFormat': dateFormat,
         'timeFormat': timeFormat,
         'extraFontSize': extraFontSize,
-        'servicesOrderOption': servicesOrderOption,
+        'servicesOrderOption': servicesOrderOption.name,
         'serviceOrder': serviceOrder,
         'servicePackageOrder': servicePackageOrder,
         'serviceCounter': serviceCounter,

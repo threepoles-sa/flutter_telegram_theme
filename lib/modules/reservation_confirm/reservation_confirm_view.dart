@@ -17,7 +17,7 @@ import 'package:salon_template/data/models/abstracts/abstract_service.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/models/filter_data.dart';
 import 'package:salon_template/data/models/reservation.dart';
-import 'package:salon_template/data/models/salon.dart';
+import 'package:salon_template/data/models/salon_settings.dart';
 import 'package:salon_template/data/models/user.dart';
 import 'package:salon_template/data/repositories/reservation_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
@@ -46,6 +46,7 @@ class ReservationConfirmView extends StatelessWidget {
     final String languageCode = context.languageCode;
     const EdgeInsets rowPadding = EdgeInsets.symmetric(vertical: 8.0);
     final AppServices appServices = GetIt.I.get<AppServices>();
+    final SalonSettings? salonSettings = appServices.salonSettings;
 
     return Container(
       decoration: kLinearGradientDecoration,
@@ -709,7 +710,6 @@ class ReservationConfirmView extends StatelessWidget {
                           ).then(
                             (value) {
                               final double totalPaid = cash + credit;
-                              final Salon salon = appServices.salon!;
                               return isFormValid
                                   ? context
                                       .read<ReservationConfirmCubit>()
@@ -723,8 +723,9 @@ class ReservationConfirmView extends StatelessWidget {
                                           discount:
                                               actualPrice - (cash + credit),
                                           totalPrice: totalPaid,
-                                          totalTax: totalPaid * salon.tax,
-                                          tax: salon.tax,
+                                          totalTax: totalPaid *
+                                              (salonSettings?.tax ?? 1),
+                                          tax: salonSettings?.tax ?? 0,
                                         ),
                                       )
                                   : null;

@@ -77,5 +77,6 @@ class AppSettings extends Equatable {
         isServicesCompleted,
         isWorkingHoursCompleted,
         isPasswordSheetShown,
+
       ];
 }

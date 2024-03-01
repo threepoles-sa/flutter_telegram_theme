@@ -17,6 +17,17 @@ enum ServicesOrderOption {
 
   const ServicesOrderOption(this.value);
 
+  factory ServicesOrderOption.fromString(String value) {
+    switch (value) {
+      case 'most_selling':
+        return ServicesOrderOption.mostSelling;
+      case 'custom':
+        return ServicesOrderOption.custom;
+      default:
+        return ServicesOrderOption.mostSelling;
+    }
+  }
+
   final String value;
 }
 

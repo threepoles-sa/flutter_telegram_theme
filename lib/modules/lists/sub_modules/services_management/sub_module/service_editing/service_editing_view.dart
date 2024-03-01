@@ -72,9 +72,12 @@ class ServiceEditingView extends StatelessWidget {
                 apiBaseHelper: GetIt.I<ApiBaseHelper>(),
               ),
               image: service?.imgUrl,
-              serviceType: availableServiceTypes.firstWhereOrNull(
-                (ServiceType element) => element.id == service?.serviceTypeId,
-              ),
+              serviceType: service == null
+                  ? null
+                  : availableServiceTypes.firstWhereOrNull(
+                      (ServiceType element) =>
+                          element.id == service?.serviceTypeId,
+                    ),
               price: service?.price,
               isActive: service?.enabled ?? true,
             ),

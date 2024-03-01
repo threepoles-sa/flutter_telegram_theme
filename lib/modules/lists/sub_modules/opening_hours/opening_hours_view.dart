@@ -1,5 +1,4 @@
-import 'package:auto_route/annotations.dart';
-import 'package:auto_route/src/router/controller/routing_controller.dart';
+import 'package:auto_route/auto_route.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:expansion_tile_group/expansion_tile_group.dart';
 import 'package:flutter/foundation.dart';
@@ -40,6 +39,9 @@ class OpeningHoursView extends StatelessWidget {
     final User user = appServices.user!;
     final StackRouter appRouter = context.appRouter;
 
+    // Sort the week days by their index
+    salon.weekDays.sort((WeekDay a, WeekDay b) => a.index - b.index);
+
     final List<GlobalKey<ExpansionTileCustomState>> expansionKeys =
         List<GlobalKey<ExpansionTileCustomState>>.generate(
       7,
@@ -60,6 +62,7 @@ class OpeningHoursView extends StatelessWidget {
               isUserSpecialist: user.isSpecialist,
               apiBaseHelper: GetIt.I<ApiBaseHelper>(),
             ),
+            weekDays: salon.weekDays,
           ),
           child: Column(
             children: <Widget>[
@@ -213,10 +216,6 @@ class OpeningHoursView extends StatelessWidget {
                 ),
               Expanded(
                 child: BlocBuilder<OpeningHoursCubit, OpeningHoursState>(
-                  buildWhen:
-                      (OpeningHoursState previous, OpeningHoursState current) =>
-                          previous.startTimeErrors != current.startTimeErrors ||
-                          previous.crossedErrors != current.crossedErrors,
                   builder: (BuildContext context, OpeningHoursState state) =>
                       SingleChildScrollView(
                     padding: const EdgeInsets.fromLTRB(12, 20, 12, 120),
@@ -238,6 +237,7 @@ class OpeningHoursView extends StatelessWidget {
                                   false);
                           final int weekDayIndex =
                               state.weekDays.indexOf(weekDay);
+                          logger.i('select day: $weekDay');
 
                           return ExpansionTileBorderItem(
                             key: expansionKeys[weekDayIndex],
@@ -458,8 +458,8 @@ class OpeningHoursView extends StatelessWidget {
                                               from: weekDay.periods.last.to.add(
                                                 const Duration(hours: 1),
                                               ),
-                                              to: weekDay.periods.last.from.add(
-                                                const Duration(hours: 1),
+                                              to: weekDay.periods.last.to.add(
+                                                const Duration(hours: 2),
                                               ),
                                             ),
                                     ),

@@ -23,109 +23,48 @@ class OpeningHoursCubit extends Cubit<OpeningHoursState> {
   final SalonRepository _salonRepository;
 
   OpeningHoursCubit(
-    this._salonRepository,
-  ) : super(
+    this._salonRepository, {
+    List<WeekDay>? weekDays,
+  }) : super(
           OpeningHoursState(
-            weekDays: <WeekDay>[
-              WeekDay(
-                index: 0,
-                name: 'sunday',
-                periods: <Period>[
-                  Period(
-                    from: DateTime(2021, 1, 1, 8, 30),
-                    to: DateTime(2021, 1, 1, 13, 30),
+            weekDays: weekDays ??
+                <WeekDay>[
+                  const WeekDay(
+                    index: 0,
+                    name: 'sunday',
+                    periods: <Period>[],
                   ),
-                  Period(
-                    from: DateTime(2021, 1, 1, 15, 30),
-                    to: DateTime(2021, 1, 1, 20, 30),
+                  const WeekDay(
+                    index: 1,
+                    name: 'monday',
+                    periods: <Period>[],
                   ),
-                ],
-              ),
-              WeekDay(
-                index: 1,
-                name: 'monday',
-                periods: <Period>[
-                  Period(
-                    from: DateTime(2021, 1, 1, 8, 30),
-                    to: DateTime(2021, 1, 1, 13, 30),
+                  const WeekDay(
+                    index: 2,
+                    name: 'tuesday',
+                    periods: <Period>[],
                   ),
-                  Period(
-                    from: DateTime(2021, 1, 1, 15, 30),
-                    to: DateTime(2021, 1, 1, 20, 30),
+                  const WeekDay(
+                    index: 3,
+                    name: 'wednesday',
+                    periods: <Period>[],
                   ),
-                ],
-              ),
-              WeekDay(
-                index: 2,
-                name: 'tuesday',
-                periods: <Period>[
-                  Period(
-                    from: DateTime(2021, 1, 1, 8, 30),
-                    to: DateTime(2021, 1, 1, 13, 30),
+                  const WeekDay(
+                    index: 4,
+                    name: 'thursday',
+                    periods: <Period>[],
                   ),
-                  Period(
-                    from: DateTime(2021, 1, 1, 15, 30),
-                    to: DateTime(2021, 1, 1, 20, 30),
+                  const WeekDay(
+                    index: 5,
+                    name: 'friday',
+                    periods: <Period>[],
+                  ),
+                  const WeekDay(
+                    index: 6,
+                    name: 'saturday',
+                    periods: <Period>[],
                   ),
                 ],
-              ),
-              WeekDay(
-                index: 3,
-                name: 'wednesday',
-                periods: <Period>[
-                  Period(
-                    from: DateTime(2021, 1, 1, 8, 30),
-                    to: DateTime(2021, 1, 1, 13, 30),
-                  ),
-                  Period(
-                    from: DateTime(2021, 1, 1, 15, 30),
-                    to: DateTime(2021, 1, 1, 20, 30),
-                  ),
-                ],
-              ),
-              WeekDay(
-                index: 4,
-                name: 'thursday',
-                periods: <Period>[
-                  Period(
-                    from: DateTime(2021, 1, 1, 8, 30),
-                    to: DateTime(2021, 1, 1, 13, 30),
-                  ),
-                  Period(
-                    from: DateTime(2021, 1, 1, 15, 30),
-                    to: DateTime(2021, 1, 1, 20, 30),
-                  ),
-                ],
-              ),
-              WeekDay(
-                index: 5,
-                name: 'friday',
-                periods: <Period>[
-                  Period(
-                    from: DateTime(2021, 1, 1, 8, 30),
-                    to: DateTime(2021, 1, 1, 13, 30),
-                  ),
-                  Period(
-                    from: DateTime(2021, 1, 1, 15, 30),
-                    to: DateTime(2021, 1, 1, 20, 30),
-                  ),
-                ],
-              ),
-              WeekDay(
-                index: 6,
-                name: 'saturday',
-                periods: <Period>[
-                  Period(
-                    from: DateTime(2021, 1, 1, 8, 30),
-                    to: DateTime(2021, 1, 1, 13, 30),
-                  ),
-                  Period(
-                    from: DateTime(2021, 1, 1, 15, 30),
-                    to: DateTime(2021, 1, 1, 20, 30),
-                  ),
-                ],
-              ),
-            ],
           ),
         );
 
@@ -281,6 +220,16 @@ class OpeningHoursCubit extends Cubit<OpeningHoursState> {
               message: LocaleKeys.there_are_crossed_time_slots.tr(),
             );
     } else {
+      // Clear errors if exit
+      if ((state.startTimeErrors?.isNotEmpty ?? false) ||
+          (state.crossedErrors?.isNotEmpty ?? false)) {
+        emit(
+          state
+              .copyWith(crossedErrors: <String>[], startTimeErrors: <String>[]),
+        );
+      }
+
+      // Submit form to the server
       await _salonRepository.updateOpeningHours(state.weekDays).then(
             (Either<ApiException, void> value) => value.fold((ApiException l) {
               emit(state.copyWith(requestStatus: RequestStatus.failure));
@@ -289,11 +238,17 @@ class OpeningHoursCubit extends Cubit<OpeningHoursState> {
                 message: l.message,
               );
             }, (r) {
+              // Update local data
+              GetIt.I<AppServices>().salon =
+                  GetIt.I<AppServices>().salon!.copyWith(
+                        weekDays: state.weekDays,
+                      );
+
               // Update setup data
               if (GetIt.I.isRegistered<SetupSalonHelper>()) {
                 GetIt.I<SetupSalonHelper>().updateSpecialistSetupStatus(false);
 
-                // Update locla data
+                // Update local data
                 GetIt.I<AppServices>().updateWorkingHoursSetupStatus(
                   isWorkingHoursCompleted: true,
                   permanently: true,

@@ -687,5 +687,25 @@ abstract class  LocaleKeys {
   static const enter_your_name = 'enter_your_name';
   static const enter_your_salon_name = 'enter_your_salon_name';
   static const logging_in = 'logging_in';
+  static const beard_shaving = 'beard_shaving';
+  static const cheeks_wax = 'cheeks_wax';
+  static const detox_for_hair_and_scalp = 'detox_for_hair_and_scalp';
+  static const dye_long_hair = 'dye_long_hair';
+  static const dye_med_hair = 'dye_med_hair';
+  static const dye_short_hair = 'dye_short_hair';
+  static const face_mask = 'face_mask';
+  static const face_moroccan_soap = 'face_moroccan_soap';
+  static const face_scrub = 'face_scrub';
+  static const full_beard_dye = 'full_beard_dye';
+  static const full_face_wax = 'full_face_wax';
+  static const goatee_dye = 'goatee_dye';
+  static const hair_cutting = 'hair_cutting';
+  static const hair_cutting_with_a_razor = 'hair_cutting_with_a_razor';
+  static const hair_cutting_with_machine = 'hair_cutting_with_machine';
+  static const hair_dry = 'hair_dry';
+  static const hair_trimmer = 'hair_trimmer';
+  static const mustache_dye = 'mustache_dye';
+  static const nose_patch = 'nose_patch';
+  static const straightening_hair_with_protein = 'straightening_hair_with_protein';
 
 }

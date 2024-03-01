@@ -4,7 +4,7 @@ import 'package:salon_template/data/models/service_type.dart';
 import 'package:salon_template/data/models/services_package.dart';
 
 class ServicesRepository extends AbstractRepository {
-  final String serviceEndpoint = Endpoints.services;
+  final String servicesEndpoint = Endpoints.services;
   final String servicesPackageEndpoint = Endpoints.servicesPackage;
 
   ServicesRepository({
@@ -22,8 +22,15 @@ class ServicesRepository extends AbstractRepository {
     try {
       final Map<String, dynamic> response = await apiBaseHelper
           .post(
-            endpoint: serviceEndpoint,
-            body: service.toMap(),
+            endpoint: servicesEndpoint,
+            body: FormData.fromMap({
+              'name_en': service.nameEn,
+              'name_ar': service.nameAr,
+              'salon_id': salonId,
+              'price': service.price,
+              'avg_time': service.time,
+              'desc': 'desc',
+            }),
           )
           .then(
             (Response<Map<String, dynamic>> value) =>
@@ -36,7 +43,7 @@ class ServicesRepository extends AbstractRepository {
         return Left<ApiException, int>(
           UnknownException(
             message: response['message'],
-            url: serviceEndpoint,
+            url: servicesEndpoint,
           ),
         );
       }
@@ -44,7 +51,7 @@ class ServicesRepository extends AbstractRepository {
       return Left<ApiException, int>(error);
     } catch (error) {
       return Left<ApiException, int>(
-        UnknownException(message: error.toString(), url: serviceEndpoint),
+        UnknownException(message: error.toString(), url: servicesEndpoint),
       );
     }
   }
@@ -97,15 +104,17 @@ class ServicesRepository extends AbstractRepository {
     try {
       final List<Service> services = <Service>[];
 
-      final Map<String, dynamic> response = await apiBaseHelper.get(
-        '$serviceEndpoint/$salonId',
-        queryParameters: <String, dynamic>{
-          'includes_deleted': includesDeleted,
-        },
-      ).then(
-        (Response<Map<String, dynamic>> value) =>
-            value.data ?? <String, dynamic>{},
-      );
+      final Map<String, dynamic> response = await apiBaseHelper
+          .get(
+            '$servicesEndpoint',
+            // queryParameters: <String, dynamic>{
+            //   'includes_deleted': includesDeleted,
+            // },
+          )
+          .then(
+            (Response<Map<String, dynamic>> value) =>
+                value.data ?? <String, dynamic>{},
+          );
 
       if (response['data'] != null) {
         for (final Map<String, dynamic> item in response['data']) {
@@ -117,7 +126,7 @@ class ServicesRepository extends AbstractRepository {
       return Left<ApiException, List<Service>>(error);
     } catch (error) {
       return Left<ApiException, List<Service>>(
-        UnknownException(message: error.toString(), url: serviceEndpoint),
+        UnknownException(message: error.toString(), url: servicesEndpoint),
       );
     }
   }
@@ -130,15 +139,17 @@ class ServicesRepository extends AbstractRepository {
     try {
       final List<ServicesPackage> services = <ServicesPackage>[];
 
-      final Map<String, dynamic> response = await apiBaseHelper.get(
-        '$servicesPackageEndpoint/$salonId',
-        queryParameters: <String, dynamic>{
-          'includes_deleted': includesDeleted,
-        },
-      ).then(
-        (Response<Map<String, dynamic>> value) =>
-            value.data ?? <String, dynamic>{},
-      );
+      final Map<String, dynamic> response = await apiBaseHelper
+          .get(
+            servicesPackageEndpoint,
+            // queryParameters: <String, dynamic>{
+            //   'includes_deleted': includesDeleted,
+            // },
+          )
+          .then(
+            (Response<Map<String, dynamic>> value) =>
+                value.data ?? <String, dynamic>{},
+          );
 
       if (response['data'] != null) {
         for (final Map<String, dynamic> item in response['data']) {
@@ -164,7 +175,7 @@ class ServicesRepository extends AbstractRepository {
     try {
       final Map<String, dynamic> response = await apiBaseHelper
           .put(
-            endpoint: '$serviceEndpoint/${service.id}',
+            endpoint: '$servicesEndpoint/${service.id}',
             body: service.toMap(),
           )
           .then(
@@ -178,7 +189,7 @@ class ServicesRepository extends AbstractRepository {
         return Left<ApiException, void>(
           UnknownException(
             message: response['message'],
-            url: '$serviceEndpoint/${service.id}',
+            url: '$servicesEndpoint/${service.id}',
           ),
         );
       }
@@ -188,7 +199,7 @@ class ServicesRepository extends AbstractRepository {
       return Left<ApiException, void>(
         UnknownException(
           message: error.toString(),
-          url: '$serviceEndpoint/${service.id}',
+          url: '$servicesEndpoint/${service.id}',
         ),
       );
     }
@@ -239,7 +250,7 @@ class ServicesRepository extends AbstractRepository {
     try {
       final Map<String, dynamic> response = await apiBaseHelper
           .delete(
-            endpoint: '$serviceEndpoint/$serviceId',
+            endpoint: '$servicesEndpoint/$serviceId',
           )
           .then(
             (Response<Map<String, dynamic>> value) =>
@@ -252,7 +263,7 @@ class ServicesRepository extends AbstractRepository {
         return Left<ApiException, void>(
           UnknownException(
             message: response['message'],
-            url: '$serviceEndpoint/$serviceId',
+            url: '$servicesEndpoint/$serviceId',
           ),
         );
       }
@@ -262,7 +273,7 @@ class ServicesRepository extends AbstractRepository {
       return Left<ApiException, void>(
         UnknownException(
           message: error.toString(),
-          url: '$serviceEndpoint/$serviceId',
+          url: '$servicesEndpoint/$serviceId',
         ),
       );
     }

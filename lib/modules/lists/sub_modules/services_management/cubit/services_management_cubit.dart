@@ -1,5 +1,9 @@
 import 'package:bloc/bloc.dart';
+import 'package:collection/collection.dart';
+import 'package:dartz/dartz.dart';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:equatable/equatable.dart';
+import 'package:salon_template/constants/app_strings.dart';
 import 'package:salon_template/data/cache/app_settings_cache.dart';
 import 'package:salon_template/data/extensions/services_list_x.dart';
 import 'package:salon_template/data/extensions/services_packages_list_x.dart';
@@ -9,6 +13,7 @@ import 'package:salon_template/data/models/service.dart';
 import 'package:salon_template/data/models/service_type.dart';
 import 'package:salon_template/data/models/services_package.dart';
 import 'package:salon_template/data/models/user_preferences.dart';
+import 'package:salon_template/data/repositories/error_handler/api_exceptions.dart';
 import 'package:salon_template/data/repositories/services_repository.dart';
 
 part 'services_management_state.dart';
@@ -34,6 +39,74 @@ class ServicesManagementCubit extends Cubit<ServicesManagementState> {
             selectedServicePackages: selectedServicePackages,
           ),
         );
+
+  Future<void> init() async {
+    await getAllServices();
+
+    // Create services types list after fetching the services from the server.
+    final List<ServiceType> allServicesTypes = state.selectedServices
+        .mapIndexed(
+          (int index, Service service) => ServiceType(
+            arName: service.nameAr,
+            enName: service.nameEn,
+          ),
+        )
+        .toList();
+
+    // Add local service types to the list, if not already added.
+    for (final String serviceTypeKey in AppStrings.servicesTypes) {
+      final ServiceType serviceType = ServiceType(
+        arName: AppStrings.arServicesType[serviceTypeKey],
+        enName: AppStrings.enServicesType[serviceTypeKey],
+      );
+
+      if (!allServicesTypes.contains(serviceType)) {
+        allServicesTypes.add(serviceType);
+      }
+    }
+
+    // Add service types that not selected yet to the available service types list.
+    final List<ServiceType> availableServiceTypes = <ServiceType>[];
+    for (final ServiceType serviceType in allServicesTypes) {
+      if (!state.serviceTypes.contains(serviceType)) {
+        availableServiceTypes.add(serviceType);
+      }
+    }
+
+    emit(state.copyWith(serviceTypes: allServicesTypes));
+  }
+
+  Future<void> getAllServices() async {
+    emit(state.copyWith(moduleStatus: RequestStatus.loading));
+
+    try {
+      List<Service> services = <Service>[];
+      List<ServicesPackage> servicesPackages = <ServicesPackage>[];
+
+      await servicesRepository.getAllServices().then(
+            (Either<ApiException, List<Service>> value) => value.fold(
+              (ApiException l) => null,
+              (List<Service> r) => services = r,
+            ),
+          );
+      await servicesRepository.getAllServicesPackages().then(
+            (Either<ApiException, List<ServicesPackage>> value) => value.fold(
+              (ApiException l) => null,
+              (List<ServicesPackage> r) => servicesPackages = r,
+            ),
+          );
+
+      emit(
+        state.copyWith(
+          moduleStatus: RequestStatus.success,
+          selectedServices: services,
+          selectedServicePackages: servicesPackages,
+        ),
+      );
+    } catch (e) {
+      emit(state.copyWith(moduleStatus: RequestStatus.failure));
+    }
+  }
 
   void onTabChanged(int index) => emit(state.copyWith(tabIndex: index));
 

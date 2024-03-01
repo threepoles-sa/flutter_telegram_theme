@@ -8,6 +8,7 @@ import 'package:salon_template/data/extensions/string_extension.dart';
 import 'package:salon_template/data/models/app_settings.dart';
 import 'package:salon_template/data/models/auth_settings.dart';
 import 'package:salon_template/data/models/salon.dart';
+import 'package:salon_template/data/models/salon_settings.dart';
 import 'package:salon_template/data/models/service_type.dart';
 import 'package:salon_template/data/models/temp_cache.dart';
 import 'package:salon_template/data/models/user.dart';
@@ -24,18 +25,9 @@ import 'package:salon_template/services/one_signal_service.dart';
 abstract class AppServices {
   User? user;
   Salon? salon;
+  SalonSettings? salonSettings;
   AuthSettings? authSettings;
   String? deviceId;
-
-  /// Available services on the platform.
-  List<ServiceType> stageServices = <ServiceType>[
-    const ServiceType(id: 'id1', arName: 'خدمة1', enName: 'service1'),
-    const ServiceType(id: 'id2', arName: 'خدمة2', enName: 'service2'),
-    const ServiceType(id: 'id3', arName: 'خدمة3', enName: 'service3'),
-    const ServiceType(id: 'id4', arName: 'خدمة4', enName: 'service4'),
-    const ServiceType(id: 'id5', arName: 'خدمة5', enName: 'service5'),
-    const ServiceType(id: 'id6', arName: 'خدمة6', enName: 'service6'),
-  ];
   late AppSettingsCache appSettingsCache;
   AppSettings appSettings = const AppSettings(
     isSpecialistsCompleted: true,
@@ -43,10 +35,6 @@ abstract class AppServices {
     isWorkingHoursCompleted: true,
   );
   UserPreferences userPreferences = const UserPreferences();
-  Map<String, bool> salonSettings = <String, bool>{
-    AppStrings.disableCustomerInfoInputKey: false,
-    AppStrings.bookWithoutServiceKey: true,
-  };
 
   /// Initializes the application data.
   Future<void> initializeAppData(bool isUserSpecialist);
@@ -99,7 +87,7 @@ abstract class AppServices {
 
   @override
   String toString() =>
-      'AppServices{user: $user, currentSalon: $salon, stageServices: $stageServices, appSettingsCache: $appSettingsCache, appSettings: $appSettings, userPreferences: $userPreferences, salonSettings: $salonSettings}';
+      'AppServices{user: $user, currentSalon: $salon,  appSettingsCache: $appSettingsCache, appSettings: $appSettings, userPreferences: $userPreferences, salonSettings: $salonSettings}';
 }
 
 /// The concrete implementation of `AppServices`.
@@ -110,14 +98,17 @@ class AppServicesImplementation extends AppServices {
     User? user,
     Salon? salon,
     AuthSettings? authSettings,
+    SalonSettings? salonSettings,
   }) {
     super.deviceId = deviceId;
     super.user = user;
     super.salon = salon;
     super.authSettings = authSettings;
+    super.salonSettings = salonSettings;
 
     appSettingsCache = AppSettingsCache(cacheBase, userId: user?.id ?? '');
-    appSettings = appSettingsCache.getAppSettings();
+    appSettings = appSettingsCache.getAppSettings(userId: user?.id);
+    userPreferences = appSettingsCache.getUserPreferences(userId: user?.id);
   }
 
   @override
@@ -126,6 +117,9 @@ class AppServicesImplementation extends AppServices {
   }) async {
     // Updating user id in cache object
     appSettingsCache = appSettingsCache.copyWith(userId: user.id ?? '0');
+
+    // Get user preferences
+    userPreferences = appSettingsCache.getUserPreferences(userId: user.id);
 
     // Updating token in ApiBaseHelper
     GetIt.I<ApiBaseHelper>().updateToken(user.token ?? '');
@@ -272,5 +266,5 @@ class AppServicesImplementation extends AppServices {
 
   @override
   String toString() =>
-      'AppServices{user: $user, currentSalon: $salon, stageServices: $stageServices, appSettingsCache: $appSettingsCache, appSettings: $appSettings, userPreferences: $userPreferences, salonSettings: $salonSettings}';
+      'AppServices{user: $user, currentSalon: $salon, appSettingsCache: $appSettingsCache, appSettings: $appSettings, userPreferences: $userPreferences, salonSettings: $salonSettings}';
 }

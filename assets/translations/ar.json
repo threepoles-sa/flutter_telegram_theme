@@ -684,5 +684,26 @@
   "login_short": "دخول",
   "enter_your_name": "أدخل اسمك",
   "enter_your_salon_name": "أدخل اسم صالونك",
-  "logging_in": "جاري الدخول..."
+  "logging_in": "جاري الدخول...",
+
+  "beard_shaving": "حلاقة الذقن",
+  "cheeks_wax": "شمع وجه - الخدين",
+  "detox_for_hair_and_scalp": "ديتوكس الشعر وفروة الرأس",
+  "dye_long_hair": "صبغة الشعر الطويل",
+  "dye_med_hair": "صبغة الشعر الوسط",
+  "dye_short_hair": "صبغة الشعر القصير",
+  "face_mask": "قناع الوجه",
+  "face_moroccan_soap": "غسول الصابون المغربي",
+  "face_scrub": "صنفرة الوجه",
+  "full_beard_dye": "صبغة الذقن",
+  "full_face_wax": "شمع الوجه",
+  "goatee_dye": "صبغة السكسوكة",
+  "hair_cutting": "حلاقة شعر",
+  "hair_cutting_with_a_razor": "حلاقة شعر موس",
+  "hair_cutting_with_machine": "حلاقة شعر ماكينة",
+  "hair_dry": "سيشوار الشعر",
+  "hair_trimmer": "تحديد الشعر",
+  "mustache_dye": "صبغة الشنب",
+  "nose_patch": "فرد الشعر بالبروتين",
+  "straightening_hair_with_protein": "تقويس الشعر بالبروتين"
 }

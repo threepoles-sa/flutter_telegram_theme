@@ -14,12 +14,9 @@ import 'package:salon_template/data/extensions/string_extension.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/models/app_settings.dart';
 import 'package:salon_template/data/models/auth_settings.dart';
-import 'package:salon_template/data/models/period.dart';
-import 'package:salon_template/data/models/place_geometry.dart';
-import 'package:salon_template/data/models/reservation_week_day.dart';
 import 'package:salon_template/data/models/salon.dart';
+import 'package:salon_template/data/models/salon_settings.dart';
 import 'package:salon_template/data/models/user.dart';
-import 'package:salon_template/data/models/week_day.dart';
 import 'package:salon_template/data/repositories/error_handler/api_exceptions.dart';
 import 'package:salon_template/data/repositories/salon_repository.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
@@ -71,14 +68,20 @@ class _IntroViewState extends State<IntroView> {
       // );
       final CacheBase cacheBase = await CacheBase.getInstance();
 
-      final AppSettingsCache appSettingsCache = AppSettingsCache(cacheBase);
+      AppSettingsCache appSettingsCache = AppSettingsCache(
+        cacheBase,
+      );
       final AuthSettings? authSettings = appSettingsCache.getAuthSettings;
       final User? activeUser = authSettings?.getActiveUser;
+      logger.i('AuthSettings: ${activeUser?.token}');
 
       if (authSettings != null) {
-        logger.i('AuthSettings: ${authSettings.activeUserId}');
-        if (!(activeUser?.token.isBlank??true)) {
+        if (!(activeUser?.token.isBlank ?? true)) {
           apiBaseHelper.updateToken(activeUser?.token ?? '');
+
+          // Update AppSettingsCache with the active user id.
+          appSettingsCache =
+              appSettingsCache.copyWith(userId: activeUser?.id ?? '');
         } else {
           logger.i('AuthSettings: null');
         }
@@ -92,20 +95,45 @@ class _IntroViewState extends State<IntroView> {
         userId: activeUser?.id ?? '',
         salonId: activeUser?.salonId ?? '',
       );
+      final SalonRepository salonRepository = SalonRepository(
+        apiBaseHelper: apiBaseHelper,
+        salonId: activeUser?.salonId ?? '',
+        userId: activeUser?.id ?? '',
+        isUserSpecialist: activeUser?.isSpecialist ?? false,
+      );
 
       User? user;
       Salon? salon;
+      SalonSettings? salonSettings;
 
       if (activeUser != null) {
-        await userRepository.getCurrentUser().then(
-              (Either<ApiException, Map<String, dynamic>> value) => value
-                  .fold((ApiException l) => null, (Map<String, dynamic> r) {
-                logger.i('User: $r\nSalon: $r');
-                user = r['user'];
-                salon = r['salon'];
-              }),
-            );
+        await Future.wait(<Future<Null>>[
+          // Get user data & salon data
+          userRepository.getCurrentUser().then(
+                (Either<ApiException, Map<String, dynamic>> value) => value
+                    .fold((ApiException l) => null, (Map<String, dynamic> r) {
+                  logger.i('User: $r\nSalon: $r');
+                  user = r['user'];
+                  salon = r['salon'];
+                }),
+              ),
+
+          // Get salon settings
+          salonRepository.getSalonSettings().then(
+                (Either<ApiException, SalonSettings> value) => value.fold(
+                  (ApiException l) {
+                    logger.e(
+                        'Error occurred while loading salon settings: ${l.message}');
+                  },
+                  (SalonSettings r) {
+                    salonSettings = r;
+                  },
+                ),
+              ),
+        ]);
       }
+
+      logger.i('SalonSettings: $salonSettings');
 
       appServices = AppServicesImplementation(
         cacheBase: cacheBase,
@@ -113,6 +141,7 @@ class _IntroViewState extends State<IntroView> {
         authSettings: authSettings,
         user: user,
         salon: salon,
+        salonSettings: salonSettings,
         // user: const User(
         //   id: '2',
         //   name: 'Test User',
@@ -255,9 +284,9 @@ class _IntroViewState extends State<IntroView> {
 
       // Register the setup helper if the user is a salon owner, and the setup is not completed.
       if (!(appServices.user?.isSpecialist ?? true) &&
-          (!appServices.appSettings.isSpecialistsCompleted ||
-              !appServices.appSettings.isServicesCompleted ||
-              !appServices.appSettings.isWorkingHoursCompleted)) {
+          ((salon?.specialists.isEmpty ?? true) ||
+              (salon?.weekDays.isEmpty ?? true) ||
+              (salon?.services.isEmpty ?? true))) {
         GetIt.I.registerSingleton<SetupSalonHelper>(
           SetupSalonHelperImpl(),
         );
@@ -423,7 +452,14 @@ class _IntroViewState extends State<IntroView> {
                     },
                   ),
                 ),
-              );
+              ).then((value) async {
+                // Update app settings to prevent showing the password sheet again.
+                await GetIt.I<AppServices>().updateAppSettings(
+                  appSettings.copyWith(
+                    isPasswordSheetShown: true,
+                  ),
+                );
+              });
             }
           },
         ),

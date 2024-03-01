@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'package:equatable/equatable.dart';
 import 'package:salon_template/data/models/period.dart';
+import 'package:salon_template/utilities/date_time_utils.dart';
 
 class WeekDay extends Equatable {
   final int index;
@@ -57,6 +58,20 @@ class WeekDay extends Equatable {
         ),
       );
 
+  /// Create instance of [WeekDay] from json string.
+  factory WeekDay.fromString({
+    required String dayName,
+    required List<dynamic> periods,
+  }) =>
+      WeekDay(
+        index: DateTimeUtilities.weekDays.indexOf(dayName),
+        name: dayName,
+        isOpen: true,
+        periods: periods
+            .map((dynamic e) => DateTimeUtilities.getPeriodFromString(e.toString()))
+            .toList(),
+      );
+
   String toJson() => jsonEncode(<String, Object>{
         'index': index,
         'name': name,
@@ -81,5 +96,4 @@ class WeekDay extends Equatable {
         periods,
         isOpen,
       ];
-
 }

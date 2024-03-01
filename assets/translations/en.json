@@ -683,5 +683,26 @@
   "login_short": "Log in",
   "enter_your_name": "Enter your name",
   "enter_your_salon_name": "Enter your salon name",
-  "logging_in": "Logging in..."
+  "logging_in": "Logging in...",
+
+  "beard_shaving": "Beard shaving",
+  "cheeks_wax": "Cheeks wax",
+  "detox_for_hair_and_scalp": "Detox for hair and scalp",
+  "dye_long_hair": "Dye - Long Hair",
+  "dye_med_hair": "Dye - medium hair",
+  "dye_short_hair": "Dye - short hair",
+  "face_mask": "Face mask",
+  "face_moroccan_soap": "Face Moroccan soap",
+  "face_scrub": "Face scrub",
+  "full_beard_dye": "Full beard dye",
+  "full_face_wax": "Full face wax",
+  "goatee_dye": "Goatee dye",
+  "hair_cutting": "Hair cutting",
+  "hair_cutting_with_a_razor": "Hair cutting with a razor",
+  "hair_cutting_with_machine": "Hair cutting with machine",
+  "hair_dry": "Hair dry",
+  "hair_trimmer": "Hair trimmer",
+  "mustache_dye": "Mustache dye",
+  "nose_patch": "Nose patch",
+  "straightening_hair_with_protein": "Straightening hair with protein"
 }

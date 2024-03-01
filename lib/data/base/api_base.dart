@@ -24,7 +24,7 @@ import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/global.dart';
 import 'package:sentry_flutter/sentry_flutter.dart';
 
-enum RequestMethod { post, get, delete, put }
+enum RequestMethod { post, get, delete, put, patch }
 
 class ApiBaseHelper {
   final Dio _dio = Dio(
@@ -61,7 +61,7 @@ class ApiBaseHelper {
       DioCacheInterceptor(
         options: CacheOptions(
           store: kIsWeb ? MemCacheStore() : HiveCacheStore(dir),
-          policy: CachePolicy.forceCache,
+          policy: CachePolicy.request,
         ),
       ),
     );
@@ -107,6 +107,7 @@ class ApiBaseHelper {
   /// POST request
   Future<Response<Map<String, dynamic>>> post({
     required String endpoint,
+    queryParameters,
     body,
   }) async {
     logger.d('Api Post, endpoint $endpoint\nbody: $body');
@@ -114,12 +115,28 @@ class ApiBaseHelper {
     final Response<Map<String, dynamic>> response = await _request(
       method: RequestMethod.post,
       endpoint: endpoint,
+      queryParams: queryParameters,
       data: body,
     );
 
     logger.i(response);
 
     return response;
+  }
+
+  /// PATCH request
+  Future<Response<Map<String, dynamic>>> patch({
+    required String endpoint,
+    queryParameters,
+    body,
+  }) async {
+    logger.d('Api Patch, endpoint $endpoint\nbody: $body');
+    return await _request(
+      method: RequestMethod.patch,
+      endpoint: endpoint,
+      queryParams: queryParameters,
+      data: body,
+    );
   }
 
   /// PUT request

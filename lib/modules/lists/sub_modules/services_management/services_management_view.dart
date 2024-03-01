@@ -26,6 +26,8 @@ import 'package:salon_template/global.dart';
 import 'package:salon_template/modules/lists/sub_modules/services_management/cubit/services_management_cubit.dart';
 import 'package:salon_template/routes/app_router.dart';
 import 'package:salon_template/widgets/CustomListTile.dart';
+import 'package:salon_template/widgets/reservation_purchase_shimmer_card.dart';
+import 'package:shimmer/shimmer.dart';
 
 @RoutePage()
 class ServicesManagementView extends StatefulWidget {
@@ -68,6 +70,24 @@ class _ServicesManagementViewState extends State<ServicesManagementView>
         child: child,
       );
 
+  Widget getShimmerBox({
+    double width = 80,
+    double height = 20,
+    BorderRadius radius = const BorderRadius.all(Radius.circular(6)),
+  }) =>
+      Shimmer.fromColors(
+        baseColor: kBlackColor,
+        highlightColor: Colors.white,
+        child: Container(
+          width: width,
+          height: height,
+          decoration: BoxDecoration(
+            color: kWhiteColor.withOpacity(0.04),
+            borderRadius: radius,
+          ),
+        ),
+      );
+
   @override
   Widget build(BuildContext context) {
     final ThemeData appTheme = context.appTheme;
@@ -77,7 +97,6 @@ class _ServicesManagementViewState extends State<ServicesManagementView>
     final AppServices appServices = GetIt.I<AppServices>();
     final UserPreferences userPreferences = appServices.userPreferences;
     final Salon salon = appServices.salon!;
-    final List<ServiceType> availableServiceTypes = appServices.stageServices;
     const EdgeInsets cardPadding =
         EdgeInsets.symmetric(vertical: 8, horizontal: 12);
     const EdgeInsetsGeometry horizontalPadding =
@@ -148,207 +167,210 @@ class _ServicesManagementViewState extends State<ServicesManagementView>
               userId: appServices.user!.id,
               isUserSpecialist: appServices.user?.isSpecialist ?? true,
             ),
-            serviceTypes: appServices.stageServices,
-            availableServiceTypes: availableServiceTypes,
-            selectedServices: <Service>[
-              Service(
-                serviceTypeId: 'serviceTypeId',
-                id: '1',
-                nameEn: 'service',
-                nameAr: 'خدمة',
-                price: 10,
-                orderCount: 1,
-                imgUrl:
-                    'https://img.freepik.com/premium-vector/barbershop-logo-design_304830-106.jpg?w=826',
-              ),
-              Service(
-                serviceTypeId: 'serviceTypeId1',
-                id: '2',
-                nameEn: 'service1',
-                nameAr: 'خدمة1',
-                price: 10,
-                orderCount: 1,
-              ),
-              Service(
-                serviceTypeId: 'serviceTypeId2',
-                id: '3',
-                nameEn: 'service2',
-                nameAr: 'خدمة2',
-                price: 10,
-                orderCount: 1,
-              ),
-              Service(
-                serviceTypeId: 'serviceTypeId3',
-                id: '4',
-                nameEn: 'service3',
-                nameAr: 'خدمة3',
-                price: 10,
-                orderCount: 1,
-              ),
-              Service(
-                serviceTypeId: 'serviceTypeId4',
-                id: '5',
-                nameEn: 'service4',
-                nameAr: 'خدمة4',
-                price: 10,
-                orderCount: 1,
-              ),
-              Service(
-                serviceTypeId: 'serviceTypeId5',
-                id: '6',
-                nameEn: 'service5',
-                nameAr: 'خدمة5',
-                price: 10,
-                orderCount: 1,
-              ),
-              Service(
-                serviceTypeId: 'serviceTypeId6',
-                id: '7',
-                nameEn: 'service6',
-                nameAr: 'خدمة6',
-                price: 10,
-                orderCount: 1,
-              ),
-            ],
-            selectedServicePackages: <ServicesPackage>[
-              ServicesPackage(
-                id: '1',
-                nameEn: 'Package1',
-                nameAr: 'باقة1',
-                price: 25,
-                orderCount: 1,
-                services: <Service>[
-                  Service(
-                    serviceTypeId: 'serviceTypeId',
-                    id: '1',
-                    nameEn: 'service',
-                    nameAr: 'خدمة',
-                    price: 10,
-                    orderCount: 1,
-                    imgUrl:
-                        'https://img.freepik.com/premium-vector/barbershop-logo-design_304830-106.jpg?w=826',
-                  ),
-                  Service(
-                    serviceTypeId: 'serviceTypeId1',
-                    id: '2',
-                    nameEn: 'service1',
-                    nameAr: 'خدمة1',
-                    price: 10,
-                    orderCount: 1,
-                  ),
-                  Service(
-                    serviceTypeId: 'serviceTypeId2',
-                    id: '3',
-                    nameEn: 'service2',
-                    nameAr: 'خدمة2',
-                    price: 10,
-                    orderCount: 1,
-                  ),
-                ],
-              ),
-              ServicesPackage(
-                id: '2',
-                nameEn: 'Package2',
-                nameAr: 'باقة2',
-                price: 25,
-                orderCount: 1,
-                services: <Service>[
-                  Service(
-                    serviceTypeId: 'serviceTypeId4',
-                    id: '4',
-                    nameEn: 'service4',
-                    nameAr: 'خدمة4',
-                    price: 10,
-                    orderCount: 1,
-                  ),
-                  Service(
-                    serviceTypeId: 'serviceTypeId5',
-                    id: '5',
-                    nameEn: 'service5',
-                    nameAr: 'خدمة5',
-                    price: 10,
-                    orderCount: 1,
-                  ),
-                  Service(
-                    serviceTypeId: 'serviceTypeId6',
-                    id: '6',
-                    nameEn: 'service6',
-                    nameAr: 'خدمة6',
-                    price: 10,
-                    orderCount: 1,
-                  ),
-                ],
-              ),
-              ServicesPackage(
-                id: '3',
-                nameEn: 'Package3',
-                nameAr: 'باقة3',
-                price: 25,
-                orderCount: 1,
-                services: <Service>[
-                  Service(
-                    serviceTypeId: 'serviceTypeId',
-                    id: '1',
-                    nameEn: 'service',
-                    nameAr: 'خدمة',
-                    price: 10,
-                    orderCount: 1,
-                    imgUrl:
-                        'https://img.freepik.com/premium-vector/barbershop-logo-design_304830-106.jpg?w=826',
-                  ),
-                  Service(
-                    serviceTypeId: 'serviceTypeId1',
-                    id: '2',
-                    nameEn: 'service1',
-                    nameAr: 'خدمة1',
-                    price: 10,
-                    orderCount: 1,
-                  ),
-                  Service(
-                    serviceTypeId: 'serviceTypeId2',
-                    id: '3',
-                    nameEn: 'service2',
-                    nameAr: 'خدمة2',
-                    price: 10,
-                    orderCount: 1,
-                  ),
-                ],
-              ),
-              ServicesPackage(
-                id: '4',
-                nameEn: 'Package4',
-                nameAr: 'باقة4',
-                price: 25,
-                orderCount: 1,
-                services: <Service>[
-                  Service(
-                    serviceTypeId: 'serviceTypeId4',
-                    id: '4',
-                    nameEn: 'service4',
-                    nameAr: 'خدمة4',
-                    price: 10,
-                    orderCount: 1,
-                  ),
-                  Service(
-                    serviceTypeId: 'serviceTypeId5',
-                    id: '5',
-                    nameEn: 'service5',
-                    nameAr: 'خدمة5',
-                    price: 10,
-                    orderCount: 1,
-                  ),
-                  Service(
-                    serviceTypeId: 'serviceTypeId6',
-                    id: '6',
-                    nameEn: 'service6',
-                    nameAr: 'خدمة6',
-                    price: 10,
-                    orderCount: 1,
-                  ),
-                ],
-              ),
-            ],
+            serviceTypes: <ServiceType>[],
+            availableServiceTypes: <ServiceType>[],
+            selectedServices: <Service>[],
+            selectedServicePackages: <ServicesPackage>[],
+            // selectedServices: <Service>[
+            //   Service(
+            //     serviceTypeId: 'serviceTypeId',
+            //     id: '1',
+            //     nameEn: 'service',
+            //     nameAr: 'خدمة',
+            //     price: 10,
+            //     orderCount: 1,
+            //     imgUrl:
+            //         'https://img.freepik.com/premium-vector/barbershop-logo-design_304830-106.jpg?w=826',
+            //   ),
+            //   Service(
+            //     serviceTypeId: 'serviceTypeId1',
+            //     id: '2',
+            //     nameEn: 'service1',
+            //     nameAr: 'خدمة1',
+            //     price: 10,
+            //     orderCount: 1,
+            //   ),
+            //   Service(
+            //     serviceTypeId: 'serviceTypeId2',
+            //     id: '3',
+            //     nameEn: 'service2',
+            //     nameAr: 'خدمة2',
+            //     price: 10,
+            //     orderCount: 1,
+            //   ),
+            //   Service(
+            //     serviceTypeId: 'serviceTypeId3',
+            //     id: '4',
+            //     nameEn: 'service3',
+            //     nameAr: 'خدمة3',
+            //     price: 10,
+            //     orderCount: 1,
+            //   ),
+            //   Service(
+            //     serviceTypeId: 'serviceTypeId4',
+            //     id: '5',
+            //     nameEn: 'service4',
+            //     nameAr: 'خدمة4',
+            //     price: 10,
+            //     orderCount: 1,
+            //   ),
+            //   Service(
+            //     serviceTypeId: 'serviceTypeId5',
+            //     id: '6',
+            //     nameEn: 'service5',
+            //     nameAr: 'خدمة5',
+            //     price: 10,
+            //     orderCount: 1,
+            //   ),
+            //   Service(
+            //     serviceTypeId: 'serviceTypeId6',
+            //     id: '7',
+            //     nameEn: 'service6',
+            //     nameAr: 'خدمة6',
+            //     price: 10,
+            //     orderCount: 1,
+            //   ),
+            // ],
+            // selectedServicePackages: <ServicesPackage>[
+            //   ServicesPackage(
+            //     id: '1',
+            //     nameEn: 'Package1',
+            //     nameAr: 'باقة1',
+            //     price: 25,
+            //     orderCount: 1,
+            //     services: <Service>[
+            //       Service(
+            //         serviceTypeId: 'serviceTypeId',
+            //         id: '1',
+            //         nameEn: 'service',
+            //         nameAr: 'خدمة',
+            //         price: 10,
+            //         orderCount: 1,
+            //         imgUrl:
+            //             'https://img.freepik.com/premium-vector/barbershop-logo-design_304830-106.jpg?w=826',
+            //       ),
+            //       Service(
+            //         serviceTypeId: 'serviceTypeId1',
+            //         id: '2',
+            //         nameEn: 'service1',
+            //         nameAr: 'خدمة1',
+            //         price: 10,
+            //         orderCount: 1,
+            //       ),
+            //       Service(
+            //         serviceTypeId: 'serviceTypeId2',
+            //         id: '3',
+            //         nameEn: 'service2',
+            //         nameAr: 'خدمة2',
+            //         price: 10,
+            //         orderCount: 1,
+            //       ),
+            //     ],
+            //   ),
+            //   ServicesPackage(
+            //     id: '2',
+            //     nameEn: 'Package2',
+            //     nameAr: 'باقة2',
+            //     price: 25,
+            //     orderCount: 1,
+            //     services: <Service>[
+            //       Service(
+            //         serviceTypeId: 'serviceTypeId4',
+            //         id: '4',
+            //         nameEn: 'service4',
+            //         nameAr: 'خدمة4',
+            //         price: 10,
+            //         orderCount: 1,
+            //       ),
+            //       Service(
+            //         serviceTypeId: 'serviceTypeId5',
+            //         id: '5',
+            //         nameEn: 'service5',
+            //         nameAr: 'خدمة5',
+            //         price: 10,
+            //         orderCount: 1,
+            //       ),
+            //       Service(
+            //         serviceTypeId: 'serviceTypeId6',
+            //         id: '6',
+            //         nameEn: 'service6',
+            //         nameAr: 'خدمة6',
+            //         price: 10,
+            //         orderCount: 1,
+            //       ),
+            //     ],
+            //   ),
+            //   ServicesPackage(
+            //     id: '3',
+            //     nameEn: 'Package3',
+            //     nameAr: 'باقة3',
+            //     price: 25,
+            //     orderCount: 1,
+            //     services: <Service>[
+            //       Service(
+            //         serviceTypeId: 'serviceTypeId',
+            //         id: '1',
+            //         nameEn: 'service',
+            //         nameAr: 'خدمة',
+            //         price: 10,
+            //         orderCount: 1,
+            //         imgUrl:
+            //             'https://img.freepik.com/premium-vector/barbershop-logo-design_304830-106.jpg?w=826',
+            //       ),
+            //       Service(
+            //         serviceTypeId: 'serviceTypeId1',
+            //         id: '2',
+            //         nameEn: 'service1',
+            //         nameAr: 'خدمة1',
+            //         price: 10,
+            //         orderCount: 1,
+            //       ),
+            //       Service(
+            //         serviceTypeId: 'serviceTypeId2',
+            //         id: '3',
+            //         nameEn: 'service2',
+            //         nameAr: 'خدمة2',
+            //         price: 10,
+            //         orderCount: 1,
+            //       ),
+            //     ],
+            //   ),
+            //   ServicesPackage(
+            //     id: '4',
+            //     nameEn: 'Package4',
+            //     nameAr: 'باقة4',
+            //     price: 25,
+            //     orderCount: 1,
+            //     services: <Service>[
+            //       Service(
+            //         serviceTypeId: 'serviceTypeId4',
+            //         id: '4',
+            //         nameEn: 'service4',
+            //         nameAr: 'خدمة4',
+            //         price: 10,
+            //         orderCount: 1,
+            //       ),
+            //       Service(
+            //         serviceTypeId: 'serviceTypeId5',
+            //         id: '5',
+            //         nameEn: 'service5',
+            //         nameAr: 'خدمة5',
+            //         price: 10,
+            //         orderCount: 1,
+            //       ),
+            //       Service(
+            //         serviceTypeId: 'serviceTypeId6',
+            //         id: '6',
+            //         nameEn: 'service6',
+            //         nameAr: 'خدمة6',
+            //         price: 10,
+            //         orderCount: 1,
+            //       ),
+            //     ],
+            //   ),
+            // ],
           );
+          cubit.init();
 
           tabController.animation!.addListener(() {
             if (tabController.animation != null) {
@@ -390,8 +412,25 @@ class _ServicesManagementViewState extends State<ServicesManagementView>
                 previous.moduleStatus != current.moduleStatus,
             builder: (BuildContext context, ServicesManagementState state) =>
                 state.moduleStatus.isLoading
-                    ? const Center(
-                        child: CircularProgressIndicator(),
+                    ? ListView.builder(
+                        itemCount: 10,
+                        itemBuilder: (BuildContext context, int index) =>
+                            CustomListTile(
+                          selectable: false,
+                          padding: cardPadding,
+                          title: getShimmerBox(),
+                          subTitle1: getShimmerBox(),
+                          trailingWidth: 60,
+                          trailingHeight: 40,
+                          leadingHeight: 80,
+                          leadingWidth: 80,
+                          leading: // Specialist image
+                              getShimmerBox(
+                            width: 80,
+                            height: 80,
+                            radius: BorderRadius.circular(200),
+                          ),
+                        ),
                       )
                     : Stack(
                         children: <Widget>[
@@ -536,7 +575,8 @@ class _ServicesManagementViewState extends State<ServicesManagementView>
                                                             appRouter.push(
                                                               ServiceEditingRoute(
                                                                 availableServiceTypes:
-                                                                    availableServiceTypes,
+                                                                    state
+                                                                        .availableServiceTypes,
                                                                 service:
                                                                     service,
                                                               ),
