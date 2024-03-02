@@ -14,6 +14,7 @@ import 'package:salon_template/data/models/auth_settings.dart';
 import 'package:salon_template/data/models/user.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
+import 'package:salon_template/global.dart';
 import 'package:salon_template/helper/auth_helper.dart';
 import 'package:salon_template/helper/bio_auth.dart';
 import 'package:salon_template/helper/custom_snack_bar.dart';
@@ -254,6 +255,7 @@ class _LoginViewState extends State<LoginView> {
                             await AuthHelper.startAuthProcess(
                               context: context,
                               user: userData,
+                              authSettings: authSettings,
                               onMoveToOTP: () async {
                                 final String? otpCode = await context
                                     .read<LoginCubit>()
@@ -276,6 +278,7 @@ class _LoginViewState extends State<LoginView> {
                                     ),
                                   );
                                 }
+                                context.read<LoginCubit>().endLoginProcess();
                               },
                               onSubmitForm: (String? password) async {
                                 if (password == null) {
@@ -296,9 +299,12 @@ class _LoginViewState extends State<LoginView> {
                                         context: context,
                                         password: password,
                                       );
+                                  context.read<LoginCubit>().endLoginProcess();
                                 }
                               },
                             );
+                          } else {
+                            context.read<LoginCubit>().endLoginProcess();
                           }
                         }
                       }

@@ -73,7 +73,9 @@ class _IntroViewState extends State<IntroView> {
       );
       final AuthSettings? authSettings = appSettingsCache.getAuthSettings;
       final User? activeUser = authSettings?.getActiveUser;
-      logger.i('AuthSettings: ${activeUser?.token}');
+      logger.i('AuthSettings: $authSettings');
+      logger.i('ActiveUser: $activeUser');
+
 
       if (authSettings != null) {
         if (!(activeUser?.token.isBlank ?? true)) {
@@ -107,14 +109,15 @@ class _IntroViewState extends State<IntroView> {
       SalonSettings? salonSettings;
 
       if (activeUser != null) {
-        await Future.wait(<Future<Null>>[
+        await Future.wait(<Future<bool>>[
           // Get user data & salon data
           userRepository.getCurrentUser().then(
                 (Either<ApiException, Map<String, dynamic>> value) => value
-                    .fold((ApiException l) => null, (Map<String, dynamic> r) {
+                    .fold((ApiException l) => false, (Map<String, dynamic> r) {
                   logger.i('User: $r\nSalon: $r');
                   user = r['user'];
                   salon = r['salon'];
+                  return true;
                 }),
               ),
 
@@ -124,16 +127,16 @@ class _IntroViewState extends State<IntroView> {
                   (ApiException l) {
                     logger.e(
                         'Error occurred while loading salon settings: ${l.message}');
+                    return false;
                   },
                   (SalonSettings r) {
                     salonSettings = r;
+                    return true;
                   },
                 ),
               ),
         ]);
       }
-
-      logger.i('SalonSettings: $salonSettings');
 
       appServices = AppServicesImplementation(
         cacheBase: cacheBase,

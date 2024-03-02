@@ -130,15 +130,52 @@ class AppServicesImplementation extends AppServices {
       salonId: '',
       isUserSpecialist: user.isSpecialist,
     );
+    final SalonRepository salonRepository = SalonRepository(
+      userId: user.id,
+      apiBaseHelper: GetIt.I<ApiBaseHelper>(),
+      salonId: '',
+      isUserSpecialist: user.isSpecialist,
+    );
+    //
+    // // Get user data & salon data
+    // await userRepository.getCurrentUser().then(
+    //       (Either<ApiException, Map<String, dynamic>> value) =>
+    //           value.fold((ApiException l) => null, (Map<String, dynamic> r) {
+    //         salon = r['salon'];
+    //         this.user = r['user'];
+    //       }),
+    //     );
 
-    // Get user data & salon data
-    await userRepository.getCurrentUser().then(
-          (Either<ApiException, Map<String, dynamic>> value) =>
-              value.fold((ApiException l) => null, (Map<String, dynamic> r) {
-            salon = r['salon'];
-            this.user = r['user'];
-          }),
-        );
+    await Future.wait(<Future<bool>>[
+      // Get user data & salon data
+      userRepository.getCurrentUser().then(
+            (Either<ApiException, Map<String, dynamic>> value) =>
+                value.fold((ApiException l) => false, (Map<String, dynamic> r) {
+              logger.i('User: $r\nSalon: $r');
+              this.user = r['user'];
+              salon = r['salon'];
+              return true;
+            }),
+          ),
+
+      // Get salon settings
+      salonRepository.getSalonSettings().then(
+            (Either<ApiException, SalonSettings> value) => value.fold(
+              (ApiException l) {
+                logger.e(
+                    'Error occurred while loading salon settings: ${l.message}');
+                return false;
+              },
+              (SalonSettings r) {
+                salonSettings = r;
+                return true;
+              },
+            ),
+          ),
+    ]);
+
+    // Update user token
+    this.user = this.user?.copyWith(token: user.token);
 
     if (authSettings == null) {
       // Create new auth settings
@@ -151,10 +188,10 @@ class AppServicesImplementation extends AppServices {
     } else {
       final Map<String, User> users =
           Map<String, User>.from(authSettings!.loggedUserData);
-      users[user.id ?? '1'] = user;
+      users[user.id ?? '1'] = this.user ?? user;
 
       final AuthSettings updatedAuthSettings = authSettings!.copyWith(
-        activeUserId: user.id,
+        activeUserId: this.user?.id,
         loggedUserData: users,
       );
 

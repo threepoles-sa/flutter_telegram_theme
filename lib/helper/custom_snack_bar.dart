@@ -30,6 +30,9 @@ final class CustomSnackBar {
     Color backgroundColor = kPrimaryColorBrighter,
     Color borderColor = kPrimaryColor,
     // Color messageColor = kBlackColor,
+    String? actionText,
+    Function? onPressed,
+    Color actionColor = kPrimaryColor,
   }) {
     GetSnackBar(
       context: context,
@@ -50,6 +53,23 @@ final class CustomSnackBar {
               ),
             ),
           ),
+
+          // Action button
+          if (actionText != null) ...<Widget>[
+            kHorizontalSpace,
+            GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: () {
+                onPressed?.call();
+              },
+              child: Text(
+                actionText,
+                style: context.textTheme.titleLarge?.copyWith(
+                  color: actionColor,
+                ),
+              ),
+            ),
+          ]
         ],
       ),
       snackPosition: snackPosition,
@@ -127,6 +147,9 @@ final class CustomSnackBar {
     required String message,
     Duration duration = const Duration(seconds: 3),
     SnackPosition? snackPosition,
+    String? actionText,
+    Function? onPressed,
+    Color actionColor = kPrimaryColor,
   }) =>
       show(
         context: context,
@@ -134,6 +157,9 @@ final class CustomSnackBar {
         backgroundColor: kOrangeColor100,
         borderColor: kOrangeColor,
         duration: duration,
+        actionText: actionText,
+        onPressed: onPressed,
+        actionColor: actionColor,
         icon: Image.asset(
           AppStrings.warningImage,
           width: 30,

@@ -173,7 +173,7 @@ class SwitchAccountView extends StatelessWidget {
                         final User user = state.users[index];
                         return GestureDetector(
                           behavior: HitTestBehavior.opaque,
-                          onTap: () async => await AuthHelper.startAuthProcess(
+                          onTap: () async => AuthHelper.startAuthProcess(
                             context: context,
                             user: user,
                             onMoveToOTP: () async {
@@ -254,7 +254,8 @@ class SwitchAccountView extends StatelessWidget {
                                     ),
 
                                     // Is quick login user?
-                                    if (authSettings?.quickLoginUserId == user.id)
+                                    if (authSettings?.quickLoginUserId ==
+                                        user.id)
                                       Positioned(
                                         top: 0,
                                         right: 0,

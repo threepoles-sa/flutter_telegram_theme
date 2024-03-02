@@ -707,5 +707,6 @@ abstract class  LocaleKeys {
   static const mustache_dye = 'mustache_dye';
   static const nose_patch = 'nose_patch';
   static const straightening_hair_with_protein = 'straightening_hair_with_protein';
+  static const go_to_settings = 'go_to_settings';
 
 }

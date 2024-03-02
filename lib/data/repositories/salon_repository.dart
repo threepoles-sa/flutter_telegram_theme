@@ -312,7 +312,6 @@ class SalonRepository extends AbstractRepository {
   /// Get [SalonSettings] data.
   Future<Either<ApiException, SalonSettings>> getSalonSettings() async {
     try {
-      logger.i('Start getSalonSettings');
       final Map<String, dynamic> response =
           await apiBaseHelper.get(Endpoints.settings).then(
                 (Response<Map<String, dynamic>> value) =>

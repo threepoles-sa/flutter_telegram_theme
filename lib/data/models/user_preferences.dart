@@ -100,10 +100,10 @@ class UserPreferences {
       };
 
   factory UserPreferences.fromMap(Map<String, dynamic> map) => UserPreferences(
-        language: map['language'] as String,
-        dateFormat: map['dateFormat'] as String,
-        timeFormat: map['timeFormat'] as String,
-        extraFontSize: map['extraFontSize'] as double,
+        language: map['language'] as String? ?? 'ar',
+        dateFormat: map['dateFormat'] as String? ?? kDefaultDateTimeFormat,
+        timeFormat: map['timeFormat'] as String? ?? kDefaultTimeFormat,
+        extraFontSize: map['extraFontSize'] as double? ?? 0,
         servicesOrderOption: map['servicesOrderOption'] == 'custom'
             ? ServicesOrderOption.custom
             : ServicesOrderOption.mostSelling,

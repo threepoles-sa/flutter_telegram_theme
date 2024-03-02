@@ -1,5 +1,3 @@
-import 'dart:convert';
-
 import 'package:collection/collection.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:salon_template/data/extensions/response_x.dart';
@@ -10,7 +8,6 @@ import 'package:salon_template/data/models/place_geometry.dart';
 import 'package:salon_template/data/models/salon.dart';
 import 'package:salon_template/data/models/user.dart';
 import 'package:salon_template/data/models/week_day.dart';
-import 'package:salon_template/data/repositories/error_handler/api_exceptions.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/global.dart';
 
@@ -134,8 +131,6 @@ class UserRepository extends AbstractRepository {
         /// The salon data is under the key 'data'.
         ///
         ///
-        logger.i('data: ${response['data']}');
-        logger.i('working hours: ${response['data']['attributes']}');
 
         final Map<String, dynamic> userAttributes =
             response['included'][0]['attributes'];
@@ -307,9 +302,6 @@ class UserRepository extends AbstractRepository {
               'avgTime': user.aveTime,
               'status': 'active',
               if (image != null) 'img': image,
-
-              // TODO: Delete this line after the backend is fixed
-              'password': '12345678',
             }),
           )
           .then(
@@ -438,14 +430,7 @@ class UserRepository extends AbstractRepository {
 
       if (response['data'] != null) {
         final Map<String, dynamic>? user =
-            (response['data'] as List<dynamic>).firstWhereOrNull((element) {
-                  logger.i(
-                    'Element: $element\nType: ${element.runtimeType}\phone: ${phone}',
-                  );
-                  logger.i(element['attributes']['phone']);
-                  return element['attributes']['phone'] == phone;
-                  return false;
-                }) ??
+            (response['data'] as List<dynamic>).firstWhereOrNull((element) => element['attributes']['phone'] == phone) ??
                 <String, dynamic>{};
 
         final Map<String, dynamic>? userAttributes = user?['attributes'];

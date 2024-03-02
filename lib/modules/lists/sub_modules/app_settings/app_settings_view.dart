@@ -1,7 +1,8 @@
+import 'package:app_settings/app_settings.dart' as os_settings;
 import 'package:auto_route/annotations.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/src/services/text_formatter.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
 import 'package:salon_template/constants/app_constants.dart';
@@ -9,7 +10,6 @@ import 'package:salon_template/data/base/api_base.dart';
 import 'package:salon_template/data/base/cache_base.dart';
 import 'package:salon_template/data/cache/app_settings_cache.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
-import 'package:salon_template/data/extensions/string_extension.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/models/app_settings.dart';
 import 'package:salon_template/data/models/app_settings_enumerate.dart';
@@ -20,8 +20,8 @@ import 'package:salon_template/data/models/user.dart';
 import 'package:salon_template/data/models/user_preferences.dart';
 import 'package:salon_template/data/repositories/salon_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
-import 'package:salon_template/global.dart';
 import 'package:salon_template/helper/bio_auth.dart';
+import 'package:salon_template/helper/custom_snack_bar.dart';
 import 'package:salon_template/helper/price_input_formatter.dart';
 import 'package:salon_template/modules/lists/sub_modules/app_settings/cubit/app_settings_cubit.dart';
 import 'package:salon_template/widgets/borderless_test_field/borderless_text_field.dart';
@@ -174,7 +174,7 @@ class AppSettingsView extends StatelessWidget {
                                     ],
                                     onChanged: (String value) => context
                                         .read<AppSettingsCubit>()
-                                        .updateTax(double.tryParse(value)??0),
+                                        .updateTax(double.tryParse(value) ?? 0),
                                     style: textTheme.bodyLarge?.copyWith(
                                       color: kDarkWhiteColor400,
                                     ),
@@ -391,33 +391,44 @@ class AppSettingsView extends StatelessWidget {
                                     final bool isDeviceSupported =
                                         await bioAuth.isDeviceSupported;
 
-                                    isDeviceSupported
-                                        ? await bioAuth
-                                            .isQuickLoginAuthEnabled()
-                                            .then(
-                                            (bool value) {
-                                              if (value) {
-                                                context
-                                                    .read<AppSettingsCubit>()
-                                                    .updateQuickLoginStatus(
-                                                      newValue,
-                                                    );
-                                              } else {
-                                                context.showWarningSnackBar(
-                                                  message: LocaleKeys
-                                                      .the_auth_process_was_not_completed
-                                                      .tr(),
+                                    if (isDeviceSupported) {
+                                      await bioAuth
+                                          .isQuickLoginAuthEnabled()
+                                          .then(
+                                        (bool value) {
+                                          if (value) {
+                                            context
+                                                .read<AppSettingsCubit>()
+                                                .updateQuickLoginStatus(
+                                                  newValue,
                                                 );
-                                              }
-                                            },
-                                          )
-                                        :
-                                        // If the device doesn't support the bio, show the snackbar.
-                                        context.showWarningSnackBar(
-                                            message: LocaleKeys
-                                                .your_device_not_enabled_locking_security
-                                                .tr(),
+                                          } else {
+                                            context.showWarningSnackBar(
+                                              message: LocaleKeys
+                                                  .the_auth_process_was_not_completed
+                                                  .tr(),
+                                            );
+                                          }
+                                        },
+                                      );
+                                    } else {
+                                      if(!context.mounted) return;
+
+                                      // If the device doesn't support the bio, show the snackbar.
+                                      CustomSnackBar.warning(
+                                        context,
+
+                                        message: LocaleKeys
+                                            .your_device_not_enabled_locking_security
+                                            .tr(),
+                                        actionText: LocaleKeys.enable.tr(),
+                                        onPressed: () {
+                                          os_settings.AppSettings.openAppSettings(
+                                            type: os_settings.AppSettingsType.lockAndPassword,
                                           );
+                                        },
+                                      );
+                                    }
                                   } else {
                                     // Directly update the status.
                                     context

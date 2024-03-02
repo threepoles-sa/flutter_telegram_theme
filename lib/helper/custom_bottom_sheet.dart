@@ -56,7 +56,7 @@ class CustomBottomSheet {
     const EdgeInsets sheetPadding =
         EdgeInsets.symmetric(horizontal: 15, vertical: 8);
 
-    return showModalBottomSheet(
+    return showModalBottomSheet<void>(
       isDismissible: isDismissible ?? true,
       backgroundColor: Colors.transparent,
       elevation: 0,

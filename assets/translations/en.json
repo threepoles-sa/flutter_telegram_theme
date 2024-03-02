@@ -649,6 +649,7 @@
   "the_auth_process_was_not_completed": "The authentication process was not completed",
   "quick_login_has_been_enabled_activated_by_another_account": "Quick login has been enabled by another account on the same device",
   "use_fingerprint_or_face_id_to_login": "Use fingerprint or face ID to log in",
+  "using_fingerprint": "Using fingerprint",
   "using_password": "Using password",
   "login_by_password": "Login by password",
   "add_password_to_your_account": "Add password to your account",
@@ -684,7 +685,6 @@
   "enter_your_name": "Enter your name",
   "enter_your_salon_name": "Enter your salon name",
   "logging_in": "Logging in...",
-
   "beard_shaving": "Beard shaving",
   "cheeks_wax": "Cheeks wax",
   "detox_for_hair_and_scalp": "Detox for hair and scalp",
@@ -704,5 +704,6 @@
   "hair_trimmer": "Hair trimmer",
   "mustache_dye": "Mustache dye",
   "nose_patch": "Nose patch",
-  "straightening_hair_with_protein": "Straightening hair with protein"
+  "straightening_hair_with_protein": "Straightening hair with protein",
+  "go_to_settings": "Go to settings"
 }

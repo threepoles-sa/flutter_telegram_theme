@@ -109,19 +109,15 @@ class AppSettingsCubit extends Cubit<AppSettingsState> {
             );
 
   void updateQuickLoginStatus(bool status) {
-    logger.i('Before: ${state.authSettings}');
-
-    final AuthSettings authSettings = AuthSettings.fromJson(
-      state.authSettings.toJson(),
-    );
-
-    authSettings.quickLoginUserId = status ? state.user.id : null;
-
-    logger.i('After: $authSettings');
+    final AuthSettings oldAuthSettings = state.authSettings;
 
     emit(
       state.copyWith(
-        authSettings: authSettings,
+        authSettings: AuthSettings(
+          quickLoginUserId: status ? state.user.id : null,
+          activeUserId: oldAuthSettings.activeUserId,
+          loggedUserData: oldAuthSettings.loggedUserData,
+        ),
       ),
     );
   }
