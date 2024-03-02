@@ -215,51 +215,51 @@ class AppSettingsView extends StatelessWidget {
                                       .updateAutoTaxCheckStatus(value),
                                 ),
                               ),
-                            ],
 
-                            // 1.5 Hide customer info input
-                            // ListTile(
-                            //   title: Text(
-                            //     LocaleKeys.hide_enter_customer_info.tr(),
-                            //     style: textTheme.bodyLarge,
-                            //   ),
-                            //   trailing: Switch(
-                            //     value: state.salon.disableCustomerInfoInput,
-                            //     onChanged: (bool value) {},
-                            //     // onChanged: (bool value) => context.read<AppSettingsCubit>().changeDisableCustomerInfoInput(value),
-                            //   ),
-                            // ),
+                              // 1.5 Hide customer info input
+                              // ListTile(
+                              //   title: Text(
+                              //     LocaleKeys.hide_enter_customer_info.tr(),
+                              //     style: textTheme.bodyLarge,
+                              //   ),
+                              //   trailing: Switch(
+                              //     value: state.salon.disableCustomerInfoInput,
+                              //     onChanged: (bool value) {},
+                              //     // onChanged: (bool value) => context.read<AppSettingsCubit>().changeDisableCustomerInfoInput(value),
+                              //   ),
+                              // ),
 
-                            // 1.6 Enable book without service
-                            getSettingItem(
-                              titleWidget: RichText(
-                                maxLines: 2,
-                                text: TextSpan(
-                                  text: LocaleKeys.enable_book_without_service
-                                      .tr(),
-                                  style: textTheme.bodyLarge,
-                                  children: <InlineSpan>[
-                                    WidgetSpan(
-                                      child: Padding(
-                                        padding: tooltipPadding,
-                                        child: CustomTooltip(
-                                          message: LocaleKeys
-                                              .ability_to_create_new_reservation_without_selecting_service
-                                              .tr(),
+                              // 1.6 Enable book without service
+                              getSettingItem(
+                                titleWidget: RichText(
+                                  maxLines: 2,
+                                  text: TextSpan(
+                                    text: LocaleKeys.enable_book_without_service
+                                        .tr(),
+                                    style: textTheme.bodyLarge,
+                                    children: <InlineSpan>[
+                                      WidgetSpan(
+                                        child: Padding(
+                                          padding: tooltipPadding,
+                                          child: CustomTooltip(
+                                            message: LocaleKeys
+                                                .ability_to_create_new_reservation_without_selecting_service
+                                                .tr(),
+                                          ),
                                         ),
                                       ),
-                                    ),
-                                  ],
+                                    ],
+                                  ),
+                                ),
+                                trailing: Switch(
+                                  value: state
+                                      .salonSettings.enableBookWithoutService,
+                                  onChanged: (bool value) => context
+                                      .read<AppSettingsCubit>()
+                                      .changeEnableBookWithoutService(value),
                                 ),
                               ),
-                              trailing: Switch(
-                                value: state
-                                    .salonSettings.enableBookWithoutService,
-                                onChanged: (bool value) => context
-                                    .read<AppSettingsCubit>()
-                                    .changeEnableBookWithoutService(value),
-                              ),
-                            ),
+                            ],
 
                             // 1.7 The way to order services
                             getSettingItem(
@@ -412,19 +412,20 @@ class AppSettingsView extends StatelessWidget {
                                         },
                                       );
                                     } else {
-                                      if(!context.mounted) return;
+                                      if (!context.mounted) return;
 
                                       // If the device doesn't support the bio, show the snackbar.
                                       CustomSnackBar.warning(
                                         context,
-
                                         message: LocaleKeys
                                             .your_device_not_enabled_locking_security
                                             .tr(),
                                         actionText: LocaleKeys.enable.tr(),
                                         onPressed: () {
-                                          os_settings.AppSettings.openAppSettings(
-                                            type: os_settings.AppSettingsType.lockAndPassword,
+                                          os_settings.AppSettings
+                                              .openAppSettings(
+                                            type: os_settings.AppSettingsType
+                                                .lockAndPassword,
                                           );
                                         },
                                       );
