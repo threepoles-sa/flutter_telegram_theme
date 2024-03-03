@@ -998,7 +998,7 @@ class ReservationManagementRoute extends PageRouteInfo<void> {
 /// [ServiceEditingView]
 class ServiceEditingRoute extends PageRouteInfo<ServiceEditingRouteArgs> {
   ServiceEditingRoute({
-    required List<ServiceType> availableServiceTypes,
+    required List<String> availableServiceTypes,
     Key? key,
     Service? service,
     List<PageRouteInfo>? children,
@@ -1025,7 +1025,7 @@ class ServiceEditingRouteArgs {
     this.service,
   });
 
-  final List<ServiceType> availableServiceTypes;
+  final List<String> availableServiceTypes;
 
   final Key? key;
 

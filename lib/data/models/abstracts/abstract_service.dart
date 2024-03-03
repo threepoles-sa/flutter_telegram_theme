@@ -1,6 +1,7 @@
 abstract class AbstractService {
   final String id;
-  String nameEn;
+
+  // String nameEn;
   String nameAr;
   double price;
   bool enabled;
@@ -12,7 +13,7 @@ abstract class AbstractService {
 
   AbstractService({
     required this.id,
-    required this.nameEn,
+    // required this.nameEn,
     required this.nameAr,
     required this.price,
     required this.orderCount,
@@ -23,13 +24,7 @@ abstract class AbstractService {
     this.description,
   });
 
-  String getName(String languageLocale) => languageLocale == 'ar'
-      ? nameAr.isNotEmpty
-          ? nameAr
-          : nameEn
-      : nameEn.isNotEmpty
-          ? nameEn
-          : nameAr;
+  String getName(String languageLocale) => nameAr;
 
   Map<String, dynamic> toMap();
 }

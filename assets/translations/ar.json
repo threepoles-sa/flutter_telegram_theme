@@ -233,8 +233,9 @@
   "there_are_crossed_time_slots": "هناك فترات زمنية متقاطعة بين المناوبات ، يرجى تحديد فترة زمنية لا تنتمي إلى وردية أخرى.",
   "there_is_work_shift_has_finish_time": "هناك وردية عمل تنتهي بوقت قبل وقت بدئها.",
   "new_service": "خدمة جديدة",
-  "new_services_group": "باقة خدمات جديدة",
-  "add_new_services_group": "إضافة باقة خدمات جديدة",
+  "new_services_package": "باقة خدمات جديدة",
+  "add_new_services_package": "إضافة باقة خدمات جديدة",
+  "edit_services_package": "تعديل باقة الخدمات",
   "enter_ar_package_name": "أدخل اسم الباقة باللغة العربية",
   "enter_en_package_name": "أدخل اسم الباقة باللغة الأنجليزية",
   "enter_total_group_services_price": "ادخل سعر الباقة",
@@ -633,7 +634,7 @@
   "confirm_password": "تأكيد كلمة المرور",
   "passwords_do_not_match": "كلمات المرور غير متطابقة",
   "confirm_by_otp": "تأكيد عبر رمز التحقق",
-  "add_service_manually": "إضافة خدمة يدويا",
+  "or_add_service_manually": "أو أضف الخدمة يدويا",
   "price_including_tax": "السعر شامل الضريبة",
   "coming_soon": "قادم قريبًا...",
   "the_tax_will_be_updated_automatically_depending_on_your_country": "سيتم تحديث الضريبة تلقائيًا اعتمادًا على بلدك",
@@ -685,7 +686,6 @@
   "enter_your_name": "أدخل اسمك",
   "enter_your_salon_name": "أدخل اسم صالونك",
   "logging_in": "جاري الدخول...",
-
   "beard_shaving": "حلاقة الذقن",
   "cheeks_wax": "شمع وجه - الخدين",
   "detox_for_hair_and_scalp": "ديتوكس الشعر وفروة الرأس",
@@ -706,5 +706,9 @@
   "mustache_dye": "صبغة الشنب",
   "nose_patch": "فرد الشعر بالبروتين",
   "straightening_hair_with_protein": "تقويس الشعر بالبروتين",
-  "go_to_settings": "الذهاب إلى الإعدادات"
+  "go_to_settings": "الذهاب إلى الإعدادات",
+  "service_name": "اسم الخدمة",
+  "enter_package_name": "أدخل اسم الباقة",
+  "enter_service_name": "أدخل اسم الخدمة",
+  "package_name": "اسم الباقة"
 }

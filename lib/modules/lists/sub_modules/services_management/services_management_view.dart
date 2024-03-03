@@ -167,208 +167,10 @@ class _ServicesManagementViewState extends State<ServicesManagementView>
               userId: appServices.user!.id,
               isUserSpecialist: appServices.user?.isSpecialist ?? true,
             ),
-            serviceTypes: <ServiceType>[],
-            availableServiceTypes: <ServiceType>[],
+            serviceTypes: <String>[],
+            availableServiceTypes: <String>[],
             selectedServices: <Service>[],
             selectedServicePackages: <ServicesPackage>[],
-            // selectedServices: <Service>[
-            //   Service(
-            //     serviceTypeId: 'serviceTypeId',
-            //     id: '1',
-            //     nameEn: 'service',
-            //     nameAr: 'خدمة',
-            //     price: 10,
-            //     orderCount: 1,
-            //     imgUrl:
-            //         'https://img.freepik.com/premium-vector/barbershop-logo-design_304830-106.jpg?w=826',
-            //   ),
-            //   Service(
-            //     serviceTypeId: 'serviceTypeId1',
-            //     id: '2',
-            //     nameEn: 'service1',
-            //     nameAr: 'خدمة1',
-            //     price: 10,
-            //     orderCount: 1,
-            //   ),
-            //   Service(
-            //     serviceTypeId: 'serviceTypeId2',
-            //     id: '3',
-            //     nameEn: 'service2',
-            //     nameAr: 'خدمة2',
-            //     price: 10,
-            //     orderCount: 1,
-            //   ),
-            //   Service(
-            //     serviceTypeId: 'serviceTypeId3',
-            //     id: '4',
-            //     nameEn: 'service3',
-            //     nameAr: 'خدمة3',
-            //     price: 10,
-            //     orderCount: 1,
-            //   ),
-            //   Service(
-            //     serviceTypeId: 'serviceTypeId4',
-            //     id: '5',
-            //     nameEn: 'service4',
-            //     nameAr: 'خدمة4',
-            //     price: 10,
-            //     orderCount: 1,
-            //   ),
-            //   Service(
-            //     serviceTypeId: 'serviceTypeId5',
-            //     id: '6',
-            //     nameEn: 'service5',
-            //     nameAr: 'خدمة5',
-            //     price: 10,
-            //     orderCount: 1,
-            //   ),
-            //   Service(
-            //     serviceTypeId: 'serviceTypeId6',
-            //     id: '7',
-            //     nameEn: 'service6',
-            //     nameAr: 'خدمة6',
-            //     price: 10,
-            //     orderCount: 1,
-            //   ),
-            // ],
-            // selectedServicePackages: <ServicesPackage>[
-            //   ServicesPackage(
-            //     id: '1',
-            //     nameEn: 'Package1',
-            //     nameAr: 'باقة1',
-            //     price: 25,
-            //     orderCount: 1,
-            //     services: <Service>[
-            //       Service(
-            //         serviceTypeId: 'serviceTypeId',
-            //         id: '1',
-            //         nameEn: 'service',
-            //         nameAr: 'خدمة',
-            //         price: 10,
-            //         orderCount: 1,
-            //         imgUrl:
-            //             'https://img.freepik.com/premium-vector/barbershop-logo-design_304830-106.jpg?w=826',
-            //       ),
-            //       Service(
-            //         serviceTypeId: 'serviceTypeId1',
-            //         id: '2',
-            //         nameEn: 'service1',
-            //         nameAr: 'خدمة1',
-            //         price: 10,
-            //         orderCount: 1,
-            //       ),
-            //       Service(
-            //         serviceTypeId: 'serviceTypeId2',
-            //         id: '3',
-            //         nameEn: 'service2',
-            //         nameAr: 'خدمة2',
-            //         price: 10,
-            //         orderCount: 1,
-            //       ),
-            //     ],
-            //   ),
-            //   ServicesPackage(
-            //     id: '2',
-            //     nameEn: 'Package2',
-            //     nameAr: 'باقة2',
-            //     price: 25,
-            //     orderCount: 1,
-            //     services: <Service>[
-            //       Service(
-            //         serviceTypeId: 'serviceTypeId4',
-            //         id: '4',
-            //         nameEn: 'service4',
-            //         nameAr: 'خدمة4',
-            //         price: 10,
-            //         orderCount: 1,
-            //       ),
-            //       Service(
-            //         serviceTypeId: 'serviceTypeId5',
-            //         id: '5',
-            //         nameEn: 'service5',
-            //         nameAr: 'خدمة5',
-            //         price: 10,
-            //         orderCount: 1,
-            //       ),
-            //       Service(
-            //         serviceTypeId: 'serviceTypeId6',
-            //         id: '6',
-            //         nameEn: 'service6',
-            //         nameAr: 'خدمة6',
-            //         price: 10,
-            //         orderCount: 1,
-            //       ),
-            //     ],
-            //   ),
-            //   ServicesPackage(
-            //     id: '3',
-            //     nameEn: 'Package3',
-            //     nameAr: 'باقة3',
-            //     price: 25,
-            //     orderCount: 1,
-            //     services: <Service>[
-            //       Service(
-            //         serviceTypeId: 'serviceTypeId',
-            //         id: '1',
-            //         nameEn: 'service',
-            //         nameAr: 'خدمة',
-            //         price: 10,
-            //         orderCount: 1,
-            //         imgUrl:
-            //             'https://img.freepik.com/premium-vector/barbershop-logo-design_304830-106.jpg?w=826',
-            //       ),
-            //       Service(
-            //         serviceTypeId: 'serviceTypeId1',
-            //         id: '2',
-            //         nameEn: 'service1',
-            //         nameAr: 'خدمة1',
-            //         price: 10,
-            //         orderCount: 1,
-            //       ),
-            //       Service(
-            //         serviceTypeId: 'serviceTypeId2',
-            //         id: '3',
-            //         nameEn: 'service2',
-            //         nameAr: 'خدمة2',
-            //         price: 10,
-            //         orderCount: 1,
-            //       ),
-            //     ],
-            //   ),
-            //   ServicesPackage(
-            //     id: '4',
-            //     nameEn: 'Package4',
-            //     nameAr: 'باقة4',
-            //     price: 25,
-            //     orderCount: 1,
-            //     services: <Service>[
-            //       Service(
-            //         serviceTypeId: 'serviceTypeId4',
-            //         id: '4',
-            //         nameEn: 'service4',
-            //         nameAr: 'خدمة4',
-            //         price: 10,
-            //         orderCount: 1,
-            //       ),
-            //       Service(
-            //         serviceTypeId: 'serviceTypeId5',
-            //         id: '5',
-            //         nameEn: 'service5',
-            //         nameAr: 'خدمة5',
-            //         price: 10,
-            //         orderCount: 1,
-            //       ),
-            //       Service(
-            //         serviceTypeId: 'serviceTypeId6',
-            //         id: '6',
-            //         nameEn: 'service6',
-            //         nameAr: 'خدمة6',
-            //         price: 10,
-            //         orderCount: 1,
-            //       ),
-            //     ],
-            //   ),
-            // ],
           );
           cubit.init();
 
@@ -628,6 +430,10 @@ class _ServicesManagementViewState extends State<ServicesManagementView>
                                                 LocaleKeys
                                                     .empty_service_package_message
                                                     .tr(),
+                                                style: textTheme.bodyLarge
+                                                    ?.copyWith(
+                                                  color: kGrayColor500,
+                                                ),
                                               ),
                                             ],
                                           ),
@@ -835,7 +641,7 @@ class _ServicesManagementViewState extends State<ServicesManagementView>
                                     child: Text(
                                       isServicesTab
                                           ? LocaleKeys.add_new_service.tr()
-                                          : LocaleKeys.add_new_services_group
+                                          : LocaleKeys.add_new_services_package
                                               .tr(),
                                       style: textTheme.titleMedium?.copyWith(
                                         color: kWhiteColor,

@@ -1100,7 +1100,10 @@ class NewReservationView extends StatelessWidget {
                               onPressed: () async {
                                 // Validate the form
                                 if (state.selectedSpecialistId == null ||
-                                    (state.selectedServices.isEmpty &&
+                                    ((appServices.salonSettings
+                                                ?.enableBookWithoutService ??
+                                            false) &&
+                                        state.selectedServices.isEmpty &&
                                         state.selectedServicesPackages
                                             .isEmpty) ||
                                     (state.isClintDataEnabled &&

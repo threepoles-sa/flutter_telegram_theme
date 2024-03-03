@@ -24,7 +24,7 @@ class ServiceEditingCubit extends Cubit<ServiceEditingState> {
     this._servicesRepository, {
     required bool isActive,
     Object? image,
-    ServiceType? serviceType,
+    String? serviceType,
     double? price,
   }) : super(
           ServiceEditingState(
@@ -37,7 +37,7 @@ class ServiceEditingCubit extends Cubit<ServiceEditingState> {
 
   void setImage(Object? image) => emit(state.copyWith(image: image));
 
-  void setServiceType(ServiceType serviceType) => emit(
+  void setServiceType(String serviceType) => emit(
         state.copyWith(serviceType: serviceType),
       );
 
@@ -68,14 +68,16 @@ class ServiceEditingCubit extends Cubit<ServiceEditingState> {
 
     // TODO: Implement the submit function.
     _servicesRepository
-        .createService(Service(
-          serviceTypeId: state.serviceType?.id ?? '',
-          id: 'id',
-          nameEn: state.serviceType?.enName ?? '',
-          nameAr: state.serviceType?.arName ?? '',
-          price: state.price ?? 0,
-          orderCount: 0,
-        ))
+        .createService(
+          Service(
+            id: 'id',
+            // serviceTypeId: state.serviceType?.id ?? '',
+            // nameEn: state.serviceType?.enName ?? '',
+            nameAr: state.serviceType ?? '',
+            price: state.price ?? 0,
+            orderCount: 0,
+          ),
+        )
         .then(
           (Either<ApiException, int> value) => value.fold((ApiException l) {
             CustomSnackBar.error(

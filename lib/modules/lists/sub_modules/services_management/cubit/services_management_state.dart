@@ -3,10 +3,10 @@ part of 'services_management_cubit.dart';
 class ServicesManagementState extends Equatable {
   final int tabIndex;
 
-  final List<ServiceType> serviceTypes;
+  final List<String> serviceTypes;
 
   /// The list of available service types not selected yet.
-  final List<ServiceType> availableServiceTypes;
+  final List<String> availableServiceTypes;
 
   final List<Service> selectedServices;
   final List<ServicesPackage> selectedServicePackages;
@@ -26,8 +26,8 @@ class ServicesManagementState extends Equatable {
 
   ServicesManagementState copyWith({
     int? tabIndex,
-    List<ServiceType>? serviceTypes,
-    List<ServiceType>? availableServiceTypes,
+    List<String>? serviceTypes,
+    List<String>? availableServiceTypes,
     List<Service>? selectedServices,
     List<ServicesPackage>? selectedServicePackages,
     RequestStatus? requestStatus,

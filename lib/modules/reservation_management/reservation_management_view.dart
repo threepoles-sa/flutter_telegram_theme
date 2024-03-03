@@ -68,7 +68,8 @@ class _ReservationManagementViewState extends State<ReservationManagementView> {
                       salon?.specialists.isNotEmpty ?? false,
                   isServicesCompleted: salon?.services.isNotEmpty ?? false,
                   isWorkingHoursCompleted: salon?.weekDays.isNotEmpty ?? false,
-                  onCompleteSetup: () => AutoTabsRouter.of(context).setActiveIndex(3),
+                  onCompleteSetup: () =>
+                      AutoTabsRouter.of(context).setActiveIndex(3),
                 );
           }
         }

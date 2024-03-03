@@ -231,9 +231,10 @@
   "add_new_specialist": "Add new specialist",
   "there_are_crossed_time_slots": "There are crossed time slots between work shifts, please select a time slot not belong to another shift.",
   "there_is_work_shift_has_finish_time": "There is a work shift that has a finish time before their start time.",
-  "new_services_group": "New services group",
+  "new_services_package": "New services package",
   "new_service": "New service",
-  "add_new_services_group": "Add new services group",
+  "add_new_services_package": "Add new services package",
+  "edit_services_package": "Edit services package",
   "enter_ar_package_name": "Enter the package name in Arabic",
   "enter_en_package_name": "Enter the package name in English",
   "enter_total_group_services_price": "Enter the package price",
@@ -633,7 +634,7 @@
   "confirm_password": "Confirm password",
   "passwords_do_not_match": "Passwords do not match",
   "confirm_by_otp": "Confirm by OTP",
-  "add_service_manually": "Add service manually",
+  "or_add_service_manually": "Or add service manually",
   "price_including_tax": "Price including tax",
   "coming_soon": "Coming soon...",
   "the_tax_will_be_updated_automatically_depending_on_your_country": "The tax will be updated automatically depending on your country",
@@ -705,5 +706,9 @@
   "mustache_dye": "Mustache dye",
   "nose_patch": "Nose patch",
   "straightening_hair_with_protein": "Straightening hair with protein",
-  "go_to_settings": "Go to settings"
+  "go_to_settings": "Go to settings",
+  "service_name": "Service name",
+  "enter_service_name": "Enter service name",
+  "enter_package_name": "Enter package name",
+  "package_name": "Package name"
 }

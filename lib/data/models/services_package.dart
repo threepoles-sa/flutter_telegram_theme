@@ -12,7 +12,7 @@ class ServicesPackage extends AbstractService with EquatableMixin {
     required super.id,
 
     /// The name of the [ServicesPackage] in English.
-    required super.nameEn,
+    // required super.nameEn,
 
     /// The name of the [ServicesPackage] in Arabic.
     required super.nameAr,
@@ -51,7 +51,7 @@ class ServicesPackage extends AbstractService with EquatableMixin {
   }) =>
       ServicesPackage(
         id: id ?? this.id,
-        nameEn: nameEn ?? this.nameEn,
+        // nameEn: nameEn ?? this.nameEn,
         nameAr: nameAr ?? this.nameAr,
         price: price ?? this.price,
         enabled: enabled ?? this.enabled,
@@ -73,7 +73,7 @@ class ServicesPackage extends AbstractService with EquatableMixin {
   @override
   Map<String, dynamic> toMap() => <String, dynamic>{
         'id': id,
-        'name_en': nameEn,
+        // 'name_en': nameEn,
         'name_ar': nameAr,
         'price': price,
         'enable': enabled,
@@ -89,7 +89,7 @@ class ServicesPackage extends AbstractService with EquatableMixin {
   ) =>
       ServicesPackage(
         id: map['id'] ?? '',
-        nameEn: map['name_en'] ?? '',
+        // nameEn: map['name_en'] ?? '',
         nameAr: map['name_ar'] ?? '',
         price: map['price'].toDouble() ?? 0.0,
         enabled: map['enable'] ?? true,
@@ -103,13 +103,13 @@ class ServicesPackage extends AbstractService with EquatableMixin {
 
   @override
   String toString() =>
-      'ServicesGroup{id: $id, nameEn: $nameEn, nameAr: $nameAr, price: $price, enabled: $enabled, deleted: $deleted, orderCount: $orderCount, order: $order, services: $services, imgUrl: $imgUrl}';
+      'ServicesGroup{id: $id, nameAr: $nameAr, price: $price, enabled: $enabled, deleted: $deleted, orderCount: $orderCount, order: $order, services: $services, imgUrl: $imgUrl}';
 
   @override
   List<Object?> get props => <Object?>[
         id,
         nameAr,
-        nameEn,
+        // nameEn,
         price,
         enabled,
         services,

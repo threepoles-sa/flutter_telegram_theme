@@ -9,31 +9,7 @@ part 'auth_settings.g.dart';
 @unfreezed
 class AuthSettings with _$AuthSettings {
   factory AuthSettings({
-    // /// The user who enabled the quick login feature on the device.
-    // required bool isMainAccountLogged,
-    //
-    // /// Is the device owner a specialist.
-    // required bool isMainAccountSpecialist,
-    // String? mainSalonId,
-    // String? mainUserId,
-    //
-    // /// The user who switched to his account.
-    // String? switchedAccountId,
-    // @Default(true) bool isUserSpecialist,
-    //
-    // /// Quick login user id.
-
-    //
-    // /// Is there any account logged either a main account or a switched account.
-    // @Default(false) bool isOtherAccountsLogged,
-    //
-    // /// Is the quick login feature enabled on this device.
-    // @Default(false) bool isQuickLoginEnable,
-    //
-    // /// User token.
-    // /// key: user id, value: user token.
-    // Map<String, String>? userTokens,
-
+    // TODO: Save only one user data in the device.
     /// The user who logged in to the device.
     /// key: user id, value: user data.
     @Default(<String, User>{}) Map<String, User> loggedUserData,

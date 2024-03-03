@@ -827,7 +827,7 @@ class AccountInformationView extends StatelessWidget {
                               CustomBottomSheet.show(
                                 context,
                                 title: LocaleKeys.change_password.tr(),
-                                height: user.hasPassword? 300 : 370,
+                                height: user.hasPassword ? 300 : 370,
                                 widget: Center(
                                   child: StatefulBuilder(
                                     builder: (BuildContext context, setState) =>

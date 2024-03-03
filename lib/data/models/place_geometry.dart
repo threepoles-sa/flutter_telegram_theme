@@ -56,15 +56,15 @@ class PlaceGeometry with _$PlaceGeometry {
         latitude: 0.0,
         longitude: 0.0,
       );
-    }else {
+    } else {
       return PlaceGeometry(
-      latitude: double.parse(placeGeometryList[0]),
-      longitude: double.parse(placeGeometryList[1]),
-      geohash: placeGeometryList[2],
-      address: placeGeometryList[3],
-      countryCode: placeGeometryList[4],
-      cityCode: placeGeometryList[5],
-    );
+        latitude: double.parse(placeGeometryList[0]),
+        longitude: double.parse(placeGeometryList[1]),
+        geohash: placeGeometryList[2],
+        address: placeGeometryList[3],
+        countryCode: placeGeometryList[4],
+        cityCode: placeGeometryList[5],
+      );
     }
   }
 

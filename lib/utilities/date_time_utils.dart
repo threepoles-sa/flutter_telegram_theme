@@ -194,7 +194,6 @@ final class DateTimeUtilities {
     );
   }
 
-
   /// Returns the month name based on the given locale and month string
   static String? getMonthName({
     required String languageCode,

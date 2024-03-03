@@ -235,8 +235,9 @@ abstract class  LocaleKeys {
   static const there_are_crossed_time_slots = 'there_are_crossed_time_slots';
   static const there_is_work_shift_has_finish_time = 'there_is_work_shift_has_finish_time';
   static const new_service = 'new_service';
-  static const new_services_group = 'new_services_group';
-  static const add_new_services_group = 'add_new_services_group';
+  static const new_services_package = 'new_services_package';
+  static const add_new_services_package = 'add_new_services_package';
+  static const edit_services_package = 'edit_services_package';
   static const enter_ar_package_name = 'enter_ar_package_name';
   static const enter_en_package_name = 'enter_en_package_name';
   static const enter_total_group_services_price = 'enter_total_group_services_price';
@@ -635,7 +636,7 @@ abstract class  LocaleKeys {
   static const confirm_password = 'confirm_password';
   static const passwords_do_not_match = 'passwords_do_not_match';
   static const confirm_by_otp = 'confirm_by_otp';
-  static const add_service_manually = 'add_service_manually';
+  static const or_add_service_manually = 'or_add_service_manually';
   static const price_including_tax = 'price_including_tax';
   static const coming_soon = 'coming_soon';
   static const the_tax_will_be_updated_automatically_depending_on_your_country = 'the_tax_will_be_updated_automatically_depending_on_your_country';
@@ -708,5 +709,9 @@ abstract class  LocaleKeys {
   static const nose_patch = 'nose_patch';
   static const straightening_hair_with_protein = 'straightening_hair_with_protein';
   static const go_to_settings = 'go_to_settings';
+  static const service_name = 'service_name';
+  static const enter_package_name = 'enter_package_name';
+  static const enter_service_name = 'enter_service_name';
+  static const package_name = 'package_name';
 
 }

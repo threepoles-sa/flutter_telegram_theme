@@ -20,55 +20,11 @@ AuthSettings _$AuthSettingsFromJson(Map<String, dynamic> json) {
 
 /// @nodoc
 mixin _$AuthSettings {
-// /// The user who enabled the quick login feature on the device.
-// required bool isMainAccountLogged,
-//
-// /// Is the device owner a specialist.
-// required bool isMainAccountSpecialist,
-// String? mainSalonId,
-// String? mainUserId,
-//
-// /// The user who switched to his account.
-// String? switchedAccountId,
-// @Default(true) bool isUserSpecialist,
-//
-// /// Quick login user id.
-//
-// /// Is there any account logged either a main account or a switched account.
-// @Default(false) bool isOtherAccountsLogged,
-//
-// /// Is the quick login feature enabled on this device.
-// @Default(false) bool isQuickLoginEnable,
-//
-// /// User token.
-// /// key: user id, value: user token.
-// Map<String, String>? userTokens,
+// TODO: Save only one user data in the device.
   /// The user who logged in to the device.
   /// key: user id, value: user data.
   Map<String, User> get loggedUserData =>
-      throw _privateConstructorUsedError; // /// The user who enabled the quick login feature on the device.
-// required bool isMainAccountLogged,
-//
-// /// Is the device owner a specialist.
-// required bool isMainAccountSpecialist,
-// String? mainSalonId,
-// String? mainUserId,
-//
-// /// The user who switched to his account.
-// String? switchedAccountId,
-// @Default(true) bool isUserSpecialist,
-//
-// /// Quick login user id.
-//
-// /// Is there any account logged either a main account or a switched account.
-// @Default(false) bool isOtherAccountsLogged,
-//
-// /// Is the quick login feature enabled on this device.
-// @Default(false) bool isQuickLoginEnable,
-//
-// /// User token.
-// /// key: user id, value: user token.
-// Map<String, String>? userTokens,
+      throw _privateConstructorUsedError; // TODO: Save only one user data in the device.
   /// The user who logged in to the device.
   /// key: user id, value: user data.
   set loggedUserData(Map<String, User> value) =>
@@ -196,29 +152,7 @@ class _$AuthSettingsImpl extends _AuthSettings {
   factory _$AuthSettingsImpl.fromJson(Map<String, dynamic> json) =>
       _$$AuthSettingsImplFromJson(json);
 
-// /// The user who enabled the quick login feature on the device.
-// required bool isMainAccountLogged,
-//
-// /// Is the device owner a specialist.
-// required bool isMainAccountSpecialist,
-// String? mainSalonId,
-// String? mainUserId,
-//
-// /// The user who switched to his account.
-// String? switchedAccountId,
-// @Default(true) bool isUserSpecialist,
-//
-// /// Quick login user id.
-//
-// /// Is there any account logged either a main account or a switched account.
-// @Default(false) bool isOtherAccountsLogged,
-//
-// /// Is the quick login feature enabled on this device.
-// @Default(false) bool isQuickLoginEnable,
-//
-// /// User token.
-// /// key: user id, value: user token.
-// Map<String, String>? userTokens,
+// TODO: Save only one user data in the device.
   /// The user who logged in to the device.
   /// key: user id, value: user data.
   @override
@@ -262,55 +196,11 @@ abstract class _AuthSettings extends AuthSettings {
   factory _AuthSettings.fromJson(Map<String, dynamic> json) =
       _$AuthSettingsImpl.fromJson;
 
-  @override // /// The user who enabled the quick login feature on the device.
-// required bool isMainAccountLogged,
-//
-// /// Is the device owner a specialist.
-// required bool isMainAccountSpecialist,
-// String? mainSalonId,
-// String? mainUserId,
-//
-// /// The user who switched to his account.
-// String? switchedAccountId,
-// @Default(true) bool isUserSpecialist,
-//
-// /// Quick login user id.
-//
-// /// Is there any account logged either a main account or a switched account.
-// @Default(false) bool isOtherAccountsLogged,
-//
-// /// Is the quick login feature enabled on this device.
-// @Default(false) bool isQuickLoginEnable,
-//
-// /// User token.
-// /// key: user id, value: user token.
-// Map<String, String>? userTokens,
+  @override // TODO: Save only one user data in the device.
   /// The user who logged in to the device.
   /// key: user id, value: user data.
   Map<String, User>
-      get loggedUserData; // /// The user who enabled the quick login feature on the device.
-// required bool isMainAccountLogged,
-//
-// /// Is the device owner a specialist.
-// required bool isMainAccountSpecialist,
-// String? mainSalonId,
-// String? mainUserId,
-//
-// /// The user who switched to his account.
-// String? switchedAccountId,
-// @Default(true) bool isUserSpecialist,
-//
-// /// Quick login user id.
-//
-// /// Is there any account logged either a main account or a switched account.
-// @Default(false) bool isOtherAccountsLogged,
-//
-// /// Is the quick login feature enabled on this device.
-// @Default(false) bool isQuickLoginEnable,
-//
-// /// User token.
-// /// key: user id, value: user token.
-// Map<String, String>? userTokens,
+      get loggedUserData; // TODO: Save only one user data in the device.
   /// The user who logged in to the device.
   /// key: user id, value: user data.
   set loggedUserData(Map<String, User> value);

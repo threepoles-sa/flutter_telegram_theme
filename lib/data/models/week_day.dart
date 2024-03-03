@@ -68,7 +68,8 @@ class WeekDay extends Equatable {
         name: dayName,
         isOpen: true,
         periods: periods
-            .map((dynamic e) => DateTimeUtilities.getPeriodFromString(e.toString()))
+            .map((dynamic e) =>
+                DateTimeUtilities.getPeriodFromString(e.toString()))
             .toList(),
       );
 

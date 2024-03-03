@@ -13,7 +13,6 @@ class AccountInformationState extends Equatable {
   /// Is the identifier of the currently focused node.
   final String? currentFocusNode;
 
-
   const AccountInformationState({
     this.requestStatus = RequestStatus.initial,
     this.image,
@@ -22,7 +21,7 @@ class AccountInformationState extends Equatable {
     this.placeGeometry,
     this.isPasswordObscure = true,
     this.currentFocusNode,
-  }) ;
+  });
 
   AccountInformationState copyWith({
     RequestStatus? requestStatus,

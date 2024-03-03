@@ -27,8 +27,8 @@ class ServicesManagementCubit extends Cubit<ServicesManagementState> {
     required this.appServices,
     required this.servicesRepository,
     required this.appSettingsCache,
-    required List<ServiceType> serviceTypes,
-    required List<ServiceType> availableServiceTypes,
+    required List<String> serviceTypes,
+    required List<String> availableServiceTypes,
     required List<Service> selectedServices,
     required List<ServicesPackage> selectedServicePackages,
   }) : super(
@@ -44,30 +44,24 @@ class ServicesManagementCubit extends Cubit<ServicesManagementState> {
     await getAllServices();
 
     // Create services types list after fetching the services from the server.
-    final List<ServiceType> allServicesTypes = state.selectedServices
+    final List<String> allServicesTypes = state.selectedServices
         .mapIndexed(
-          (int index, Service service) => ServiceType(
-            arName: service.nameAr,
-            enName: service.nameEn,
-          ),
+          (int index, Service service) => service.nameAr,
         )
         .toList();
 
     // Add local service types to the list, if not already added.
     for (final String serviceTypeKey in AppStrings.servicesTypes) {
-      final ServiceType serviceType = ServiceType(
-        arName: AppStrings.arServicesType[serviceTypeKey],
-        enName: AppStrings.enServicesType[serviceTypeKey],
-      );
+      final String? serviceType = AppStrings.arServicesType[serviceTypeKey];
 
-      if (!allServicesTypes.contains(serviceType)) {
+      if ((!allServicesTypes.contains(serviceType)) && (serviceType != null)) {
         allServicesTypes.add(serviceType);
       }
     }
 
     // Add service types that not selected yet to the available service types list.
-    final List<ServiceType> availableServiceTypes = <ServiceType>[];
-    for (final ServiceType serviceType in allServicesTypes) {
+    final List<String> availableServiceTypes = <String>[];
+    for (final String serviceType in allServicesTypes) {
       if (!state.serviceTypes.contains(serviceType)) {
         availableServiceTypes.add(serviceType);
       }

@@ -244,8 +244,7 @@ class SpecialistsManagementView extends StatelessWidget {
                                               kSliverChildBuilderDelegateOptionsRGL,
                                           verticalGridMargin:
                                               kVerticalGridMargin,
-                                          horizontalGridMargin:
-                                              5,
+                                          horizontalGridMargin: 5,
                                           children: List<Widget>.generate(
                                               state.specialists.length,
                                               (int index) {

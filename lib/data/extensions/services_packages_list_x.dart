@@ -90,8 +90,7 @@ extension ServicesPackagesX on List<ServicesPackage> {
     final List<ServicesPackage> output = <ServicesPackage>[];
 
     for (ServicesPackage service in this) {
-      if (service.nameEn.toLowerCase().contains(query.toLowerCase()) ||
-          service.nameAr.contains(query)) {
+      if (service.nameAr.contains(query)) {
         output.add(service);
       }
     }

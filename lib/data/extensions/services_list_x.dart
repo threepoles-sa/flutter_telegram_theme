@@ -91,10 +91,10 @@ extension ServicesListX on List<Service> {
   List<Service> search(String query) => query.isEmpty
       ? this
       : where((Service service) {
-          final String name = service.nameEn.toLowerCase();
-          final String nameAr = service.nameAr.toLowerCase();
+          final String name = service.nameAr.toLowerCase();
+          // final String nameAr = service.nameAr.toLowerCase();
           final String queryLower = query.toLowerCase();
 
-          return name.contains(queryLower) || nameAr.contains(queryLower);
+          return name.contains(queryLower);
         }).toList();
 }

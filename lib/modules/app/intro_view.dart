@@ -76,7 +76,6 @@ class _IntroViewState extends State<IntroView> {
       logger.i('AuthSettings: $authSettings');
       logger.i('ActiveUser: $activeUser');
 
-
       if (authSettings != null) {
         if (!(activeUser?.token.isBlank ?? true)) {
           apiBaseHelper.updateToken(activeUser?.token ?? '');

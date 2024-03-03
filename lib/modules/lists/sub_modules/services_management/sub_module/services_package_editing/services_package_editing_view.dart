@@ -154,9 +154,9 @@ class ServicesPackageEditingView extends StatelessWidget {
     final TextEditingController arNameController = TextEditingController(
       text: servicesPackage?.nameAr,
     );
-    final TextEditingController enNameController = TextEditingController(
-      text: servicesPackage?.nameEn,
-    );
+    // final TextEditingController enNameController = TextEditingController(
+    //   text: servicesPackage?.nameEn,
+    // );
 
     final TextStyle? tableBodyTextStyle = textTheme.titleMedium?.copyWith(
       color: kDarkWhiteColor500,
@@ -172,8 +172,8 @@ class ServicesPackageEditingView extends StatelessWidget {
         appBar: AppBar(
           title: Text(
             isNewServicesPackage
-                ? LocaleKeys.adding_new_service.tr()
-                : LocaleKeys.edit_service.tr(),
+                ? LocaleKeys.add_new_services_package.tr()
+                : LocaleKeys.edit_services_package.tr(),
           ),
         ),
         body: Padding(
@@ -181,7 +181,7 @@ class ServicesPackageEditingView extends StatelessWidget {
           child: BlocProvider<ServicesPackageEditingCubit>(
             create: (BuildContext context) => ServicesPackageEditingCubit(
               arName: servicesPackage?.nameAr,
-              enName: servicesPackage?.nameEn,
+              // enName: servicesPackage?.nameEn,
               image: servicesPackage?.imgUrl,
               services: servicesPackage?.services,
               price: servicesPackage?.price,
@@ -307,7 +307,7 @@ class ServicesPackageEditingView extends StatelessWidget {
                               ),
                               labelWidget: RichText(
                                 text: TextSpan(
-                                  text: LocaleKeys.enter_ar_package_name.tr(),
+                                  text: LocaleKeys.package_name.tr(),
                                   style: textTheme.bodyLarge?.copyWith(
                                     color: kDarkWhiteColor400,
                                   ),
@@ -341,10 +341,10 @@ class ServicesPackageEditingView extends StatelessWidget {
                                     )
                                   : null,
                               validator: (String? value) =>
-                                  enNameController.text.isEmpty
+                                  arNameController.text.isEmpty
                                       ? FormValidator.required(
                                           value,
-                                          LocaleKeys.enter_ar_package_name.tr(),
+                                          LocaleKeys.enter_package_name.tr(),
                                         )
                                       : null,
                             ),
@@ -352,75 +352,75 @@ class ServicesPackageEditingView extends StatelessWidget {
                         ),
 
                         // 3- Service name in English
-                        Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 8.0),
-                          child: BlocBuilder<ServicesPackageEditingCubit,
-                              ServicesPackageEditingState>(
-                            buildWhen: (
-                              ServicesPackageEditingState previous,
-                              ServicesPackageEditingState current,
-                            ) =>
-                                previous.enName != current.enName,
-                            builder: (
-                              BuildContext context,
-                              ServicesPackageEditingState state,
-                            ) =>
-                                BorderlessTextField(
-                              controller: enNameController,
-                              textInputAction: TextInputAction.next,
-                              focusNode: enNameFocusNode,
-                              onEditingComplete: () => openServicesPicker(
-                                context: context,
-                                state: state,
-                                onCompleted: () => FocusScope.of(context)
-                                    .requestFocus(priceFocusNode),
-                              ),
-                              style: textTheme.titleMedium?.copyWith(
-                                fontWeight: FontWeight.w400,
-                              ),
-                              labelWidget: RichText(
-                                text: TextSpan(
-                                  text: LocaleKeys.enter_en_package_name.tr(),
-                                  style: textTheme.bodyLarge?.copyWith(
-                                    color: kDarkWhiteColor400,
-                                  ),
-                                  children: <TextSpan>[
-                                    TextSpan(
-                                      text: ' *',
-                                      style: textTheme.titleMedium?.copyWith(
-                                        color: kRedColor,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                              onChanged: (String value) => context
-                                  .read<ServicesPackageEditingCubit>()
-                                  .setEnName(value),
-                              suffixWidget: enNameController.text.isNotEmpty
-                                  ? GestureDetector(
-                                      onTap: () {
-                                        enNameController.clear();
-                                        context
-                                            .read<ServicesPackageEditingCubit>()
-                                            .setEnName('');
-                                      },
-                                      child: const Icon(
-                                        Icons.close,
-                                        color: kBlackColor,
-                                      ),
-                                    )
-                                  : null,
-                              validator: (String? value) =>
-                                  arNameController.text.isEmpty
-                                      ? FormValidator.required(
-                                          value,
-                                          LocaleKeys.enter_en_package_name.tr(),
-                                        )
-                                      : null,
-                            ),
-                          ),
-                        ),
+                        // Padding(
+                        //   padding: const EdgeInsets.symmetric(vertical: 8.0),
+                        //   child: BlocBuilder<ServicesPackageEditingCubit,
+                        //       ServicesPackageEditingState>(
+                        //     buildWhen: (
+                        //       ServicesPackageEditingState previous,
+                        //       ServicesPackageEditingState current,
+                        //     ) =>
+                        //         previous.enName != current.enName,
+                        //     builder: (
+                        //       BuildContext context,
+                        //       ServicesPackageEditingState state,
+                        //     ) =>
+                        //         BorderlessTextField(
+                        //       controller: enNameController,
+                        //       textInputAction: TextInputAction.next,
+                        //       focusNode: enNameFocusNode,
+                        //       onEditingComplete: () => openServicesPicker(
+                        //         context: context,
+                        //         state: state,
+                        //         onCompleted: () => FocusScope.of(context)
+                        //             .requestFocus(priceFocusNode),
+                        //       ),
+                        //       style: textTheme.titleMedium?.copyWith(
+                        //         fontWeight: FontWeight.w400,
+                        //       ),
+                        //       labelWidget: RichText(
+                        //         text: TextSpan(
+                        //           text: LocaleKeys.enter_en_package_name.tr(),
+                        //           style: textTheme.bodyLarge?.copyWith(
+                        //             color: kDarkWhiteColor400,
+                        //           ),
+                        //           children: <TextSpan>[
+                        //             TextSpan(
+                        //               text: ' *',
+                        //               style: textTheme.titleMedium?.copyWith(
+                        //                 color: kRedColor,
+                        //               ),
+                        //             ),
+                        //           ],
+                        //         ),
+                        //       ),
+                        //       onChanged: (String value) => context
+                        //           .read<ServicesPackageEditingCubit>()
+                        //           .setEnName(value),
+                        //       suffixWidget: enNameController.text.isNotEmpty
+                        //           ? GestureDetector(
+                        //               onTap: () {
+                        //                 enNameController.clear();
+                        //                 context
+                        //                     .read<ServicesPackageEditingCubit>()
+                        //                     .setEnName('');
+                        //               },
+                        //               child: const Icon(
+                        //                 Icons.close,
+                        //                 color: kBlackColor,
+                        //               ),
+                        //             )
+                        //           : null,
+                        //       validator: (String? value) =>
+                        //           arNameController.text.isEmpty
+                        //               ? FormValidator.required(
+                        //                   value,
+                        //                   LocaleKeys.enter_en_package_name.tr(),
+                        //                 )
+                        //               : null,
+                        //     ),
+                        //   ),
+                        // ),
 
                         // 4- Selected service
                         Padding(

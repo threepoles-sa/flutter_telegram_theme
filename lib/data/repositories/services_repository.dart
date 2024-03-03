@@ -24,7 +24,7 @@ class ServicesRepository extends AbstractRepository {
           .post(
             endpoint: servicesEndpoint,
             body: FormData.fromMap({
-              'name_en': service.nameEn,
+              // 'name_en': service.nameEn,
               'name_ar': service.nameAr,
               'salon_id': salonId,
               'price': service.price,

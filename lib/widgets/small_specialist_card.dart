@@ -96,8 +96,8 @@ class SmallSpecialistCard extends StatelessWidget {
                   padding: const EdgeInsets.only(top: 6),
                   child: AutoSizeText(
                     specialist.name ?? '',
-                    style:
-                        context.textTheme.titleSmall?.copyWith(color: kGrayColor),
+                    style: context.textTheme.titleSmall
+                        ?.copyWith(color: kGrayColor),
                     maxLines: 2,
                     textAlign: TextAlign.center,
                   ),
