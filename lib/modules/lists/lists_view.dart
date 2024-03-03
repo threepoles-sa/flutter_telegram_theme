@@ -94,19 +94,23 @@ class ListsView extends StatelessWidget {
     if (GetIt.I.isRegistered<SetupSalonHelper>()) {
       final SetupSalonHelper setupSalonHelper = GetIt.I.get<SetupSalonHelper>();
 
-      if (setupSalonHelper.startSpecialistSetup) {
-        appRouter.push(
-          const SpecialistsManagementRoute(),
-        );
-      } else if (setupSalonHelper.startServicesSetup) {
-        appRouter.push(
-          const ServicesManagementRoute(),
-        );
-      } else if (setupSalonHelper.startOpeningHoursSetup) {
-        appRouter.push(
-          const OpeningHoursRoute(),
-        );
-      }
+      Future<void>.delayed(kThemeAnimationDuration, () {
+        if (setupSalonHelper.startSpecialistSetup) {
+          appRouter.pushAll(<PageRouteInfo>[
+            const SpecialistsManagementRoute(),
+            SpecialistEditingRoute(),
+          ]);
+        } else if (setupSalonHelper.startServicesSetup) {
+          appRouter.pushAll(<PageRouteInfo>[
+            const ServicesManagementRoute(),
+            ServiceEditingRoute(availableServiceTypes: const <String>[]),
+          ]);
+        } else if (setupSalonHelper.startOpeningHoursSetup) {
+          appRouter.push(
+            const OpeningHoursRoute(),
+          );
+        }
+      });
     }
 
     return Container(

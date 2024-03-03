@@ -154,7 +154,7 @@ class SetupSalonHelperImpl extends SetupSalonHelper {
             children: <Widget>[
               // Percentage text
               Text(
-                '${(progressPercentage / 3 * 100).toStringAsFixed(2)}%',
+                '${(progressPercentage / 3 * 100).toStringAsFixed(0)}%',
                 style: textTheme.titleLarge?.copyWith(
                   fontWeight: FontWeight.w500,
                 ),

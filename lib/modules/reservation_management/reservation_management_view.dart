@@ -65,7 +65,7 @@ class _ReservationManagementViewState extends State<ReservationManagementView> {
             GetIt.I.get<SetupSalonHelper>().checkSetup(
                   context: context,
                   isSpecialistsCompleted:
-                      salon?.specialists.isNotEmpty ?? false,
+                      ((salon?.specialists.length ?? 1) > 1),
                   isServicesCompleted: salon?.services.isNotEmpty ?? false,
                   isWorkingHoursCompleted: salon?.weekDays.isNotEmpty ?? false,
                   onCompleteSetup: () =>
