@@ -143,7 +143,9 @@ class SpecialistEditingCubit extends Cubit<SpecialistEditingState> {
     PlatformFile? image,
   }) async {
     try {
-      await _userRepository.updateUser(specialist).then(
+      await _userRepository.updateUser(
+        userId: specialist.id??'',
+      ).then(
             (Either<ApiException, void> value) => value.fold(
               (ApiException l) {
                 emit(state.copyWith(requestStatus: RequestStatus.failure));

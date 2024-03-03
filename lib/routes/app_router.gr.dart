@@ -20,9 +20,9 @@ abstract class _$AppRouter extends RootStackRouter {
       return AutoRoutePage<dynamic>(
         routeData: routeData,
         child: AccountInformationView(
-          isUserSpecialist: args.isUserSpecialist,
           salon: args.salon,
           user: args.user,
+          onFinished: args.onFinished,
           key: args.key,
         ),
       );
@@ -298,17 +298,17 @@ abstract class _$AppRouter extends RootStackRouter {
 class AccountInformationRoute
     extends PageRouteInfo<AccountInformationRouteArgs> {
   AccountInformationRoute({
-    required bool isUserSpecialist,
     required Salon salon,
     required User user,
+    dynamic Function(bool)? onFinished,
     Key? key,
     List<PageRouteInfo>? children,
   }) : super(
           AccountInformationRoute.name,
           args: AccountInformationRouteArgs(
-            isUserSpecialist: isUserSpecialist,
             salon: salon,
             user: user,
+            onFinished: onFinished,
             key: key,
           ),
           initialChildren: children,
@@ -322,23 +322,23 @@ class AccountInformationRoute
 
 class AccountInformationRouteArgs {
   const AccountInformationRouteArgs({
-    required this.isUserSpecialist,
     required this.salon,
     required this.user,
+    this.onFinished,
     this.key,
   });
-
-  final bool isUserSpecialist;
 
   final Salon salon;
 
   final User user;
 
+  final dynamic Function(bool)? onFinished;
+
   final Key? key;
 
   @override
   String toString() {
-    return 'AccountInformationRouteArgs{isUserSpecialist: $isUserSpecialist, salon: $salon, user: $user, key: $key}';
+    return 'AccountInformationRouteArgs{salon: $salon, user: $user, onFinished: $onFinished, key: $key}';
   }
 }
 

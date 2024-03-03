@@ -107,7 +107,9 @@ class SpecialistsManagementCubit extends Cubit<SpecialistsManagementState> {
       ),
     );
     try {
-      await _userRepository.updateUser(specialists[index]).then(
+      await _userRepository
+          .updateUser(userId: specialists[index].id ?? '')
+          .then(
             (Either<ApiException, void> value) => value.fold(
               (ApiException l) {
                 final List<User> specialists = state.specialists.toList();

@@ -15,7 +15,7 @@ import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/global.dart';
 
 class SalonRepository extends AbstractRepository {
-  final String salonEndpoint = Endpoints.salons;
+  final String salonsEndpoint = Endpoints.salons;
 
   SalonRepository({
     required super.apiBaseHelper,
@@ -48,7 +48,7 @@ class SalonRepository extends AbstractRepository {
     try {
       //Log all image data
       logger.i('Imgaes: ${salonLogo?.filename}, $commercialRegister');
-      logger.i('Address: ${placeGeometry}');
+      logger.i('Address: $placeGeometry');
       logger.i('phone: $phoneNumber, password: $password, name: $name');
 
       final Response<Map<String, dynamic>> response = await apiBaseHelper.post(
@@ -103,7 +103,7 @@ class SalonRepository extends AbstractRepository {
     try {
       final Map<String, dynamic> response = await apiBaseHelper
           .get(
-            '$salonEndpoint/$salonId',
+            '$salonsEndpoint/$salonId',
           )
           .then(
             (Response<Map<String, dynamic>> value) =>
@@ -116,7 +116,7 @@ class SalonRepository extends AbstractRepository {
         return Left<ApiException, Salon>(
           UnknownException(
             message: response['message'],
-            url: '$salonEndpoint/$salonId',
+            url: '$salonsEndpoint/$salonId',
           ),
         );
       }
@@ -126,21 +126,54 @@ class SalonRepository extends AbstractRepository {
       return Left<ApiException, Salon>(
         UnknownException(
           message: error.toString(),
-          url: '$salonEndpoint/$salonId',
+          url: '$salonsEndpoint/$salonId',
         ),
       );
     }
   }
 
   /// Update salon data.
-  /// - [salon] is the salon to be updated.
+  /// - [salonId] is the id of the salon to be updated.
+  /// - [phoneNumber] is the phone number of the salon to be updated.
+  /// - [password] is the password of the salon to be updated.
+  /// - [name] is the name of the salon to be updated.
+  /// - [placeGeometry] is the location of the salon to be updated.
+  /// - [salonLogo] is the logo of the salon to be updated.
+  /// - [commercialRegister] is the commercial register of the salon to be updated.
   ///
-  Future<Either<ApiException, void>> updateSalon(Salon salon) async {
+  Future<Either<ApiException, Salon>> updateSalon({
+    required String salonId,
+    String? phoneNumber,
+    String? password,
+    String? name,
+    String? email,
+    PlaceGeometry? placeGeometry,
+    MultipartFile? salonLogo,
+    MultipartFile? commercialRegister,
+  }) async {
     try {
       final Map<String, dynamic> response = await apiBaseHelper
-          .put(
-            endpoint: '$salonEndpoint/${salon.id}',
-            body: salon.toJson(),
+          .post(
+            endpoint: '$salonsEndpoint/$salonId',
+            queryParameters: <String, dynamic>{'_method': 'PUT'},
+            body: FormData.fromMap(<String, dynamic>{
+              if (phoneNumber != null) 'phone': phoneNumber,
+              if (password != null) 'password': password,
+              if (name != null) 'name': name,
+              if (email != null) 'email': email,
+
+              // Salon location parameters
+              if (placeGeometry != null)
+                'location':
+                    '${placeGeometry.latitude},${placeGeometry.longitude},${placeGeometry.geohash},${placeGeometry.countryCode},${placeGeometry.cityCode},${placeGeometry.addressAr}',
+
+              // Files
+              // TODO: Check if this is the correct way to send files.
+              if (salonLogo != null) 'image': salonLogo,
+
+              if (commercialRegister != null)
+                'commercial_register': commercialRegister,
+            }),
           )
           .then(
             (Response<Map<String, dynamic>> value) =>
@@ -148,22 +181,22 @@ class SalonRepository extends AbstractRepository {
           );
 
       if (response['data'] != null) {
-        return const Right<ApiException, void>(null);
+        return  Right<ApiException, Salon>(Salon.fromServer(response));
       } else {
-        return Left<ApiException, void>(
+        return Left<ApiException, Salon>(
           UnknownException(
             message: response['message'],
-            url: '$salonEndpoint/${salon.id}',
+            url: '$salonsEndpoint/$salonId',
           ),
         );
       }
     } on ApiException catch (error) {
-      return Left<ApiException, void>(error);
+      return Left<ApiException, Salon>(error);
     } catch (error) {
-      return Left<ApiException, void>(
+      return Left<ApiException, Salon>(
         UnknownException(
           message: error.toString(),
-          url: '$salonEndpoint/${salon.id}',
+          url: '$salonsEndpoint/$salonId',
         ),
       );
     }
@@ -177,7 +210,7 @@ class SalonRepository extends AbstractRepository {
     try {
       final Map<String, dynamic> response = await apiBaseHelper
           .get(
-            '$salonEndpoint/phone_number/$phoneNumber',
+            '$salonsEndpoint/phone_number/$phoneNumber',
           )
           .then(
             (Response<Map<String, dynamic>> value) =>
@@ -190,7 +223,7 @@ class SalonRepository extends AbstractRepository {
         return Left<ApiException, int>(
           UnknownException(
             message: response['message'],
-            url: '$salonEndpoint/phone_number/$phoneNumber',
+            url: '$salonsEndpoint/phone_number/$phoneNumber',
           ),
         );
       }
@@ -200,7 +233,7 @@ class SalonRepository extends AbstractRepository {
       return Left<ApiException, int>(
         UnknownException(
           message: error.toString(),
-          url: '$salonEndpoint/phone_number/$phoneNumber',
+          url: '$salonsEndpoint/phone_number/$phoneNumber',
         ),
       );
     }
@@ -248,7 +281,7 @@ class SalonRepository extends AbstractRepository {
   ) async {
     try {
       await apiBaseHelper.put(
-        endpoint: '$salonEndpoint/$salonId',
+        endpoint: '$salonsEndpoint/$salonId',
         body: <String, dynamic>{
           'is_available': isAvailable,
         },
@@ -260,7 +293,7 @@ class SalonRepository extends AbstractRepository {
       return Left<ApiException, void>(
         UnknownException(
           message: error.toString(),
-          url: '$salonEndpoint/$salonId',
+          url: '$salonsEndpoint/$salonId',
         ),
       );
     }

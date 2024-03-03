@@ -72,17 +72,17 @@ class _IntroViewState extends State<IntroView> {
         cacheBase,
       );
       final AuthSettings? authSettings = appSettingsCache.getAuthSettings;
-      final User? activeUser = authSettings?.getActiveUser;
+      final String? activeUser = authSettings?.getActiveUser;
       logger.i('AuthSettings: $authSettings');
       logger.i('ActiveUser: $activeUser');
 
       if (authSettings != null) {
-        if (!(activeUser?.token.isBlank ?? true)) {
-          apiBaseHelper.updateToken(activeUser?.token ?? '');
+        if (!(activeUser?.isBlank ?? true)) {
+          apiBaseHelper.updateToken(activeUser ?? '');
 
           // Update AppSettingsCache with the active user id.
           appSettingsCache =
-              appSettingsCache.copyWith(userId: activeUser?.id ?? '');
+              appSettingsCache.copyWith(userId: activeUser ?? '');
         } else {
           logger.i('AuthSettings: null');
         }
@@ -93,14 +93,14 @@ class _IntroViewState extends State<IntroView> {
       // TODO: Retrieve the user and salon data from the backend.
       final UserRepository userRepository = UserRepository(
         apiBaseHelper: apiBaseHelper,
-        userId: activeUser?.id ?? '',
-        salonId: activeUser?.salonId ?? '',
+        userId: activeUser ?? '',
+        salonId: '',
       );
       final SalonRepository salonRepository = SalonRepository(
         apiBaseHelper: apiBaseHelper,
-        salonId: activeUser?.salonId ?? '',
-        userId: activeUser?.id ?? '',
-        isUserSpecialist: activeUser?.isSpecialist ?? false,
+        userId: activeUser ?? '',
+        salonId: '',
+        isUserSpecialist: true,
       );
 
       User? user;

@@ -1,6 +1,8 @@
 part of 'account_information_cubit.dart';
 
 class AccountInformationState extends Equatable {
+  final User user;
+  final Salon? salon;
   final dynamic image;
   final dynamic commercialRegister;
   final RequestStatus requestStatus;
@@ -14,6 +16,8 @@ class AccountInformationState extends Equatable {
   final String? currentFocusNode;
 
   const AccountInformationState({
+    required this.user,
+    this.salon,
     this.requestStatus = RequestStatus.initial,
     this.image,
     this.commercialRegister,
@@ -24,6 +28,8 @@ class AccountInformationState extends Equatable {
   });
 
   AccountInformationState copyWith({
+    User? user,
+    Salon? salon,
     RequestStatus? requestStatus,
     image,
     commercialRegister,
@@ -36,6 +42,8 @@ class AccountInformationState extends Equatable {
     Uint8List? commercialRegisterByte,
   }) =>
       AccountInformationState(
+        user: user ?? this.user,
+        salon: salon ?? this.salon,
         requestStatus: requestStatus ?? this.requestStatus,
         image: image ?? this.image,
         commercialRegister: clearCommercialRegister
@@ -51,6 +59,8 @@ class AccountInformationState extends Equatable {
 
   @override
   List<Object?> get props => <Object?>[
+        user,
+        salon,
         image,
         requestStatus,
         commercialRegister,

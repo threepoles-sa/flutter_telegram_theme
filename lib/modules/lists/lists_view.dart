@@ -2,6 +2,7 @@ import 'package:auto_route/auto_route.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
@@ -10,7 +11,10 @@ import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/models/salon.dart';
 import 'package:salon_template/data/models/user.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
+import 'package:salon_template/global.dart';
 import 'package:salon_template/helper/setup_salon_helper.dart';
+import 'package:salon_template/modules/lists/cubit/lists_cubit.dart';
+import 'package:salon_template/modules/lists/cubit/lists_cubit.dart';
 import 'package:salon_template/routes/app_router.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -121,259 +125,285 @@ class ListsView extends StatelessWidget {
             LocaleKeys.the_list.tr(),
           ),
         ),
-        body: ListView(
-          padding: const EdgeInsets.only(bottom: 60),
-          children: <Widget>[
-            // 1- Title
-            // Padding(
-            //   padding: const EdgeInsetsDirectional.only(
-            //     top: 60.0,
-            //     bottom: 16,
-            //     start: 16,
-            //   ),
-            //   child: Text(
-            //     LocaleKeys.the_list.tr(),
-            //     style: textTheme.headlineMedium?.copyWith(
-            //       fontWeight: FontWeight.w500,
-            //     ),
-            //   ),
-            // ),
+        body: BlocProvider<ListsCubit>(
+          create: (BuildContext context) => ListsCubit(
+            user: user,
+            salon: salon,
+          ),
+          child: BlocBuilder<ListsCubit, ListsState>(
+            builder: (BuildContext context, ListsState state) {
+              final User user = state.user;
+              final Salon salon = state.salon;
 
-            // 2- User image
-            Center(
-              child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  vertical: 6,
-                ),
-                child: CircleAvatar(
-                  radius: 36,
-                  backgroundColor: kWhiteColor200,
-                  backgroundImage: isUserSpecialist
-                      ? user.imgUrl == null
-                          ? kPersonPlaceholder.image
-                          : CachedNetworkImageProvider(
-                              user.imgUrl ?? '',
-                            )
-                      : salon.imagePath.isEmpty
-                          ? kPersonPlaceholder.image
-                          : CachedNetworkImageProvider(salon.imagePath),
-                ),
-              ),
-            ),
-
-            // 3- User name
-            Center(
-              child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  vertical: 2,
-                ),
-                child: Text(
-                  isUserSpecialist ? user.name : salon.name,
-                  style: textTheme.headlineSmall?.copyWith(
-                    fontWeight: FontWeight.w500,
-                  ),
-                ),
-              ),
-            ),
-
-            // 4- Phone number
-            Center(
-              child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  vertical: 2,
-                ),
-                child: Text(
-                  (isUserSpecialist
-                          ? user.phoneNumber ?? '966000000000'
-                          : salon.phoneNumber)
-                      .formatPhoneNumber,
-                  textDirection: TextDirection.ltr,
-                  style: textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.w400,
-                    color: kDarkWhiteColor400,
-                  ),
-                ),
-              ),
-            ),
-
-            // 5- My account title
-            Padding(
-              padding: const EdgeInsetsDirectional.only(
-                top: 30.0,
-                bottom: 12,
-                start: 16,
-              ),
-              child: Text(
-                LocaleKeys.my_account.tr(),
-                style: textTheme.bodyLarge?.copyWith(
-                  color: kDarkWhiteColor400,
-                ),
-              ),
-            ),
-
-            // 6- My account list
-            //   6.1- Account information
-            //   6.2- Purchase
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-              decoration: const BoxDecoration(color: Colors.white),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                mainAxisAlignment: MainAxisAlignment.start,
-                crossAxisAlignment: CrossAxisAlignment.end,
+              return ListView(
+                padding: const EdgeInsets.only(bottom: 60),
                 children: <Widget>[
-                  // 6.1- Account information
-                  getRowItem(
-                    onTap: () => appRouter.push(
-                      AccountInformationRoute(
-                        isUserSpecialist: isUserSpecialist,
-                        salon: salon,
-                        user: user,
+                  // 1- Title
+                  // Padding(
+                  //   padding: const EdgeInsetsDirectional.only(
+                  //     top: 60.0,
+                  //     bottom: 16,
+                  //     start: 16,
+                  //   ),
+                  //   child: Text(
+                  //     LocaleKeys.the_list.tr(),
+                  //     style: textTheme.headlineMedium?.copyWith(
+                  //       fontWeight: FontWeight.w500,
+                  //     ),
+                  //   ),
+                  // ),
+
+                  // 2- User image
+                  Center(
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        vertical: 6,
+                      ),
+                      child: CircleAvatar(
+                        radius: 36,
+                        backgroundColor: kWhiteColor200,
+                        backgroundImage: isUserSpecialist
+                            ? user.imgUrl == null
+                                ? kPersonPlaceholder.image
+                                : CachedNetworkImageProvider(
+                                    user.imgUrl ?? '',
+                                  )
+                            : salon.imagePath.isEmpty
+                                ? kPersonPlaceholder.image
+                                : CachedNetworkImageProvider(salon.imagePath),
                       ),
                     ),
-                    title: LocaleKeys.account_data.tr(),
-                    textStyle: titleStyle,
-                    icon: Icons.person_2_outlined,
                   ),
 
-                  // 6.2- Purchase
-                  getRowItem(
-                    onTap: () =>
-                        appRouter.push(const PurchasesManagementRoute()),
-                    title: LocaleKeys.purchases.tr(),
-                    textStyle: titleStyle,
-                    icon: Icons.shopping_cart_outlined,
-                  ),
-                ],
-              ),
-            ),
-
-            // 7- Settings title
-            Padding(
-              padding: const EdgeInsetsDirectional.only(
-                top: 30.0,
-                bottom: 12,
-                start: 16,
-              ),
-              child: Text(
-                LocaleKeys.settings.tr(),
-                style: textTheme.bodyLarge?.copyWith(
-                  color: kDarkWhiteColor400,
-                ),
-              ),
-            ),
-
-            // 8- Settings list
-            //   8.1- App settings
-            //   8.2- Specialists management
-            //   8.3- Services management
-            //   8.4- Opening hours
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-              decoration: const BoxDecoration(color: Colors.white),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                mainAxisAlignment: MainAxisAlignment.start,
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: <Widget>[
-                  // 8.1- App settings
-                  getRowItem(
-                    onTap: () => appRouter.push(const AppSettingsRoute()),
-                    title: LocaleKeys.app_settings.tr(),
-                    textStyle: titleStyle,
-                    icon: Icons.settings_outlined,
-                  ),
-
-                  // 8.2- Specialists management (only for owner & supervisor)
-                  if (!isUserSpecialist || isUserSupervisor)
-                    getRowItem(
-                      onTap: () =>
-                          appRouter.push(const SpecialistsManagementRoute()),
-                      title: LocaleKeys.specialists.tr(),
-                      textStyle: titleStyle,
-                      icon: Icons.person_add_alt_1_outlined,
+                  // 3- User name
+                  Center(
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        vertical: 2,
+                      ),
+                      child: Text(
+                        isUserSpecialist ? user.name : salon.name,
+                        style: textTheme.headlineSmall?.copyWith(
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
                     ),
-
-                  // 8.3- Services management
-                  getRowItem(
-                    onTap: () =>
-                        appRouter.push(const ServicesManagementRoute()),
-                    title: LocaleKeys.services_and_packages.tr(),
-                    textStyle: titleStyle,
-                    icon: Icons.playlist_add,
                   ),
 
-                  // 8.4- Opening hours
-                  getRowItem(
-                    onTap: () => appRouter.push(const OpeningHoursRoute()),
-                    title: LocaleKeys.opening_hours.tr(),
-                    textStyle: titleStyle,
-                    icon: Icons.access_time_outlined,
-                  ),
-                ],
-              ),
-            ),
-
-            // 9- Other title
-            Padding(
-              padding: const EdgeInsetsDirectional.only(
-                top: 30.0,
-                bottom: 12,
-                start: 16,
-              ),
-              child: Text(
-                LocaleKeys.other_k.tr(),
-                style: textTheme.bodyLarge?.copyWith(
-                  color: kDarkWhiteColor400,
-                ),
-              ),
-            ),
-
-            // 10- Other list
-            //   10.1- Contact us
-            //   10.2- Switch account
-            //   10.3- Logout
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-              decoration: const BoxDecoration(color: Colors.white),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                mainAxisAlignment: MainAxisAlignment.start,
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: <Widget>[
-                  // 10.1- Contact us
-                  getRowItem(
-                    onTap: () => launchUrl(
-                      Uri.parse('https://wa.me/966542585793'),
-                      mode: LaunchMode.externalApplication,
+                  // 4- Phone number
+                  Center(
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        vertical: 2,
+                      ),
+                      child: Text(
+                        (isUserSpecialist
+                                ? user.phoneNumber ?? '966000000000'
+                                : salon.phoneNumber)
+                            .formatPhoneNumber,
+                        textDirection: TextDirection.ltr,
+                        style: textTheme.titleMedium?.copyWith(
+                          fontWeight: FontWeight.w400,
+                          color: kDarkWhiteColor400,
+                        ),
+                      ),
                     ),
-                    title: LocaleKeys.contact_us.tr(),
-                    textStyle: titleStyle,
-                    icon: Icons.call_outlined,
                   ),
 
-                  // 10.2- Switch account
-                  getRowItem(
-                    onTap: () => appRouter.push(const SwitchAccountRoute()),
-                    title: LocaleKeys.switch_account.tr(),
-                    textStyle: titleStyle,
-                    icon: Icons.swap_horiz_outlined,
+                  // 5- My account title
+                  Padding(
+                    padding: const EdgeInsetsDirectional.only(
+                      top: 30.0,
+                      bottom: 12,
+                      start: 16,
+                    ),
+                    child: Text(
+                      LocaleKeys.my_account.tr(),
+                      style: textTheme.bodyLarge?.copyWith(
+                        color: kDarkWhiteColor400,
+                      ),
+                    ),
                   ),
 
-                  // 10.3- Logout
-                  getRowItem(
-                    onTap: () async => Future.wait(<Future<void>>[
-                      appRouter.replace(const LoginRoute()),
-                      appServices.signOut(),
-                    ]),
-                    title: LocaleKeys.sign_out.tr(),
-                    textStyle: titleStyle.copyWith(color: kRedColor),
-                    icon: Icons.logout_outlined,
+                  // 6- My account list
+                  //   6.1- Account information
+                  //   6.2- Purchase
+                  Container(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                    decoration: const BoxDecoration(color: Colors.white),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      mainAxisAlignment: MainAxisAlignment.start,
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: <Widget>[
+                        // 6.1- Account information
+                        getRowItem(
+                          onTap: () async => appRouter.push(
+                            AccountInformationRoute(
+                              salon: salon,
+                              user: user,
+                              onFinished: (bool value) => value
+                                  ? isUserSpecialist
+                                      ? context.read<ListsCubit>().updateUser(
+                                            appServices.user!,
+                                          )
+                                      : context.read<ListsCubit>().updateSalon(
+                                            appServices.salon!,
+                                          )
+                                  : null,
+                            ),
+                          ),
+                          title: LocaleKeys.account_data.tr(),
+                          textStyle: titleStyle,
+                          icon: Icons.person_2_outlined,
+                        ),
+
+                        // 6.2- Purchase
+                        getRowItem(
+                          onTap: () =>
+                              appRouter.push(const PurchasesManagementRoute()),
+                          title: LocaleKeys.purchases.tr(),
+                          textStyle: titleStyle,
+                          icon: Icons.shopping_cart_outlined,
+                        ),
+                      ],
+                    ),
+                  ),
+
+                  // 7- Settings title
+                  Padding(
+                    padding: const EdgeInsetsDirectional.only(
+                      top: 30.0,
+                      bottom: 12,
+                      start: 16,
+                    ),
+                    child: Text(
+                      LocaleKeys.settings.tr(),
+                      style: textTheme.bodyLarge?.copyWith(
+                        color: kDarkWhiteColor400,
+                      ),
+                    ),
+                  ),
+
+                  // 8- Settings list
+                  //   8.1- App settings
+                  //   8.2- Specialists management
+                  //   8.3- Services management
+                  //   8.4- Opening hours
+                  Container(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                    decoration: const BoxDecoration(color: Colors.white),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      mainAxisAlignment: MainAxisAlignment.start,
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: <Widget>[
+                        // 8.1- App settings
+                        getRowItem(
+                          onTap: () => appRouter.push(const AppSettingsRoute()),
+                          title: LocaleKeys.app_settings.tr(),
+                          textStyle: titleStyle,
+                          icon: Icons.settings_outlined,
+                        ),
+
+                        // 8.2- Specialists management (only for owner & supervisor)
+                        if (!isUserSpecialist || isUserSupervisor)
+                          getRowItem(
+                            onTap: () => appRouter
+                                .push(const SpecialistsManagementRoute()),
+                            title: LocaleKeys.specialists.tr(),
+                            textStyle: titleStyle,
+                            icon: Icons.person_add_alt_1_outlined,
+                          ),
+
+                        // 8.3- Services management
+                        getRowItem(
+                          onTap: () =>
+                              appRouter.push(const ServicesManagementRoute()),
+                          title: LocaleKeys.services_and_packages.tr(),
+                          textStyle: titleStyle,
+                          icon: Icons.playlist_add,
+                        ),
+
+                        // 8.4- Opening hours
+                        getRowItem(
+                          onTap: () =>
+                              appRouter.push(const OpeningHoursRoute()),
+                          title: LocaleKeys.opening_hours.tr(),
+                          textStyle: titleStyle,
+                          icon: Icons.access_time_outlined,
+                        ),
+                      ],
+                    ),
+                  ),
+
+                  // 9- Other title
+                  Padding(
+                    padding: const EdgeInsetsDirectional.only(
+                      top: 30.0,
+                      bottom: 12,
+                      start: 16,
+                    ),
+                    child: Text(
+                      LocaleKeys.other_k.tr(),
+                      style: textTheme.bodyLarge?.copyWith(
+                        color: kDarkWhiteColor400,
+                      ),
+                    ),
+                  ),
+
+                  // 10- Other list
+                  //   10.1- Contact us
+                  //   10.2- Switch account
+                  //   10.3- Logout
+                  Container(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                    decoration: const BoxDecoration(color: Colors.white),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      mainAxisAlignment: MainAxisAlignment.start,
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: <Widget>[
+                        // 10.1- Contact us
+                        getRowItem(
+                          onTap: () => launchUrl(
+                            Uri.parse('https://wa.me/966542585793'),
+                            mode: LaunchMode.externalApplication,
+                          ),
+                          title: LocaleKeys.contact_us.tr(),
+                          textStyle: titleStyle,
+                          icon: Icons.call_outlined,
+                        ),
+
+                        // 10.2- Switch account
+                        getRowItem(
+                          onTap: () =>
+                              appRouter.push(const SwitchAccountRoute()),
+                          title: LocaleKeys.switch_account.tr(),
+                          textStyle: titleStyle,
+                          icon: Icons.swap_horiz_outlined,
+                        ),
+
+                        // 10.3- Logout
+                        getRowItem(
+                          onTap: () async => Future.wait(<Future<void>>[
+                            appRouter.replace(const LoginRoute()),
+                            appServices.signOut(),
+                          ]),
+                          title: LocaleKeys.sign_out.tr(),
+                          textStyle: titleStyle.copyWith(color: kRedColor),
+                          icon: Icons.logout_outlined,
+                        ),
+                      ],
+                    ),
                   ),
                 ],
-              ),
-            ),
-          ],
+              );
+            },
+          ),
         ),
       ),
     );

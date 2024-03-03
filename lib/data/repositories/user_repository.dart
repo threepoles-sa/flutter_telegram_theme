@@ -154,6 +154,7 @@ class UserRepository extends AbstractRepository {
             hasPassword: userAttributes['has_password'] ?? false,
           ),
           'salon': Salon(
+            id: response['data']['id'].toString(),
             name: salonAttributes['name'],
             phoneNumber: userAttributes['phone'],
             weekDays: (salonAttributes['working_hours'] is List<dynamic>)
@@ -326,21 +327,55 @@ class UserRepository extends AbstractRepository {
   }
 
   /// Update user.
-  /// - [user] is the user to be updated.
-  Future<Either<ApiException, void>> updateUser(
-    User user,
-  ) async {
+  /// - [userId] is the id of the user to be updated.
+  /// - [password] is the new password.
+  /// - [name] is the new name.
+  /// - [phoneNumber] is the new phone number.
+  /// - [email] is the new email.
+  /// - [userImage] is the new user image.
+  ///
+  Future<Either<ApiException, User>> updateUser({
+    required String userId,
+    String? name,
+    String? phoneNumber,
+    String? email,
+    MultipartFile? userImage,
+  }) async {
     try {
-      await apiBaseHelper.put(
-        endpoint: '$usersEndpoint/${user.id}',
-        body: user.toJson(),
-      );
-      return const Right<ApiException, void>(null);
+      final Map<String, dynamic> response = await apiBaseHelper
+          .put(
+            endpoint: '$usersEndpoint/$userId',
+            queryParameters: <String, dynamic>{'_method': 'PUT'},
+            body: FormData.fromMap(<String, dynamic>{
+              if (name != null) 'name': name,
+              if (phoneNumber != null) 'phone': phoneNumber,
+              if (email != null) 'email': email,
+
+              // Files
+              if (userImage != null) 'image': userImage,
+            }),
+          )
+          .then(
+            (Response<Map<String, dynamic>> value) =>
+                value.data ?? <String, dynamic>{},
+          );
+
+      if (response['data'] != null) {
+        return Right<ApiException, User>(User.fromServer(response));
+      } else {
+        return Left<ApiException, User>(
+          UnknownException(
+            message: 'No user found with id $userId',
+            url: usersEndpoint,
+          ),
+        );
+      }
     } on ApiException catch (error) {
-      return Left<ApiException, void>(error);
+      return Left<ApiException, User>(error);
     } catch (error) {
-      return Left<ApiException, void>(
-        UnknownException(message: error.toString(), url: usersEndpoint),
+      return Left<ApiException, User>(
+        UnknownException(
+            message: error.toString(), url: '$usersEndpoint/$userId'),
       );
     }
   }

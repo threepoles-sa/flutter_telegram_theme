@@ -51,7 +51,9 @@ class AppSettingsCubit extends Cubit<AppSettingsState> {
                 AuthSettings(
                   quickLoginUserId: user.id,
                   activeUserId: user.id,
-                  loggedUserData: <String, User>{user.id ?? '1': user},
+                  loggedUserData: <String, String>{
+                    user.id ?? '1': user.token ?? '1'
+                  },
                 ),
           ),
         );

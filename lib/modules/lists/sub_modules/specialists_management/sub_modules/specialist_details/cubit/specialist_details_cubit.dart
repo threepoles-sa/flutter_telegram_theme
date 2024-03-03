@@ -90,7 +90,11 @@ class SpecialistDetailsCubit extends Cubit<SpecialistDetailsState> {
   ///  - [void] if the user was updated successfully
   Future<Either<String, void>> updateUser(User user) async {
     try {
-      return await _userRepository.updateUser(user).then(
+      return await _userRepository
+          .updateUser(
+            userId: user.id ?? '',
+          )
+          .then(
             (Either<ApiException, void> value) => value.fold(
               (ApiException l) => left(l.message),
               (r) => right(r),
