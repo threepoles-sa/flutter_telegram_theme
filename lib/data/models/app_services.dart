@@ -181,14 +181,16 @@ class AppServicesImplementation extends AppServices {
       // Create new auth settings
       final AuthSettings newAuthSettings = AuthSettings(
         activeUserId: this.user?.id,
-        loggedUserData: <String, User>{this.user?.id ?? '1': this.user ?? user},
+        loggedUserData: <String, String>{
+          this.user?.id ?? '1': this.user?.token ?? user.token ?? ''
+        },
       );
 
       await updateAuthSettings(newAuthSettings);
     } else {
-      final Map<String, User> users =
-          Map<String, User>.from(authSettings!.loggedUserData);
-      users[user.id ?? '1'] = this.user ?? user;
+      final Map<String, String> users =
+          Map<String, String>.from(authSettings!.loggedUserData);
+      users[user.id ?? '1'] = this.user?.token ?? user.token ?? '';
 
       final AuthSettings updatedAuthSettings = authSettings!.copyWith(
         activeUserId: this.user?.id,
@@ -208,7 +210,7 @@ class AppServicesImplementation extends AppServices {
     await updateAuthSettings(
       AuthSettings(
         quickLoginUserId: authSettings?.quickLoginUserId,
-        loggedUserData: authSettings?.loggedUserData ?? <String, User>{},
+        loggedUserData: authSettings?.loggedUserData ?? <String, String>{},
       ),
     );
 

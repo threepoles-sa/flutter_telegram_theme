@@ -9,10 +9,9 @@ part 'auth_settings.g.dart';
 @unfreezed
 class AuthSettings with _$AuthSettings {
   factory AuthSettings({
-    // TODO: Save only one user data in the device.
     /// The user who logged in to the device.
-    /// key: user id, value: user data.
-    @Default(<String, User>{}) Map<String, User> loggedUserData,
+    /// key: user id, value: user's token.
+    @Default(<String, String>{}) Map<String, String> loggedUserData,
 
     /// The user who enabled the quick login feature on the device.
     String? quickLoginUserId,
@@ -32,5 +31,5 @@ class AuthSettings with _$AuthSettings {
       !quickLoginUserId.isBlank && quickLoginUserId == activeUserId;
 
   /// The user who logged in to the device.
-  User? get getActiveUser => loggedUserData[activeUserId];
+  String? get getActiveUser => loggedUserData[activeUserId];
 }

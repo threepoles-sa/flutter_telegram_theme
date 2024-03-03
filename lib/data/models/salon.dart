@@ -124,6 +124,67 @@ class Salon {
   factory Salon.fromJson(Map<String, dynamic> source) =>
       _$SalonFromJson(source);
 
+  factory Salon.fromServer(Map<String, dynamic> map) {
+    final Map<String, dynamic> userAttributes =
+        map['included'][0]['attributes'];
+    final Map<String, dynamic> salonAttributes = map['data']['attributes'];
+    final Map<String, dynamic> salonRelationships =
+        map['data']['relationships'];
+    return Salon(
+      id: map['data']['id'].toString(),
+      name: salonAttributes['name'],
+      phoneNumber: userAttributes['phone'],
+      weekDays: (salonAttributes['working_hours'] is List<dynamic>)
+          ? (salonAttributes['working_hours'] as List<dynamic>)
+              .map<WeekDay>(
+                (e) => WeekDay.fromMapLocal(e as Map<String, dynamic>),
+              )
+              .toList()
+              .cast<WeekDay>()
+          : (((salonAttributes['working_hours']
+                          as Map<dynamic, dynamic>?)?['opening_hours']
+                      as Map<dynamic, dynamic>?) ??
+                  <dynamic, dynamic>{})
+              .map<dynamic, WeekDay>(
+                (key, value) => MapEntry<dynamic, WeekDay>(
+                  key,
+                  WeekDay.fromString(
+                    dayName: key,
+                    periods: value as List<dynamic>,
+                  ),
+                ),
+              )
+              .values
+              .toList(),
+      imagePath: salonAttributes['image'],
+      commercialRegisterUrl: salonAttributes['commercial_register'],
+      specialists: (salonRelationships['users']['data'] as List<dynamic>)
+          .map<String>(
+            (e) => e['id'].toString(),
+          )
+          .toList(),
+      services: (salonRelationships['services']['data'] as List<dynamic>)
+          .map<String>(
+            (e) => e['id'].toString(),
+          )
+          .toList(),
+      servicesPackages:
+          (salonRelationships['packages']['data'] as List<dynamic>)
+              .map<String>(
+                (e) => e['id'].toString(),
+              )
+              .toList(),
+      isUserSetup: salonAttributes['is_user_setup'] ?? true,
+      lastOrder: 0,
+      placeGeometry: salonAttributes.containsKey('address_description') &&
+              salonAttributes['address_description'].isNotEmpty
+          ? PlaceGeometry.fromString(
+              salonAttributes['address_description'],
+            )
+          : null,
+    );
+  }
+
   @override
   String toString() =>
       'Salon(\nname: $name,\n imagePath: $imagePath,\n phoneNumber: $phoneNumber,\n placeGeometry: $placeGeometry,\n specialists: $specialists,\n weekDays: ${weekDays.map((WeekDay e) => "$e\n")}\n)';

@@ -29,4 +29,24 @@ class User with _$User {
   }) = _User;
 
   factory User.fromJson(Map<String, Object?> json) => _$UserFromJson(json);
+
+  factory User.fromServer(Map<String, dynamic> map) {
+    final Map<String, dynamic> userAttributes =
+        map['included'][0]['attributes'];
+
+    return User(
+      salonId: map['data']['id'].toString(),
+      id: map['included'][0]['id'].toString(),
+      isSpecialist: userAttributes['role'] == 'specialist',
+      isActivated: userAttributes['is_activated'] ?? true,
+      isSupervisor: userAttributes['is_supervisor'] ?? false,
+      name: userAttributes['name'],
+      phoneNumber: userAttributes['phone'],
+      imgUrl: userAttributes['image_url'],
+      email: userAttributes['email'],
+      nationality: userAttributes['nationality'],
+      aveTime: int.tryParse(userAttributes['ave_time'] ?? '0') ?? 0,
+      hasPassword: userAttributes['has_password'] ?? false,
+    );
+  }
 }
