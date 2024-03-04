@@ -1,7 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:json_annotation/json_annotation.dart';
 import 'package:salon_template/data/models/place_geometry.dart';
-import 'package:salon_template/data/models/reservation_week_day.dart';
 import 'package:salon_template/data/models/user.dart';
 import 'package:salon_template/data/models/week_day.dart';
 

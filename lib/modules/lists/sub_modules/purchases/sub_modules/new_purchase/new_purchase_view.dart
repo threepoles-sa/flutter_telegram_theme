@@ -1285,7 +1285,7 @@ class NewPurchaseView extends StatelessWidget {
                         ) =>
                             Column(
                           children: <Widget>[
-                            if (!state.products.isEmpty)
+                            if (state.products.isNotEmpty)
                               Padding(
                                 padding: rowPadding,
                                 child: Row(
@@ -1955,8 +1955,9 @@ class NewPurchaseView extends StatelessWidget {
                                                     ),
                                                     inputFormatters:
                                                         kPriceFormatter,
-                                                    validator: (String?
-                                                            value) =>
+                                                    validator: (
+                                                      String? value,
+                                                    ) =>
                                                         FormValidator.required(
                                                       value,
                                                       LocaleKeys

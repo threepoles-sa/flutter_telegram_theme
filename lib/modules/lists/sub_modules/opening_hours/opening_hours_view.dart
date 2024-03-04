@@ -237,7 +237,6 @@ class OpeningHoursView extends StatelessWidget {
                                   false);
                           final int weekDayIndex =
                               state.weekDays.indexOf(weekDay);
-                          logger.i('select day: $weekDay');
 
                           return ExpansionTileBorderItem(
                             key: expansionKeys[weekDayIndex],

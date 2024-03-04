@@ -1,4 +1,4 @@
-import 'package:bloc/bloc.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:equatable/equatable.dart';
 import 'package:salon_template/data/extensions/products_list.dart';
 import 'package:salon_template/data/models/filter_data.dart';

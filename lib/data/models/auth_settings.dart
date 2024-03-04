@@ -1,6 +1,5 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:salon_template/data/extensions/string_extension.dart';
-import 'package:salon_template/data/models/user.dart';
 
 part 'freezed/auth_settings.freezed.dart';
 

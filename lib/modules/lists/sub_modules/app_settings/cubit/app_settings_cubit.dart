@@ -1,4 +1,4 @@
-import 'package:bloc/bloc.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:dartz/dartz.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:equatable/equatable.dart';
@@ -52,7 +52,7 @@ class AppSettingsCubit extends Cubit<AppSettingsState> {
                   quickLoginUserId: user.id,
                   activeUserId: user.id,
                   loggedUserData: <String, String>{
-                    user.id ?? '1': user.token ?? '1'
+                    user.id ?? '1': user.token ?? '1',
                   },
                 ),
           ),

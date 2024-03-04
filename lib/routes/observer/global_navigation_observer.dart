@@ -20,9 +20,12 @@ class GlobalNavigationObserver extends AutoRouterObserver {
 
   @override
   void didStartUserGesture(
-          Route<dynamic> route, Route<dynamic>? previousRoute) =>
+    Route<dynamic> route,
+    Route<dynamic>? previousRoute,
+  ) =>
       logger.d(
-          'didStartUserGesture\nRoute: $route\nPrevious Route: $previousRoute');
+        'didStartUserGesture\nRoute: $route\nPrevious Route: $previousRoute',
+      );
 
   @override
   void didReplace({Route<dynamic>? newRoute, Route<dynamic>? oldRoute}) {

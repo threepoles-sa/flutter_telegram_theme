@@ -125,7 +125,8 @@ class _IntroViewState extends State<IntroView> {
                 (Either<ApiException, SalonSettings> value) => value.fold(
                   (ApiException l) {
                     logger.e(
-                        'Error occurred while loading salon settings: ${l.message}');
+                      'Error occurred while loading salon settings: ${l.message}',
+                    );
                     return false;
                   },
                   (SalonSettings r) {

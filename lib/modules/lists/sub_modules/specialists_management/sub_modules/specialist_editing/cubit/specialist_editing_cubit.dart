@@ -1,4 +1,4 @@
-import 'package:bloc/bloc.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:equatable/equatable.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/cupertino.dart';
@@ -143,9 +143,11 @@ class SpecialistEditingCubit extends Cubit<SpecialistEditingState> {
     PlatformFile? image,
   }) async {
     try {
-      await _userRepository.updateUser(
-        userId: specialist.id??'',
-      ).then(
+      await _userRepository
+          .updateUser(
+            userId: specialist.id ?? '',
+          )
+          .then(
             (Either<ApiException, void> value) => value.fold(
               (ApiException l) {
                 emit(state.copyWith(requestStatus: RequestStatus.failure));

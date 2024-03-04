@@ -190,7 +190,8 @@ class AccountInformationView extends StatelessWidget {
                                                       )
                                             : kIsWeb
                                                 ? MemoryImage(
-                                                    pickedImage!.bytes!)
+                                                    pickedImage!.bytes!,
+                                                  )
                                                 : Image.file(
                                                     File(pickedImage!.path!),
                                                   ).image,
@@ -567,7 +568,8 @@ class AccountInformationView extends StatelessWidget {
                                                     color: kWhiteColor,
                                                     borderRadius:
                                                         BorderRadius.circular(
-                                                            300),
+                                                      300,
+                                                    ),
                                                   ),
                                                   child: state.placemark == null
                                                       ? state.salon
@@ -923,8 +925,9 @@ class AccountInformationView extends StatelessWidget {
                                                         color: kBlackColor,
                                                       ),
                                                     ),
-                                                    validator: (String?
-                                                            value) =>
+                                                    validator: (
+                                                      String? value,
+                                                    ) =>
                                                         FormValidator.password(
                                                       value,
                                                       LocaleKeys
@@ -1178,8 +1181,10 @@ class AccountInformationView extends StatelessWidget {
                     // 8- Save button
                     BlocBuilder<AccountInformationCubit,
                         AccountInformationState>(
-                      builder: (BuildContext context,
-                              AccountInformationState state) =>
+                      builder: (
+                        BuildContext context,
+                        AccountInformationState state,
+                      ) =>
                           Padding(
                         padding: itemPadding,
                         child: Center(

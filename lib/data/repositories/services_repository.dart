@@ -23,7 +23,7 @@ class ServicesRepository extends AbstractRepository {
       final Map<String, dynamic> response = await apiBaseHelper
           .post(
             endpoint: servicesEndpoint,
-            body: FormData.fromMap({
+            body: FormData.fromMap(<String, dynamic>{
               // 'name_en': service.nameEn,
               'name_ar': service.nameAr,
               'salon_id': salonId,
@@ -106,7 +106,7 @@ class ServicesRepository extends AbstractRepository {
 
       final Map<String, dynamic> response = await apiBaseHelper
           .get(
-            '$servicesEndpoint',
+            servicesEndpoint,
             // queryParameters: <String, dynamic>{
             //   'includes_deleted': includesDeleted,
             // },

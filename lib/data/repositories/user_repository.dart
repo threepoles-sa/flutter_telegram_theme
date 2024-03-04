@@ -375,7 +375,9 @@ class UserRepository extends AbstractRepository {
     } catch (error) {
       return Left<ApiException, User>(
         UnknownException(
-            message: error.toString(), url: '$usersEndpoint/$userId'),
+          message: error.toString(),
+          url: '$usersEndpoint/$userId',
+        ),
       );
     }
   }
@@ -464,10 +466,11 @@ class UserRepository extends AbstractRepository {
           .i('Type: ${(response['data'] as List<dynamic>).first.runtimeType}');
 
       if (response['data'] != null) {
-        final Map<String, dynamic>? user = (response['data'] as List<dynamic>)
-                .firstWhereOrNull(
-                    (element) => element['attributes']['phone'] == phone) ??
-            <String, dynamic>{};
+        final Map<String, dynamic>? user =
+            (response['data'] as List<dynamic>).firstWhereOrNull(
+                  (element) => element['attributes']['phone'] == phone,
+                ) ??
+                <String, dynamic>{};
 
         final Map<String, dynamic>? userAttributes = user?['attributes'];
         User? userObj;

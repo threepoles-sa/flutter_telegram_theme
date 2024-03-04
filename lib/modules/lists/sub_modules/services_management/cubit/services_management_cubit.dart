@@ -1,7 +1,6 @@
-import 'package:bloc/bloc.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:collection/collection.dart';
 import 'package:dartz/dartz.dart';
-import 'package:easy_localization/easy_localization.dart';
 import 'package:equatable/equatable.dart';
 import 'package:salon_template/constants/app_strings.dart';
 import 'package:salon_template/data/cache/app_settings_cache.dart';
@@ -10,7 +9,6 @@ import 'package:salon_template/data/extensions/services_packages_list_x.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/models/request_status.dart';
 import 'package:salon_template/data/models/service.dart';
-import 'package:salon_template/data/models/service_type.dart';
 import 'package:salon_template/data/models/services_package.dart';
 import 'package:salon_template/data/models/user_preferences.dart';
 import 'package:salon_template/data/repositories/error_handler/api_exceptions.dart';

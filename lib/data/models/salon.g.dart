@@ -13,7 +13,8 @@ Salon _$SalonFromJson(Map<String, dynamic> json) => Salon(
       placeGeometry: json['placeGeometry'] == null
           ? null
           : PlaceGeometry.fromJson(
-              json['placeGeometry'] as Map<String, dynamic>),
+              json['placeGeometry'] as Map<String, dynamic>,
+            ),
       specialists: (json['specialists'] as List<dynamic>)
           .map((e) => e as String)
           .toList(),

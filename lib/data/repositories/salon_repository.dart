@@ -181,7 +181,7 @@ class SalonRepository extends AbstractRepository {
           );
 
       if (response['data'] != null) {
-        return  Right<ApiException, Salon>(Salon.fromServer(response));
+        return Right<ApiException, Salon>(Salon.fromServer(response));
       } else {
         return Left<ApiException, Salon>(
           UnknownException(

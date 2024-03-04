@@ -1,15 +1,12 @@
 import 'package:dartz/dartz.dart';
 import 'package:get_it/get_it.dart';
-import 'package:salon_template/constants/app_strings.dart';
 import 'package:salon_template/data/base/api_base.dart';
 import 'package:salon_template/data/base/cache_base.dart';
 import 'package:salon_template/data/cache/app_settings_cache.dart';
-import 'package:salon_template/data/extensions/string_extension.dart';
 import 'package:salon_template/data/models/app_settings.dart';
 import 'package:salon_template/data/models/auth_settings.dart';
 import 'package:salon_template/data/models/salon.dart';
 import 'package:salon_template/data/models/salon_settings.dart';
-import 'package:salon_template/data/models/service_type.dart';
 import 'package:salon_template/data/models/temp_cache.dart';
 import 'package:salon_template/data/models/user.dart';
 import 'package:salon_template/data/models/user_preferences.dart';
@@ -163,7 +160,8 @@ class AppServicesImplementation extends AppServices {
             (Either<ApiException, SalonSettings> value) => value.fold(
               (ApiException l) {
                 logger.e(
-                    'Error occurred while loading salon settings: ${l.message}');
+                  'Error occurred while loading salon settings: ${l.message}',
+                );
                 return false;
               },
               (SalonSettings r) {
@@ -182,7 +180,7 @@ class AppServicesImplementation extends AppServices {
       final AuthSettings newAuthSettings = AuthSettings(
         activeUserId: this.user?.id,
         loggedUserData: <String, String>{
-          this.user?.id ?? '1': this.user?.token ?? user.token ?? ''
+          this.user?.id ?? '1': this.user?.token ?? user.token ?? '',
         },
       );
 
