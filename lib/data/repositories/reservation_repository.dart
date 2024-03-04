@@ -143,12 +143,79 @@ class ReservationRepository extends AbstractRepository {
     }
   }
 
+  /// Create new client.
+  /// - [client] is the client to be created.
+  ///
+  /// Returns new instance of the client with the id.
+  Future<Either<ApiException, Client>> createClient(Client client) async {
+    try {
+      final dynamic response = await apiBaseHelper.post(
+        endpoint: Endpoints.customers,
+        body: FormData.fromMap(<String, dynamic>{
+          'first_name': client.name,
+          'phone_number': client.phoneNumber,
+        }),
+      );
+
+      if (response['data'] != null) {
+        return Right<ApiException, Client>(Client.fromJson(response));
+      }
+
+      return Left<ApiException, Client>(
+        UnknownException(
+          message: 'Failed to create client',
+          url: reservationEndpoint,
+        ),
+      );
+    } on ApiException catch (error) {
+      return Left<ApiException, Client>(error);
+    } catch (error) {
+      return Left<ApiException, Client>(
+        UnknownException(message: error.toString(), url: reservationEndpoint),
+      );
+    }
+  }
+
+  /// Get all clients.
+  Future<Either<ApiException, List<Client>>> getClients() async {
+    try {
+      final List<Client> clients = <Client>[];
+      final Map<String, dynamic> response = await apiBaseHelper
+          .get(
+            Endpoints.customers,
+          )
+          .then(
+            (Response<Map<String, dynamic>> value) =>
+                value.data ?? <String, dynamic>{},
+          );
+
+      if (response['data'] != null) {
+        for (final Map<String, dynamic> item in response['data']) {
+          clients.add(
+            Client(
+              id: item['id'],
+              name: item['first_name'],
+              phoneNumber: item['phone_number'],
+            ),
+          );
+        }
+      }
+      return Right<ApiException, List<Client>>(clients);
+    } on ApiException catch (error) {
+      return Left<ApiException, List<Client>>(error);
+    } catch (error) {
+      return Left<ApiException, List<Client>>(
+        UnknownException(message: error.toString(), url: reservationEndpoint),
+      );
+    }
+  }
+
   /// Get clint name by phone number.
   /// - [phoneNumber] is the phone number of the client.
   Future<Either<ApiException, Client>> getClient(String phoneNumber) async {
     try {
       final Map<String, dynamic> response = await apiBaseHelper.get(
-        Endpoints.clients,
+        Endpoints.customers,
         queryParameters: <String, dynamic>{
           'phone_number': phoneNumber,
         },

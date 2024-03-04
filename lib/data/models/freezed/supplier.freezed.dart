@@ -22,7 +22,6 @@ Supplier _$SupplierFromJson(Map<String, dynamic> json) {
 mixin _$Supplier {
   String get name => throw _privateConstructorUsedError;
   String get phoneNumber => throw _privateConstructorUsedError;
-  String get salonId => throw _privateConstructorUsedError;
   String? get id => throw _privateConstructorUsedError;
 
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
@@ -36,7 +35,7 @@ abstract class $SupplierCopyWith<$Res> {
   factory $SupplierCopyWith(Supplier value, $Res Function(Supplier) then) =
       _$SupplierCopyWithImpl<$Res, Supplier>;
   @useResult
-  $Res call({String name, String phoneNumber, String salonId, String? id});
+  $Res call({String name, String phoneNumber, String? id});
 }
 
 /// @nodoc
@@ -54,7 +53,6 @@ class _$SupplierCopyWithImpl<$Res, $Val extends Supplier>
   $Res call({
     Object? name = null,
     Object? phoneNumber = null,
-    Object? salonId = null,
     Object? id = freezed,
   }) {
     return _then(_value.copyWith(
@@ -65,10 +63,6 @@ class _$SupplierCopyWithImpl<$Res, $Val extends Supplier>
       phoneNumber: null == phoneNumber
           ? _value.phoneNumber
           : phoneNumber // ignore: cast_nullable_to_non_nullable
-              as String,
-      salonId: null == salonId
-          ? _value.salonId
-          : salonId // ignore: cast_nullable_to_non_nullable
               as String,
       id: freezed == id
           ? _value.id
@@ -86,7 +80,7 @@ abstract class _$$SupplierImplCopyWith<$Res>
       __$$SupplierImplCopyWithImpl<$Res>;
   @override
   @useResult
-  $Res call({String name, String phoneNumber, String salonId, String? id});
+  $Res call({String name, String phoneNumber, String? id});
 }
 
 /// @nodoc
@@ -102,7 +96,6 @@ class __$$SupplierImplCopyWithImpl<$Res>
   $Res call({
     Object? name = null,
     Object? phoneNumber = null,
-    Object? salonId = null,
     Object? id = freezed,
   }) {
     return _then(_$SupplierImpl(
@@ -113,10 +106,6 @@ class __$$SupplierImplCopyWithImpl<$Res>
       phoneNumber: null == phoneNumber
           ? _value.phoneNumber
           : phoneNumber // ignore: cast_nullable_to_non_nullable
-              as String,
-      salonId: null == salonId
-          ? _value.salonId
-          : salonId // ignore: cast_nullable_to_non_nullable
               as String,
       id: freezed == id
           ? _value.id
@@ -130,10 +119,7 @@ class __$$SupplierImplCopyWithImpl<$Res>
 @JsonSerializable()
 class _$SupplierImpl implements _Supplier {
   const _$SupplierImpl(
-      {required this.name,
-      required this.phoneNumber,
-      required this.salonId,
-      this.id});
+      {required this.name, required this.phoneNumber, this.id});
 
   factory _$SupplierImpl.fromJson(Map<String, dynamic> json) =>
       _$$SupplierImplFromJson(json);
@@ -143,13 +129,11 @@ class _$SupplierImpl implements _Supplier {
   @override
   final String phoneNumber;
   @override
-  final String salonId;
-  @override
   final String? id;
 
   @override
   String toString() {
-    return 'Supplier(name: $name, phoneNumber: $phoneNumber, salonId: $salonId, id: $id)';
+    return 'Supplier(name: $name, phoneNumber: $phoneNumber, id: $id)';
   }
 
   @override
@@ -160,13 +144,12 @@ class _$SupplierImpl implements _Supplier {
             (identical(other.name, name) || other.name == name) &&
             (identical(other.phoneNumber, phoneNumber) ||
                 other.phoneNumber == phoneNumber) &&
-            (identical(other.salonId, salonId) || other.salonId == salonId) &&
             (identical(other.id, id) || other.id == id));
   }
 
   @JsonKey(ignore: true)
   @override
-  int get hashCode => Object.hash(runtimeType, name, phoneNumber, salonId, id);
+  int get hashCode => Object.hash(runtimeType, name, phoneNumber, id);
 
   @JsonKey(ignore: true)
   @override
@@ -186,7 +169,6 @@ abstract class _Supplier implements Supplier {
   const factory _Supplier(
       {required final String name,
       required final String phoneNumber,
-      required final String salonId,
       final String? id}) = _$SupplierImpl;
 
   factory _Supplier.fromJson(Map<String, dynamic> json) =
@@ -196,8 +178,6 @@ abstract class _Supplier implements Supplier {
   String get name;
   @override
   String get phoneNumber;
-  @override
-  String get salonId;
   @override
   String? get id;
   @override

@@ -9,7 +9,6 @@ class Supplier with _$Supplier {
   const factory Supplier({
     required String name,
     required String phoneNumber,
-    required String salonId,
     String? id,
   }) = _Supplier;
 

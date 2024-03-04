@@ -82,13 +82,17 @@ class PurchasesRepository extends AbstractRepository {
 
   /// Create supplier.
   /// - [supplier] is the supplier to be created.
-  /// Returns the id of the supplier created.
-  Future<Either<ApiException, int>> createSupplier(Supplier supplier) async {
+  /// Returns new instance of [Supplier] with the id of the supplier created.
+  Future<Either<ApiException, Supplier>> createSupplier(
+      Supplier supplier) async {
     try {
       final Map<String, dynamic> response = await apiBaseHelper
           .post(
             endpoint: suppliersEndpoint,
-            body: supplier.toJson(),
+            body: FormData.fromMap(<String, dynamic>{
+              'name': supplier.name,
+              'phone_number': supplier.phoneNumber,
+            }),
           )
           .then(
             (Response<Map<String, dynamic>> value) =>
@@ -96,9 +100,13 @@ class PurchasesRepository extends AbstractRepository {
           );
 
       if (response['data'] != null) {
-        return Right<ApiException, int>(response['data']['id']);
+        return Right<ApiException, Supplier>(Supplier(
+          id: response['data']['id'],
+          name: response['data']['name'],
+          phoneNumber: response['data']['phone_number'],
+        ));
       } else {
-        return Left<ApiException, int>(
+        return Left<ApiException, Supplier>(
           UnknownException(
             message: response['message'],
             url: suppliersEndpoint,
@@ -106,9 +114,9 @@ class PurchasesRepository extends AbstractRepository {
         );
       }
     } on ApiException catch (error) {
-      return Left<ApiException, int>(error);
+      return Left<ApiException, Supplier>(error);
     } catch (error) {
-      return Left<ApiException, int>(
+      return Left<ApiException, Supplier>(
         UnknownException(message: error.toString(), url: suppliersEndpoint),
       );
     }
