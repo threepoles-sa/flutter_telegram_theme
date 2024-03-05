@@ -9,6 +9,7 @@ import 'package:salon_template/data/extensions/date_time_x.dart';
 import 'package:salon_template/data/extensions/num_x.dart';
 import 'package:salon_template/data/extensions/string_extension.dart';
 import 'package:salon_template/data/models/abstracts/abstract_service.dart';
+import 'package:salon_template/data/models/client.dart';
 import 'package:salon_template/data/models/reservation.dart';
 import 'package:salon_template/data/models/service.dart';
 import 'package:salon_template/data/models/services_package.dart';
@@ -24,6 +25,9 @@ import 'package:salon_template/widgets/simple_table_row.dart';
 @RoutePage()
 class ReservationDetailsView extends StatelessWidget {
   final Reservation reservation;
+  final Client? client;
+  final List<Service> services;
+  final List<ServicesPackage> servicesPackages;
   final User specialist;
   final User createdBy;
 
@@ -31,6 +35,9 @@ class ReservationDetailsView extends StatelessWidget {
     required this.reservation,
     required this.specialist,
     required this.createdBy,
+    required this.services,
+    required this.servicesPackages,
+    this.client,
     super.key,
   });
 
@@ -101,6 +108,8 @@ class ReservationDetailsView extends StatelessWidget {
           reservation: reservation,
           specialist: specialist,
           createdBy: createdBy,
+          services: services,
+          servicesPackages: servicesPackages,
         ),
         child: Scaffold(
           appBar: AppBar(
@@ -265,31 +274,28 @@ class ReservationDetailsView extends StatelessWidget {
                   kVerticalSpace,
 
                   // Clint details (if available)
-                  if (state.reservation.clientName != null &&
-                      state.reservation.clientPhoneNumber != null)
+                  if (client != null)
                     InfoCard(
                       bodyPadding: EdgeInsets.zero,
                       title: Text(LocaleKeys.clint.tr()),
                       body: Column(
                         children: <Widget>[
                           // Reservation number
-                          if (state.reservation.clientName != null)
+                          if (client?.name != null)
                             SimpleTableRow(
                               title: LocaleKeys.name.tr(),
-                              value: '${state.reservation.clientName}',
+                              value: '${client?.name}',
                             ),
 
                           // Reservation date and time
-                          if (state.reservation.clientPhoneNumber != null)
+                          if (client?.phoneNumber != null)
                             SimpleTableRow(
                               title: LocaleKeys.phone_number.tr(),
                               valueWidget: Text(
-                                state.reservation.clientPhoneNumber
-                                        ?.formatPhoneNumber ??
-                                    '',
+                                client?.phoneNumber?.formatPhoneNumber ?? '',
                                 textDirection: TextDirection.ltr,
                               ),
-                              isDark: state.reservation.clientName != null,
+                              isDark: client?.name != null,
                             ),
                         ],
                       ),
@@ -302,10 +308,10 @@ class ReservationDetailsView extends StatelessWidget {
                     title: Text(LocaleKeys.services.tr()),
                     body: Column(
                       children: <Widget>[
-                        ...state.reservation.servicesPackage.map(
+                        ...state.servicesPackages.map(
                           (ServicesPackage service) => getServiceCard(service),
                         ),
-                        ...state.reservation.services.map(
+                        ...state.services.map(
                           (Service service) => getServiceCard(service),
                         ),
                       ],

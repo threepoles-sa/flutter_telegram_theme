@@ -131,81 +131,9 @@ class UserRepository extends AbstractRepository {
         /// The salon data is under the key 'data'.
         ///
         ///
-
-        final Map<String, dynamic> userAttributes =
-            response['included'][0]['attributes'];
-        final Map<String, dynamic> salonAttributes =
-            response['data']['attributes'];
-        final Map<String, dynamic> salonRelationships =
-            response['data']['relationships'];
         return Right<ApiException, Map<String, dynamic>>(<String, dynamic>{
-          'user': User(
-            salonId: response['data']['id'].toString(),
-            id: response['included'][0]['id'].toString(),
-            isSpecialist: userAttributes['role'] == 'specialist',
-            isActivated: userAttributes['is_activated'] ?? true,
-            isSupervisor: userAttributes['is_supervisor'] ?? false,
-            name: userAttributes['name'],
-            phoneNumber: userAttributes['phone'],
-            imgUrl: userAttributes['image_url'],
-            email: userAttributes['email'],
-            nationality: userAttributes['nationality'],
-            aveTime: int.tryParse(userAttributes['ave_time'] ?? '0') ?? 0,
-            hasPassword: userAttributes['has_password'] ?? false,
-          ),
-          'salon': Salon(
-            id: response['data']['id'].toString(),
-            name: salonAttributes['name'],
-            phoneNumber: userAttributes['phone'],
-            weekDays: (salonAttributes['working_hours'] is List<dynamic>)
-                ? (salonAttributes['working_hours'] as List<dynamic>)
-                    .map<WeekDay>(
-                      (e) => WeekDay.fromMapLocal(e as Map<String, dynamic>),
-                    )
-                    .toList()
-                    .cast<WeekDay>()
-                : (((salonAttributes['working_hours']
-                                as Map<dynamic, dynamic>?)?['opening_hours']
-                            as Map<dynamic, dynamic>?) ??
-                        <dynamic, dynamic>{})
-                    .map<dynamic, WeekDay>(
-                      (key, value) => MapEntry<dynamic, WeekDay>(
-                        key,
-                        WeekDay.fromString(
-                          dayName: key,
-                          periods: value as List<dynamic>,
-                        ),
-                      ),
-                    )
-                    .values
-                    .toList(),
-            imagePath: salonAttributes['image'],
-            commercialRegisterUrl: salonAttributes['commercial_register'],
-            specialists: (salonRelationships['users']['data'] as List<dynamic>)
-                .map<String>(
-                  (e) => e['id'].toString(),
-                )
-                .toList(),
-            services: (salonRelationships['services']['data'] as List<dynamic>)
-                .map<String>(
-                  (e) => e['id'].toString(),
-                )
-                .toList(),
-            servicesPackages:
-                (salonRelationships['packages']['data'] as List<dynamic>)
-                    .map<String>(
-                      (e) => e['id'].toString(),
-                    )
-                    .toList(),
-            isUserSetup: salonAttributes['is_user_setup'] ?? true,
-            lastOrder: 0,
-            placeGeometry: salonAttributes.containsKey('address_description') &&
-                    salonAttributes['address_description'].isNotEmpty
-                ? PlaceGeometry.fromString(
-                    salonAttributes['address_description'],
-                  )
-                : null,
-          ),
+          'user': User.fromResponse(response['included'][0]),
+          'salon': Salon.fromResponse(response),
         });
       } else {
         return Left<ApiException, Map<String, dynamic>>(
@@ -361,7 +289,7 @@ class UserRepository extends AbstractRepository {
           );
 
       if (response['data'] != null) {
-        return Right<ApiException, User>(User.fromServer(response));
+        return Right<ApiException, User>(User.fromResponse(response));
       } else {
         return Left<ApiException, User>(
           UnknownException(

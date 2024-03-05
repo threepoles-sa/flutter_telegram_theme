@@ -50,7 +50,8 @@ class _ReservationManagementViewState extends State<ReservationManagementView> {
   // bool isInitialized = false;
 
   final AppServices appServices = GetIt.I<AppServices>();
-  late final Salon? salon = appServices.salon;
+  late final Salon salon = appServices.salon!;
+  late final User user = appServices.user!;
 
   @override
   void initState() {
@@ -139,6 +140,7 @@ class _ReservationManagementViewState extends State<ReservationManagementView> {
                         // Sort by
                         FilterBox(
                           title: LocaleKeys.sort.tr(),
+                          isEnabled: state.filterData.sortBy != null,
                           margin: filterBoxMargin,
                           onTap: () {
                             SortBy? sortBy = state.filterData.sortBy;
@@ -303,6 +305,7 @@ class _ReservationManagementViewState extends State<ReservationManagementView> {
                         // Reservation status
                         FilterBox(
                           title: LocaleKeys.reservation_status.tr(),
+                          isEnabled: state.filterData.statuses.isNotEmpty,
                           margin: filterBoxMargin,
                           onTap: () {
                             List<ElementStatus> reservationStatus =
@@ -473,6 +476,7 @@ class _ReservationManagementViewState extends State<ReservationManagementView> {
                         // Date
                         FilterBox(
                           title: LocaleKeys.date.tr(),
+                          isEnabled: state.filterData.startDate != null,
                           margin: filterBoxMargin,
                           onTap: () {
                             PickerDateRange? dateRange = PickerDateRange(
@@ -943,138 +947,145 @@ class _ReservationManagementViewState extends State<ReservationManagementView> {
                           },
                         ),
 
-                        // Specialist
-                        FilterBox(
-                          title: LocaleKeys.specialist.tr(),
-                          isEnabled: true,
-                          margin: filterBoxMargin,
-                          onTap: () {
-                            List<String> selectedSpecialistsIds =
-                                state.filterData.specialistsIds.toList();
+                        // Specialist (only for supervisor & salon owner)
+                        if (user.isSupervisor || !user.isSpecialist)
+                          FilterBox(
+                            title: LocaleKeys.specialist.tr(),
+                            isEnabled:
+                                state.filterData.specialistsIds.isNotEmpty,
+                            margin: filterBoxMargin,
+                            onTap: () {
+                              List<String> selectedSpecialistsIds =
+                                  state.filterData.specialistsIds.toList();
 
-                            CustomBottomSheet.show(
-                              context,
-                              title: LocaleKeys.specialist.tr(),
-                              height: 500,
-                              widget: StatefulBuilder(
-                                builder: (
-                                  BuildContext context,
-                                  setState,
-                                ) =>
-                                    Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: <Widget>[
-                                    // Specialists list
-                                    Expanded(
-                                      child: ListView.builder(
-                                        itemCount: state.specialists.length,
-                                        itemBuilder: (
-                                          BuildContext context,
-                                          int i,
-                                        ) {
-                                          final User specialist =
-                                              state.specialists[i];
-                                          final bool isSelected =
-                                              selectedSpecialistsIds.contains(
-                                            specialist.id,
-                                          );
-                                          return ListTile(
-                                            shape: InputBorder.none,
-                                            horizontalTitleGap: 0,
-                                            onTap: () {
-                                              if (isSelected) {
-                                                selectedSpecialistsIds.remove(
-                                                  specialist.id,
-                                                );
-                                              } else {
-                                                selectedSpecialistsIds.add(
-                                                  specialist.id ?? 'a',
-                                                );
-                                              }
-                                              setState(() {});
-                                            },
-                                            title: Text(
-                                              specialist.name,
-                                              style: textTheme.bodyLarge,
-                                            ),
-                                            leading: Checkbox(
-                                              value: isSelected,
-                                              onChanged: (bool? value) {
-                                                if (value != null) {
-                                                  if (value) {
-                                                    selectedSpecialistsIds.add(
-                                                      specialist.id ?? 'a',
-                                                    );
-                                                  } else {
-                                                    selectedSpecialistsIds
-                                                        .remove(
-                                                      specialist.id,
-                                                    );
-                                                  }
-                                                  setState(() {});
+                              CustomBottomSheet.show(
+                                context,
+                                title: LocaleKeys.specialist.tr(),
+                                height: 500,
+                                widget: StatefulBuilder(
+                                  builder: (
+                                    BuildContext context,
+                                    setState,
+                                  ) =>
+                                      Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: <Widget>[
+                                      // Specialists list
+                                      Expanded(
+                                        child: ListView.builder(
+                                          itemCount: state.specialists.length,
+                                          itemBuilder: (
+                                            BuildContext context,
+                                            int i,
+                                          ) {
+                                            final User specialist =
+                                                state.specialists[i];
+                                            final bool isSelected =
+                                                selectedSpecialistsIds.contains(
+                                              specialist.id,
+                                            );
+                                            return ListTile(
+                                              shape: InputBorder.none,
+                                              horizontalTitleGap: 0,
+                                              onTap: () {
+                                                if (isSelected) {
+                                                  selectedSpecialistsIds.remove(
+                                                    specialist.id,
+                                                  );
+                                                } else {
+                                                  selectedSpecialistsIds.add(
+                                                    specialist.id ?? 'a',
+                                                  );
                                                 }
+                                                setState(() {});
                                               },
-                                            ),
-                                          );
-                                        },
+                                              title: Text(
+                                                specialist.name,
+                                                style: textTheme.bodyLarge,
+                                              ),
+                                              leading: Checkbox(
+                                                value: isSelected,
+                                                onChanged: (bool? value) {
+                                                  if (value != null) {
+                                                    if (value) {
+                                                      selectedSpecialistsIds
+                                                          .add(
+                                                        specialist.id ?? 'a',
+                                                      );
+                                                    } else {
+                                                      selectedSpecialistsIds
+                                                          .remove(
+                                                        specialist.id,
+                                                      );
+                                                    }
+                                                    setState(() {});
+                                                  }
+                                                },
+                                              ),
+                                            );
+                                          },
+                                        ),
                                       ),
-                                    ),
 
-                                    // Buttons
-                                    Row(
-                                      children: <Widget>[
-                                        // Apply button
-                                        Expanded(
-                                          flex: 4,
-                                          child: ElevatedButton(
-                                            onPressed: () {
-                                              appRouter.pop(true);
-                                            },
-                                            child: Text(
-                                              LocaleKeys.show_results.tr(),
+                                      // Buttons
+                                      Row(
+                                        children: <Widget>[
+                                          // Apply button
+                                          Expanded(
+                                            flex: 4,
+                                            child: ElevatedButton(
+                                              onPressed: () {
+                                                appRouter.pop(true);
+                                              },
+                                              child: Text(
+                                                LocaleKeys.show_results.tr(),
+                                              ),
                                             ),
                                           ),
-                                        ),
-                                        kHorizontalSpace,
+                                          kHorizontalSpace,
 
-                                        // Reset button
-                                        Expanded(
-                                          flex: 2,
-                                          child: ElevatedButton(
-                                            onPressed: () {
-                                              setState(() {
-                                                selectedSpecialistsIds = state
-                                                    .filterData.specialistsIds;
-                                              });
-                                            },
-                                            style: kElevatedOutlinedButtonTheme,
-                                            child: Text(
-                                              LocaleKeys.reset.tr(),
-                                              style: elevatedButtonStyle
-                                                  ?.textStyle
-                                                  ?.resolve(
-                                                    MaterialState.values
-                                                        .toSet(),
-                                                  )
-                                                  ?.copyWith(
-                                                    color: kDarkWhiteColor500,
-                                                  ),
+                                          // Reset button
+                                          Expanded(
+                                            flex: 2,
+                                            child: ElevatedButton(
+                                              onPressed: () {
+                                                setState(() {
+                                                  selectedSpecialistsIds = state
+                                                      .filterData
+                                                      .specialistsIds;
+                                                });
+                                              },
+                                              style:
+                                                  kElevatedOutlinedButtonTheme,
+                                              child: Text(
+                                                LocaleKeys.reset.tr(),
+                                                style: elevatedButtonStyle
+                                                    ?.textStyle
+                                                    ?.resolve(
+                                                      MaterialState.values
+                                                          .toSet(),
+                                                    )
+                                                    ?.copyWith(
+                                                      color: kDarkWhiteColor500,
+                                                    ),
+                                              ),
                                             ),
                                           ),
-                                        ),
-                                      ],
-                                    ),
-                                  ],
+                                        ],
+                                      ),
+                                    ],
+                                  ),
                                 ),
-                              ),
-                            );
-                          },
-                        ),
+                              );
+                            },
+                          ),
 
                         // Service/package
                         FilterBox(
                           title: LocaleKeys.services_and_packages_slash.tr(),
-                          isEnabled: true,
+                          isEnabled: state.filterData.servicesIds.isNotEmpty ||
+                              state.filterData.servicesPackageIds.isNotEmpty,
                           margin: filterBoxMargin,
                           onTap: () async {
                             String searchQuery = '';
@@ -1308,7 +1319,7 @@ class _ReservationManagementViewState extends State<ReservationManagementView> {
                         state.dailyReservations;
 
                     return EasyRefresh.builder(
-                      refreshOnStart: false,
+                      refreshOnStart: true,
                       scrollBehaviorBuilder: (ScrollPhysics? physics) =>
                           BouncingScrollBehavior(),
                       scrollController: scrollController,
@@ -1561,25 +1572,45 @@ class _ReservationManagementViewState extends State<ReservationManagementView> {
                                             kHorizontalGridSpacingRGL,
                                         children: List<Widget>.generate(
                                           dailyReservations[dayIndex]!.length,
-                                          (int i) => ReservationCard(
-                                            reservation:
-                                                dailyReservations[dayIndex]![i],
-                                            specialist: const User(
-                                              name: 'ahmed',
-                                            ),
-                                            onPress: () => appRouter.push(
-                                              ReservationDetailsRoute(
-                                                reservation: dailyReservations[
-                                                    dayIndex]![i],
-                                                specialist: const User(
-                                                  name: 'ahmed',
-                                                ),
-                                                createdBy: const User(
-                                                  name: 'ahmed',
+                                          (int i) {
+                                            final Reservation reservation =
+                                                dailyReservations[dayIndex]![i];
+                                            final List<Service> services =
+                                                state.allServices.getByIds(
+                                              reservation.servicesIds,
+                                            );
+                                            final List<ServicesPackage>
+                                                servicesPackages = state
+                                                    .allServicesPackages
+                                                    .getByIds(
+                                              reservation.servicesPackageIds,
+                                            );
+                                            return ReservationCard(
+                                              reservation: reservation,
+                                              specialist: const User(
+                                                name: 'ahmed',
+                                              ),
+                                              services: services,
+                                              servicesPackages:
+                                                  servicesPackages,
+                                              onPress: () => appRouter.push(
+                                                ReservationDetailsRoute(
+                                                  reservation:
+                                                      dailyReservations[
+                                                          dayIndex]![i],
+                                                  specialist: const User(
+                                                    name: 'ahmed',
+                                                  ),
+                                                  createdBy: const User(
+                                                    name: 'ahmed',
+                                                  ),
+                                                  services: services,
+                                                  servicesPackages:
+                                                      servicesPackages,
                                                 ),
                                               ),
-                                            ),
-                                          ),
+                                            );
+                                          },
                                         ),
                                       ),
                                     ),

@@ -18,6 +18,8 @@ import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/models/filter_data.dart';
 import 'package:salon_template/data/models/reservation.dart';
 import 'package:salon_template/data/models/salon_settings.dart';
+import 'package:salon_template/data/models/service.dart';
+import 'package:salon_template/data/models/services_package.dart';
 import 'package:salon_template/data/models/user.dart';
 import 'package:salon_template/data/repositories/reservation_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
@@ -32,10 +34,14 @@ import 'package:salon_template/widgets/simple_table_row.dart';
 @RoutePage()
 class ReservationConfirmView extends StatelessWidget {
   final Reservation reservation;
+  final List<Service> services;
+  final List<ServicesPackage> servicesPackages;
   final User specialist;
 
   const ReservationConfirmView({
     required this.reservation,
+    required this.services,
+    required this.servicesPackages,
     required this.specialist,
     super.key,
   });
@@ -247,8 +253,8 @@ class ReservationConfirmView extends StatelessWidget {
                           mainAxisSize: MainAxisSize.min,
                           children: <Widget>[
                             for (AbstractService service in <AbstractService>[
-                              ...reservation.servicesPackage,
-                              ...reservation.services,
+                              ...services,
+                              ...servicesPackages,
                             ])
                               Container(
                                 decoration: kContainerDecoration,
@@ -316,9 +322,9 @@ class ReservationConfirmView extends StatelessWidget {
                         // Show payment sheet only if the reservation is accepted and not active(Is done).
                         if (reservation.isAccepted && !reservation.active) {
                           final double totalServicesPrice =
-                              reservation.services.getTotalPrice;
+                              services.getTotalPrice;
                           final double totalServicesPackagePrice =
-                              reservation.servicesPackage.getTotalPrice;
+                              servicesPackages.getTotalPrice;
                           final double actualPrice =
                               totalServicesPrice + totalServicesPackagePrice;
                           PaymentMethod selectedPaymentMethod =

@@ -24,25 +24,20 @@ class NewReservationCubit extends Cubit<NewReservationState> {
   NewReservationCubit(
     this._reservationRepository,
     this._servicesRepository, {
+    required List<Service> selectedServices,
+    required List<ServicesPackage> selectedServicesPackages,
     Reservation? reservation,
+    Client? client,
   }) : super(
           NewReservationState(
             moduleStatus: RequestStatus.loading,
             selectedTime: reservation?.startTime ?? DateTime.now(),
             selectedSpecialistId: reservation?.specialistId,
-            selectedServices: reservation?.services ?? <Service>[],
-            selectedServicesPackages:
-                reservation?.servicesPackage ?? <ServicesPackage>[],
-            client: reservation?.clientName != null &&
-                    reservation?.clientPhoneNumber != null
-                ? Client(
-                    name: reservation?.clientName,
-                    phoneNumber: reservation?.clientPhoneNumber,
-                  )
-                : null,
+            selectedServices: selectedServices,
+            selectedServicesPackages: selectedServicesPackages,
+            client: client,
             isDone: reservation?.startTime.isPast ?? true,
-            isClintDataEnabled: reservation?.clientName != null &&
-                reservation?.clientPhoneNumber != null,
+            isClintDataEnabled: reservation?.id != null,
           ),
         );
 
@@ -337,13 +332,17 @@ class NewReservationCubit extends Cubit<NewReservationState> {
     Reservation reservation,
   ) async {
     emit(state.copyWith(requestStatus: RequestStatus.loading));
-    await _reservationRepository.bookReservation(reservation).then(
-          (Either<ApiException, int> value) => value.fold(
+    await _reservationRepository
+        .createReservation(
+          reservation: reservation,
+        )
+        .then(
+          (Either<ApiException, String> value) => value.fold(
             (ApiException l) {
               emit(state.copyWith(requestStatus: RequestStatus.failure));
               context.showErrorSnackBar(message: l.message);
             },
-            (int r) {
+            (String r) {
               emit(state.copyWith(requestStatus: RequestStatus.success));
               context.showSuccessSnackBar(
                 message: reservation.active

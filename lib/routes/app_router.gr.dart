@@ -120,6 +120,9 @@ abstract class _$AppRouter extends RootStackRouter {
         child: NewReservationView(
           key: args.key,
           reservation: args.reservation,
+          client: args.client,
+          selectedServices: args.selectedServices,
+          selectedServicesPackages: args.selectedServicesPackages,
         ),
       );
     },
@@ -193,6 +196,8 @@ abstract class _$AppRouter extends RootStackRouter {
         routeData: routeData,
         child: ReservationConfirmView(
           reservation: args.reservation,
+          services: args.services,
+          servicesPackages: args.servicesPackages,
           specialist: args.specialist,
           key: args.key,
         ),
@@ -206,6 +211,9 @@ abstract class _$AppRouter extends RootStackRouter {
           reservation: args.reservation,
           specialist: args.specialist,
           createdBy: args.createdBy,
+          services: args.services,
+          servicesPackages: args.servicesPackages,
+          client: args.client,
           key: args.key,
         ),
       );
@@ -622,12 +630,18 @@ class NewReservationRoute extends PageRouteInfo<NewReservationRouteArgs> {
   NewReservationRoute({
     Key? key,
     Reservation? reservation,
+    Client? client,
+    List<Service> selectedServices = const <Service>[],
+    List<ServicesPackage> selectedServicesPackages = const <ServicesPackage>[],
     List<PageRouteInfo>? children,
   }) : super(
           NewReservationRoute.name,
           args: NewReservationRouteArgs(
             key: key,
             reservation: reservation,
+            client: client,
+            selectedServices: selectedServices,
+            selectedServicesPackages: selectedServicesPackages,
           ),
           initialChildren: children,
         );
@@ -642,15 +656,24 @@ class NewReservationRouteArgs {
   const NewReservationRouteArgs({
     this.key,
     this.reservation,
+    this.client,
+    this.selectedServices = const <Service>[],
+    this.selectedServicesPackages = const <ServicesPackage>[],
   });
 
   final Key? key;
 
   final Reservation? reservation;
 
+  final Client? client;
+
+  final List<Service> selectedServices;
+
+  final List<ServicesPackage> selectedServicesPackages;
+
   @override
   String toString() {
-    return 'NewReservationRouteArgs{key: $key, reservation: $reservation}';
+    return 'NewReservationRouteArgs{key: $key, reservation: $reservation, client: $client, selectedServices: $selectedServices, selectedServicesPackages: $selectedServicesPackages}';
   }
 }
 
@@ -879,6 +902,8 @@ class ReservationConfirmRoute
     extends PageRouteInfo<ReservationConfirmRouteArgs> {
   ReservationConfirmRoute({
     required Reservation reservation,
+    required List<Service> services,
+    required List<ServicesPackage> servicesPackages,
     required User specialist,
     Key? key,
     List<PageRouteInfo>? children,
@@ -886,6 +911,8 @@ class ReservationConfirmRoute
           ReservationConfirmRoute.name,
           args: ReservationConfirmRouteArgs(
             reservation: reservation,
+            services: services,
+            servicesPackages: servicesPackages,
             specialist: specialist,
             key: key,
           ),
@@ -901,11 +928,17 @@ class ReservationConfirmRoute
 class ReservationConfirmRouteArgs {
   const ReservationConfirmRouteArgs({
     required this.reservation,
+    required this.services,
+    required this.servicesPackages,
     required this.specialist,
     this.key,
   });
 
   final Reservation reservation;
+
+  final List<Service> services;
+
+  final List<ServicesPackage> servicesPackages;
 
   final User specialist;
 
@@ -913,7 +946,7 @@ class ReservationConfirmRouteArgs {
 
   @override
   String toString() {
-    return 'ReservationConfirmRouteArgs{reservation: $reservation, specialist: $specialist, key: $key}';
+    return 'ReservationConfirmRouteArgs{reservation: $reservation, services: $services, servicesPackages: $servicesPackages, specialist: $specialist, key: $key}';
   }
 }
 
@@ -925,6 +958,9 @@ class ReservationDetailsRoute
     required Reservation reservation,
     required User specialist,
     required User createdBy,
+    required List<Service> services,
+    required List<ServicesPackage> servicesPackages,
+    Client? client,
     Key? key,
     List<PageRouteInfo>? children,
   }) : super(
@@ -933,6 +969,9 @@ class ReservationDetailsRoute
             reservation: reservation,
             specialist: specialist,
             createdBy: createdBy,
+            services: services,
+            servicesPackages: servicesPackages,
+            client: client,
             key: key,
           ),
           initialChildren: children,
@@ -949,6 +988,9 @@ class ReservationDetailsRouteArgs {
     required this.reservation,
     required this.specialist,
     required this.createdBy,
+    required this.services,
+    required this.servicesPackages,
+    this.client,
     this.key,
   });
 
@@ -958,11 +1000,17 @@ class ReservationDetailsRouteArgs {
 
   final User createdBy;
 
+  final List<Service> services;
+
+  final List<ServicesPackage> servicesPackages;
+
+  final Client? client;
+
   final Key? key;
 
   @override
   String toString() {
-    return 'ReservationDetailsRouteArgs{reservation: $reservation, specialist: $specialist, createdBy: $createdBy, key: $key}';
+    return 'ReservationDetailsRouteArgs{reservation: $reservation, specialist: $specialist, createdBy: $createdBy, services: $services, servicesPackages: $servicesPackages, client: $client, key: $key}';
   }
 }
 

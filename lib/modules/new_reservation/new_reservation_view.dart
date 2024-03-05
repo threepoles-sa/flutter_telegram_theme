@@ -47,11 +47,17 @@ import 'package:salon_template/widgets/toggle_option.dart';
 @RoutePage()
 class NewReservationView extends StatelessWidget {
   final Reservation? reservation;
+  final Client? client;
+  final List<Service> selectedServices;
+  final List<ServicesPackage> selectedServicesPackages;
   final bool isEdit;
 
   const NewReservationView({
     super.key,
     this.reservation,
+    this.client,
+    this.selectedServices = const <Service>[],
+    this.selectedServicesPackages = const <ServicesPackage>[],
   }) : isEdit = reservation != null;
 
   @override
@@ -62,11 +68,11 @@ class NewReservationView extends StatelessWidget {
     final String languageCode = context.languageCode;
     final Size size = context.mediaQuery.size;
     final TextEditingController clientNameController = TextEditingController(
-      text: reservation?.clientName,
+      text: client?.name,
     );
     final TextEditingController clientPhoneController = TextEditingController(
       // Without the country code '966'
-      text: reservation?.clientPhoneNumber?.substring(3),
+      text: client?.phoneNumber?.substring(3),
     );
     final FocusNode clientPhoneFocusNode = FocusNode();
     final AppServices appServices = GetIt.I.get<AppServices>();
@@ -85,7 +91,6 @@ class NewReservationView extends StatelessWidget {
         ),
         body: BlocProvider<NewReservationCubit>(
           create: (BuildContext context) => NewReservationCubit(
-            reservation: reservation,
             ReservationRepository(
               salonId: appServices.salon?.id,
               isUserSpecialist: appServices.user?.isSpecialist ?? true,
@@ -98,6 +103,10 @@ class NewReservationView extends StatelessWidget {
               userId: appServices.user?.id,
               apiBaseHelper: GetIt.I.get<ApiBaseHelper>(),
             ),
+            reservation: reservation,
+            client: client,
+            selectedServices: selectedServices,
+            selectedServicesPackages: selectedServicesPackages,
           ),
           child: BlocBuilder<NewReservationCubit, NewReservationState>(
             buildWhen:
@@ -1121,18 +1130,10 @@ class NewReservationView extends StatelessWidget {
                                 final Reservation reservation = Reservation(
                                   id: '0',
                                   reservationId: '1',
-                                  salonId: salon.id ?? '0',
                                   createdBy: appServices.user?.id ?? '0',
                                   specialistId:
                                       state.selectedSpecialistId ?? '0',
                                   active: !state.isDone,
-                                  salonImage: '',
-                                  salonName: '',
-                                  salonPos: PlaceGeometry(
-                                    geohash: '',
-                                    latitude: 0,
-                                    longitude: 0,
-                                  ),
                                   closingCause: '',
                                   totalPriceCredit: 0,
                                   totalPriceCash: 0,
@@ -1146,9 +1147,9 @@ class NewReservationView extends StatelessWidget {
                                   date: state.selectedTime,
                                   isDeleted: false,
                                   isAccepted: state.isDone,
-                                  services: state.selectedServices,
-                                  servicesPackage:
-                                      state.selectedServicesPackages,
+                                  servicesIds: state.selectedServices.getIds,
+                                  servicesPackageIds:
+                                      state.selectedServicesPackages.getIds,
                                   timeCreated: DateTime.now(),
                                   paymentMethod: '',
                                 );
@@ -1158,10 +1159,10 @@ class NewReservationView extends StatelessWidget {
                                   if (reservation.isAccepted &&
                                       !reservation.active) {
                                     final double totalServicesPrice =
-                                        reservation.services.getTotalPrice;
+                                        state.selectedServices.getTotalPrice;
                                     final double totalServicesPackagePrice =
-                                        reservation
-                                            .servicesPackage.getTotalPrice;
+                                        state.selectedServicesPackages
+                                            .getTotalPrice;
                                     final double actualPrice =
                                         totalServicesPrice +
                                             totalServicesPackagePrice;

@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:salon_template/data/models/abstracts/abstract_repository.dart';
 import 'package:salon_template/data/models/service.dart';
 import 'package:salon_template/data/models/service_type.dart';
@@ -5,7 +7,7 @@ import 'package:salon_template/data/models/services_package.dart';
 
 class ServicesRepository extends AbstractRepository {
   final String servicesEndpoint = Endpoints.services;
-  final String servicesPackageEndpoint = Endpoints.servicesPackage;
+  final String servicesPackageEndpoint = Endpoints.packageServices;
 
   ServicesRepository({
     required super.apiBaseHelper,
@@ -18,15 +20,15 @@ class ServicesRepository extends AbstractRepository {
   /// - [service] is the service to be created.
   ///
   /// Returns the id of the service created.
-  Future<Either<ApiException, int>> createService(Service service) async {
+  Future<Either<ApiException, String>> createService(Service service) async {
     try {
       final Map<String, dynamic> response = await apiBaseHelper
           .post(
             endpoint: servicesEndpoint,
             body: FormData.fromMap(<String, dynamic>{
+              'salon_id': salonId,
               // 'name_en': service.nameEn,
               'name_ar': service.nameAr,
-              'salon_id': salonId,
               'price': service.price,
               'avg_time': service.time,
               'desc': 'desc',
@@ -38,9 +40,9 @@ class ServicesRepository extends AbstractRepository {
           );
 
       if (response['data'] != null) {
-        return Right<ApiException, int>(response['data']['id']);
+        return Right<ApiException, String>(response['data']['id']);
       } else {
-        return Left<ApiException, int>(
+        return Left<ApiException, String>(
           UnknownException(
             message: response['message'],
             url: servicesEndpoint,
@@ -48,9 +50,9 @@ class ServicesRepository extends AbstractRepository {
         );
       }
     } on ApiException catch (error) {
-      return Left<ApiException, int>(error);
+      return Left<ApiException, String>(error);
     } catch (error) {
-      return Left<ApiException, int>(
+      return Left<ApiException, String>(
         UnknownException(message: error.toString(), url: servicesEndpoint),
       );
     }
@@ -60,7 +62,7 @@ class ServicesRepository extends AbstractRepository {
   /// - [servicePackage] is the service package to be created.
   ///
   /// Returns the id of the services package created.
-  Future<Either<ApiException, int>> createServicePackage(
+  Future<Either<ApiException, String>> createServicePackage(
     ServicesPackage servicePackage,
   ) async {
     try {
@@ -75,9 +77,15 @@ class ServicesRepository extends AbstractRepository {
           );
 
       if (response['data'] != null) {
-        return Right<ApiException, int>(response['data']['id']);
+        // After creating the package, add the services to the package.
+        await addServicesToPackage(
+          servicesIds: servicePackage.servicesIds,
+          servicesPackageId: response['data']['id'],
+        );
+
+        return Right<ApiException, String>(response['data']['id']);
       } else {
-        return Left<ApiException, int>(
+        return Left<ApiException, String>(
           UnknownException(
             message: response['message'],
             url: servicesPackageEndpoint,
@@ -85,9 +93,9 @@ class ServicesRepository extends AbstractRepository {
         );
       }
     } on ApiException catch (error) {
-      return Left<ApiException, int>(error);
+      return Left<ApiException, String>(error);
     } catch (error) {
-      return Left<ApiException, int>(
+      return Left<ApiException, String>(
         UnknownException(
           message: error.toString(),
           url: servicesPackageEndpoint,
@@ -345,6 +353,91 @@ class ServicesRepository extends AbstractRepository {
         UnknownException(
           message: error.toString(),
           url: Endpoints.serviceTypes,
+        ),
+      );
+    }
+  }
+
+  /// Add services to package.
+  /// - [servicesIds] is the ids of the services to be added to the package.
+  /// - [servicesPackageId] is the id of the package to add the services to.
+  Future<Either<ApiException, void>> addServicesToPackage({
+    required List<String> servicesIds,
+    required String servicesPackageId,
+  }) async {
+    try {
+      final Map<String, dynamic> response = await apiBaseHelper
+          .post(
+            endpoint: '$servicesPackageEndpoint/$servicesPackageId',
+            body: jsonEncode(<String, List<String>>{
+              'serviceIds': servicesIds,
+            }),
+          )
+          .then(
+            (Response<Map<String, dynamic>> value) =>
+                value.data ?? <String, dynamic>{},
+          );
+
+      if (response['data'] != null) {
+        return const Right<ApiException, void>(null);
+      } else {
+        return Left<ApiException, void>(
+          UnknownException(
+            message: response['message'],
+            url: '$servicesPackageEndpoint/$servicesPackageId',
+          ),
+        );
+      }
+    } on ApiException catch (error) {
+      return Left<ApiException, void>(error);
+    } catch (error) {
+      return Left<ApiException, void>(
+        UnknownException(
+          message: error.toString(),
+          url: '$servicesPackageEndpoint/$servicesPackageId',
+        ),
+      );
+    }
+  }
+
+  /// Remove services from package.
+  /// - [servicesIds] is the ids of the services to be removed from the package.
+  /// - [servicesPackageId] is the id of the package to remove the services from.
+  Future<Either<ApiException, void>> removeServicesFromPackage({
+    required List<String> servicesIds,
+    required String servicesPackageId,
+  }) async {
+    try {
+      final Map<String, dynamic> response = await apiBaseHelper
+          .post(
+            endpoint: '$servicesPackageEndpoint/$servicesPackageId',
+            queryParameters: <String, dynamic>{'_method': 'PUT'},
+            body: jsonEncode(<String, List<String>>{
+              'serviceIds': servicesIds,
+            }),
+          )
+          .then(
+            (Response<Map<String, dynamic>> value) =>
+                value.data ?? <String, dynamic>{},
+          );
+
+      if (response['data'] != null) {
+        return const Right<ApiException, void>(null);
+      } else {
+        return Left<ApiException, void>(
+          UnknownException(
+            message: response['message'],
+            url: '$servicesPackageEndpoint/$servicesPackageId',
+          ),
+        );
+      }
+    } on ApiException catch (error) {
+      return Left<ApiException, void>(error);
+    } catch (error) {
+      return Left<ApiException, void>(
+        UnknownException(
+          message: error.toString(),
+          url: '$servicesPackageEndpoint/$servicesPackageId',
         ),
       );
     }

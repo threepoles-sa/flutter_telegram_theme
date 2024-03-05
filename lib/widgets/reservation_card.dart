@@ -15,12 +15,16 @@ import 'package:salon_template/data/translations/locale_keys.g.dart';
 
 class ReservationCard extends StatelessWidget {
   final Reservation reservation;
+  final List<Service> services;
+  final List<ServicesPackage> servicesPackages;
   final User specialist;
   final Function()? onPress;
 
   const ReservationCard({
     required this.reservation,
     required this.specialist,
+    required this.services,
+    required this.servicesPackages,
     super.key,
     this.onPress,
   });
@@ -166,7 +170,7 @@ class ReservationCard extends StatelessWidget {
                                 direction: Axis.horizontal,
                                 children: <Widget>[
                                   for (ServicesPackage service
-                                      in reservation.servicesPackage)
+                                      in servicesPackages)
                                     Container(
                                       padding: const EdgeInsets.all(4),
                                       decoration: BoxDecoration(
@@ -179,7 +183,7 @@ class ReservationCard extends StatelessWidget {
                                             .copyWith(color: kGrayColor500),
                                       ),
                                     ),
-                                  for (Service service in reservation.services)
+                                  for (Service service in services)
                                     Container(
                                       padding: const EdgeInsets.all(4),
                                       decoration: BoxDecoration(

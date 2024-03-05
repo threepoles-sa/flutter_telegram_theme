@@ -9,8 +9,14 @@ import 'package:salon_template/utilities/date_time_utils.dart';
 
 class ReservationDetails extends StatelessWidget {
   final Reservation reservation;
+  final List<Service> services;
+  final List<ServicesPackage> servicesPackages;
 
-  const ReservationDetails({required this.reservation, super.key});
+  const ReservationDetails(
+      {required this.reservation,
+      required this.services,
+      required this.servicesPackages,
+      super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -48,8 +54,7 @@ class ReservationDetails extends StatelessWidget {
 
           // All services
           verticalSpace,
-          if (reservation.servicesPackage.isNotEmpty &&
-              reservation.services.isNotEmpty)
+          if (services.isNotEmpty && servicesPackages.isNotEmpty)
             Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -61,8 +66,7 @@ class ReservationDetails extends StatelessWidget {
                   style: textTitleStyle,
                 ),
                 // Services packages
-                for (ServicesPackage servicesGroup
-                    in reservation.servicesPackage)
+                for (ServicesPackage servicesGroup in servicesPackages)
                   Column(
                     children: <Widget>[
                       verticalSpace,
@@ -74,7 +78,7 @@ class ReservationDetails extends StatelessWidget {
                   ),
 
                 // Services
-                for (Service service in reservation.services)
+                for (Service service in services)
                   Column(
                     children: <Widget>[
                       verticalSpace,

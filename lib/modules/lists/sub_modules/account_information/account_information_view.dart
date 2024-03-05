@@ -63,8 +63,7 @@ class AccountInformationView extends StatelessWidget {
       text: isUserSpecialist ? user.name : salon.name,
     );
     final TextEditingController phoneController = TextEditingController(
-      text: (isUserSpecialist ? user.phoneNumber : salon.phoneNumber)
-          ?.substring(4, 13),
+      text: (user.phoneNumber)?.substring(4, 13),
     );
     final TextEditingController emailController = TextEditingController(
       text: isUserSpecialist ? user.email : salon.email,

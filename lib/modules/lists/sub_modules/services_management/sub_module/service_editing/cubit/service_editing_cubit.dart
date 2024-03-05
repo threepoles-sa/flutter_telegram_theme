@@ -72,24 +72,24 @@ class ServiceEditingCubit extends Cubit<ServiceEditingState> {
           Service(
             id: 'id',
             // serviceTypeId: state.serviceType?.id ?? '',
-            // nameEn: state.serviceType?.enName ?? '',
+            // nameEn: state.serviceType?.enName ?? b '',
             nameAr: state.serviceType ?? '',
             price: state.price ?? 0,
             orderCount: 0,
           ),
         )
         .then(
-          (Either<ApiException, int> value) => value.fold((ApiException l) {
+          (Either<ApiException, String> value) => value.fold((ApiException l) {
             CustomSnackBar.error(
               context,
               message: l.message,
             );
             emit(state.copyWith(requestStatus: RequestStatus.failure));
-          }, (int r) async {
+          }, (String r) async {
             if (GetIt.I.isRegistered<SetupSalonHelper>()) {
               GetIt.I<SetupSalonHelper>().updateServicesSetupStatus(false);
 
-              // Update locla data
+              // Update local data
               await GetIt.I<AppServices>().updateServicesSetupStatus(
                 isServicesCompleted: true,
                 permanently: true,

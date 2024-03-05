@@ -193,10 +193,7 @@ class ListsView extends StatelessWidget {
                         vertical: 2,
                       ),
                       child: Text(
-                        (isUserSpecialist
-                                ? user.phoneNumber ?? '966000000000'
-                                : salon.phoneNumber)
-                            .formatPhoneNumber,
+                        (user.phoneNumber ?? '966000000000').formatPhoneNumber,
                         textDirection: TextDirection.ltr,
                         style: textTheme.titleMedium?.copyWith(
                           fontWeight: FontWeight.w400,

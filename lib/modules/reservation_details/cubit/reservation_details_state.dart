@@ -5,11 +5,15 @@ class ReservationDetailsState extends Equatable {
   final Reservation reservation;
   final User specialist;
   final User createdBy;
+  final List<Service> services;
+  final List<ServicesPackage> servicesPackages;
 
   const ReservationDetailsState({
     required this.reservation,
     required this.specialist,
     required this.createdBy,
+    required this.services,
+    required this.servicesPackages,
     this.requestStatus = RequestStatus.initial,
   });
 
@@ -18,12 +22,16 @@ class ReservationDetailsState extends Equatable {
     Reservation? reservation,
     User? specialist,
     User? createdBy,
+    List<Service>? services,
+    List<ServicesPackage>? servicesPackages,
   }) =>
       ReservationDetailsState(
         requestStatus: requestStatus ?? this.requestStatus,
         reservation: reservation ?? this.reservation,
         specialist: specialist ?? this.specialist,
         createdBy: createdBy ?? this.createdBy,
+        services: services ?? this.services,
+        servicesPackages: servicesPackages ?? this.servicesPackages,
       );
 
   @override
@@ -32,5 +40,7 @@ class ReservationDetailsState extends Equatable {
         reservation,
         specialist,
         createdBy,
+        services,
+        servicesPackages,
       ];
 }

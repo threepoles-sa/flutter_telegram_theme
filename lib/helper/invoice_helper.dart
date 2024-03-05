@@ -112,14 +112,14 @@ class InvoiceHelper {
     ];
     int servicesCounter = 1;
     final List<List<dynamic>> servicesRows = <List<dynamic>>[
-      ...invoiceData.reservation.servicesPackage.map(
+      ...invoiceData.servicesPackages.map(
         (ServicesPackage servicePackage) => <dynamic>[
           servicePackage.price.toString(),
           servicePackage.nameAr,
           (servicesCounter++).toString(),
         ],
       ),
-      ...invoiceData.reservation.services.map(
+      ...invoiceData.services.map(
         (Service service) => <dynamic>[
           service.price.toString(),
           service.nameAr,
@@ -614,14 +614,14 @@ class InvoiceHelper {
             '#',
           ];
     final List<List<dynamic>> servicesRows = <List<dynamic>>[
-      ...invoiceData.reservation.servicesPackage.map(
+      ...invoiceData.servicesPackages.map(
         (ServicesPackage servicePackage) => <dynamic>[
           servicePackage.price.toString(),
           servicePackage.nameAr,
           (servicesCounter++).toString(),
         ],
       ),
-      ...invoiceData.reservation.services.map(
+      ...invoiceData.services.map(
         (Service service) => <dynamic>[
           service.price.toString(),
           service.nameAr,

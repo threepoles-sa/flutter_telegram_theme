@@ -19,14 +19,15 @@ class NewPurchaseCubit extends Cubit<NewPurchaseState> {
               Supplier(
                 name: 'ahmed',
                 phoneNumber: '966123456789',
-                salonId: 'a',
               ),
               Supplier(
                 name: 'mohamed',
                 phoneNumber: '966111111111',
-                salonId: 'a',
               ),
-              Supplier(name: 'ali', phoneNumber: '966222222222', salonId: 'a'),
+              Supplier(
+                name: 'ali',
+                phoneNumber: '966222222222',
+              ),
             ],
           ),
         );
