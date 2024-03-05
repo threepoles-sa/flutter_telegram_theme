@@ -62,13 +62,18 @@ class ServicesPackage extends AbstractService with EquatableMixin {
         imgUrl: imgUrl ?? this.imgUrl,
       );
 
-  double getTime() {
+  /// The total time of all [Service]s in this [ServicesPackage] in minutes.
+  double get totalTime {
     double value = 0;
     for (Service service in services) {
       value += service.time;
     }
     return value;
   }
+
+  /// The list of [Service]s ids that this [ServicesPackage] contains.
+  List<String> get servicesIds =>
+      services.map((Service service) => service.id).toList();
 
   @override
   Map<String, dynamic> toMap() => <String, dynamic>{

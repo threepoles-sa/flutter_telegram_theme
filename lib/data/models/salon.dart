@@ -12,7 +12,6 @@ class Salon {
   final String? email;
   final String name;
   final String imagePath;
-  final String phoneNumber;
   final String commercialRegisterUrl;
   PlaceGeometry? placeGeometry;
   final List<String> specialists;
@@ -26,7 +25,6 @@ class Salon {
   Salon({
     required this.name,
     required this.imagePath,
-    required this.phoneNumber,
     required this.placeGeometry,
     required this.specialists,
     required this.services,
@@ -61,7 +59,6 @@ class Salon {
         email: email ?? this.email,
         name: name ?? this.name,
         imagePath: imagePath ?? this.imagePath,
-        phoneNumber: phoneNumber ?? this.phoneNumber,
         placeGeometry: placeGeometry ?? this.placeGeometry,
         specialists: specialists ?? this.specialists,
         services: services ?? this.services,
@@ -79,7 +76,6 @@ class Salon {
         'email': email,
         'name': name,
         'image_path': imagePath,
-        'phone_number': phoneNumber,
         'place_geometry': placeGeometry?.toJson(),
         'specialists': specialists,
         'week_days': weekDays.map((WeekDay x) => x.toMap()).toList(),
@@ -97,7 +93,6 @@ class Salon {
         email: map?['email'],
         name: map?['name'] ?? '',
         imagePath: map?['image_path'] ?? '',
-        phoneNumber: map?['phone_number'] ?? '',
         commercialRegisterUrl: map?['commercial_register_url'] ?? '',
         placeGeometry: PlaceGeometry.fromJson(map?['place_geometry']),
         specialists: List<String>.from(
@@ -123,16 +118,13 @@ class Salon {
   factory Salon.fromJson(Map<String, dynamic> source) =>
       _$SalonFromJson(source);
 
-  factory Salon.fromServer(Map<String, dynamic> map) {
-    final Map<String, dynamic> userAttributes =
-        map['included'][0]['attributes'];
+  factory Salon.fromResponse(Map<String, dynamic> map) {
     final Map<String, dynamic> salonAttributes = map['data']['attributes'];
     final Map<String, dynamic> salonRelationships =
         map['data']['relationships'];
     return Salon(
       id: map['data']['id'].toString(),
       name: salonAttributes['name'],
-      phoneNumber: userAttributes['phone'],
       weekDays: (salonAttributes['working_hours'] is List<dynamic>)
           ? (salonAttributes['working_hours'] as List<dynamic>)
               .map<WeekDay>(
@@ -186,7 +178,7 @@ class Salon {
 
   @override
   String toString() =>
-      'Salon(\nname: $name,\n imagePath: $imagePath,\n phoneNumber: $phoneNumber,\n placeGeometry: $placeGeometry,\n specialists: $specialists,\n weekDays: ${weekDays.map((WeekDay e) => "$e\n")}\n)';
+      'Salon(\nname: $name,\n imagePath: $imagePath,\n placeGeometry: $placeGeometry,\n specialists: $specialists,\n weekDays: ${weekDays.map((WeekDay e) => "$e\n")}\n)';
 
   @override
   bool operator ==(Object other) {
@@ -198,7 +190,6 @@ class Salon {
         other.name == name &&
         email == other.email &&
         other.imagePath == imagePath &&
-        other.phoneNumber == phoneNumber &&
         other.placeGeometry == placeGeometry &&
         other.lastOrder == lastOrder &&
         other.specialists == specialists &&
@@ -216,7 +207,6 @@ class Salon {
       name.hashCode ^
       imagePath.hashCode ^
       email.hashCode ^
-      phoneNumber.hashCode ^
       placeGeometry.hashCode ^
       specialists.hashCode ^
       services.hashCode ^

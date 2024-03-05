@@ -9,7 +9,6 @@ part of 'salon.dart';
 Salon _$SalonFromJson(Map<String, dynamic> json) => Salon(
       name: json['name'] as String,
       imagePath: json['imagePath'] as String,
-      phoneNumber: json['phoneNumber'] as String,
       placeGeometry: json['placeGeometry'] == null
           ? null
           : PlaceGeometry.fromJson(
@@ -38,7 +37,6 @@ Map<String, dynamic> _$SalonToJson(Salon instance) => <String, dynamic>{
       'email': instance.email,
       'name': instance.name,
       'imagePath': instance.imagePath,
-      'phoneNumber': instance.phoneNumber,
       'commercialRegisterUrl': instance.commercialRegisterUrl,
       'placeGeometry': instance.placeGeometry,
       'specialists': instance.specialists,

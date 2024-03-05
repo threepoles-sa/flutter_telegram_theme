@@ -22,7 +22,6 @@ User _$UserFromJson(Map<String, dynamic> json) {
 mixin _$User {
   String get name => throw _privateConstructorUsedError;
   String? get id => throw _privateConstructorUsedError;
-  String? get salonId => throw _privateConstructorUsedError;
   String? get email => throw _privateConstructorUsedError;
   bool get hasPassword => throw _privateConstructorUsedError;
   bool get isSpecialist => throw _privateConstructorUsedError;
@@ -53,7 +52,6 @@ abstract class $UserCopyWith<$Res> {
   $Res call(
       {String name,
       String? id,
-      String? salonId,
       String? email,
       bool hasPassword,
       bool isSpecialist,
@@ -83,7 +81,6 @@ class _$UserCopyWithImpl<$Res, $Val extends User>
   $Res call({
     Object? name = null,
     Object? id = freezed,
-    Object? salonId = freezed,
     Object? email = freezed,
     Object? hasPassword = null,
     Object? isSpecialist = null,
@@ -105,10 +102,6 @@ class _$UserCopyWithImpl<$Res, $Val extends User>
       id: freezed == id
           ? _value.id
           : id // ignore: cast_nullable_to_non_nullable
-              as String?,
-      salonId: freezed == salonId
-          ? _value.salonId
-          : salonId // ignore: cast_nullable_to_non_nullable
               as String?,
       email: freezed == email
           ? _value.email
@@ -172,7 +165,6 @@ abstract class _$$UserImplCopyWith<$Res> implements $UserCopyWith<$Res> {
   $Res call(
       {String name,
       String? id,
-      String? salonId,
       String? email,
       bool hasPassword,
       bool isSpecialist,
@@ -199,7 +191,6 @@ class __$$UserImplCopyWithImpl<$Res>
   $Res call({
     Object? name = null,
     Object? id = freezed,
-    Object? salonId = freezed,
     Object? email = freezed,
     Object? hasPassword = null,
     Object? isSpecialist = null,
@@ -221,10 +212,6 @@ class __$$UserImplCopyWithImpl<$Res>
       id: freezed == id
           ? _value.id
           : id // ignore: cast_nullable_to_non_nullable
-              as String?,
-      salonId: freezed == salonId
-          ? _value.salonId
-          : salonId // ignore: cast_nullable_to_non_nullable
               as String?,
       email: freezed == email
           ? _value.email
@@ -284,7 +271,6 @@ class _$UserImpl implements _User {
   const _$UserImpl(
       {required this.name,
       this.id,
-      this.salonId,
       this.email,
       this.hasPassword = false,
       this.isSpecialist = true,
@@ -305,8 +291,6 @@ class _$UserImpl implements _User {
   final String name;
   @override
   final String? id;
-  @override
-  final String? salonId;
   @override
   final String? email;
   @override
@@ -344,7 +328,7 @@ class _$UserImpl implements _User {
 
   @override
   String toString() {
-    return 'User(name: $name, id: $id, salonId: $salonId, email: $email, hasPassword: $hasPassword, isSpecialist: $isSpecialist, isActivated: $isActivated, isSupervisor: $isSupervisor, canQuickLogin: $canQuickLogin, birthday: $birthday, phoneNumber: $phoneNumber, aveTime: $aveTime, nationality: $nationality, imgUrl: $imgUrl, token: $token)';
+    return 'User(name: $name, id: $id, email: $email, hasPassword: $hasPassword, isSpecialist: $isSpecialist, isActivated: $isActivated, isSupervisor: $isSupervisor, canQuickLogin: $canQuickLogin, birthday: $birthday, phoneNumber: $phoneNumber, aveTime: $aveTime, nationality: $nationality, imgUrl: $imgUrl, token: $token)';
   }
 
   @override
@@ -354,7 +338,6 @@ class _$UserImpl implements _User {
             other is _$UserImpl &&
             (identical(other.name, name) || other.name == name) &&
             (identical(other.id, id) || other.id == id) &&
-            (identical(other.salonId, salonId) || other.salonId == salonId) &&
             (identical(other.email, email) || other.email == email) &&
             (identical(other.hasPassword, hasPassword) ||
                 other.hasPassword == hasPassword) &&
@@ -383,7 +366,6 @@ class _$UserImpl implements _User {
       runtimeType,
       name,
       id,
-      salonId,
       email,
       hasPassword,
       isSpecialist,
@@ -415,7 +397,6 @@ abstract class _User implements User {
   const factory _User(
       {required final String name,
       final String? id,
-      final String? salonId,
       final String? email,
       final bool hasPassword,
       final bool isSpecialist,
@@ -435,8 +416,6 @@ abstract class _User implements User {
   String get name;
   @override
   String? get id;
-  @override
-  String? get salonId;
   @override
   String? get email;
   @override

@@ -62,17 +62,17 @@ extension ReservationListX on List<Reservation> {
 
   /// Filter list based on services.
   /// It returns list of reservations that their services is in the [servicesIds] list.
-  List<Reservation> servicesFilter(List<String> servicesIds) => where(
-        (Reservation reservation) => reservation.services
-            .any((Service element) => servicesIds.contains(element.id)),
-      ).toList();
+  List<Reservation> servicesFilter(List<String> servicesIds) =>
+      where((Reservation reservation) => reservation.servicesIds.any(
+            (String element) => servicesIds.contains(element),
+          )).toList();
 
   /// Filter list based on services packages.
   /// It returns list of reservations that their services packages is in the [servicesGroupIds] list.
   List<Reservation> servicesGroupsFilter(List<String> servicesGroupIds) =>
       where(
-        (Reservation reservation) => reservation.servicesPackage.any(
-          (ServicesPackage element) => servicesGroupIds.contains(element.id),
+        (Reservation reservation) => reservation.servicesPackageIds.any(
+          (String element) => servicesGroupIds.contains(element),
         ),
       ).toList();
 

@@ -9,7 +9,6 @@ part of 'user.dart';
 _$UserImpl _$$UserImplFromJson(Map<String, dynamic> json) => _$UserImpl(
       name: json['name'] as String,
       id: json['id'] as String?,
-      salonId: json['salonId'] as String?,
       email: json['email'] as String?,
       hasPassword: json['hasPassword'] as bool? ?? false,
       isSpecialist: json['isSpecialist'] as bool? ?? true,
@@ -28,7 +27,6 @@ Map<String, dynamic> _$$UserImplToJson(_$UserImpl instance) =>
     <String, dynamic>{
       'name': instance.name,
       'id': instance.id,
-      'salonId': instance.salonId,
       'email': instance.email,
       'hasPassword': instance.hasPassword,
       'isSpecialist': instance.isSpecialist,

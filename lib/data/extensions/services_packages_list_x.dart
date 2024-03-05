@@ -97,4 +97,15 @@ extension ServicesPackagesX on List<ServicesPackage> {
 
     return output;
   }
+
+  /// Get ids of the services packages.
+  ///
+  List<String> get getIds =>
+      map((ServicesPackage servicePackage) => servicePackage.id).toList();
+
+  /// Get [ServicesPackage]s by ids.
+  ///
+  List<ServicesPackage> getByIds(List<String> ids) =>
+      where((ServicesPackage servicePackage) => ids.contains(servicePackage.id))
+          .toList();
 }

@@ -163,4 +163,10 @@ extension DateTimeX on DateTime {
   /// Get the time in hours and minutes.
   /// For example, if the current [DateTime] is `12:00 PM`, the method will return `12:00`.
   String get toHoursMinutes => DateFormat('HH:mm').format(this);
+
+  /// Server date format.
+  /// returns the date in the format of `yyyy-MM-dd HH:mm:ss`.
+  /// For example, if the current [DateTime] is `2022-11-29 12:00:00`, the method will return `2022-11-29 12:00:00`.
+  String get toServerDateFormat =>
+      DateFormat('yyyy-MM-dd HH:mm:ss').format(this);
 }

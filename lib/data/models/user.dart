@@ -9,7 +9,6 @@ class User with _$User {
   const factory User({
     required String name,
     String? id,
-    String? salonId,
     String? email,
     @Default(false) bool hasPassword,
     @Default(true) bool isSpecialist,
@@ -30,13 +29,11 @@ class User with _$User {
 
   factory User.fromJson(Map<String, Object?> json) => _$UserFromJson(json);
 
-  factory User.fromServer(Map<String, dynamic> map) {
-    final Map<String, dynamic> userAttributes =
-        map['included'][0]['attributes'];
+  factory User.fromResponse(Map<String, dynamic> map) {
+    final Map<String, dynamic> userAttributes = map['attributes'];
 
     return User(
-      salonId: map['data']['id'].toString(),
-      id: map['included'][0]['id'].toString(),
+      id: map['id'].toString(),
       isSpecialist: userAttributes['role'] == 'specialist',
       isActivated: userAttributes['is_activated'] ?? true,
       isSupervisor: userAttributes['is_supervisor'] ?? false,
