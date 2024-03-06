@@ -153,33 +153,6 @@ class UserRepository extends AbstractRepository {
     }
   }
 
-  /// Update account account switch status.
-  /// - [userId] is the id of the user to be updated. If null, the current user id will be used.
-  /// - [canSwitch] is the new switch status.
-  /// - [deviceID] is the device id of the user.
-  Future<Either<ApiException, void>> updateAccountSwitch({
-    required bool canSwitch,
-    required String deviceID,
-    String? userId,
-  }) async {
-    try {
-      await apiBaseHelper.put(
-        endpoint: usersEndpoint,
-        body: <String, dynamic>{
-          'user_id': userId ?? this.userId,
-          'can_switch': canSwitch,
-        },
-      );
-      return const Right<ApiException, void>(null);
-    } on ApiException catch (error) {
-      return Left<ApiException, void>(error);
-    } catch (error) {
-      return Left<ApiException, void>(
-        UnknownException(message: error.toString(), url: usersEndpoint),
-      );
-    }
-  }
-
   /// Get all users(Specialists).
   Future<Either<ApiException, List<User>>> getUsers() async {
     try {
@@ -621,28 +594,42 @@ class UserRepository extends AbstractRepository {
   /// - [incentive] is the incentives to be created.
   ///
   /// Returns the id of the incentive.
-  Future<Either<ApiException, int>> createIncentive(
+  Future<Either<ApiException, String>> createIncentive(
     Incentive incentive,
   ) async {
     try {
       final dynamic response = await apiBaseHelper.post(
         endpoint: incentiveEndpoint,
-        body: incentive.toJson(),
+        body: FormData.fromMap(
+          incentive.isIncentive
+              ? <String, dynamic>{
+                  'user_id': incentive.specialistId,
+                  'bouns_amount': incentive.amount,
+                  'bouns_date': incentive.exchangeDate,
+                  'bouns_reason': incentive.note,
+                }
+              : <String, dynamic>{
+                  'user_id': incentive.specialistId,
+                  'discount_amount': incentive.amount,
+                  'discount_date': incentive.exchangeDate,
+                  'discount_reason': incentive.note,
+                },
+        ),
       );
 
       if (response['data'] != null) {
-        return Right<ApiException, int>(response['data']['id'] as int);
+        return Right<ApiException, String>(response['data']['id']);
       }
-      return Left<ApiException, int>(
+      return Left<ApiException, String>(
         UnknownException(
           message: response['message'],
           url: incentiveEndpoint,
         ),
       );
     } on ApiException catch (error) {
-      return Left<ApiException, int>(error);
+      return Left<ApiException, String>(error);
     } catch (error) {
-      return Left<ApiException, int>(
+      return Left<ApiException, String>(
         UnknownException(message: error.toString(), url: incentiveEndpoint),
       );
     }
@@ -652,28 +639,33 @@ class UserRepository extends AbstractRepository {
   /// - [contract] is the contract to be created.
   ///
   /// Returns the id of the contract.
-  Future<Either<ApiException, int>> createContract(
+  Future<Either<ApiException, String>> createContract(
     Contract contract,
   ) async {
     try {
       final dynamic response = await apiBaseHelper.post(
         endpoint: contractEndpoint,
-        body: contract.toJson(),
+        body: FormData.fromMap(<String, dynamic>{
+          'userId': contract.specialistId,
+          'type': contract.type,
+          'amount':
+              contract.isPercentageOnly ? contract.percentage : contract.salary,
+        }),
       );
 
       if (response['data'] != null) {
-        return Right<ApiException, int>(response['data']['id'] as int);
+        return Right<ApiException, String>(response['data']['id']);
       }
-      return Left<ApiException, int>(
+      return Left<ApiException, String>(
         UnknownException(
           message: response['message'],
           url: contractEndpoint,
         ),
       );
     } on ApiException catch (error) {
-      return Left<ApiException, int>(error);
+      return Left<ApiException, String>(error);
     } catch (error) {
-      return Left<ApiException, int>(
+      return Left<ApiException, String>(
         UnknownException(message: error.toString(), url: contractEndpoint),
       );
     }

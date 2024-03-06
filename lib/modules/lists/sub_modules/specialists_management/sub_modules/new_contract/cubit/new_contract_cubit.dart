@@ -57,7 +57,7 @@ class NewContractCubit extends Cubit<NewContractState> {
         ),
       )
           .then(
-        (Either<ApiException, int> result) {
+        (Either<ApiException, String> result) {
           result.fold(
             (ApiException e) {
               emit(state.copyWith(requestStatus: RequestStatus.failure));
@@ -65,7 +65,7 @@ class NewContractCubit extends Cubit<NewContractState> {
                 message: e.message,
               );
             },
-            (int id) {
+            (String id) {
               emit(state.copyWith(requestStatus: RequestStatus.success));
               context.router.pop();
             },

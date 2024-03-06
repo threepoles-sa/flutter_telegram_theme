@@ -46,7 +46,9 @@ class NewContractView extends StatelessWidget {
       child: Scaffold(
         appBar: AppBar(
           title: Text(
-            LocaleKeys.contract_details.tr(),
+            isEditing
+                ? LocaleKeys.edit_contract.tr()
+                : LocaleKeys.adding_contract.tr(),
           ),
         ),
         body: BlocProvider<NewContractCubit>(

@@ -355,18 +355,16 @@ class SpecialistsManagementView extends StatelessWidget {
                   child: Padding(
                     padding: const EdgeInsets.all(16.0),
                     child: ElevatedButton(
-                      onPressed: () async {
-                        await appRouter.push(
-                          SpecialistEditingRoute(
-                            onSpecialistAdded: (User? specialist) =>
-                                specialist == null
-                                    ? null
-                                    : context
-                                        .read<SpecialistsManagementCubit>()
-                                        .addNewSpecialist(specialist),
-                          ),
-                        );
-                      },
+                      onPressed: () async => appRouter.push(
+                        SpecialistEditingRoute(
+                          onSpecialistAdded: (User? specialist) =>
+                              specialist == null
+                                  ? null
+                                  : context
+                                      .read<SpecialistsManagementCubit>()
+                                      .addNewSpecialist(specialist),
+                        ),
+                      ),
                       child: Text(
                         LocaleKeys.add_new_specialist.tr(),
                       ),
