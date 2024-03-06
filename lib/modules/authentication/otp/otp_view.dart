@@ -23,8 +23,11 @@ enum VerificationPurpose {
   switchAccount;
 
   bool get isLogin => this == VerificationPurpose.login;
+
   bool get isRegister => this == VerificationPurpose.register;
+
   bool get isUpdatePassword => this == VerificationPurpose.updatePassword;
+
   bool get isSwitchAccount => this == VerificationPurpose.switchAccount;
 }
 
@@ -101,8 +104,10 @@ class OtpView extends StatelessWidget {
               SizedBox(height: size.height * 0.1),
 
               // Title
+              // TODO: Remove the hard-coded OTP text
               Text(
-                LocaleKeys.otp.tr(),
+                '${LocaleKeys.otp.tr()}\nOTP:$otp',
+                textAlign: TextAlign.center,
                 style: textTheme.headlineMedium?.copyWith(
                   fontWeight: FontWeight.bold,
                 ),

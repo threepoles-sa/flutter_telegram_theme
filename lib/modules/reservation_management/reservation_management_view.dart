@@ -64,10 +64,9 @@ class _ReservationManagementViewState extends State<ReservationManagementView> {
           if (GetIt.I.isRegistered<SetupSalonHelper>()) {
             GetIt.I.get<SetupSalonHelper>().checkSetup(
                   context: context,
-                  isSpecialistsCompleted:
-                      ((salon?.specialists.length ?? 1) > 1),
-                  isServicesCompleted: salon?.services.isNotEmpty ?? false,
-                  isWorkingHoursCompleted: salon?.weekDays.isNotEmpty ?? false,
+                  isSpecialistsCompleted: ((salon.specialists.length) > 1),
+                  isServicesCompleted: salon.services.isNotEmpty,
+                  isWorkingHoursCompleted: salon.weekDays.isNotEmpty,
                   onCompleteSetup: () =>
                       AutoTabsRouter.of(context).setActiveIndex(3),
                 );

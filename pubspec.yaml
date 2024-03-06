@@ -39,7 +39,7 @@ dependencies:
   easy_localization_loader: ^2.0.1
   awesome_notifications_core: ^0.9.1
   awesome_notifications: ^0.9.2
-  file_picker: ^6.1.1
+  file_picker: ^6.2.0
   image_picker: ^1.0.7
   platform_device_id_v3: ^1.0.0
   dart_geohash: ^2.0.2
@@ -71,7 +71,7 @@ dependencies:
   dashed_line: ^0.1.0+3
   another_stepper: ^1.2.2
   dotted_border: ^2.1.0
-  syncfusion_flutter_datepicker: ^24.2.8
+  syncfusion_flutter_datepicker: ^24.2.9
   fl_chart: ^0.66.2
   auto_size_text: ^3.0.0
   easy_refresh: ^3.3.4
@@ -90,7 +90,7 @@ dependencies:
 
   # Services
   sentry_flutter: ^7.16.1
-  onesignal_flutter: ^5.1.0
+  onesignal_flutter: ^5.1.1
   google_maps_flutter: ^2.5.3
   google_maps_place_picker_mb:
     git:
