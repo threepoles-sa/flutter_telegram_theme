@@ -8,8 +8,7 @@ part of 'product.dart';
 
 _$ProductImpl _$$ProductImplFromJson(Map<String, dynamic> json) =>
     _$ProductImpl(
-      arName: json['arName'] as String,
-      enName: json['enName'] as String,
+      name: json['name'] as String,
       description: json['description'] as String,
       cost: (json['cost'] as num).toDouble(),
       totalCost: (json['totalCost'] as num).toDouble(),
@@ -19,8 +18,7 @@ _$ProductImpl _$$ProductImplFromJson(Map<String, dynamic> json) =>
 
 Map<String, dynamic> _$$ProductImplToJson(_$ProductImpl instance) =>
     <String, dynamic>{
-      'arName': instance.arName,
-      'enName': instance.enName,
+      'name': instance.name,
       'description': instance.description,
       'cost': instance.cost,
       'totalCost': instance.totalCost,

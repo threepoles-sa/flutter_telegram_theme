@@ -10,12 +10,17 @@ import 'package:salon_template/data/models/user.dart';
 class SmallSpecialistCard extends StatelessWidget {
   final User specialist;
   final bool isSelected;
+
+  /// Is this card for the salon entity?
+  final bool isSalon;
+
   final EdgeInsetsGeometry margin;
   final Function()? onTap;
 
   const SmallSpecialistCard({
     required this.specialist,
     this.isSelected = false,
+    this.isSalon = false,
     this.margin = const EdgeInsets.symmetric(horizontal: 8),
     this.onTap,
     super.key,
@@ -51,8 +56,10 @@ class SmallSpecialistCard extends StatelessWidget {
                   CircleAvatar(
                     radius: 24,
                     backgroundColor: kWhiteColor100,
-                    backgroundImage: specialist.imgUrl == null
-                        ? kPersonPlaceholder.image
+                    backgroundImage: specialist.imgUrl.isBlank
+                        ? isSalon
+                            ? kSalonPlaceholder.image
+                            : kPersonPlaceholder.image
                         : CachedNetworkImageProvider(specialist.imgUrl!),
                   ),
 

@@ -118,8 +118,6 @@ class ApiBaseHelper {
       data: body,
     );
 
-    logger.i(response);
-
     return response;
   }
 

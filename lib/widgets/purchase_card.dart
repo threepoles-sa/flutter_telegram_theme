@@ -158,7 +158,7 @@ class PurchaseCard extends StatelessWidget {
                                         borderRadius: BorderRadius.circular(50),
                                       ),
                                       child: Text(
-                                        product.name(languageCode),
+                                        product.name,
                                         style: textTheme.labelLarge!
                                             .copyWith(color: kGrayColor500),
                                       ),

@@ -6,7 +6,7 @@ import 'package:dotted_border/dotted_border.dart';
 import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:flag/flag_widget.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/src/services/text_formatter.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
 import 'package:get_it/get_it.dart';
@@ -21,7 +21,6 @@ import 'package:salon_template/data/extensions/string_extension.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/models/filter_data.dart';
 import 'package:salon_template/data/models/product.dart';
-import 'package:salon_template/data/models/purchase_category.dart';
 import 'package:salon_template/data/models/salon.dart';
 import 'package:salon_template/data/models/supplier.dart';
 import 'package:salon_template/data/models/user.dart';
@@ -60,7 +59,6 @@ class NewPurchaseView extends StatelessWidget {
     final Size size = MediaQuery.of(context).size;
     final PageController pageController = PageController(initialPage: 0);
     final StackRouter appRouter = context.router;
-    final String languageCode = context.languageCode;
     final TextStyle? fieldLabelTextStyle =
         textTheme.titleSmall?.copyWith(color: kWhiteColor300);
     const EdgeInsets pagePadding = EdgeInsets.symmetric(horizontal: 0.0);
@@ -77,9 +75,9 @@ class NewPurchaseView extends StatelessWidget {
     final User salonOwner = User(
       name: salon.name,
       imgUrl: salon.imagePath,
-      // isActivated: salon.isAvailable,
     );
     final bool isRtl = context.isRtl;
+    const List<String> allPurchaseCategories = AppStrings.purchaseCategories;
 
     const List<User> users = <User>[
       User(name: 'User1', nationality: 'EG'),
@@ -91,24 +89,6 @@ class NewPurchaseView extends StatelessWidget {
         name: 'User11',
       ),
       User(name: 'User3'),
-    ];
-    const List<PurchaseCategory> purchasesInvoiceCategories =
-        <PurchaseCategory>[
-      PurchaseCategory(
-        arName: 'عامة',
-        enName: 'Public',
-        icon: Icons.public,
-      ),
-      PurchaseCategory(
-        arName: 'مياه',
-        enName: 'Water',
-        icon: Icons.water_drop,
-      ),
-      PurchaseCategory(
-        arName: 'كهرباء',
-        enName: 'Electric',
-        icon: Icons.electric_bolt,
-      ),
     ];
 
     // Fields controllers.
@@ -122,7 +102,6 @@ class NewPurchaseView extends StatelessWidget {
     final FocusNode supplierNameFocusNode = FocusNode();
     final FocusNode supplierPhoneFocusNode = FocusNode();
     final FocusNode invoiceNumberFocusNode = FocusNode();
-    final FocusNode cashNode = FocusNode();
     final FocusNode creditNode = FocusNode();
 
     final GlobalKey<FormState> invoiceFrom = GlobalKey<FormState>();
@@ -158,22 +137,6 @@ class NewPurchaseView extends StatelessWidget {
       final TextEditingController quantityController =
           TextEditingController(text: productQuantity?.toString() ?? '');
 
-      final List<Product> readyProducts = purchasesInvoiceCategories
-          .map(
-            (
-              PurchaseCategory purchaseCategory,
-            ) =>
-                Product(
-              arName: purchaseCategory.arName,
-              enName: purchaseCategory.enName,
-              description: '',
-              cost: 0,
-              totalCost: 0,
-              quantity: 0,
-            ),
-          )
-          .toList();
-
       CustomBottomSheet.show(
         context,
         title: LocaleKeys.adding_products.tr(),
@@ -196,16 +159,14 @@ class NewPurchaseView extends StatelessWidget {
           product == null
               ? context.read<NewPurchaseCubit>().addProduct(
                     selectedProduct?.copyWith(
-                          arName: selectedProduct?.arName ?? productName!,
-                          enName: selectedProduct?.enName ?? productName!,
+                          name: productName ?? '',
                           cost: price ?? 0,
                           quantity: quantity ?? 0,
                           totalCost: (price ?? 0) * (quantity ?? 0),
                           category: selectedCategory,
                         ) ??
                         Product(
-                          arName: productName!,
-                          enName: productName!,
+                          name: productName ?? '',
                           cost: price ?? 0,
                           quantity: quantity ?? 0,
                           totalCost: (price ?? 0) * (quantity ?? 0),
@@ -216,16 +177,14 @@ class NewPurchaseView extends StatelessWidget {
               : context.read<NewPurchaseCubit>().updateProduct(
                     index: index ?? 0,
                     product: selectedProduct?.copyWith(
-                          arName: selectedProduct?.arName ?? productName!,
-                          enName: selectedProduct?.enName ?? productName!,
+                          name: productName ?? '',
                           cost: price ?? 0,
                           quantity: quantity ?? 0,
                           totalCost: (price ?? 0) * (quantity ?? 0),
                           category: selectedCategory,
                         ) ??
                         Product(
-                          arName: productName!,
-                          enName: productName!,
+                          name: productName ?? '',
                           cost: price ?? 0,
                           quantity: quantity ?? 0,
                           totalCost: (price ?? 0) * (quantity ?? 0),
@@ -374,8 +333,7 @@ class NewPurchaseView extends StatelessWidget {
                       ) {
                         productName = value;
                         selectedProduct = selectedProduct?.copyWith(
-                          arName: value ?? '',
-                          enName: value ?? '',
+                          name: value ?? '',
                         );
                         stater(() {});
                       },
@@ -1045,9 +1003,8 @@ class NewPurchaseView extends StatelessWidget {
                                         ) =>
                                             Wrap(
                                           direction: Axis.horizontal,
-                                          children:
-                                              purchasesInvoiceCategories.map((
-                                            PurchaseCategory category,
+                                          children: allPurchaseCategories.map((
+                                            String category,
                                           ) {
                                             final bool isSelected = category ==
                                                 state.purchaseCategory;
@@ -1081,13 +1038,12 @@ class NewPurchaseView extends StatelessWidget {
                                                       MainAxisSize.min,
                                                   children: <Widget>[
                                                     // CheckBox widget
-                                                    OutlineRadioButton<
-                                                        PurchaseCategory>(
+                                                    OutlineRadioButton<String>(
                                                       value: category,
                                                       groupValue: state
                                                           .purchaseCategory,
                                                       onChanged: (
-                                                        PurchaseCategory? value,
+                                                        String? value,
                                                       ) =>
                                                           context
                                                               .read<
@@ -1101,9 +1057,7 @@ class NewPurchaseView extends StatelessWidget {
                                                           const EdgeInsetsDirectional
                                                               .only(end: 8.0),
                                                       child: Text(
-                                                        category.name(
-                                                          languageCode,
-                                                        ),
+                                                        category.tr(),
                                                         style: textTheme
                                                             .titleMedium
                                                             ?.copyWith(
@@ -1162,6 +1116,7 @@ class NewPurchaseView extends StatelessWidget {
                                             // Salon
                                             SmallSpecialistCard(
                                               specialist: salonOwner,
+                                              isSalon: true,
                                               isSelected: state.users
                                                   .contains(salonOwner),
                                               onTap: () => context
@@ -1377,9 +1332,7 @@ class NewPurchaseView extends StatelessWidget {
                                                     product,
                                                   ),
                                                   product: product,
-                                                  initProductName: product.name(
-                                                    languageCode,
-                                                  ),
+                                                  initProductName: product.name,
                                                   productPrice: product.cost,
                                                   productQuantity:
                                                       product.quantity,

@@ -8,7 +8,7 @@ class NewPurchaseState extends Equatable {
   final String? supplierName;
   final String? supplierPhoneNumber;
   final String? invoiceNumber;
-  final PurchaseCategory? purchaseCategory;
+  final String? purchaseCategory;
   final List<User> users;
   final List<Product> products;
   final List<Supplier> suppliers;
@@ -49,7 +49,7 @@ class NewPurchaseState extends Equatable {
     bool clearSupplierName = false,
     bool clearSupplierPhoneNumber = false,
     bool clearInvoiceNumber = false,
-    PurchaseCategory? purchaseCategory,
+    String? purchaseCategory,
     bool clearPurchaseCategory = false,
     List<User>? users,
     List<Product>? products,

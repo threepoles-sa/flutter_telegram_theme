@@ -51,7 +51,7 @@ class NewPurchaseCubit extends Cubit<NewPurchaseState> {
         ),
       );
 
-  void setPurchaseCategory(PurchaseCategory? purchaseCategory) => emit(
+  void setPurchaseCategory(String? purchaseCategory) => emit(
         state.copyWith(
           purchaseCategory: purchaseCategory,
           clearPurchaseCategory: purchaseCategory == null,

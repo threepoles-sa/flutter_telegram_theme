@@ -8,9 +8,11 @@ import 'package:get_it/get_it.dart';
 import 'package:responsive_framework/responsive_framework.dart';
 import 'package:responsive_grid_list/responsive_grid_list.dart';
 import 'package:salon_template/constants/app_constants.dart';
+import 'package:salon_template/constants/app_strings.dart';
 import 'package:salon_template/data/base/api_base.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/extensions/date_time_x.dart';
+import 'package:salon_template/data/extensions/list_extension.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/models/filter_data.dart';
 import 'package:salon_template/data/models/purchase.dart';
@@ -434,7 +436,7 @@ class PurchasesManagementView extends StatelessWidget {
                                                             color: kBlackColor,
                                                           ),
                                                           onTap: () async =>
-                                                              await CustomBottomSheet
+                                                              CustomBottomSheet
                                                                   .show(
                                                             context,
                                                             height: 350,
@@ -822,10 +824,133 @@ class PurchasesManagementView extends StatelessWidget {
                                   },
                                 ),
 
+                                // Purchase category
+                                FilterBox(
+                                  title: LocaleKeys.invoice_category.tr(),
+                                  isEnabled:
+                                      state.filterData.categories.isNotEmpty,
+                                  margin: filterBoxMargin,
+                                  onTap: () {
+                                    List<String> allCategories =
+                                        AppStrings.purchaseCategories;
+                                    List<String> selectedCategories =
+                                        state.filterData.categories.toList();
+
+                                    CustomBottomSheet.show(
+                                      context,
+                                      title: LocaleKeys.invoice_category.tr(),
+                                      height: 500,
+                                      widget: StatefulBuilder(
+                                        builder: (
+                                          BuildContext context,
+                                          setState,
+                                        ) =>
+                                            Column(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
+                                          children: <Widget>[
+                                            // Specialists list
+                                            Expanded(
+                                              child: ListView.builder(
+                                                itemCount: allCategories.length,
+                                                itemBuilder: (
+                                                  BuildContext context,
+                                                  int i,
+                                                ) {
+                                                  final String category =
+                                                      allCategories[i];
+                                                  final bool isSelected =
+                                                      selectedCategories
+                                                          .contains(category);
+                                                  return ListTile(
+                                                    shape: InputBorder.none,
+                                                    horizontalTitleGap: 0,
+                                                    onTap: () {
+                                                      selectedCategories
+                                                          .onSelect(category);
+                                                      setState(() {});
+                                                    },
+                                                    title: Text(
+                                                      category.tr(),
+                                                      style:
+                                                          textTheme.bodyLarge,
+                                                    ),
+                                                    leading: Checkbox(
+                                                      value: isSelected,
+                                                      onChanged: (bool? value) {
+                                                        if (value != null) {
+                                                          selectedCategories
+                                                              .onSelect(
+                                                                  category);
+                                                          setState(() {});
+                                                        }
+                                                      },
+                                                    ),
+                                                  );
+                                                },
+                                              ),
+                                            ),
+
+                                            // Buttons
+                                            Row(
+                                              children: <Widget>[
+                                                // Apply button
+                                                Expanded(
+                                                  flex: 4,
+                                                  child: ElevatedButton(
+                                                    onPressed: () {
+                                                      appRouter.pop(true);
+                                                    },
+                                                    child: Text(
+                                                      LocaleKeys.show_results
+                                                          .tr(),
+                                                    ),
+                                                  ),
+                                                ),
+                                                kHorizontalSpace,
+
+                                                // Reset button
+                                                Expanded(
+                                                  flex: 2,
+                                                  child: ElevatedButton(
+                                                    onPressed: () {
+                                                      setState(() {
+                                                        selectedCategories =
+                                                            state.filterData
+                                                                .specialistsIds;
+                                                      });
+                                                    },
+                                                    style:
+                                                        kElevatedOutlinedButtonTheme,
+                                                    child: Text(
+                                                      LocaleKeys.reset.tr(),
+                                                      style: elevatedButtonStyle
+                                                          ?.textStyle
+                                                          ?.resolve(
+                                                            MaterialState.values
+                                                                .toSet(),
+                                                          )
+                                                          ?.copyWith(
+                                                            color:
+                                                                kDarkWhiteColor500,
+                                                          ),
+                                                    ),
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    );
+                                  },
+                                ),
+
                                 // Specialist
                                 FilterBox(
                                   title: LocaleKeys.specialist.tr(),
-                                  isEnabled: true,
+                                  isEnabled: state
+                                      .filterData.specialistsIds.isNotEmpty,
                                   margin: filterBoxMargin,
                                   onTap: () {
                                     List<String> selectedSpecialistsIds = state
@@ -865,17 +990,10 @@ class PurchasesManagementView extends StatelessWidget {
                                                     shape: InputBorder.none,
                                                     horizontalTitleGap: 0,
                                                     onTap: () {
-                                                      if (isSelected) {
-                                                        selectedSpecialistsIds
-                                                            .remove(
-                                                          specialist.id,
-                                                        );
-                                                      } else {
-                                                        selectedSpecialistsIds
-                                                            .add(
-                                                          specialist.id ?? 'a',
-                                                        );
-                                                      }
+                                                      selectedSpecialistsIds
+                                                          .onSelect(
+                                                        specialist.id ?? 'a',
+                                                      );
                                                       setState(() {});
                                                     },
                                                     title: Text(
@@ -887,18 +1005,11 @@ class PurchasesManagementView extends StatelessWidget {
                                                       value: isSelected,
                                                       onChanged: (bool? value) {
                                                         if (value != null) {
-                                                          if (value) {
-                                                            selectedSpecialistsIds
-                                                                .add(
-                                                              specialist.id ??
-                                                                  'a',
-                                                            );
-                                                          } else {
-                                                            selectedSpecialistsIds
-                                                                .remove(
-                                                              specialist.id,
-                                                            );
-                                                          }
+                                                          selectedSpecialistsIds
+                                                              .onSelect(
+                                                            specialist.id ??
+                                                                'a',
+                                                          );
                                                           setState(() {});
                                                         }
                                                       },
@@ -1188,9 +1299,11 @@ class PurchasesManagementView extends StatelessWidget {
                                                 ),
                                               )
                                             : SliverPadding(
-                                                padding:
-                                                    const EdgeInsets.symmetric(
-                                                  horizontal: 40.0,
+                                                padding: EdgeInsets.fromLTRB(
+                                                  40,
+                                                  size.height * .2,
+                                                  40,
+                                                  0,
                                                 ),
                                                 sliver: SliverToBoxAdapter(
                                                   child: Column(
@@ -1263,19 +1376,8 @@ class PurchasesManagementView extends StatelessWidget {
                                                         ),
                                                         child: ElevatedButton(
                                                           onPressed: () {
-                                                            if (state
-                                                                .dailyPurchases
-                                                                .isEmpty) {
-                                                              context
-                                                                  .read<
-                                                                      PurchasesManagementCubit>()
-                                                                  .updatePurchases(
-                                                                    context:
-                                                                        context,
-                                                                  );
-                                                            }
-                                                            // context.router
-                                                            //     .push(const NewPurchaseRoute());
+                                                            context.router.push(
+                                                                const NewPurchaseRoute());
                                                           },
                                                           child: Text(
                                                             LocaleKeys

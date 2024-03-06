@@ -129,7 +129,7 @@ class FilterData extends Equatable {
   void onSelectStatus(ElementStatus status) => statuses.onSelect(status);
 
   // Checking if the filter empty or not
-  bool isEmpty() =>
+  bool get isEmpty =>
       paymentMethods.isEmpty &&
       specialistsIds.isEmpty &&
       servicesIds.isEmpty &&
@@ -139,7 +139,7 @@ class FilterData extends Equatable {
       startDate == null &&
       endDate == null;
 
-  bool isNotEmpty() =>
+  bool get isNotEmpty =>
       paymentMethods.isNotEmpty ||
       specialistsIds.isNotEmpty ||
       servicesIds.isNotEmpty ||

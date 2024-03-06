@@ -710,5 +710,10 @@
   "service_name": "اسم الخدمة",
   "enter_package_name": "أدخل اسم الباقة",
   "enter_service_name": "أدخل اسم الخدمة",
-  "package_name": "اسم الباقة"
+  "package_name": "اسم الباقة",
+  "water": "ماء",
+  "electricity": "كهرباء",
+  "rent": "إيجار",
+  "salon_supplies": "مستلزمات الصالون",
+  "maintenance": "صيانة"
 }

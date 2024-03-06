@@ -20,8 +20,7 @@ Product _$ProductFromJson(Map<String, dynamic> json) {
 
 /// @nodoc
 mixin _$Product {
-  String get arName => throw _privateConstructorUsedError;
-  String get enName => throw _privateConstructorUsedError;
+  String get name => throw _privateConstructorUsedError;
   String get description => throw _privateConstructorUsedError;
   double get cost => throw _privateConstructorUsedError;
   double get totalCost => throw _privateConstructorUsedError;
@@ -39,8 +38,7 @@ abstract class $ProductCopyWith<$Res> {
       _$ProductCopyWithImpl<$Res, Product>;
   @useResult
   $Res call(
-      {String arName,
-      String enName,
+      {String name,
       String description,
       double cost,
       double totalCost,
@@ -61,8 +59,7 @@ class _$ProductCopyWithImpl<$Res, $Val extends Product>
   @pragma('vm:prefer-inline')
   @override
   $Res call({
-    Object? arName = null,
-    Object? enName = null,
+    Object? name = null,
     Object? description = null,
     Object? cost = null,
     Object? totalCost = null,
@@ -70,13 +67,9 @@ class _$ProductCopyWithImpl<$Res, $Val extends Product>
     Object? category = freezed,
   }) {
     return _then(_value.copyWith(
-      arName: null == arName
-          ? _value.arName
-          : arName // ignore: cast_nullable_to_non_nullable
-              as String,
-      enName: null == enName
-          ? _value.enName
-          : enName // ignore: cast_nullable_to_non_nullable
+      name: null == name
+          ? _value.name
+          : name // ignore: cast_nullable_to_non_nullable
               as String,
       description: null == description
           ? _value.description
@@ -110,8 +103,7 @@ abstract class _$$ProductImplCopyWith<$Res> implements $ProductCopyWith<$Res> {
   @override
   @useResult
   $Res call(
-      {String arName,
-      String enName,
+      {String name,
       String description,
       double cost,
       double totalCost,
@@ -130,8 +122,7 @@ class __$$ProductImplCopyWithImpl<$Res>
   @pragma('vm:prefer-inline')
   @override
   $Res call({
-    Object? arName = null,
-    Object? enName = null,
+    Object? name = null,
     Object? description = null,
     Object? cost = null,
     Object? totalCost = null,
@@ -139,13 +130,9 @@ class __$$ProductImplCopyWithImpl<$Res>
     Object? category = freezed,
   }) {
     return _then(_$ProductImpl(
-      arName: null == arName
-          ? _value.arName
-          : arName // ignore: cast_nullable_to_non_nullable
-              as String,
-      enName: null == enName
-          ? _value.enName
-          : enName // ignore: cast_nullable_to_non_nullable
+      name: null == name
+          ? _value.name
+          : name // ignore: cast_nullable_to_non_nullable
               as String,
       description: null == description
           ? _value.description
@@ -175,8 +162,7 @@ class __$$ProductImplCopyWithImpl<$Res>
 @JsonSerializable()
 class _$ProductImpl extends _Product {
   const _$ProductImpl(
-      {required this.arName,
-      required this.enName,
+      {required this.name,
       required this.description,
       required this.cost,
       required this.totalCost,
@@ -188,9 +174,7 @@ class _$ProductImpl extends _Product {
       _$$ProductImplFromJson(json);
 
   @override
-  final String arName;
-  @override
-  final String enName;
+  final String name;
   @override
   final String description;
   @override
@@ -204,7 +188,7 @@ class _$ProductImpl extends _Product {
 
   @override
   String toString() {
-    return 'Product(arName: $arName, enName: $enName, description: $description, cost: $cost, totalCost: $totalCost, quantity: $quantity, category: $category)';
+    return 'Product(name: $name, description: $description, cost: $cost, totalCost: $totalCost, quantity: $quantity, category: $category)';
   }
 
   @override
@@ -212,8 +196,7 @@ class _$ProductImpl extends _Product {
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is _$ProductImpl &&
-            (identical(other.arName, arName) || other.arName == arName) &&
-            (identical(other.enName, enName) || other.enName == enName) &&
+            (identical(other.name, name) || other.name == name) &&
             (identical(other.description, description) ||
                 other.description == description) &&
             (identical(other.cost, cost) || other.cost == cost) &&
@@ -227,8 +210,8 @@ class _$ProductImpl extends _Product {
 
   @JsonKey(ignore: true)
   @override
-  int get hashCode => Object.hash(runtimeType, arName, enName, description,
-      cost, totalCost, quantity, category);
+  int get hashCode => Object.hash(
+      runtimeType, name, description, cost, totalCost, quantity, category);
 
   @JsonKey(ignore: true)
   @override
@@ -246,8 +229,7 @@ class _$ProductImpl extends _Product {
 
 abstract class _Product extends Product {
   const factory _Product(
-      {required final String arName,
-      required final String enName,
+      {required final String name,
       required final String description,
       required final double cost,
       required final double totalCost,
@@ -258,9 +240,7 @@ abstract class _Product extends Product {
   factory _Product.fromJson(Map<String, dynamic> json) = _$ProductImpl.fromJson;
 
   @override
-  String get arName;
-  @override
-  String get enName;
+  String get name;
   @override
   String get description;
   @override

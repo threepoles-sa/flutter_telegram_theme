@@ -37,7 +37,7 @@ class ProductCard extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.center,
         children: <Widget>[
           Text(
-            product.name(languagesCode),
+            product.name,
             style: appTextTheme.titleMedium,
           ),
           Text(

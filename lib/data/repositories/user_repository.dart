@@ -40,7 +40,6 @@ class UserRepository extends AbstractRepository {
           'type': isSpecialist ? 'specialist' : 'admin',
         },
       );
-      logger.i(response);
 
       final Map<String, dynamic> data = response.data ?? <String, dynamic>{};
 

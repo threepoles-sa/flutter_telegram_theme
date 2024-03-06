@@ -7,8 +7,7 @@ part 'product.g.dart';
 @freezed
 class Product with _$Product {
   const factory Product({
-    required String arName,
-    required String enName,
+    required String name,
     required String description,
     required double cost,
     required double totalCost,
@@ -20,6 +19,4 @@ class Product with _$Product {
 
   factory Product.fromJson(Map<String, dynamic> json) =>
       _$ProductFromJson(json);
-
-  String name(String languageCode) => languageCode == 'ar' ? arName : enName;
 }

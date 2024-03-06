@@ -1,15 +1,11 @@
 import 'package:flutter/material.dart';
 
 class PurchaseCategory {
-  final String arName;
-  final String enName;
+  final String name;
   final IconData icon;
 
-  String name(String languageCode) => languageCode == 'ar' ? arName : enName;
-
   const PurchaseCategory({
-    required this.arName,
-    required this.enName,
+    required this.name,
     required this.icon,
   });
 
@@ -18,38 +14,32 @@ class PurchaseCategory {
       identical(this, other) ||
       (other is PurchaseCategory &&
           runtimeType == other.runtimeType &&
-          arName == other.arName &&
-          enName == other.enName &&
+          name == other.name &&
           icon == other.icon);
 
   @override
-  int get hashCode => arName.hashCode ^ enName.hashCode ^ icon.hashCode;
+  int get hashCode => name.hashCode ^ icon.hashCode;
 
   @override
-  String toString() =>
-      'PurchaseInvoiceCategory{ arName: $arName, enName: $enName, icon: $icon,}';
+  String toString() => 'PurchaseInvoiceCategory{ arName: $name, icon: $icon,}';
 
   PurchaseCategory copyWith({
-    String? arName,
-    String? enName,
+    String? name,
     IconData? icon,
   }) =>
       PurchaseCategory(
-        arName: arName ?? this.arName,
-        enName: enName ?? this.enName,
+        name: name ?? this.name,
         icon: icon ?? this.icon,
       );
 
   Map<String, dynamic> toMap() => <String, dynamic>{
-        'arName': arName,
-        'enName': enName,
+        'name': name,
         'icon': icon,
       };
 
   factory PurchaseCategory.fromMap(Map<String, dynamic> map) =>
       PurchaseCategory(
-        arName: map['arName'] as String,
-        enName: map['enName'] as String,
+        name: map['name'],
         icon: IconData(map['icon'], fontFamily: 'MaterialIcons'),
       );
 }

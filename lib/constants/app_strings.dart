@@ -129,4 +129,13 @@ final class AppStrings {
     'nose_patch': 'Nose patch',
     'straightening_hair_with_protein': 'Straightening hair with protein',
   };
+
+  static const List<String> purchaseCategories = <String>[
+    'general',
+    'water',
+    'electricity',
+    'rent',
+    'salon_supplies',
+    'maintenance',
+  ];
 }

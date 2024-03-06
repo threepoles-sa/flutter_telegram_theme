@@ -19,7 +19,7 @@ class PurchasesRepository extends AbstractRepository {
   /// - [purchase] is the purchase to be created.
   ///
   /// Returns the id of the purchase created.
-  Future<Either<ApiException, int>> createPurchase(Purchase purchase) async {
+  Future<Either<ApiException, String>> createPurchase(Purchase purchase) async {
     try {
       final Map<String, dynamic> response = await apiBaseHelper
           .post(
@@ -32,9 +32,9 @@ class PurchasesRepository extends AbstractRepository {
           );
 
       if (response['data'] != null) {
-        return Right<ApiException, int>(response['data']['id']);
+        return Right<ApiException, String>(response['data']['id']);
       } else {
-        return Left<ApiException, int>(
+        return Left<ApiException, String>(
           UnknownException(
             message: response['message'],
             url: purchasesEndpoint,
@@ -42,9 +42,9 @@ class PurchasesRepository extends AbstractRepository {
         );
       }
     } on ApiException catch (error) {
-      return Left<ApiException, int>(error);
+      return Left<ApiException, String>(error);
     } catch (error) {
-      return Left<ApiException, int>(
+      return Left<ApiException, String>(
         UnknownException(message: error.toString(), url: purchasesEndpoint),
       );
     }
