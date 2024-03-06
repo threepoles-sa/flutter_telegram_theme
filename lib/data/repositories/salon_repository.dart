@@ -308,7 +308,10 @@ class SalonRepository extends AbstractRepository {
     try {
       await apiBaseHelper.post(
         endpoint: Endpoints.workingHours,
-        body: jsonEncode(<String, Map<String, List<String>>>{
+        body: jsonEncode(<String, Map<String, dynamic>>{
+          'opening_days': <String, bool>{
+            for (final WeekDay day in weekDays) day.name: day.isOpen,
+          },
           'opening_hours': <String, List<String>>{
             for (final WeekDay day in weekDays)
               day.name: <String>[

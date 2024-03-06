@@ -137,13 +137,24 @@ class Salon {
                       as Map<dynamic, dynamic>?) ??
                   <dynamic, dynamic>{})
               .map<dynamic, WeekDay>(
-                (key, value) => MapEntry<dynamic, WeekDay>(
-                  key,
-                  WeekDay.fromString(
+                (key, value) {
+                  WeekDay weekDay = WeekDay.fromString(
                     dayName: key,
                     periods: value as List<dynamic>,
-                  ),
-                ),
+                  );
+
+                  // Set opening status
+                  weekDay = weekDay.copyWith(
+                    isOpen: salonAttributes['working_hours']['opening_hours']
+                            [key] ==
+                        'true',
+                  );
+
+                  return MapEntry<dynamic, WeekDay>(
+                    key,
+                    weekDay,
+                  );
+                },
               )
               .values
               .toList(),
