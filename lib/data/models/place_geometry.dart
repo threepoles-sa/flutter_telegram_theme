@@ -58,12 +58,12 @@ class PlaceGeometry with _$PlaceGeometry {
       );
     } else {
       return PlaceGeometry(
-        latitude: double.parse(placeGeometryList[0]),
-        longitude: double.parse(placeGeometryList[1]),
+        latitude: double.tryParse(placeGeometryList[0]) ?? 0.0,
+        longitude: double.tryParse(placeGeometryList[1]) ?? 0.0,
         geohash: placeGeometryList[2],
-        address: placeGeometryList[3],
-        countryCode: placeGeometryList[4],
-        cityCode: placeGeometryList[5],
+        countryCode: placeGeometryList[3],
+        cityCode: placeGeometryList[4],
+        address: placeGeometryList[5],
       );
     }
   }

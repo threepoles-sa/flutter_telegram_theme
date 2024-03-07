@@ -178,10 +178,10 @@ class Salon {
               .toList(),
       isUserSetup: salonAttributes['is_user_setup'] ?? true,
       lastOrder: 0,
-      placeGeometry: salonAttributes.containsKey('address_description') &&
-              salonAttributes['address_description'].isNotEmpty
+      placeGeometry: salonAttributes.containsKey('location') &&
+              salonAttributes['location'].isNotEmpty
           ? PlaceGeometry.fromString(
-              salonAttributes['address_description'],
+              salonAttributes['location'],
             )
           : null,
     );

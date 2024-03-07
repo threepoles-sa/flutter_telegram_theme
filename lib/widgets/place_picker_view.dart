@@ -32,8 +32,7 @@ class PlacePickerView extends StatelessWidget {
     final TextTheme textTheme = context.textTheme;
     final String currentLanguageCode = context.languageCode;
     final bool isCurrentLocaleAr = currentLanguageCode == 'ar';
-    Placemark? placemark;
-    List<WeekDay> pickedWeekDays = <WeekDay>[
+     List<WeekDay> pickedWeekDays = <WeekDay>[
       WeekDay(
         index: 0,
         name: LocaleKeys.sunday.tr(),

@@ -69,6 +69,8 @@ class AccountInformationView extends StatelessWidget {
       text: isUserSpecialist ? user.email : salon.email,
     );
 
+    logger.i('PlaceGeometry: ${salon.placeGeometry}');
+
     final FocusNode phoneFocusNode = FocusNode();
     final FocusNode emailFocusNode = FocusNode();
     PlatformFile? pickedImage;
