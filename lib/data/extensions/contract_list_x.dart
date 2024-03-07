@@ -1,3 +1,4 @@
+import 'package:collection/collection.dart';
 import 'package:salon_template/data/models/contract.dart';
 
 extension ContractListX on List<Contract> {
@@ -31,4 +32,30 @@ extension ContractListX on List<Contract> {
           contractDate.isBefore(endDate.add(const Duration(days: 1)));
     }).toList();
   }
+
+  /// Get active [Contract] from the list.
+  List<Contract> getActive() =>
+      where((Contract contract) => contract.isActive).toList();
+
+  /// Is contains a contract type of salary & percentage of income.
+  // bool get isContainsSalaryAndPercentage =>
+  //     any((Contract contract) => contract.isSalaryAndPercentage);
+
+  /// Is contains a contract type of salary only.
+  bool get isContainsSalaryOnly =>
+      any((Contract contract) => contract.isSalaryOnly);
+
+  /// Is contains a contract type of percentage only.
+  bool get isContainsPercentageOnly =>
+      any((Contract contract) => contract.isPercentageOnly);
+
+  /// Get the first [Contract] with a type of salary & percentage of income.
+  Contract? get salaryContract => firstWhereOrNull(
+        (Contract contract) => contract.isSalaryOnly,
+      );
+
+  /// Get the first [Contract] with a type of percentage only.
+  Contract? get percentageContract => firstWhereOrNull(
+        (Contract contract) => contract.isPercentageOnly,
+      );
 }

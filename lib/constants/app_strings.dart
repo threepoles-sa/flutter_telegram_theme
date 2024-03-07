@@ -49,6 +49,9 @@ final class AppStrings {
       'assets/fonts/Almarai/Almarai-ExtraBold.ttf';
   static const String deviceIdKey = 'device_id';
 
+  static const String percentage = 'percentage';
+  static const String salary = 'salary';
+
   static const List<String> productsCategories = <String>[
     'shampoos_and_conditioners',
     'styling_products',

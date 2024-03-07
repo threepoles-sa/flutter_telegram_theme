@@ -91,7 +91,7 @@ abstract class _$AppRouter extends RootStackRouter {
         routeData: routeData,
         child: NewContractView(
           specialistId: args.specialistId,
-          contract: args.contract,
+          contractList: args.contractList,
           key: args.key,
         ),
       );
@@ -534,14 +534,14 @@ class NavigationBarRouteArgs {
 class NewContractRoute extends PageRouteInfo<NewContractRouteArgs> {
   NewContractRoute({
     required String specialistId,
-    Contract? contract,
+    List<Contract>? contractList,
     Key? key,
     List<PageRouteInfo>? children,
   }) : super(
           NewContractRoute.name,
           args: NewContractRouteArgs(
             specialistId: specialistId,
-            contract: contract,
+            contractList: contractList,
             key: key,
           ),
           initialChildren: children,
@@ -556,19 +556,19 @@ class NewContractRoute extends PageRouteInfo<NewContractRouteArgs> {
 class NewContractRouteArgs {
   const NewContractRouteArgs({
     required this.specialistId,
-    this.contract,
+    this.contractList,
     this.key,
   });
 
   final String specialistId;
 
-  final Contract? contract;
+  final List<Contract>? contractList;
 
   final Key? key;
 
   @override
   String toString() {
-    return 'NewContractRouteArgs{specialistId: $specialistId, contract: $contract, key: $key}';
+    return 'NewContractRouteArgs{specialistId: $specialistId, contractList: $contractList, key: $key}';
   }
 }
 

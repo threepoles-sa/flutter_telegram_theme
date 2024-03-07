@@ -498,23 +498,31 @@ class UserRepository extends AbstractRepository {
   /// Get all contracts of the user.
   /// - [userId] is the id of the user to be fetched. If null, the current user id will be used.
   Future<Either<ApiException, List<Contract>>> getUserContracts({
-    String? userId,
+    required String userId,
   }) async {
     try {
       final List<Contract> contracts = <Contract>[];
-      final Map<String, dynamic> response = await apiBaseHelper.get(
-        contractEndpoint,
-        queryParameters: <String, dynamic>{
-          'user_id': userId ?? this.userId,
-        },
-      ).then(
-        (Response<Map<String, dynamic>> value) =>
-            value.data ?? <String, dynamic>{},
-      );
+      final Map<String, dynamic> response = await apiBaseHelper
+          .get(
+            '$contractEndpoint/$userId',
+          )
+          .then(
+            (Response<Map<String, dynamic>> value) =>
+                value.data ?? <String, dynamic>{},
+          );
 
       if (response['data'] != null) {
         for (final Map<String, dynamic> item in response['data']) {
-          contracts.add(Contract.fromMap(item));
+          contracts.add(
+            Contract(
+              id: item['id'].toString(),
+              specialistId: item['user_id'].toString(),
+              createdTime: DateTime.parse(item['created_at']),
+              amount: double.tryParse(item['amount']) ?? 0,
+              type: item['type'],
+              isActive: item['status'] == 'active',
+            ),
+          );
         }
       }
       return Right<ApiException, List<Contract>>(contracts);
@@ -640,16 +648,17 @@ class UserRepository extends AbstractRepository {
   ///
   /// Returns the id of the contract.
   Future<Either<ApiException, String>> createContract(
-    Contract contract,
+    List<Contract> contract,
   ) async {
     try {
+      // TODO: Find the right way to send the contract data
       final dynamic response = await apiBaseHelper.post(
         endpoint: contractEndpoint,
         body: FormData.fromMap(<String, dynamic>{
-          'userId': contract.specialistId,
-          'type': contract.type,
-          'amount':
-              contract.isPercentageOnly ? contract.percentage : contract.salary,
+          // 'userId': contract.specialistId,
+          // 'type': contract.type,
+          // 'amount':
+          //     contract.isPercentageOnly ? contract.percentage : contract.salary,
         }),
       );
 

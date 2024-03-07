@@ -108,66 +108,18 @@ class SpecialistDetailsCubit extends Cubit<SpecialistDetailsState> {
   Future<void> getContracts() async {
     emit(state.copyWith(requestStatus: RequestStatus.loading));
     try {
-      await _userRepository.getUserContracts(userId: state.specialist.id).then(
+      await _userRepository
+          .getUserContracts(userId: state.specialist.id ?? '')
+          .then(
             (Either<ApiException, List<Contract>> value) => value.fold(
               (ApiException l) => emit(
                 state.copyWith(
-                  contracts: <Contract>[
-                    Contract(
-                      id: 'id',
-                      createdTime: DateTime.now(),
-                      specialistId: 'specialist_id',
-                      type: 'percentage_only',
-                      percentage: 0.40,
-                      salary: 4000,
-                    ),
-                    Contract(
-                      id: 'id',
-                      createdTime: DateTime.now(),
-                      specialistId: 'specialist_id',
-                      type: 'salary_only',
-                      percentage: 0.40,
-                      salary: 5000,
-                    ),
-                    Contract(
-                      id: 'id',
-                      createdTime: DateTime.now(),
-                      specialistId: 'specialist_id',
-                      type: 'salary_percentage_of_income',
-                      percentage: 0.40,
-                      salary: 6000,
-                    ),
-                  ],
+                  contracts: <Contract>[],
                 ),
               ),
               (List<Contract> r) => emit(
                 state.copyWith(
-                  contracts: <Contract>[
-                    Contract(
-                      id: 'id',
-                      createdTime: DateTime.now(),
-                      specialistId: 'specialist_id',
-                      type: 'percentage_only',
-                      percentage: 0.40,
-                      salary: 4000,
-                    ),
-                    Contract(
-                      id: 'id',
-                      createdTime: DateTime.now(),
-                      specialistId: 'specialist_id',
-                      type: 'salary_only',
-                      percentage: 0.40,
-                      salary: 5000,
-                    ),
-                    Contract(
-                      id: 'id',
-                      createdTime: DateTime.now(),
-                      specialistId: 'specialist_id',
-                      type: 'salary_percentage_of_income',
-                      percentage: 0.40,
-                      salary: 6000,
-                    ),
-                  ],
+                  contracts: r,
                 ),
               ),
             ),

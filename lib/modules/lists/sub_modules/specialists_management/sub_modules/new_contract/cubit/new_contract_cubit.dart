@@ -3,7 +3,10 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:dartz/dartz.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter/cupertino.dart';
+import 'package:salon_template/constants/app_strings.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
+import 'package:salon_template/data/extensions/contract_list_x.dart';
+import 'package:salon_template/data/extensions/list_extension.dart';
 import 'package:salon_template/data/models/contract.dart';
 import 'package:salon_template/data/models/contract_type.dart';
 import 'package:salon_template/data/models/request_status.dart';
@@ -17,19 +20,19 @@ class NewContractCubit extends Cubit<NewContractState> {
 
   NewContractCubit(
     this._userRepository, {
-    Contract? contract,
+    List<Contract>? contracts,
   }) : super(
-          contract != null
-              ? NewContractState(
-                  contractType: contract.isSalaryOnly
-                      ? ContractType.salary_only
-                      : contract.isPercentageOnly
-                          ? ContractType.percentage_only
-                          : ContractType.salary_percentage_of_income,
-                  salary: contract.salary ?? 0,
-                  percentage: contract.percentage ?? 0,
-                )
-              : const NewContractState(),
+          NewContractState(
+            contractType: contracts.isBlank
+                ? ContractType.salary_only
+                : contracts!.isContainsSalaryOnly
+                    ? ContractType.salary_only
+                    : contracts.isContainsPercentageOnly
+                        ? ContractType.percentage_only
+                        : ContractType.salary_percentage_of_income,
+            salary: contracts!.salaryContract?.amount ?? 0,
+            percentage: contracts.percentageContract?.amount ?? 0,
+          ),
         );
 
   void setContractType(ContractType contractType) =>
@@ -46,17 +49,33 @@ class NewContractCubit extends Cubit<NewContractState> {
   }) async {
     emit(state.copyWith(requestStatus: RequestStatus.loading));
     try {
-      await _userRepository
-          .createContract(
-        Contract(
-          specialistId: specialistId,
-          type: state.contractType.toString().split('.').last,
-          salary: state.salary,
-          percentage: state.percentage,
-          createdTime: DateTime.now(),
-        ),
-      )
-          .then(
+      await _userRepository.createContract(
+        <Contract>[
+          // If the new contract contains a salary.
+          if (state.contractType.isSalaryOnly ||
+              state.contractType.isSalaryPercentageOfIncome)
+            Contract(
+              specialistId: specialistId,
+              type: AppStrings.salary,
+              amount: state.salary,
+              createdTime: DateTime.now(),
+            ),
+
+          // If the new contract contains a percentage.
+          if (state.contractType.isPercentageOnly ||
+              state.contractType.isSalaryPercentageOfIncome)
+            Contract(
+              specialistId: specialistId,
+              type: AppStrings.percentage,
+              amount: state.contractType.isSalaryOnly
+                  ? state.salary
+                  : state.contractType.isPercentageOnly
+                      ? state.percentage
+                      : state.percentage,
+              createdTime: DateTime.now(),
+            ),
+        ],
+      ).then(
         (Either<ApiException, String> result) {
           result.fold(
             (ApiException e) {

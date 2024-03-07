@@ -1,28 +1,43 @@
+import 'package:salon_template/constants/app_strings.dart';
+
 class Contract {
   final String? id;
   final String specialistId;
   final DateTime createdTime;
   final String? type;
-  final double? salary;
-  final double? percentage;
 
+  /// Salary amount for the contract, it can be salary or percentage of income.
+  final double amount;
+
+  /// Is contract active
+  final bool isActive;
+
+  /// Salary amount for the contract, it can be salary or percentage of income.
+  /// This is the percentage of income.
+  /// It is calculated by multiplying the amount by 100.
+  /// For example, if the amount is 0.1, then the percentage is 10%.
+  String? get getPercentage => isPercentageOnly ? '${(amount) * 100}' : null;
+
+  /// Salary amount for the contract, it can be salary or percentage of income.
+  /// This is the percentage of income.
+  /// It is calculated by multiplying the amount by 100.
+  /// For example, if the amount is 0.1, then the percentage is 10%.
   String? get getPercentageText =>
-      percentage != null ? '% ${(percentage ?? 0) * 100}' : null;
+      isPercentageOnly ? '% ${(amount) * 100}' : null;
 
-  bool get isSalaryAndPercentage => type == 'salary_percentage_of_income';
+  // bool get isSalaryAndPercentage => type == 'salary_percentage_of_income';
 
-  bool get isSalaryOnly => type == 'salary_only';
+  bool get isSalaryOnly => type == AppStrings.salary;
 
-  bool get isPercentageOnly => type == 'percentage_only';
+  bool get isPercentageOnly => type == AppStrings.percentage;
 
-//<editor-fold desc="Data Methods">
   const Contract({
     required this.specialistId,
     required this.createdTime,
+    required this.amount,
     this.id,
     this.type,
-    this.salary,
-    this.percentage,
+    this.isActive = true,
   });
 
   @override
@@ -34,8 +49,8 @@ class Contract {
           specialistId == other.specialistId &&
           createdTime == other.createdTime &&
           type == other.type &&
-          salary == other.salary &&
-          percentage == other.percentage);
+          amount == other.amount &&
+          isActive == other.isActive);
 
   @override
   int get hashCode =>
@@ -43,28 +58,28 @@ class Contract {
       specialistId.hashCode ^
       createdTime.hashCode ^
       type.hashCode ^
-      salary.hashCode ^
-      percentage.hashCode;
+      amount.hashCode ^
+      isActive.hashCode;
 
   @override
   String toString() =>
-      'Contract{ id: $id, specialistId: $specialistId, createdTime: $createdTime, type: $type, salary: $salary, percentage: $percentage,}';
+      'Contract{id: $id, specialistId: $specialistId, createdTime: $createdTime, type: $type, amount: $amount, isActive: $isActive}';
 
   Contract copyWith({
     String? id,
     String? specialistId,
     DateTime? createdTime,
     String? type,
-    double? salary,
-    double? percentage,
+    double? amount,
+    bool? isActive,
   }) =>
       Contract(
         id: id ?? this.id,
         specialistId: specialistId ?? this.specialistId,
         createdTime: createdTime ?? this.createdTime,
         type: type ?? this.type,
-        salary: salary ?? this.salary,
-        percentage: percentage ?? this.percentage,
+        amount: amount ?? this.amount,
+        isActive: isActive ?? this.isActive,
       );
 
   Map<String, dynamic> toMap() => <String, dynamic>{
@@ -72,8 +87,8 @@ class Contract {
         'specialistId': specialistId,
         'createdTime': createdTime,
         'type': type,
-        'salary': salary,
-        'percentage': percentage,
+        'amount': amount,
+        'isActive': isActive,
       };
 
   String toJson() => toMap().toString();
@@ -83,9 +98,7 @@ class Contract {
         specialistId: map['specialistId'] as String,
         createdTime: map['createdTime'].toDate(),
         type: map['type'] as String?,
-        salary: map['salary'] as double?,
-        percentage: map['percentage'] as double?,
+        amount: map['amount'] as double,
+        isActive: map['isActive'] as bool,
       );
-
-//</editor-fold>
 }

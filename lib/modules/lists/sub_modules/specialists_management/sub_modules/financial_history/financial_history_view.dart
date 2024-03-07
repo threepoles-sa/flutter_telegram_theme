@@ -729,13 +729,11 @@ class FinancialHistoryView extends StatelessWidget {
                                                   ),
                                                 ),
                                               ),
-                                              if (previousContract
-                                                      .isSalaryAndPercentage ||
-                                                  previousContract.isSalaryOnly)
+                                              if (previousContract.isSalaryOnly)
                                                 Padding(
                                                   padding: contractTextPadding,
                                                   child: Text(
-                                                    '${previousContract.salary!.toCurrency} ${LocaleKeys.sar.tr()}',
+                                                    '${previousContract.amount.toCurrency} ${LocaleKeys.sar.tr()}',
                                                     style: textTheme.titleSmall
                                                         ?.copyWith(
                                                       fontWeight:
@@ -744,13 +742,11 @@ class FinancialHistoryView extends StatelessWidget {
                                                   ),
                                                 ),
                                               if (previousContract
-                                                      .isSalaryAndPercentage ||
-                                                  previousContract
-                                                      .isPercentageOnly)
+                                                  .isPercentageOnly)
                                                 Padding(
                                                   padding: contractTextPadding,
                                                   child: Text(
-                                                    '${(previousContract.percentage ?? 0) * 100}%',
+                                                    '${previousContract.amount * 100}%',
                                                     style: textTheme.titleSmall
                                                         ?.copyWith(
                                                       fontWeight:
@@ -790,24 +786,22 @@ class FinancialHistoryView extends StatelessWidget {
                                             ),
                                           ),
                                         ),
-                                        if (contract.isSalaryAndPercentage ||
-                                            contract.isSalaryOnly)
+                                        if (contract.isSalaryOnly)
                                           Padding(
                                             padding: contractTextPadding,
                                             child: Text(
-                                              '${contract.salary!.toCurrency} ${LocaleKeys.sar.tr()}',
+                                              '${contract.amount.toCurrency} ${LocaleKeys.sar.tr()}',
                                               style: textTheme.titleSmall
                                                   ?.copyWith(
                                                 fontWeight: FontWeight.w400,
                                               ),
                                             ),
                                           ),
-                                        if (contract.isSalaryAndPercentage ||
-                                            contract.isPercentageOnly)
+                                        if (contract.isPercentageOnly)
                                           Padding(
                                             padding: contractTextPadding,
                                             child: Text(
-                                              '${(contract.percentage ?? 0) * 100}%',
+                                              '${contract.amount * 100}%',
                                               style: textTheme.titleSmall
                                                   ?.copyWith(
                                                 fontWeight: FontWeight.w400,

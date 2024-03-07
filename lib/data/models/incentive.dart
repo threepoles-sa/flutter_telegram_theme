@@ -22,6 +22,8 @@ class Incentive with _$Incentive {
 
   bool get isIncentive => amount > 0;
 
+  bool get isDeduction => amount < 0;
+
   factory Incentive.fromJson(Map<String, Object?> json) =>
       _$IncentiveFromJson(json);
 }

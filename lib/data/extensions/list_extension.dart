@@ -28,11 +28,31 @@ extension ListExtension<T> on List<T> {
 
   /// Deep compare two lists.
   bool deepEquals(List<T> other) {
-    if (identical(this, other)) return true;
-    if (length != other.length) return false;
+    if (identical(this, other)) {
+      return true;
+    }
+    if (length != other.length) {
+      return false;
+    }
     for (int i = 0; i < length; i++) {
-      if (this[i] != other[i]) return false;
+      if (this[i] != other[i]) {
+        return false;
+      }
     }
     return true;
   }
+
+
+  /// Check if the list is null or empty.
+  bool get isBlank => isBlankList(this);
 }
+
+
+/// Nullable extension for List
+extension NullableListExtension<T> on List<T>? {
+  /// Check if the list is null or empty.
+  bool get isBlank => isBlankList(this);
+}
+
+/// Check if the list is null or empty.
+bool isBlankList<T>(List<T>? list) => list == null || list.isEmpty;

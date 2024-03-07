@@ -7,6 +7,8 @@ import 'package:get_it/get_it.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/base/api_base.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
+import 'package:salon_template/data/extensions/contract_list_x.dart';
+import 'package:salon_template/data/extensions/list_extension.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/models/contract.dart';
 import 'package:salon_template/data/models/contract_type.dart';
@@ -20,11 +22,15 @@ import 'package:salon_template/widgets/toggle_option.dart';
 @RoutePage<Contract?>()
 class NewContractView extends StatelessWidget {
   final String specialistId;
-  final Contract? contract;
+  final List<Contract>? contractList;
   final bool isEditing;
+  final Contract? salaryContract;
+  final Contract? percentageContract;
 
-  const NewContractView({required this.specialistId, this.contract, super.key})
-      : isEditing = contract != null;
+  NewContractView({required this.specialistId, this.contractList, super.key})
+      : isEditing = contractList.isBlank,
+        salaryContract = (contractList ?? <Contract>[]).salaryContract,
+        percentageContract = (contractList ?? <Contract>[]).percentageContract;
 
   @override
   Widget build(BuildContext context) {
@@ -32,12 +38,12 @@ class NewContractView extends StatelessWidget {
     final Size size = MediaQuery.of(context).size;
     final double width = size.width;
     final TextEditingController salaryController = TextEditingController(
-      text: contract?.salary?.toString() ?? '',
+      text: salaryContract?.amount.toString() ?? '',
     );
     final TextEditingController percentageController = TextEditingController(
-      text: contract?.percentage == null
+      text: percentageContract?.amount == null
           ? null
-          : ((contract?.percentage ?? 0) * 100).toString(),
+          : (percentageContract!.amount * 100).toString(),
     );
     final AppServices appServices = GetIt.I<AppServices>();
 
@@ -59,7 +65,7 @@ class NewContractView extends StatelessWidget {
               isUserSpecialist: appServices.user?.isSpecialist,
               apiBaseHelper: GetIt.I<ApiBaseHelper>(),
             ),
-            contract: contract,
+            contracts: contractList,
           ),
           child: Padding(
             padding: kScaffoldPadding,
@@ -233,7 +239,7 @@ class NewContractView extends StatelessWidget {
                             ),
                             onChanged: (String? value) =>
                                 context.read<NewContractCubit>().setPercentage(
-                                      double.tryParse(value ?? '') ?? 0,
+                                      (double.tryParse(value ?? '') ?? 0) / 100,
                                     ),
                             prefixWidget: Padding(
                               padding:
