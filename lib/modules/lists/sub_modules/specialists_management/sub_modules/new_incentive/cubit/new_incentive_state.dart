@@ -6,6 +6,7 @@ class NewIncentiveState extends Equatable {
   final double incentiveValue;
   final DateTime? exchangeDate;
   final String? description;
+  final List<String> selectedSpecialistId;
 
   const NewIncentiveState({
     this.requestStatus = RequestStatus.initial,
@@ -13,6 +14,7 @@ class NewIncentiveState extends Equatable {
     this.incentiveValue = 0,
     this.exchangeDate,
     this.description,
+    this.selectedSpecialistId = const <String>[],
   });
 
   NewIncentiveState copyWith({
@@ -21,6 +23,7 @@ class NewIncentiveState extends Equatable {
     double? incentiveValue,
     DateTime? exchangeDate,
     String? description,
+    List<String>? selectedSpecialistId,
   }) =>
       NewIncentiveState(
         requestStatus: requestStatus ?? this.requestStatus,
@@ -28,6 +31,7 @@ class NewIncentiveState extends Equatable {
         incentiveValue: incentiveValue ?? this.incentiveValue,
         exchangeDate: exchangeDate ?? this.exchangeDate,
         description: description ?? this.description,
+        selectedSpecialistId: selectedSpecialistId ?? this.selectedSpecialistId,
       );
 
   @override
@@ -37,5 +41,6 @@ class NewIncentiveState extends Equatable {
         incentiveValue,
         exchangeDate,
         description,
+        selectedSpecialistId,
       ];
 }

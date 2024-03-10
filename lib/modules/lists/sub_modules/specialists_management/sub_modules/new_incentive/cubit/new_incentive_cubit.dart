@@ -1,5 +1,6 @@
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:equatable/equatable.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:salon_template/data/extensions/list_extension.dart';
 import 'package:salon_template/data/models/incentive.dart';
 import 'package:salon_template/data/models/request_status.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
@@ -10,8 +11,21 @@ class NewIncentiveCubit extends Cubit<NewIncentiveState> {
   final UserRepository _userRepository;
 
   NewIncentiveCubit(
-    this._userRepository,
-  ) : super(const NewIncentiveState());
+    this._userRepository, {
+    required String specialistId,
+  }) : super(
+          NewIncentiveState(
+            selectedSpecialistId: <String>[specialistId],
+          ),
+        );
+
+  void onSpecialistSelected(String specialistId) {
+    final List<String> selectedSpecialistId =
+        state.selectedSpecialistId.toList();
+    selectedSpecialistId.onSelect(specialistId);
+
+    emit(state.copyWith(selectedSpecialistId: selectedSpecialistId));
+  }
 
   void changeIncentiveType(bool isIncentive) =>
       emit(state.copyWith(isIncentive: isIncentive));

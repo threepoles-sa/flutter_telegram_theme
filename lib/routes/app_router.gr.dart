@@ -281,9 +281,14 @@ abstract class _$AppRouter extends RootStackRouter {
       );
     },
     SpecialistsManagementRoute.name: (routeData) {
+      final args = routeData.argsAs<SpecialistsManagementRouteArgs>(
+          orElse: () => const SpecialistsManagementRouteArgs());
       return AutoRoutePage<dynamic>(
         routeData: routeData,
-        child: const SpecialistsManagementView(),
+        child: SpecialistsManagementView(
+          key: args.key,
+          isSetup: args.isSetup,
+        ),
       );
     },
     StoreRoute.name: (routeData) {
@@ -1226,16 +1231,41 @@ class SpecialistEditingRouteArgs {
 
 /// generated route for
 /// [SpecialistsManagementView]
-class SpecialistsManagementRoute extends PageRouteInfo<void> {
-  const SpecialistsManagementRoute({List<PageRouteInfo>? children})
-      : super(
+class SpecialistsManagementRoute
+    extends PageRouteInfo<SpecialistsManagementRouteArgs> {
+  SpecialistsManagementRoute({
+    Key? key,
+    bool isSetup = false,
+    List<PageRouteInfo>? children,
+  }) : super(
           SpecialistsManagementRoute.name,
+          args: SpecialistsManagementRouteArgs(
+            key: key,
+            isSetup: isSetup,
+          ),
           initialChildren: children,
         );
 
   static const String name = 'SpecialistsManagementRoute';
 
-  static const PageInfo<void> page = PageInfo<void>(name);
+  static const PageInfo<SpecialistsManagementRouteArgs> page =
+      PageInfo<SpecialistsManagementRouteArgs>(name);
+}
+
+class SpecialistsManagementRouteArgs {
+  const SpecialistsManagementRouteArgs({
+    this.key,
+    this.isSetup = false,
+  });
+
+  final Key? key;
+
+  final bool isSetup;
+
+  @override
+  String toString() {
+    return 'SpecialistsManagementRouteArgs{key: $key, isSetup: $isSetup}';
+  }
 }
 
 /// generated route for

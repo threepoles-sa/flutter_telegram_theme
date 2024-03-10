@@ -98,7 +98,9 @@ class ListsView extends StatelessWidget {
 
       if (setupSalonHelper.startSpecialistSetup) {
         appRouter.pushAll(<PageRouteInfo>[
-          const SpecialistsManagementRoute(),
+           SpecialistsManagementRoute(
+            isSetup: true,
+           ),
           SpecialistEditingRoute(),
         ]);
       } else if (setupSalonHelper.startServicesSetup) {
@@ -304,8 +306,8 @@ class ListsView extends StatelessWidget {
                         // 8.2- Specialists management (only for owner & supervisor)
                         if (!isUserSpecialist || isUserSupervisor)
                           getRowItem(
-                            onTap: () => appRouter
-                                .push(const SpecialistsManagementRoute()),
+                            onTap: () =>
+                                appRouter.push(SpecialistsManagementRoute()),
                             title: LocaleKeys.specialists.tr(),
                             textStyle: titleStyle,
                             icon: Icons.person_add_alt_1_outlined,
