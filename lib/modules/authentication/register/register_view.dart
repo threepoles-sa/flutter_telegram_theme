@@ -239,7 +239,6 @@ class RegisterView extends StatelessWidget {
                           textInputAction: TextInputAction.next,
                           autoHideSuffix: true,
                           isFocused: state.currentFocusNode == 'name',
-                          isValid: state.isSalonNameValid,
                           errorText:
                               LocaleKeys.please_enter_your_salon_name.tr(),
                           onEditingComplete: () =>
@@ -312,7 +311,6 @@ class RegisterView extends StatelessWidget {
                             autoHideSuffix: true,
                             inputFormatters: kPhoneNumberFormatter,
                             isFocused: state.currentFocusNode == 'phone',
-                            isValid: state.isPhoneNumberValid,
                             errorText: LocaleKeys
                                 .you_must_enter_the_phone_number_correctly
                                 .tr(),
@@ -468,7 +466,7 @@ class RegisterView extends StatelessWidget {
                                 child: Stack(
                                   children: <Widget>[
                                     GoogleMap(
-                                      liteModeEnabled: kIsWeb ? false : true,
+                                      liteModeEnabled: !kIsWeb,
                                       mapToolbarEnabled: false,
                                       myLocationButtonEnabled: false,
                                       zoomControlsEnabled: false,
@@ -747,79 +745,93 @@ class RegisterView extends StatelessWidget {
                     Padding(
                       padding: const EdgeInsets.symmetric(vertical: 8.0),
                       child: BlocBuilder<RegisterCubit, RegisterState>(
-                        builder: (BuildContext context, RegisterState state) =>
-                            BorderlessTextField(
-                          focusNode: _passwordFocusNode,
-                          controller: _passwordController,
-                          textInputAction: TextInputAction.next,
-                          keyboardType: TextInputType.visiblePassword,
-                          isTextObscure: state.isPasswordObscure,
-                          isFocused: state.currentFocusNode == 'password',
-                          isValid: state.isPasswordValid,
-                          errorText: LocaleKeys
-                              .please_enter_a_password_that_is_not_less_than_6_characters
-                              .tr(),
-                          onFocus: () {
-                            if (_passwordFocusNode.hasPrimaryFocus) {
-                              context
-                                  .read<RegisterCubit>()
-                                  .updateCurrentFocusNode(
-                                    'password',
-                                  );
-                            }
-                          },
-                          labelWidget: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: <Widget>[
-                              Text(
-                                LocaleKeys.password.tr(),
-                                style: textTheme.bodyLarge?.copyWith(
-                                  color: kGrayColor,
-                                ),
-                              ),
-
-                              // Red asterisk
-                              const Text(
-                                ' *',
-                                style: TextStyle(
-                                  color: kRedColor,
-                                  fontSize: 16,
-                                ),
-                              ),
-                            ],
-                          ),
-                          suffixWidget: Padding(
-                            padding: const EdgeInsetsDirectional.only(end: 6),
-                            child: state.isPasswordObscure
-                                ? GestureDetector(
-                                    behavior: HitTestBehavior.opaque,
-                                    onTap: () => context
-                                        .read<RegisterCubit>()
-                                        .changePasswordVisibility(),
-                                    child: const Icon(
-                                      Icons.visibility_outlined,
-                                      color: kBlackColor,
-                                    ),
-                                  )
-                                : GestureDetector(
-                                    behavior: HitTestBehavior.opaque,
-                                    onTap: () => context
-                                        .read<RegisterCubit>()
-                                        .changePasswordVisibility(),
-                                    child: const Icon(
-                                      Icons.visibility_off_outlined,
-                                      color: kBlackColor,
-                                    ),
+                        buildWhen: (
+                          RegisterState previous,
+                          RegisterState current,
+                        ) =>
+                            false,
+                        builder: (BuildContext context, RegisterState state) {
+                          logger.i('password: ${state.isPasswordValid}');
+                          return BorderlessTextField(
+                            focusNode: _passwordFocusNode,
+                            controller: _passwordController,
+                            textInputAction: TextInputAction.next,
+                            keyboardType: TextInputType.visiblePassword,
+                            isTextObscure: state.isPasswordObscure,
+                            isFocused: state.currentFocusNode == 'password',
+                            autoValidate: state.isPasswordValid,
+                            errorText: LocaleKeys
+                                .please_enter_a_password_that_is_not_less_than_6_characters
+                                .tr(),
+                            onFocus: () {
+                              if (_passwordFocusNode.hasPrimaryFocus) {
+                                context
+                                    .read<RegisterCubit>()
+                                    .updateCurrentFocusNode(
+                                      'password',
+                                    );
+                              }
+                            },
+                            labelWidget: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: <Widget>[
+                                Text(
+                                  LocaleKeys.password.tr(),
+                                  style: textTheme.bodyLarge?.copyWith(
+                                    color: kGrayColor,
                                   ),
-                          ),
-                          onChanged: (String value) => context
-                              .read<RegisterCubit>()
-                              .validatePassword(value),
-                          // validator: (String? value) {
-                          //   context.read<RegisterCubit>().validatePassword(value);
-                          //   return null;
-                          // },
-                        ),
+                                ),
+
+                                // Red asterisk
+                                const Text(
+                                  ' *',
+                                  style: TextStyle(
+                                    color: kRedColor,
+                                    fontSize: 16,
+                                  ),
+                                ),
+                              ],
+                            ),
+                            validator: (String? password) => password == null ||
+                                    password.length < 8 ||
+                                    password.contains(RegExp(r'\s'))
+                                ? LocaleKeys
+                                    .please_enter_a_password_that_is_not_less_than_6_characters
+                                    .tr()
+                                : null,
+                            suffixWidget: Padding(
+                              padding: const EdgeInsetsDirectional.only(end: 6),
+                              child: state.isPasswordObscure
+                                  ? GestureDetector(
+                                      behavior: HitTestBehavior.opaque,
+                                      onTap: () => context
+                                          .read<RegisterCubit>()
+                                          .changePasswordVisibility(),
+                                      child: const Icon(
+                                        Icons.visibility_outlined,
+                                        color: kBlackColor,
+                                      ),
+                                    )
+                                  : GestureDetector(
+                                      behavior: HitTestBehavior.opaque,
+                                      onTap: () => context
+                                          .read<RegisterCubit>()
+                                          .changePasswordVisibility(),
+                                      child: const Icon(
+                                        Icons.visibility_off_outlined,
+                                        color: kBlackColor,
+                                      ),
+                                    ),
+                            ),
+                            onChanged: (String value) => context
+                                .read<RegisterCubit>()
+                                .validatePassword(value),
+                            // validator: (String? value) {
+                            //   context.read<RegisterCubit>().validatePassword(value);
+                            //   return null;
+                            // },
+                          );
+                        },
                       ),
                     ),
 

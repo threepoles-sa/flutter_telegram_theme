@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -31,11 +33,11 @@ class BorderlessTextField extends StatelessWidget {
   final bool isFocused;
 
   /// Is field valid.
-  final bool isValid;
+  final bool? autoValidate;
 
   /// Error text.
-  /// If [isValid] is true, this field will be ignored.
-  /// If [isValid] is false, this field will be used.
+  /// If [autoValidate] is true, this field will be ignored.
+  /// If [autoValidate] is false, this field will be used.
   final String? errorText;
 
   final TextDirection? errorTextDirection;
@@ -67,7 +69,7 @@ class BorderlessTextField extends StatelessWidget {
     this.isTextObscure = false,
     this.autoHideSuffix = false,
     this.isFocused = false,
-    this.isValid = true,
+    this.autoValidate,
     this.errorText,
     this.errorTextDirection,
     this.enabled = true,
@@ -80,6 +82,29 @@ class BorderlessTextField extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final bool isSuffixHided = !isFocused && autoHideSuffix;
+    Timer? debounce;
+
+    void autoValidation(
+      BuildContext context,
+      String? value,
+    ) {
+      if (debounce?.isActive ?? false) {
+        debounce!.cancel();
+      }
+      final String? error = validator?.call(value);
+
+      // If the error is empty, the error message will be cleared directly.
+      error.isBlank
+          ? context.read<BorderlessTextFieldCubit>().setErrorMessage(error)
+          // Close old debounce timer and start a new one.
+          : debounce = Timer(
+              const Duration(seconds: 1),
+              () => context
+                  .read<BorderlessTextFieldCubit>()
+                  .setErrorMessage(error),
+            );
+    }
+
     return BlocProvider<BorderlessTextFieldCubit>(
       create: (BuildContext context) => BorderlessTextFieldCubit(),
       child: BlocBuilder<BorderlessTextFieldCubit, BorderlessTextFieldState>(
@@ -122,7 +147,13 @@ class BorderlessTextField extends StatelessWidget {
                           maxLength: maxLength,
                           keyboardType: keyboardType,
                           inputFormatters: inputFormatters,
-                          onChanged: onChanged,
+                          onChanged: (String value) {
+                            onChanged?.call(value);
+
+                            if (autoValidate == true) {
+                              autoValidation(context, value);
+                            }
+                          },
                           enabled: enabled,
                           readOnly: readOnly,
                           maxLines: maxLines,
