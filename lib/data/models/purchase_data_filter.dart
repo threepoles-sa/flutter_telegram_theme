@@ -51,8 +51,7 @@ class InvoiceDataFilter extends FilterData {
 
   bool get isCategoriesFilterEmpty => categories.isEmpty;
 
-  void onSelectedCategory(String category) =>
-      categories.onSelect(category);
+  void onSelectedCategory(String category) => categories.onSelect(category);
 
   @override
   bool get isEmpty => super.isEmpty && categories.isEmpty;
@@ -79,7 +78,6 @@ class InvoiceDataFilter extends FilterData {
         name: map['name'] as String,
         paymentMethods: map['paymentMethods'] as List<PaymentMethod>,
         specialistsIds: map['specialistsIds'] as List<String>,
-        
         startDate: map['startDate'] as DateTime,
         endDate: map['endDate'] as DateTime,
         sortBy: SortBy.values.firstWhere(

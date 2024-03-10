@@ -42,11 +42,9 @@ extension ListExtension<T> on List<T> {
     return true;
   }
 
-
   /// Check if the list is null or empty.
   bool get isBlank => isBlankList(this);
 }
-
 
 /// Nullable extension for List
 extension NullableListExtension<T> on List<T>? {

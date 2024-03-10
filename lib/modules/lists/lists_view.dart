@@ -98,9 +98,9 @@ class ListsView extends StatelessWidget {
 
       if (setupSalonHelper.startSpecialistSetup) {
         appRouter.pushAll(<PageRouteInfo>[
-           SpecialistsManagementRoute(
+          SpecialistsManagementRoute(
             isSetup: true,
-           ),
+          ),
           SpecialistEditingRoute(),
         ]);
       } else if (setupSalonHelper.startServicesSetup) {
