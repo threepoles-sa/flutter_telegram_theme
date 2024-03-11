@@ -45,7 +45,7 @@ class ReservationCard extends StatelessWidget {
     String badgeString = LocaleKeys.completed.tr();
 
     // Check the reservation status
-    if (reservation.active) {
+    if (reservation.status.isActive) {
       // Check if reservation is late
       if (reservation.isLate()) {
         badgeColor = kRedColor;
@@ -58,7 +58,7 @@ class ReservationCard extends StatelessWidget {
     } else {
       // The reservation is not active
       // Check if the reservation is accepted (is done)
-      if (!reservation.isAccepted) {
+      if (reservation.status.isCanceled) {
         badgeColor = kRed300;
         badgeString = LocaleKeys.cancelled.tr();
       }
@@ -103,7 +103,7 @@ class ReservationCard extends StatelessWidget {
                               style: textTheme.titleLarge!,
                               children: <InlineSpan>[
                                 TextSpan(
-                                  text: reservation.reservationId.toString(),
+                                  text: reservation.id.toString(),
                                 ),
                                 const TextSpan(text: '#'),
                                 const TextSpan(text: '  -  '),

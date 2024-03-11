@@ -102,7 +102,7 @@ extension ReservationListX on List<Reservation> {
     if (isNotEmpty) {
       forEach((Reservation reservation) {
         // Check if the reservation is accepted, if accepted means the reservation is done.
-        if (reservation.isAccepted) {
+        if (reservation.status.isCompleted) {
           // Get the specialist of the reservation
           User specialist = specialistList
               .where(

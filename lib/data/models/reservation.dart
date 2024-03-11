@@ -5,12 +5,46 @@ import 'package:salon_template/data/models/service.dart';
 import 'package:salon_template/data/models/services_package.dart';
 import 'package:salon_template/utilities/date_time_utils.dart';
 
+enum ReservationStatus {
+  /// The reservation is still not completed or canceled.
+  active,
+
+  /// The reservation is completed.
+  completed,
+
+  /// The reservation is canceled.
+  canceled,
+
+  /// The reservation is deleted after completion.
+  deleted;
+
+  bool get isActive => this == ReservationStatus.active;
+
+  bool get isCompleted => this == ReservationStatus.completed;
+
+  bool get isCanceled => this == ReservationStatus.canceled;
+
+  bool get isDeleted => this == ReservationStatus.deleted;
+
+  factory ReservationStatus.from(String status) {
+    switch (status) {
+      case 'active':
+        return ReservationStatus.active;
+      case 'completed':
+        return ReservationStatus.completed;
+      case 'canceled':
+        return ReservationStatus.canceled;
+      case 'deleted':
+        return ReservationStatus.deleted;
+      default:
+        return ReservationStatus.active;
+    }
+  }
+}
+
 class Reservation extends Equatable {
   /// Unique id of the reservation in the database.
   final String id;
-
-  /// Number of the reservation in the salon.
-  final String reservationId;
 
   /// Id of the specialist who will provide the service.
   final String specialistId;
@@ -48,15 +82,6 @@ class Reservation extends Equatable {
   /// The date when the reservation will take place.
   final DateTime date;
 
-  /// Refers to if the reservation is still not completed or canceled.
-  final bool active;
-
-  /// Refers to if the reservation is accepted by the salon.
-  final bool isAccepted;
-
-  /// Refers to if the reservation is canceled after completion.
-  final bool isDeleted;
-
   /// The services that the client will receive.
   final List<String> servicesIds;
 
@@ -73,16 +98,16 @@ class Reservation extends Equatable {
   /// The id of the user who created the reservation.
   final String createdBy;
 
+  final ReservationStatus status;
+
   final String? clientId;
 
   bool isLate() => startTime.isBefore(DateTime.now());
 
-  bool get isCancelled => !isAccepted && !active;
 
 //<editor-fold desc="Data Methods">
   const Reservation({
     required this.id,
-    required this.reservationId,
     required this.specialistId,
     required this.closingCause,
     required this.totalPriceCredit,
@@ -95,15 +120,13 @@ class Reservation extends Equatable {
     required this.startTime,
     required this.finishTime,
     required this.date,
-    required this.active,
-    required this.isAccepted,
-    required this.isDeleted,
     required this.servicesIds,
     required this.servicesPackageIds,
     required this.timeCreated,
     required this.paymentMethod,
     required this.createdBy,
     this.clientId,
+    this.status = ReservationStatus.active,
   });
 
   @override
@@ -112,7 +135,6 @@ class Reservation extends Equatable {
       (other is Reservation &&
           runtimeType == other.runtimeType &&
           id == other.id &&
-          reservationId == other.reservationId &&
           specialistId == other.specialistId &&
           closingCause == other.closingCause &&
           totalPriceCredit == other.totalPriceCredit &&
@@ -125,19 +147,18 @@ class Reservation extends Equatable {
           startTime == other.startTime &&
           finishTime == other.finishTime &&
           date == other.date &&
-          active == other.active &&
-          isAccepted == other.isAccepted &&
-          isDeleted == other.isDeleted &&
           servicesIds == other.servicesIds &&
           servicesPackageIds == other.servicesPackageIds &&
           timeCreated == other.timeCreated &&
           paymentMethod == other.paymentMethod &&
-          createdBy == other.createdBy);
+          createdBy == other.createdBy
+          && clientId == other.clientId
+          && status == other.status
+      );
 
   @override
   int get hashCode =>
       id.hashCode ^
-      reservationId.hashCode ^
       specialistId.hashCode ^
       closingCause.hashCode ^
       totalPriceCredit.hashCode ^
@@ -150,18 +171,14 @@ class Reservation extends Equatable {
       startTime.hashCode ^
       finishTime.hashCode ^
       date.hashCode ^
-      active.hashCode ^
-      isAccepted.hashCode ^
-      isDeleted.hashCode ^
       servicesIds.hashCode ^
       servicesPackageIds.hashCode ^
       timeCreated.hashCode ^
       paymentMethod.hashCode ^
-      createdBy.hashCode;
+      createdBy.hashCode
+      ^ clientId.hashCode
+      ^ status.hashCode;
 
-  @override
-  String toString() =>
-      'Reservation{id: $id, reservationId: $reservationId, specialistId: $specialistId, closingCause: $closingCause, totalPriceCredit: $totalPriceCredit, totalPriceCash: $totalPriceCash, totalPrice: $totalPrice, actualPrice: $actualPrice, discount: $discount, totalTax: $totalTax, tax: $tax, startTime: $startTime, finishTime: $finishTime, date: $date, active: $active, isAccepted: $isAccepted, isDeleted: $isDeleted, services: $servicesIds, servicesPackage: $servicesPackageIds, timeCreated: $timeCreated, paymentMethod: $paymentMethod, createdBy: $createdBy, clientId: $clientId}';
 
   String toJson() => jsonEncode(toMap());
 
@@ -169,7 +186,6 @@ class Reservation extends Equatable {
 
   Map<String, dynamic> toMap() => <String, dynamic>{
         'id': id,
-        'reservation_id': reservationId,
         'specialist_id': specialistId,
         'closing_cause': closingCause,
         'total_price_cash': totalPriceCash,
@@ -179,9 +195,6 @@ class Reservation extends Equatable {
         'discount': discount,
         'total_tax': totalTax,
         'tax': tax,
-        'active': active,
-        'is_accepted': isAccepted,
-        'is_deleted': isDeleted,
         'services': servicesIds,
         'services_package': servicesPackageIds,
         'payment_method': paymentMethod,
@@ -190,11 +203,12 @@ class Reservation extends Equatable {
         'start_time': startTime.toString(),
         'finish_time': finishTime.toString(),
         'create_time': timeCreated.toString(),
+        'status': status.toString(),
+        'client_id': clientId,
       };
 
   factory Reservation.fromMap(Map<String, dynamic> map) => Reservation(
         id: map['id'],
-        reservationId: map['reservation_id'],
         specialistId: map['specialist_id'],
         // userId: map['user_id'] ?? '',
         closingCause: map['closing_cause'] ?? '',
@@ -213,9 +227,6 @@ class Reservation extends Equatable {
         startTime: map['start_time'].toDate(),
         finishTime: map['finish_time'].toDate(),
         date: map['date'].toDate(),
-        active: map['active'] ?? false,
-        isAccepted: map['is_accepted'] ?? false,
-        isDeleted: map['is_deleted'] ?? false,
         timeCreated: map['create_time'].toDate(),
         servicesIds: List<String>.from(
             map['services'] ?? const Iterable<String>.empty()),
@@ -223,6 +234,8 @@ class Reservation extends Equatable {
             map['services_package'] ?? const Iterable<String>.empty()),
         paymentMethod: map['payment_method'] ?? 'cash',
         createdBy: map['created_by'],
+        status: ReservationStatus.from(map['status']),
+        clientId: map['client_id'],
       );
 
 //</editor-fold>
@@ -230,7 +243,6 @@ class Reservation extends Equatable {
   @override
   List<Object?> get props => <Object?>[
         id,
-        reservationId,
         specialistId,
         closingCause,
         totalPriceCredit,
@@ -243,19 +255,17 @@ class Reservation extends Equatable {
         startTime,
         finishTime,
         date,
-        active,
-        isAccepted,
-        isDeleted,
         servicesIds,
         servicesPackageIds,
         timeCreated,
         paymentMethod,
         createdBy,
+        clientId,
+        status,
       ];
 
   Reservation copyWith({
     String? id,
-    String? reservationId,
     String? specialistId,
     String? closingCause,
     double? totalPriceCredit,
@@ -268,19 +278,16 @@ class Reservation extends Equatable {
     DateTime? startTime,
     DateTime? finishTime,
     DateTime? date,
-    bool? active,
-    bool? isAccepted,
-    bool? isDeleted,
-    List<String>? services,
-    List<String>? servicesPackage,
+    List<String>? servicesIds,
+    List<String>? servicesPackageIds,
     DateTime? timeCreated,
     String? paymentMethod,
     String? createdBy,
     String? clientId,
+    ReservationStatus? status,
   }) =>
       Reservation(
         id: id ?? this.id,
-        reservationId: reservationId ?? this.reservationId,
         specialistId: specialistId ?? this.specialistId,
         closingCause: closingCause ?? this.closingCause,
         totalPriceCredit: totalPriceCredit ?? this.totalPriceCredit,
@@ -293,14 +300,12 @@ class Reservation extends Equatable {
         startTime: startTime ?? this.startTime,
         finishTime: finishTime ?? this.finishTime,
         date: date ?? this.date,
-        active: active ?? this.active,
-        isAccepted: isAccepted ?? this.isAccepted,
-        isDeleted: isDeleted ?? this.isDeleted,
-        servicesIds: services ?? this.servicesIds,
-        servicesPackageIds: servicesPackage ?? this.servicesPackageIds,
+        servicesIds: servicesIds ?? this.servicesIds,
+        servicesPackageIds: servicesPackageIds ?? this.servicesPackageIds,
         timeCreated: timeCreated ?? this.timeCreated,
         paymentMethod: paymentMethod ?? this.paymentMethod,
         createdBy: createdBy ?? this.createdBy,
         clientId: clientId ?? this.clientId,
+        status: status ?? this.status,
       );
 }

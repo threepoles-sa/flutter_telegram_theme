@@ -41,7 +41,7 @@ class ReservationConfirmCubit extends Cubit<ReservationConfirmState> {
             (String r) {
               emit(state.copyWith(requestStatus: RequestStatus.success));
               context.showSuccessSnackBar(
-                message: reservation.active
+                message: reservation.status.isActive
                     ? LocaleKeys.reservation_added.tr()
                     : LocaleKeys.reservation_confirmed.tr(),
               );

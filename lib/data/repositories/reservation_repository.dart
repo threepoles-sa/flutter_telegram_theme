@@ -81,11 +81,13 @@ class ReservationRepository extends AbstractRepository {
         endpoint: ordersCreate,
         body: FormData.fromMap(<String, dynamic>{
           'customer_id': newClient?.id ?? '',
-          'tax': reservation.tax,
           'amount': reservation.totalPrice,
           'payment_method': reservation.paymentMethod,
           'start_time': reservation.startTime.toServerDateFormat,
           'end_time': reservation.finishTime.toServerDateFormat,
+          'CardPaymentTotal': reservation.totalPriceCredit,
+          'CashPaymentTotal': reservation.totalPriceCash,
+          'status': reservation.status.name,
         }),
       );
 

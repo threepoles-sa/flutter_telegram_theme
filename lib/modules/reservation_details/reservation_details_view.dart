@@ -51,7 +51,7 @@ class ReservationDetailsView extends StatelessWidget {
     String badgeString = LocaleKeys.completed.tr();
 
     // Check the reservation status
-    if (reservation.active) {
+    if (reservation.status.isActive) {
       // Check if reservation is late
       if (reservation.isLate()) {
         badgeColor = kRedColor;
@@ -64,7 +64,7 @@ class ReservationDetailsView extends StatelessWidget {
     } else {
       // The reservation is not active
       // Check if the reservation is accepted (is done)
-      if (!reservation.isAccepted) {
+      if (reservation.status.isCanceled) {
         badgeColor = kRed300;
         badgeString = LocaleKeys.cancelled.tr();
       }
@@ -120,7 +120,7 @@ class ReservationDetailsView extends StatelessWidget {
                   BuildContext context,
                   ReservationDetailsState state,
                 ) =>
-                    state.reservation.active
+                    state.reservation.status.isActive
                         ? GestureDetector(
                             behavior: HitTestBehavior.opaque,
                             onTap: () => context.appRouter.push(

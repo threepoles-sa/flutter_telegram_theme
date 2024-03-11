@@ -1123,11 +1123,9 @@ class NewReservationView extends StatelessWidget {
                                             .getTotalPrice;
                                 final Reservation reservation = Reservation(
                                   id: '0',
-                                  reservationId: '1',
                                   createdBy: appServices.user?.id ?? '0',
                                   specialistId:
                                       state.selectedSpecialistId ?? '0',
-                                  active: !state.isDone,
                                   closingCause: '',
                                   totalPriceCredit: 0,
                                   totalPriceCash: 0,
@@ -1139,8 +1137,9 @@ class NewReservationView extends StatelessWidget {
                                   startTime: state.selectedTime,
                                   finishTime: state.selectedTime,
                                   date: state.selectedTime,
-                                  isDeleted: false,
-                                  isAccepted: state.isDone,
+                                  status: state.isDone
+                                      ? ReservationStatus.completed
+                                      : ReservationStatus.active,
                                   servicesIds: state.selectedServices.getIds,
                                   servicesPackageIds:
                                       state.selectedServicesPackages.getIds,
@@ -1150,8 +1149,7 @@ class NewReservationView extends StatelessWidget {
 
                                 if (!state.requestStatus.isLoading) {
                                   // Show payment sheet only if the reservation is accepted and not active(Is done).
-                                  if (reservation.isAccepted &&
-                                      !reservation.active) {
+                                  if (state.isDone) {
                                     final double totalServicesPrice =
                                         state.selectedServices.getTotalPrice;
                                     final double totalServicesPackagePrice =

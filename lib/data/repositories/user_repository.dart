@@ -22,10 +22,33 @@ class UserRepository extends AbstractRepository {
     required super.salonId,
   });
 
+  /// Refresh the user token.
+  ///
+  Future<Either<ApiException, void>> refreshToken() async {
+    try {
+      await apiBaseHelper.get(
+        Endpoints.refreshToken,
+      );
+      return const Right<ApiException, void>(null);
+    } on ApiException catch (error) {
+      return Left<ApiException, void>(error);
+    } catch (error) {
+      return Left<ApiException, void>(
+        UnknownException(
+          message: error.toString(),
+          url: Endpoints.refreshToken,
+        ),
+      );
+    }
+  }
+
   /// Login user. This method is used to send OTP to the user.
   ///
   /// params:
   /// - [phoneNumber] is the phone number of the user. with the country code, e.g. +966123456789
+  ///
+  /// returns:
+  /// String containing the OTP code.
   Future<Either<ApiException, String>> login({
     required String phoneNumber,
     bool isSpecialist = true,
@@ -227,7 +250,6 @@ class UserRepository extends AbstractRepository {
 
   /// Update user.
   /// - [userId] is the id of the user to be updated.
-  /// - [password] is the new password.
   /// - [name] is the new name.
   /// - [phoneNumber] is the new phone number.
   /// - [email] is the new email.

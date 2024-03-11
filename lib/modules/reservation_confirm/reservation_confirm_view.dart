@@ -138,7 +138,7 @@ class ReservationConfirmView extends StatelessWidget {
                                             child: CircleAvatar(
                                               radius: 5,
                                               backgroundColor:
-                                                  reservation.isAccepted
+                                                  reservation.status.isCompleted
                                                       ? kGreenColor
                                                       : kRedColor,
                                             ),
@@ -147,7 +147,7 @@ class ReservationConfirmView extends StatelessWidget {
 
                                         // Status text
                                         TextSpan(
-                                          text: reservation.isAccepted
+                                          text: reservation.status.isCompleted
                                               ? LocaleKeys.completed.tr()
                                               : LocaleKeys.not_completed.tr(),
                                           style: textTheme.bodyLarge,
@@ -319,7 +319,7 @@ class ReservationConfirmView extends StatelessWidget {
                     onPressed: () async {
                       if (!state.requestStatus.isLoading) {
                         // Show payment sheet only if the reservation is accepted and not active(Is done).
-                        if (reservation.isAccepted && !reservation.active) {
+                        if (reservation.status.isCompleted) {
                           final double totalServicesPrice =
                               services.getTotalPrice;
                           final double totalServicesPackagePrice =
