@@ -4,6 +4,31 @@ part 'freezed/user.freezed.dart';
 
 part 'user.g.dart';
 
+enum UserRole {
+  specialist,
+  supervisor,
+  admin;
+
+  bool get isSpecialist => this == UserRole.specialist;
+
+  bool get isSupervisor => this == UserRole.supervisor;
+
+  bool get isAdmin => this == UserRole.admin;
+
+  factory UserRole.from(String role) {
+    switch (role) {
+      case 'admin':
+        return UserRole.admin;
+      case 'supervisor':
+        return UserRole.supervisor;
+      case 'specialist':
+        return UserRole.specialist;
+      default:
+        return UserRole.specialist;
+    }
+  }
+}
+
 @freezed
 class User with _$User {
   const factory User({
@@ -11,10 +36,11 @@ class User with _$User {
     String? id,
     String? email,
     @Default(false) bool hasPassword,
-    @Default(true) bool isSpecialist,
     @Default(true) bool isActivated,
-    @Default(false) bool isSupervisor,
+    // @Default(true) bool isSpecialist,
+    // @Default(false) bool isSupervisor,
     @Default(true) bool canQuickLogin,
+    @Default(UserRole.specialist) UserRole role,
     String? birthday,
     String? phoneNumber,
 
@@ -34,9 +60,8 @@ class User with _$User {
 
     return User(
       id: map['id'].toString(),
-      isSpecialist: userAttributes['role'] == 'specialist',
+      role: UserRole.from(userAttributes['role']),
       isActivated: userAttributes['is_activated'] ?? true,
-      isSupervisor: userAttributes['is_supervisor'] ?? false,
       name: userAttributes['name'],
       phoneNumber: userAttributes['phone'],
       imgUrl: userAttributes['image_url'],

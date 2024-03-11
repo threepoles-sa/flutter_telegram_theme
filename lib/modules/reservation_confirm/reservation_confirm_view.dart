@@ -60,7 +60,6 @@ class ReservationConfirmView extends StatelessWidget {
         create: (_) => ReservationConfirmCubit(
           ReservationRepository(
             salonId: appServices.salon?.id,
-            isUserSpecialist: appServices.user?.isSpecialist ?? true,
             userId: appServices.user?.id,
             apiBaseHelper: GetIt.I.get<ApiBaseHelper>(),
           ),

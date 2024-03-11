@@ -259,7 +259,7 @@ class ReservationDetailsView extends StatelessWidget {
                         ),
                       ),
                       subtitle: Text(
-                        state.specialist.isSupervisor
+                        state.specialist.role.isSupervisor
                             ? LocaleKeys.supervisor.tr()
                             : LocaleKeys.specialist.tr(),
                         style: textTheme.titleMedium!.copyWith(

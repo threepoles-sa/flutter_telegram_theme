@@ -90,13 +90,11 @@ class RegisterView extends StatelessWidget {
               apiBaseHelper: GetIt.I<ApiBaseHelper>(),
               userId: '0',
               salonId: '0',
-              isUserSpecialist: false,
             ),
             UserRepository(
               apiBaseHelper: GetIt.I<ApiBaseHelper>(),
               userId: '0',
               salonId: '0',
-              isUserSpecialist: false,
             ),
           ),
           child: Padding(

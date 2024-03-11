@@ -52,8 +52,9 @@ class SpecialistDetailsCubit extends Cubit<SpecialistDetailsState> {
     required BuildContext context,
     required bool isSupervisor,
   }) {
-    final User specialist =
-        state.specialist.copyWith(isSupervisor: isSupervisor);
+    final User specialist = state.specialist.copyWith(
+      role: isSupervisor ? UserRole.supervisor : UserRole.specialist,
+    );
     emit(
       state.copyWith(
         specialist: specialist,
@@ -66,8 +67,10 @@ class SpecialistDetailsCubit extends Cubit<SpecialistDetailsState> {
           context.showErrorSnackBar(message: l);
           emit(
             state.copyWith(
-              specialist:
-                  state.specialist.copyWith(isSupervisor: !isSupervisor),
+              specialist: state.specialist.copyWith(
+                role:
+                    !isSupervisor ? UserRole.supervisor : UserRole.specialist,
+              ),
             ),
           );
         },

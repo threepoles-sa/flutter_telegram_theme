@@ -163,7 +163,6 @@ class _ServicesManagementViewState extends State<ServicesManagementView>
               apiBaseHelper: GetIt.I.get<ApiBaseHelper>(),
               salonId: salon.id,
               userId: appServices.user!.id,
-              isUserSpecialist: appServices.user?.isSpecialist ?? true,
             ),
             serviceTypes: <String>[],
             availableServiceTypes: <String>[],

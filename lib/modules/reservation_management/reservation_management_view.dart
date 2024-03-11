@@ -101,13 +101,11 @@ class _ReservationManagementViewState extends State<ReservationManagementView> {
             ReservationRepository(
               apiBaseHelper: GetIt.I<ApiBaseHelper>(),
               salonId: appServices.salon?.id,
-              isUserSpecialist: appServices.user?.isSpecialist ?? true,
               userId: appServices.user?.id ?? '0',
             ),
             UserRepository(
               apiBaseHelper: GetIt.I<ApiBaseHelper>(),
               salonId: appServices.salon?.id,
-              isUserSpecialist: appServices.user?.isSpecialist ?? true,
               userId: appServices.user?.id ?? '0',
             ),
           ),
@@ -947,7 +945,7 @@ class _ReservationManagementViewState extends State<ReservationManagementView> {
                         ),
 
                         // Specialist (only for supervisor & salon owner)
-                        if (user.isSupervisor || !user.isSpecialist)
+                        if (user.role.isSupervisor || !user.role.isSpecialist)
                           FilterBox(
                             title: LocaleKeys.specialist.tr(),
                             isEnabled:

@@ -255,7 +255,7 @@ class ReservationCard extends StatelessWidget {
 
                                 // Specialist position
                                 Text(
-                                  specialist.isSupervisor
+                                  specialist.role.isSupervisor
                                       ? LocaleKeys.supervisor.tr()
                                       : LocaleKeys.specialist.tr(),
                                   style: textTheme.bodyLarge?.copyWith(

@@ -11,7 +11,6 @@ class StorageRepository extends AbstractRepository {
     required super.apiBaseHelper,
     required super.salonId,
     required super.userId,
-    required super.isUserSpecialist,
   });
 
   /// Update salon image.

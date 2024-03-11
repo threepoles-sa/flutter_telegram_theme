@@ -10,7 +10,6 @@ class SubscriptionRepository extends AbstractRepository {
     required super.apiBaseHelper,
     required super.salonId,
     required super.userId,
-    required super.isUserSpecialist,
   });
 
   /// Create new [AccountSubscription].

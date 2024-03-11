@@ -41,7 +41,6 @@ class SwitchAccountView extends StatelessWidget {
       apiBaseHelper: GetIt.I<ApiBaseHelper>(),
       userId: appServices.user?.id,
       salonId: appServices.salon?.id,
-      isUserSpecialist: appServices.user?.isSpecialist,
     );
 
     const SliverGridDelegateWithFixedCrossAxisCount gridSettings =
@@ -302,7 +301,7 @@ class SwitchAccountView extends StatelessWidget {
                                 // User position either is owner, supervisor or specialist
                                 Row(
                                   mainAxisAlignment: MainAxisAlignment.center,
-                                  children: !user.isSpecialist
+                                  children: !user.role.isSpecialist
                                       ? <Widget>[
                                           Image.asset(
                                             AppStrings.ownerIcon,
@@ -318,7 +317,7 @@ class SwitchAccountView extends StatelessWidget {
                                             ),
                                           ),
                                         ]
-                                      : user.isSupervisor
+                                      : user.role.isSupervisor
                                           ? <Widget>[
                                               Image.asset(
                                                 AppStrings.supervisorIcon,

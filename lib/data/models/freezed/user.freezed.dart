@@ -24,10 +24,11 @@ mixin _$User {
   String? get id => throw _privateConstructorUsedError;
   String? get email => throw _privateConstructorUsedError;
   bool get hasPassword => throw _privateConstructorUsedError;
-  bool get isSpecialist => throw _privateConstructorUsedError;
-  bool get isActivated => throw _privateConstructorUsedError;
-  bool get isSupervisor => throw _privateConstructorUsedError;
+  bool get isActivated =>
+      throw _privateConstructorUsedError; // @Default(true) bool isSpecialist,
+// @Default(false) bool isSupervisor,
   bool get canQuickLogin => throw _privateConstructorUsedError;
+  UserRole get role => throw _privateConstructorUsedError;
   String? get birthday => throw _privateConstructorUsedError;
   String? get phoneNumber => throw _privateConstructorUsedError;
 
@@ -54,10 +55,9 @@ abstract class $UserCopyWith<$Res> {
       String? id,
       String? email,
       bool hasPassword,
-      bool isSpecialist,
       bool isActivated,
-      bool isSupervisor,
       bool canQuickLogin,
+      UserRole role,
       String? birthday,
       String? phoneNumber,
       int aveTime,
@@ -83,10 +83,9 @@ class _$UserCopyWithImpl<$Res, $Val extends User>
     Object? id = freezed,
     Object? email = freezed,
     Object? hasPassword = null,
-    Object? isSpecialist = null,
     Object? isActivated = null,
-    Object? isSupervisor = null,
     Object? canQuickLogin = null,
+    Object? role = null,
     Object? birthday = freezed,
     Object? phoneNumber = freezed,
     Object? aveTime = null,
@@ -111,22 +110,18 @@ class _$UserCopyWithImpl<$Res, $Val extends User>
           ? _value.hasPassword
           : hasPassword // ignore: cast_nullable_to_non_nullable
               as bool,
-      isSpecialist: null == isSpecialist
-          ? _value.isSpecialist
-          : isSpecialist // ignore: cast_nullable_to_non_nullable
-              as bool,
       isActivated: null == isActivated
           ? _value.isActivated
           : isActivated // ignore: cast_nullable_to_non_nullable
-              as bool,
-      isSupervisor: null == isSupervisor
-          ? _value.isSupervisor
-          : isSupervisor // ignore: cast_nullable_to_non_nullable
               as bool,
       canQuickLogin: null == canQuickLogin
           ? _value.canQuickLogin
           : canQuickLogin // ignore: cast_nullable_to_non_nullable
               as bool,
+      role: null == role
+          ? _value.role
+          : role // ignore: cast_nullable_to_non_nullable
+              as UserRole,
       birthday: freezed == birthday
           ? _value.birthday
           : birthday // ignore: cast_nullable_to_non_nullable
@@ -167,10 +162,9 @@ abstract class _$$UserImplCopyWith<$Res> implements $UserCopyWith<$Res> {
       String? id,
       String? email,
       bool hasPassword,
-      bool isSpecialist,
       bool isActivated,
-      bool isSupervisor,
       bool canQuickLogin,
+      UserRole role,
       String? birthday,
       String? phoneNumber,
       int aveTime,
@@ -193,10 +187,9 @@ class __$$UserImplCopyWithImpl<$Res>
     Object? id = freezed,
     Object? email = freezed,
     Object? hasPassword = null,
-    Object? isSpecialist = null,
     Object? isActivated = null,
-    Object? isSupervisor = null,
     Object? canQuickLogin = null,
+    Object? role = null,
     Object? birthday = freezed,
     Object? phoneNumber = freezed,
     Object? aveTime = null,
@@ -221,22 +214,18 @@ class __$$UserImplCopyWithImpl<$Res>
           ? _value.hasPassword
           : hasPassword // ignore: cast_nullable_to_non_nullable
               as bool,
-      isSpecialist: null == isSpecialist
-          ? _value.isSpecialist
-          : isSpecialist // ignore: cast_nullable_to_non_nullable
-              as bool,
       isActivated: null == isActivated
           ? _value.isActivated
           : isActivated // ignore: cast_nullable_to_non_nullable
-              as bool,
-      isSupervisor: null == isSupervisor
-          ? _value.isSupervisor
-          : isSupervisor // ignore: cast_nullable_to_non_nullable
               as bool,
       canQuickLogin: null == canQuickLogin
           ? _value.canQuickLogin
           : canQuickLogin // ignore: cast_nullable_to_non_nullable
               as bool,
+      role: null == role
+          ? _value.role
+          : role // ignore: cast_nullable_to_non_nullable
+              as UserRole,
       birthday: freezed == birthday
           ? _value.birthday
           : birthday // ignore: cast_nullable_to_non_nullable
@@ -273,10 +262,9 @@ class _$UserImpl implements _User {
       this.id,
       this.email,
       this.hasPassword = false,
-      this.isSpecialist = true,
       this.isActivated = true,
-      this.isSupervisor = false,
       this.canQuickLogin = true,
+      this.role = UserRole.specialist,
       this.birthday,
       this.phoneNumber,
       this.aveTime = 0,
@@ -298,16 +286,15 @@ class _$UserImpl implements _User {
   final bool hasPassword;
   @override
   @JsonKey()
-  final bool isSpecialist;
-  @override
-  @JsonKey()
   final bool isActivated;
-  @override
-  @JsonKey()
-  final bool isSupervisor;
+// @Default(true) bool isSpecialist,
+// @Default(false) bool isSupervisor,
   @override
   @JsonKey()
   final bool canQuickLogin;
+  @override
+  @JsonKey()
+  final UserRole role;
   @override
   final String? birthday;
   @override
@@ -328,7 +315,7 @@ class _$UserImpl implements _User {
 
   @override
   String toString() {
-    return 'User(name: $name, id: $id, email: $email, hasPassword: $hasPassword, isSpecialist: $isSpecialist, isActivated: $isActivated, isSupervisor: $isSupervisor, canQuickLogin: $canQuickLogin, birthday: $birthday, phoneNumber: $phoneNumber, aveTime: $aveTime, nationality: $nationality, imgUrl: $imgUrl, token: $token)';
+    return 'User(name: $name, id: $id, email: $email, hasPassword: $hasPassword, isActivated: $isActivated, canQuickLogin: $canQuickLogin, role: $role, birthday: $birthday, phoneNumber: $phoneNumber, aveTime: $aveTime, nationality: $nationality, imgUrl: $imgUrl, token: $token)';
   }
 
   @override
@@ -341,14 +328,11 @@ class _$UserImpl implements _User {
             (identical(other.email, email) || other.email == email) &&
             (identical(other.hasPassword, hasPassword) ||
                 other.hasPassword == hasPassword) &&
-            (identical(other.isSpecialist, isSpecialist) ||
-                other.isSpecialist == isSpecialist) &&
             (identical(other.isActivated, isActivated) ||
                 other.isActivated == isActivated) &&
-            (identical(other.isSupervisor, isSupervisor) ||
-                other.isSupervisor == isSupervisor) &&
             (identical(other.canQuickLogin, canQuickLogin) ||
                 other.canQuickLogin == canQuickLogin) &&
+            (identical(other.role, role) || other.role == role) &&
             (identical(other.birthday, birthday) ||
                 other.birthday == birthday) &&
             (identical(other.phoneNumber, phoneNumber) ||
@@ -368,10 +352,9 @@ class _$UserImpl implements _User {
       id,
       email,
       hasPassword,
-      isSpecialist,
       isActivated,
-      isSupervisor,
       canQuickLogin,
+      role,
       birthday,
       phoneNumber,
       aveTime,
@@ -399,10 +382,9 @@ abstract class _User implements User {
       final String? id,
       final String? email,
       final bool hasPassword,
-      final bool isSpecialist,
       final bool isActivated,
-      final bool isSupervisor,
       final bool canQuickLogin,
+      final UserRole role,
       final String? birthday,
       final String? phoneNumber,
       final int aveTime,
@@ -421,13 +403,12 @@ abstract class _User implements User {
   @override
   bool get hasPassword;
   @override
-  bool get isSpecialist;
-  @override
   bool get isActivated;
-  @override
-  bool get isSupervisor;
-  @override
+  @override // @Default(true) bool isSpecialist,
+// @Default(false) bool isSupervisor,
   bool get canQuickLogin;
+  @override
+  UserRole get role;
   @override
   String? get birthday;
   @override

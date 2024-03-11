@@ -117,19 +117,22 @@ class CustomSalonNavBarWidget extends StatelessWidget {
               CircleAvatar(
                 radius: 12,
                 backgroundColor: kWhiteColor100,
-                backgroundImage: (user.isSpecialist && user.imgUrl != null) ||
-                        (!user.isSpecialist &&
-                            appServices.salon?.imagePath != null)
-                    ? kPersonPlaceholder.image
-                    : CachedNetworkImageProvider(
-                        user.isSpecialist
-                            ? user.imgUrl ?? ''
-                            : appServices.salon?.imagePath ?? '',
-                      ),
+                backgroundImage:
+                    (user.role.isSpecialist && user.imgUrl != null) ||
+                            (user.role.isAdmin &&
+                                appServices.salon?.imagePath != null)
+                        ? user.role.isAdmin
+                            ? kSalonPlaceholder.image
+                            : kPersonPlaceholder.image
+                        : CachedNetworkImageProvider(
+                            user.role.isSpecialist
+                                ? user.imgUrl ?? ''
+                                : appServices.salon?.imagePath ?? '',
+                          ),
               ),
 
               // Tag for owner or supervisor
-              if (!user.isSpecialist || user.isSupervisor)
+              if (user.role.isAdmin || user.role.isSupervisor)
                 Positioned(
                   // right: -10,
                   // width: 30,
@@ -144,7 +147,7 @@ class CustomSalonNavBarWidget extends StatelessWidget {
                     ),
                     child: Center(
                       child: Image.asset(
-                        !user.isSpecialist
+                        !user.role.isSpecialist
                             ? AppStrings.ownerIcon
                             : AppStrings.supervisorIcon,
                         height: 10,

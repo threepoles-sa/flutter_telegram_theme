@@ -88,8 +88,8 @@ class ListsView extends StatelessWidget {
     final AppServices appServices = GetIt.I.get<AppServices>();
     final User user = appServices.user!;
     final Salon salon = appServices.salon!;
-    final bool isUserSpecialist = user.isSpecialist;
-    final bool isUserSupervisor = user.isSupervisor;
+    final bool isUserSpecialist = user.role.isSpecialist;
+    final bool isUserSupervisor = user.role.isSupervisor;
     final StackRouter appRouter = context.appRouter;
 
     // Check setup status

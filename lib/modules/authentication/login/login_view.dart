@@ -67,7 +67,6 @@ class _LoginViewState extends State<LoginView> {
               apiBaseHelper: GetIt.I<ApiBaseHelper>(),
               userId: '0',
               salonId: '0',
-              isUserSpecialist: false,
             ),
           ),
           child: Column(

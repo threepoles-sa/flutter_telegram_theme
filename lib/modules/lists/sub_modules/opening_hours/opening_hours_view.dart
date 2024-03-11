@@ -59,7 +59,6 @@ class OpeningHoursView extends StatelessWidget {
             SalonRepository(
               userId: user.id ?? '',
               salonId: salon.id ?? '',
-              isUserSpecialist: user.isSpecialist,
               apiBaseHelper: GetIt.I<ApiBaseHelper>(),
             ),
             weekDays: salon.weekDays,

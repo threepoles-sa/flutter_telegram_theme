@@ -571,7 +571,7 @@ class _ReportsViewState extends State<ReportsView>
                                                       ),
                                                     ),
                                                     subtitle: Text(
-                                                      specialist.isSupervisor
+                                                      specialist.role.isSupervisor
                                                           ? LocaleKeys
                                                               .supervisor
                                                               .tr()

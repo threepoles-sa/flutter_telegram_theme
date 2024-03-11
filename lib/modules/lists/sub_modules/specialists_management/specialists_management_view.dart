@@ -52,7 +52,6 @@ class SpecialistsManagementView extends StatelessWidget {
             UserRepository(
               salonId: appServices.salon!.id ?? '',
               userId: currentUser.id,
-              isUserSpecialist: currentUser.isSpecialist,
               apiBaseHelper: GetIt.I.get<ApiBaseHelper>(),
             ),
             isSetup: isSetup,
@@ -266,7 +265,7 @@ class SpecialistsManagementView extends StatelessWidget {
                                                       specialist.imgUrl ?? '',
                                                     ),
                                               imageWidget: specialist
-                                                      .isSupervisor
+                                                      .role.isSupervisor
                                                   ? Container(
                                                       padding:
                                                           const EdgeInsets.all(
@@ -287,7 +286,7 @@ class SpecialistsManagementView extends StatelessWidget {
                                                 style: textTheme.titleMedium,
                                               ),
                                               subTitle1: Text(
-                                                specialist.isSupervisor
+                                                specialist.role.isSupervisor
                                                     ? LocaleKeys.supervisor.tr()
                                                     : LocaleKeys.specialist
                                                         .tr(),
@@ -297,9 +296,9 @@ class SpecialistsManagementView extends StatelessWidget {
                                                   fontWeight: FontWeight.w400,
                                                 ),
                                               ),
-                                              trailing: currentUser
+                                              trailing: currentUser.role
                                                           .isSupervisor ||
-                                                      !currentUser.isSpecialist
+                                                      !currentUser.role.isSpecialist
                                                   ? Switch(
                                                       value: specialist
                                                           .isActivated,

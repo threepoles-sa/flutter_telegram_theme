@@ -18,7 +18,6 @@ class ReservationRepository extends AbstractRepository {
 
   ReservationRepository({
     required super.apiBaseHelper,
-    required super.isUserSpecialist,
     required super.userId,
     required super.salonId,
   });
@@ -35,7 +34,6 @@ class ReservationRepository extends AbstractRepository {
         ordersEndpoint,
         queryParameters: <String, dynamic>{
           'salon_id': salonId,
-          'is_specialist': isUserSpecialist,
         },
       ).then(
         (Response<Map<String, dynamic>> value) =>

@@ -9,12 +9,10 @@ abstract class AbstractRepository {
   final ApiBaseHelper apiBaseHelper;
   String? userId;
   String? salonId;
-  bool? isUserSpecialist;
 
   AbstractRepository({
     required this.apiBaseHelper,
     required this.userId,
     required this.salonId,
-    this.isUserSpecialist,
   });
 }

@@ -50,7 +50,7 @@ class AccountInformationView extends StatelessWidget {
     required this.user,
     this.onFinished,
     super.key,
-  }) : isUserSpecialist = user.isSpecialist;
+  }) : isUserSpecialist = user.role.isSpecialist;
 
   @override
   Widget build(BuildContext context) {
@@ -89,18 +89,16 @@ class AccountInformationView extends StatelessWidget {
           create: (BuildContext context) => AccountInformationCubit(
             SalonRepository(
               apiBaseHelper: apiHelper,
-              isUserSpecialist: isUserSpecialist,
               userId: user.id,
               salonId: salon.id,
             ),
             UserRepository(
               apiBaseHelper: apiHelper,
-              isUserSpecialist: isUserSpecialist,
               userId: user.id,
               salonId: salon.id,
             ),
             user: user,
-            salon: user.isSpecialist ? null : salon,
+            salon: user.role.isSpecialist ? null : salon,
           ),
           child: Padding(
             padding: const EdgeInsets.symmetric(

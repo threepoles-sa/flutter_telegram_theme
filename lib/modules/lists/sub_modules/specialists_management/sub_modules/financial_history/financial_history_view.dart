@@ -103,7 +103,6 @@ class FinancialHistoryView extends StatelessWidget {
             UserRepository(
               userId: appServices.user!.id,
               salonId: appServices.salon!.id,
-              isUserSpecialist: appServices.user?.isSpecialist ?? true,
               apiBaseHelper: GetIt.I<ApiBaseHelper>(),
             ),
             initialContracts: allContracts,

@@ -11,10 +11,10 @@ _$UserImpl _$$UserImplFromJson(Map<String, dynamic> json) => _$UserImpl(
       id: json['id'] as String?,
       email: json['email'] as String?,
       hasPassword: json['hasPassword'] as bool? ?? false,
-      isSpecialist: json['isSpecialist'] as bool? ?? true,
       isActivated: json['isActivated'] as bool? ?? true,
-      isSupervisor: json['isSupervisor'] as bool? ?? false,
       canQuickLogin: json['canQuickLogin'] as bool? ?? true,
+      role: $enumDecodeNullable(_$UserRoleEnumMap, json['role']) ??
+          UserRole.specialist,
       birthday: json['birthday'] as String?,
       phoneNumber: json['phoneNumber'] as String?,
       aveTime: json['aveTime'] as int? ?? 0,
@@ -29,10 +29,9 @@ Map<String, dynamic> _$$UserImplToJson(_$UserImpl instance) =>
       'id': instance.id,
       'email': instance.email,
       'hasPassword': instance.hasPassword,
-      'isSpecialist': instance.isSpecialist,
       'isActivated': instance.isActivated,
-      'isSupervisor': instance.isSupervisor,
       'canQuickLogin': instance.canQuickLogin,
+      'role': _$UserRoleEnumMap[instance.role]!,
       'birthday': instance.birthday,
       'phoneNumber': instance.phoneNumber,
       'aveTime': instance.aveTime,
@@ -40,3 +39,9 @@ Map<String, dynamic> _$$UserImplToJson(_$UserImpl instance) =>
       'imgUrl': instance.imgUrl,
       'token': instance.token,
     };
+
+const _$UserRoleEnumMap = {
+  UserRole.specialist: 'specialist',
+  UserRole.supervisor: 'supervisor',
+  UserRole.admin: 'admin',
+};

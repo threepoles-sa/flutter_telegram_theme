@@ -124,10 +124,9 @@ class SpecialistEditingView extends StatelessWidget {
             UserRepository(
               userId: appServices.user?.id ?? '',
               salonId: appServices.salon?.id ?? '',
-              isUserSpecialist: appServices.user?.isSpecialist,
               apiBaseHelper: apiHelper,
             ),
-            isSupervisor: specialist?.isSupervisor ?? false,
+            isSupervisor: specialist?.role.isSupervisor ?? false,
             national: specialist?.nationality,
           ),
           child: Padding(
@@ -666,7 +665,9 @@ class SpecialistEditingView extends StatelessWidget {
                                         ) ??
                                         0,
                                     nationality: state.national,
-                                    isSupervisor: state.isSupervisor,
+                                    role: state.isSupervisor
+                                        ? UserRole.supervisor
+                                        : UserRole.specialist,
                                     email: emailController.text,
                                   ),
                                 );
@@ -684,7 +685,9 @@ class SpecialistEditingView extends StatelessWidget {
                                         ) ??
                                         0,
                                     nationality: state.national,
-                                    isSupervisor: state.isSupervisor,
+                                    role: state.isSupervisor
+                                        ? UserRole.supervisor
+                                        : UserRole.specialist,
                                     email: emailController.text,
                                   ),
                                 )

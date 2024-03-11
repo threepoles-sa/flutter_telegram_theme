@@ -93,13 +93,11 @@ class NewReservationView extends StatelessWidget {
           create: (BuildContext context) => NewReservationCubit(
             ReservationRepository(
               salonId: appServices.salon?.id,
-              isUserSpecialist: appServices.user?.isSpecialist ?? true,
               userId: appServices.user?.id,
               apiBaseHelper: GetIt.I.get<ApiBaseHelper>(),
             ),
             ServicesRepository(
               salonId: appServices.salon?.id,
-              isUserSpecialist: appServices.user?.isSpecialist ?? true,
               userId: appServices.user?.id,
               apiBaseHelper: GetIt.I.get<ApiBaseHelper>(),
             ),

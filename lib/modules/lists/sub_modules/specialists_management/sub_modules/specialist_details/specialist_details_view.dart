@@ -68,7 +68,6 @@ class SpecialistDetailsView extends StatelessWidget {
             UserRepository(
               userId: appServices.user?.id ?? '',
               salonId: appServices.salon?.id ?? '',
-              isUserSpecialist: appServices.user?.isSpecialist ?? false,
               apiBaseHelper: GetIt.I<ApiBaseHelper>(),
             ),
             specialist: specialist,
@@ -124,7 +123,7 @@ class SpecialistDetailsView extends StatelessWidget {
                                         ?.copyWith(color: kDarkWhiteColor500),
                                   ),
                                   trailing: Switch(
-                                    value: state.specialist.isSupervisor,
+                                    value: state.specialist.role.isSupervisor,
                                     onChanged: (bool value) {
                                       context
                                           .read<SpecialistDetailsCubit>()

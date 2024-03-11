@@ -21,7 +21,6 @@ class SalonRepository extends AbstractRepository {
     required super.apiBaseHelper,
     required super.salonId,
     required super.userId,
-    required super.isUserSpecialist,
   });
 
   /// Register new salon.

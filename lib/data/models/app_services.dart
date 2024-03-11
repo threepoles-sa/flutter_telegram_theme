@@ -125,13 +125,11 @@ class AppServicesImplementation extends AppServices {
       userId: user.id,
       apiBaseHelper: GetIt.I<ApiBaseHelper>(),
       salonId: '',
-      isUserSpecialist: user.isSpecialist,
     );
     final SalonRepository salonRepository = SalonRepository(
       userId: user.id,
       apiBaseHelper: GetIt.I<ApiBaseHelper>(),
       salonId: '',
-      isUserSpecialist: user.isSpecialist,
     );
     //
     // // Get user data & salon data

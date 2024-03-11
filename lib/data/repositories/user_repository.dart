@@ -20,7 +20,6 @@ class UserRepository extends AbstractRepository {
     required super.apiBaseHelper,
     required super.userId,
     required super.salonId,
-    super.isUserSpecialist = true,
   });
 
   /// Login user. This method is used to send OTP to the user.
@@ -380,7 +379,11 @@ class UserRepository extends AbstractRepository {
             id: user?['id'].toString(),
             name: userAttributes['name'],
             phoneNumber: userAttributes['phone'],
-            isSpecialist: userAttributes['role'] == 'specialist',
+            role: userAttributes['role'] == 'admin'
+                ? UserRole.admin
+                : userAttributes['role'] == 'supervisor'
+                    ? UserRole.supervisor
+                    : UserRole.specialist,
             hasPassword: userAttributes['has_password'] ?? false,
           );
 

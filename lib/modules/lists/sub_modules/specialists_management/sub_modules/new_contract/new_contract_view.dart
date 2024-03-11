@@ -62,7 +62,6 @@ class NewContractView extends StatelessWidget {
             UserRepository(
               userId: appServices.user?.id,
               salonId: appServices.salon?.id,
-              isUserSpecialist: appServices.user?.isSpecialist,
               apiBaseHelper: GetIt.I<ApiBaseHelper>(),
             ),
             contracts: contractList,

@@ -44,14 +44,12 @@ class SpecialistsManagementCubit extends Cubit<SpecialistsManagementState> {
             phoneNumber: '966123456789',
             email: 'ahmed@gmail.com',
             nationality: 'Egyptian',
-            isSupervisor: true,
           ),
           const User(
             id: '2',
             name: 'Mohammed',
             phoneNumber: '966123456789',
             nationality: 'Saudi',
-            isSupervisor: false,
             isActivated: false,
           ),
           const User(
@@ -59,26 +57,26 @@ class SpecialistsManagementCubit extends Cubit<SpecialistsManagementState> {
             name: 'Ali',
             phoneNumber: '966123456789',
             nationality: 'Saudi',
-            isSupervisor: false,
+            
           ),
           const User(
             id: '4',
             name: 'Khalid',
             nationality: 'Japanese',
             phoneNumber: '966123456789',
-            isSupervisor: false,
+            
           ),
           const User(
             id: '5',
             name: 'Abdullah',
             phoneNumber: '966123456789',
-            isSupervisor: false,
+            
           ),
           const User(
             id: '6',
             name: 'Nasser',
             phoneNumber: '966123456789',
-            isSupervisor: false,
+            
           ),
         ],
       ),

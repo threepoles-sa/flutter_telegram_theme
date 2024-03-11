@@ -91,7 +91,7 @@ class AppSettingsCubit extends Cubit<AppSettingsState> {
       );
 
   void updateServicesOrderOption(ServicesOrderOption servicesOrderOption) =>
-      state.user.isSpecialist
+      state.user.role.isSpecialist
           ? emit(
               state.copyWith(
                 userPreferences: state.userPreferences.copyWith(
@@ -203,7 +203,7 @@ class AppSettingsCubit extends Cubit<AppSettingsState> {
 
         // Update the [SalonSettings], if there is any change.
         if (appServices.salonSettings != state.salonSettings &&
-            !state.user.isSpecialist)
+            !state.user.role.isSpecialist)
           _salonRepository.updateSalonSettings(state.salonSettings).then(
                 (Either<ApiException, void> value) => value.fold(
                   (ApiException l) {

@@ -66,7 +66,6 @@ class ServiceEditingView extends StatelessWidget {
               ServicesRepository(
                 salonId: appServices.salon?.id ?? '',
                 userId: appServices.user?.id ?? '',
-                isUserSpecialist: appServices.user?.isSpecialist ?? false,
                 apiBaseHelper: GetIt.I<ApiBaseHelper>(),
               ),
               image: service?.imgUrl,

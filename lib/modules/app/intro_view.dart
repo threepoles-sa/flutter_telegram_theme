@@ -101,7 +101,6 @@ class _IntroViewState extends State<IntroView> {
         apiBaseHelper: apiBaseHelper,
         userId: authSettings?.activeUserId ?? '',
         salonId: '',
-        isUserSpecialist: true,
       );
 
       User? user;
@@ -287,7 +286,7 @@ class _IntroViewState extends State<IntroView> {
       );
 
       // Register the setup helper if the user is a salon owner, and the setup is not completed.
-      if (!(appServices.user?.isSpecialist ?? true) &&
+      if (!(appServices.user?.role.isSpecialist ?? true) &&
           (((salon?.specialists.length ?? 1) > 1) ||
               (salon?.weekDays.isEmpty ?? true) ||
               (salon?.services.isEmpty ?? true))) {

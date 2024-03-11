@@ -28,8 +28,6 @@ class SwitchAccountCubit extends Cubit<SwitchAccountState> {
                 name: 'Ahmed',
                 phoneNumber: '966123456789',
                 nationality: 'EG',
-                isSupervisor: true,
-                isSpecialist: false,
               ),
               User(
                 id: '2',
@@ -37,33 +35,33 @@ class SwitchAccountCubit extends Cubit<SwitchAccountState> {
                 phoneNumber: '966123456789',
                 nationality: 'SA',
                 hasPassword: true,
-                isSupervisor: true,
+                
               ),
               User(
                 id: '3',
                 name: 'Ali',
                 phoneNumber: '966123456789',
                 nationality: 'SA',
-                isSupervisor: true,
+                
               ),
               User(
                 id: '4',
                 name: 'Khalid',
                 nationality: 'JP',
                 phoneNumber: '966123456789',
-                isSupervisor: false,
+                
               ),
               User(
                 id: '5',
                 name: 'Abdullah',
                 phoneNumber: '966123456789',
-                isSupervisor: false,
+                
               ),
               User(
                 id: '6',
                 name: 'Nasser',
                 phoneNumber: '966123456789',
-                isSupervisor: false,
+                
               ),
             ],
           ),

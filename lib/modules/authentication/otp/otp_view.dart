@@ -87,7 +87,6 @@ class OtpView extends StatelessWidget {
                 apiBaseHelper: GetIt.I<ApiBaseHelper>(),
                 userId: '0',
                 salonId: '0',
-                isUserSpecialist: false,
               ),
               otpCode: otp,
             );
