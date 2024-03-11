@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/extensions/date_time_x.dart';
+import 'package:salon_template/data/extensions/user_list.dart';
 import 'package:salon_template/data/models/abstracts/abstract_repository.dart';
 import 'package:salon_template/data/models/client.dart';
 import 'package:salon_template/data/models/request_status.dart';
@@ -13,6 +14,7 @@ import 'package:salon_template/data/models/services_package.dart';
 import 'package:salon_template/data/models/user.dart';
 import 'package:salon_template/data/repositories/reservation_repository.dart';
 import 'package:salon_template/data/repositories/services_repository.dart';
+import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 
 part 'new_reservation_state.dart';
@@ -20,10 +22,12 @@ part 'new_reservation_state.dart';
 class NewReservationCubit extends Cubit<NewReservationState> {
   final ReservationRepository _reservationRepository;
   final ServicesRepository _servicesRepository;
+  final UserRepository _userRepository;
 
   NewReservationCubit(
     this._reservationRepository,
-    this._servicesRepository, {
+    this._servicesRepository,
+    this._userRepository, {
     required List<Service> selectedServices,
     required List<ServicesPackage> selectedServicesPackages,
     Reservation? reservation,
@@ -229,6 +233,30 @@ class NewReservationCubit extends Cubit<NewReservationState> {
         phoneNumber: '1234567890',
       ),
     ];
+
+    // Retrieve all the services, packages and specialists
+    await Future.wait(<Future<void>>[
+      _servicesRepository.getAllServices().then(
+            (Either<ApiException, List<Service>> value) => value.fold(
+              (ApiException l) => null,
+              (List<Service> r) => services.addAll(r),
+            ),
+          ),
+      _servicesRepository.getAllServicesPackages().then(
+            (Either<ApiException, List<ServicesPackage>> value) => value.fold(
+              (ApiException l) => null,
+              (List<ServicesPackage> r) => servicesPackages.addAll(r),
+            ),
+          ),
+
+      // Retrieve all the specialists
+      _userRepository.getUsers().then(
+            (Either<ApiException, List<User>> value) => value.fold(
+              (ApiException l) => null,
+              (List<User> r) => specialists.addAll(r.getActive()),
+            ),
+          ),
+    ]);
 
     emit(
       state.copyWith(

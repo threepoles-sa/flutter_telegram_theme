@@ -29,6 +29,7 @@ import 'package:salon_template/data/models/services_package.dart';
 import 'package:salon_template/data/models/user.dart';
 import 'package:salon_template/data/repositories/reservation_repository.dart';
 import 'package:salon_template/data/repositories/services_repository.dart';
+import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
 import 'package:salon_template/helper/numerical_range_formatter.dart';
@@ -77,6 +78,7 @@ class NewReservationView extends StatelessWidget {
     final FocusNode clientPhoneFocusNode = FocusNode();
     final AppServices appServices = GetIt.I.get<AppServices>();
     final SalonSettings? salonSettings = appServices.salonSettings;
+    final ApiBaseHelper apiBaseHelper = GetIt.I.get<ApiBaseHelper>();
 
     return Container(
       decoration: kLinearGradientDecoration,
@@ -94,12 +96,17 @@ class NewReservationView extends StatelessWidget {
             ReservationRepository(
               salonId: appServices.salon?.id,
               userId: appServices.user?.id,
-              apiBaseHelper: GetIt.I.get<ApiBaseHelper>(),
+              apiBaseHelper: apiBaseHelper,
             ),
             ServicesRepository(
               salonId: appServices.salon?.id,
               userId: appServices.user?.id,
-              apiBaseHelper: GetIt.I.get<ApiBaseHelper>(),
+              apiBaseHelper: apiBaseHelper,
+            ),
+            UserRepository(
+              salonId: appServices.salon?.id,
+              userId: appServices.user?.id,
+              apiBaseHelper: apiBaseHelper,
             ),
             reservation: reservation,
             client: client,
