@@ -44,15 +44,15 @@ class ServicesManagementCubit extends Cubit<ServicesManagementState> {
     // Create services types list after fetching the services from the server.
     final List<String> allServicesTypes = state.selectedServices
         .mapIndexed(
-          (int index, Service service) => service.nameAr,
+          (int index, Service service) => service.name,
         )
         .toList();
 
     // Add local service types to the list, if not already added.
     for (final String serviceTypeKey in AppStrings.servicesTypes) {
-      final String? serviceType = AppStrings.arServicesType[serviceTypeKey];
+      final String serviceType = serviceTypeKey;
 
-      if ((!allServicesTypes.contains(serviceType)) && (serviceType != null)) {
+      if (!allServicesTypes.contains(serviceType)) {
         allServicesTypes.add(serviceType);
       }
     }

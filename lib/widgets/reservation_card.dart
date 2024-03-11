@@ -178,7 +178,7 @@ class ReservationCard extends StatelessWidget {
                                         borderRadius: BorderRadius.circular(50),
                                       ),
                                       child: Text(
-                                        service.getName(languageCode),
+                                        service.name.tr(),
                                         style: textTheme.labelLarge!
                                             .copyWith(color: kGrayColor500),
                                       ),
@@ -191,7 +191,7 @@ class ReservationCard extends StatelessWidget {
                                         borderRadius: BorderRadius.circular(50),
                                       ),
                                       child: Text(
-                                        service.getName(languageCode),
+                                        service.name.tr(),
                                         style: textTheme.labelLarge!
                                             .copyWith(color: kGrayColor500),
                                       ),

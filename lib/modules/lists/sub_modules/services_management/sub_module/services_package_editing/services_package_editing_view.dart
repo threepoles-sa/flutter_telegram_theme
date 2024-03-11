@@ -81,9 +81,7 @@ class ServicesPackageEditingView extends StatelessWidget {
                     ),
                     child: ListTile(
                       title: Text(
-                        service.getName(
-                          languageCode,
-                        ),
+                        service.name.tr(),
                         style: textTheme.titleMedium,
                       ),
                       subtitle: Text(
@@ -152,7 +150,7 @@ class ServicesPackageEditingView extends StatelessWidget {
       text: servicesPackage?.price.toString(),
     );
     final TextEditingController arNameController = TextEditingController(
-      text: servicesPackage?.nameAr,
+      text: servicesPackage?.name,
     );
     // final TextEditingController enNameController = TextEditingController(
     //   text: servicesPackage?.nameEn,
@@ -180,7 +178,7 @@ class ServicesPackageEditingView extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 12),
           child: BlocProvider<ServicesPackageEditingCubit>(
             create: (BuildContext context) => ServicesPackageEditingCubit(
-              arName: servicesPackage?.nameAr,
+              arName: servicesPackage?.name,
               // enName: servicesPackage?.nameEn,
               image: servicesPackage?.imgUrl,
               services: servicesPackage?.services,
@@ -504,7 +502,7 @@ class ServicesPackageEditingView extends StatelessWidget {
                                                 child: ListTile(
                                                   title: Text(
                                                     service
-                                                        .getName(languageCode),
+                                                        .name.tr(),
                                                     style:
                                                         textTheme.titleMedium,
                                                   ),

@@ -115,14 +115,14 @@ class InvoiceHelper {
       ...invoiceData.servicesPackages.map(
         (ServicesPackage servicePackage) => <dynamic>[
           servicePackage.price.toString(),
-          servicePackage.nameAr,
+          servicePackage.name,
           (servicesCounter++).toString(),
         ],
       ),
       ...invoiceData.services.map(
         (Service service) => <dynamic>[
           service.price.toString(),
-          service.nameAr,
+          service.name,
           (servicesCounter++).toString(),
         ],
       ),
@@ -617,14 +617,14 @@ class InvoiceHelper {
       ...invoiceData.servicesPackages.map(
         (ServicesPackage servicePackage) => <dynamic>[
           servicePackage.price.toString(),
-          servicePackage.nameAr,
+          servicePackage.name,
           (servicesCounter++).toString(),
         ],
       ),
       ...invoiceData.services.map(
         (Service service) => <dynamic>[
           service.price.toString(),
-          service.nameAr,
+          service.name,
           (servicesCounter++).toString(),
         ],
       ),

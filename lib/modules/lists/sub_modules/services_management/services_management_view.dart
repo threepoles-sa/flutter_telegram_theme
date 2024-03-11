@@ -328,9 +328,7 @@ class _ServicesManagementViewState extends State<ServicesManagementView>
                                                           constraints:
                                                               titleConstraints,
                                                           child: Text(
-                                                            service.getName(
-                                                              languageCode,
-                                                            ),
+                                                            service.name.tr(),
                                                             textAlign:
                                                                 TextAlign.start,
                                                             softWrap: true,
@@ -523,9 +521,7 @@ class _ServicesManagementViewState extends State<ServicesManagementView>
                                                                     titleConstraints,
                                                                 child: Text(
                                                                   servicePackage
-                                                                      .getName(
-                                                                    languageCode,
-                                                                  ),
+                                                                      .name.tr(),
                                                                   textAlign:
                                                                       TextAlign
                                                                           .start,

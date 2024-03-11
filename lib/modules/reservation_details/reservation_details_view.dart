@@ -83,9 +83,7 @@ class ReservationDetailsView extends StatelessWidget {
                 : kServicePlaceholder.image,
           ),
           title: Text(
-            service.getName(
-              languageCode,
-            ),
+            service.name.tr(),
             textAlign: TextAlign.start,
             softWrap: true,
             overflow: TextOverflow.ellipsis,

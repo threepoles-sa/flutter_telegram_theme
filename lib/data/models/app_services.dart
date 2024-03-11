@@ -218,6 +218,8 @@ class AppServicesImplementation extends AppServices {
     // Remove token from ApiBaseHelper
     GetIt.I<ApiBaseHelper>().removeToken();
 
+    // TODO: Send logout request to server.
+
     logger.i('authSettings: $authSettings');
 
     // Clear user data

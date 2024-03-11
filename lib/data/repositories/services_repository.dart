@@ -27,8 +27,7 @@ class ServicesRepository extends AbstractRepository {
             endpoint: servicesEndpoint,
             body: FormData.fromMap(<String, dynamic>{
               'salon_id': salonId,
-              // 'name_en': service.nameEn,
-              'name_ar': service.nameAr,
+              'name': service.name,
               'price': service.price,
               'avg_time': service.time,
               'desc': 'desc',

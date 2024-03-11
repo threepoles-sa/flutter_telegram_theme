@@ -63,9 +63,7 @@ class ServiceListTile extends StatelessWidget {
 
             // Service name
             Text(
-              service.getName(
-                context.languageCode,
-              ),
+              service.name.tr(),
               style: textTheme.bodyLarge,
             ),
           ],

@@ -70,7 +70,7 @@ class ServiceEditingView extends StatelessWidget {
                 apiBaseHelper: GetIt.I<ApiBaseHelper>(),
               ),
               image: service?.imgUrl,
-              serviceType: service?.nameAr,
+              serviceType: service?.name,
               price: service?.price,
               isActive: service?.enabled ?? true,
             ),
@@ -191,7 +191,6 @@ class ServiceEditingView extends StatelessWidget {
                                 // final TextEditingController
                                 //     enNameController =
                                 //     TextEditingController();
-                                final FocusNode enNameFocusNode = FocusNode();
                                 String? selectedServiceType = state.serviceType;
                                 final GlobalKey<FormState> formKey =
                                     GlobalKey<FormState>();
@@ -266,8 +265,6 @@ class ServiceEditingView extends StatelessWidget {
                                                             HitTestBehavior
                                                                 .opaque,
                                                         onTap: () {
-                                                          // enNameController
-                                                          //     .clear();
                                                           arNameController
                                                               .clear();
                                                           setState(() {
@@ -324,7 +321,7 @@ class ServiceEditingView extends StatelessWidget {
                                                                   end: 8.0,
                                                                 ),
                                                                 child: Text(
-                                                                  serviceType,
+                                                                  serviceType.tr(),
                                                                   style: textTheme
                                                                       .titleMedium
                                                                       ?.copyWith(
@@ -399,9 +396,6 @@ class ServiceEditingView extends StatelessWidget {
                                                 controller: arNameController,
                                                 textInputAction:
                                                     TextInputAction.next,
-                                                onEditingComplete: () =>
-                                                    enNameFocusNode
-                                                        .requestFocus(),
                                                 style: textTheme.titleMedium
                                                     ?.copyWith(
                                                   fontWeight: FontWeight.w400,
@@ -558,7 +552,7 @@ class ServiceEditingView extends StatelessWidget {
                               },
                               child: BorderlessTextField(
                                 enabled: false,
-                                initialValue: state.serviceType,
+                                initialValue: state.serviceType?.tr(),
                                 style: textTheme.titleMedium?.copyWith(
                                   fontWeight: FontWeight.w400,
                                 ),

@@ -73,7 +73,7 @@ class ServiceEditingCubit extends Cubit<ServiceEditingState> {
             id: 'id',
             // serviceTypeId: state.serviceType?.id ?? '',
             // nameEn: state.serviceType?.enName ?? b '',
-            nameAr: state.serviceType ?? '',
+            name: state.serviceType ?? '',
             price: state.price ?? 0,
             orderCount: 0,
           ),

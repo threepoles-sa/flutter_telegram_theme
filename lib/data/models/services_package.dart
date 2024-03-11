@@ -15,7 +15,7 @@ class ServicesPackage extends AbstractService with EquatableMixin {
     // required super.nameEn,
 
     /// The name of the [ServicesPackage] in Arabic.
-    required super.nameAr,
+    required super.name,
 
     /// The price of the [ServicesPackage].
     required super.price,
@@ -39,8 +39,7 @@ class ServicesPackage extends AbstractService with EquatableMixin {
 
   ServicesPackage copyWith({
     String? id,
-    String? nameEn,
-    String? nameAr,
+    String? name,
     double? price,
     bool? enabled,
     int? orderCount,
@@ -52,7 +51,7 @@ class ServicesPackage extends AbstractService with EquatableMixin {
       ServicesPackage(
         id: id ?? this.id,
         // nameEn: nameEn ?? this.nameEn,
-        nameAr: nameAr ?? this.nameAr,
+        name: name ?? this.name,
         price: price ?? this.price,
         enabled: enabled ?? this.enabled,
         deleted: deleted ?? this.deleted,
@@ -79,7 +78,7 @@ class ServicesPackage extends AbstractService with EquatableMixin {
   Map<String, dynamic> toMap() => <String, dynamic>{
         'id': id,
         // 'name_en': nameEn,
-        'name_ar': nameAr,
+        'name_ar': name,
         'price': price,
         'enable': enabled,
         'deleted': deleted,
@@ -94,8 +93,7 @@ class ServicesPackage extends AbstractService with EquatableMixin {
   ) =>
       ServicesPackage(
         id: map['id'] ?? '',
-        // nameEn: map['name_en'] ?? '',
-        nameAr: map['name_ar'] ?? '',
+        name: map['name'] ?? '',
         price: map['price'].toDouble() ?? 0.0,
         enabled: map['enable'] ?? true,
         deleted: map['deleted'] ?? false,
@@ -108,13 +106,12 @@ class ServicesPackage extends AbstractService with EquatableMixin {
 
   @override
   String toString() =>
-      'ServicesGroup{id: $id, nameAr: $nameAr, price: $price, enabled: $enabled, deleted: $deleted, orderCount: $orderCount, order: $order, services: $services, imgUrl: $imgUrl}';
+      'ServicesGroup{id: $id, name: $name, price: $price, enabled: $enabled, deleted: $deleted, orderCount: $orderCount, order: $order, services: $services, imgUrl: $imgUrl}';
 
   @override
   List<Object?> get props => <Object?>[
         id,
-        nameAr,
-        // nameEn,
+        name,
         price,
         enabled,
         services,

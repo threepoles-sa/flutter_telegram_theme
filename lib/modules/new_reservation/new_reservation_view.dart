@@ -762,9 +762,7 @@ class NewReservationView extends StatelessWidget {
                                                                 .circular(50),
                                                       ),
                                                       child: Text(
-                                                        service.getName(
-                                                          languageCode,
-                                                        ),
+                                                        service.name.tr(),
                                                         style: textTheme
                                                             .bodyMedium!
                                                             .copyWith(
@@ -786,9 +784,7 @@ class NewReservationView extends StatelessWidget {
                                                                 .circular(50),
                                                       ),
                                                       child: Text(
-                                                        service.getName(
-                                                          languageCode,
-                                                        ),
+                                                        service.name.tr(),
                                                         style: textTheme
                                                             .bodyMedium!
                                                             .copyWith(

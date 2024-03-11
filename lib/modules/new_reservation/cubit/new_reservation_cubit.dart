@@ -46,43 +46,43 @@ class NewReservationCubit extends Cubit<NewReservationState> {
     final List<Service> services = <Service>[
       Service(
         id: '1',
-        nameAr: 'خدمة',
+        name: 'خدمة',
         price: 10,
         orderCount: 1,
       ),
       Service(
         id: '2',
-        nameAr: 'خدمة1',
+        name: 'خدمة1',
         price: 10,
         orderCount: 1,
       ),
       Service(
         id: '3',
-        nameAr: 'خدمة2',
+        name: 'خدمة2',
         price: 10,
         orderCount: 1,
       ),
       Service(
         id: '4',
-        nameAr: 'خدمة3',
+        name: 'خدمة3',
         price: 10,
         orderCount: 1,
       ),
       Service(
         id: '5',
-        nameAr: 'خدمة4',
+        name: 'خدمة4',
         price: 10,
         orderCount: 1,
       ),
       Service(
         id: '6',
-        nameAr: 'خدمة5',
+        name: 'خدمة5',
         price: 10,
         orderCount: 1,
       ),
       Service(
         id: '7',
-        nameAr: 'خدمة6',
+        name: 'خدمة6',
         price: 10,
         orderCount: 1,
       ),
@@ -90,25 +90,25 @@ class NewReservationCubit extends Cubit<NewReservationState> {
     final List<ServicesPackage> servicesPackages = <ServicesPackage>[
       ServicesPackage(
         id: '1',
-        nameAr: 'باقة1',
+        name: 'باقة1',
         price: 25,
         orderCount: 1,
         services: <Service>[
           Service(
             id: '1',
-            nameAr: 'خدمة1',
+            name: 'خدمة1',
             price: 10,
             orderCount: 1,
           ),
           Service(
             id: '2',
-            nameAr: 'خدمة2',
+            name: 'خدمة2',
             price: 10,
             orderCount: 1,
           ),
           Service(
             id: '3',
-            nameAr: 'خدمة3',
+            name: 'خدمة3',
             price: 10,
             orderCount: 1,
           ),
@@ -116,25 +116,25 @@ class NewReservationCubit extends Cubit<NewReservationState> {
       ),
       ServicesPackage(
         id: '2',
-        nameAr: 'باقة2',
+        name: 'باقة2',
         price: 25,
         orderCount: 1,
         services: <Service>[
           Service(
             id: '4',
-            nameAr: 'خدمة4',
+            name: 'خدمة4',
             price: 10,
             orderCount: 1,
           ),
           Service(
             id: '5',
-            nameAr: 'خدمة5',
+            name: 'خدمة5',
             price: 10,
             orderCount: 1,
           ),
           Service(
             id: '6',
-            nameAr: 'خدمة6',
+            name: 'خدمة6',
             price: 10,
             orderCount: 1,
           ),
@@ -142,25 +142,25 @@ class NewReservationCubit extends Cubit<NewReservationState> {
       ),
       ServicesPackage(
         id: '3',
-        nameAr: 'باقة3',
+        name: 'باقة3',
         price: 25,
         orderCount: 1,
         services: <Service>[
           Service(
             id: '1',
-            nameAr: 'خدمة1',
+            name: 'خدمة1',
             price: 10,
             orderCount: 1,
           ),
           Service(
             id: '2',
-            nameAr: 'خدمة2',
+            name: 'خدمة2',
             price: 10,
             orderCount: 1,
           ),
           Service(
             id: '3',
-            nameAr: 'خدمة3',
+            name: 'خدمة3',
             price: 10,
             orderCount: 1,
           ),
@@ -168,25 +168,25 @@ class NewReservationCubit extends Cubit<NewReservationState> {
       ),
       ServicesPackage(
         id: '4',
-        nameAr: 'باقة4',
+        name: 'باقة4',
         price: 25,
         orderCount: 1,
         services: <Service>[
           Service(
             id: '4',
-            nameAr: 'خدمة4',
+            name: 'خدمة4',
             price: 10,
             orderCount: 1,
           ),
           Service(
             id: '5',
-            nameAr: 'خدمة5',
+            name: 'خدمة5',
             price: 10,
             orderCount: 1,
           ),
           Service(
             id: '6',
-            nameAr: 'خدمة6',
+            name: 'خدمة6',
             price: 10,
             orderCount: 1,
           ),

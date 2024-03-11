@@ -71,7 +71,7 @@ class ReservationDetails extends StatelessWidget {
                     children: <Widget>[
                       verticalSpace,
                       Text(
-                        '- ${servicesGroup.getName(languageCode)}',
+                        '- ${servicesGroup.name.tr()}',
                         style: textBodyStyle,
                       ),
                     ],
@@ -83,7 +83,7 @@ class ReservationDetails extends StatelessWidget {
                     children: <Widget>[
                       verticalSpace,
                       Text(
-                        '- ${service.getName(LocaleKeys.app_language.tr())}',
+                        '- ${service.name.tr()}',
                         style: textBodyStyle,
                       ),
                     ],

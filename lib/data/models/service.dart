@@ -21,7 +21,7 @@ class Service extends AbstractService with EquatableMixin {
     // required super.nameEn,
 
     /// The name of the [Service] in Arabic.
-    required super.nameAr,
+    required super.name,
 
     /// The price of the [Service].
     required super.price,
@@ -46,7 +46,7 @@ class Service extends AbstractService with EquatableMixin {
   /// Check if the instance of [Service] empty.
   bool get isEmpty =>
       // serviceTypeId.isEmpty &&
-      nameAr.isEmpty &&
+      name.isEmpty &&
       // nameEn.isEmpty &&
       time == 0.0 &&
       price == 0.0 &&
@@ -58,8 +58,7 @@ class Service extends AbstractService with EquatableMixin {
   Service copyWith({
     String? serviceTypeId,
     String? id,
-    String? nameEn,
-    String? nameAr,
+    String? name,
     double? price,
     bool? enabled,
     int? orderCount,
@@ -71,8 +70,7 @@ class Service extends AbstractService with EquatableMixin {
       Service(
         // serviceTypeId: serviceTypeId ?? this.serviceTypeId,
         id: id ?? this.id,
-        // nameEn: nameEn ?? this.nameEn,
-        nameAr: nameAr ?? this.nameAr,
+        name: name ?? this.name,
         price: price ?? this.price,
         enabled: enabled ?? this.enabled,
         deleted: deleted ?? this.deleted,
@@ -86,7 +84,7 @@ class Service extends AbstractService with EquatableMixin {
   Map<String, dynamic> toMap() => <String, dynamic>{
         // 'service_type_id': serviceTypeId,
         'id': id,
-        'name_ar': nameAr,
+        'name_ar': name,
         // 'name_en': nameEn,
         'time': time,
         'price': price,
@@ -100,7 +98,7 @@ class Service extends AbstractService with EquatableMixin {
   factory Service.fromMap(Map<String, dynamic> map) => Service(
         id: map['id'] ?? '',
         // serviceTypeId: map['service_type_id'] ?? '',
-        nameAr: map['name_ar'],
+        name: map['name'] ?? '',
         // nameEn: map['name_en'],
         time: double.tryParse(map['time'].toString()) ?? 0.0,
         price: double.tryParse(map['price'].toString()) ?? 0.0,
@@ -116,14 +114,13 @@ class Service extends AbstractService with EquatableMixin {
 
   @override
   String toString() =>
-      'Service{docId: $id, arName: $nameAr, time: $time, price: $price, enabled: $enabled, deleted: $deleted, orderCount: $orderCount, order: $order, imgUrl: $imgUrl}';
+      'Service{docId: $id, arName: $name, time: $time, price: $price, enabled: $enabled, deleted: $deleted, orderCount: $orderCount, order: $order, imgUrl: $imgUrl}';
 
   @override
   List<Object?> get props => <Object?>[
         id,
         // serviceTypeId,
-        nameAr,
-        // nameEn,
+        name,
         time,
         price,
         enabled,
