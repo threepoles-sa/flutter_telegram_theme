@@ -3,6 +3,7 @@ import 'package:json_annotation/json_annotation.dart';
 import 'package:salon_template/data/models/place_geometry.dart';
 import 'package:salon_template/data/models/user.dart';
 import 'package:salon_template/data/models/week_day.dart';
+import 'package:salon_template/global.dart';
 
 part 'salon.g.dart';
 
@@ -145,9 +146,8 @@ class Salon {
 
                   // Set opening status
                   weekDay = weekDay.copyWith(
-                    isOpen: salonAttributes['working_hours']['opening_hours']
-                            [key] ==
-                        'true',
+                    isOpen: salonAttributes['working_hours']['opening_days']
+                            [key],
                   );
 
                   return MapEntry<dynamic, WeekDay>(
