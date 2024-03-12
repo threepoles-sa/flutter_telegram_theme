@@ -38,6 +38,7 @@ class OpeningHoursView extends StatelessWidget {
     final Salon salon = appServices.salon!;
     final User user = appServices.user!;
     final StackRouter appRouter = context.appRouter;
+    final bool isUserAdmin = user.role.isAdmin;
 
     // Sort the week days by their index
     salon.weekDays.sort((WeekDay a, WeekDay b) => a.index - b.index);
@@ -66,7 +67,7 @@ class OpeningHoursView extends StatelessWidget {
           child: Column(
             children: <Widget>[
               // Location picker
-              if (!kIsWeb)
+              if (!kIsWeb && isUserAdmin)
                 Padding(
                   padding: const EdgeInsets.all(12),
                   child: BlocBuilder<OpeningHoursCubit, OpeningHoursState>(
@@ -213,6 +214,8 @@ class OpeningHoursView extends StatelessWidget {
                     ),
                   ),
                 ),
+
+              // Opening hours list
               Expanded(
                 child: BlocBuilder<OpeningHoursCubit, OpeningHoursState>(
                   builder: (BuildContext context, OpeningHoursState state) =>
@@ -295,29 +298,32 @@ class OpeningHoursView extends StatelessWidget {
                                   ),
                                 ),
 
-                                // Status switch
-                                BlocBuilder<OpeningHoursCubit,
-                                    OpeningHoursState>(
-                                  buildWhen: (
-                                    OpeningHoursState previous,
-                                    OpeningHoursState current,
-                                  ) =>
-                                      previous.weekDays[weekDayIndex] !=
-                                      current.weekDays[weekDayIndex],
-                                  builder: (
-                                    BuildContext context,
-                                    OpeningHoursState state,
-                                  ) =>
-                                      Switch(
-                                    value: state.weekDays[weekDayIndex].isOpen,
-                                    onChanged: (bool? status) => context
-                                        .read<OpeningHoursCubit>()
-                                        .changeStatus(
-                                          weekDayIndex,
-                                          !state.weekDays[weekDayIndex].isOpen,
-                                        ),
+                                // Status switch (only for admin)
+                                if (isUserAdmin)
+                                  BlocBuilder<OpeningHoursCubit,
+                                      OpeningHoursState>(
+                                    buildWhen: (
+                                      OpeningHoursState previous,
+                                      OpeningHoursState current,
+                                    ) =>
+                                        previous.weekDays[weekDayIndex] !=
+                                        current.weekDays[weekDayIndex],
+                                    builder: (
+                                      BuildContext context,
+                                      OpeningHoursState state,
+                                    ) =>
+                                        Switch(
+                                      value:
+                                          state.weekDays[weekDayIndex].isOpen,
+                                      onChanged: (bool? status) => context
+                                          .read<OpeningHoursCubit>()
+                                          .changeStatus(
+                                            weekDayIndex,
+                                            !state
+                                                .weekDays[weekDayIndex].isOpen,
+                                          ),
+                                    ),
                                   ),
-                                ),
                               ],
                             ),
                             children: <Widget>[
@@ -346,30 +352,32 @@ class OpeningHoursView extends StatelessWidget {
                                             child: GestureDetector(
                                               behavior: HitTestBehavior.opaque,
                                               onTap: () async {
-                                                final DateTime? pickedTime =
-                                                    await DateTimeHelper
-                                                        .timeDialogPicker(
-                                                  context: context,
-                                                  title: LocaleKeys
-                                                      .purchase_time
-                                                      .tr(),
-                                                  initialTime: state
-                                                      .weekDays[weekDayIndex]
-                                                      .periods[periodIndex]
-                                                      .from,
-                                                );
-                                                logger.i(pickedTime);
-                                                if (pickedTime != null) {
-                                                  context
-                                                      .read<OpeningHoursCubit>()
-                                                      .setTime(
-                                                        weekDayIndex:
-                                                            weekDayIndex,
-                                                        periodIndex:
-                                                            periodIndex,
-                                                        time: pickedTime,
-                                                        isFrom: true,
-                                                      );
+                                                if (isUserAdmin) {
+                                                  final DateTime? pickedTime =
+                                                      await DateTimeHelper
+                                                          .timeDialogPicker(
+                                                    context: context,
+                                                    title: LocaleKeys
+                                                        .purchase_time
+                                                        .tr(),
+                                                    initialTime: state
+                                                        .weekDays[weekDayIndex]
+                                                        .periods[periodIndex]
+                                                        .from,
+                                                  );
+                                                  if (pickedTime != null) {
+                                                    context
+                                                        .read<
+                                                            OpeningHoursCubit>()
+                                                        .setTime(
+                                                          weekDayIndex:
+                                                              weekDayIndex,
+                                                          periodIndex:
+                                                              periodIndex,
+                                                          time: pickedTime,
+                                                          isFrom: true,
+                                                        );
+                                                  }
                                                 }
                                               },
                                               child: FieldContainer(
@@ -384,30 +392,32 @@ class OpeningHoursView extends StatelessWidget {
                                             child: GestureDetector(
                                               behavior: HitTestBehavior.opaque,
                                               onTap: () async {
-                                                final DateTime? pickedTime =
-                                                    await DateTimeHelper
-                                                        .timeDialogPicker(
-                                                  context: context,
-                                                  title: LocaleKeys
-                                                      .purchase_time
-                                                      .tr(),
-                                                  initialTime: state
-                                                      .weekDays[weekDayIndex]
-                                                      .periods[periodIndex]
-                                                      .to,
-                                                );
-                                                logger.i(pickedTime);
-                                                if (pickedTime != null) {
-                                                  context
-                                                      .read<OpeningHoursCubit>()
-                                                      .setTime(
-                                                        weekDayIndex:
-                                                            weekDayIndex,
-                                                        periodIndex:
-                                                            periodIndex,
-                                                        time: pickedTime,
-                                                        isFrom: false,
-                                                      );
+                                                if (isUserAdmin) {
+                                                  final DateTime? pickedTime =
+                                                      await DateTimeHelper
+                                                          .timeDialogPicker(
+                                                    context: context,
+                                                    title: LocaleKeys
+                                                        .purchase_time
+                                                        .tr(),
+                                                    initialTime: state
+                                                        .weekDays[weekDayIndex]
+                                                        .periods[periodIndex]
+                                                        .to,
+                                                  );
+                                                  if (pickedTime != null) {
+                                                    context
+                                                        .read<
+                                                            OpeningHoursCubit>()
+                                                        .setTime(
+                                                          weekDayIndex:
+                                                              weekDayIndex,
+                                                          periodIndex:
+                                                              periodIndex,
+                                                          time: pickedTime,
+                                                          isFrom: false,
+                                                        );
+                                                  }
                                                 }
                                               },
                                               child: FieldContainer(
@@ -418,19 +428,20 @@ class OpeningHoursView extends StatelessWidget {
                                           ),
 
                                           // Remove period
-                                          GestureDetector(
-                                            behavior: HitTestBehavior.opaque,
-                                            onTap: () => context
-                                                .read<OpeningHoursCubit>()
-                                                .removePeriod(
-                                                  weekDayIndex: weekDayIndex,
-                                                  periodIndex: periodIndex,
-                                                ),
-                                            child: const Icon(
-                                              Icons.delete_outlined,
-                                              color: kRedColor,
+                                          if (isUserAdmin)
+                                            GestureDetector(
+                                              behavior: HitTestBehavior.opaque,
+                                              onTap: () => context
+                                                  .read<OpeningHoursCubit>()
+                                                  .removePeriod(
+                                                    weekDayIndex: weekDayIndex,
+                                                    periodIndex: periodIndex,
+                                                  ),
+                                              child: const Icon(
+                                                Icons.delete_outlined,
+                                                color: kRedColor,
+                                              ),
                                             ),
-                                          ),
                                         ],
                                       );
                                     },
@@ -438,45 +449,48 @@ class OpeningHoursView extends StatelessWidget {
                                 ),
                               ),
 
-                              // Add new period
-                              GestureDetector(
-                                behavior: HitTestBehavior.opaque,
-                                onTap: () => context
-                                    .read<OpeningHoursCubit>()
-                                    .addPeriod(
-                                      weekDayIndex,
-                                      weekDay.periods.isEmpty
-                                          ? Period(
-                                              from: DateTime.now(),
-                                              to: DateTime.now().add(
-                                                const Duration(hours: 1),
+                              // Add new period (only for admin)
+                              if (isUserAdmin)
+                                GestureDetector(
+                                  behavior: HitTestBehavior.opaque,
+                                  onTap: () => context
+                                      .read<OpeningHoursCubit>()
+                                      .addPeriod(
+                                        weekDayIndex,
+                                        weekDay.periods.isEmpty
+                                            ? Period(
+                                                from: DateTime.now(),
+                                                to: DateTime.now().add(
+                                                  const Duration(hours: 1),
+                                                ),
+                                              )
+                                            : Period(
+                                                from:
+                                                    weekDay.periods.last.to.add(
+                                                  const Duration(hours: 1),
+                                                ),
+                                                to: weekDay.periods.last.to.add(
+                                                  const Duration(hours: 2),
+                                                ),
                                               ),
-                                            )
-                                          : Period(
-                                              from: weekDay.periods.last.to.add(
-                                                const Duration(hours: 1),
-                                              ),
-                                              to: weekDay.periods.last.to.add(
-                                                const Duration(hours: 2),
-                                              ),
-                                            ),
-                                    ),
-                                child: RichText(
-                                  text: TextSpan(
-                                    style: textTheme.titleMedium?.copyWith(
-                                      color: kPrimaryColor,
-                                      fontWeight: FontWeight.w400,
-                                    ),
-                                    children: <InlineSpan>[
-                                      const WidgetSpan(child: Icon(Icons.add)),
-                                      TextSpan(
-                                        text:
-                                            ' ${LocaleKeys.add_work_hours.tr()}',
                                       ),
-                                    ],
+                                  child: RichText(
+                                    text: TextSpan(
+                                      style: textTheme.titleMedium?.copyWith(
+                                        color: kPrimaryColor,
+                                        fontWeight: FontWeight.w400,
+                                      ),
+                                      children: <InlineSpan>[
+                                        const WidgetSpan(
+                                            child: Icon(Icons.add)),
+                                        TextSpan(
+                                          text:
+                                              ' ${LocaleKeys.add_work_hours.tr()}',
+                                        ),
+                                      ],
+                                    ),
                                   ),
                                 ),
-                              ),
                             ],
                           );
                         },
@@ -487,21 +501,22 @@ class OpeningHoursView extends StatelessWidget {
               ),
 
               // Submit button
-              Padding(
-                padding:
-                    const EdgeInsets.symmetric(vertical: 20.0, horizontal: 8),
-                child: BlocBuilder<OpeningHoursCubit, OpeningHoursState>(
-                  builder: (BuildContext context, OpeningHoursState state) =>
-                      IndicatorButton(
-                    isLoading: state.requestStatus.isLoading,
-                    text: LocaleKeys.save_changes.tr(),
-                    onLoadingText: LocaleKeys.saving_changes.tr(),
-                    onPressed: () async => context
-                        .read<OpeningHoursCubit>()
-                        .submitForm(context: context),
+              if (isUserAdmin)
+                Padding(
+                  padding:
+                      const EdgeInsets.symmetric(vertical: 20.0, horizontal: 8),
+                  child: BlocBuilder<OpeningHoursCubit, OpeningHoursState>(
+                    builder: (BuildContext context, OpeningHoursState state) =>
+                        IndicatorButton(
+                      isLoading: state.requestStatus.isLoading,
+                      text: LocaleKeys.save_changes.tr(),
+                      onLoadingText: LocaleKeys.saving_changes.tr(),
+                      onPressed: () async => context
+                          .read<OpeningHoursCubit>()
+                          .submitForm(context: context),
+                    ),
                   ),
                 ),
-              ),
             ],
           ),
         ),

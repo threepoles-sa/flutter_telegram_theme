@@ -2,6 +2,9 @@ extension StringExtension on String {
   /// Checks if data is null or blank (empty or only contains whitespace).
   bool get isBlank => _isEmpty(this);
 
+  /// Checks if data is not null or blank (empty or only contains whitespace).
+  bool get isNotBlank => !isBlank;
+
   /// Capitalize each word inside string
   /// Example: your name => Your Name, your name => Your name
   String get capitalize => isBlank
@@ -98,6 +101,9 @@ extension StringExtension on String {
 extension NullStringX on String? {
   /// Checks if data is null or blank (empty or only contains whitespace).
   bool get isBlank => _isEmpty(this);
+
+  /// Checks if data is not null or blank (empty or only contains whitespace).
+  bool get isNotBlank => !isBlank;
 }
 
 /// Checks if data is null or blank (empty or only contains whitespace).

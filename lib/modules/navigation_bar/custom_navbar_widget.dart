@@ -8,9 +8,11 @@ import 'package:get_it/get_it.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/constants/app_strings.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
+import 'package:salon_template/data/extensions/string_extension.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/models/user.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
+import 'package:salon_template/global.dart';
 import 'package:salon_template/modules/navigation_bar/custom_animated_bottom_bar.dart';
 import 'package:salon_template/routes/app_router.dart';
 
@@ -118,16 +120,16 @@ class CustomSalonNavBarWidget extends StatelessWidget {
                 radius: 12,
                 backgroundColor: kWhiteColor100,
                 backgroundImage:
-                    (user.role.isSpecialist && user.imgUrl != null) ||
+                    (!user.role.isAdmin && user.imgUrl.isBlank) ||
                             (user.role.isAdmin &&
-                                appServices.salon?.imagePath != null)
+                                (appServices.salon?.imagePath.isBlank??false))
                         ? user.role.isAdmin
                             ? kSalonPlaceholder.image
                             : kPersonPlaceholder.image
                         : CachedNetworkImageProvider(
-                            user.role.isSpecialist
-                                ? user.imgUrl ?? ''
-                                : appServices.salon?.imagePath ?? '',
+                            user.role.isAdmin
+                                ? appServices.salon?.imagePath ?? ''
+                                : user.imgUrl ?? '',
                           ),
               ),
 
