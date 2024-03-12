@@ -33,54 +33,6 @@ class SpecialistsManagementCubit extends Cubit<SpecialistsManagementState> {
       ),
     );
 
-    await Future.delayed(const Duration(seconds: 2));
-    emit(
-      state.copyWith(
-        moduleStatus: RequestStatus.success,
-        specialists: <User>[
-          const User(
-            id: '1',
-            name: 'Ahmed',
-            phoneNumber: '966123456789',
-            email: 'ahmed@gmail.com',
-            nationality: 'Egyptian',
-          ),
-          const User(
-            id: '2',
-            name: 'Mohammed',
-            phoneNumber: '966123456789',
-            nationality: 'Saudi',
-            isActivated: false,
-          ),
-          const User(
-            id: '3',
-            name: 'Ali',
-            phoneNumber: '966123456789',
-            nationality: 'Saudi',
-            
-          ),
-          const User(
-            id: '4',
-            name: 'Khalid',
-            nationality: 'Japanese',
-            phoneNumber: '966123456789',
-            
-          ),
-          const User(
-            id: '5',
-            name: 'Abdullah',
-            phoneNumber: '966123456789',
-            
-          ),
-          const User(
-            id: '6',
-            name: 'Nasser',
-            phoneNumber: '966123456789',
-            
-          ),
-        ],
-      ),
-    );
     return _userRepository.getUsers().then(
           (Either<ApiException, List<User>> value) => value.fold(
             (ApiException failure) => emit(
@@ -112,7 +64,10 @@ class SpecialistsManagementCubit extends Cubit<SpecialistsManagementState> {
     );
     try {
       await _userRepository
-          .updateUser(userId: specialists[index].id ?? '')
+          .updateUser(
+            userId: specialists[index].id ?? '',
+            isActive: isActive,
+          )
           .then(
             (Either<ApiException, void> value) => value.fold(
               (ApiException l) {

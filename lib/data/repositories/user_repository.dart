@@ -260,6 +260,8 @@ class UserRepository extends AbstractRepository {
     String? name,
     String? phoneNumber,
     String? email,
+    bool? isActive,
+    int? aveTime,
     MultipartFile? userImage,
   }) async {
     try {
@@ -271,6 +273,8 @@ class UserRepository extends AbstractRepository {
               if (name != null) 'name': name,
               if (phoneNumber != null) 'phone': phoneNumber,
               if (email != null) 'email': email,
+              if (isActive != null) 'status': isActive,
+              if (aveTime != null) 'avgTime': aveTime,
 
               // Files
               if (userImage != null) 'image': userImage,
