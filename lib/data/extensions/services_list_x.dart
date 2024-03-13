@@ -82,9 +82,9 @@ extension ServicesListX on List<Service> {
   List<Service> getActive({List<String>? exceptIds}) => (exceptIds != null
           ? where(
               (Service service) =>
-                  service.enabled || exceptIds.contains(service.id),
+                  service.isActive || exceptIds.contains(service.id),
             )
-          : where((Service service) => service.enabled))
+          : where((Service service) => service.isActive))
       .toList();
 
   /// Search services by name either in English or Arabic.

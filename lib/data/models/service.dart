@@ -30,7 +30,7 @@ class Service extends AbstractService with EquatableMixin {
     required super.orderCount,
 
     /// Whether the [Service] is enabled or not for salon's services.
-    super.enabled = true,
+    super.isActive = true,
 
     /// Whether the [Service] is deleted or not from salon's services.
     super.deleted = false,
@@ -50,7 +50,7 @@ class Service extends AbstractService with EquatableMixin {
       // nameEn.isEmpty &&
       time == 0.0 &&
       price == 0.0 &&
-      enabled &&
+      isActive &&
       !deleted &&
       orderCount == 0 &&
       order == -1;
@@ -60,7 +60,7 @@ class Service extends AbstractService with EquatableMixin {
     String? id,
     String? name,
     double? price,
-    bool? enabled,
+    bool? isActive,
     int? orderCount,
     int? order,
     bool? deleted,
@@ -72,7 +72,7 @@ class Service extends AbstractService with EquatableMixin {
         id: id ?? this.id,
         name: name ?? this.name,
         price: price ?? this.price,
-        enabled: enabled ?? this.enabled,
+        isActive: isActive ?? this.isActive,
         deleted: deleted ?? this.deleted,
         orderCount: orderCount ?? this.orderCount,
         order: order ?? this.order,
@@ -88,7 +88,7 @@ class Service extends AbstractService with EquatableMixin {
         // 'name_en': nameEn,
         'time': time,
         'price': price,
-        'enabled': enabled,
+        'enabled': isActive,
         'deleted': deleted,
         'order_count': orderCount,
         'order': order,
@@ -102,7 +102,7 @@ class Service extends AbstractService with EquatableMixin {
         // nameEn: map['name_en'],
         time: double.tryParse(map['time'].toString()) ?? 0.0,
         price: double.tryParse(map['price'].toString()) ?? 0.0,
-        enabled: map['is_available'] ?? true,
+        isActive: map['is_active'] ?? true,
         deleted: map['deleted'] ?? false,
         orderCount: map['order_count'] ?? 0,
         order: map['order'] ?? -1,
@@ -114,7 +114,7 @@ class Service extends AbstractService with EquatableMixin {
 
   @override
   String toString() =>
-      'Service{docId: $id, arName: $name, time: $time, price: $price, enabled: $enabled, deleted: $deleted, orderCount: $orderCount, order: $order, imgUrl: $imgUrl}';
+      'Service{docId: $id, arName: $name, time: $time, price: $price, enabled: $isActive, deleted: $deleted, orderCount: $orderCount, order: $order, imgUrl: $imgUrl}';
 
   @override
   List<Object?> get props => <Object?>[
@@ -123,7 +123,7 @@ class Service extends AbstractService with EquatableMixin {
         name,
         time,
         price,
-        enabled,
+        isActive,
         deleted,
         deleted,
         // order,

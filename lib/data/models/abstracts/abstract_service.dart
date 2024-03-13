@@ -3,7 +3,7 @@ abstract class AbstractService {
 
   String name;
   double price;
-  bool enabled;
+  bool isActive;
   bool deleted;
   int orderCount;
   int order;
@@ -16,7 +16,7 @@ abstract class AbstractService {
     required this.name,
     required this.price,
     required this.orderCount,
-    this.enabled = true,
+    this.isActive = true,
     this.deleted = false,
     this.order = -1, // -1 means unordered
     this.imgUrl,

@@ -3,7 +3,7 @@ part of 'service_editing_cubit.dart';
 class ServiceEditingState extends Equatable {
   /// Image can be either [String] as url or [File].
   final Object? image;
-  final String? serviceType;
+  final String? name;
   final double? price;
 
   /// Represents the status of the service, if it's active or not.
@@ -15,20 +15,20 @@ class ServiceEditingState extends Equatable {
     this.image,
     this.price,
     this.isActive = true,
-    this.serviceType,
+    this.name,
     this.requestStatus = RequestStatus.initial,
   });
 
   ServiceEditingState copyWith({
     Object? image,
-    String? serviceType,
+    String? name,
     double? price,
     bool? isActive,
     RequestStatus? requestStatus,
   }) =>
       ServiceEditingState(
         image: image ?? this.image,
-        serviceType: serviceType ?? this.serviceType,
+        name: name ?? this.name,
         price: price ?? this.price,
         isActive: isActive ?? this.isActive,
         requestStatus: requestStatus ?? this.requestStatus,
@@ -37,7 +37,7 @@ class ServiceEditingState extends Equatable {
   @override
   List<Object?> get props => <Object?>[
         image,
-        serviceType,
+        name,
         price,
         isActive,
         requestStatus,

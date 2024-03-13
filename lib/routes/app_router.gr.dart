@@ -232,7 +232,7 @@ abstract class _$AppRouter extends RootStackRouter {
     },
     ServiceEditingRoute.name: (routeData) {
       final args = routeData.argsAs<ServiceEditingRouteArgs>();
-      return AutoRoutePage<dynamic>(
+      return AutoRoutePage<Service>(
         routeData: routeData,
         child: ServiceEditingView(
           availableServiceTypes: args.availableServiceTypes,
@@ -249,7 +249,7 @@ abstract class _$AppRouter extends RootStackRouter {
     },
     ServicesPackageEditingRoute.name: (routeData) {
       final args = routeData.argsAs<ServicesPackageEditingRouteArgs>();
-      return AutoRoutePage<dynamic>(
+      return AutoRoutePage<ServicesPackage>(
         routeData: routeData,
         child: ServicesPackageEditingView(
           availableServices: args.availableServices,

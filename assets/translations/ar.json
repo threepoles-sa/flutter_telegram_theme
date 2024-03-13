@@ -715,5 +715,7 @@
   "electricity": "كهرباء",
   "rent": "إيجار",
   "salon_supplies": "مستلزمات الصالون",
-  "maintenance": "صيانة"
+  "maintenance": "صيانة",
+  "deleting": "جاري الحذف...",
+  "filtering_in_progress": "جاري الفلترة..."
 }

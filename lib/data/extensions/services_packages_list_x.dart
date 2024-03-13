@@ -76,9 +76,9 @@ extension ServicesPackagesX on List<ServicesPackage> {
       (exceptIds != null
               ? where(
                   (ServicesPackage service) =>
-                      service.enabled || exceptIds.contains(service.id),
+                      service.isActive || exceptIds.contains(service.id),
                 )
-              : where((ServicesPackage service) => service.enabled))
+              : where((ServicesPackage service) => service.isActive))
           .toList();
 
   /// Search services by name either in English or Arabic.

@@ -1,8 +1,7 @@
 part of 'services_package_editing_cubit.dart';
 
 class ServicesPackageEditingState extends Equatable {
-  final String? arName;
-  final String? enName;
+  final String? name;
 
   /// Image can be either [String] as url or [File].
   final Object? image;
@@ -15,8 +14,7 @@ class ServicesPackageEditingState extends Equatable {
   final RequestStatus requestStatus;
 
   const ServicesPackageEditingState({
-    this.arName,
-    this.enName,
+    this.name,
     this.image,
     this.services,
     this.price,
@@ -25,8 +23,7 @@ class ServicesPackageEditingState extends Equatable {
   });
 
   ServicesPackageEditingState copyWith({
-    String? arName,
-    String? enName,
+    String? name,
     Object? image,
     List<Service>? services,
     double? price,
@@ -34,8 +31,7 @@ class ServicesPackageEditingState extends Equatable {
     RequestStatus? requestStatus,
   }) =>
       ServicesPackageEditingState(
-        arName: arName ?? this.arName,
-        enName: enName ?? this.enName,
+        name: name ?? this.name,
         image: image ?? this.image,
         services: services ?? this.services,
         price: price ?? this.price,
@@ -45,8 +41,7 @@ class ServicesPackageEditingState extends Equatable {
 
   @override
   List<Object?> get props => <Object?>[
-        arName,
-        enName,
+        name,
         image,
         services,
         price,

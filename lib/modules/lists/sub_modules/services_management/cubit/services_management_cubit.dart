@@ -103,7 +103,7 @@ class ServicesManagementCubit extends Cubit<ServicesManagementState> {
   void onTabChanged(int index) => emit(state.copyWith(tabIndex: index));
 
   void setServiceStatus(Service service, bool isActive) {
-    final Service newService = service.copyWith(enabled: isActive);
+    final Service newService = service.copyWith(isActive: isActive);
     final int serviceIndex = state.selectedServices.indexOf(service);
     final List<Service> newSelectedServices = state.selectedServices.toList();
     newSelectedServices
@@ -115,7 +115,7 @@ class ServicesManagementCubit extends Cubit<ServicesManagementState> {
 
   void setServicePackageStatus(ServicesPackage servicePackage, bool isActive) {
     final ServicesPackage newServicePackage =
-        servicePackage.copyWith(enabled: isActive);
+        servicePackage.copyWith(isActive: isActive);
     final int servicePackageIndex =
         state.selectedServicePackages.indexOf(servicePackage);
     final List<ServicesPackage> newSelectedServicePackages =
@@ -178,5 +178,43 @@ class ServicesManagementCubit extends Cubit<ServicesManagementState> {
     // if (!isUserSpecialist) {
     //   saveServicesGroupsOrderInFirestore();
     // }
+  }
+
+  void addNewService(Service service) {
+    final List<Service> newSelectedServices = state.selectedServices.toList();
+    newSelectedServices.add(service);
+
+    emit(state.copyWith(selectedServices: newSelectedServices));
+  }
+
+  void addNewServicePackage(ServicesPackage servicePackage) {
+    final List<ServicesPackage> newSelectedServicePackages =
+        state.selectedServicePackages.toList();
+    newSelectedServicePackages.add(servicePackage);
+
+    emit(state.copyWith(selectedServicePackages: newSelectedServicePackages));
+  }
+
+  void updateService(Service service) {
+    final int serviceIndex = state.selectedServices
+        .indexWhere((Service element) => element.id == service.id);
+    final List<Service> newSelectedServices = state.selectedServices.toList();
+    newSelectedServices
+      ..removeAt(serviceIndex)
+      ..insert(serviceIndex, service);
+
+    emit(state.copyWith(selectedServices: newSelectedServices));
+  }
+
+  void updateServicePackage(ServicesPackage servicePackage) {
+    final int servicePackageIndex = state.selectedServicePackages
+        .indexWhere((ServicesPackage element) => element.id == servicePackage.id);
+    final List<ServicesPackage> newSelectedServicePackages =
+        state.selectedServicePackages.toList();
+    newSelectedServicePackages
+      ..removeAt(servicePackageIndex)
+      ..insert(servicePackageIndex, servicePackage);
+
+    emit(state.copyWith(selectedServicePackages: newSelectedServicePackages));
   }
 }

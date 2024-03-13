@@ -27,7 +27,7 @@ class ServicesPackage extends AbstractService with EquatableMixin {
     required this.services,
 
     /// Whether the [ServicesPackage] is enabled or not for salon's services.
-    super.enabled = true,
+    super.isActive = true,
 
     /// Whether the [ServicesPackage] is deleted or not from salon's services.
     super.deleted = false,
@@ -41,7 +41,7 @@ class ServicesPackage extends AbstractService with EquatableMixin {
     String? id,
     String? name,
     double? price,
-    bool? enabled,
+    bool? isActive,
     int? orderCount,
     int? order,
     List<Service>? services,
@@ -53,7 +53,7 @@ class ServicesPackage extends AbstractService with EquatableMixin {
         // nameEn: nameEn ?? this.nameEn,
         name: name ?? this.name,
         price: price ?? this.price,
-        enabled: enabled ?? this.enabled,
+        isActive: isActive ?? this.isActive,
         deleted: deleted ?? this.deleted,
         orderCount: orderCount ?? this.orderCount,
         services: services ?? this.services,
@@ -80,7 +80,7 @@ class ServicesPackage extends AbstractService with EquatableMixin {
         // 'name_en': nameEn,
         'name_ar': name,
         'price': price,
-        'enable': enabled,
+        'enable': isActive,
         'deleted': deleted,
         'order_count': orderCount,
         'order': order,
@@ -95,7 +95,7 @@ class ServicesPackage extends AbstractService with EquatableMixin {
         id: map['id'] ?? '',
         name: map['name'] ?? '',
         price: map['price'].toDouble() ?? 0.0,
-        enabled: map['enable'] ?? true,
+        isActive: map['enable'] ?? true,
         deleted: map['deleted'] ?? false,
         orderCount: map['order_count'] ?? 0,
         order: map['order'] ?? -1,
@@ -106,14 +106,14 @@ class ServicesPackage extends AbstractService with EquatableMixin {
 
   @override
   String toString() =>
-      'ServicesGroup{id: $id, name: $name, price: $price, enabled: $enabled, deleted: $deleted, orderCount: $orderCount, order: $order, services: $services, imgUrl: $imgUrl}';
+      'ServicesGroup{id: $id, name: $name, price: $price, enabled: $isActive, deleted: $deleted, orderCount: $orderCount, order: $order, services: $services, imgUrl: $imgUrl}';
 
   @override
   List<Object?> get props => <Object?>[
         id,
         name,
         price,
-        enabled,
+        isActive,
         services,
         deleted,
         // order,

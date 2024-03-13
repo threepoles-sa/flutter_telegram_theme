@@ -285,7 +285,7 @@ class ReservationConfirmView extends StatelessWidget {
                                             CrossAxisAlignment.start,
                                         children: <Widget>[
                                           Text(
-                                            service.name.tr(),
+                                            service.name,
                                             style: textTheme.titleMedium,
                                           ),
                                           Text(

@@ -83,7 +83,7 @@ class ReservationDetails extends StatelessWidget {
                     children: <Widget>[
                       verticalSpace,
                       Text(
-                        '- ${service.name.tr()}',
+                        '- ${service.name}',
                         style: textBodyStyle,
                       ),
                     ],

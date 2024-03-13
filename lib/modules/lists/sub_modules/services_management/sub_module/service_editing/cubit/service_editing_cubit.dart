@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:dartz/dartz.dart';
@@ -31,60 +32,37 @@ class ServiceEditingCubit extends Cubit<ServiceEditingState> {
             image: image,
             price: price,
             isActive: isActive,
-            serviceType: serviceType,
+            name: serviceType,
           ),
         );
 
   void setImage(Object? image) => emit(state.copyWith(image: image));
 
-  void setServiceType(String serviceType) => emit(
-        state.copyWith(serviceType: serviceType),
-      );
+  void setServiceName(String name) => emit(state.copyWith(name: name));
 
   void setPrice(double price) => emit(state.copyWith(price: price));
 
   void setServiceStatus(bool isActive) =>
       emit(state.copyWith(isActive: isActive));
 
-  void submit({
+  Future<Service?> createService({
     required BuildContext context,
-  }) {
-    // Validate the form.
-    if (state.serviceType == null) {
-      CustomSnackBar.warning(
-        context,
-        message: LocaleKeys.you_should_select_service.tr(),
-      );
-      return;
-    }
+  }) async {
+    Service newService = Service(
+      id: 'id',
+      name: state.name ?? '',
+      price: state.price ?? 0,
+      orderCount: 0,
+    );
 
-    if (state.price == null) {
-      CustomSnackBar.warning(
-        context,
-        message: LocaleKeys.please_enter_the_service_price.tr(),
-      );
-      return;
-    }
-
-    // TODO: Implement the submit function.
-    _servicesRepository
-        .createService(
-          Service(
-            id: 'id',
-            // serviceTypeId: state.serviceType?.id ?? '',
-            // nameEn: state.serviceType?.enName ?? b '',
-            name: state.serviceType ?? '',
-            price: state.price ?? 0,
-            orderCount: 0,
-          ),
-        )
-        .then(
+    return _servicesRepository.createService(newService).then(
           (Either<ApiException, String> value) => value.fold((ApiException l) {
             CustomSnackBar.error(
               context,
               message: l.message,
             );
             emit(state.copyWith(requestStatus: RequestStatus.failure));
+            return null;
           }, (String r) async {
             if (GetIt.I.isRegistered<SetupSalonHelper>()) {
               GetIt.I<SetupSalonHelper>().updateServicesSetupStatus(false);
@@ -101,7 +79,40 @@ class ServiceEditingCubit extends Cubit<ServiceEditingState> {
               message: LocaleKeys.successfully_confirmed.tr(),
             ); // Update setup data
             emit(state.copyWith(requestStatus: RequestStatus.success));
+            return newService.copyWith(id: r);
           }),
         );
   }
+
+  Future<Service?> updateService({
+    required BuildContext context,
+    required Service service,
+  }) async =>
+      _servicesRepository.updateService(service).then(
+            (Either<ApiException, void> value) => value.fold((ApiException l) {
+              CustomSnackBar.error(
+                context,
+                message: l.message,
+              );
+              emit(state.copyWith(requestStatus: RequestStatus.failure));
+              return null;
+            }, (void r) async {
+              if (GetIt.I.isRegistered<SetupSalonHelper>()) {
+                GetIt.I<SetupSalonHelper>().updateServicesSetupStatus(false);
+
+                // Update local data
+                await GetIt.I<AppServices>().updateServicesSetupStatus(
+                  isServicesCompleted: true,
+                  permanently: true,
+                );
+              }
+
+              CustomSnackBar.successful(
+                context,
+                message: LocaleKeys.successfully_confirmed.tr(),
+              ); // Update setup data
+              emit(state.copyWith(requestStatus: RequestStatus.success));
+              return service;
+            }),
+          );
 }

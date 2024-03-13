@@ -99,7 +99,6 @@ class _ServicesManagementViewState extends State<ServicesManagementView>
         EdgeInsets.symmetric(vertical: 8, horizontal: 12);
     const EdgeInsetsGeometry horizontalPadding =
         EdgeInsets.symmetric(horizontal: 12);
-    final String languageCode = context.languageCode;
     final bool isRtl = context.isRtl;
     final GlobalKey<State<StatefulWidget>> serviceGridKey = GlobalKey();
     final GlobalKey<State<StatefulWidget>> serviceGroupGridKey = GlobalKey();
@@ -148,6 +147,26 @@ class _ServicesManagementViewState extends State<ServicesManagementView>
             Tab(text: LocaleKeys.services_packages.tr()),
           ],
         );
+
+    final Widget loadingWidget = ListView.builder(
+      itemCount: 10,
+      itemBuilder: (BuildContext context, int index) => CustomListTile(
+        selectable: false,
+        padding: cardPadding,
+        title: getShimmerBox(),
+        subTitle1: getShimmerBox(),
+        trailingWidth: 60,
+        trailingHeight: 40,
+        leadingHeight: 80,
+        leadingWidth: 80,
+        leading: // Specialist image
+            getShimmerBox(
+          width: 70,
+          height: 70,
+          radius: BorderRadius.circular(200),
+        ),
+      ),
+    );
 
     return Container(
       decoration: kLinearGradientDecoration,
@@ -210,443 +229,452 @@ class _ServicesManagementViewState extends State<ServicesManagementView>
             ) =>
                 previous.moduleStatus != current.moduleStatus,
             builder: (BuildContext context, ServicesManagementState state) =>
-                state.moduleStatus.isLoading
-                    ? ListView.builder(
-                        itemCount: 10,
-                        itemBuilder: (BuildContext context, int index) =>
-                            CustomListTile(
-                          selectable: false,
-                          padding: cardPadding,
-                          title: getShimmerBox(),
-                          subTitle1: getShimmerBox(),
-                          trailingWidth: 60,
-                          trailingHeight: 40,
-                          leadingHeight: 80,
-                          leadingWidth: 80,
-                          leading: // Specialist image
-                              getShimmerBox(
-                            width: 80,
-                            height: 80,
-                            radius: BorderRadius.circular(200),
-                          ),
-                        ),
-                      )
-                    : Stack(
-                        children: <Widget>[
-                          TabBarView(
-                            controller: tabController,
-                            children: <Widget>[
-                              // Services
-                              BlocBuilder<ServicesManagementCubit,
-                                  ServicesManagementState>(
-                                buildWhen: (
-                                  ServicesManagementState previous,
-                                  ServicesManagementState current,
-                                ) =>
-                                    previous.selectedServices !=
-                                    current.selectedServices,
-                                builder: (
-                                  BuildContext context,
-                                  ServicesManagementState state,
-                                ) {
-                                  final List<Service> services =
-                                      state.selectedServices;
-                                  return Column(
-                                    children: <Widget>[
-                                      Padding(
-                                        padding: const EdgeInsets.fromLTRB(
-                                          12,
-                                          20,
-                                          12,
-                                          12,
-                                        ),
-                                        child: Row(
-                                          mainAxisAlignment:
-                                              MainAxisAlignment.spaceBetween,
-                                          children: <Widget>[
-                                            Text(
-                                              LocaleKeys.the_services
-                                                  .tr()
-                                                  .capitalizeFirst,
-                                              style: textTheme.titleMedium,
-                                            ),
-
-                                            // Services count
-                                            Text(
-                                              '(${services.length})',
-                                              style: textTheme.titleSmall
-                                                  ?.copyWith(
-                                                color: kDarkWhiteColor500,
-                                              ),
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-                                      Flexible(
-                                        child: ReorderableListView(
-                                          key: serviceGridKey,
-                                          scrollController: servicesController,
-                                          padding: const EdgeInsets.only(
-                                            bottom: 120,
-                                          ),
-                                          physics:
-                                              const BouncingScrollPhysics(),
-                                          shrinkWrap: true,
-                                          dragStartBehavior:
-                                              DragStartBehavior.start,
-                                          // padding: listPadding,
-                                          buildDefaultDragHandles: false,
-                                          onReorder: context
-                                              .read<ServicesManagementCubit>()
-                                              .onReorderServices,
-                                          proxyDecorator: proxyDecorator,
-                                          children: services
-                                              .map(
-                                                (Service service) => Row(
-                                                  key: ValueKey<String>(
-                                                    service.id,
-                                                  ),
-                                                  mainAxisSize:
-                                                      MainAxisSize.min,
-                                                  children: <Widget>[
-                                                    if (userPreferences
-                                                            .servicesOrderOption ==
-                                                        ServicesOrderOption
-                                                            .custom)
-                                                      reorderLines(
-                                                        state.selectedServices
-                                                            .indexOf(
-                                                          service,
-                                                        ),
-                                                      ),
-                                                    Flexible(
-                                                      child: CustomListTile(
-                                                        selectable: false,
-                                                        padding: cardPadding,
-                                                        title: ConstrainedBox(
-                                                          constraints:
-                                                              titleConstraints,
-                                                          child: Text(
-                                                            service.name.tr(),
-                                                            textAlign:
-                                                                TextAlign.start,
-                                                            softWrap: true,
-                                                            overflow:
-                                                                TextOverflow
-                                                                    .ellipsis,
-                                                            maxLines: 2,
-                                                            style: textTheme
-                                                                .titleMedium,
-                                                          ),
-                                                        ),
-                                                        subTitle1: Text(
-                                                          '${service.price.toCurrency} ${LocaleKeys.sar.tr()}',
-                                                          style: textTheme
-                                                              .titleMedium
-                                                              ?.copyWith(
-                                                            color:
-                                                                kDarkWhiteColor400,
-                                                            fontWeight:
-                                                                FontWeight.w400,
-                                                          ),
-                                                        ),
-                                                        trailing:
-                                                            isUserSpecialist
-                                                                ? null
-                                                                : Switch(
-                                                                    value: service
-                                                                        .enabled,
-                                                                    onChanged: (
-                                                                      bool
-                                                                          value,
-                                                                    ) =>
-                                                                        context
-                                                                            .read<ServicesManagementCubit>()
-                                                                            .setServiceStatus(
-                                                                              service,
-                                                                              value,
-                                                                            ),
-                                                                  ),
-                                                        onPress: () async {
-                                                          if (!isUserSpecialist) {
-                                                            appRouter.push(
-                                                              ServiceEditingRoute(
-                                                                availableServiceTypes:
-                                                                    state
-                                                                        .availableServiceTypes,
-                                                                service:
-                                                                    service,
-                                                              ),
-                                                            );
-                                                          }
-                                                        },
-                                                        leadingHeight: 80,
-                                                        image:
-                                                            kServicePlaceholder
-                                                                .image,
-                                                      ),
-                                                    ),
-                                                  ],
-                                                ),
-                                              )
-                                              .toList(),
-                                        ),
-                                      ),
-                                    ],
-                                  );
-                                },
+                Stack(
+              children: <Widget>[
+                TabBarView(
+                  controller: tabController,
+                  children: <Widget>[
+                    // Services
+                    BlocBuilder<ServicesManagementCubit,
+                        ServicesManagementState>(
+                      buildWhen: (
+                        ServicesManagementState previous,
+                        ServicesManagementState current,
+                      ) =>
+                          previous.selectedServices != current.selectedServices,
+                      builder: (
+                        BuildContext context,
+                        ServicesManagementState state,
+                      ) {
+                        final List<Service> services = state.selectedServices;
+                        return Column(
+                          children: <Widget>[
+                            // Services list title
+                            Padding(
+                              padding: const EdgeInsets.fromLTRB(
+                                12,
+                                20,
+                                12,
+                                12,
                               ),
+                              child: Row(
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
+                                children: <Widget>[
+                                  Text(
+                                    LocaleKeys.the_services
+                                        .tr()
+                                        .capitalizeFirst,
+                                    style: textTheme.titleMedium,
+                                  ),
 
-                              // Service packages
-                              BlocBuilder<ServicesManagementCubit,
-                                  ServicesManagementState>(
-                                buildWhen: (
-                                  ServicesManagementState previous,
-                                  ServicesManagementState current,
-                                ) =>
-                                    previous.selectedServicePackages !=
-                                    current.selectedServicePackages,
-                                builder: (
-                                  BuildContext context,
-                                  ServicesManagementState state,
-                                ) {
-                                  final List<ServicesPackage> servicesPackages =
-                                      state.selectedServicePackages;
-                                  return servicesPackages.isEmpty
-                                      ? Padding(
-                                          padding: const EdgeInsets.symmetric(
-                                            horizontal: 12.0,
-                                          ),
-                                          child: Column(
-                                            mainAxisAlignment:
-                                                MainAxisAlignment.center,
-                                            children: <Widget>[
-                                              Text(
-                                                LocaleKeys
-                                                    .empty_service_package_message
-                                                    .tr(),
-                                                style: textTheme.bodyLarge
-                                                    ?.copyWith(
-                                                  color: kGrayColor500,
-                                                ),
-                                              ),
-                                            ],
-                                          ),
-                                        )
-                                      : Column(
-                                          children: <Widget>[
-                                            Padding(
-                                              padding:
-                                                  const EdgeInsets.fromLTRB(
-                                                12,
-                                                20,
-                                                12,
-                                                12,
-                                              ),
-                                              child: Row(
-                                                mainAxisAlignment:
-                                                    MainAxisAlignment
-                                                        .spaceBetween,
-                                                children: <Widget>[
-                                                  Text(
-                                                    LocaleKeys.services_packages
-                                                        .tr(),
-                                                    style:
-                                                        textTheme.titleMedium,
-                                                  ),
-
-                                                  // Services count
-                                                  Text(
-                                                    '(${servicesPackages.length})',
-                                                    style: textTheme.titleSmall
-                                                        ?.copyWith(
-                                                      color: kDarkWhiteColor500,
-                                                    ),
-                                                  ),
-                                                ],
-                                              ),
-                                            ),
-                                            Flexible(
-                                              child: ReorderableListView(
-                                                key: serviceGroupGridKey,
-                                                padding: const EdgeInsets.only(
-                                                  bottom: 120,
-                                                ),
-                                                scrollController:
-                                                    servicesGroupsController,
-                                                physics:
-                                                    const BouncingScrollPhysics(),
-                                                shrinkWrap: true,
-                                                dragStartBehavior:
-                                                    DragStartBehavior.start,
-                                                // padding: listPadding,
-                                                buildDefaultDragHandles: false,
-                                                proxyDecorator: proxyDecorator,
-                                                onReorder: context
-                                                    .read<
-                                                        ServicesManagementCubit>()
-                                                    .onReorderServicesPackages,
-                                                children: servicesPackages
-                                                    .map(
-                                                      (
-                                                        ServicesPackage
-                                                            servicePackage,
-                                                      ) =>
-                                                          Row(
-                                                        key: ValueKey<String>(
-                                                          servicePackage.id,
-                                                        ),
-                                                        children: <Widget>[
-                                                          if (userPreferences
-                                                                  .servicesOrderOption ==
-                                                              ServicesOrderOption
-                                                                  .custom)
-                                                            reorderLines(
-                                                              servicesPackages
-                                                                  .indexOf(
-                                                                servicePackage,
-                                                              ),
-                                                            ),
-                                                          Flexible(
-                                                            child:
-                                                                CustomListTile(
-                                                              selectable: false,
-                                                              padding:
-                                                                  cardPadding,
-                                                              elevation: 0,
-                                                              title:
-                                                                  ConstrainedBox(
-                                                                constraints:
-                                                                    titleConstraints,
-                                                                child: Text(
-                                                                  servicePackage
-                                                                      .name.tr(),
-                                                                  textAlign:
-                                                                      TextAlign
-                                                                          .start,
-                                                                  softWrap:
-                                                                      true,
-                                                                  overflow:
-                                                                      TextOverflow
-                                                                          .ellipsis,
-                                                                  maxLines: 2,
-                                                                  style: textTheme
-                                                                      .titleMedium,
-                                                                ),
-                                                              ),
-                                                              subTitle1: Text(
-                                                                '${servicePackage.price.toCurrency} ${LocaleKeys.sar.tr()}',
-                                                                style: textTheme
-                                                                    .titleMedium
-                                                                    ?.copyWith(
-                                                                  color:
-                                                                      kDarkWhiteColor400,
-                                                                  fontWeight:
-                                                                      FontWeight
-                                                                          .w400,
-                                                                ),
-                                                              ),
-                                                              trailing:
-                                                                  isUserSpecialist
-                                                                      ? null
-                                                                      : Switch(
-                                                                          value:
-                                                                              servicePackage.enabled,
-                                                                          onChanged: (
-                                                                            bool
-                                                                                value,
-                                                                          ) =>
-                                                                              context.read<ServicesManagementCubit>().setServicePackageStatus(
-                                                                                    servicePackage,
-                                                                                    value,
-                                                                                  ),
-                                                                        ),
-                                                              onPress: () {
-                                                                if (!isUserSpecialist) {
-                                                                  appRouter
-                                                                      .push(
-                                                                    ServicesPackageEditingRoute(
-                                                                      availableServices:
-                                                                          state
-                                                                              .selectedServices,
-                                                                      servicesPackage:
-                                                                          servicePackage,
-                                                                    ),
-                                                                  );
-                                                                }
-                                                              },
-                                                              leadingHeight: 80,
-                                                              image:
-                                                                  kServicePlaceholder
-                                                                      .image,
-                                                            ),
-                                                          ),
-                                                        ],
-                                                      ),
-                                                    )
-                                                    .toList(),
-                                              ),
-                                            ),
-                                          ],
-                                        );
-                                },
-                              ),
-                            ],
-                          ),
-
-                          // Add service button
-                          Container(
-                            margin: const EdgeInsets.all(12),
-                            alignment: Alignment.bottomCenter,
-                            child: BlocBuilder<ServicesManagementCubit,
-                                ServicesManagementState>(
-                              buildWhen: (
-                                ServicesManagementState previous,
-                                ServicesManagementState current,
-                              ) =>
-                                  previous.tabIndex != current.tabIndex,
-                              builder: (
-                                BuildContext context,
-                                ServicesManagementState state,
-                              ) {
-                                final bool isServicesTab = state.tabIndex == 0;
-                                return ElevatedButton(
-                                  onPressed: () async {
-                                    isServicesTab
-                                        ? appRouter.push(
-                                            ServiceEditingRoute(
-                                              availableServiceTypes:
-                                                  state.serviceTypes,
-                                            ),
-                                          )
-                                        : appRouter.push(
-                                            ServicesPackageEditingRoute(
-                                              availableServices:
-                                                  state.selectedServices,
-                                            ),
-                                          );
-                                  },
-                                  child: Padding(
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 12,
-                                      vertical: 8,
-                                    ),
-                                    child: Text(
-                                      isServicesTab
-                                          ? LocaleKeys.add_new_service.tr()
-                                          : LocaleKeys.add_new_services_package
-                                              .tr(),
-                                      style: textTheme.titleMedium?.copyWith(
-                                        color: kWhiteColor,
-                                      ),
+                                  // Services count
+                                  Text(
+                                    '(${services.length})',
+                                    style: textTheme.titleSmall?.copyWith(
+                                      color: kDarkWhiteColor500,
                                     ),
                                   ),
-                                );
-                              },
+                                ],
+                              ),
+                            ),
+
+                            // Services list
+                            Flexible(
+                              child: state.moduleStatus.isLoading
+                                  ? loadingWidget
+                                  : ReorderableListView(
+                                      key: serviceGridKey,
+                                      scrollController: servicesController,
+                                      padding: const EdgeInsets.only(
+                                        bottom: 120,
+                                      ),
+                                      physics: const BouncingScrollPhysics(),
+                                      shrinkWrap: true,
+                                      dragStartBehavior:
+                                          DragStartBehavior.start,
+                                      // padding: listPadding,
+                                      buildDefaultDragHandles: false,
+                                      onReorder: context
+                                          .read<ServicesManagementCubit>()
+                                          .onReorderServices,
+                                      proxyDecorator: proxyDecorator,
+                                      children: services
+                                          .map(
+                                            (Service service) => Row(
+                                              key: ValueKey<String>(
+                                                service.id,
+                                              ),
+                                              mainAxisSize: MainAxisSize.min,
+                                              children: <Widget>[
+                                                if (userPreferences
+                                                        .servicesOrderOption ==
+                                                    ServicesOrderOption.custom)
+                                                  reorderLines(
+                                                    state.selectedServices
+                                                        .indexOf(
+                                                      service,
+                                                    ),
+                                                  ),
+                                                Flexible(
+                                                  child: CustomListTile(
+                                                    selectable: false,
+                                                    padding: cardPadding,
+                                                    title: ConstrainedBox(
+                                                      constraints:
+                                                          titleConstraints,
+                                                      child: Text(
+                                                        service.name,
+                                                        textAlign:
+                                                            TextAlign.start,
+                                                        softWrap: true,
+                                                        overflow: TextOverflow
+                                                            .ellipsis,
+                                                        maxLines: 2,
+                                                        style: textTheme
+                                                            .titleMedium,
+                                                      ),
+                                                    ),
+                                                    subTitle1: Text(
+                                                      '${service.price.toCurrency} ${LocaleKeys.sar.tr()}',
+                                                      style: textTheme
+                                                          .titleMedium
+                                                          ?.copyWith(
+                                                        color:
+                                                            kDarkWhiteColor400,
+                                                        fontWeight:
+                                                            FontWeight.w400,
+                                                      ),
+                                                    ),
+                                                    trailing: isUserSpecialist
+                                                        ? null
+                                                        : Switch(
+                                                            value: service
+                                                                .isActive,
+                                                            onChanged: (
+                                                              bool value,
+                                                            ) =>
+                                                                context
+                                                                    .read<
+                                                                        ServicesManagementCubit>()
+                                                                    .setServiceStatus(
+                                                                      service,
+                                                                      value,
+                                                                    ),
+                                                          ),
+                                                    onPress: () async {
+                                                      if (!isUserSpecialist) {
+                                                        await appRouter
+                                                            .push<Service?>(
+                                                          ServiceEditingRoute(
+                                                            availableServiceTypes:
+                                                                state
+                                                                    .availableServiceTypes,
+                                                            service: service,
+                                                          ),
+                                                        )
+                                                            .then(
+                                                          (Service? value) {
+                                                            if (value != null) {
+                                                              context
+                                                                  .read<
+                                                                      ServicesManagementCubit>()
+                                                                  .updateService(
+                                                                    value,
+                                                                  );
+                                                            }
+                                                          },
+                                                        );
+                                                      }
+                                                    },
+                                                    leadingHeight: 80,
+                                                    image: kServicePlaceholder
+                                                        .image,
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                          )
+                                          .toList(),
+                                    ),
+                            ),
+                          ],
+                        );
+                      },
+                    ),
+
+                    // Service packages
+                    BlocBuilder<ServicesManagementCubit,
+                        ServicesManagementState>(
+                      buildWhen: (
+                        ServicesManagementState previous,
+                        ServicesManagementState current,
+                      ) =>
+                          previous.selectedServicePackages !=
+                          current.selectedServicePackages,
+                      builder: (
+                        BuildContext context,
+                        ServicesManagementState state,
+                      ) {
+                        final List<ServicesPackage> servicesPackages =
+                            state.selectedServicePackages;
+                        return servicesPackages.isEmpty &&
+                                !state.moduleStatus.isLoading
+                            ? Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 12.0,
+                                ),
+                                child: Column(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: <Widget>[
+                                    Text(
+                                      LocaleKeys.empty_service_package_message
+                                          .tr(),
+                                      style: textTheme.bodyLarge?.copyWith(
+                                        color: kGrayColor500,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              )
+                            : Column(
+                                children: <Widget>[
+                                  // Services packages list title
+                                  Padding(
+                                    padding: const EdgeInsets.fromLTRB(
+                                      12,
+                                      20,
+                                      12,
+                                      12,
+                                    ),
+                                    child: Row(
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.spaceBetween,
+                                      children: <Widget>[
+                                        Text(
+                                          LocaleKeys.services_packages.tr(),
+                                          style: textTheme.titleMedium,
+                                        ),
+
+                                        // Services count
+                                        Text(
+                                          '(${servicesPackages.length})',
+                                          style: textTheme.titleSmall?.copyWith(
+                                            color: kDarkWhiteColor500,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+
+                                  // Services packages list
+                                  Flexible(
+                                    child: state.moduleStatus.isLoading
+                                        ? loadingWidget
+                                        : ReorderableListView(
+                                            key: serviceGroupGridKey,
+                                            padding: const EdgeInsets.only(
+                                              bottom: 120,
+                                            ),
+                                            scrollController:
+                                                servicesGroupsController,
+                                            physics:
+                                                const BouncingScrollPhysics(),
+                                            shrinkWrap: true,
+                                            dragStartBehavior:
+                                                DragStartBehavior.start,
+                                            // padding: listPadding,
+                                            buildDefaultDragHandles: false,
+                                            proxyDecorator: proxyDecorator,
+                                            onReorder: context
+                                                .read<ServicesManagementCubit>()
+                                                .onReorderServicesPackages,
+                                            children: servicesPackages
+                                                .map(
+                                                  (
+                                                    ServicesPackage
+                                                        servicePackage,
+                                                  ) =>
+                                                      Row(
+                                                    key: ValueKey<String>(
+                                                      servicePackage.id,
+                                                    ),
+                                                    children: <Widget>[
+                                                      if (userPreferences
+                                                              .servicesOrderOption ==
+                                                          ServicesOrderOption
+                                                              .custom)
+                                                        reorderLines(
+                                                          servicesPackages
+                                                              .indexOf(
+                                                            servicePackage,
+                                                          ),
+                                                        ),
+                                                      Flexible(
+                                                        child: CustomListTile(
+                                                          selectable: false,
+                                                          padding: cardPadding,
+                                                          elevation: 0,
+                                                          title: ConstrainedBox(
+                                                            constraints:
+                                                                titleConstraints,
+                                                            child: Text(
+                                                              servicePackage
+                                                                  .name
+                                                                  .tr(),
+                                                              textAlign:
+                                                                  TextAlign
+                                                                      .start,
+                                                              softWrap: true,
+                                                              overflow:
+                                                                  TextOverflow
+                                                                      .ellipsis,
+                                                              maxLines: 2,
+                                                              style: textTheme
+                                                                  .titleMedium,
+                                                            ),
+                                                          ),
+                                                          subTitle1: Text(
+                                                            '${servicePackage.price.toCurrency} ${LocaleKeys.sar.tr()}',
+                                                            style: textTheme
+                                                                .titleMedium
+                                                                ?.copyWith(
+                                                              color:
+                                                                  kDarkWhiteColor400,
+                                                              fontWeight:
+                                                                  FontWeight
+                                                                      .w400,
+                                                            ),
+                                                          ),
+                                                          trailing:
+                                                              isUserSpecialist
+                                                                  ? null
+                                                                  : Switch(
+                                                                      value: servicePackage
+                                                                          .isActive,
+                                                                      onChanged: (
+                                                                        bool
+                                                                            value,
+                                                                      ) =>
+                                                                          context.read<ServicesManagementCubit>().setServicePackageStatus(
+                                                                                servicePackage,
+                                                                                value,
+                                                                              ),
+                                                                    ),
+                                                          onPress: () {
+                                                            if (!isUserSpecialist) {
+                                                              appRouter
+                                                                  .push<
+                                                                      ServicesPackage>(
+                                                                ServicesPackageEditingRoute(
+                                                                  availableServices:
+                                                                      state
+                                                                          .selectedServices,
+                                                                  servicesPackage:
+                                                                      servicePackage,
+                                                                ),
+                                                              )
+                                                                  .then(
+                                                                (
+                                                                  ServicesPackage?
+                                                                      value,
+                                                                ) {
+                                                                  if (value !=
+                                                                      null) {
+                                                                    context
+                                                                        .read<
+                                                                            ServicesManagementCubit>()
+                                                                        .updateServicePackage(
+                                                                          value,
+                                                                        );
+                                                                  }
+                                                                },
+                                                              );
+                                                            }
+                                                          },
+                                                          leadingHeight: 80,
+                                                          image:
+                                                              kServicePlaceholder
+                                                                  .image,
+                                                        ),
+                                                      ),
+                                                    ],
+                                                  ),
+                                                )
+                                                .toList(),
+                                          ),
+                                  ),
+                                ],
+                              );
+                      },
+                    ),
+                  ],
+                ),
+
+                // Add service button
+                Container(
+                  margin: const EdgeInsets.all(12),
+                  alignment: Alignment.bottomCenter,
+                  child: BlocBuilder<ServicesManagementCubit,
+                      ServicesManagementState>(
+                    buildWhen: (
+                      ServicesManagementState previous,
+                      ServicesManagementState current,
+                    ) =>
+                        previous.tabIndex != current.tabIndex,
+                    builder: (
+                      BuildContext context,
+                      ServicesManagementState state,
+                    ) {
+                      final bool isServicesTab = state.tabIndex == 0;
+                      return ElevatedButton(
+                        onPressed: () async => isServicesTab
+                            ? appRouter
+                                .push<Service?>(
+                                ServiceEditingRoute(
+                                  availableServiceTypes: state.serviceTypes,
+                                ),
+                              )
+                                .then((value) {
+                                if (value != null) {
+                                  context
+                                      .read<ServicesManagementCubit>()
+                                      .addNewService(value);
+                                }
+                              })
+                            : appRouter
+                                .push<ServicesPackage?>(
+                                ServicesPackageEditingRoute(
+                                  availableServices: state.selectedServices,
+                                ),
+                              )
+                                .then((value) {
+                                if (value != null) {
+                                  context
+                                      .read<ServicesManagementCubit>()
+                                      .addNewServicePackage(value);
+                                }
+                              }),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 8,
+                          ),
+                          child: Text(
+                            isServicesTab
+                                ? LocaleKeys.add_new_service.tr()
+                                : LocaleKeys.add_new_services_package.tr(),
+                            style: textTheme.titleMedium?.copyWith(
+                              color: kWhiteColor,
                             ),
                           ),
-                        ],
-                      ),
+                        ),
+                      );
+                    },
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),

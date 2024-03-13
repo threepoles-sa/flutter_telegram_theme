@@ -63,7 +63,7 @@ class ServiceListTile extends StatelessWidget {
 
             // Service name
             Text(
-              service.name.tr(),
+              service.name,
               style: textTheme.bodyLarge,
             ),
           ],

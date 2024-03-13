@@ -29,6 +29,7 @@ class ServicesRepository extends AbstractRepository {
               'name': service.name,
               'price': service.price,
               'avg_time': service.time,
+              'status': 'active',
               'desc': 'desc',
             }),
           )
@@ -79,6 +80,11 @@ class ServicesRepository extends AbstractRepository {
         await addServicesToPackage(
           servicesIds: servicePackage.servicesIds,
           servicesPackageId: response['data']['id'],
+        ).then(
+          (Either<ApiException, void> value) => value.fold(
+            (ApiException l) => null,
+            (void r) => null,
+          ),
         );
 
         return Right<ApiException, String>(response['data']['id']);
@@ -182,7 +188,14 @@ class ServicesRepository extends AbstractRepository {
       final Map<String, dynamic> response = await apiBaseHelper
           .put(
             endpoint: '$servicesEndpoint/${service.id}',
-            body: service.toMap(),
+            queryParameters: <String, dynamic>{'_method': 'PUT'},
+            body: FormData.fromMap(<String, dynamic>{
+              'name': service.name,
+              'price': service.price,
+              'avg_time': service.time,
+              'status': service.isActive ? 'active' : 'inactive',
+              'desc': 'desc',
+            }),
           )
           .then(
             (Response<Map<String, dynamic>> value) =>
@@ -366,8 +379,9 @@ class ServicesRepository extends AbstractRepository {
     try {
       final Map<String, dynamic> response = await apiBaseHelper
           .post(
-            endpoint: '$servicesPackageEndpoint/$servicesPackageId',
-            body: jsonEncode(<String, List<String>>{
+            endpoint: servicesPackageEndpoint,
+            body: jsonEncode(<String, dynamic>{
+              'packageId': servicesPackageId,
               'serviceIds': servicesIds,
             }),
           )
