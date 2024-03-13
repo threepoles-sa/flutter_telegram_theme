@@ -16,6 +16,7 @@ final class Endpoints {
   static const String contract = '/salon_contracts';
   static const String incentive = '/bouns';
   static const String users = '/users';
+  static const String upgradeUser = '$users/upgrade';
   static const String subscription = '/subscription';
   static const String subscriptionDiscount = '/subscription_discount';
   static const String storage = '/storage';

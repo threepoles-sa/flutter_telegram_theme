@@ -17,7 +17,10 @@ class SpecialistEditingState extends Equatable {
   /// Is supervisor.
   final bool isSupervisor;
 
+  final User? specialist;
+
   const SpecialistEditingState({
+    this.specialist,
     this.requestStatus = RequestStatus.initial,
     this.image,
     this.commercialRegister,
@@ -28,6 +31,7 @@ class SpecialistEditingState extends Equatable {
   });
 
   SpecialistEditingState copyWith({
+    User? specialist,
     RequestStatus? requestStatus,
     image,
     commercialRegister,
@@ -40,6 +44,7 @@ class SpecialistEditingState extends Equatable {
     String? national,
   }) =>
       SpecialistEditingState(
+        specialist: specialist ?? this.specialist,
         requestStatus: requestStatus ?? this.requestStatus,
         image: image ?? this.image,
         commercialRegister: clearCommercialRegister ? null : commercialRegister,
@@ -53,6 +58,7 @@ class SpecialistEditingState extends Equatable {
 
   @override
   List<Object?> get props => <Object?>[
+        specialist,
         requestStatus,
         image,
         commercialRegister,

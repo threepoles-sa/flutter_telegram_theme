@@ -61,7 +61,7 @@ class User with _$User {
     return User(
       id: map['id'].toString(),
       role: UserRole.from(userAttributes['role']),
-      isActivated: userAttributes['is_activated'] ?? true,
+      isActivated: userAttributes['status'] == 'active',
       name: userAttributes['name'],
       phoneNumber: userAttributes['phone'],
       imgUrl: userAttributes['image_url'],

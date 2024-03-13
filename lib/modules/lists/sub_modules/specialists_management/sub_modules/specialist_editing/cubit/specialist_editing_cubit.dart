@@ -22,12 +22,14 @@ class SpecialistEditingCubit extends Cubit<SpecialistEditingState> {
 
   SpecialistEditingCubit(
     this._userRepository, {
+    User? specialist,
     bool isSupervisor = false,
     String? national,
   }) : super(
           SpecialistEditingState(
-            isSupervisor: isSupervisor,
-            national: national,
+            specialist: specialist,
+            isSupervisor: specialist?.role.isSupervisor ?? false,
+            national: specialist?.nationality,
           ),
         );
 
@@ -148,15 +150,19 @@ class SpecialistEditingCubit extends Cubit<SpecialistEditingState> {
             userId: specialist.id ?? '',
           )
           .then(
-            (Either<ApiException, void> value) => value.fold(
+            (Either<ApiException, User> value) => value.fold(
               (ApiException l) {
                 emit(state.copyWith(requestStatus: RequestStatus.failure));
                 context.showErrorSnackBar(message: l.message);
               },
-              (r) async {
-                // Back to the previous screen
-                emit(state.copyWith(requestStatus: RequestStatus.success));
-                await context.appRouter.pop<User>(specialist);
+              (User user) async {
+                emit(
+                  state.copyWith(
+                    requestStatus: RequestStatus.success,
+                    specialist: user,
+                  ),
+                );
+                // await context.appRouter.pop<User>(specialist);
               },
             ),
           );
@@ -179,13 +185,13 @@ class SpecialistEditingCubit extends Cubit<SpecialistEditingState> {
             image: await image?.createMultipartFile(),
           )
           .then(
-            (Either<ApiException, void> value) => value.fold(
+            (Either<ApiException, User> value) => value.fold(
               (ApiException l) {
                 emit(state.copyWith(requestStatus: RequestStatus.failure));
                 context.showErrorSnackBar(message: l.message);
                 return null;
               },
-              (r) async {
+              (User user) async {
                 // Update setup data
                 if (GetIt.I.isRegistered<SetupSalonHelper>()) {
                   GetIt.I<SetupSalonHelper>()
@@ -198,7 +204,12 @@ class SpecialistEditingCubit extends Cubit<SpecialistEditingState> {
                   );
                 }
 
-                emit(state.copyWith(requestStatus: RequestStatus.success));
+                emit(
+                  state.copyWith(
+                    requestStatus: RequestStatus.success,
+                    specialist: user,
+                  ),
+                );
                 return specialist;
               },
             ),

@@ -1,8 +1,8 @@
 import 'package:auto_route/auto_route.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:dartz/dartz.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter/cupertino.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:salon_template/constants/app_strings.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/extensions/contract_list_x.dart';
@@ -76,7 +76,7 @@ class NewContractCubit extends Cubit<NewContractState> {
             ),
         ],
       ).then(
-        (Either<ApiException, String> result) {
+        (Either<ApiException, List<Contract>> result) {
           result.fold(
             (ApiException e) {
               emit(state.copyWith(requestStatus: RequestStatus.failure));
@@ -84,9 +84,9 @@ class NewContractCubit extends Cubit<NewContractState> {
                 message: e.message,
               );
             },
-            (String id) {
+            (List<Contract> newContracts) async {
               emit(state.copyWith(requestStatus: RequestStatus.success));
-              context.router.pop();
+              await context.router.pop<List<Contract>>();
             },
           );
         },

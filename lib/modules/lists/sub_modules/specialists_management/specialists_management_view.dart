@@ -16,6 +16,7 @@ import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/models/user.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
+import 'package:salon_template/global.dart';
 import 'package:salon_template/modules/lists/sub_modules/specialists_management/cubit/specialists_management_cubit.dart';
 import 'package:salon_template/routes/app_router.dart';
 import 'package:salon_template/widgets/CustomListTile.dart';
@@ -101,6 +102,7 @@ class SpecialistsManagementView extends StatelessWidget {
                             SpecialistsManagementState previous,
                             SpecialistsManagementState current,
                           ) =>
+                              previous.moduleStatus != current.moduleStatus ||
                               previous.specialists != current.specialists,
                           builder: (
                             BuildContext context,
@@ -173,12 +175,11 @@ class SpecialistsManagementView extends StatelessWidget {
                                               kSliverChildBuilderDelegateOptionsRGL,
                                           verticalGridMargin:
                                               kVerticalGridMargin,
-                                          horizontalGridMargin:
-                                              kHorizontalGridSpacingRGL,
+                                          horizontalGridMargin: 5,
                                           children: List<Widget>.generate(
                                             10,
                                             (int i) => CustomListTile(
-                                              leadingHeight: 70,
+                                              leadingHeight: 80,
                                               selectable: false,
                                               padding: EdgeInsets.zero,
                                               leading: Shimmer.fromColors(
@@ -243,7 +244,7 @@ class SpecialistsManagementView extends StatelessWidget {
                                           minItemWidth: kMinItemWidthRGL,
                                           maxItemsPerRow: kMaxItemsPerRowRGL,
                                           verticalGridSpacing:
-                                              kVerticalGridSpacingRGL,
+                                              kVerticalGridSpacingRGL + 10,
                                           sliverChildBuilderDelegateOptions:
                                               kSliverChildBuilderDelegateOptionsRGL,
                                           verticalGridMargin:
@@ -296,9 +297,10 @@ class SpecialistsManagementView extends StatelessWidget {
                                                   fontWeight: FontWeight.w400,
                                                 ),
                                               ),
-                                              trailing: currentUser.role
-                                                          .isSupervisor ||
-                                                      !currentUser.role.isSpecialist
+                                              trailing: currentUser
+                                                          .role.isSupervisor ||
+                                                      !currentUser
+                                                          .role.isSpecialist
                                                   ? Switch(
                                                       value: specialist
                                                           .isActivated,
@@ -325,7 +327,11 @@ class SpecialistsManagementView extends StatelessWidget {
                                                     ),
                                                   )
                                                   .then(
-                                                    (User? value) => value ==
+                                                    (User? value) {
+                                                      logger.i(
+                                                        'SpecialistDetailsRoute value: $value',
+                                                      );
+                                                      value ==
                                                             null
                                                         ? null
                                                         : context
@@ -333,11 +339,17 @@ class SpecialistsManagementView extends StatelessWidget {
                                                                 SpecialistsManagementCubit>()
                                                             .updateSpecialist(
                                                               value,
-                                                            ),
+                                                            );
+                                                    },
                                                   ),
                                             );
                                           }),
                                         ),
+                                  const SliverToBoxAdapter(
+                                    child: SizedBox(
+                                      height: 70,
+                                    ),
+                                  ),
                                 ],
                               ),
                             ),

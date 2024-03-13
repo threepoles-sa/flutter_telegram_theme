@@ -61,28 +61,56 @@ class SpecialistDetailsCubit extends Cubit<SpecialistDetailsState> {
       ),
     );
 
-    updateUser(specialist).then(
-      (Either<String, void> value) => value.fold(
-        (String l) {
-          context.showErrorSnackBar(message: l);
-          emit(
-            state.copyWith(
-              specialist: state.specialist.copyWith(
-                role:
-                    !isSupervisor ? UserRole.supervisor : UserRole.specialist,
+    isSupervisor
+        ? _userRepository.upgradeToSupervisor(userId: specialist.id ?? '').then(
+              (Either<ApiException, void> value) => value.fold(
+                (ApiException l) {
+                  context.showErrorSnackBar(message: l.message);
+                  // emit(
+                  //   state.copyWith(
+                  //     specialist: state.specialist.copyWith(
+                  //       role: UserRole.specialist,
+                  //     ),
+                  //   ),
+                  // );
+                },
+                (r) => null,
               ),
-            ),
-          );
-        },
-        (r) => null,
-      ),
-    );
+            )
+        : _userRepository
+            .downgradeToSpecialist(userId: specialist.id ?? '')
+            .then(
+              (Either<ApiException, void> value) => value.fold(
+                (ApiException l) {
+                  context.showErrorSnackBar(message: l.message);
+                  emit(
+                    state.copyWith(
+                      specialist: state.specialist.copyWith(
+                        role: UserRole.supervisor,
+                      ),
+                    ),
+                  );
+                },
+                (r) => null,
+              ),
+            );
   }
 
-  void removeIncentive(Incentive incentive) {
-    final List<Incentive> incentives = state.incentives.toList();
-    incentives.remove(incentive);
-    emit(state.copyWith(incentives: incentives));
+  Future<void> removeIncentive(Incentive incentive) async {
+    try {
+      await _userRepository.cancelIncentive(incentive.id ?? '').then(
+            (Either<ApiException, void> value) => value.fold(
+              (ApiException l) => null,
+              (r) {
+                final List<Incentive> incentives = state.incentives.toList();
+                incentives.remove(incentive);
+                emit(state.copyWith(incentives: incentives));
+              },
+            ),
+          );
+    } catch (e) {
+      emit(state.copyWith(moduleStatus: RequestStatus.failure));
+    }
   }
 
   /// Update user data

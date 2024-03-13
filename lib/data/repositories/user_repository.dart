@@ -4,10 +4,8 @@ import 'package:salon_template/data/extensions/response_x.dart';
 import 'package:salon_template/data/models/abstracts/abstract_repository.dart';
 import 'package:salon_template/data/models/contract.dart';
 import 'package:salon_template/data/models/incentive.dart';
-import 'package:salon_template/data/models/place_geometry.dart';
 import 'package:salon_template/data/models/salon.dart';
 import 'package:salon_template/data/models/user.dart';
-import 'package:salon_template/data/models/week_day.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/global.dart';
 
@@ -24,16 +22,19 @@ class UserRepository extends AbstractRepository {
 
   /// Refresh the user token.
   ///
-  Future<Either<ApiException, void>> refreshToken() async {
+  /// Returns the new token.
+  Future<Either<ApiException, String>> refreshToken() async {
     try {
-      await apiBaseHelper.get(
+      final Response<Map<String, dynamic>> response = await apiBaseHelper.get(
         Endpoints.refreshToken,
       );
-      return const Right<ApiException, void>(null);
+      return Right<ApiException, String>(
+        response.data?['data']['attributes']['jwt'],
+      );
     } on ApiException catch (error) {
-      return Left<ApiException, void>(error);
+      return Left<ApiException, String>(error);
     } catch (error) {
-      return Left<ApiException, void>(
+      return Left<ApiException, String>(
         UnknownException(
           message: error.toString(),
           url: Endpoints.refreshToken,
@@ -191,7 +192,7 @@ class UserRepository extends AbstractRepository {
 
       if (response['data'] != null) {
         for (final Map<String, dynamic> item in response['data']) {
-          users.add(User.fromJson(item));
+          users.add(User.fromResponse(item));
         }
       }
       return Right<ApiException, List<User>>(users);
@@ -208,7 +209,7 @@ class UserRepository extends AbstractRepository {
   /// - [user] is the user to be created.
   ///
   /// Returns the id of the user.
-  Future<Either<ApiException, void>> createUser({
+  Future<Either<ApiException, User>> createUser({
     required User user,
     MultipartFile? image,
   }) async {
@@ -229,8 +230,10 @@ class UserRepository extends AbstractRepository {
           )
           .then(
             (Response<Map<String, dynamic>> response) => response.isSuccessful
-                ? const Right<ApiException, void>(null)
-                : Left<ApiException, void>(
+                ? Right<ApiException, User>(
+                    User.fromResponse(response.data ?? <String, dynamic>{}),
+                  )
+                : Left<ApiException, User>(
                     UnknownException(
                       message: response.data?['message'],
                       url: usersEndpoint,
@@ -240,9 +243,9 @@ class UserRepository extends AbstractRepository {
 
       // TODO: Add request to set supervision status
     } on ApiException catch (error) {
-      return Left<ApiException, void>(error);
+      return Left<ApiException, User>(error);
     } catch (error) {
-      return Left<ApiException, void>(
+      return Left<ApiException, User>(
         UnknownException(message: error.toString(), url: usersEndpoint),
       );
     }
@@ -273,7 +276,7 @@ class UserRepository extends AbstractRepository {
               if (name != null) 'name': name,
               if (phoneNumber != null) 'phone': phoneNumber,
               if (email != null) 'email': email,
-              if (isActive != null) 'status': isActive,
+              if (isActive != null) 'status': isActive ? 'active' : 'inactive',
               if (aveTime != null) 'avgTime': aveTime,
 
               // Files
@@ -520,6 +523,46 @@ class UserRepository extends AbstractRepository {
     }
   }
 
+  /// Upgrade user to supervisor.
+  /// - [userId] is the id of the user to be updated.
+  ///
+  Future<Either<ApiException, void>> upgradeToSupervisor({
+    required String userId,
+  }) async {
+    try {
+      await apiBaseHelper.post(
+        endpoint: '${Endpoints.upgradeUser}/$userId',
+      );
+      return const Right<ApiException, void>(null);
+    } on ApiException catch (error) {
+      return Left<ApiException, void>(error);
+    } catch (error) {
+      return Left<ApiException, void>(
+        UnknownException(message: error.toString(), url: usersEndpoint),
+      );
+    }
+  }
+
+  /// Downgrade user to specialist.
+  /// - [userId] is the id of the user to be updated.
+  ///
+  Future<Either<ApiException, void>> downgradeToSpecialist({
+    required String userId,
+  }) async {
+    try {
+      await apiBaseHelper.delete(
+        endpoint: '${Endpoints.upgradeUser}/$userId',
+      );
+      return const Right<ApiException, void>(null);
+    } on ApiException catch (error) {
+      return Left<ApiException, void>(error);
+    } catch (error) {
+      return Left<ApiException, void>(
+        UnknownException(message: error.toString(), url: usersEndpoint),
+      );
+    }
+  }
+
   /*
   * All contracts & incentives methods
   * */
@@ -676,7 +719,7 @@ class UserRepository extends AbstractRepository {
   /// - [contract] is the contract to be created.
   ///
   /// Returns the id of the contract.
-  Future<Either<ApiException, String>> createContract(
+  Future<Either<ApiException, List<Contract>>> createContract(
     List<Contract> contract,
   ) async {
     try {
@@ -692,18 +735,18 @@ class UserRepository extends AbstractRepository {
       );
 
       if (response['data'] != null) {
-        return Right<ApiException, String>(response['data']['id']);
+        return Right<ApiException, List<Contract>>(response['data']['id']);
       }
-      return Left<ApiException, String>(
+      return Left<ApiException, List<Contract>>(
         UnknownException(
           message: response['message'],
           url: contractEndpoint,
         ),
       );
     } on ApiException catch (error) {
-      return Left<ApiException, String>(error);
+      return Left<ApiException, List<Contract>>(error);
     } catch (error) {
-      return Left<ApiException, String>(
+      return Left<ApiException, List<Contract>>(
         UnknownException(message: error.toString(), url: contractEndpoint),
       );
     }
@@ -739,10 +782,7 @@ class UserRepository extends AbstractRepository {
   ) async {
     try {
       await apiBaseHelper.delete(
-        endpoint: incentiveEndpoint,
-        body: <String, dynamic>{
-          'incentive_id': incentiveId,
-        },
+        endpoint: '$incentiveEndpoint/$incentiveId',
       );
 
       return const Right<ApiException, void>(null);

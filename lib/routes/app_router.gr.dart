@@ -260,7 +260,7 @@ abstract class _$AppRouter extends RootStackRouter {
     },
     SpecialistDetailsRoute.name: (routeData) {
       final args = routeData.argsAs<SpecialistDetailsRouteArgs>();
-      return AutoRoutePage<dynamic>(
+      return AutoRoutePage<User?>(
         routeData: routeData,
         child: SpecialistDetailsView(
           specialist: args.specialist,
