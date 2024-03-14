@@ -61,39 +61,26 @@ class SpecialistDetailsCubit extends Cubit<SpecialistDetailsState> {
       ),
     );
 
-    isSupervisor
-        ? _userRepository.upgradeToSupervisor(userId: specialist.id ?? '').then(
-              (Either<ApiException, void> value) => value.fold(
-                (ApiException l) {
-                  context.showErrorSnackBar(message: l.message);
-                  // emit(
-                  //   state.copyWith(
-                  //     specialist: state.specialist.copyWith(
-                  //       role: UserRole.specialist,
-                  //     ),
-                  //   ),
-                  // );
-                },
-                (r) => null,
-              ),
-            )
-        : _userRepository
-            .downgradeToSpecialist(userId: specialist.id ?? '')
-            .then(
-              (Either<ApiException, void> value) => value.fold(
-                (ApiException l) {
-                  context.showErrorSnackBar(message: l.message);
-                  emit(
-                    state.copyWith(
-                      specialist: state.specialist.copyWith(
-                        role: UserRole.supervisor,
-                      ),
-                    ),
-                  );
-                },
-                (r) => null,
-              ),
-            );
+    _userRepository
+        .changeRole(
+          userId: specialist.id ?? '',
+          isUpgrade: isSupervisor,
+        )
+        .then(
+          (Either<ApiException, void> value) => value.fold(
+            (ApiException l) {
+              context.showErrorSnackBar(message: l.message);
+              emit(
+                state.copyWith(
+                  specialist: state.specialist.copyWith(
+                    role: UserRole.specialist,
+                  ),
+                ),
+              );
+            },
+            (r) => null,
+          ),
+        );
   }
 
   Future<void> removeIncentive(Incentive incentive) async {

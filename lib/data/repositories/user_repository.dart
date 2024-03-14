@@ -523,36 +523,19 @@ class UserRepository extends AbstractRepository {
     }
   }
 
-  /// Upgrade user to supervisor.
+  /// Change user role.
   /// - [userId] is the id of the user to be updated.
-  ///
-  Future<Either<ApiException, void>> upgradeToSupervisor({
+  /// - [isUpgrade] is user upgrade to supervisor or downgrade to specialist.
+  Future<Either<ApiException, void>> changeRole({
     required String userId,
+    required bool isUpgrade,
   }) async {
     try {
       await apiBaseHelper.post(
-        endpoint: '${Endpoints.upgradeUser}/$userId',
-      );
-      return const Right<ApiException, void>(null);
-    } on ApiException catch (error) {
-      return Left<ApiException, void>(error);
-    } catch (error) {
-      return Left<ApiException, void>(
-        UnknownException(message: error.toString(), url: usersEndpoint),
-      );
-    }
-  }
-
-  /// Downgrade user to specialist.
-  /// - [userId] is the id of the user to be updated.
-  ///
-  Future<Either<ApiException, void>> downgradeToSpecialist({
-    required String userId,
-  }) async {
-    try {
-      await apiBaseHelper.delete(
-        endpoint: '${Endpoints.upgradeUser}/$userId',
-      );
+          endpoint: '${Endpoints.upgradeUser}/$userId',
+          body: FormData.fromMap(<String, String>{
+            'action': isUpgrade ? 'upgrade' : 'downgrade',
+          }));
       return const Right<ApiException, void>(null);
     } on ApiException catch (error) {
       return Left<ApiException, void>(error);
