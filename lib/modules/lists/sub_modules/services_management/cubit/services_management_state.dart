@@ -3,11 +3,6 @@ part of 'services_management_cubit.dart';
 class ServicesManagementState extends Equatable {
   final int tabIndex;
 
-  final List<String> serviceTypes;
-
-  /// The list of available service types not selected yet.
-  final List<String> availableServiceTypes;
-
   final List<Service> selectedServices;
   final List<ServicesPackage> selectedServicePackages;
 
@@ -15,8 +10,6 @@ class ServicesManagementState extends Equatable {
   final RequestStatus requestStatus;
 
   const ServicesManagementState({
-    required this.serviceTypes,
-    required this.availableServiceTypes,
     required this.selectedServices,
     required this.selectedServicePackages,
     this.requestStatus = RequestStatus.initial,
@@ -35,9 +28,6 @@ class ServicesManagementState extends Equatable {
   }) =>
       ServicesManagementState(
         tabIndex: tabIndex ?? this.tabIndex,
-        serviceTypes: serviceTypes ?? this.serviceTypes,
-        availableServiceTypes:
-            availableServiceTypes ?? this.availableServiceTypes,
         selectedServices: selectedServices ?? this.selectedServices,
         selectedServicePackages:
             selectedServicePackages ?? this.selectedServicePackages,
@@ -48,8 +38,6 @@ class ServicesManagementState extends Equatable {
   @override
   List<Object> get props => <Object>[
         tabIndex,
-        serviceTypes,
-        availableServiceTypes,
         selectedServices,
         selectedServicePackages,
         requestStatus,

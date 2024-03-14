@@ -106,7 +106,7 @@ class ListsView extends StatelessWidget {
       } else if (setupSalonHelper.startServicesSetup) {
         appRouter.pushAll(<PageRouteInfo>[
           const ServicesManagementRoute(),
-          ServiceEditingRoute(availableServiceTypes: const <String>[]),
+          ServiceEditingRoute(),
         ]);
       } else if (setupSalonHelper.startOpeningHoursSetup) {
         appRouter.push(

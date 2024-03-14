@@ -231,11 +231,11 @@ abstract class _$AppRouter extends RootStackRouter {
       );
     },
     ServiceEditingRoute.name: (routeData) {
-      final args = routeData.argsAs<ServiceEditingRouteArgs>();
-      return AutoRoutePage<Service>(
+      final args = routeData.argsAs<ServiceEditingRouteArgs>(
+          orElse: () => const ServiceEditingRouteArgs());
+      return AutoRoutePage<Service?>(
         routeData: routeData,
         child: ServiceEditingView(
-          availableServiceTypes: args.availableServiceTypes,
           key: args.key,
           service: args.service,
         ),
@@ -249,7 +249,7 @@ abstract class _$AppRouter extends RootStackRouter {
     },
     ServicesPackageEditingRoute.name: (routeData) {
       final args = routeData.argsAs<ServicesPackageEditingRouteArgs>();
-      return AutoRoutePage<ServicesPackage>(
+      return AutoRoutePage<ServicesPackage?>(
         routeData: routeData,
         child: ServicesPackageEditingView(
           availableServices: args.availableServices,
@@ -1051,14 +1051,12 @@ class ReservationManagementRoute extends PageRouteInfo<void> {
 /// [ServiceEditingView]
 class ServiceEditingRoute extends PageRouteInfo<ServiceEditingRouteArgs> {
   ServiceEditingRoute({
-    required List<String> availableServiceTypes,
     Key? key,
     Service? service,
     List<PageRouteInfo>? children,
   }) : super(
           ServiceEditingRoute.name,
           args: ServiceEditingRouteArgs(
-            availableServiceTypes: availableServiceTypes,
             key: key,
             service: service,
           ),
@@ -1073,12 +1071,9 @@ class ServiceEditingRoute extends PageRouteInfo<ServiceEditingRouteArgs> {
 
 class ServiceEditingRouteArgs {
   const ServiceEditingRouteArgs({
-    required this.availableServiceTypes,
     this.key,
     this.service,
   });
-
-  final List<String> availableServiceTypes;
 
   final Key? key;
 
@@ -1086,7 +1081,7 @@ class ServiceEditingRouteArgs {
 
   @override
   String toString() {
-    return 'ServiceEditingRouteArgs{availableServiceTypes: $availableServiceTypes, key: $key, service: $service}';
+    return 'ServiceEditingRouteArgs{key: $key, service: $service}';
   }
 }
 

@@ -1,8 +1,8 @@
 import 'package:dartz/dartz.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter/cupertino.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:salon_template/data/models/request_status.dart';
 import 'package:salon_template/data/models/service.dart';
 import 'package:salon_template/data/models/services_package.dart';
@@ -89,6 +89,8 @@ class ServicesPackageEditingCubit extends Cubit<ServicesPackageEditingState> {
   Future<ServicesPackage?> updatePackage({
     required BuildContext context,
     required ServicesPackage servicesPackage,
+    List<String>? newServicesIds,
+    List<String>? removedServicesIds,
   }) async {
     // Validate the form.
     if (state.services == null || state.services!.isEmpty) {
@@ -102,7 +104,14 @@ class ServicesPackageEditingCubit extends Cubit<ServicesPackageEditingState> {
     try {
       emit(state.copyWith(requestStatus: RequestStatus.loading));
       return await _servicesRepository
-          .updateServicesPackage(servicesPackage)
+          .updateServicesPackage(
+            servicesPackageId: servicesPackage.id,
+            name: servicesPackage.name,
+            price: servicesPackage.price,
+            isActive: servicesPackage.isActive,
+            newServicesIds: newServicesIds,
+            removedServicesIds: removedServicesIds,
+          )
           .then(
             (Either<ApiException, void> value) => value.fold(
               (ApiException l) {

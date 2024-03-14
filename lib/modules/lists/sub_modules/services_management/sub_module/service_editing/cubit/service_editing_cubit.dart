@@ -48,6 +48,7 @@ class ServiceEditingCubit extends Cubit<ServiceEditingState> {
   Future<Service?> createService({
     required BuildContext context,
   }) async {
+    emit(state.copyWith(requestStatus: RequestStatus.loading));
     Service newService = Service(
       id: 'id',
       name: state.name ?? '',
@@ -87,32 +88,47 @@ class ServiceEditingCubit extends Cubit<ServiceEditingState> {
   Future<Service?> updateService({
     required BuildContext context,
     required Service service,
-  }) async =>
-      _servicesRepository.updateService(service).then(
-            (Either<ApiException, void> value) => value.fold((ApiException l) {
-              CustomSnackBar.error(
-                context,
-                message: l.message,
+  }) async {
+    emit(state.copyWith(requestStatus: RequestStatus.loading));
+    final Service newService = service.copyWith(
+      name: state.name ?? '',
+      price: state.price ?? 0,
+      isActive: state.isActive,
+    );
+
+    return _servicesRepository
+        .updateService(
+          serviceId: service.id,
+          name: newService.name,
+          price: newService.price,
+          isActive: newService.isActive,
+        )
+        .then(
+          (Either<ApiException, void> value) => value.fold((ApiException l) {
+            CustomSnackBar.error(
+              context,
+              message: l.message,
+            );
+            emit(state.copyWith(requestStatus: RequestStatus.failure));
+            return null;
+          }, (void r) async {
+            if (GetIt.I.isRegistered<SetupSalonHelper>()) {
+              GetIt.I<SetupSalonHelper>().updateServicesSetupStatus(false);
+
+              // Update local data
+              await GetIt.I<AppServices>().updateServicesSetupStatus(
+                isServicesCompleted: true,
+                permanently: true,
               );
-              emit(state.copyWith(requestStatus: RequestStatus.failure));
-              return null;
-            }, (void r) async {
-              if (GetIt.I.isRegistered<SetupSalonHelper>()) {
-                GetIt.I<SetupSalonHelper>().updateServicesSetupStatus(false);
+            }
 
-                // Update local data
-                await GetIt.I<AppServices>().updateServicesSetupStatus(
-                  isServicesCompleted: true,
-                  permanently: true,
-                );
-              }
-
-              CustomSnackBar.successful(
-                context,
-                message: LocaleKeys.successfully_confirmed.tr(),
-              ); // Update setup data
-              emit(state.copyWith(requestStatus: RequestStatus.success));
-              return service;
-            }),
-          );
+            CustomSnackBar.successful(
+              context,
+              message: LocaleKeys.successfully_confirmed.tr(),
+            ); // Update setup data
+            emit(state.copyWith(requestStatus: RequestStatus.success));
+            return newService;
+          }),
+        );
+  }
 }

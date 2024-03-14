@@ -44,12 +44,18 @@ extension ListExtension<T> on List<T> {
 
   /// Check if the list is null or empty.
   bool get isBlank => isBlankList(this);
+
+  /// Check if the list is not null and not empty.
+  bool get isNotBlank => !isBlank;
 }
 
 /// Nullable extension for List
 extension NullableListExtension<T> on List<T>? {
   /// Check if the list is null or empty.
   bool get isBlank => isBlankList(this);
+
+  /// Check if the list is not null and not empty.
+  bool get isNotBlank => !isBlank;
 }
 
 /// Check if the list is null or empty.

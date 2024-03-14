@@ -68,7 +68,7 @@ class ServicesRepository extends AbstractRepository {
       final Map<String, dynamic> response = await apiBaseHelper
           .post(
             endpoint: servicesPackageEndpoint,
-            body: servicePackage.toMap(),
+            body: FormData.fromMap({}),
           )
           .then(
             (Response<Map<String, dynamic>> value) =>
@@ -130,7 +130,7 @@ class ServicesRepository extends AbstractRepository {
 
       if (response['data'] != null) {
         for (final Map<String, dynamic> item in response['data']) {
-          services.add(Service.fromMap(item));
+          services.add(Service.fromResponse(item));
         }
       }
       return Right<ApiException, List<Service>>(services);
@@ -183,18 +183,21 @@ class ServicesRepository extends AbstractRepository {
 
   /// Update service.
   /// - [service] is the service to be updated.
-  Future<Either<ApiException, void>> updateService(Service service) async {
+  Future<Either<ApiException, void>> updateService({
+    required String serviceId,
+    String? name,
+    double? price,
+    bool? isActive,
+  }) async {
     try {
       final Map<String, dynamic> response = await apiBaseHelper
-          .put(
-            endpoint: '$servicesEndpoint/${service.id}',
+          .post(
+            endpoint: '$servicesEndpoint/$serviceId',
             queryParameters: <String, dynamic>{'_method': 'PUT'},
             body: FormData.fromMap(<String, dynamic>{
-              'name': service.name,
-              'price': service.price,
-              'avg_time': service.time,
-              'status': service.isActive ? 'active' : 'inactive',
-              'desc': 'desc',
+              if (name != null) 'name': name,
+              if (price != null) 'price': price,
+              if (isActive != null) 'status': isActive ? 'active' : 'inactive',
             }),
           )
           .then(
@@ -208,7 +211,7 @@ class ServicesRepository extends AbstractRepository {
         return Left<ApiException, void>(
           UnknownException(
             message: response['message'],
-            url: '$servicesEndpoint/${service.id}',
+            url: '$servicesEndpoint/$serviceId',
           ),
         );
       }
@@ -218,22 +221,34 @@ class ServicesRepository extends AbstractRepository {
       return Left<ApiException, void>(
         UnknownException(
           message: error.toString(),
-          url: '$servicesEndpoint/${service.id}',
+          url: '$servicesEndpoint/$serviceId',
         ),
       );
     }
   }
 
   /// Update services package.
-  /// - [servicesPackage] is the services package to be updated.
-  Future<Either<ApiException, void>> updateServicesPackage(
-    ServicesPackage servicesPackage,
-  ) async {
+  /// - [newServicesIds] is the ids of the new services to be added to the package.
+  /// - [removedServicesIds] is the ids of the services to be removed from the package.
+  ///
+  Future<Either<ApiException, void>> updateServicesPackage({
+    required String servicesPackageId,
+    String? name,
+    double? price,
+    bool? isActive,
+    List<String>? newServicesIds,
+    List<String>? removedServicesIds,
+  }) async {
     try {
       final Map<String, dynamic> response = await apiBaseHelper
-          .put(
-            endpoint: '$servicesPackageEndpoint/${servicesPackage.id}',
-            body: servicesPackage.toMap(),
+          .post(
+            endpoint: '$servicesPackageEndpoint/$servicesPackageId',
+            queryParameters: <String, dynamic>{'_method': 'PUT'},
+            body: FormData.fromMap(<String, dynamic>{
+              if (name != null) 'name': name,
+              if (price != null) 'price': price,
+              if (isActive != null) 'status': isActive ? 'active' : 'inactive',
+            }),
           )
           .then(
             (Response<Map<String, dynamic>> value) =>
@@ -241,12 +256,40 @@ class ServicesRepository extends AbstractRepository {
           );
 
       if (response['data'] != null) {
+        // After updating the package, add the new services to the package.
+        // If there are new services to be added.
+        if (newServicesIds != null) {
+          await addServicesToPackage(
+            servicesIds: newServicesIds,
+            servicesPackageId: servicesPackageId,
+          ).then(
+            (Either<ApiException, void> value) => value.fold(
+              (ApiException l) => null,
+              (void r) => null,
+            ),
+          );
+        }
+
+        // After updating the package, remove the services from the package.
+        // If there are services to be removed.
+        if (removedServicesIds != null) {
+          await removeServicesFromPackage(
+            servicesIds: removedServicesIds,
+            servicesPackageId: servicesPackageId,
+          ).then(
+            (Either<ApiException, void> value) => value.fold(
+              (ApiException l) => null,
+              (void r) => null,
+            ),
+          );
+        }
+
         return const Right<ApiException, void>(null);
       } else {
         return Left<ApiException, void>(
           UnknownException(
             message: response['message'],
-            url: '$servicesPackageEndpoint/${servicesPackage.id}',
+            url: '$servicesPackageEndpoint/$servicesPackageId',
           ),
         );
       }
@@ -256,7 +299,7 @@ class ServicesRepository extends AbstractRepository {
       return Left<ApiException, void>(
         UnknownException(
           message: error.toString(),
-          url: '$servicesPackageEndpoint/${servicesPackage.id}',
+          url: '$servicesPackageEndpoint/$servicesPackageId',
         ),
       );
     }
@@ -422,9 +465,10 @@ class ServicesRepository extends AbstractRepository {
     try {
       final Map<String, dynamic> response = await apiBaseHelper
           .post(
-            endpoint: '$servicesPackageEndpoint/$servicesPackageId',
+            endpoint: servicesPackageEndpoint,
             queryParameters: <String, dynamic>{'_method': 'PUT'},
-            body: jsonEncode(<String, List<String>>{
+            body: jsonEncode(<String, dynamic>{
+              'packageId': servicesPackageId,
               'serviceIds': servicesIds,
             }),
           )

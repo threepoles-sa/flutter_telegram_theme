@@ -104,6 +104,22 @@ class ServicesPackage extends AbstractService with EquatableMixin {
         imgUrl: map['img_url'] ?? '',
       );
 
+  factory ServicesPackage.fromResponse(
+    Map<String, dynamic> map,
+  ) =>
+      ServicesPackage(
+        id: map['id'] ?? '',
+        name: map['name'] ?? '',
+        price: map['price'].toDouble() ?? 0.0,
+        isActive: map['enable'] ?? true,
+        deleted: map['deleted'] ?? false,
+        orderCount: map['order_count'] ?? 0,
+        order: map['order'] ?? -1,
+        services:
+            List<Service>.from(map['services']?.map((x) => Service.fromMap(x))),
+        imgUrl: map['img_url'] ?? '',
+      );
+
   @override
   String toString() =>
       'ServicesGroup{id: $id, name: $name, price: $price, enabled: $isActive, deleted: $deleted, orderCount: $orderCount, order: $order, services: $services, imgUrl: $imgUrl}';

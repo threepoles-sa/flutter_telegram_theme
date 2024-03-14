@@ -154,7 +154,7 @@ class UserRepository extends AbstractRepository {
         ///
         ///
         return Right<ApiException, Map<String, dynamic>>(<String, dynamic>{
-          'user': User.fromResponse(response['included'][0]),
+          'user': User.fromResponse((response['included']as List<dynamic>).where((element) => element['type'] == 'users').toList()[0]),
           'salon': Salon.fromResponse(response),
         });
       } else {

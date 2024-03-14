@@ -17,22 +17,23 @@ import 'package:salon_template/data/repositories/services_repository.dart';
 part 'services_management_state.dart';
 
 class ServicesManagementCubit extends Cubit<ServicesManagementState> {
-  final AppServices appServices;
-  final ServicesRepository servicesRepository;
-  final AppSettingsCache appSettingsCache;
+  final AppServices _appServices;
+  final ServicesRepository _servicesRepository;
+  final AppSettingsCache _appSettingsCache;
 
   ServicesManagementCubit({
-    required this.appServices,
-    required this.servicesRepository,
-    required this.appSettingsCache,
+    required AppServices appServices,
+    required ServicesRepository servicesRepository,
+    required AppSettingsCache appSettingsCache,
     required List<String> serviceTypes,
     required List<String> availableServiceTypes,
     required List<Service> selectedServices,
     required List<ServicesPackage> selectedServicePackages,
-  }) : super(
+  })  : _appServices = appServices,
+        _appSettingsCache = appSettingsCache,
+        _servicesRepository = servicesRepository,
+        super(
           ServicesManagementState(
-            serviceTypes: serviceTypes,
-            availableServiceTypes: availableServiceTypes,
             selectedServices: selectedServices,
             selectedServicePackages: selectedServicePackages,
           ),
@@ -40,32 +41,6 @@ class ServicesManagementCubit extends Cubit<ServicesManagementState> {
 
   Future<void> init() async {
     await getAllServices();
-
-    // Create services types list after fetching the services from the server.
-    final List<String> allServicesTypes = state.selectedServices
-        .mapIndexed(
-          (int index, Service service) => service.name,
-        )
-        .toList();
-
-    // Add local service types to the list, if not already added.
-    for (final String serviceTypeKey in AppStrings.servicesTypes) {
-      final String serviceType = serviceTypeKey;
-
-      if (!allServicesTypes.contains(serviceType)) {
-        allServicesTypes.add(serviceType);
-      }
-    }
-
-    // Add service types that not selected yet to the available service types list.
-    final List<String> availableServiceTypes = <String>[];
-    for (final String serviceType in allServicesTypes) {
-      if (!state.serviceTypes.contains(serviceType)) {
-        availableServiceTypes.add(serviceType);
-      }
-    }
-
-    emit(state.copyWith(serviceTypes: allServicesTypes));
   }
 
   Future<void> getAllServices() async {
@@ -75,13 +50,13 @@ class ServicesManagementCubit extends Cubit<ServicesManagementState> {
       List<Service> services = <Service>[];
       List<ServicesPackage> servicesPackages = <ServicesPackage>[];
 
-      await servicesRepository.getAllServices().then(
+      await _servicesRepository.getAllServices().then(
             (Either<ApiException, List<Service>> value) => value.fold(
               (ApiException l) => null,
               (List<Service> r) => services = r,
             ),
           );
-      await servicesRepository.getAllServicesPackages().then(
+      await _servicesRepository.getAllServicesPackages().then(
             (Either<ApiException, List<ServicesPackage>> value) => value.fold(
               (ApiException l) => null,
               (List<ServicesPackage> r) => servicesPackages = r,
@@ -104,27 +79,47 @@ class ServicesManagementCubit extends Cubit<ServicesManagementState> {
 
   void setServiceStatus(Service service, bool isActive) {
     final Service newService = service.copyWith(isActive: isActive);
-    final int serviceIndex = state.selectedServices.indexOf(service);
-    final List<Service> newSelectedServices = state.selectedServices.toList();
-    newSelectedServices
-      ..removeAt(serviceIndex)
-      ..insert(serviceIndex, newService);
 
-    emit(state.copyWith(selectedServices: newSelectedServices));
+    // Update the state
+    updateService(newService);
+
+    _servicesRepository
+        .updateService(
+          serviceId: service.id,
+          isActive: isActive,
+        )
+        .then(
+          (Either<ApiException, void> value) => value.fold(
+            (ApiException l) {
+              // Revert the change
+              updateService(service);
+            },
+            (r) => null,
+          ),
+        );
   }
 
   void setServicePackageStatus(ServicesPackage servicePackage, bool isActive) {
     final ServicesPackage newServicePackage =
         servicePackage.copyWith(isActive: isActive);
-    final int servicePackageIndex =
-        state.selectedServicePackages.indexOf(servicePackage);
-    final List<ServicesPackage> newSelectedServicePackages =
-        state.selectedServicePackages.toList();
-    newSelectedServicePackages
-      ..removeAt(servicePackageIndex)
-      ..insert(servicePackageIndex, newServicePackage);
 
-    emit(state.copyWith(selectedServicePackages: newSelectedServicePackages));
+    // Update the state
+    updateServicePackage(newServicePackage);
+
+    _servicesRepository
+        .updateServicesPackage(
+          servicesPackageId: servicePackage.id,
+          isActive: isActive,
+        )
+        .then(
+          (Either<ApiException, void> value) => value.fold(
+            (ApiException l) {
+              // Revert the change
+              updateServicePackage(servicePackage);
+            },
+            (r) => null,
+          ),
+        );
   }
 
   Future<void> onReorderServices(int oldIndex, int newIndex) async {
@@ -135,16 +130,16 @@ class ServicesManagementCubit extends Cubit<ServicesManagementState> {
     final Service service = newSelectedServices.removeAt(oldIndex);
     newSelectedServices.insert(index, service);
 
-    final UserPreferences newAppSettings = appServices.userPreferences
+    final UserPreferences newAppSettings = _appServices.userPreferences
         .copyWith(serviceOrder: newSelectedServices.getOrderMap());
 
     emit(state.copyWith(selectedServices: newSelectedServices));
 
     // Update current app settings
-    appServices.userPreferences = newAppSettings;
+    _appServices.userPreferences = newAppSettings;
 
     // Save new setting to cache
-    await appSettingsCache.putUserPreferences(newAppSettings);
+    await _appSettingsCache.putUserPreferences(newAppSettings);
 
     // Save new arrangement in the Firestore if the user is the owner
     // if (!isUserSpecialist) {
@@ -162,17 +157,18 @@ class ServicesManagementCubit extends Cubit<ServicesManagementState> {
         newSelectedServicePackages.removeAt(oldIndex);
     newSelectedServicePackages.insert(index, servicePackage);
 
-    final UserPreferences newAppSettings = appServices.userPreferences.copyWith(
+    final UserPreferences newAppSettings =
+        _appServices.userPreferences.copyWith(
       servicePackageOrder: newSelectedServicePackages.getOrderMap(),
     );
 
     emit(state.copyWith(selectedServicePackages: newSelectedServicePackages));
 
     // Update current app settings
-    appServices.userPreferences = newAppSettings;
+    _appServices.userPreferences = newAppSettings;
 
     // Save new setting to cache
-    await appSettingsCache.putUserPreferences(newAppSettings);
+    await _appSettingsCache.putUserPreferences(newAppSettings);
 
     // Save new arrangement in the Firestore if the user is the owner
     // if (!isUserSpecialist) {
@@ -207,8 +203,9 @@ class ServicesManagementCubit extends Cubit<ServicesManagementState> {
   }
 
   void updateServicePackage(ServicesPackage servicePackage) {
-    final int servicePackageIndex = state.selectedServicePackages
-        .indexWhere((ServicesPackage element) => element.id == servicePackage.id);
+    final int servicePackageIndex = state.selectedServicePackages.indexWhere(
+      (ServicesPackage element) => element.id == servicePackage.id,
+    );
     final List<ServicesPackage> newSelectedServicePackages =
         state.selectedServicePackages.toList();
     newSelectedServicePackages

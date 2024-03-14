@@ -37,11 +37,15 @@ class ServicesPackageEditingView extends StatelessWidget {
   final bool isNewServicesPackage;
   final List<Service> availableServices;
 
-  const ServicesPackageEditingView({
+  /// Old package's services' ids.
+  final List<String>? oldServices;
+
+  ServicesPackageEditingView({
     required this.availableServices,
     super.key,
     this.servicesPackage,
-  }) : isNewServicesPackage = servicesPackage == null;
+  })  : isNewServicesPackage = servicesPackage == null,
+        oldServices = servicesPackage?.services.getIds;
 
   Future<void> openServicesPicker({
     required BuildContext context,
@@ -731,6 +735,14 @@ class ServicesPackageEditingView extends StatelessWidget {
                                     .read<ServicesPackageEditingCubit>()
                                     .updatePackage(
                                       context: context,
+                                      newServicesIds:
+                                          state.services?.getIds.getDifference(
+                                        oldServices ?? <String>[],
+                                      ),
+                                      removedServicesIds:
+                                          oldServices?.getDifference(
+                                        state.services?.getIds ?? <String>[],
+                                      ),
                                       servicesPackage:
                                           servicesPackage!.copyWith(
                                         name: state.name,

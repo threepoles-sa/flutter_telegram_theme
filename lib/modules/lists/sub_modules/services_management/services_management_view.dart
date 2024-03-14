@@ -367,9 +367,6 @@ class _ServicesManagementViewState extends State<ServicesManagementView>
                                                         await appRouter
                                                             .push<Service?>(
                                                           ServiceEditingRoute(
-                                                            availableServiceTypes:
-                                                                state
-                                                                    .availableServiceTypes,
                                                             service: service,
                                                           ),
                                                         )
@@ -631,9 +628,7 @@ class _ServicesManagementViewState extends State<ServicesManagementView>
                         onPressed: () async => isServicesTab
                             ? appRouter
                                 .push<Service?>(
-                                ServiceEditingRoute(
-                                  availableServiceTypes: state.serviceTypes,
-                                ),
+                                ServiceEditingRoute(),
                               )
                                 .then((value) {
                                 if (value != null) {
