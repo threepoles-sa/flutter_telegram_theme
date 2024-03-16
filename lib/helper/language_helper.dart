@@ -1,5 +1,6 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:geocoding/geocoding.dart';
 import 'package:get_it/get_it.dart';
 import 'package:hijri/hijri_calendar.dart';
 import 'package:salon_template/constants/app_constants.dart';
@@ -42,6 +43,8 @@ abstract class LanguageHelper {
         appServices.userPreferences.copyWith(language: languageCode),
       );
     }
+
+    // await setLocaleIdentifier(languageCode);
 
     // Update language in app services
     await AppNotificationsServices.setLanguage(

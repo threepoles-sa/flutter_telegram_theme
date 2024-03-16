@@ -223,21 +223,24 @@ class PlacePickerView extends StatelessWidget {
                         padding: const EdgeInsets.all(8.0),
                         child: ElevatedButton(
                           onPressed: () async {
-                            final Placemark placemarkAr =
-                                await placemarkFromCoordinates(
-                              pickResult.geometry?.location.lat ?? 0,
-                              pickResult.geometry?.location.lng ?? 0,
-                              localeIdentifier: 'ar',
-                            ).then((List<Placemark> value) => value.first);
-
+                            await setLocaleIdentifier('en_US');
                             final Placemark placemarkEn =
                                 await placemarkFromCoordinates(
                               pickResult.geometry?.location.lat ?? 0,
                               pickResult.geometry?.location.lng ?? 0,
-                              localeIdentifier: 'en',
                             ).then((List<Placemark> value) => value.first);
 
-                            await context.appRouter.pop(<String, dynamic>{
+                            await setLocaleIdentifier('ar_SA');
+                            final Placemark placemarkAr =
+                                await placemarkFromCoordinates(
+                              pickResult.geometry?.location.lat ?? 0,
+                              pickResult.geometry?.location.lng ?? 0,
+                            ).then((List<Placemark> value) => value.first);
+
+                            if (!context.mounted) {
+                              return;
+                            }
+                            await context.appRouter.maybePop(<String, dynamic>{
                               'opening_hours': pickedWeekDays,
                               'placemark':
                                   isCurrentLocaleAr ? placemarkAr : placemarkEn,

@@ -91,8 +91,11 @@ class LocationRepository {
     required double long,
     required double lat,
   }) async {
-    List<Placemark> placemarks =
-        await placemarkFromCoordinates(lat, long, localeIdentifier: 'en');
+    List<Placemark> placemarks = await placemarkFromCoordinates(
+      lat,
+      long,
+      // localeIdentifier: 'en',
+    );
     return placemarks[0].locality!;
   }
 }

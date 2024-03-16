@@ -78,7 +78,7 @@ class PlaceGeometry with _$PlaceGeometry {
     List<Placemark> placemarks = await placemarkFromCoordinates(
       latitude,
       longitude,
-      localeIdentifier: languageCode,
+      // localeIdentifier: languageCode,
     );
     address =
         '${(placemarks)[0].subLocality!}, ${(placemarks)[0].thoroughfare!}, ${(placemarks)[0].subThoroughfare!}';
@@ -90,7 +90,7 @@ class PlaceGeometry with _$PlaceGeometry {
       placemarkFromCoordinates(
         latitude,
         longitude,
-        localeIdentifier: languageCode,
+        // localeIdentifier: languageCode,
       );
 
   Future<void> fillOpeningHoursFromMap({required PickResult pickResult}) async {
