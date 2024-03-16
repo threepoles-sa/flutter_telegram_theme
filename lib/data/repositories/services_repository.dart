@@ -78,7 +78,7 @@ class ServicesRepository extends AbstractRepository {
       if (response['data'] != null) {
         // After creating the package, add the services to the package.
         await addServicesToPackage(
-          servicesIds: servicePackage.servicesIds,
+          servicesIds: servicePackage.getServicesIds,
           servicesPackageId: response['data']['id'],
         ).then(
           (Either<ApiException, void> value) => value.fold(

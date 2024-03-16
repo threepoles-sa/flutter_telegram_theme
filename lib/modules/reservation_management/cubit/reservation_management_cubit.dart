@@ -2,6 +2,8 @@ import 'package:dartz/dartz.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:salon_template/data/extensions/reservation_list_x.dart';
+import 'package:salon_template/data/extensions/services_list_x.dart';
+import 'package:salon_template/data/models/client.dart';
 import 'package:salon_template/data/models/filter_data.dart';
 import 'package:salon_template/data/models/request_status.dart';
 import 'package:salon_template/data/models/reservation.dart';
@@ -10,16 +12,19 @@ import 'package:salon_template/data/models/services_package.dart';
 import 'package:salon_template/data/models/user.dart';
 import 'package:salon_template/data/repositories/error_handler/api_exceptions.dart';
 import 'package:salon_template/data/repositories/reservation_repository.dart';
+import 'package:salon_template/data/repositories/services_repository.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 
 part 'reservation_management_state.dart';
 
 class ReservationManagementCubit extends Cubit<ReservationManagementState> {
   final ReservationRepository _reservationRepository;
+  final ServicesRepository _servicesRepository;
   final UserRepository _userRepository;
 
   ReservationManagementCubit(
     this._reservationRepository,
+    this._servicesRepository,
     this._userRepository,
   ) : super(
           const ReservationManagementState(
@@ -33,453 +38,50 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
         requestStatus: RequestStatus.loading,
       ),
     );
-    await Future<void>.delayed(const Duration(seconds: 2));
 
-    // final List<Reservation> list = <Reservation>[
-    //   Reservation(
-    //     id: '1',
-    //     reservationId: '1',
-    //     specialistId: '1',
-    //     closingCause: 'closingCause',
-    //     totalPriceCredit: 10,
-    //     totalPriceCash: 10,
-    //     totalPrice: 01,
-    //     actualPrice: 01,
-    //     discount: 1,
-    //     totalTax: 1,
-    //     tax: 1,
-    //     startTime: DateTime(
-    //       2020,
-    //       10,
-    //       10,
-    //       10,
-    //       10,
-    //     ),
-    //     finishTime: DateTime.now(),
-    //     date: DateTime.now(),
-    //     active: true,
-    //     isAccepted: false,
-    //     isDeleted: false,
-    //     servicesIds: <Service>[
-    //       Service(
-    //         id: '1',
-    //         name: 'خدمة',
-    //         price: 10,
-    //         orderCount: 1,
-    //       ),
-    //       Service(
-    //         id: '2',
-    //         name: 'خدمة1',
-    //         price: 10,
-    //         orderCount: 1,
-    //       ),
-    //       Service(
-    //         id: '3',
-    //         name: 'خدمة2',
-    //         price: 10,
-    //         orderCount: 1,
-    //       ),
-    //       Service(
-    //         id: '4',
-    //         name: 'خدمة3',
-    //         price: 10,
-    //         orderCount: 1,
-    //       ),
-    //       Service(
-    //         id: '5',
-    //         name: 'خدمة4',
-    //         price: 10,
-    //         orderCount: 1,
-    //       ),
-    //       Service(
-    //         id: '6',
-    //         name: 'خدمة5',
-    //         price: 10,
-    //         orderCount: 1,
-    //       ),
-    //       Service(
-    //         id: '7',
-    //         name: 'خدمة6',
-    //         price: 10,
-    //         orderCount: 1,
-    //       ),
-    //     ],
-    //     servicesPackageIds: <ServicesPackage>[
-    //       ServicesPackage(
-    //         id: '1',
-    //         name: 'باقة1',
-    //         price: 25,
-    //         orderCount: 1,
-    //         services: <Service>[
-    //           Service(
-    //             id: '1',
-    //             name: 'خدمة1',
-    //             price: 10,
-    //             orderCount: 1,
-    //           ),
-    //           Service(
-    //             id: '2',
-    //             name: 'خدمة2',
-    //             price: 10,
-    //             orderCount: 1,
-    //           ),
-    //           Service(
-    //             id: '3',
-    //             name: 'خدمة3',
-    //             price: 10,
-    //             orderCount: 1,
-    //           ),
-    //         ],
-    //       ),
-    //       ServicesPackage(
-    //         id: '2',
-    //         name: 'باقة2',
-    //         price: 25,
-    //         orderCount: 1,
-    //         services: <Service>[
-    //           Service(
-    //             id: '4',
-    //             name: 'خدمة4',
-    //             price: 10,
-    //             orderCount: 1,
-    //           ),
-    //           Service(
-    //             id: '5',
-    //             name: 'خدمة5',
-    //             price: 10,
-    //             orderCount: 1,
-    //           ),
-    //           Service(
-    //             id: '6',
-    //             name: 'خدمة6',
-    //             price: 10,
-    //             orderCount: 1,
-    //           ),
-    //         ],
-    //       ),
-    //       ServicesPackage(
-    //         id: '3',
-    //         name: 'باقة3',
-    //         price: 25,
-    //         orderCount: 1,
-    //         services: <Service>[
-    //           Service(
-    //             id: '1',
-    //             name: 'خدمة1',
-    //             price: 10,
-    //             orderCount: 1,
-    //           ),
-    //           Service(
-    //             id: '2',
-    //             name: 'خدمة2',
-    //             price: 10,
-    //             orderCount: 1,
-    //           ),
-    //           Service(
-    //             id: '3',
-    //             name: 'خدمة3',
-    //             price: 10,
-    //             orderCount: 1,
-    //           ),
-    //         ],
-    //       ),
-    //       ServicesPackage(
-    //         id: '4',
-    //         name: 'باقة4',
-    //         price: 25,
-    //         orderCount: 1,
-    //         services: <Service>[
-    //           Service(
-    //             id: '4',
-    //             name: 'خدمة4',
-    //             price: 10,
-    //             orderCount: 1,
-    //           ),
-    //           Service(
-    //             id: '5',
-    //             name: 'خدمة5',
-    //             price: 10,
-    //             orderCount: 1,
-    //           ),
-    //           Service(
-    //             id: '6',
-    //             name: 'خدمة6',
-    //             price: 10,
-    //             orderCount: 1,
-    //           ),
-    //         ],
-    //       ),
-    //     ],
-    //     timeCreated: DateTime.now(),
-    //     paymentMethod: 'cash_and_credit',
-    //     createdBy: '1',
-    //   ),
-    //   Reservation(
-    //     timeCreated: DateTime.now(),
-    //     paymentMethod: 'cash',
-    //     createdBy: '1',
-    //     servicesPackageIds: const <ServicesPackage>[],
-    //     id: '2',
-    //     reservationId: '2',
-    //     specialistId: '2',
-    //     closingCause: 'closingCause',
-    //     totalPriceCredit: 10,
-    //     totalPriceCash: 10,
-    //     totalPrice: 01,
-    //     actualPrice: 01,
-    //     discount: 1,
-    //     totalTax: 1,
-    //     tax: 1,
-    //     startTime: DateTime(
-    //       2020,
-    //       10,
-    //       10,
-    //       10,
-    //       10,
-    //     ),
-    //     finishTime: DateTime.now(),
-    //     date: DateTime.now(),
-    //     active: true,
-    //     isAccepted: false,
-    //     isDeleted: false,
-    //     servicesIds: <Service>[
-    //       Service(
-    //         id: '1',
-    //         name: 'خدمة',
-    //         price: 10,
-    //         orderCount: 1,
-    //       ),
-    //       Service(
-    //         id: '2',
-    //         name: 'خدمة1',
-    //         price: 10,
-    //         orderCount: 1,
-    //       ),
-    //       Service(
-    //         id: '3',
-    //         name: 'خدمة2',
-    //         price: 10,
-    //         orderCount: 1,
-    //       ),
-    //       Service(
-    //         id: '4',
-    //         name: 'خدمة3',
-    //         price: 10,
-    //         orderCount: 1,
-    //       ),
-    //       Service(
-    //         id: '5',
-    //         name: 'خدمة4',
-    //         price: 10,
-    //         orderCount: 1,
-    //       ),
-    //       Service(
-    //         id: '6',
-    //         name: 'خدمة5',
-    //         price: 10,
-    //         orderCount: 1,
-    //       ),
-    //     ],
-    //   ),
-    //   Reservation(
-    //     timeCreated: DateTime.now(),
-    //     paymentMethod: 'credit',
-    //     createdBy: '1',
-    //     servicesPackageIds: const <ServicesPackage>[],
-    //     id: '3',
-    //     reservationId: '3',
-    //     specialistId: '3',
-    //     closingCause: 'closingCause',
-    //     totalPriceCredit: 10,
-    //     totalPriceCash: 10,
-    //     totalPrice: 01,
-    //     actualPrice: 01,
-    //     discount: 1,
-    //     totalTax: 1,
-    //     tax: 1,
-    //     startTime: DateTime(
-    //       2020,
-    //       10,
-    //       10,
-    //       10,
-    //       10,
-    //     ),
-    //     finishTime: DateTime.now(),
-    //     date: DateTime.now(),
-    //     active: true,
-    //     isAccepted: false,
-    //     isDeleted: false,
-    //     servicesIds: <Service>[
-    //       Service(
-    //         id: '1',
-    //         name: 'خدمة',
-    //         price: 10,
-    //         orderCount: 1,
-    //       ),
-    //       Service(
-    //         id: '2',
-    //         name: 'خدمة1',
-    //         price: 10,
-    //         orderCount: 1,
-    //       ),
-    //       Service(
-    //         id: '3',
-    //         name: 'خدمة2',
-    //         price: 10,
-    //         orderCount: 1,
-    //       ),
-    //       Service(
-    //         id: '4',
-    //         name: 'خدمة3',
-    //         price: 10,
-    //         orderCount: 1,
-    //       ),
-    //       Service(
-    //         id: '5',
-    //         name: 'خدمة4',
-    //         price: 10,
-    //         orderCount: 1,
-    //       ),
-    //     ],
-    //   ),
-    //   Reservation(
-    //     timeCreated: DateTime.now(),
-    //     paymentMethod: 'cash',
-    //     createdBy: '1',
-    //     servicesPackageIds: const <ServicesPackage>[],
-    //     id: '4',
-    //     reservationId: '4',
-    //     specialistId: '4',
-    //     closingCause: 'closingCause',
-    //     totalPriceCredit: 10,
-    //     totalPriceCash: 10,
-    //     totalPrice: 01,
-    //     actualPrice: 01,
-    //     discount: 0,
-    //     totalTax: 1,
-    //     tax: 1,
-    //     startTime: DateTime(
-    //       2020,
-    //       10,
-    //       10,
-    //       10,
-    //       10,
-    //     ),
-    //     finishTime: DateTime.now(),
-    //     date: DateTime.now(),
-    //     active: true,
-    //     isAccepted: false,
-    //     isDeleted: false,
-    //     servicesIds: <Service>[
-    //       Service(
-    //         id: '1',
-    //         name: 'خدمة',
-    //         price: 10,
-    //         orderCount: 1,
-    //       ),
-    //       Service(
-    //         id: '2',
-    //         name: 'خدمة1',
-    //         price: 10,
-    //         orderCount: 1,
-    //       ),
-    //       Service(
-    //         id: '3',
-    //         name: 'خدمة2',
-    //         price: 10,
-    //         orderCount: 1,
-    //       ),
-    //     ],
-    //   ),
-    //   Reservation(
-    //     timeCreated: DateTime.now(),
-    //     paymentMethod: 'credit',
-    //     createdBy: '1',
-    //     servicesPackageIds: const <ServicesPackage>[],
-    //     id: '5',
-    //     reservationId: '5',
-    //     specialistId: '5',
-    //     closingCause: 'closingCause',
-    //     totalPriceCredit: 10,
-    //     totalPriceCash: 10,
-    //     totalPrice: 01,
-    //     actualPrice: 01,
-    //     discount: 0,
-    //     totalTax: 1,
-    //     tax: 1,
-    //     startTime: DateTime(
-    //       2023,
-    //       10,
-    //       10,
-    //       10,
-    //       10,
-    //     ),
-    //     finishTime: DateTime.now(),
-    //     date: DateTime.now(),
-    //     active: true,
-    //     isAccepted: false,
-    //     isDeleted: false,
-    //     servicesIds: <Service>[
-    //       Service(
-    //         id: '1',
-    //         name: 'خدمة',
-    //         price: 10,
-    //         orderCount: 1,
-    //       ),
-    //       Service(
-    //         id: '2',
-    //         name: 'خدمة1',
-    //         price: 10,
-    //         orderCount: 1,
-    //       ),
-    //     ],
-    //   ),
-    //   Reservation(
-    //     timeCreated: DateTime.now(),
-    //     paymentMethod: 'cash_and_credit',
-    //     createdBy: '1',
-    //     servicesPackageIds: const <ServicesPackage>[],
-    //     id: '6',
-    //     reservationId: '6',
-    //     specialistId: '6',
-    //     closingCause: 'closingCause',
-    //     totalPriceCredit: 10,
-    //     totalPriceCash: 10,
-    //     totalPrice: 01,
-    //     actualPrice: 01,
-    //     discount: 0,
-    //     totalTax: 1,
-    //     tax: 1,
-    //     startTime: DateTime(
-    //       2024,
-    //       10,
-    //       10,
-    //       10,
-    //       10,
-    //     ),
-    //     finishTime: DateTime.now(),
-    //     date: DateTime.now(),
-    //     active: true,
-    //     isAccepted: true,
-    //     isDeleted: false,
-    //     servicesIds: <Service>[
-    //       Service(
-    //         id: '1',
-    //         name: 'خدمة',
-    //         price: 10,
-    //         orderCount: 1,
-    //       ),
-    //     ],
-    //   ),
-    // ];
-    // final List<Reservation> list = <Reservation>[];
+    // Retrieve base data.
+    await Future.wait(<Future<void>>[
+      getSpecialists(),
+      getServices(),
+      getServicesPackages(),
+    ]);
+
+    // Set each service into packages
+    final List<ServicesPackage> updatedPackages = <ServicesPackage>[];
+    for (ServicesPackage package in state.allServicesPackages) {
+      updatedPackages.add(
+        package.copyWith(
+          services: state.allServices.getByIds(package.servicesIds),
+        ),
+      );
+    }
+
     emit(
       state.copyWith(
-        reservations: [],
-        dailyReservations: <Reservation>[].groupIntoDays(),
+        allServicesPackages: updatedPackages,
         requestStatus: RequestStatus.success,
       ),
     );
+
+    // Retrieve reservations.
+    await _reservationRepository
+        .getReservation(reservationFilter: state.filterData)
+        .then(
+          (Either<ApiException, List<Reservation>> value) => value.fold(
+            (ApiException error) {
+              emit(state.copyWith(requestStatus: RequestStatus.failure));
+            },
+            (List<Reservation> value) {
+              emit(
+                state.copyWith(
+                  reservations: value,
+                  dailyReservations: value.groupIntoDays(),
+                  requestStatus: RequestStatus.success,
+                ),
+              );
+            },
+          ),
+        );
   }
 
   /// Retrieve all salon specialists.
@@ -494,6 +96,46 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
               emit(
                 state.copyWith(
                   specialists: value,
+                  requestStatus: RequestStatus.success,
+                ),
+              );
+            },
+          ),
+        );
+  }
+
+  /// Retrieve all services.
+  Future<void> getServices() async {
+    emit(state.copyWith(requestStatus: RequestStatus.loading));
+    await _servicesRepository.getAllServices().then(
+          (Either<ApiException, List<Service>> value) => value.fold(
+            (ApiException error) {
+              emit(state.copyWith(requestStatus: RequestStatus.failure));
+            },
+            (List<Service> value) {
+              emit(
+                state.copyWith(
+                  allServices: value,
+                  requestStatus: RequestStatus.success,
+                ),
+              );
+            },
+          ),
+        );
+  }
+
+  /// Retrieve all services packages.
+  Future<void> getServicesPackages() async {
+    emit(state.copyWith(requestStatus: RequestStatus.loading));
+    await _servicesRepository.getAllServicesPackages().then(
+          (Either<ApiException, List<ServicesPackage>> value) => value.fold(
+            (ApiException error) {
+              emit(state.copyWith(requestStatus: RequestStatus.failure));
+            },
+            (List<ServicesPackage> value) {
+              emit(
+                state.copyWith(
+                  allServicesPackages: value,
                   requestStatus: RequestStatus.success,
                 ),
               );

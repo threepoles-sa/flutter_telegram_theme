@@ -8,12 +8,14 @@ class ReservationManagementState extends Equatable {
   final FilterData filterData;
   final List<Service> allServices;
   final List<ServicesPackage> allServicesPackages;
+  final List<Client> allClients;
 
   const ReservationManagementState({
     this.reservations = const <Reservation>[],
     this.dailyReservations = const <String, List<Reservation>>{},
     this.allServices = const <Service>[],
     this.allServicesPackages = const <ServicesPackage>[],
+    this.allClients = const <Client>[],
     this.requestStatus = RequestStatus.initial,
     this.specialists = const <User>[],
     this.filterData = const FilterData(
@@ -26,6 +28,7 @@ class ReservationManagementState extends Equatable {
     Map<String, List<Reservation>>? dailyReservations,
     List<Service>? allServices,
     List<ServicesPackage>? allServicesPackages,
+    List<Client>? allClients,
     RequestStatus? requestStatus,
     List<User>? specialists,
     FilterData? filterData,
@@ -35,6 +38,7 @@ class ReservationManagementState extends Equatable {
         dailyReservations: dailyReservations ?? this.dailyReservations,
         allServices: allServices ?? this.allServices,
         allServicesPackages: allServicesPackages ?? this.allServicesPackages,
+        allClients: allClients ?? this.allClients,
         requestStatus: requestStatus ?? this.requestStatus,
         specialists: specialists ?? this.specialists,
         filterData: filterData ?? this.filterData,
@@ -46,6 +50,7 @@ class ReservationManagementState extends Equatable {
         dailyReservations,
         allServices,
         allServicesPackages,
+        allClients,
         requestStatus,
         specialists,
         filterData,

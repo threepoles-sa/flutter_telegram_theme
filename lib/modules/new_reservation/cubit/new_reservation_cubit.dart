@@ -47,192 +47,9 @@ class NewReservationCubit extends Cubit<NewReservationState> {
 
   // Update services and packages and specialists
   Future<void> insertSalonData() async {
-    final List<Service> services = <Service>[
-      Service(
-        id: '1',
-        name: 'خدمة',
-        price: 10,
-        orderCount: 1,
-      ),
-      Service(
-        id: '2',
-        name: 'خدمة1',
-        price: 10,
-        orderCount: 1,
-      ),
-      Service(
-        id: '3',
-        name: 'خدمة2',
-        price: 10,
-        orderCount: 1,
-      ),
-      Service(
-        id: '4',
-        name: 'خدمة3',
-        price: 10,
-        orderCount: 1,
-      ),
-      Service(
-        id: '5',
-        name: 'خدمة4',
-        price: 10,
-        orderCount: 1,
-      ),
-      Service(
-        id: '6',
-        name: 'خدمة5',
-        price: 10,
-        orderCount: 1,
-      ),
-      Service(
-        id: '7',
-        name: 'خدمة6',
-        price: 10,
-        orderCount: 1,
-      ),
-    ];
-    final List<ServicesPackage> servicesPackages = <ServicesPackage>[
-      ServicesPackage(
-        id: '1',
-        name: 'باقة1',
-        price: 25,
-        orderCount: 1,
-        services: <Service>[
-          Service(
-            id: '1',
-            name: 'خدمة1',
-            price: 10,
-            orderCount: 1,
-          ),
-          Service(
-            id: '2',
-            name: 'خدمة2',
-            price: 10,
-            orderCount: 1,
-          ),
-          Service(
-            id: '3',
-            name: 'خدمة3',
-            price: 10,
-            orderCount: 1,
-          ),
-        ],
-      ),
-      ServicesPackage(
-        id: '2',
-        name: 'باقة2',
-        price: 25,
-        orderCount: 1,
-        services: <Service>[
-          Service(
-            id: '4',
-            name: 'خدمة4',
-            price: 10,
-            orderCount: 1,
-          ),
-          Service(
-            id: '5',
-            name: 'خدمة5',
-            price: 10,
-            orderCount: 1,
-          ),
-          Service(
-            id: '6',
-            name: 'خدمة6',
-            price: 10,
-            orderCount: 1,
-          ),
-        ],
-      ),
-      ServicesPackage(
-        id: '3',
-        name: 'باقة3',
-        price: 25,
-        orderCount: 1,
-        services: <Service>[
-          Service(
-            id: '1',
-            name: 'خدمة1',
-            price: 10,
-            orderCount: 1,
-          ),
-          Service(
-            id: '2',
-            name: 'خدمة2',
-            price: 10,
-            orderCount: 1,
-          ),
-          Service(
-            id: '3',
-            name: 'خدمة3',
-            price: 10,
-            orderCount: 1,
-          ),
-        ],
-      ),
-      ServicesPackage(
-        id: '4',
-        name: 'باقة4',
-        price: 25,
-        orderCount: 1,
-        services: <Service>[
-          Service(
-            id: '4',
-            name: 'خدمة4',
-            price: 10,
-            orderCount: 1,
-          ),
-          Service(
-            id: '5',
-            name: 'خدمة5',
-            price: 10,
-            orderCount: 1,
-          ),
-          Service(
-            id: '6',
-            name: 'خدمة6',
-            price: 10,
-            orderCount: 1,
-          ),
-        ],
-      ),
-    ];
-    final List<User> specialists = <User>[
-      // Random users
-      const User(
-        id: '1',
-        name: 'User1',
-        phoneNumber: '1234567890',
-        nationality: 'SA',
-      ),
-      const User(
-        id: '2',
-        name: 'User2',
-        phoneNumber: '1234567890',
-        nationality: 'EG',
-      ),
-      const User(
-        id: '3',
-        name: 'User3',
-        phoneNumber: '123456789',
-        nationality: 'EG',
-      ),
-      const User(
-        id: '4',
-        name: 'User4',
-        phoneNumber: '1234567890',
-      ),
-      const User(
-        id: '5',
-        name: 'User5',
-        phoneNumber: '1234567890',
-      ),
-      const User(
-        id: '6',
-        name: 'User6',
-        phoneNumber: '1234567890',
-      ),
-    ];
+    final List<Service> services = <Service>[];
+    final List<ServicesPackage> servicesPackages = <ServicesPackage>[];
+    final List<User> specialists = <User>[];
 
     // Retrieve all the services, packages and specialists
     await Future.wait(<Future<void>>[
@@ -355,31 +172,110 @@ class NewReservationCubit extends Cubit<NewReservationState> {
     );
   }
 
-  Future<void> confirmReservation(
+  Future<Reservation?> createReservation(
     BuildContext context,
     Reservation reservation,
   ) async {
+    Reservation newReservation = reservation;
     emit(state.copyWith(requestStatus: RequestStatus.loading));
-    await _reservationRepository
+    // If there is a client, then create a new client.
+    if (state.isClintDataEnabled) {
+      await _reservationRepository.createClient(state.client!).then(
+            (Either<ApiException, Client> value) => value.fold(
+              (ApiException l) {
+                emit(state.copyWith(requestStatus: RequestStatus.failure));
+                context.showErrorSnackBar(message: l.message);
+              },
+              (Client r) {
+                newReservation = newReservation.copyWith(clientId: r.id);
+              },
+            ),
+          );
+    }
+
+    return _reservationRepository
         .createReservation(
-          reservation: reservation,
+          reservation: newReservation,
         )
         .then(
           (Either<ApiException, String> value) => value.fold(
             (ApiException l) {
               emit(state.copyWith(requestStatus: RequestStatus.failure));
               context.showErrorSnackBar(message: l.message);
+              return null;
             },
             (String r) {
               emit(state.copyWith(requestStatus: RequestStatus.success));
               context.showSuccessSnackBar(
-                message: reservation.status.isActive
+                message: newReservation.status.isActive
                     ? LocaleKeys.reservation_added.tr()
                     : LocaleKeys.reservation_confirmed.tr(),
               );
-              context.appRouter.popUntilRoot();
+              return newReservation.copyWith(id: r);
             },
           ),
+        )
+        .then((Reservation? value) async {
+      // If the reservation is created successfully & the status is completed, then send confirm request to the server.
+      if (newReservation.status.isCompleted) {
+        await _reservationRepository.confirmReservation(value!.id).then(
+              (Either<ApiException, void> value) => value.fold(
+                (ApiException l) {
+                  context.showErrorSnackBar(message: l.message);
+                },
+                (void r) {
+                  context.showSuccessSnackBar(
+                    message: LocaleKeys.reservation_confirmed.tr(),
+                  );
+                },
+              ),
+            );
+      }
+      return value;
+    });
+  }
+
+  Future<Reservation?> updateReservation(
+    BuildContext context,
+    Reservation reservation,
+  ) async {
+    emit(state.copyWith(requestStatus: RequestStatus.loading));
+    return _reservationRepository
+        .updateReservation(reservation)
+        .then(
+          (Either<ApiException, void> value) => value.fold(
+            (ApiException l) {
+              emit(state.copyWith(requestStatus: RequestStatus.failure));
+              context.showErrorSnackBar(message: l.message);
+              return null;
+            },
+            (void r) {
+              emit(state.copyWith(requestStatus: RequestStatus.success));
+              return reservation;
+            },
+          ),
+        )
+        .then((Reservation? value) {
+      // If the reservation is updated successfully & the status is completed, then send confirm request to the server.
+      if (reservation.status.isCompleted) {
+        _reservationRepository.confirmReservation(reservation.id).then(
+              (Either<ApiException, void> value) => value.fold(
+                (ApiException l) {
+                  context.showErrorSnackBar(message: l.message);
+                },
+                (void r) {
+                  context.showSuccessSnackBar(
+                    message: LocaleKeys.reservation_confirmed.tr(),
+                  );
+                },
+              ),
+            );
+      } else {
+        context.showSuccessSnackBar(
+          message: LocaleKeys.updated.tr(),
         );
+      }
+      return value;
+    });
   }
 }

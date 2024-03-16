@@ -45,7 +45,7 @@ import 'package:salon_template/widgets/simple_table_row.dart';
 import 'package:salon_template/widgets/small_specialist_card.dart';
 import 'package:salon_template/widgets/toggle_option.dart';
 
-@RoutePage()
+@RoutePage<Reservation>()
 class NewReservationView extends StatelessWidget {
   final Reservation? reservation;
   final Client? client;
@@ -63,6 +63,7 @@ class NewReservationView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    Reservation? result;
     final TextTheme textTheme = context.textTheme;
     const EdgeInsetsGeometry widgetPadding =
         EdgeInsets.symmetric(vertical: 12, horizontal: 26);
@@ -1622,36 +1623,78 @@ class NewReservationView extends StatelessWidget {
                                       (value) {
                                         final double totalPaid = cash + credit;
                                         return isSubmitReady
-                                            ? context
-                                                .read<NewReservationCubit>()
-                                                .confirmReservation(
-                                                  context,
-                                                  reservation.copyWith(
-                                                    paymentMethod:
-                                                        selectedPaymentMethod
-                                                            .name,
-                                                    totalPriceCash: cash,
-                                                    totalPriceCredit: credit,
-                                                    discount: actualPrice -
-                                                        (cash + credit),
-                                                    totalPrice: totalPaid,
-                                                    totalTax: totalPaid *
-                                                        (salonSettings?.tax ??
-                                                            1),
-                                                    tax:
-                                                        salonSettings?.tax ?? 0,
-                                                  ),
-                                                )
+                                            ? isEdit
+                                                ? context
+                                                    .read<NewReservationCubit>()
+                                                    .updateReservation(
+                                                      context,
+                                                      reservation.copyWith(
+                                                        paymentMethod:
+                                                            selectedPaymentMethod
+                                                                .name,
+                                                        totalPriceCash: cash,
+                                                        totalPriceCredit:
+                                                            credit,
+                                                        discount: actualPrice -
+                                                            (cash + credit),
+                                                        totalPrice: totalPaid,
+                                                        totalTax: totalPaid *
+                                                            (salonSettings
+                                                                    ?.tax ??
+                                                                1),
+                                                        tax: salonSettings
+                                                                ?.tax ??
+                                                            0,
+                                                      ),
+                                                    )
+                                                : context
+                                                    .read<NewReservationCubit>()
+                                                    .createReservation(
+                                                      context,
+                                                      reservation.copyWith(
+                                                        paymentMethod:
+                                                            selectedPaymentMethod
+                                                                .name,
+                                                        totalPriceCash: cash,
+                                                        totalPriceCredit:
+                                                            credit,
+                                                        discount: actualPrice -
+                                                            (cash + credit),
+                                                        totalPrice: totalPaid,
+                                                        totalTax: totalPaid *
+                                                            (salonSettings
+                                                                    ?.tax ??
+                                                                1),
+                                                        tax: salonSettings
+                                                                ?.tax ??
+                                                            0,
+                                                      ),
+                                                    )
+                                                    .then(
+                                                      (Reservation? value) =>
+                                                          result = value,
+                                                    )
                                             : null;
                                       },
                                     );
                                   } else {
-                                    context
-                                        .read<NewReservationCubit>()
-                                        .confirmReservation(
-                                          context,
-                                          reservation,
-                                        );
+                                    isEdit
+                                        ? context
+                                            .read<NewReservationCubit>()
+                                            .updateReservation(
+                                              context,
+                                              reservation,
+                                            )
+                                        : context
+                                            .read<NewReservationCubit>()
+                                            .createReservation(
+                                              context,
+                                              reservation,
+                                            )
+                                            .then(
+                                              (Reservation? value) =>
+                                                  result = value,
+                                            );
                                   }
                                 }
                               },

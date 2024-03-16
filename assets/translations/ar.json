@@ -717,5 +717,6 @@
   "salon_supplies": "مستلزمات الصالون",
   "maintenance": "صيانة",
   "deleting": "جاري الحذف...",
-  "filtering_in_progress": "جاري الفلترة..."
+  "filtering_in_progress": "جاري الفلترة...",
+  "reservation_updated": "تم تحديث الحجز"
 }

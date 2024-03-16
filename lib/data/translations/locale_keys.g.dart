@@ -719,5 +719,7 @@ abstract class  LocaleKeys {
   static const salon_supplies = 'salon_supplies';
   static const maintenance = 'maintenance';
   static const deleting = 'deleting';
+  static const filtering_in_progress = 'filtering_in_progress';
+  static const reservation_updated = 'reservation_updated';
 
 }

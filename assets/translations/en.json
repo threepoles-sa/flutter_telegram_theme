@@ -717,5 +717,6 @@
   "salon_supplies": "Salon supplies",
   "maintenance": "Maintenance",
   "deleting": "Deleting...",
-  "filtering_in_progress": "Filtering in progress..."
+  "filtering_in_progress": "Filtering in progress...",
+  "reservation_updated": "Reservation updated"
 }

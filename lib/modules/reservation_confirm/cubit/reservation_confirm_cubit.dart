@@ -23,7 +23,7 @@ class ReservationConfirmCubit extends Cubit<ReservationConfirmState> {
   /// params:
   /// - [Reservation] reservation.
   ///
-  Future<void> confirmReservation(
+  Future<void> createReservation(
     BuildContext context,
     Reservation reservation,
   ) async {

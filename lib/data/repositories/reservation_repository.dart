@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:salon_template/data/extensions/date_time_x.dart';
+import 'package:salon_template/data/extensions/response_x.dart';
 import 'package:salon_template/data/extensions/services_list_x.dart';
 import 'package:salon_template/data/extensions/services_packages_list_x.dart';
 import 'package:salon_template/data/models/abstracts/abstract_repository.dart';
@@ -15,6 +16,7 @@ class ReservationRepository extends AbstractRepository {
   final String ordersDetach = '${Endpoints.orders}/detach';
   final String ordersAccept = '${Endpoints.orders}/accept';
   final String ordersCancel = '${Endpoints.orders}/cancel';
+  final String ordersConfirm = '${Endpoints.orders}/confirm';
 
   ReservationRepository({
     required super.apiBaseHelper,
@@ -112,6 +114,34 @@ class ReservationRepository extends AbstractRepository {
     }
   }
 
+  /// Update reservation.
+  /// - [reservation] is the reservation to be updated.
+  ///
+  Future<Either<ApiException, void>> updateReservation(
+      Reservation reservation) async {
+    try {
+      await apiBaseHelper.put(
+        endpoint: '$ordersEndpoint/${reservation.id}',
+        body: FormData.fromMap(<String, dynamic>{
+          'amount': reservation.totalPrice,
+          'payment_method': reservation.paymentMethod,
+          'start_time': reservation.startTime.toServerDateFormat,
+          'end_time': reservation.finishTime.toServerDateFormat,
+          'CardPaymentTotal': reservation.totalPriceCredit,
+          'CashPaymentTotal': reservation.totalPriceCash,
+          'status': reservation.status.name,
+        }),
+      );
+      return const Right<ApiException, void>(null);
+    } on ApiException catch (error) {
+      return Left<ApiException, void>(error);
+    } catch (error) {
+      return Left<ApiException, void>(
+        UnknownException(message: error.toString(), url: ordersEndpoint),
+      );
+    }
+  }
+
   /// Add services & packages to the reservation.
   /// - [reservationId] is the id of the reservation.
   /// - [servicesIds] is the list of services ids to be added to the reservation.
@@ -132,28 +162,6 @@ class ReservationRepository extends AbstractRepository {
             'packageIds': servicesPackagesIds,
           },
         ),
-      );
-      return const Right<ApiException, void>(null);
-    } on ApiException catch (error) {
-      return Left<ApiException, void>(error);
-    } catch (error) {
-      return Left<ApiException, void>(
-        UnknownException(message: error.toString(), url: ordersEndpoint),
-      );
-    }
-  }
-
-  /// Accept reservation.
-  /// - [reservationId] is the id of the reservation to be accepted.
-  Future<Either<ApiException, void>> acceptReservation(
-    String reservationId,
-  ) async {
-    try {
-      await apiBaseHelper.put(
-        endpoint: ordersEndpoint,
-        body: <String, dynamic>{
-          'reservation_id': reservationId,
-        },
       );
       return const Right<ApiException, void>(null);
     } on ApiException catch (error) {
@@ -193,18 +201,26 @@ class ReservationRepository extends AbstractRepository {
     String reservationId,
   ) async {
     try {
-      await apiBaseHelper.put(
-        endpoint: ordersEndpoint,
-        body: <String, dynamic>{
-          'reservation_id': reservationId,
-        },
-      );
-      return const Right<ApiException, void>(null);
+      return await apiBaseHelper
+          .post(
+            endpoint: '$ordersConfirm/$reservationId',
+          )
+          .then(
+            (Response<Map<String, dynamic>> value) => value.isSuccessful
+                ? const Right<ApiException, void>(null)
+                : Left<ApiException, void>(
+                    UnknownException(
+                      message: 'Failed to confirm reservation',
+                      url: '$ordersConfirm/$reservationId',
+                    ),
+                  ),
+          );
     } on ApiException catch (error) {
       return Left<ApiException, void>(error);
     } catch (error) {
       return Left<ApiException, void>(
-        UnknownException(message: error.toString(), url: ordersEndpoint),
+        UnknownException(
+            message: error.toString(), url: '$ordersConfirm/$reservationId'),
       );
     }
   }

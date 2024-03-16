@@ -104,4 +104,8 @@ extension ServicesListX on List<Service> {
   ///
   List<Service> getByIds(List<String> ids) =>
       where((Service service) => ids.contains(service.id)).toList();
+
+  /// Get list of services by ids.
+  List<Service> getServicesByIds(List<String> ids) =>
+      where((Service service) => ids.contains(service.id)).toList();
 }

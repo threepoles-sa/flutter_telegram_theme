@@ -718,7 +718,7 @@ class ReservationConfirmView extends StatelessWidget {
                               return isFormValid
                                   ? context
                                       .read<ReservationConfirmCubit>()
-                                      .confirmReservation(
+                                      .createReservation(
                                         context,
                                         reservation.copyWith(
                                           paymentMethod:
@@ -739,7 +739,7 @@ class ReservationConfirmView extends StatelessWidget {
                         } else {
                           context
                               .read<ReservationConfirmCubit>()
-                              .confirmReservation(context, reservation);
+                              .createReservation(context, reservation);
                         }
                       }
                     },

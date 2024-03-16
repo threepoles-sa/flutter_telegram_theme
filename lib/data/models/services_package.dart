@@ -7,6 +7,8 @@ class ServicesPackage extends AbstractService with EquatableMixin {
   /// The list of [Service]s that this [ServicesPackage] contains.
   final List<Service> services;
 
+  final List<String> servicesIds;
+
   ServicesPackage({
     /// The Id of the [ServicesPackage] in the database.
     required super.id,
@@ -25,6 +27,7 @@ class ServicesPackage extends AbstractService with EquatableMixin {
 
     /// The list of [Service]s that this [ServicesPackage] contains.
     required this.services,
+    required this.servicesIds,
 
     /// Whether the [ServicesPackage] is enabled or not for salon's services.
     super.isActive = true,
@@ -45,6 +48,7 @@ class ServicesPackage extends AbstractService with EquatableMixin {
     int? orderCount,
     int? order,
     List<Service>? services,
+    List<String>? servicesIds,
     bool? deleted,
     String? imgUrl,
   }) =>
@@ -57,6 +61,7 @@ class ServicesPackage extends AbstractService with EquatableMixin {
         deleted: deleted ?? this.deleted,
         orderCount: orderCount ?? this.orderCount,
         services: services ?? this.services,
+        servicesIds: servicesIds ?? this.servicesIds,
         order: order ?? this.order,
         imgUrl: imgUrl ?? this.imgUrl,
       );
@@ -71,7 +76,7 @@ class ServicesPackage extends AbstractService with EquatableMixin {
   }
 
   /// The list of [Service]s ids that this [ServicesPackage] contains.
-  List<String> get servicesIds =>
+  List<String> get getServicesIds =>
       services.map((Service service) => service.id).toList();
 
   @override
@@ -101,6 +106,7 @@ class ServicesPackage extends AbstractService with EquatableMixin {
         order: map['order'] ?? -1,
         services:
             List<Service>.from(map['services']?.map((x) => Service.fromMap(x))),
+        servicesIds: List<String>.from(map['services']?.map((x) => x['id'])),
         imgUrl: map['img_url'] ?? '',
       );
 
@@ -117,6 +123,7 @@ class ServicesPackage extends AbstractService with EquatableMixin {
         order: map['order'] ?? -1,
         services:
             List<Service>.from(map['services']?.map((x) => Service.fromMap(x))),
+        servicesIds: List<String>.from(map['services']?.map((x) => x['id'])),
         imgUrl: map['img_url'] ?? '',
       );
 
