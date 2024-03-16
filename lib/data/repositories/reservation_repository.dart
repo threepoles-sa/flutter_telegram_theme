@@ -2,8 +2,6 @@ import 'dart:convert';
 
 import 'package:salon_template/data/extensions/date_time_x.dart';
 import 'package:salon_template/data/extensions/response_x.dart';
-import 'package:salon_template/data/extensions/services_list_x.dart';
-import 'package:salon_template/data/extensions/services_packages_list_x.dart';
 import 'package:salon_template/data/models/abstracts/abstract_repository.dart';
 import 'package:salon_template/data/models/client.dart';
 import 'package:salon_template/data/models/filter_data.dart';
@@ -118,7 +116,8 @@ class ReservationRepository extends AbstractRepository {
   /// - [reservation] is the reservation to be updated.
   ///
   Future<Either<ApiException, void>> updateReservation(
-      Reservation reservation) async {
+    Reservation reservation,
+  ) async {
     try {
       await apiBaseHelper.put(
         endpoint: '$ordersEndpoint/${reservation.id}',
@@ -220,7 +219,9 @@ class ReservationRepository extends AbstractRepository {
     } catch (error) {
       return Left<ApiException, void>(
         UnknownException(
-            message: error.toString(), url: '$ordersConfirm/$reservationId'),
+          message: error.toString(),
+          url: '$ordersConfirm/$reservationId',
+        ),
       );
     }
   }

@@ -21,7 +21,6 @@ import 'package:salon_template/data/models/user.dart';
 import 'package:salon_template/data/models/week_day.dart';
 import 'package:salon_template/data/repositories/salon_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
-import 'package:salon_template/global.dart';
 import 'package:salon_template/helper/datetime_helper.dart';
 import 'package:salon_template/modules/lists/sub_modules/opening_hours/cubit/opening_hours_cubit.dart';
 import 'package:salon_template/routes/app_router.dart';
@@ -482,7 +481,8 @@ class OpeningHoursView extends StatelessWidget {
                                       ),
                                       children: <InlineSpan>[
                                         const WidgetSpan(
-                                            child: Icon(Icons.add)),
+                                          child: Icon(Icons.add),
+                                        ),
                                         TextSpan(
                                           text:
                                               ' ${LocaleKeys.add_work_hours.tr()}',

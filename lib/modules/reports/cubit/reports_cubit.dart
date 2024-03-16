@@ -1,5 +1,5 @@
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:equatable/equatable.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:salon_template/data/models/financial_report.dart';
 import 'package:salon_template/data/models/request_status.dart';
 import 'package:salon_template/data/models/user.dart';

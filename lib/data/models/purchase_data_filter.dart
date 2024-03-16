@@ -1,6 +1,5 @@
 import 'package:salon_template/data/extensions/list_extension.dart';
 import 'package:salon_template/data/models/filter_data.dart';
-import 'package:salon_template/data/models/purchase_category.dart';
 
 class InvoiceDataFilter extends FilterData {
   final List<String> categories;

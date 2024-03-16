@@ -547,7 +547,8 @@ class ServicesPackageEditingView extends StatelessWidget {
                                   // Horizontal divider dashed line
                                   Padding(
                                     padding: const EdgeInsets.symmetric(
-                                        vertical: 8.0),
+                                      vertical: 8.0,
+                                    ),
                                     child: DashedLine(
                                       path: Path()..lineTo(500, -1),
                                       color: kWhiteColor200,
@@ -624,7 +625,8 @@ class ServicesPackageEditingView extends StatelessWidget {
                                 ],
                                 prefixWidget: Padding(
                                   padding: const EdgeInsetsDirectional.only(
-                                      end: 12.0),
+                                    end: 12.0,
+                                  ),
                                   child: Text(
                                     LocaleKeys.sar.tr(),
                                     style: textTheme.titleMedium?.copyWith(

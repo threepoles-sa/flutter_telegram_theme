@@ -154,7 +154,11 @@ class UserRepository extends AbstractRepository {
         ///
         ///
         return Right<ApiException, Map<String, dynamic>>(<String, dynamic>{
-          'user': User.fromResponse((response['included']as List<dynamic>).where((element) => element['type'] == 'users').toList()[0]),
+          'user': User.fromResponse(
+            (response['included'] as List<dynamic>)
+                .where((element) => element['type'] == 'users')
+                .toList()[0],
+          ),
           'salon': Salon.fromResponse(response),
         });
       } else {
@@ -532,10 +536,11 @@ class UserRepository extends AbstractRepository {
   }) async {
     try {
       await apiBaseHelper.post(
-          endpoint: '${Endpoints.upgradeUser}/$userId',
-          body: FormData.fromMap(<String, String>{
-            'action': isUpgrade ? 'upgrade' : 'downgrade',
-          }));
+        endpoint: '${Endpoints.upgradeUser}/$userId',
+        body: FormData.fromMap(<String, String>{
+          'action': isUpgrade ? 'upgrade' : 'downgrade',
+        }),
+      );
       return const Right<ApiException, void>(null);
     } on ApiException catch (error) {
       return Left<ApiException, void>(error);

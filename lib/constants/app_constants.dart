@@ -12,7 +12,6 @@ import 'package:intl_phone_field/intl_phone_field.dart';
 import 'package:pinput/pinput.dart';
 import 'package:responsive_grid_list/responsive_grid_list.dart';
 import 'package:salon_template/constants/app_strings.dart';
-import 'package:salon_template/data/models/purchase_category.dart';
 import 'package:salon_template/helper/price_input_formatter.dart';
 import 'package:salon_template/routes/app_router.dart';
 

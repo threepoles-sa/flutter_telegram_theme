@@ -205,8 +205,10 @@ class NewIncentiveView extends StatelessWidget {
                               NewIncentiveState current,
                             ) =>
                                 previous.isIncentive != current.isIncentive,
-                            builder: (BuildContext context,
-                                    NewIncentiveState state) =>
+                            builder: (
+                              BuildContext context,
+                              NewIncentiveState state,
+                            ) =>
                                 MiraiDropDownMenu<String>(
                               key: UniqueKey(),
                               itemBackgroundColor: kWhiteColor,
@@ -275,8 +277,10 @@ class NewIncentiveView extends StatelessWidget {
                             ) =>
                                 previous.incentiveValue !=
                                 current.incentiveValue,
-                            builder: (BuildContext context,
-                                    NewIncentiveState state) =>
+                            builder: (
+                              BuildContext context,
+                              NewIncentiveState state,
+                            ) =>
                                 BorderlessTextField(
                               controller: valueController,
                               focusNode: valueFocusNode,
@@ -323,8 +327,10 @@ class NewIncentiveView extends StatelessWidget {
                               NewIncentiveState current,
                             ) =>
                                 previous.exchangeDate != current.exchangeDate,
-                            builder: (BuildContext context,
-                                    NewIncentiveState state) =>
+                            builder: (
+                              BuildContext context,
+                              NewIncentiveState state,
+                            ) =>
                                 BorderlessTextField(
                               controller: dateController,
                               enabled: false,
@@ -357,8 +363,10 @@ class NewIncentiveView extends StatelessWidget {
                               NewIncentiveState current,
                             ) =>
                                 previous.description != current.description,
-                            builder: (BuildContext context,
-                                    NewIncentiveState state) =>
+                            builder: (
+                              BuildContext context,
+                              NewIncentiveState state,
+                            ) =>
                                 BorderlessTextField(
                               controller: descriptionController,
                               maxLines: 4,

@@ -1,9 +1,8 @@
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:equatable/equatable.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:salon_template/data/extensions/products_list.dart';
 import 'package:salon_template/data/models/filter_data.dart';
 import 'package:salon_template/data/models/product.dart';
-import 'package:salon_template/data/models/purchase_category.dart';
 import 'package:salon_template/data/models/request_status.dart';
 import 'package:salon_template/data/models/supplier.dart';
 import 'package:salon_template/data/models/user.dart';

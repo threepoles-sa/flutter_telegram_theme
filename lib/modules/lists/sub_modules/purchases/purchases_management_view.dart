@@ -879,7 +879,8 @@ class PurchasesManagementView extends StatelessWidget {
                                                         if (value != null) {
                                                           selectedCategories
                                                               .onSelect(
-                                                                  category);
+                                                            category,
+                                                          );
                                                           setState(() {});
                                                         }
                                                       },
@@ -1375,7 +1376,8 @@ class PurchasesManagementView extends StatelessWidget {
                                                         child: ElevatedButton(
                                                           onPressed: () {
                                                             context.router.push(
-                                                                const NewPurchaseRoute());
+                                                              const NewPurchaseRoute(),
+                                                            );
                                                           },
                                                           child: Text(
                                                             LocaleKeys

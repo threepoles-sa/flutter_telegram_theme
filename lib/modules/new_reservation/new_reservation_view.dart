@@ -20,7 +20,6 @@ import 'package:salon_template/data/extensions/services_packages_list_x.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/models/client.dart';
 import 'package:salon_template/data/models/filter_data.dart';
-import 'package:salon_template/data/models/place_geometry.dart';
 import 'package:salon_template/data/models/reservation.dart';
 import 'package:salon_template/data/models/salon.dart';
 import 'package:salon_template/data/models/salon_settings.dart';

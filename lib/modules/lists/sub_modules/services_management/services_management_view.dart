@@ -630,7 +630,7 @@ class _ServicesManagementViewState extends State<ServicesManagementView>
                                 .push<Service?>(
                                 ServiceEditingRoute(),
                               )
-                                .then((value) {
+                                .then((Service? value) {
                                 if (value != null) {
                                   context
                                       .read<ServicesManagementCubit>()
@@ -643,7 +643,7 @@ class _ServicesManagementViewState extends State<ServicesManagementView>
                                   availableServices: state.selectedServices,
                                 ),
                               )
-                                .then((value) {
+                                .then((ServicesPackage? value) {
                                 if (value != null) {
                                   context
                                       .read<ServicesManagementCubit>()

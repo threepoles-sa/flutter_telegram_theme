@@ -111,18 +111,19 @@ class Service extends AbstractService with EquatableMixin {
       Service.fromMap(json.decode(source));
 
   factory Service.fromResponse(Map<String, dynamic> map) {
-    final Map<String, dynamic> attributes = map['attributes'] ?? <String, dynamic>{};
+    final Map<String, dynamic> attributes =
+        map['attributes'] ?? <String, dynamic>{};
     return Service(
-        id: map['id'] ?? '',
-        name: attributes['name'] ?? '',
-        time: double.tryParse(attributes['time'].toString()) ?? 0.0,
-        price: double.tryParse(attributes['price'].toString()) ?? 0.0,
-        isActive: attributes['status'] == 'active',
-        deleted: attributes['deleted'] ?? false,
-        orderCount: attributes['order_count'] ?? 0,
-        order: attributes['order'] ?? -1,
-        imgUrl: attributes['img_url'],
-      );
+      id: map['id'] ?? '',
+      name: attributes['name'] ?? '',
+      time: double.tryParse(attributes['time'].toString()) ?? 0.0,
+      price: double.tryParse(attributes['price'].toString()) ?? 0.0,
+      isActive: attributes['status'] == 'active',
+      deleted: attributes['deleted'] ?? false,
+      orderCount: attributes['order_count'] ?? 0,
+      order: attributes['order'] ?? -1,
+      imgUrl: attributes['img_url'],
+    );
   }
 
   @override

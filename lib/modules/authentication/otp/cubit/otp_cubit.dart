@@ -59,8 +59,7 @@ class OtpCubit extends Cubit<OtpState> {
                 user: User(
                   id: data['data']['id'] ?? '',
                   phoneNumber: phoneNumber,
-                  role:
-                      isUserSpecialist ? UserRole.specialist : UserRole.admin,
+                  role: isUserSpecialist ? UserRole.specialist : UserRole.admin,
                   name: '',
                   token: data['data']['attributes']['jwt'] ?? '',
                 ),

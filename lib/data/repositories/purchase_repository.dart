@@ -82,7 +82,8 @@ class PurchasesRepository extends AbstractRepository {
   /// - [supplier] is the supplier to be created.
   /// Returns new instance of [Supplier] with the id of the supplier created.
   Future<Either<ApiException, Supplier>> createSupplier(
-      Supplier supplier) async {
+    Supplier supplier,
+  ) async {
     try {
       final Map<String, dynamic> response = await apiBaseHelper
           .post(
@@ -98,11 +99,13 @@ class PurchasesRepository extends AbstractRepository {
           );
 
       if (response['data'] != null) {
-        return Right<ApiException, Supplier>(Supplier(
-          id: response['data']['id'],
-          name: response['data']['name'],
-          phoneNumber: response['data']['phone_number'],
-        ));
+        return Right<ApiException, Supplier>(
+          Supplier(
+            id: response['data']['id'],
+            name: response['data']['name'],
+            phoneNumber: response['data']['phone_number'],
+          ),
+        );
       } else {
         return Left<ApiException, Supplier>(
           UnknownException(

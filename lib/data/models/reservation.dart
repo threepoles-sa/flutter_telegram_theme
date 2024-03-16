@@ -104,7 +104,6 @@ class Reservation extends Equatable {
 
   bool isLate() => startTime.isBefore(DateTime.now());
 
-
 //<editor-fold desc="Data Methods">
   const Reservation({
     required this.id,
@@ -151,10 +150,9 @@ class Reservation extends Equatable {
           servicesPackageIds == other.servicesPackageIds &&
           timeCreated == other.timeCreated &&
           paymentMethod == other.paymentMethod &&
-          createdBy == other.createdBy
-          && clientId == other.clientId
-          && status == other.status
-      );
+          createdBy == other.createdBy &&
+          clientId == other.clientId &&
+          status == other.status);
 
   @override
   int get hashCode =>
@@ -175,10 +173,9 @@ class Reservation extends Equatable {
       servicesPackageIds.hashCode ^
       timeCreated.hashCode ^
       paymentMethod.hashCode ^
-      createdBy.hashCode
-      ^ clientId.hashCode
-      ^ status.hashCode;
-
+      createdBy.hashCode ^
+      clientId.hashCode ^
+      status.hashCode;
 
   String toJson() => jsonEncode(toMap());
 
@@ -229,9 +226,11 @@ class Reservation extends Equatable {
         date: map['date'].toDate(),
         timeCreated: map['create_time'].toDate(),
         servicesIds: List<String>.from(
-            map['services'] ?? const Iterable<String>.empty()),
+          map['services'] ?? const Iterable<String>.empty(),
+        ),
         servicesPackageIds: List<String>.from(
-            map['services_package'] ?? const Iterable<String>.empty()),
+          map['services_package'] ?? const Iterable<String>.empty(),
+        ),
         paymentMethod: map['payment_method'] ?? 'cash',
         createdBy: map['created_by'],
         status: ReservationStatus.from(map['status']),

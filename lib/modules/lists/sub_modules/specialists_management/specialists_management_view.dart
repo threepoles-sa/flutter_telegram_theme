@@ -322,26 +322,25 @@ class SpecialistsManagementView extends StatelessWidget {
                                                   : null,
                                               onPress: () => appRouter
                                                   .push<User?>(
-                                                    SpecialistDetailsRoute(
-                                                      specialist: specialist,
-                                                    ),
-                                                  )
+                                                SpecialistDetailsRoute(
+                                                  specialist: specialist,
+                                                ),
+                                              )
                                                   .then(
-                                                    (User? value) {
-                                                      logger.i(
-                                                        'SpecialistDetailsRoute value: $value',
-                                                      );
-                                                      value ==
-                                                            null
-                                                        ? null
-                                                        : context
-                                                            .read<
-                                                                SpecialistsManagementCubit>()
-                                                            .updateSpecialist(
-                                                              value,
-                                                            );
-                                                    },
-                                                  ),
+                                                (User? value) {
+                                                  logger.i(
+                                                    'SpecialistDetailsRoute value: $value',
+                                                  );
+                                                  value == null
+                                                      ? null
+                                                      : context
+                                                          .read<
+                                                              SpecialistsManagementCubit>()
+                                                          .updateSpecialist(
+                                                            value,
+                                                          );
+                                                },
+                                              ),
                                             );
                                           }),
                                         ),

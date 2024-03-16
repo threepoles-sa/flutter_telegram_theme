@@ -58,10 +58,12 @@ class NewIncentiveCubit extends Cubit<NewIncentiveState> {
         ),
       );
 
-      await Future.wait(futures).then((List<Either<ApiException, String>> result) {
+      await Future.wait(futures)
+          .then((List<Either<ApiException, String>> result) {
         for (final Either<ApiException, String> element in result) {
           element.fold(
-            (ApiException e) => emit(state.copyWith(requestStatus: RequestStatus.failure)),
+            (ApiException e) =>
+                emit(state.copyWith(requestStatus: RequestStatus.failure)),
             (String id) => newIncentive.add(
               Incentive(
                 id: id,

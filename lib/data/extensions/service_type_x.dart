@@ -1,5 +1,3 @@
-import 'package:collection/collection.dart';
-import 'package:salon_template/data/extensions/string_extension.dart';
 import 'package:salon_template/data/models/service_type.dart';
 
 extension ServiceTypeX on List<ServiceType> {

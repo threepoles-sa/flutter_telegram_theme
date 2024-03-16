@@ -12,11 +12,12 @@ class ReservationDetails extends StatelessWidget {
   final List<Service> services;
   final List<ServicesPackage> servicesPackages;
 
-  const ReservationDetails(
-      {required this.reservation,
-      required this.services,
-      required this.servicesPackages,
-      super.key});
+  const ReservationDetails({
+    required this.reservation,
+    required this.services,
+    required this.servicesPackages,
+    super.key,
+  });
 
   @override
   Widget build(BuildContext context) {

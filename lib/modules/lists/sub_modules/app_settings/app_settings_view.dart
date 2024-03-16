@@ -20,7 +20,6 @@ import 'package:salon_template/data/models/user.dart';
 import 'package:salon_template/data/models/user_preferences.dart';
 import 'package:salon_template/data/repositories/salon_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
-import 'package:salon_template/global.dart';
 import 'package:salon_template/helper/bio_auth.dart';
 import 'package:salon_template/helper/custom_snack_bar.dart';
 import 'package:salon_template/helper/price_input_formatter.dart';
@@ -175,8 +174,8 @@ class AppSettingsView extends StatelessWidget {
                                     onChanged: (String value) => context
                                         .read<AppSettingsCubit>()
                                         .updateTax(
-                                            (double.tryParse(value) ?? 0) /
-                                                100),
+                                          (double.tryParse(value) ?? 0) / 100,
+                                        ),
                                     style: textTheme.bodyLarge?.copyWith(
                                       color: kDarkWhiteColor400,
                                     ),

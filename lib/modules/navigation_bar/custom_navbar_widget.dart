@@ -12,7 +12,6 @@ import 'package:salon_template/data/extensions/string_extension.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/models/user.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
-import 'package:salon_template/global.dart';
 import 'package:salon_template/modules/navigation_bar/custom_animated_bottom_bar.dart';
 import 'package:salon_template/routes/app_router.dart';
 
@@ -119,18 +118,17 @@ class CustomSalonNavBarWidget extends StatelessWidget {
               CircleAvatar(
                 radius: 12,
                 backgroundColor: kWhiteColor100,
-                backgroundImage:
-                    (!user.role.isAdmin && user.imgUrl.isBlank) ||
-                            (user.role.isAdmin &&
-                                (appServices.salon?.imagePath.isBlank??false))
-                        ? user.role.isAdmin
-                            ? kSalonPlaceholder.image
-                            : kPersonPlaceholder.image
-                        : CachedNetworkImageProvider(
-                            user.role.isAdmin
-                                ? appServices.salon?.imagePath ?? ''
-                                : user.imgUrl ?? '',
-                          ),
+                backgroundImage: (!user.role.isAdmin && user.imgUrl.isBlank) ||
+                        (user.role.isAdmin &&
+                            (appServices.salon?.imagePath.isBlank ?? false))
+                    ? user.role.isAdmin
+                        ? kSalonPlaceholder.image
+                        : kPersonPlaceholder.image
+                    : CachedNetworkImageProvider(
+                        user.role.isAdmin
+                            ? appServices.salon?.imagePath ?? ''
+                            : user.imgUrl ?? '',
+                      ),
               ),
 
               // Tag for owner or supervisor
