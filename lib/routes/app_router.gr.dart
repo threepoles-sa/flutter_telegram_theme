@@ -115,7 +115,7 @@ abstract class _$AppRouter extends RootStackRouter {
     NewReservationRoute.name: (routeData) {
       final args = routeData.argsAs<NewReservationRouteArgs>(
           orElse: () => const NewReservationRouteArgs());
-      return AutoRoutePage<Reservation>(
+      return AutoRoutePage<Reservation?>(
         routeData: routeData,
         child: NewReservationView(
           key: args.key,
