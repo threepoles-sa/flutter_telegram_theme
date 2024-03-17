@@ -17,11 +17,14 @@ enum PaymentMethod {
 
 enum SortBy {
   newest,
+  oldest,
   rating,
   highest,
   lowest;
 
   bool get isNewest => this == SortBy.newest;
+
+  bool get isOldest => this == SortBy.oldest;
 
   bool get isRating => this == SortBy.rating;
 
@@ -84,6 +87,7 @@ class FilterData extends Equatable {
     bool? isSortAscending,
     bool? isDateFilterFixed,
     bool? isAllMonthsSelected,
+    bool removeSortBy = false,
   }) =>
       FilterData(
         name: name ?? this.name,
@@ -93,7 +97,7 @@ class FilterData extends Equatable {
         servicesPackageIds: servicesPackageIds ?? this.servicesPackageIds,
         startDate: startDate ?? this.startDate,
         endDate: endDate ?? this.endDate,
-        sortBy: sortBy ?? this.sortBy,
+        sortBy: removeSortBy ? null : sortBy ?? this.sortBy,
         statuses: statuses ?? this.statuses,
         isSortAscending: isSortAscending ?? this.isSortAscending,
         isAllMonthsSelected: isAllMonthsSelected ?? this.isAllMonthsSelected,

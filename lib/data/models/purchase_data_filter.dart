@@ -33,6 +33,7 @@ class InvoiceDataFilter extends FilterData {
     bool? isSortAscending,
     bool? isDateFilterFixed,
     bool? isAllMonthsSelected,
+    bool removeSortBy = false,
   }) =>
       InvoiceDataFilter(
         name: name ?? this.name,
@@ -41,7 +42,7 @@ class InvoiceDataFilter extends FilterData {
         categories: categories ?? this.categories,
         startDate: startDate ?? this.startDate,
         endDate: endDate ?? this.endDate,
-        sortBy: sortBy ?? this.sortBy,
+        sortBy: removeSortBy ? null : sortBy ?? this.sortBy,
         statuses: statuses ?? this.statuses,
         isSortAscending: isSortAscending ?? this.isSortAscending,
         isAllMonthsSelected: isAllMonthsSelected ?? this.isAllMonthsSelected,

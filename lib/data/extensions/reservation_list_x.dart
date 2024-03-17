@@ -8,7 +8,9 @@ extension ReservationListX on List<Reservation> {
   /// Key => String of day.
   /// Value => reservation starts in this day.
   ///
-  Map<String, List<Reservation>> groupIntoDays() {
+  Map<String, List<Reservation>> groupIntoDays({
+    bool doSort = true,
+  }) {
     Map<String, List<Reservation>> daysGroups = <String, List<Reservation>>{};
 
     for (int index = 0; index < length; index++) {
@@ -25,16 +27,18 @@ extension ReservationListX on List<Reservation> {
     }
 
     // Returning map sorted by start date
-    return Map<String, List<Reservation>>.fromEntries(
-      daysGroups.entries.toList()
-        ..sort(
-          (
-            MapEntry<String, List<Reservation>> reservation1,
-            MapEntry<String, List<Reservation>> reservation2,
-          ) =>
-              reservation2.key.compareTo(reservation1.key),
-        ),
-    );
+    return doSort
+        ? Map<String, List<Reservation>>.fromEntries(
+            daysGroups.entries.toList()
+              ..sort(
+                (
+                  MapEntry<String, List<Reservation>> reservation1,
+                  MapEntry<String, List<Reservation>> reservation2,
+                ) =>
+                    reservation2.key.compareTo(reservation1.key),
+              ),
+          )
+        : daysGroups;
   }
 
   /// Filter list based on payment method.

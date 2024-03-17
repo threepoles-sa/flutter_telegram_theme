@@ -11,6 +11,7 @@ import 'package:salon_template/data/models/services_package.dart';
 import 'package:salon_template/data/models/user_preferences.dart';
 import 'package:salon_template/data/repositories/error_handler/api_exceptions.dart';
 import 'package:salon_template/data/repositories/services_repository.dart';
+import 'package:salon_template/global.dart';
 
 part 'services_management_state.dart';
 
@@ -47,19 +48,31 @@ class ServicesManagementCubit extends Cubit<ServicesManagementState> {
     try {
       List<Service> services = <Service>[];
       List<ServicesPackage> servicesPackages = <ServicesPackage>[];
+      List<ServicesPackage> tempServicesPackages = <ServicesPackage>[];
 
-      await _servicesRepository.getAllServices().then(
-            (Either<ApiException, List<Service>> value) => value.fold(
-              (ApiException l) => null,
-              (List<Service> r) => services = r,
+      // Get all services and service packages
+      await Future.wait(<Future<List<Object>?>>[
+        _servicesRepository.getAllServices().then(
+              (Either<ApiException, List<Service>> value) => value.fold(
+                (ApiException l) => null,
+                (List<Service> r) => services = r,
+              ),
             ),
-          );
-      await _servicesRepository.getAllServicesPackages().then(
-            (Either<ApiException, List<ServicesPackage>> value) => value.fold(
-              (ApiException l) => null,
-              (List<ServicesPackage> r) => servicesPackages = r,
+        _servicesRepository.getAllServicesPackages().then(
+              (Either<ApiException, List<ServicesPackage>> value) => value.fold(
+                (ApiException l) => null,
+                (List<ServicesPackage> r) => tempServicesPackages = r,
+              ),
             ),
-          );
+      ]);
+
+      // Add services to each package.
+      for (ServicesPackage package in tempServicesPackages) {
+        package = package.copyWith(
+          services: services.getByIds(package.servicesIds),
+        );
+        servicesPackages.add(package);
+      }
 
       emit(
         state.copyWith(
@@ -69,6 +82,7 @@ class ServicesManagementCubit extends Cubit<ServicesManagementState> {
         ),
       );
     } catch (e) {
+      logger.e('Error getting services: $e');
       emit(state.copyWith(moduleStatus: RequestStatus.failure));
     }
   }

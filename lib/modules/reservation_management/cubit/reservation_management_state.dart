@@ -44,6 +44,10 @@ class ReservationManagementState extends Equatable {
         filterData: filterData ?? this.filterData,
       );
 
+
+  @override
+  String toString() => 'ReservationManagementState{requestStatus: $requestStatus, reservations: $reservations, specialists: $specialists, dailyReservations: $dailyReservations, filterData: $filterData, allServices: $allServices, allServicesPackages: $allServicesPackages, allClients: $allClients}';
+
   @override
   List<Object> get props => <Object>[
         reservations,

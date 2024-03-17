@@ -4,7 +4,7 @@ final class Endpoints {
 
   static const String orders = '/orders';
   static const String services = '/services';
-  static const String packageServices = '/package_services';
+  static const String packageServices = '/packages';
   static const String stageSettings = '/stage_settings';
   static const String serviceTypes = '/service_types';
   static const String specialists = '/specialists';
