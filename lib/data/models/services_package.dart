@@ -7,7 +7,7 @@ class ServicesPackage extends AbstractService with EquatableMixin {
   /// The list of [Service]s that this [ServicesPackage] contains.
   final List<Service> services;
 
-  final List<String> servicesIds;
+  // final List<String> servicesIds;
 
   ServicesPackage({
     /// The Id of the [ServicesPackage] in the database.
@@ -27,7 +27,6 @@ class ServicesPackage extends AbstractService with EquatableMixin {
 
     /// The list of [Service]s that this [ServicesPackage] contains.
     required this.services,
-    required this.servicesIds,
 
     /// Whether the [ServicesPackage] is enabled or not for salon's services.
     super.isActive = true,
@@ -48,7 +47,6 @@ class ServicesPackage extends AbstractService with EquatableMixin {
     int? orderCount,
     int? order,
     List<Service>? services,
-    List<String>? servicesIds,
     bool? deleted,
     String? imgUrl,
   }) =>
@@ -61,7 +59,6 @@ class ServicesPackage extends AbstractService with EquatableMixin {
         deleted: deleted ?? this.deleted,
         orderCount: orderCount ?? this.orderCount,
         services: services ?? this.services,
-        servicesIds: servicesIds ?? this.servicesIds,
         order: order ?? this.order,
         imgUrl: imgUrl ?? this.imgUrl,
       );
@@ -106,26 +103,27 @@ class ServicesPackage extends AbstractService with EquatableMixin {
         order: map['order'] ?? -1,
         services:
             List<Service>.from(map['services']?.map((x) => Service.fromMap(x))),
-        servicesIds: List<String>.from(map['services']?.map((x) => x['id'])),
         imgUrl: map['img_url'] ?? '',
       );
 
   factory ServicesPackage.fromResponse(
     Map<String, dynamic> map,
-  ) =>
-      ServicesPackage(
-        id: map['id'] ?? '',
-        name: map['name'] ?? '',
-        price: map['price'].toDouble() ?? 0.0,
-        isActive: map['enable'] ?? true,
-        deleted: map['deleted'] ?? false,
-        orderCount: map['order_count'] ?? 0,
-        order: map['order'] ?? -1,
-        services:
-            List<Service>.from(map['services']?.map((x) => Service.fromMap(x))),
-        servicesIds: List<String>.from(map['services']?.map((x) => x['id'])),
-        imgUrl: map['img_url'] ?? '',
-      );
+  ) {
+    final Map<String, dynamic> attributes = map['attributes'];
+
+    return ServicesPackage(
+      id: map['id'] ?? '',
+      name: attributes['name'] ?? '',
+      price: attributes['price'].toDouble() ?? 0.0,
+      isActive: attributes['status'] == 'active',
+      deleted: attributes['deleted_at'] == null,
+      orderCount: attributes['order_count'] ?? 0,
+      order: attributes['order'] ?? -1,
+      services: List<Service>.from(
+          attributes['services']?.attributes((x) => Service.fromResponse(x))),
+      imgUrl: attributes['image'] ?? '',
+    );
+  }
 
   @override
   String toString() =>

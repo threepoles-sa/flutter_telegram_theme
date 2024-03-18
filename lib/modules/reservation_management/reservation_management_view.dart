@@ -1661,15 +1661,10 @@ class _ReservationManagementViewState extends State<ReservationManagementView> {
                                                   reservation.createdBy,
                                             );
                                             final List<Service> services =
-                                                state.allServices.getByIds(
-                                              reservation.servicesIds,
-                                            );
+                                                reservation.services;
                                             final List<ServicesPackage>
-                                                servicesPackages = state
-                                                    .allServicesPackages
-                                                    .getByIds(
-                                              reservation.servicesPackageIds,
-                                            );
+                                                servicesPackages =
+                                                reservation.servicesPackage;
                                             return ReservationCard(
                                               reservation: reservation,
                                               specialist: specialist,

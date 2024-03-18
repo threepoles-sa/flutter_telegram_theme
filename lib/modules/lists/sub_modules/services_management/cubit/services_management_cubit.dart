@@ -48,7 +48,6 @@ class ServicesManagementCubit extends Cubit<ServicesManagementState> {
     try {
       List<Service> services = <Service>[];
       List<ServicesPackage> servicesPackages = <ServicesPackage>[];
-      List<ServicesPackage> tempServicesPackages = <ServicesPackage>[];
 
       // Get all services and service packages
       await Future.wait(<Future<List<Object>?>>[
@@ -61,18 +60,10 @@ class ServicesManagementCubit extends Cubit<ServicesManagementState> {
         _servicesRepository.getAllServicesPackages().then(
               (Either<ApiException, List<ServicesPackage>> value) => value.fold(
                 (ApiException l) => null,
-                (List<ServicesPackage> r) => tempServicesPackages = r,
+                (List<ServicesPackage> r) => servicesPackages = r,
               ),
             ),
       ]);
-
-      // Add services to each package.
-      for (ServicesPackage package in tempServicesPackages) {
-        package = package.copyWith(
-          services: services.getByIds(package.servicesIds),
-        );
-        servicesPackages.add(package);
-      }
 
       emit(
         state.copyWith(

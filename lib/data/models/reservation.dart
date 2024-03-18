@@ -3,7 +3,6 @@ import 'dart:convert';
 import 'package:equatable/equatable.dart';
 import 'package:salon_template/data/models/service.dart';
 import 'package:salon_template/data/models/services_package.dart';
-import 'package:salon_template/utilities/date_time_utils.dart';
 
 enum ReservationStatus {
   /// The reservation is still not completed or canceled.
@@ -80,14 +79,14 @@ class Reservation extends Equatable {
   final DateTime finishTime;
 
   /// The date when the reservation will take place.
-  final DateTime date;
+  // final DateTime date;
 
   /// The services that the client will receive.
-  final List<String> servicesIds;
+  final List<Service> services;
 
   /// The services package that the client will receive.
   /// [ServicesPackage] is a group of [Service] that are offered as a package.
-  final List<String> servicesPackageIds;
+  final List<ServicesPackage> servicesPackage;
 
   /// The time when the reservation was created.
   final DateTime timeCreated;
@@ -118,9 +117,9 @@ class Reservation extends Equatable {
     required this.tax,
     required this.startTime,
     required this.finishTime,
-    required this.date,
-    required this.servicesIds,
-    required this.servicesPackageIds,
+    // required this.date,
+    required this.services,
+    required this.servicesPackage,
     required this.timeCreated,
     required this.paymentMethod,
     required this.createdBy,
@@ -145,9 +144,9 @@ class Reservation extends Equatable {
           tax == other.tax &&
           startTime == other.startTime &&
           finishTime == other.finishTime &&
-          date == other.date &&
-          servicesIds == other.servicesIds &&
-          servicesPackageIds == other.servicesPackageIds &&
+          // date == other.date &&
+          services == other.services &&
+          servicesPackage == other.servicesPackage &&
           timeCreated == other.timeCreated &&
           paymentMethod == other.paymentMethod &&
           createdBy == other.createdBy &&
@@ -168,9 +167,9 @@ class Reservation extends Equatable {
       tax.hashCode ^
       startTime.hashCode ^
       finishTime.hashCode ^
-      date.hashCode ^
-      servicesIds.hashCode ^
-      servicesPackageIds.hashCode ^
+      // date.hashCode ^
+      services.hashCode ^
+      servicesPackage.hashCode ^
       timeCreated.hashCode ^
       paymentMethod.hashCode ^
       createdBy.hashCode ^
@@ -192,10 +191,10 @@ class Reservation extends Equatable {
         'discount': discount,
         'total_tax': totalTax,
         'tax': tax,
-        'services': servicesIds,
-        'services_package': servicesPackageIds,
+        'services': services,
+        'services_package': servicesPackage,
         'payment_method': paymentMethod,
-        'date': DateTimeUtilities.dateTimeAsIs(date).toString(),
+        // 'date': DateTimeUtilities.dateTimeAsIs(date).toString(),
         'created_by': createdBy.toString(),
         'start_time': startTime.toString(),
         'finish_time': finishTime.toString(),
@@ -223,12 +222,12 @@ class Reservation extends Equatable {
         totalTax: map['total_tax'] ?? 0.0,
         startTime: map['start_time'].toDate(),
         finishTime: map['finish_time'].toDate(),
-        date: map['date'].toDate(),
+        // date: map['date'].toDate(),
         timeCreated: map['create_time'].toDate(),
-        servicesIds: List<String>.from(
+        services: List<Service>.from(
           map['services'] ?? const Iterable<String>.empty(),
         ),
-        servicesPackageIds: List<String>.from(
+        servicesPackage: List<ServicesPackage>.from(
           map['services_package'] ?? const Iterable<String>.empty(),
         ),
         paymentMethod: map['payment_method'] ?? 'cash',
@@ -238,6 +237,36 @@ class Reservation extends Equatable {
       );
 
 //</editor-fold>
+
+  factory Reservation.fromResponse(Map<String, dynamic> map) {
+    final Map<String, dynamic> reservationAttributes = map['attributes'];
+    return Reservation(
+        id: map['id'],
+        specialistId: reservationAttributes['specialist_id'],
+        closingCause: reservationAttributes['closing_cause'] ?? '',
+        totalPriceCredit: reservationAttributes['CardPaymentTotal']?.toDouble() ?? 0.0,
+        totalPriceCash: reservationAttributes['CashPaymentTotal']?.toDouble() ?? 0.0,
+        totalPrice: reservationAttributes['total']?.toDouble() ?? 0.0,
+        actualPrice: reservationAttributes['actual_price']?.toDouble() ?? 0.0,
+        discount: reservationAttributes['discount_amount']?.toDouble() ?? 0.0,
+        totalTax: reservationAttributes['total_tax']?.toDouble() ?? 0.0,
+        tax: reservationAttributes['tax']?.toDouble() ?? 0.0,
+        startTime: reservationAttributes['start_time'].toDate(),
+        finishTime: reservationAttributes['end_time'].toDate(),
+        // date: reservationAttributes['date'].toDate(),
+        services: List<Service>.from(
+          reservationAttributes['services'] ?? const Iterable<String>.empty(),
+        ),
+        servicesPackage: List<ServicesPackage>.from(
+          reservationAttributes['services_package'] ?? const Iterable<String>.empty(),
+        ),
+        timeCreated: reservationAttributes['createdAt'].toDate(),
+        paymentMethod: reservationAttributes['payment_method'] ?? 'cash',
+        createdBy: reservationAttributes['created_by'],
+        status: ReservationStatus.from(reservationAttributes['status']),
+        clientId: reservationAttributes['client_id'],
+      );
+  }
 
   @override
   List<Object?> get props => <Object?>[
@@ -253,9 +282,9 @@ class Reservation extends Equatable {
         tax,
         startTime,
         finishTime,
-        date,
-        servicesIds,
-        servicesPackageIds,
+        // date,
+        services,
+        servicesPackage,
         timeCreated,
         paymentMethod,
         createdBy,
@@ -276,9 +305,9 @@ class Reservation extends Equatable {
     double? tax,
     DateTime? startTime,
     DateTime? finishTime,
-    DateTime? date,
-    List<String>? servicesIds,
-    List<String>? servicesPackageIds,
+    // DateTime? date,
+    List<Service>? services,
+    List<ServicesPackage>? servicesPackage,
     DateTime? timeCreated,
     String? paymentMethod,
     String? createdBy,
@@ -298,9 +327,9 @@ class Reservation extends Equatable {
         tax: tax ?? this.tax,
         startTime: startTime ?? this.startTime,
         finishTime: finishTime ?? this.finishTime,
-        date: date ?? this.date,
-        servicesIds: servicesIds ?? this.servicesIds,
-        servicesPackageIds: servicesPackageIds ?? this.servicesPackageIds,
+        // date: date ?? this.date,
+        services: services ?? this.services,
+        servicesPackage: servicesPackage ?? this.servicesPackage,
         timeCreated: timeCreated ?? this.timeCreated,
         paymentMethod: paymentMethod ?? this.paymentMethod,
         createdBy: createdBy ?? this.createdBy,

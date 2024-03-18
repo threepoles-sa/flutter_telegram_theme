@@ -165,7 +165,7 @@ class ServicesRepository extends AbstractRepository {
 
       if (response['data'] != null) {
         for (final Map<String, dynamic> item in response['data']) {
-          services.add(ServicesPackage.fromMap(item));
+          services.add(ServicesPackage.fromResponse(item));
         }
       }
       return Right<ApiException, List<ServicesPackage>>(services);

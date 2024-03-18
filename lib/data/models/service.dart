@@ -116,7 +116,7 @@ class Service extends AbstractService with EquatableMixin {
     return Service(
       id: map['id'] ?? '',
       name: attributes['name'] ?? '',
-      time: double.tryParse(attributes['time'].toString()) ?? 0.0,
+      time: double.tryParse(attributes['avg_time'].toString()) ?? 0.0,
       price: double.tryParse(attributes['price'].toString()) ?? 0.0,
       isActive: attributes['status'] == 'active',
       deleted: attributes['deleted'] ?? false,

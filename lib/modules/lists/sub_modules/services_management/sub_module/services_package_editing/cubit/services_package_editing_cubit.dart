@@ -65,7 +65,6 @@ class ServicesPackageEditingCubit extends Cubit<ServicesPackageEditingState> {
         name: state.name ?? '',
         price: state.price ?? 0,
         services: state.services!,
-        servicesIds: state.services!.getIds,
         orderCount: 0,
       );
       return await _servicesRepository

@@ -1146,13 +1146,12 @@ class NewReservationView extends StatelessWidget {
                                     tax: 0.15,
                                     startTime: state.selectedTime,
                                     finishTime: state.selectedTime,
-                                    date: state.selectedTime,
                                     status: state.isDone
                                         ? ReservationStatus.completed
                                         : ReservationStatus.active,
-                                    servicesIds: state.selectedServices.getIds,
-                                    servicesPackageIds:
-                                        state.selectedServicesPackages.getIds,
+                                    services: state.selectedServices,
+                                    servicesPackage:
+                                        state.selectedServicesPackages,
                                     timeCreated: DateTime.now(),
                                     paymentMethod: '',
                                   );

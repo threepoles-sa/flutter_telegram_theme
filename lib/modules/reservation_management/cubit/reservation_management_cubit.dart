@@ -46,7 +46,6 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
       List<User> specialists = <User>[];
       List<Service> services = <Service>[];
       List<ServicesPackage> servicesPackages = <ServicesPackage>[];
-      List<ServicesPackage> tempServicesPackages = <ServicesPackage>[];
 
       // Retrieve base data.
       await Future.wait(<Future<void>>[
@@ -56,17 +55,10 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
             .then((List<Service>? value) => services = value ?? <Service>[]),
         getServicesPackages().then(
           (List<ServicesPackage>? value) =>
-              tempServicesPackages = value ?? <ServicesPackage>[],
+              servicesPackages = value ?? <ServicesPackage>[],
         ),
       ]);
 
-      // Set each service into packages
-      for (ServicesPackage package in tempServicesPackages) {
-        package = package.copyWith(
-          services: services.getByIds(package.servicesIds),
-        );
-        servicesPackages.add(package);
-      }
 
       // Retrieve reservations.
       return await _reservationRepository

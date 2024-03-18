@@ -2,6 +2,8 @@ import 'dart:convert';
 
 import 'package:salon_template/data/extensions/date_time_x.dart';
 import 'package:salon_template/data/extensions/response_x.dart';
+import 'package:salon_template/data/extensions/services_list_x.dart';
+import 'package:salon_template/data/extensions/services_packages_list_x.dart';
 import 'package:salon_template/data/models/abstracts/abstract_repository.dart';
 import 'package:salon_template/data/models/client.dart';
 import 'package:salon_template/data/models/filter_data.dart';
@@ -95,8 +97,8 @@ class ReservationRepository extends AbstractRepository {
         // Add services and packages to the reservation.
         await addServicesToReservation(
           reservationId: response['data']['id'],
-          servicesIds: reservation.servicesIds,
-          servicesPackagesIds: reservation.servicesPackageIds,
+          servicesIds: reservation.services.getIds,
+          servicesPackagesIds: reservation.servicesPackage.getIds,
         );
 
         return Right<ApiException, String>(response['data']['id']);
