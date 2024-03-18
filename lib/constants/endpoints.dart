@@ -9,6 +9,7 @@ final class Endpoints {
   static const String serviceTypes = '/service_types';
   static const String specialists = '/specialists';
   static const String purchases = '/purchases';
+  static const String product = '/product';
   static const String suppliers = '/suppliers';
   static const String purchasesCategories = '/purchases_categories';
   static const String salons = '/salons';

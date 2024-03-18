@@ -1,10 +1,16 @@
+import 'dart:convert';
+
+import 'package:salon_template/data/extensions/date_time_x.dart';
 import 'package:salon_template/data/models/abstracts/abstract_repository.dart';
+import 'package:salon_template/data/models/product.dart';
 import 'package:salon_template/data/models/purchase.dart';
 import 'package:salon_template/data/models/purchase_category.dart';
+import 'package:salon_template/data/models/purchase_data_filter.dart';
 import 'package:salon_template/data/models/supplier.dart';
 
 class PurchasesRepository extends AbstractRepository {
   final String purchasesEndpoint = Endpoints.purchases;
+  final String productEndpoint = Endpoints.product;
   final String suppliersEndpoint = Endpoints.suppliers;
   final String purchasesCategoriesEndpoint = Endpoints.purchasesCategories;
 
@@ -19,16 +25,65 @@ class PurchasesRepository extends AbstractRepository {
   ///
   /// Returns the id of the purchase created.
   Future<Either<ApiException, String>> createPurchase(Purchase purchase) async {
+    Purchase newPurchase = purchase;
     try {
+      // Create supplier if not exists.
+      if (newPurchase.supplier != null && newPurchase.supplier?.id == null) {
+        final Supplier supplier =
+            await createSupplier(newPurchase.supplier!).then(
+          (Either<ApiException, Supplier> value) => value.fold(
+            (ApiException error) => throw error,
+            (Supplier value) => value,
+          ),
+        );
+        newPurchase = newPurchase.copyWith(supplier: supplier);
+      }
+
       final Map<String, dynamic> response = await apiBaseHelper
           .post(
-            endpoint: purchasesEndpoint,
-            body: purchase.toMap(),
-          )
+        endpoint: purchasesEndpoint,
+        body: FormData.fromMap(<String, dynamic>{
+          'user_id': newPurchase.creatorId,
+          'date': newPurchase.boughtAt.toServerDateFormat,
+          'status': 'done',
+
+          /// TODO: Check if the parameter is correct.
+          'payment_method': newPurchase.paymentMethod,
+          'CardPaymentTotal': newPurchase.totalPriceCredit,
+          'CashPaymentTotal': newPurchase.totalPriceCash,
+          'supplier_id': newPurchase.supplier?.id,
+        }),
+      )
           .then(
-            (Response<Map<String, dynamic>> value) =>
-                value.data ?? <String, dynamic>{},
-          );
+        (Response<Map<String, dynamic>> value) async {
+          // Then add products to the purchase.
+          if (value.data != null) {
+            await apiBaseHelper
+                .post(
+                  endpoint: purchasesEndpoint,
+                  body: jsonEncode(<String, dynamic>{
+                    'purchase_id': value.data!['id'],
+                    'product': newPurchase.products
+                        .map(
+                          (Product product) => <String, dynamic>{
+                            'product_name': product.name,
+                            'product_type': product.category,
+                            'quantity': product.quantity,
+                            'price': product.cost,
+                          },
+                        )
+                        .toList(),
+                  }),
+                )
+                .then(
+                  (Response<Map<String, dynamic>> value) =>
+                      value.data ?? <String, dynamic>{},
+                );
+          }
+
+          return value.data ?? <String, dynamic>{};
+        },
+      );
 
       if (response['data'] != null) {
         return Right<ApiException, String>(response['data']['id']);
@@ -50,7 +105,9 @@ class PurchasesRepository extends AbstractRepository {
   }
 
   /// Get all purchases.
-  Future<Either<ApiException, List<Purchase>>> getPurchases() async {
+  Future<Either<ApiException, List<Purchase>>> getPurchases({
+    InvoiceDataFilter? filterData,
+  }) async {
     try {
       final List<Purchase> purchases = <Purchase>[];
       final Map<String, dynamic> response = await apiBaseHelper.get(
@@ -100,11 +157,7 @@ class PurchasesRepository extends AbstractRepository {
 
       if (response['data'] != null) {
         return Right<ApiException, Supplier>(
-          Supplier(
-            id: response['data']['id'],
-            name: response['data']['name'],
-            phoneNumber: response['data']['phone_number'],
-          ),
+          supplier.copyWith(id: response['data']['id']),
         );
       } else {
         return Left<ApiException, Supplier>(

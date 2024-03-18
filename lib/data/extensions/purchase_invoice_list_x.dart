@@ -9,7 +9,9 @@ extension PurchasesInvoiceListX on List<Purchase> {
   /// This method responsible to return list separated based on their start time.
   /// Key => String of day
   /// Value => purchase starts in this day
-  Map<String, List<Purchase>> groupIntoDays() {
+  Map<String, List<Purchase>> groupIntoDays({
+    bool doSort = true,
+  }) {
     Map<String, List<Purchase>> daysGroups = <String, List<Purchase>>{};
 
     for (int index = 0; index < length; index++) {
@@ -26,16 +28,18 @@ extension PurchasesInvoiceListX on List<Purchase> {
     }
 
     // Returning map sorted by start date
-    return Map<String, List<Purchase>>.fromEntries(
-      daysGroups.entries.toList()
-        ..sort(
-          (
-            MapEntry<String, List<Purchase>> purchase1,
-            MapEntry<String, List<Purchase>> purchase2,
-          ) =>
-              purchase2.key.compareTo(purchase1.key),
-        ),
-    );
+    return doSort
+        ? Map<String, List<Purchase>>.fromEntries(
+            daysGroups.entries.toList()
+              ..sort(
+                (
+                  MapEntry<String, List<Purchase>> purchase1,
+                  MapEntry<String, List<Purchase>> purchase2,
+                ) =>
+                    purchase2.key.compareTo(purchase1.key),
+              ),
+          )
+        : daysGroups;
   }
 
   /// Filter list based on payment method
@@ -58,8 +62,8 @@ extension PurchasesInvoiceListX on List<Purchase> {
   }) =>
       where(
         (Purchase purchase) =>
-            specialistsIds.any((String id) => id == purchase.forWhoId) ||
-            purchase.forWhoId == salonId,
+            specialistsIds.any((String id) => id == purchase.beneficiariesIds) ||
+            purchase.beneficiariesIds == salonId,
       ).toList();
 
   /// Get details of total income of specialists
@@ -77,7 +81,7 @@ extension PurchasesInvoiceListX on List<Purchase> {
             if (!purchase.isCanceled) {
               // Get the specialist of the purchase
               final dynamic user = specialistList.firstWhereOrNull(
-                    (User specialist) => specialist.id == purchase.forWhoId,
+                    (User specialist) => specialist.id == purchase.beneficiariesIds,
                   ) ??
                   salon;
 

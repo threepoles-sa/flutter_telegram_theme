@@ -107,7 +107,7 @@ abstract class _$AppRouter extends RootStackRouter {
       );
     },
     NewPurchaseRoute.name: (routeData) {
-      return AutoRoutePage<dynamic>(
+      return AutoRoutePage<Purchase?>(
         routeData: routeData,
         child: const NewPurchaseView(),
       );

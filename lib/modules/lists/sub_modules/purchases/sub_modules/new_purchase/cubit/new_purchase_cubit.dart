@@ -1,16 +1,23 @@
+import 'package:dartz/dartz.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:salon_template/data/extensions/products_list.dart';
+import 'package:salon_template/data/extensions/user_list.dart';
 import 'package:salon_template/data/models/filter_data.dart';
 import 'package:salon_template/data/models/product.dart';
+import 'package:salon_template/data/models/purchase.dart';
 import 'package:salon_template/data/models/request_status.dart';
 import 'package:salon_template/data/models/supplier.dart';
 import 'package:salon_template/data/models/user.dart';
+import 'package:salon_template/data/repositories/error_handler/api_exceptions.dart';
+import 'package:salon_template/data/repositories/purchase_repository.dart';
 
 part 'new_purchase_state.dart';
 
 class NewPurchaseCubit extends Cubit<NewPurchaseState> {
-  NewPurchaseCubit()
+  final PurchasesRepository _purchasesRepository;
+
+  NewPurchaseCubit(this._purchasesRepository)
       : super(
           const NewPurchaseState(
             activeIndex: 0,
@@ -33,13 +40,27 @@ class NewPurchaseCubit extends Cubit<NewPurchaseState> {
 
   void setActiveIndex(int index) => emit(state.copyWith(activeIndex: index));
 
-  void setSupplierName(String? name) =>
-      emit(state.copyWith(supplierName: name, clearSupplierName: name == null));
+  void setSupplierName(String? name) => emit(
+        state.copyWith(
+          selectedSupplier: Supplier(
+            name: name ?? '',
+            phoneNumber: state.selectedSupplier?.phoneNumber ?? '',
+          ),
+        ),
+      );
 
   void setSupplierPhoneNumber(String? phoneNumber) => emit(
         state.copyWith(
-          supplierPhoneNumber: phoneNumber,
-          clearSupplierPhoneNumber: phoneNumber == null,
+          selectedSupplier: Supplier(
+            name: state.selectedSupplier?.name ?? '',
+            phoneNumber: phoneNumber ?? '',
+          ),
+        ),
+      );
+
+  void setSupplier(Supplier? supplier) => emit(
+        state.copyWith(
+          selectedSupplier: supplier,
         ),
       );
 
@@ -107,4 +128,42 @@ class NewPurchaseCubit extends Cubit<NewPurchaseState> {
 
   void setSupplierPhoneNumberValidation(bool isValid) =>
       emit(state.copyWith(isSupplierPhoneNumberValid: isValid));
+
+  Future<Either<ApiException, Purchase>> createPurchase({
+    required String userId,
+    required String salonId,
+  }) async {
+    emit(state.copyWith(requestStatus: RequestStatus.loading));
+    final Purchase newPurchase = Purchase(
+      creatorId: userId,
+      salonId: salonId,
+      boughtAt: state.purchasedDate ?? DateTime.now(),
+      createdAt: DateTime.now(),
+      supplier: state.selectedSupplier,
+      sourceInvoiceId: state.invoiceNumber,
+      products: state.products,
+      paymentMethod: state.paymentMethod.name,
+      totalPriceCash: state.cash,
+      totalPriceCredit: state.credit,
+      discount: 0,
+      totalPrice: state.cash + state.credit,
+      actualPrice: state.cost,
+      beneficiariesIds: state.users.ids,
+      isCanceled: false,
+      category: state.purchaseCategory ?? '',
+    );
+
+    return _purchasesRepository.createPurchase(newPurchase).then(
+          (Either<ApiException, String> value) => value.fold(
+            (ApiException error) {
+              emit(state.copyWith(requestStatus: RequestStatus.failure));
+              return Left<ApiException, Purchase>(error);
+            },
+            (String value) {
+              emit(state.copyWith(requestStatus: RequestStatus.success));
+              return Right<ApiException, Purchase>(newPurchase.copyWith(id: value));
+            },
+          ),
+        );
+  }
 }

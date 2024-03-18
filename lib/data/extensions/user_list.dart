@@ -14,4 +14,7 @@ extension UserListX on List<User> {
             )
           : where((User user) => !user.isActivated))
       .toList();
+
+  /// Get users' ids.
+  List<String> get ids => map((User user) => user.id ?? '').toList();
 }

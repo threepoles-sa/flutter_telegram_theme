@@ -2,6 +2,7 @@ import 'package:another_stepper/another_stepper.dart';
 import 'package:auto_route/auto_route.dart';
 import 'package:auto_size_text/auto_size_text.dart';
 import 'package:autocomplete_textfield/autocomplete_textfield.dart';
+import 'package:dartz/dartz.dart';
 import 'package:dotted_border/dotted_border.dart';
 import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:flag/flag_widget.dart';
@@ -13,6 +14,7 @@ import 'package:get_it/get_it.dart';
 import 'package:responsive_grid_list/responsive_grid_list.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/constants/app_strings.dart';
+import 'package:salon_template/data/base/api_base.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/extensions/date_time_x.dart';
 import 'package:salon_template/data/extensions/form_validator.dart';
@@ -21,15 +23,19 @@ import 'package:salon_template/data/extensions/string_extension.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/models/filter_data.dart';
 import 'package:salon_template/data/models/product.dart';
+import 'package:salon_template/data/models/purchase.dart';
 import 'package:salon_template/data/models/salon.dart';
 import 'package:salon_template/data/models/supplier.dart';
 import 'package:salon_template/data/models/user.dart';
+import 'package:salon_template/data/repositories/error_handler/api_exceptions.dart';
+import 'package:salon_template/data/repositories/purchase_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/global.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
 import 'package:salon_template/helper/custom_snack_bar.dart';
 import 'package:salon_template/helper/datetime_helper.dart';
 import 'package:salon_template/modules/lists/sub_modules/purchases/sub_modules/new_purchase/cubit/new_purchase_cubit.dart';
+import 'package:salon_template/routes/app_router.dart';
 import 'package:salon_template/widgets/borderless_test_field/borderless_text_field.dart';
 import 'package:salon_template/widgets/custom_auto_complete_text_field/custom_auto_complete_text_field.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
@@ -37,7 +43,7 @@ import 'package:salon_template/widgets/outline_radio_button.dart';
 import 'package:salon_template/widgets/product_card.dart';
 import 'package:salon_template/widgets/small_specialist_card.dart';
 
-@RoutePage()
+@RoutePage<Purchase?>()
 class NewPurchaseView extends StatelessWidget {
   const NewPurchaseView({super.key});
 
@@ -434,7 +440,13 @@ class NewPurchaseView extends StatelessWidget {
           title: Text(LocaleKeys.adding_purchase.tr()),
         ),
         body: BlocProvider<NewPurchaseCubit>(
-          create: (BuildContext context) => NewPurchaseCubit(),
+          create: (BuildContext context) => NewPurchaseCubit(
+            PurchasesRepository(
+              userId: currentUser.id,
+              salonId: salon.id,
+              apiBaseHelper: GetIt.I<ApiBaseHelper>(),
+            ),
+          ),
           child: Column(
             children: <Widget>[
               // 1. Step indicator.
@@ -449,7 +461,7 @@ class NewPurchaseView extends StatelessWidget {
                     canPop: state.activeIndex == 0,
                     onPopInvoked: (bool value) {
                       if (value) {
-                        appRouter.pop();
+                        appRouter.maybePop();
                       } else {
                         context
                             .read<NewPurchaseCubit>()
@@ -663,8 +675,8 @@ class NewPurchaseView extends StatelessWidget {
                                           NewPurchaseState previous,
                                           NewPurchaseState current,
                                         ) =>
-                                            previous.supplierName !=
-                                            current.supplierName,
+                                            previous.selectedSupplier !=
+                                            current.selectedSupplier,
                                         builder: (
                                           BuildContext context,
                                           NewPurchaseState state,
@@ -689,8 +701,9 @@ class NewPurchaseView extends StatelessWidget {
                                           onChanged: (String? value) => context
                                               .read<NewPurchaseCubit>()
                                               .setSupplierName(value),
-                                          suffixWidget: state
-                                                  .supplierName.isBlank
+                                          suffixWidget: (state
+                                                      .selectedSupplier?.name)
+                                                  .isBlank
                                               ? null
                                               : IconButton(
                                                   onPressed: () {
@@ -726,8 +739,10 @@ class NewPurchaseView extends StatelessWidget {
                                             NewPurchaseState previous,
                                             NewPurchaseState current,
                                           ) =>
-                                              previous.supplierPhoneNumber !=
-                                                  current.supplierPhoneNumber ||
+                                              previous.selectedSupplier
+                                                      ?.phoneNumber !=
+                                                  current.selectedSupplier
+                                                      ?.phoneNumber ||
                                               previous.isSupplierPhoneNumberValid !=
                                                   current
                                                       .isSupplierPhoneNumberValid,
@@ -898,8 +913,10 @@ class NewPurchaseView extends StatelessWidget {
                                                 ),
                                               ),
                                             ),
-                                            suffixWidget: state
-                                                    .supplierPhoneNumber.isBlank
+                                            suffixWidget: (state
+                                                        .selectedSupplier
+                                                        ?.phoneNumber)
+                                                    .isBlank
                                                 ? null
                                                 : IconButton(
                                                     onPressed: () {
@@ -1170,10 +1187,11 @@ class NewPurchaseView extends StatelessWidget {
                                     onPressed: () {
                                       // Validate the form.
                                       bool isFormValid = true;
+                                      final String? supplierPhoneNumber =
+                                          state.selectedSupplier?.phoneNumber;
 
-                                      if (state.supplierPhoneNumber.isBlank ||
-                                          (state.supplierPhoneNumber?.length ??
-                                                  0) <
+                                      if (supplierPhoneNumber.isBlank ||
+                                          (supplierPhoneNumber?.length ?? 0) <
                                               12) {
                                         isFormValid = false;
                                         context
@@ -1931,19 +1949,46 @@ class NewPurchaseView extends StatelessWidget {
                           // Next button.
                           Padding(
                             padding: rowPadding,
-                            child:
-                                BlocBuilder<NewPurchaseCubit, NewPurchaseState>(
+                            child: BlocBuilder<NewPurchaseCubit,
+                                NewPurchaseState>(
                               builder: (
                                 BuildContext context,
                                 NewPurchaseState state,
                               ) =>
                                   IndicatorButton(
-                                onPressed: () {
+                                onPressed: () async {
                                   if (costForm.currentState?.validate() ??
                                       false) {
-                                    // context.read<NewPurchaseCubit>().addPurchase(
-                                    //       state,
-                                    //     );
+                                    await context
+                                        .read<NewPurchaseCubit>()
+                                        .createPurchase(
+                                          userId: currentUser.id ?? '',
+                                          salonId: salon.id ?? '',
+                                        )
+                                        .then(
+                                          (
+                                            Either<ApiException, Purchase>
+                                                value,
+                                          ) =>
+                                              value.fold(
+                                            (ApiException l) =>
+                                                CustomSnackBar.error(
+                                              context,
+                                              message: l.message,
+                                            ),
+                                            (Purchase r) {
+                                              CustomSnackBar.successful(
+                                                context,
+                                                message: LocaleKeys
+                                                    .the_new_purchase_invoice_successfully_saved
+                                                    .tr(),
+                                              );
+                                              appRouter.popUntilRouteWithName(
+                                                PurchasesManagementRoute.name,
+                                              );
+                                            },
+                                          ),
+                                        );
                                   }
                                 },
                                 isLoading: state.requestStatus.isLoading,

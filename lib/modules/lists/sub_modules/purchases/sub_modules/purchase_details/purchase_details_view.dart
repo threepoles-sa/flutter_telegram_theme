@@ -125,7 +125,7 @@ class PurchaseDetailsView extends StatelessWidget {
                       ),
                       SimpleTableRow(
                         title: LocaleKeys.invoice_category.tr(),
-                        value: purchase.getCategoryName(languageCode) ?? '',
+                        value: purchase.category?.tr(),
                       ),
                       SimpleTableRow(
                         title: LocaleKeys.created_at.tr(),

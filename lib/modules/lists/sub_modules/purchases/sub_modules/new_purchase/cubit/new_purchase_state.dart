@@ -5,8 +5,7 @@ class NewPurchaseState extends Equatable {
   final DateTime? purchasedDate;
   final int activeIndex;
   final RequestStatus requestStatus;
-  final String? supplierName;
-  final String? supplierPhoneNumber;
+  final Supplier? selectedSupplier;
   final String? invoiceNumber;
   final String? purchaseCategory;
   final List<User> users;
@@ -24,8 +23,7 @@ class NewPurchaseState extends Equatable {
     this.purchasedDate,
     this.activeIndex = 0,
     this.requestStatus = RequestStatus.initial,
-    this.supplierName,
-    this.supplierPhoneNumber,
+    this.selectedSupplier,
     this.invoiceNumber,
     this.purchaseCategory,
     this.users = const <User>[],
@@ -43,11 +41,8 @@ class NewPurchaseState extends Equatable {
     DateTime? purchasedDate,
     int? activeIndex,
     RequestStatus? requestStatus,
-    String? supplierName,
-    String? supplierPhoneNumber,
     String? invoiceNumber,
-    bool clearSupplierName = false,
-    bool clearSupplierPhoneNumber = false,
+    Supplier? selectedSupplier,
     bool clearInvoiceNumber = false,
     String? purchaseCategory,
     bool clearPurchaseCategory = false,
@@ -66,11 +61,7 @@ class NewPurchaseState extends Equatable {
         purchasedDate: purchasedDate ?? this.purchasedDate,
         activeIndex: activeIndex ?? this.activeIndex,
         requestStatus: requestStatus ?? this.requestStatus,
-        supplierName:
-            clearSupplierName ? null : supplierName ?? this.supplierName,
-        supplierPhoneNumber: clearSupplierPhoneNumber
-            ? null
-            : supplierPhoneNumber ?? this.supplierPhoneNumber,
+        selectedSupplier: selectedSupplier ?? this.selectedSupplier,
         invoiceNumber:
             clearInvoiceNumber ? null : invoiceNumber ?? this.invoiceNumber,
         purchaseCategory: clearPurchaseCategory
@@ -93,8 +84,7 @@ class NewPurchaseState extends Equatable {
         purchasedDate,
         activeIndex,
         requestStatus,
-        supplierName,
-        supplierPhoneNumber,
+        selectedSupplier,
         invoiceNumber,
         purchaseCategory,
         users,

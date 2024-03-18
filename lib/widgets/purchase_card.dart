@@ -85,7 +85,7 @@ class PurchaseCard extends StatelessWidget {
                               style: textTheme.titleLarge!,
                               children: <InlineSpan>[
                                 TextSpan(
-                                  text: purchase.localInvoiceId.toString(),
+                                  text: purchase.id,
                                 ),
                                 const TextSpan(text: '#'),
                                 const TextSpan(text: '  -  '),

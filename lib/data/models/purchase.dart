@@ -5,10 +5,11 @@ class Purchase {
   final String? id;
   final String salonId;
   final String creatorId;
-  final String forWhoId;
+  final List<String> beneficiariesIds;
   final String? sourceInvoiceId;
-  final bool isCreatorSpecialist;
-  final bool isForSpecialist;
+
+  // final bool isCreatorSpecialist;
+  // final bool isForSpecialist;
 
   final List<Product> products;
   final Supplier? supplier;
@@ -17,37 +18,40 @@ class Purchase {
   final double totalPrice;
   final double actualPrice;
   final double discount;
-  final double totalTax;
-  final double tax;
+
+  // final double totalTax;
+  // final double tax;
   final String paymentMethod;
-  final String localInvoiceId;
+
+  // final String localInvoiceId;
   final DateTime createdAt;
   final DateTime boughtAt;
   final bool isCanceled;
   final String? causeCancel;
-  final String? categoryAr;
-  final String? categoryEn;
+  final String? category;
 
-  String? getCategoryName(String languageCode) =>
-      languageCode == 'ar' ? categoryAr : categoryEn;
+  // final String? categoryEn;
+
+  // String? getCategoryName(String languageCode) =>
+  //     languageCode == 'ar' ? category : categoryEn;
 
 //<editor-fold desc="Data Methods">
   const Purchase({
     required this.salonId,
     required this.creatorId,
-    required this.isCreatorSpecialist,
-    required this.isForSpecialist,
-    required this.forWhoId,
+    // required this.isCreatorSpecialist,
+    // required this.isForSpecialist,
+    required this.beneficiariesIds,
     required this.products,
     required this.totalPriceCredit,
     required this.totalPriceCash,
     required this.totalPrice,
     required this.actualPrice,
     required this.discount,
-    required this.totalTax,
-    required this.tax,
+    // required this.totalTax,
+    // required this.tax,
     required this.paymentMethod,
-    required this.localInvoiceId,
+    // required this.localInvoiceId,
     required this.createdAt,
     required this.boughtAt,
     required this.isCanceled,
@@ -55,8 +59,8 @@ class Purchase {
     this.sourceInvoiceId,
     this.supplier,
     this.causeCancel,
-    this.categoryAr,
-    this.categoryEn,
+    this.category,
+    // this.categoryEn,
   });
 
   @override
@@ -67,9 +71,9 @@ class Purchase {
           id == other.id &&
           salonId == other.salonId &&
           creatorId == other.creatorId &&
-          isCreatorSpecialist == other.isCreatorSpecialist &&
-          isForSpecialist == other.isForSpecialist &&
-          forWhoId == other.forWhoId &&
+          // isCreatorSpecialist == other.isCreatorSpecialist &&
+          // isForSpecialist == other.isForSpecialist &&
+          beneficiariesIds == other.beneficiariesIds &&
           sourceInvoiceId == other.sourceInvoiceId &&
           products == other.products &&
           supplier == other.supplier &&
@@ -78,25 +82,26 @@ class Purchase {
           totalPrice == other.totalPrice &&
           actualPrice == other.actualPrice &&
           discount == other.discount &&
-          totalTax == other.totalTax &&
-          tax == other.tax &&
+          // totalTax == other.totalTax &&
+          // tax == other.tax &&
           paymentMethod == other.paymentMethod &&
-          localInvoiceId == other.localInvoiceId &&
+          // localInvoiceId == other.localInvoiceId &&
           createdAt == other.createdAt &&
           boughtAt == other.boughtAt &&
           isCanceled == other.isCanceled &&
           causeCancel == other.causeCancel &&
-          categoryAr == other.categoryAr &&
-          categoryEn == other.categoryEn);
+          category == other.category
+      // && categoryEn == other.categoryEn
+      );
 
   @override
   int get hashCode =>
       id.hashCode ^
       salonId.hashCode ^
       creatorId.hashCode ^
-      isCreatorSpecialist.hashCode ^
-      isForSpecialist.hashCode ^
-      forWhoId.hashCode ^
+      // isCreatorSpecialist.hashCode ^
+      // isForSpecialist.hashCode ^
+      beneficiariesIds.hashCode ^
       sourceInvoiceId.hashCode ^
       products.hashCode ^
       supplier.hashCode ^
@@ -105,27 +110,24 @@ class Purchase {
       totalPrice.hashCode ^
       actualPrice.hashCode ^
       discount.hashCode ^
-      totalTax.hashCode ^
-      tax.hashCode ^
+      // totalTax.hashCode ^
+      // tax.hashCode ^
       paymentMethod.hashCode ^
-      localInvoiceId.hashCode ^
+      // localInvoiceId.hashCode ^
       createdAt.hashCode ^
       boughtAt.hashCode ^
       isCanceled.hashCode ^
       causeCancel.hashCode ^
-      categoryAr.hashCode ^
-      categoryEn.hashCode;
-
-  @override
-  String toString() =>
-      'Purchase{ id: $id, salonId: $salonId, creatorId: $creatorId, isCreatorSpecialist: $isCreatorSpecialist, isForSpecialist: $isForSpecialist, forWhoId: $forWhoId, sourceInvoiceId: $sourceInvoiceId, products: $products, supplier: $supplier, totalPriceCredit: $totalPriceCredit, totalPriceCash: $totalPriceCash, totalPrice: $totalPrice, actualPrice: $actualPrice, discount: $discount, totalTax: $totalTax, tax: $tax, paymentMethod: $paymentMethod, localInvoiceId: $localInvoiceId, createdAt: $createdAt, boughtAt: $boughtAt, isCanceled: $isCanceled, causeCancel: $causeCancel, categoryAr: $categoryAr, categoryEn: $categoryEn,}';
+      category.hashCode
+      // ^ categoryEn.hashCode
+      ;
 
   Purchase copyWith({
     String? id,
     String? salonId,
     String? creatorId,
-    String? forWhoId,
-    bool? isCreatorSpecialist,
+    List<String>? beneficiariesIds,
+    // bool? isCreatorSpecialist,
     bool? isForSpecialist,
     String? sourceInvoiceId,
     List<Product>? products,
@@ -143,16 +145,15 @@ class Purchase {
     DateTime? boughtAt,
     bool? isCanceled,
     String? causeCancel,
-    String? categoryAr,
-    String? categoryEn,
+    String? category,
   }) =>
       Purchase(
         id: id ?? this.id,
         salonId: salonId ?? this.salonId,
         creatorId: creatorId ?? this.creatorId,
-        isCreatorSpecialist: isCreatorSpecialist ?? this.isCreatorSpecialist,
-        isForSpecialist: isForSpecialist ?? this.isForSpecialist,
-        forWhoId: forWhoId ?? this.forWhoId,
+        // isCreatorSpecialist: isCreatorSpecialist ?? this.isCreatorSpecialist,
+        // isForSpecialist: isForSpecialist ?? this.isForSpecialist,
+        beneficiariesIds: beneficiariesIds ?? this.beneficiariesIds,
         sourceInvoiceId: sourceInvoiceId ?? this.sourceInvoiceId,
         products: products ?? this.products,
         supplier: supplier ?? this.supplier,
@@ -161,25 +162,25 @@ class Purchase {
         totalPrice: totalPrice ?? this.totalPrice,
         actualPrice: actualPrice ?? this.actualPrice,
         discount: discount ?? this.discount,
-        totalTax: totalTax ?? this.totalTax,
-        tax: tax ?? this.tax,
+        // totalTax: totalTax ?? this.totalTax,
+        // tax: tax ?? this.tax,
         paymentMethod: paymentMethod ?? this.paymentMethod,
-        localInvoiceId: localInvoiceId ?? this.localInvoiceId,
+        // localInvoiceId: localInvoiceId ?? this.localInvoiceId,
         createdAt: createdAt ?? this.createdAt,
         boughtAt: boughtAt ?? this.boughtAt,
         isCanceled: isCanceled ?? this.isCanceled,
         causeCancel: causeCancel ?? this.causeCancel,
-        categoryAr: categoryAr ?? this.categoryAr,
-        categoryEn: categoryEn ?? this.categoryEn,
+        category: category ?? this.category,
+        // categoryEn: categoryEn ?? this.categoryEn,
       );
 
   Map<String, dynamic> toMap() => <String, dynamic>{
         'id': id,
         'salonId': salonId,
         'creatorId': creatorId,
-        'isCreatorSpecialist': isCreatorSpecialist,
-        'isForSpecialist': isForSpecialist,
-        'forWhoId': forWhoId,
+        // 'isCreatorSpecialist': isCreatorSpecialist,
+        // 'isForSpecialist': isForSpecialist,
+        'forWhoId': beneficiariesIds,
         'sourceInvoiceId': sourceInvoiceId,
         'products': products.map((Product? x) => x?.toJson()).toList(),
         'supplier': supplier?.toJson(),
@@ -188,25 +189,25 @@ class Purchase {
         'totalPrice': totalPrice,
         'actualPrice': actualPrice,
         'discount': discount,
-        'totalTax': totalTax,
-        'tax': tax,
+        // 'totalTax': totalTax,
+        // 'tax': tax,
         'paymentMethod': paymentMethod,
-        'localInvoiceId': localInvoiceId,
+        // 'localInvoiceId': localInvoiceId,
         'createdAt': createdAt,
         'boughtAt': boughtAt,
         'isCanceled': isCanceled,
         'causeCancel': causeCancel,
-        'categoryAr': categoryAr,
-        'categoryEn': categoryEn,
+        'categoryAr': category,
+        // 'categoryEn': categoryEn,
       };
 
   factory Purchase.fromMap(Map<String, dynamic> map) => Purchase(
         id: map['id'],
         salonId: map['salonId'],
         creatorId: map['creatorId'],
-        forWhoId: map['forWhoId'],
-        isCreatorSpecialist: map['isCreatorSpecialist'] as bool,
-        isForSpecialist: map['isForSpecialist'] as bool,
+        beneficiariesIds: map['forWhoId'],
+        // isCreatorSpecialist: map['isCreatorSpecialist'] as bool,
+        // isForSpecialist: map['isForSpecialist'] as bool,
         sourceInvoiceId: map['sourceInvoiceId'] as String?,
         products: List<Product>.from(
           map['products']?.map((x) => Product.fromJson(x)),
@@ -218,16 +219,16 @@ class Purchase {
         totalPrice: map['totalPrice'] as double,
         actualPrice: map['actualPrice'] as double,
         discount: map['discount'] as double,
-        totalTax: map['totalTax'] as double,
-        tax: map['tax'] as double,
+        // totalTax: map['totalTax'] as double,
+        // tax: map['tax'] as double,
         paymentMethod: map['paymentMethod'] as String,
-        localInvoiceId: map['localInvoiceId'],
+        // localInvoiceId: map['localInvoiceId'],
         createdAt: map['createdAt'].toDate(),
         boughtAt: map['boughtAt'].toDate(),
         isCanceled: map['isCanceled'] as bool,
         causeCancel: map['causeCancel'] as String?,
-        categoryAr: map['categoryAr'] as String?,
-        categoryEn: map['categoryEn'] as String?,
+        category: map['categoryAr'] as String?,
+        // categoryEn: map['categoryEn'] as String?,
       );
 
 //</editor-fold>
