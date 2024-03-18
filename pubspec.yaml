@@ -38,7 +38,7 @@ dependencies:
   easy_localization: ^3.0.5
   easy_localization_loader: ^2.0.1
   awesome_notifications_core: ^0.9.3
-  awesome_notifications: ^0.9.3
+  awesome_notifications: ^0.9.3+1
   file_picker: ^6.2.0
   image_picker: ^1.0.7
   platform_device_id_v3: ^1.0.0
