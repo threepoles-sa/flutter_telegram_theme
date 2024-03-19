@@ -11,29 +11,25 @@ class Salon {
   final String? id;
   final String? email;
   final String name;
-  final String imagePath;
-  final String commercialRegisterUrl;
+  final String? imagePath;
+  final String? commercialRegisterUrl;
   PlaceGeometry? placeGeometry;
   final List<String> specialists;
   final List<String> services;
   final List<String> servicesPackages;
   final List<WeekDay> weekDays;
-  final int lastOrder;
-  final bool isUserSetup;
   final String? birthday;
 
   Salon({
     required this.name,
-    required this.imagePath,
-    required this.placeGeometry,
     required this.specialists,
     required this.services,
     required this.servicesPackages,
     required this.weekDays,
-    required this.commercialRegisterUrl,
-    required this.lastOrder,
-    required this.isUserSetup,
+    this.placeGeometry,
     this.id,
+    this.imagePath,
+    this.commercialRegisterUrl,
     this.email,
     this.birthday,
   });
@@ -51,7 +47,6 @@ class Salon {
     List<String>? servicesPackages,
     List<WeekDay>? weekDays,
     bool? isUserSetup,
-    int? lastOrder,
     String? birthday,
   }) =>
       Salon(
@@ -66,9 +61,7 @@ class Salon {
         weekDays: weekDays ?? this.weekDays,
         commercialRegisterUrl:
             commercialRegisterUrl ?? this.commercialRegisterUrl,
-        isUserSetup: isUserSetup ?? this.isUserSetup,
         birthday: birthday ?? this.birthday,
-        lastOrder: lastOrder ?? this.lastOrder,
       );
 
   Map<String, dynamic> toMap() => <String, dynamic>{
@@ -80,8 +73,6 @@ class Salon {
         'specialists': specialists,
         'week_days': weekDays.map((WeekDay x) => x.toMap()).toList(),
         'commercial_register_url': commercialRegisterUrl,
-        'last_order': lastOrder,
-        'is_user_setup': isUserSetup,
         'birthday': birthday,
       };
 
@@ -104,12 +95,10 @@ class Salon {
         servicesPackages: List<String>.from(
           map?['services_packages'] ?? const Iterable<String>.empty(),
         ),
-        lastOrder: map?['last_order'] ?? 0,
         weekDays: List<WeekDay>.from(
           map?['week_days']?.map((x) => WeekDay.fromMap(x)) ??
               const Iterable<WeekDay>.empty(),
         ),
-        isUserSetup: map?['is_user_setup'] ?? false,
         birthday: map?['birthday'],
       );
 
@@ -175,8 +164,6 @@ class Salon {
                 (e) => e['id'].toString(),
               )
               .toList(),
-      isUserSetup: salonAttributes['is_user_setup'] ?? true,
-      lastOrder: 0,
       placeGeometry: salonAttributes.containsKey('location') &&
               salonAttributes['location'].isNotEmpty
           ? PlaceGeometry.fromString(
@@ -201,12 +188,10 @@ class Salon {
         email == other.email &&
         other.imagePath == imagePath &&
         other.placeGeometry == placeGeometry &&
-        other.lastOrder == lastOrder &&
         other.specialists == specialists &&
         other.services == services &&
         other.servicesPackages == servicesPackages &&
         other.weekDays == weekDays &&
-        other.isUserSetup == isUserSetup &&
         other.birthday == birthday &&
         listEquals(other.specialists, specialists) &&
         listEquals(other.weekDays, weekDays);
@@ -221,9 +206,7 @@ class Salon {
       specialists.hashCode ^
       services.hashCode ^
       servicesPackages.hashCode ^
-      lastOrder.hashCode ^
       weekDays.hashCode ^
-      isUserSetup.hashCode ^
       birthday.hashCode ^
       specialists.hashCode ^
       weekDays.hashCode;

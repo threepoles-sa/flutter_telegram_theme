@@ -8,11 +8,6 @@ part of 'salon.dart';
 
 Salon _$SalonFromJson(Map<String, dynamic> json) => Salon(
       name: json['name'] as String,
-      imagePath: json['imagePath'] as String,
-      placeGeometry: json['placeGeometry'] == null
-          ? null
-          : PlaceGeometry.fromJson(
-              json['placeGeometry'] as Map<String, dynamic>),
       specialists: (json['specialists'] as List<dynamic>)
           .map((e) => e as String)
           .toList(),
@@ -24,10 +19,13 @@ Salon _$SalonFromJson(Map<String, dynamic> json) => Salon(
       weekDays: (json['weekDays'] as List<dynamic>)
           .map((e) => WeekDay.fromJson(e as String))
           .toList(),
-      commercialRegisterUrl: json['commercialRegisterUrl'] as String,
-      lastOrder: json['lastOrder'] as int,
-      isUserSetup: json['isUserSetup'] as bool,
+      placeGeometry: json['placeGeometry'] == null
+          ? null
+          : PlaceGeometry.fromJson(
+              json['placeGeometry'] as Map<String, dynamic>),
       id: json['id'] as String?,
+      imagePath: json['imagePath'] as String?,
+      commercialRegisterUrl: json['commercialRegisterUrl'] as String?,
       email: json['email'] as String?,
       birthday: json['birthday'] as String?,
     );
@@ -43,7 +41,5 @@ Map<String, dynamic> _$SalonToJson(Salon instance) => <String, dynamic>{
       'services': instance.services,
       'servicesPackages': instance.servicesPackages,
       'weekDays': instance.weekDays,
-      'lastOrder': instance.lastOrder,
-      'isUserSetup': instance.isUserSetup,
       'birthday': instance.birthday,
     };

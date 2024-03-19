@@ -120,7 +120,8 @@ class ServicesPackage extends AbstractService with EquatableMixin {
       orderCount: attributes['order_count'] ?? 0,
       order: attributes['order'] ?? -1,
       services: List<Service>.from(
-          attributes['services']?.attributes((x) => Service.fromResponse(x))),
+        attributes['services']?.attributes((x) => Service.fromResponse(x)),
+      ),
       imgUrl: attributes['image'] ?? '',
     );
   }

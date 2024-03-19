@@ -83,7 +83,7 @@ class AuthHelper {
                             await biometricAuthHelper.isAuthorizedToLogin();
                         if (isAuthorized) {
                           // Close the bottom sheet
-                          await appRouter.pop();
+                          await appRouter.maybePop();
 
                           // Login via fingerprint
                           await onSubmitForm.call(
@@ -116,7 +116,7 @@ class AuthHelper {
                             style: kElevatedOutlinedButtonTheme,
                             onPressed: () async {
                               // Close the current bottom sheet
-                              await appRouter.pop();
+                              await appRouter.maybePop();
 
                               // Open the password bottom sheet
                               if (!context.mounted) {
@@ -135,7 +135,7 @@ class AuthHelper {
                         : ElevatedButton(
                             onPressed: () async {
                               // Close the bottom sheet
-                              appRouter.pop();
+                              appRouter.maybePop();
 
                               // Login via OTP
                               await onMoveToOTP.call();
@@ -283,7 +283,7 @@ class AuthHelper {
                         ),
                         onPressed: () async {
                           // Close the bottom sheet
-                          await appRouter.pop();
+                          await appRouter.maybePop();
 
                           // Close the keyboard
                           if (!context.mounted) {

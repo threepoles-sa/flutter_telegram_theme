@@ -290,6 +290,9 @@ class ApiBaseHelper {
       );
       return response;
     } on DioException catch (error, stackTrace) {
+      logger.e(
+        'Endpoint: $endpoint\nData: $data\nError: $error\nStacktrace: $stackTrace',
+      );
       await _throwException(
         dioException: error,
         stackTrace: stackTrace,

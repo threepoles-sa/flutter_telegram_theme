@@ -718,5 +718,6 @@
   "maintenance": "Maintenance",
   "deleting": "Deleting...",
   "filtering_in_progress": "Filtering in progress...",
-  "reservation_updated": "Reservation updated"
+  "reservation_updated": "Reservation updated",
+  "failed_refreshed": "Failed refreshed"
 }

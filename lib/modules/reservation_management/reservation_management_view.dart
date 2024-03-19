@@ -25,6 +25,7 @@ import 'package:salon_template/data/repositories/reservation_repository.dart';
 import 'package:salon_template/data/repositories/services_repository.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
+import 'package:salon_template/global.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
 import 'package:salon_template/helper/setup_salon_helper.dart';
 import 'package:salon_template/modules/new_reservation/widgets/service_list_tile.dart';
@@ -90,6 +91,7 @@ class _ReservationManagementViewState extends State<ReservationManagementView> {
     final ButtonStyle? elevatedButtonStyle =
         context.appTheme.elevatedButtonTheme.style;
     final ScrollController scrollController = ScrollController();
+    final EasyRefreshController easyRefreshController = EasyRefreshController();
 
     return Container(
       decoration: kLinearGradientDecoration,
@@ -319,7 +321,6 @@ class _ReservationManagementViewState extends State<ReservationManagementView> {
                         onTap: () {
                           List<ElementStatus> reservationStatus =
                               state.filterData.statuses.toList();
-                          bool isLoading = false;
 
                           CustomBottomSheet.show(
                             context,
@@ -437,29 +438,25 @@ class _ReservationManagementViewState extends State<ReservationManagementView> {
                                       // Apply button
                                       Expanded(
                                         flex: 4,
-                                        child: IndicatorButton(
-                                          text: LocaleKeys.show_results.tr(),
-                                          onLoadingText: LocaleKeys
-                                              .filtering_in_progress
-                                              .tr(),
-                                          isLoading: isLoading,
+                                        child: ElevatedButton(
+                                          child: Text(
+                                              LocaleKeys.show_results.tr()),
                                           onPressed: () async {
-                                            setState(() {
-                                              isLoading = true;
-                                            });
-                                            await context
+                                            appRouter.maybePop();
+                                            context
                                                 .read<
                                                     ReservationManagementCubit>()
-                                                .updateReservationGroup(
-                                                  filterData:
-                                                      state.filterData.copyWith(
+                                                .updateFilterData(
+                                                  state.filterData.copyWith(
                                                     statuses: reservationStatus,
                                                   ),
-                                                )
-                                                .then(
-                                                  (value) =>
-                                                      appRouter.maybePop(true),
                                                 );
+                                            easyRefreshController.callRefresh(
+                                              force: true,
+                                              scrollController:
+                                                  scrollController,
+                                              overOffset: 50,
+                                            );
                                           },
                                         ),
                                       ),
@@ -470,12 +467,10 @@ class _ReservationManagementViewState extends State<ReservationManagementView> {
                                         flex: 2,
                                         child: ElevatedButton(
                                           onPressed: () {
-                                            if (!isLoading) {
-                                              setState(() {
-                                                reservationStatus =
-                                                    state.filterData.statuses;
-                                              });
-                                            }
+                                            setState(() {
+                                              reservationStatus =
+                                                  state.filterData.statuses;
+                                            });
                                           },
                                           style: kElevatedOutlinedButtonTheme,
                                           child: Text(
@@ -496,9 +491,7 @@ class _ReservationManagementViewState extends State<ReservationManagementView> {
                                 ],
                               ),
                             ),
-                          ).then((value) {
-                            if (value != null && value) {}
-                          });
+                          );
                         },
                       ),
 
@@ -508,7 +501,6 @@ class _ReservationManagementViewState extends State<ReservationManagementView> {
                         isEnabled: state.filterData.startDate != null,
                         margin: filterBoxMargin,
                         onTap: () {
-                          bool isLoading = false;
                           PickerDateRange? dateRange = PickerDateRange(
                             state.filterData.startDate,
                             state.filterData.endDate,
@@ -902,22 +894,17 @@ class _ReservationManagementViewState extends State<ReservationManagementView> {
                                       // Apply button
                                       Expanded(
                                         flex: 4,
-                                        child: IndicatorButton(
-                                          text: LocaleKeys.show_results.tr(),
-                                          onLoadingText: LocaleKeys
-                                              .filtering_in_progress
-                                              .tr(),
-                                          isLoading: isLoading,
+                                        child: ElevatedButton(
+                                          child: Text(
+                                            LocaleKeys.show_results.tr(),
+                                          ),
                                           onPressed: () async {
-                                            setState(() {
-                                              isLoading = true;
-                                            });
-                                            await context
+                                            appRouter.maybePop();
+                                            context
                                                 .read<
                                                     ReservationManagementCubit>()
-                                                .updateReservationGroup(
-                                                  filterData:
-                                                      state.filterData.copyWith(
+                                                .updateFilterData(
+                                                  state.filterData.copyWith(
                                                     startDate:
                                                         dateRange?.startDate,
                                                     endDate: dateRange?.endDate,
@@ -926,11 +913,13 @@ class _ReservationManagementViewState extends State<ReservationManagementView> {
                                                     isAllMonthsSelected:
                                                         isAllMonthsSelected,
                                                   ),
-                                                )
-                                                .then(
-                                                  (value) =>
-                                                      appRouter.maybePop(true),
                                                 );
+                                            easyRefreshController.callRefresh(
+                                              force: true,
+                                              scrollController:
+                                                  scrollController,
+                                              overOffset: 50,
+                                            );
                                           },
                                         ),
                                       ),
@@ -941,29 +930,24 @@ class _ReservationManagementViewState extends State<ReservationManagementView> {
                                         flex: 2,
                                         child: ElevatedButton(
                                           onPressed: () {
-                                            if (!isLoading) {
-                                              setState(() {
-                                                dateRange = PickerDateRange(
-                                                  state.filterData.startDate,
-                                                  state.filterData.endDate,
-                                                );
-                                                isAllMonthsSelected = state
-                                                    .filterData
-                                                    .isAllMonthsSelected;
-                                                isDateFilterFixed = state
-                                                    .filterData
-                                                    .isDateFilterFixed;
-                                              });
-                                              pageController.animateToPage(
-                                                state.filterData
-                                                        .isDateFilterFixed
-                                                    ? 1
-                                                    : 0,
-                                                duration:
-                                                    kThemeAnimationDuration,
-                                                curve: Curves.easeInOut,
+                                            setState(() {
+                                              dateRange = PickerDateRange(
+                                                state.filterData.startDate,
+                                                state.filterData.endDate,
                                               );
-                                            }
+                                              isAllMonthsSelected = state
+                                                  .filterData
+                                                  .isAllMonthsSelected;
+                                              isDateFilterFixed = state
+                                                  .filterData.isDateFilterFixed;
+                                            });
+                                            pageController.animateToPage(
+                                              state.filterData.isDateFilterFixed
+                                                  ? 1
+                                                  : 0,
+                                              duration: kThemeAnimationDuration,
+                                              curve: Curves.easeInOut,
+                                            );
                                           },
                                           style: kElevatedOutlinedButtonTheme,
                                           child: Text(
@@ -997,7 +981,6 @@ class _ReservationManagementViewState extends State<ReservationManagementView> {
                           isEnabled: state.filterData.specialistsIds.isNotEmpty,
                           margin: filterBoxMargin,
                           onTap: () {
-                            bool isLoading = false;
                             List<String> selectedSpecialistsIds =
                                 state.filterData.specialistsIds.toList();
 
@@ -1075,30 +1058,27 @@ class _ReservationManagementViewState extends State<ReservationManagementView> {
                                         // Apply button
                                         Expanded(
                                           flex: 4,
-                                          child: IndicatorButton(
-                                            text: LocaleKeys.show_results.tr(),
-                                            onLoadingText: LocaleKeys
-                                                .filtering_in_progress
-                                                .tr(),
-                                            isLoading: isLoading,
+                                          child: ElevatedButton(
+                                            child: Text(
+                                              LocaleKeys.show_results.tr(),
+                                            ),
                                             onPressed: () async {
-                                              setState(() {
-                                                isLoading = true;
-                                              });
-                                              await context
+                                              appRouter.maybePop();
+                                              context
                                                   .read<
                                                       ReservationManagementCubit>()
-                                                  .updateReservationGroup(
-                                                    filterData: state.filterData
-                                                        .copyWith(
+                                                  .updateFilterData(
+                                                    state.filterData.copyWith(
                                                       specialistsIds:
                                                           selectedSpecialistsIds,
                                                     ),
-                                                  )
-                                                  .then(
-                                                    (value) => appRouter
-                                                        .maybePop(true),
                                                   );
+                                              easyRefreshController.callRefresh(
+                                                force: true,
+                                                scrollController:
+                                                    scrollController,
+                                                overOffset: 50,
+                                              );
                                             },
                                           ),
                                         ),
@@ -1109,13 +1089,10 @@ class _ReservationManagementViewState extends State<ReservationManagementView> {
                                           flex: 2,
                                           child: ElevatedButton(
                                             onPressed: () {
-                                              if (!isLoading) {
-                                                setState(() {
-                                                  selectedSpecialistsIds = state
-                                                      .filterData
-                                                      .specialistsIds;
-                                                });
-                                              }
+                                              setState(() {
+                                                selectedSpecialistsIds = state
+                                                    .filterData.specialistsIds;
+                                              });
                                             },
                                             style: kElevatedOutlinedButtonTheme,
                                             child: Text(
@@ -1148,7 +1125,6 @@ class _ReservationManagementViewState extends State<ReservationManagementView> {
                             state.filterData.servicesPackageIds.isNotEmpty,
                         margin: filterBoxMargin,
                         onTap: () async {
-                          bool isLoading = false;
                           String searchQuery = '';
                           final List<String> selectedService =
                               state.filterData.servicesIds.toList();
@@ -1320,31 +1296,27 @@ class _ReservationManagementViewState extends State<ReservationManagementView> {
                                       padding: const EdgeInsets.symmetric(
                                         vertical: 18.0,
                                       ),
-                                      child: IndicatorButton(
-                                        text: LocaleKeys.show_results.tr(),
-                                        onLoadingText: LocaleKeys
-                                            .filtering_in_progress
-                                            .tr(),
-                                        isLoading: isLoading,
-                                        onPressed: () async {
-                                          setState(() {
-                                            isLoading = true;
-                                          });
-                                          await context
+                                      child: ElevatedButton(
+                                        child: Text(
+                                          LocaleKeys.show_results.tr(),
+                                        ),
+                                        onPressed: () {
+                                          appRouter.maybePop();
+                                          context
                                               .read<
                                                   ReservationManagementCubit>()
-                                              .updateReservationGroup(
-                                                filterData:
-                                                    state.filterData.copyWith(
+                                              .updateFilterData(
+                                                state.filterData.copyWith(
                                                   servicesIds: selectedService,
                                                   servicesPackageIds:
                                                       selectedServicesPackages,
                                                 ),
-                                              )
-                                              .then(
-                                                (value) =>
-                                                    appRouter.maybePop(true),
                                               );
+                                          easyRefreshController.callRefresh(
+                                            force: true,
+                                            scrollController: scrollController,
+                                            overOffset: 50,
+                                          );
                                         },
                                       ),
                                     ),
@@ -1393,19 +1365,29 @@ class _ReservationManagementViewState extends State<ReservationManagementView> {
                         state.dailyReservations;
 
                     return EasyRefresh.builder(
+                      controller: easyRefreshController,
                       refreshOnStart: true,
+                      scrollController: scrollController,
+                      callRefreshOverOffset: 50,
                       scrollBehaviorBuilder: (ScrollPhysics? physics) =>
                           BouncingScrollBehavior(),
-                      scrollController: scrollController,
-                      onRefresh: () async => context
-                          .read<ReservationManagementCubit>()
-                          .updateReservationGroup(),
+                      onRefresh: () async {
+                        logger.i('Refreshing reservations...');
+                        final bool isSuccess = await context
+                            .read<ReservationManagementCubit>()
+                            .updateReservationGroup();
+
+                        return isSuccess
+                            ? IndicatorResult.success
+                            : IndicatorResult.fail;
+                      },
                       header: ClassicHeader(
                         position: IndicatorPosition.locator,
                         showMessage: false,
                         safeArea: true,
                         clamping: true,
                         spacing: 0,
+                        triggerOffset: 50,
                         textBuilder: (
                           BuildContext context,
                           IndicatorState state,
@@ -1427,6 +1409,7 @@ class _ReservationManagementViewState extends State<ReservationManagementView> {
                         readyText: LocaleKeys.refreshing.tr(),
                         processingText: LocaleKeys.refreshing.tr(),
                         processedText: LocaleKeys.refreshed_successfully.tr(),
+                        failedText: LocaleKeys.failed_refreshed.tr(),
                       ),
                       childBuilder: (
                         BuildContext context,
@@ -1434,6 +1417,7 @@ class _ReservationManagementViewState extends State<ReservationManagementView> {
                       ) =>
                           NestedScrollView(
                         physics: physics,
+                        controller: scrollController,
                         headerSliverBuilder: (
                           BuildContext context,
                           bool innerBoxIsScrolled,
@@ -1533,11 +1517,25 @@ class _ReservationManagementViewState extends State<ReservationManagementView> {
                                                     vertical: 20.0,
                                                   ),
                                                   child: ElevatedButton(
-                                                    onPressed: () {
-                                                      appRouter.push(
-                                                        NewReservationRoute(),
-                                                      );
-                                                    },
+                                                    onPressed: () async =>
+                                                        appRouter
+                                                            .push<Reservation?>(
+                                                              NewReservationRoute(),
+                                                            )
+                                                            .then(
+                                                              (
+                                                                Reservation?
+                                                                    value,
+                                                              ) =>
+                                                                  value == null
+                                                                      ? null
+                                                                      : context
+                                                                          .read<
+                                                                              ReservationManagementCubit>()
+                                                                          .addReservation(
+                                                                            value,
+                                                                          ),
+                                                            ),
                                                     child: Text(
                                                       LocaleKeys
                                                           .adding_reservation

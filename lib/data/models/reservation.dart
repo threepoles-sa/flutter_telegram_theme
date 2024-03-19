@@ -241,31 +241,34 @@ class Reservation extends Equatable {
   factory Reservation.fromResponse(Map<String, dynamic> map) {
     final Map<String, dynamic> reservationAttributes = map['attributes'];
     return Reservation(
-        id: map['id'],
-        specialistId: reservationAttributes['specialist_id'],
-        closingCause: reservationAttributes['closing_cause'] ?? '',
-        totalPriceCredit: reservationAttributes['CardPaymentTotal']?.toDouble() ?? 0.0,
-        totalPriceCash: reservationAttributes['CashPaymentTotal']?.toDouble() ?? 0.0,
-        totalPrice: reservationAttributes['total']?.toDouble() ?? 0.0,
-        actualPrice: reservationAttributes['actual_price']?.toDouble() ?? 0.0,
-        discount: reservationAttributes['discount_amount']?.toDouble() ?? 0.0,
-        totalTax: reservationAttributes['total_tax']?.toDouble() ?? 0.0,
-        tax: reservationAttributes['tax']?.toDouble() ?? 0.0,
-        startTime: reservationAttributes['start_time'].toDate(),
-        finishTime: reservationAttributes['end_time'].toDate(),
-        // date: reservationAttributes['date'].toDate(),
-        services: List<Service>.from(
-          reservationAttributes['services'] ?? const Iterable<String>.empty(),
-        ),
-        servicesPackage: List<ServicesPackage>.from(
-          reservationAttributes['services_package'] ?? const Iterable<String>.empty(),
-        ),
-        timeCreated: reservationAttributes['createdAt'].toDate(),
-        paymentMethod: reservationAttributes['payment_method'] ?? 'cash',
-        createdBy: reservationAttributes['created_by'],
-        status: ReservationStatus.from(reservationAttributes['status']),
-        clientId: reservationAttributes['client_id'],
-      );
+      id: map['id'],
+      specialistId: reservationAttributes['specialist_id'],
+      closingCause: reservationAttributes['closing_cause'] ?? '',
+      totalPriceCredit:
+          reservationAttributes['CardPaymentTotal']?.toDouble() ?? 0.0,
+      totalPriceCash:
+          reservationAttributes['CashPaymentTotal']?.toDouble() ?? 0.0,
+      totalPrice: reservationAttributes['total']?.toDouble() ?? 0.0,
+      actualPrice: reservationAttributes['actual_price']?.toDouble() ?? 0.0,
+      discount: reservationAttributes['discount_amount']?.toDouble() ?? 0.0,
+      totalTax: reservationAttributes['total_tax']?.toDouble() ?? 0.0,
+      tax: reservationAttributes['tax']?.toDouble() ?? 0.0,
+      startTime: reservationAttributes['start_time'].toDate(),
+      finishTime: reservationAttributes['end_time'].toDate(),
+      // date: reservationAttributes['date'].toDate(),
+      services: List<Service>.from(
+        reservationAttributes['services'] ?? const Iterable<String>.empty(),
+      ),
+      servicesPackage: List<ServicesPackage>.from(
+        reservationAttributes['services_package'] ??
+            const Iterable<String>.empty(),
+      ),
+      timeCreated: reservationAttributes['createdAt'].toDate(),
+      paymentMethod: reservationAttributes['payment_method'] ?? 'cash',
+      createdBy: reservationAttributes['created_by'],
+      status: ReservationStatus.from(reservationAttributes['status']),
+      clientId: reservationAttributes['client_id'],
+    );
   }
 
   @override

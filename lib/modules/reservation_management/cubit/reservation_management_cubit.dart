@@ -2,7 +2,6 @@ import 'package:dartz/dartz.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:salon_template/data/extensions/reservation_list_x.dart';
-import 'package:salon_template/data/extensions/services_list_x.dart';
 import 'package:salon_template/data/models/client.dart';
 import 'package:salon_template/data/models/filter_data.dart';
 import 'package:salon_template/data/models/request_status.dart';
@@ -33,15 +32,13 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
           ),
         );
 
-  Future<void> updateReservationGroup({
+  /// Update the reservation group.
+  /// [filterData] is the filter data to be used to retrieve the reservations.
+  ///
+  /// Returns a [Future] of [bool] indicating the success of the operation.
+  Future<bool> updateReservationGroup({
     FilterData? filterData,
   }) async {
-    emit(
-      state.copyWith(
-        requestStatus: RequestStatus.loading,
-      ),
-    );
-
     try {
       List<User> specialists = <User>[];
       List<Service> services = <Service>[];
@@ -59,35 +56,41 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
         ),
       ]);
 
-
       // Retrieve reservations.
       return await _reservationRepository
           .getReservation(reservationFilter: filterData ?? state.filterData)
           .then(
             (Either<ApiException, List<Reservation>> value) => value.fold(
-              (ApiException error) => emit(
-                state.copyWith(
-                  allServicesPackages: servicesPackages,
-                  allServices: services,
-                  specialists: specialists,
-                  requestStatus: RequestStatus.failure,
-                ),
-              ),
-              (List<Reservation> value) => emit(
-                state.copyWith(
-                  reservations: value,
-                  dailyReservations: value.groupIntoDays(),
-                  allServicesPackages: servicesPackages,
-                  allServices: services,
-                  specialists: specialists,
-                  requestStatus: RequestStatus.success,
-                ),
-              ),
+              (ApiException error) {
+                emit(
+                  state.copyWith(
+                    allServicesPackages: servicesPackages,
+                    allServices: services,
+                    specialists: specialists,
+                    requestStatus: RequestStatus.failure,
+                  ),
+                );
+                return false;
+              },
+              (List<Reservation> value) {
+                emit(
+                  state.copyWith(
+                    reservations: value,
+                    dailyReservations: value.groupIntoDays(),
+                    allServicesPackages: servicesPackages,
+                    allServices: services,
+                    specialists: specialists,
+                    requestStatus: RequestStatus.success,
+                  ),
+                );
+                return true;
+              },
             ),
           );
     } catch (e) {
       logger.e('Error on updateReservationGroup $e');
       emit(state.copyWith(requestStatus: RequestStatus.failure));
+      return false;
     }
   }
 
@@ -169,4 +172,23 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
       ),
     );
   }
+
+  /// Add a new reservation to the list.
+  /// [reservation] is the reservation to be added.
+  ///
+  void addReservation(Reservation reservation) {
+    final List<Reservation> allReservations = state.reservations.toList();
+    allReservations.add(reservation);
+
+    emit(
+      state.copyWith(
+        reservations: allReservations,
+        dailyReservations: allReservations.groupIntoDays(
+          doSort: state.filterData.sortBy == null,
+        ),
+      ),
+    );
+  }
+
+  void updateFilterData(FilterData filterData) => emit(state.copyWith(filterData: filterData));
 }
