@@ -76,7 +76,8 @@ extension ReservationListX on List<Reservation> {
   List<Reservation> servicesGroupsFilter(List<String> servicesGroupIds) =>
       where(
         (Reservation reservation) => reservation.servicesPackage.any(
-            (ServicesPackage element) => servicesGroupIds.contains(element.id)),
+          (ServicesPackage element) => servicesGroupIds.contains(element.id),
+        ),
       ).toList();
 
   /// Get details of total income of specialists.

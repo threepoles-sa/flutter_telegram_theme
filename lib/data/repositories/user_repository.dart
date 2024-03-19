@@ -60,7 +60,7 @@ class UserRepository extends AbstractRepository {
         endpoint: sendOtpEndpoint,
         body: <String, dynamic>{
           'username': phoneNumber,
-          'type': isSpecialist ? 'specialist' : 'admin',
+          'type': isSpecialist ? 'specialist' : 'super-admin',
         },
       );
 
@@ -152,13 +152,16 @@ class UserRepository extends AbstractRepository {
         /// The user data is under the key 'included'.
         /// The salon data is under the key 'data'.
         ///
-        ///
-        return Right<ApiException, Map<String, dynamic>>(<String, dynamic>{
-          'user': User.fromResponse(
+        final String userId =
+            response['data']['attributes']['auth']['id'].toString();
+        final Map<String, dynamic> userData =
             (response['included'] as List<dynamic>)
                 .where((element) => element['type'] == 'users')
-                .toList()[0],
-          ),
+                .toList()
+                .firstWhere((element) => element['id'].toString() == userId);
+
+        return Right<ApiException, Map<String, dynamic>>(<String, dynamic>{
+          'user': User.fromResponse(userData),
           'salon': Salon.fromResponse(response),
         });
       } else {
@@ -386,7 +389,7 @@ class UserRepository extends AbstractRepository {
         usersEndpoint,
         data: <String, dynamic>{
           'phone_number': phone,
-          'type': isSpecialist ? 'specialist' : 'admin',
+          'type': isSpecialist ? 'specialist' : 'super-admin',
         },
       ).then(
         (Response<Map<String, dynamic>> value) =>

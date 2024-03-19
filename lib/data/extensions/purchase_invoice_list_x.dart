@@ -62,7 +62,8 @@ extension PurchasesInvoiceListX on List<Purchase> {
   }) =>
       where(
         (Purchase purchase) =>
-            specialistsIds.any((String id) => id == purchase.beneficiariesIds) ||
+            specialistsIds
+                .any((String id) => id == purchase.beneficiariesIds) ||
             purchase.beneficiariesIds == salonId,
       ).toList();
 
@@ -81,7 +82,8 @@ extension PurchasesInvoiceListX on List<Purchase> {
             if (!purchase.isCanceled) {
               // Get the specialist of the purchase
               final dynamic user = specialistList.firstWhereOrNull(
-                    (User specialist) => specialist.id == purchase.beneficiariesIds,
+                    (User specialist) =>
+                        specialist.id == purchase.beneficiariesIds,
                   ) ??
                   salon;
 

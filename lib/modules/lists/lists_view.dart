@@ -166,9 +166,9 @@ class ListsView extends StatelessWidget {
                                 : CachedNetworkImageProvider(
                                     user.imgUrl ?? '',
                                   )
-                            : salon.imagePath.isEmpty
+                            : salon.imagePath.isBlank
                                 ? kPersonPlaceholder.image
-                                : CachedNetworkImageProvider(salon.imagePath),
+                                : CachedNetworkImageProvider(salon.imagePath??''),
                       ),
                     ),
                   ),

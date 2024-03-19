@@ -85,11 +85,11 @@ class RegisterCubit extends Cubit<RegisterState> {
 
   /// If the phone number is valid, the button will be enabled, otherwise it will be disabled.
   void validatePhoneNumber(String? phoneNumber) {
-    if (phoneNumber == null || phoneNumber.length < 12) {
+    if (phoneNumber == null || phoneNumber.length < 13) {
       emit(
         state.copyWith(
           isPhoneNumberValid: false,
-          phoneNumber: phoneNumber?.replaceFirst('966', '0'),
+          phoneNumber: phoneNumber ?? '',
         ),
       );
     } else {
@@ -149,7 +149,6 @@ class RegisterCubit extends Cubit<RegisterState> {
     );
 
     try {
-      // TODO: Complete this step after API integration
       // Start the registration process
       await _salonRepository
           .register(

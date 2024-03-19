@@ -44,7 +44,7 @@ class _LoginViewState extends State<LoginView> {
   final FocusNode _focusNode = FocusNode();
 
   void validatePhoneNumber(BuildContext context, String value) {
-    phoneNumber = '966$value';
+    phoneNumber = '+966$value';
     context.read<LoginCubit>().validatePhoneNumber(phoneNumber);
   }
 

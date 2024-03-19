@@ -182,10 +182,10 @@ class AccountInformationView extends StatelessWidget {
                                                     : CachedNetworkImageProvider(
                                                         user.imgUrl ?? '',
                                                       )
-                                                : salon.imagePath.isEmpty
+                                                : salon.imagePath.isBlank
                                                     ? kPersonPlaceholder.image
                                                     : CachedNetworkImageProvider(
-                                                        salon.imagePath,
+                                                        salon.imagePath ?? '',
                                                       )
                                             : kIsWeb
                                                 ? MemoryImage(
@@ -735,7 +735,7 @@ class AccountInformationView extends StatelessWidget {
                                     final String commercialRegisterName =
                                         state.commercialRegister ??
                                             state.salon?.commercialRegisterUrl
-                                                .getFileNameFromUrl;
+                                                ?.getFileNameFromUrl;
                                     return GestureDetector(
                                       onTap: () async {
                                         try {
@@ -797,7 +797,7 @@ class AccountInformationView extends StatelessWidget {
                                                       if (state
                                                               .salon
                                                               ?.commercialRegisterUrl
-                                                              .isNotEmpty ??
+                                                              .isNotBlank ??
                                                           false) {
                                                         await apiHelper
                                                             .downloadFile(
@@ -807,7 +807,7 @@ class AccountInformationView extends StatelessWidget {
                                                               await getApplicationDocumentsDirectory()
                                                                   .then(
                                                             (Directory value) =>
-                                                                '${value.path}/${state.salon?.commercialRegisterUrl.getFileNameFromUrl}',
+                                                                '${value.path}/${state.salon?.commercialRegisterUrl?.getFileNameFromUrl}',
                                                           ),
                                                           onReceiveProgress:
                                                               (int x, int y) {},

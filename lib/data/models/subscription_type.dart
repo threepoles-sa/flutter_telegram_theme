@@ -7,6 +7,7 @@ part 'subscription_type.g.dart';
 class SubscriptionType with _$SubscriptionType {
   const factory SubscriptionType({
     required String id,
+
     /// The duration of the subscription in days
     required int duration,
     required bool isActive,
@@ -15,5 +16,6 @@ class SubscriptionType with _$SubscriptionType {
     required DateTime createdAt,
   }) = _SubscriptionType;
 
-  factory SubscriptionType.fromJson(Map<String, dynamic> json) => _$SubscriptionTypeFromJson(json);
+  factory SubscriptionType.fromJson(Map<String, dynamic> json) =>
+      _$SubscriptionTypeFromJson(json);
 }

@@ -94,15 +94,16 @@ class BorderlessTextField extends StatelessWidget {
       final String? error = validator?.call(value);
 
       // If the error is empty, the error message will be cleared directly.
-      error.isBlank
-          ? context.read<BorderlessTextFieldCubit>().setErrorMessage(error)
-          // Close old debounce timer and start a new one.
-          : debounce = Timer(
-              const Duration(seconds: 1),
-              () => context
-                  .read<BorderlessTextFieldCubit>()
-                  .setErrorMessage(error),
-            );
+      if (error.isBlank) {
+        context.read<BorderlessTextFieldCubit>().setErrorMessage(error);
+      } else {
+        // Close old debounce timer and start a new one.
+        debounce?.cancel();
+        debounce = Timer(
+          const Duration(seconds: 2),
+          () => context.read<BorderlessTextFieldCubit>().setErrorMessage(error),
+        );
+      }
     }
 
     return BlocProvider<BorderlessTextFieldCubit>(

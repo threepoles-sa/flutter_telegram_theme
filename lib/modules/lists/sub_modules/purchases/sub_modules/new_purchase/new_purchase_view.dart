@@ -1949,8 +1949,8 @@ class NewPurchaseView extends StatelessWidget {
                           // Next button.
                           Padding(
                             padding: rowPadding,
-                            child: BlocBuilder<NewPurchaseCubit,
-                                NewPurchaseState>(
+                            child:
+                                BlocBuilder<NewPurchaseCubit, NewPurchaseState>(
                               builder: (
                                 BuildContext context,
                                 NewPurchaseState state,

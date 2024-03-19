@@ -52,14 +52,13 @@ class LoginCubit extends Cubit<LoginState> {
     required BuildContext context,
   }) async {
     try {
-      const User user = User(name: '');
       String? otpCode;
 
       // Login user.
       await _userRepository
           .login(
             isSpecialist: state.isUserSpecialist,
-            phoneNumber: state.phoneNumber.replaceFirst('0', '+966'),
+            phoneNumber: state.phoneNumber,
           )
           .then(
             (Either<ApiException, String> value) =>
@@ -75,9 +74,6 @@ class LoginCubit extends Cubit<LoginState> {
             }),
           );
 
-      // Updating locale data
-      GetIt.I<AppServices>().user = user;
-
       return otpCode;
     } catch (error) {
       emit(state.copyWith(loginStatus: RequestStatus.failure));
@@ -88,11 +84,11 @@ class LoginCubit extends Cubit<LoginState> {
 
   /// If the phone number is valid, the button will be enabled, otherwise it will be disabled.
   void validatePhoneNumber(String phoneNumber) {
-    if (phoneNumber.length == 12) {
+    if (phoneNumber.length == 13) {
       emit(
         state.copyWith(
           loginStatus: RequestStatus.ready,
-          phoneNumber: phoneNumber.replaceFirst('966', '0'),
+          phoneNumber: phoneNumber,
         ),
       );
     } else {
@@ -108,7 +104,7 @@ class LoginCubit extends Cubit<LoginState> {
   Future<void> changeAccountType(bool isUserSpecialist) async {
     final LoginState loginState = state.copyWith(
       isUserSpecialist: isUserSpecialist,
-      loginStatus: state.phoneNumber.length == 10 ? RequestStatus.ready : null,
+      loginStatus: state.phoneNumber.length == 13 ? RequestStatus.ready : null,
     );
 
     emit(loginState);

@@ -5,21 +5,27 @@ part 'freezed/user.freezed.dart';
 part 'user.g.dart';
 
 enum UserRole {
-  specialist,
-  supervisor,
-  admin;
+  specialist('specialist'),
+  supervisor('admin'),
+  admin('super-admin');
 
   bool get isSpecialist => this == UserRole.specialist;
+
+  bool get isNotSpecialist => this != UserRole.specialist;
 
   bool get isSupervisor => this == UserRole.supervisor;
 
   bool get isAdmin => this == UserRole.admin;
 
+  const UserRole(this.value);
+
+  final String value;
+
   factory UserRole.from(String role) {
     switch (role) {
-      case 'admin':
+      case 'super-admin':
         return UserRole.admin;
-      case 'supervisor':
+      case 'admin':
         return UserRole.supervisor;
       case 'specialist':
         return UserRole.specialist;

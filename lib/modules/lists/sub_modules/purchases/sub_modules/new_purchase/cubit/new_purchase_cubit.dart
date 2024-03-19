@@ -161,7 +161,8 @@ class NewPurchaseCubit extends Cubit<NewPurchaseState> {
             },
             (String value) {
               emit(state.copyWith(requestStatus: RequestStatus.success));
-              return Right<ApiException, Purchase>(newPurchase.copyWith(id: value));
+              return Right<ApiException, Purchase>(
+                  newPurchase.copyWith(id: value));
             },
           ),
         );

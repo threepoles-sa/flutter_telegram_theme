@@ -391,7 +391,7 @@ class RegisterView extends StatelessWidget {
                             ),
                             onChanged: (String value) => context
                                 .read<RegisterCubit>()
-                                .validatePhoneNumber('966$value'),
+                                .validatePhoneNumber('+966$value'),
                             // validator: (String? value) {
                             //   context
                             //       .read<RegisterCubit>()
@@ -743,11 +743,10 @@ class RegisterView extends StatelessWidget {
                     Padding(
                       padding: const EdgeInsets.symmetric(vertical: 8.0),
                       child: BlocBuilder<RegisterCubit, RegisterState>(
-                        buildWhen: (
-                          RegisterState previous,
-                          RegisterState current,
-                        ) =>
-                            false,
+                        buildWhen:
+                            (RegisterState previous, RegisterState current) =>
+                                previous.isPasswordObscure !=
+                                current.isPasswordObscure,
                         builder: (BuildContext context, RegisterState state) {
                           logger.i('password: ${state.isPasswordValid}');
                           return BorderlessTextField(
@@ -757,7 +756,7 @@ class RegisterView extends StatelessWidget {
                             keyboardType: TextInputType.visiblePassword,
                             isTextObscure: state.isPasswordObscure,
                             isFocused: state.currentFocusNode == 'password',
-                            autoValidate: state.isPasswordValid,
+                            autoValidate: true,
                             errorText: LocaleKeys
                                 .please_enter_a_password_that_is_not_less_than_6_characters
                                 .tr(),
