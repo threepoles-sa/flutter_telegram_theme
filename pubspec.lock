@@ -85,10 +85,10 @@ packages:
     dependency: "direct main"
     description:
       name: auto_route
-      sha256: "683bcee0b1a9da1953a17b3fea4429f42a7d8e1eb766ab1f082155b0ebe3d72d"
+      sha256: f103d0ea81090a8125ed127180e745cd536ed0edf1a3c288b2eb13d0d5220f2e
       url: "https://pub.dev"
     source: hosted
-    version: "7.9.0"
+    version: "7.9.1"
   auto_route_generator:
     dependency: "direct dev"
     description:
@@ -865,10 +865,10 @@ packages:
     dependency: transitive
     description:
       name: geolocator_android
-      sha256: "136f1c97e1903366393bda514c5d9e98843418baea52899aa45edae9af8a5cd6"
+      sha256: "62f2dd49497b70480eba408a43a01bc7054fef3a8904f5bf9dc58c43febb563b"
       url: "https://pub.dev"
     source: hosted
-    version: "4.5.2"
+    version: "4.5.3+1"
   geolocator_apple:
     dependency: transitive
     description:
