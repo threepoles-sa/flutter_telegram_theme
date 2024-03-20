@@ -8,6 +8,7 @@ import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/base/api_base.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/extensions/string_extension.dart';
+import 'package:salon_template/data/models/user.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/custom_snack_bar.dart';
@@ -36,7 +37,7 @@ class OtpView extends StatelessWidget {
   final String phoneNumber;
   final String otp;
 
-  final bool isUserSpecialist;
+  final UserRole userRole;
 
   /// The purpose of the verification. It can be used for login, register, update password, or switch account.
   /// It is used to show the correct message to the user.
@@ -48,7 +49,7 @@ class OtpView extends StatelessWidget {
   OtpView({
     required this.phoneNumber,
     required this.otp,
-    required this.isUserSpecialist,
+    required this.userRole,
     required this.verificationPurpose,
     super.key,
   });
@@ -56,7 +57,7 @@ class OtpView extends StatelessWidget {
   Future<void> _submitForm(BuildContext context) async {
     if (await context.read<OtpCubit>().validateOtp(
           otp: otpController.text,
-          isUserSpecialist: isUserSpecialist,
+          userRole: userRole,
           phoneNumber: phoneNumber,
         )) {
       // Navigate to the home page.
@@ -215,7 +216,7 @@ class OtpView extends StatelessWidget {
                           ? GestureDetector(
                               onTap: () async =>
                                   context.read<OtpCubit>().resendOtp(
-                                        isUserSpecialist: isUserSpecialist,
+                                        userRole: userRole,
                                         context: context,
                                         phoneNumber: phoneNumber,
                                       ),

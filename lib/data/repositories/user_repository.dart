@@ -52,7 +52,7 @@ class UserRepository extends AbstractRepository {
   /// String containing the OTP code.
   Future<Either<ApiException, String>> login({
     required String phoneNumber,
-    bool isSpecialist = true,
+    required UserRole userRole,
   }) async {
     const String sendOtpEndpoint = Endpoints.sendOtp;
     try {
@@ -60,7 +60,7 @@ class UserRepository extends AbstractRepository {
         endpoint: sendOtpEndpoint,
         body: <String, dynamic>{
           'username': phoneNumber,
-          'type': isSpecialist ? 'specialist' : 'super-admin',
+          'type': userRole.value,
         },
       );
 
@@ -97,7 +97,7 @@ class UserRepository extends AbstractRepository {
   /// Map<String, dynamic> containing the user data & token.
   Future<Either<ApiException, Map<String, dynamic>>> verify({
     required String phoneNumber,
-    required bool isUserSpecialist,
+    required UserRole userRole,
     required String otp,
   }) async {
     const String verifyEndpoint = Endpoints.verifyOtp;
@@ -106,7 +106,7 @@ class UserRepository extends AbstractRepository {
         endpoint: verifyEndpoint,
         body: <String, dynamic>{
           'username': phoneNumber,
-          'type': isUserSpecialist ? 'specialist' : 'admin',
+          'type': userRole.value,
           'code': otp,
         },
       );
@@ -381,7 +381,7 @@ class UserRepository extends AbstractRepository {
   /// - [isSpecialist] is the type of the user to be fetched.
   Future<Either<ApiException, User>> getUserByPhoneNumber({
     required String phoneNumber,
-    bool isSpecialist = true,
+    required UserRole userRole,
   }) async {
     try {
       final String phone = phoneNumber.replaceFirst('0', '+966');
@@ -389,7 +389,7 @@ class UserRepository extends AbstractRepository {
         usersEndpoint,
         data: <String, dynamic>{
           'phone_number': phone,
-          'type': isSpecialist ? 'specialist' : 'super-admin',
+          'type': userRole.value,
         },
       ).then(
         (Response<Map<String, dynamic>> value) =>

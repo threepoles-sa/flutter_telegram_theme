@@ -11,6 +11,7 @@ import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/extensions/file_picker_x.dart';
 import 'package:salon_template/data/models/place_geometry.dart';
 import 'package:salon_template/data/models/request_status.dart';
+import 'package:salon_template/data/models/user.dart';
 import 'package:salon_template/data/repositories/error_handler/api_exceptions.dart';
 import 'package:salon_template/data/repositories/salon_repository.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
@@ -168,7 +169,7 @@ class RegisterCubit extends Cubit<RegisterState> {
               // Send OTP to the user
               await _userRepository
                   .login(
-                    isSpecialist: false,
+                    userRole: UserRole.admin,
                     phoneNumber: state.phoneNumber ?? '',
                   )
                   .then(
@@ -187,7 +188,7 @@ class RegisterCubit extends Cubit<RegisterState> {
 
                         context.appRouter.push(
                           OtpRoute(
-                            isUserSpecialist: false,
+                            userRole: UserRole.admin,
                             verificationPurpose: VerificationPurpose.register,
                             phoneNumber: state.phoneNumber ?? '',
                             otp: otp,

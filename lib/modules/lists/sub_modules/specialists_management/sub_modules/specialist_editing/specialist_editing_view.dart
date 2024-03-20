@@ -646,7 +646,7 @@ class SpecialistEditingView extends StatelessWidget {
                             PopScope(
                       canPop: false,
                       onPopInvoked: (bool value) =>
-                          appRouter.popForced(state.specialist),
+                          appRouter.popForced<User?>(state.specialist),
                       child: IndicatorButton(
                         text: isEditing
                             ? LocaleKeys.update.tr()

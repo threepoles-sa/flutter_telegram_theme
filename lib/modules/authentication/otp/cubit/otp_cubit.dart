@@ -33,7 +33,7 @@ class OtpCubit extends Cubit<OtpState> {
   /// return true if the OTP code is valid, otherwise return false.
   Future<bool> validateOtp({
     required String otp,
-    required bool isUserSpecialist,
+    required UserRole userRole,
     required String phoneNumber,
   }) async {
     bool isOtpValid = false;
@@ -47,7 +47,7 @@ class OtpCubit extends Cubit<OtpState> {
           .verify(
             phoneNumber: phoneNumber,
             otp: otp,
-            isUserSpecialist: isUserSpecialist,
+            userRole: userRole,
           )
           .then(
             (Either<ApiException, Map<String, dynamic>> value) =>
@@ -59,7 +59,7 @@ class OtpCubit extends Cubit<OtpState> {
                 user: User(
                   id: data['data']['id'] ?? '',
                   phoneNumber: phoneNumber,
-                  role: isUserSpecialist ? UserRole.specialist : UserRole.admin,
+                  role: userRole,
                   name: '',
                   token: data['data']['attributes']['jwt'] ?? '',
                 ),
@@ -79,12 +79,12 @@ class OtpCubit extends Cubit<OtpState> {
   Future<void> resendOtp({
     required BuildContext context,
     required String phoneNumber,
-    required bool isUserSpecialist,
+    required UserRole userRole,
   }) async {
     try {
       await _userRepository
           .login(
-        isSpecialist: isUserSpecialist,
+        userRole: userRole,
         phoneNumber: phoneNumber,
       )
           .then((Either<ApiException, String> value) {

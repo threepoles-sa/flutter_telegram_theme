@@ -101,23 +101,34 @@ class _LoginViewState extends State<LoginView> {
                 child: BlocBuilder<LoginCubit, LoginState>(
                   builder: (BuildContext context, LoginState state) =>
                       ToggleButtons(
-                    onPressed: (int index) => context
-                        .read<LoginCubit>()
-                        .changeAccountType(index == 0),
+                    onPressed: (int index) =>
+                        context.read<LoginCubit>().changeAccountType(
+                              index == 0
+                                  ? UserRole.specialist
+                                  : index == 1
+                                      ? UserRole.supervisor
+                                      : UserRole.admin,
+                            ),
                     isSelected: <bool>[
-                      state.isUserSpecialist,
-                      !state.isUserSpecialist,
+                      state.userRole.isSpecialist,
+                      // state.userRole.isSupervisor,
+                      state.userRole.isAdmin,
                     ],
                     children: <Widget>[
                       ToggleOption(
                         title: LocaleKeys.specialist.tr(),
                         minWidth: 100.0,
-                        isSelected: state.isUserSpecialist,
+                        isSelected: state.userRole.isSpecialist,
                       ),
+                      // ToggleOption(
+                      //   title: LocaleKeys.supervisor.tr(),
+                      //   minWidth: 100.0,
+                      //   isSelected: state.userRole.isSupervisor,
+                      // ),
                       ToggleOption(
                         title: LocaleKeys.manager.tr(),
                         minWidth: 100.0,
-                        isSelected: !state.isUserSpecialist,
+                        isSelected: state.userRole.isAdmin,
                       ),
                     ],
                   ),
@@ -241,18 +252,25 @@ class _LoginViewState extends State<LoginView> {
                         if (formKey.currentState?.validate() ?? false) {
                           context.read<LoginCubit>().startLoginProcess();
 
+                          // TODO: Convert commented code to uncommented code.
                           // Fetch user info from the server.
-                          final User? userData = await context
-                              .read<LoginCubit>()
-                              .fetchUserData(context);
+                          // final User? userData = await context
+                          //     .read<LoginCubit>()
+                          //     .fetchUserData(context);
 
-                          if (userData != null) {
-                            if (!context.mounted) {
-                              return;
-                            }
+                          // if (userData != null) {
+                          //   if (!context.mounted) {
+                          //     return;
+                          //   }
                             await AuthHelper.startAuthProcess(
                               context: context,
-                              user: userData,
+                              // user: userData,
+                              user: User(
+                                id: '0',
+                                name: 'Test User',
+                                phoneNumber: phoneNumber,
+                                role: state.userRole,
+                              ),
                               authSettings: authSettings,
                               onMoveToOTP: () async {
                                 final String? otpCode = await context
@@ -265,10 +283,10 @@ class _LoginViewState extends State<LoginView> {
                                   }
                                   context.appRouter.push(
                                     OtpRoute(
-                                      isUserSpecialist: context
+                                      userRole: context
                                           .read<LoginCubit>()
                                           .state
-                                          .isUserSpecialist,
+                                          .userRole,
                                       verificationPurpose:
                                           VerificationPurpose.login,
                                       phoneNumber: phoneNumber,
@@ -306,7 +324,7 @@ class _LoginViewState extends State<LoginView> {
                           }
                         }
                       }
-                    },
+                    // },
                   ),
                 ),
               ),

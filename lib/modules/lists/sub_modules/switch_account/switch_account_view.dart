@@ -178,7 +178,10 @@ class SwitchAccountView extends StatelessWidget {
                             onMoveToOTP: () async {
                               final String? otpCode = await context
                                   .read<SwitchAccountCubit>()
-                                  .validateUserInfo(context: context);
+                                  .validateUserInfo(
+                                    context: context,
+                                    user: user,
+                                  );
                               if (otpCode != null) {
                                 // If validateUserInfo returns true, navigate to OTP screen.
                                 if (!context.mounted) {
@@ -186,10 +189,7 @@ class SwitchAccountView extends StatelessWidget {
                                 }
                                 context.appRouter.push(
                                   OtpRoute(
-                                    isUserSpecialist: context
-                                        .read<SwitchAccountCubit>()
-                                        .state
-                                        .isUserSpecialist,
+                                    userRole: user.role,
                                     verificationPurpose:
                                         VerificationPurpose.switchAccount,
                                     phoneNumber: user.phoneNumber ?? '',

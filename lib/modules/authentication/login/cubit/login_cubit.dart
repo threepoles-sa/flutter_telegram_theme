@@ -28,7 +28,7 @@ class LoginCubit extends Cubit<LoginState> {
     return _userRepository
         .getUserByPhoneNumber(
           phoneNumber: state.phoneNumber,
-          isSpecialist: state.isUserSpecialist,
+          userRole: state.userRole,
         )
         .then(
           (Either<ApiException, User> value) => value.fold(
@@ -57,7 +57,7 @@ class LoginCubit extends Cubit<LoginState> {
       // Login user.
       await _userRepository
           .login(
-            isSpecialist: state.isUserSpecialist,
+            userRole: state.userRole,
             phoneNumber: state.phoneNumber,
           )
           .then(
@@ -101,9 +101,9 @@ class LoginCubit extends Cubit<LoginState> {
     }
   }
 
-  Future<void> changeAccountType(bool isUserSpecialist) async {
+  Future<void> changeAccountType(UserRole userRole) async {
     final LoginState loginState = state.copyWith(
-      isUserSpecialist: isUserSpecialist,
+      userRole: userRole,
       loginStatus: state.phoneNumber.length == 13 ? RequestStatus.ready : null,
     );
 

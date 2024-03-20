@@ -73,8 +73,8 @@ class _IntroViewState extends State<IntroView> {
       );
       final AuthSettings? authSettings = appSettingsCache.getAuthSettings;
       final String? activeToken =
-          'eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJodHRwOi8vc2hhcmlrdGVjaC5jb20vdjEvYXV0aC92ZXJpZnkiLCJpYXQiOjE3MTA4NzUyMTMsImV4cCI6MTcxMDk2MTYxMywibmJmIjoxNzEwODc1MjEzLCJqdGkiOiJlcjluRFdEUDA1NTV3VUVJIiwic3ViIjoiMjYiLCJwcnYiOiIyM2JkNWM4OTQ5ZjYwMGFkYjM5ZTcwMWM0MDA4NzJkYjdhNTk3NmY3IiwidXNlciI6eyJpZCI6MjYsIm5hbWUiOiLYtdin2YTZiNmGINis2K_ZitivIn19.54dPJnHkHbdQq0eXffyQv3NpAOIXRLlxwltIrOtsSS4';
-      // authSettings?.getActiveUser;
+          'eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJodHRwOi8vc2hhcmlrdGVjaC5jb20vdjEvYXV0aC92ZXJpZnkiLCJpYXQiOjE3MTA5MDAyNTQsImV4cCI6MTcxMDk4NjY1NCwibmJmIjoxNzEwOTAwMjU0LCJqdGkiOiJhQVZ0d1U3UmhJdndxNU04Iiwic3ViIjoiMjYiLCJwcnYiOiIyM2JkNWM4OTQ5ZjYwMGFkYjM5ZTcwMWM0MDA4NzJkYjdhNTk3NmY3IiwidXNlciI6eyJpZCI6MjYsIm5hbWUiOiLYtdin2YTZiNmGINis2K_ZitivIn19.PUza1Gx4wcOhJ-DQk7rJg4NXmg7FfUaYYK6wWHczjjA';
+      authSettings?.getActiveUser;
       logger.i('AuthSettings: $authSettings');
       logger.i('ActiveUser: $activeToken');
 

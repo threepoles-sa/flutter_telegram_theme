@@ -91,6 +91,7 @@ class SwitchAccountCubit extends Cubit<SwitchAccountState> {
   ///
   Future<String?> validateUserInfo({
     required BuildContext context,
+    required User user,
   }) async {
     SwitchAccountState switchAccountState = state.copyWith(
       requestStatus: RequestStatus.loading,
@@ -98,14 +99,13 @@ class SwitchAccountCubit extends Cubit<SwitchAccountState> {
     emit(switchAccountState);
 
     try {
-      const User user = User(name: '');
       String? otpCode;
 
       // Login user.
       await _userRepository
           .login(
-            isSpecialist: state.isUserSpecialist,
-            phoneNumber: state.phoneNumber ?? '',
+            userRole: user.role,
+            phoneNumber: user.phoneNumber ?? '',
           )
           .then(
             (Either<ApiException, String> value) =>
@@ -128,9 +128,6 @@ class SwitchAccountCubit extends Cubit<SwitchAccountState> {
               );
             }),
           );
-
-      // Updating locale data
-      GetIt.I<AppServices>().user = user;
 
       return otpCode;
     } catch (error) {
@@ -157,16 +154,6 @@ class SwitchAccountCubit extends Cubit<SwitchAccountState> {
         ),
       );
     }
-  }
-
-  Future<void> changeAccountType(bool isUserSpecialist) async {
-    final SwitchAccountState switchAccountState = state.copyWith(
-      isUserSpecialist: isUserSpecialist,
-      requestStatus:
-          state.phoneNumber?.length == 10 ? RequestStatus.ready : null,
-    );
-
-    emit(switchAccountState);
   }
 
   Future<void> submitViaPassword({
