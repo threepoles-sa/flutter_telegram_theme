@@ -719,5 +719,6 @@
   "deleting": "جاري الحذف...",
   "filtering_in_progress": "جاري الفلترة...",
   "reservation_updated": "تم تحديث الحجز",
-  "failed_refreshed": "فشل التحديث"
+  "failed_refreshed": "فشل التحديث",
+  "setup_your_account": "إعداد حسابك"
 }

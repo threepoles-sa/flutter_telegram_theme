@@ -644,9 +644,9 @@ class SpecialistEditingView extends StatelessWidget {
                     builder:
                         (BuildContext context, SpecialistEditingState state) =>
                             PopScope(
-                      canPop: false,
+                      canPop: true,
                       onPopInvoked: (bool value) =>
-                          appRouter.popForced<User?>(state.specialist),
+                          appRouter.maybePop<User?>(state.specialist),
                       child: IndicatorButton(
                         text: isEditing
                             ? LocaleKeys.update.tr()
@@ -684,7 +684,7 @@ class SpecialistEditingView extends StatelessWidget {
                                     image: pickedImage,
                                     specialist: User(
                                       name: nameController.text,
-                                      phoneNumber: '0${phoneController.text}',
+                                      phoneNumber: '+966${phoneController.text}',
                                       aveTime: int.tryParse(
                                             serviceTimeController.text,
                                           ) ??

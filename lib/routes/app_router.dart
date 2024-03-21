@@ -10,6 +10,7 @@ import 'package:salon_template/data/models/salon.dart';
 import 'package:salon_template/data/models/service.dart';
 import 'package:salon_template/data/models/services_package.dart';
 import 'package:salon_template/data/models/user.dart';
+import 'package:salon_template/data/models/week_day.dart';
 import 'package:salon_template/modules/app/intro_view.dart';
 import 'package:salon_template/modules/authentication/login/login_view.dart';
 import 'package:salon_template/modules/authentication/otp/otp_view.dart';
@@ -25,6 +26,7 @@ import 'package:salon_template/modules/lists/sub_modules/purchases/sub_modules/p
 import 'package:salon_template/modules/lists/sub_modules/services_management/services_management_view.dart';
 import 'package:salon_template/modules/lists/sub_modules/services_management/sub_module/service_editing/service_editing_view.dart';
 import 'package:salon_template/modules/lists/sub_modules/services_management/sub_module/services_package_editing/services_package_editing_view.dart';
+import 'package:salon_template/modules/lists/sub_modules/setup_salon/setup_salon_view.dart';
 import 'package:salon_template/modules/lists/sub_modules/specialists_management/specialists_management_view.dart';
 import 'package:salon_template/modules/lists/sub_modules/specialists_management/sub_modules/financial_history/financial_history_view.dart';
 import 'package:salon_template/modules/lists/sub_modules/specialists_management/sub_modules/new_contract/new_contract_view.dart';
@@ -149,6 +151,10 @@ class AppRouter extends _$AppRouter {
               page: ListsViewBaseRoute.page,
               path: DeepLinks.listsBase,
               children: <AutoRoute>[
+                AutoRoute(
+                  page: SetupSalonRoute.page,
+                  path: DeepLinks.setupSalon,
+                ),
                 AutoRoute(
                   page: ListsRoute.page,
                   path: DeepLinks.lists,

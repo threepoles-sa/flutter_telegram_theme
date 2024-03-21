@@ -27,10 +27,14 @@ import 'package:salon_template/widgets/indicator_button.dart';
 class ServiceEditingView extends StatelessWidget {
   final Service? service;
   final bool isNewService;
+  final Function(Service?)? onServiceCreated;
+  final Function(Service?)? onServiceUpdated;
 
   const ServiceEditingView({
     super.key,
     this.service,
+    this.onServiceCreated,
+    this.onServiceUpdated,
   }) : isNewService = service == null;
 
   @override
@@ -48,8 +52,8 @@ class ServiceEditingView extends StatelessWidget {
     final FocusNode priceFocusNode = FocusNode();
 
     return PopScope(
-      canPop: false,
-      onPopInvoked: (bool value) => context.appRouter.popForced(result),
+      canPop: true,
+      onPopInvoked: (bool value) => context.appRouter.maybePop(result),
       child: Container(
         decoration: kLinearGradientDecoration,
         child: Scaffold(
@@ -358,24 +362,38 @@ class ServiceEditingView extends StatelessWidget {
                             Padding(
                       padding: const EdgeInsets.only(bottom: 16.0),
                       child: IndicatorButton(
-                        onPressed: () async => formKey.currentState!.validate()
-                            ? isNewService
-                                ? context
-                                    .read<ServiceEditingCubit>()
-                                    .createService(context: context)
-                                    .then((Service? value) => result = value)
-                                : context
-                                    .read<ServiceEditingCubit>()
-                                    .updateService(
-                                      context: context,
-                                      service: service!,
-                                    )
-                                    .then((Service? value) => result = value)
-                            : null,
                         alignment: Alignment.bottomCenter,
                         isLoading: state.requestStatus.isLoading,
                         onLoadingText: LocaleKeys.saving_changes.tr(),
                         text: LocaleKeys.save_changes.tr(),
+                        onPressed: () async {
+                          if (formKey.currentState!.validate()) {
+                            if (isNewService) {
+                              await context
+                                  .read<ServiceEditingCubit>()
+                                  .createService(context: context)
+                                  .then((Service? value) {
+                                if (value != null) {
+                                  result = value;
+                                  onServiceCreated?.call(value);
+                                }
+                              });
+                            } else {
+                              await context
+                                  .read<ServiceEditingCubit>()
+                                  .updateService(
+                                    context: context,
+                                    service: service!,
+                                  )
+                                  .then((Service? value) {
+                                if (value != null) {
+                                  result = value;
+                                  onServiceUpdated?.call(value);
+                                }
+                              });
+                            }
+                          }
+                        },
                       ),
                     ),
                   ),

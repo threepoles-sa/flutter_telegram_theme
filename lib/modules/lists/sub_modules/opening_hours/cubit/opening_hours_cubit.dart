@@ -24,47 +24,48 @@ class OpeningHoursCubit extends Cubit<OpeningHoursState> {
 
   OpeningHoursCubit(
     this._salonRepository, {
-    List<WeekDay>? weekDays,
+    required List<WeekDay> weekDays,
   }) : super(
           OpeningHoursState(
-            weekDays: weekDays ??
-                <WeekDay>[
-                  const WeekDay(
-                    index: 0,
-                    name: 'sunday',
-                    periods: <Period>[],
-                  ),
-                  const WeekDay(
-                    index: 1,
-                    name: 'monday',
-                    periods: <Period>[],
-                  ),
-                  const WeekDay(
-                    index: 2,
-                    name: 'tuesday',
-                    periods: <Period>[],
-                  ),
-                  const WeekDay(
-                    index: 3,
-                    name: 'wednesday',
-                    periods: <Period>[],
-                  ),
-                  const WeekDay(
-                    index: 4,
-                    name: 'thursday',
-                    periods: <Period>[],
-                  ),
-                  const WeekDay(
-                    index: 5,
-                    name: 'friday',
-                    periods: <Period>[],
-                  ),
-                  const WeekDay(
-                    index: 6,
-                    name: 'saturday',
-                    periods: <Period>[],
-                  ),
-                ],
+            weekDays: weekDays.isNotEmpty
+                ? weekDays
+                : <WeekDay>[
+                    const WeekDay(
+                      index: 0,
+                      name: 'sunday',
+                      periods: <Period>[],
+                    ),
+                    const WeekDay(
+                      index: 1,
+                      name: 'monday',
+                      periods: <Period>[],
+                    ),
+                    const WeekDay(
+                      index: 2,
+                      name: 'tuesday',
+                      periods: <Period>[],
+                    ),
+                    const WeekDay(
+                      index: 3,
+                      name: 'wednesday',
+                      periods: <Period>[],
+                    ),
+                    const WeekDay(
+                      index: 4,
+                      name: 'thursday',
+                      periods: <Period>[],
+                    ),
+                    const WeekDay(
+                      index: 5,
+                      name: 'friday',
+                      periods: <Period>[],
+                    ),
+                    const WeekDay(
+                      index: 6,
+                      name: 'saturday',
+                      periods: <Period>[],
+                    ),
+                  ],
           ),
         );
 
@@ -165,7 +166,9 @@ class OpeningHoursCubit extends Cubit<OpeningHoursState> {
         ),
       );
 
-  Future<void> submitForm({required BuildContext context}) async {
+  Future<Either<ApiException?, void>> submitForm({
+    required BuildContext context,
+  }) async {
     // Validate form
     // Check if there any crossed time slots
     final List<String> crossedPeriods = <String>[];
@@ -174,6 +177,7 @@ class OpeningHoursCubit extends Cubit<OpeningHoursState> {
 
     emit(state.copyWith(requestStatus: RequestStatus.loading));
 
+    // Validate the form
     for (int weekDayIndex = 0; weekDayIndex < 7; weekDayIndex++) {
       final List<Period> periods = state.weekDays[weekDayIndex].periods;
       for (int index = 0; index < periods.length; index++) {
@@ -219,6 +223,7 @@ class OpeningHoursCubit extends Cubit<OpeningHoursState> {
               context,
               message: LocaleKeys.there_are_crossed_time_slots.tr(),
             );
+      return const Left<ApiException?, void>(null);
     } else {
       // Clear errors if exit
       if ((state.startTimeErrors?.isNotEmpty ?? false) ||
@@ -230,13 +235,14 @@ class OpeningHoursCubit extends Cubit<OpeningHoursState> {
       }
 
       // Submit form to the server
-      await _salonRepository.updateOpeningHours(state.weekDays).then(
+      return _salonRepository.updateOpeningHours(state.weekDays).then(
             (Either<ApiException, void> value) => value.fold((ApiException l) {
               emit(state.copyWith(requestStatus: RequestStatus.failure));
               CustomSnackBar.error(
                 context,
                 message: l.message,
               );
+              return Left<ApiException?, void>(l);
             }, (r) {
               // Update local data
               GetIt.I<AppServices>().salon =
@@ -259,6 +265,8 @@ class OpeningHoursCubit extends Cubit<OpeningHoursState> {
                 context,
                 message: LocaleKeys.changes_saved.tr(),
               );
+
+              return Right<ApiException?, void>(r);
             }),
           );
     }

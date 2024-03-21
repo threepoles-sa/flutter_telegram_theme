@@ -40,10 +40,15 @@ class ServicesPackageEditingView extends StatelessWidget {
   /// Old package's services' ids.
   final List<String>? oldServices;
 
+  final Function(ServicesPackage?)? onPackageCreated;
+  final Function(ServicesPackage?)? onPackageUpdated;
+
   ServicesPackageEditingView({
     required this.availableServices,
     super.key,
     this.servicesPackage,
+    this.onPackageCreated,
+    this.onPackageUpdated,
   })  : isNewServicesPackage = servicesPackage == null,
         oldServices = servicesPackage?.services.getIds;
 
@@ -177,8 +182,8 @@ class ServicesPackageEditingView extends StatelessWidget {
     final FocusNode priceFocusNode = FocusNode();
 
     return PopScope(
-      canPop: false,
-      onPopInvoked: (bool value) async => context.router.popForced(result),
+      canPop: true,
+      onPopInvoked: (bool value) async => context.router.maybePop(result),
       child: Container(
         decoration: kLinearGradientDecoration,
         child: Scaffold(
@@ -713,6 +718,10 @@ class ServicesPackageEditingView extends StatelessWidget {
                         Padding(
                       padding: const EdgeInsets.only(bottom: 16.0),
                       child: IndicatorButton(
+                        alignment: Alignment.bottomCenter,
+                        isLoading: state.requestStatus.isLoading,
+                        onLoadingText: LocaleKeys.saving_changes.tr(),
+                        text: LocaleKeys.save_changes.tr(),
                         onPressed: () async {
                           if (formKey.currentState!.validate()) {
                             if (state.services?.isEmpty ?? true) {
@@ -725,44 +734,48 @@ class ServicesPackageEditingView extends StatelessWidget {
                               return null;
                             }
 
-                            return isNewServicesPackage
-                                ? context
-                                    .read<ServicesPackageEditingCubit>()
-                                    .createNewPackage(context: context)
-                                    .then(
-                                      (ServicesPackage? value) =>
-                                          result = value,
-                                    )
-                                : context
-                                    .read<ServicesPackageEditingCubit>()
-                                    .updatePackage(
-                                      context: context,
-                                      newServicesIds:
-                                          state.services?.getIds.getDifference(
-                                        oldServices ?? <String>[],
-                                      ),
-                                      removedServicesIds:
-                                          oldServices?.getDifference(
-                                        state.services?.getIds ?? <String>[],
-                                      ),
-                                      servicesPackage:
-                                          servicesPackage!.copyWith(
-                                        name: state.name,
-                                        price: state.price,
-                                        services: state.services,
-                                        isActive: state.isActive,
-                                      ),
-                                    )
-                                    .then(
-                                      (ServicesPackage? value) =>
-                                          result = value,
-                                    );
+                            if (isNewServicesPackage) {
+                              return context
+                                  .read<ServicesPackageEditingCubit>()
+                                  .createNewPackage(context: context)
+                                  .then(
+                                (ServicesPackage? value) {
+                                  if (value != null) {
+                                    onPackageCreated?.call(value);
+                                    result = value;
+                                  }
+                                },
+                              );
+                            } else {
+                              return context
+                                  .read<ServicesPackageEditingCubit>()
+                                  .updatePackage(
+                                    context: context,
+                                    newServicesIds: oldServices?.getDifference(
+                                      state.services?.getIds ?? <String>[],
+                                    ),
+                                    removedServicesIds:
+                                        state.services?.getIds.getDifference(
+                                      oldServices ?? <String>[],
+                                    ),
+                                    servicesPackage: servicesPackage!.copyWith(
+                                      name: state.name,
+                                      price: state.price,
+                                      services: state.services,
+                                      isActive: state.isActive,
+                                    ),
+                                  )
+                                  .then(
+                                (ServicesPackage? value) {
+                                  if (value != null) {
+                                    onPackageUpdated?.call(value);
+                                    result = value;
+                                  }
+                                },
+                              );
+                            }
                           }
                         },
-                        alignment: Alignment.bottomCenter,
-                        isLoading: state.requestStatus.isLoading,
-                        onLoadingText: LocaleKeys.saving_changes.tr(),
-                        text: LocaleKeys.save_changes.tr(),
                       ),
                     ),
                   ),

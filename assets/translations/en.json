@@ -719,5 +719,6 @@
   "deleting": "Deleting...",
   "filtering_in_progress": "Filtering in progress...",
   "reservation_updated": "Reservation updated",
-  "failed_refreshed": "Failed refreshed"
+  "failed_refreshed": "Failed refreshed",
+  "setup_your_account": "Set up your account"
 }

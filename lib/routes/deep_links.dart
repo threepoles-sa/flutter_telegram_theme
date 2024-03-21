@@ -38,6 +38,7 @@ final class DeepLinks {
   static const String servicesPackageEditing = 'services_package_editing';
   static const String openingHours = 'opening_hours';
   static const String switchAccount = 'switch_account';
+  static const String setupSalon = 'setup_salon';
 
   // **************************
   // * App links              *

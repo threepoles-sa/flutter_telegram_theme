@@ -127,9 +127,14 @@ abstract class _$AppRouter extends RootStackRouter {
       );
     },
     OpeningHoursRoute.name: (routeData) {
-      return AutoRoutePage<dynamic>(
+      final args = routeData.argsAs<OpeningHoursRouteArgs>(
+          orElse: () => const OpeningHoursRouteArgs());
+      return AutoRoutePage<bool?>(
         routeData: routeData,
-        child: const OpeningHoursView(),
+        child: OpeningHoursView(
+          onWeekDaysChanged: args.onWeekDaysChanged,
+          key: args.key,
+        ),
       );
     },
     OtpRoute.name: (routeData) {
@@ -238,13 +243,20 @@ abstract class _$AppRouter extends RootStackRouter {
         child: ServiceEditingView(
           key: args.key,
           service: args.service,
+          onServiceCreated: args.onServiceCreated,
+          onServiceUpdated: args.onServiceUpdated,
         ),
       );
     },
     ServicesManagementRoute.name: (routeData) {
-      return AutoRoutePage<dynamic>(
+      final args = routeData.argsAs<ServicesManagementRouteArgs>(
+          orElse: () => const ServicesManagementRouteArgs());
+      return AutoRoutePage<bool>(
         routeData: routeData,
-        child: const ServicesManagementView(),
+        child: ServicesManagementView(
+          onServicesChanged: args.onServicesChanged,
+          key: args.key,
+        ),
       );
     },
     ServicesPackageEditingRoute.name: (routeData) {
@@ -255,6 +267,19 @@ abstract class _$AppRouter extends RootStackRouter {
           availableServices: args.availableServices,
           key: args.key,
           servicesPackage: args.servicesPackage,
+          onPackageCreated: args.onPackageCreated,
+          onPackageUpdated: args.onPackageUpdated,
+        ),
+      );
+    },
+    SetupSalonRoute.name: (routeData) {
+      final args = routeData.argsAs<SetupSalonRouteArgs>(
+          orElse: () => const SetupSalonRouteArgs());
+      return AutoRoutePage<bool?>(
+        routeData: routeData,
+        child: SetupSalonView(
+          onSetupCompleted: args.onSetupCompleted,
+          key: args.key,
         ),
       );
     },
@@ -288,6 +313,7 @@ abstract class _$AppRouter extends RootStackRouter {
         child: SpecialistsManagementView(
           key: args.key,
           isSetup: args.isSetup,
+          onSpecialistAdded: args.onSpecialistAdded,
         ),
       );
     },
@@ -684,16 +710,40 @@ class NewReservationRouteArgs {
 
 /// generated route for
 /// [OpeningHoursView]
-class OpeningHoursRoute extends PageRouteInfo<void> {
-  const OpeningHoursRoute({List<PageRouteInfo>? children})
-      : super(
+class OpeningHoursRoute extends PageRouteInfo<OpeningHoursRouteArgs> {
+  OpeningHoursRoute({
+    dynamic Function(List<WeekDay>)? onWeekDaysChanged,
+    Key? key,
+    List<PageRouteInfo>? children,
+  }) : super(
           OpeningHoursRoute.name,
+          args: OpeningHoursRouteArgs(
+            onWeekDaysChanged: onWeekDaysChanged,
+            key: key,
+          ),
           initialChildren: children,
         );
 
   static const String name = 'OpeningHoursRoute';
 
-  static const PageInfo<void> page = PageInfo<void>(name);
+  static const PageInfo<OpeningHoursRouteArgs> page =
+      PageInfo<OpeningHoursRouteArgs>(name);
+}
+
+class OpeningHoursRouteArgs {
+  const OpeningHoursRouteArgs({
+    this.onWeekDaysChanged,
+    this.key,
+  });
+
+  final dynamic Function(List<WeekDay>)? onWeekDaysChanged;
+
+  final Key? key;
+
+  @override
+  String toString() {
+    return 'OpeningHoursRouteArgs{onWeekDaysChanged: $onWeekDaysChanged, key: $key}';
+  }
 }
 
 /// generated route for
@@ -1053,12 +1103,16 @@ class ServiceEditingRoute extends PageRouteInfo<ServiceEditingRouteArgs> {
   ServiceEditingRoute({
     Key? key,
     Service? service,
+    dynamic Function(Service?)? onServiceCreated,
+    dynamic Function(Service?)? onServiceUpdated,
     List<PageRouteInfo>? children,
   }) : super(
           ServiceEditingRoute.name,
           args: ServiceEditingRouteArgs(
             key: key,
             service: service,
+            onServiceCreated: onServiceCreated,
+            onServiceUpdated: onServiceUpdated,
           ),
           initialChildren: children,
         );
@@ -1073,30 +1127,61 @@ class ServiceEditingRouteArgs {
   const ServiceEditingRouteArgs({
     this.key,
     this.service,
+    this.onServiceCreated,
+    this.onServiceUpdated,
   });
 
   final Key? key;
 
   final Service? service;
 
+  final dynamic Function(Service?)? onServiceCreated;
+
+  final dynamic Function(Service?)? onServiceUpdated;
+
   @override
   String toString() {
-    return 'ServiceEditingRouteArgs{key: $key, service: $service}';
+    return 'ServiceEditingRouteArgs{key: $key, service: $service, onServiceCreated: $onServiceCreated, onServiceUpdated: $onServiceUpdated}';
   }
 }
 
 /// generated route for
 /// [ServicesManagementView]
-class ServicesManagementRoute extends PageRouteInfo<void> {
-  const ServicesManagementRoute({List<PageRouteInfo>? children})
-      : super(
+class ServicesManagementRoute
+    extends PageRouteInfo<ServicesManagementRouteArgs> {
+  ServicesManagementRoute({
+    dynamic Function()? onServicesChanged,
+    Key? key,
+    List<PageRouteInfo>? children,
+  }) : super(
           ServicesManagementRoute.name,
+          args: ServicesManagementRouteArgs(
+            onServicesChanged: onServicesChanged,
+            key: key,
+          ),
           initialChildren: children,
         );
 
   static const String name = 'ServicesManagementRoute';
 
-  static const PageInfo<void> page = PageInfo<void>(name);
+  static const PageInfo<ServicesManagementRouteArgs> page =
+      PageInfo<ServicesManagementRouteArgs>(name);
+}
+
+class ServicesManagementRouteArgs {
+  const ServicesManagementRouteArgs({
+    this.onServicesChanged,
+    this.key,
+  });
+
+  final dynamic Function()? onServicesChanged;
+
+  final Key? key;
+
+  @override
+  String toString() {
+    return 'ServicesManagementRouteArgs{onServicesChanged: $onServicesChanged, key: $key}';
+  }
 }
 
 /// generated route for
@@ -1107,6 +1192,8 @@ class ServicesPackageEditingRoute
     required List<Service> availableServices,
     Key? key,
     ServicesPackage? servicesPackage,
+    dynamic Function(ServicesPackage?)? onPackageCreated,
+    dynamic Function(ServicesPackage?)? onPackageUpdated,
     List<PageRouteInfo>? children,
   }) : super(
           ServicesPackageEditingRoute.name,
@@ -1114,6 +1201,8 @@ class ServicesPackageEditingRoute
             availableServices: availableServices,
             key: key,
             servicesPackage: servicesPackage,
+            onPackageCreated: onPackageCreated,
+            onPackageUpdated: onPackageUpdated,
           ),
           initialChildren: children,
         );
@@ -1129,6 +1218,8 @@ class ServicesPackageEditingRouteArgs {
     required this.availableServices,
     this.key,
     this.servicesPackage,
+    this.onPackageCreated,
+    this.onPackageUpdated,
   });
 
   final List<Service> availableServices;
@@ -1137,9 +1228,51 @@ class ServicesPackageEditingRouteArgs {
 
   final ServicesPackage? servicesPackage;
 
+  final dynamic Function(ServicesPackage?)? onPackageCreated;
+
+  final dynamic Function(ServicesPackage?)? onPackageUpdated;
+
   @override
   String toString() {
-    return 'ServicesPackageEditingRouteArgs{availableServices: $availableServices, key: $key, servicesPackage: $servicesPackage}';
+    return 'ServicesPackageEditingRouteArgs{availableServices: $availableServices, key: $key, servicesPackage: $servicesPackage, onPackageCreated: $onPackageCreated, onPackageUpdated: $onPackageUpdated}';
+  }
+}
+
+/// generated route for
+/// [SetupSalonView]
+class SetupSalonRoute extends PageRouteInfo<SetupSalonRouteArgs> {
+  SetupSalonRoute({
+    dynamic Function()? onSetupCompleted,
+    Key? key,
+    List<PageRouteInfo>? children,
+  }) : super(
+          SetupSalonRoute.name,
+          args: SetupSalonRouteArgs(
+            onSetupCompleted: onSetupCompleted,
+            key: key,
+          ),
+          initialChildren: children,
+        );
+
+  static const String name = 'SetupSalonRoute';
+
+  static const PageInfo<SetupSalonRouteArgs> page =
+      PageInfo<SetupSalonRouteArgs>(name);
+}
+
+class SetupSalonRouteArgs {
+  const SetupSalonRouteArgs({
+    this.onSetupCompleted,
+    this.key,
+  });
+
+  final dynamic Function()? onSetupCompleted;
+
+  final Key? key;
+
+  @override
+  String toString() {
+    return 'SetupSalonRouteArgs{onSetupCompleted: $onSetupCompleted, key: $key}';
   }
 }
 
@@ -1231,12 +1364,14 @@ class SpecialistsManagementRoute
   SpecialistsManagementRoute({
     Key? key,
     bool isSetup = false,
+    dynamic Function()? onSpecialistAdded,
     List<PageRouteInfo>? children,
   }) : super(
           SpecialistsManagementRoute.name,
           args: SpecialistsManagementRouteArgs(
             key: key,
             isSetup: isSetup,
+            onSpecialistAdded: onSpecialistAdded,
           ),
           initialChildren: children,
         );
@@ -1251,15 +1386,18 @@ class SpecialistsManagementRouteArgs {
   const SpecialistsManagementRouteArgs({
     this.key,
     this.isSetup = false,
+    this.onSpecialistAdded,
   });
 
   final Key? key;
 
   final bool isSetup;
 
+  final dynamic Function()? onSpecialistAdded;
+
   @override
   String toString() {
-    return 'SpecialistsManagementRouteArgs{key: $key, isSetup: $isSetup}';
+    return 'SpecialistsManagementRouteArgs{key: $key, isSetup: $isSetup, onSpecialistAdded: $onSpecialistAdded}';
   }
 }
 

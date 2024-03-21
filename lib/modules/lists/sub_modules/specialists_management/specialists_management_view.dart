@@ -25,10 +25,12 @@ import 'package:shimmer/shimmer.dart';
 @RoutePage()
 class SpecialistsManagementView extends StatelessWidget {
   final bool isSetup;
+  final Function()? onSpecialistAdded;
 
   const SpecialistsManagementView({
     super.key,
     this.isSetup = false,
+    this.onSpecialistAdded,
   });
 
   @override
@@ -37,7 +39,6 @@ class SpecialistsManagementView extends StatelessWidget {
     final StackRouter appRouter = context.appRouter;
     final AppServices appServices = GetIt.I<AppServices>();
     final User currentUser = appServices.user!;
-    // final bool isSetup = !appServices.appSettings.isSpecialistsCompleted;
     final ScrollController scrollController = ScrollController();
 
     return Container(
@@ -372,12 +373,14 @@ class SpecialistsManagementView extends StatelessWidget {
                     child: ElevatedButton(
                       onPressed: () async => appRouter.push(
                         SpecialistEditingRoute(
-                          onSpecialistAdded: (User? specialist) =>
-                              specialist == null
-                                  ? null
-                                  : context
-                                      .read<SpecialistsManagementCubit>()
-                                      .addNewSpecialist(specialist),
+                          onSpecialistAdded: (User? specialist) {
+                            if (specialist != null) {
+                              context
+                                  .read<SpecialistsManagementCubit>()
+                                  .addNewSpecialist(specialist);
+                            }
+                            onSpecialistAdded?.call();
+                          },
                         ),
                       ),
                       child: Text(
