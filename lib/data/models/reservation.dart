@@ -3,6 +3,8 @@ import 'dart:convert';
 import 'package:equatable/equatable.dart';
 import 'package:salon_template/data/models/service.dart';
 import 'package:salon_template/data/models/services_package.dart';
+import 'package:salon_template/global.dart';
+import 'package:salon_template/utilities/date_time_utils.dart';
 
 enum ReservationStatus {
   /// The reservation is still not completed or canceled.
@@ -29,6 +31,8 @@ enum ReservationStatus {
     switch (status) {
       case 'active':
         return ReservationStatus.active;
+      case 'pending':
+        return ReservationStatus.active;
       case 'completed':
         return ReservationStatus.completed;
       case 'canceled':
@@ -46,10 +50,10 @@ class Reservation extends Equatable {
   final String id;
 
   /// Id of the specialist who will provide the service.
-  final String specialistId;
+  final String? specialistId;
 
   /// The reason why the reservation was closed or canceled.
-  final String closingCause;
+  final String? closingCause;
 
   /// Total price of the reservation if the client pays with credit.
   final double totalPriceCredit;
@@ -106,22 +110,21 @@ class Reservation extends Equatable {
 //<editor-fold desc="Data Methods">
   const Reservation({
     required this.id,
-    required this.specialistId,
-    required this.closingCause,
     required this.totalPriceCredit,
     required this.totalPriceCash,
-    required this.totalPrice,
-    required this.actualPrice,
-    required this.discount,
     required this.totalTax,
-    required this.tax,
     required this.startTime,
-    required this.finishTime,
-    // required this.date,
+    required this.finishTime, // required this.date,
     required this.services,
     required this.servicesPackage,
     required this.timeCreated,
     required this.paymentMethod,
+    this.specialistId,
+    this.closingCause,
+    required this.totalPrice,
+    required this.actualPrice,
+    required this.discount,
+    required this.tax,
     required this.createdBy,
     this.clientId,
     this.status = ReservationStatus.active,
@@ -242,7 +245,7 @@ class Reservation extends Equatable {
     final Map<String, dynamic> reservationAttributes = map['attributes'];
     return Reservation(
       id: map['id'],
-      specialistId: reservationAttributes['specialist_id'],
+      specialistId: reservationAttributes['user_id'],
       closingCause: reservationAttributes['closing_cause'] ?? '',
       totalPriceCredit:
           reservationAttributes['CardPaymentTotal']?.toDouble() ?? 0.0,
@@ -253,8 +256,8 @@ class Reservation extends Equatable {
       discount: reservationAttributes['discount_amount']?.toDouble() ?? 0.0,
       totalTax: reservationAttributes['total_tax']?.toDouble() ?? 0.0,
       tax: reservationAttributes['tax']?.toDouble() ?? 0.0,
-      startTime: reservationAttributes['start_time'].toDate(),
-      finishTime: reservationAttributes['end_time'].toDate(),
+      startTime: DateTime.parse(reservationAttributes['start_time']),
+      finishTime: DateTime.parse(reservationAttributes['end_time']),
       // date: reservationAttributes['date'].toDate(),
       services: List<Service>.from(
         reservationAttributes['services'] ?? const Iterable<String>.empty(),
@@ -263,9 +266,11 @@ class Reservation extends Equatable {
         reservationAttributes['services_package'] ??
             const Iterable<String>.empty(),
       ),
-      timeCreated: reservationAttributes['createdAt'].toDate(),
+      timeCreated: DateTime.parse(reservationAttributes['createdAt']),
       paymentMethod: reservationAttributes['payment_method'] ?? 'cash',
-      createdBy: reservationAttributes['created_by'],
+      createdBy: reservationAttributes['created_by'] ??
+          reservationAttributes['user_id'] ??
+          '',
       status: ReservationStatus.from(reservationAttributes['status']),
       clientId: reservationAttributes['client_id'],
     );
@@ -290,7 +295,7 @@ class Reservation extends Equatable {
         servicesPackage,
         timeCreated,
         paymentMethod,
-        createdBy,
+        // createdBy,
         clientId,
         status,
       ];

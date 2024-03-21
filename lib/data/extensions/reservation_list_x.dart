@@ -28,7 +28,7 @@ extension ReservationListX on List<Reservation> {
       }
     }
 
-    // Returning map sorted by start date
+    // Returning map sorted by start date from the earliest to the latest.
     return doSort
         ? Map<String, List<Reservation>>.fromEntries(
             daysGroups.entries.toList()
@@ -37,7 +37,7 @@ extension ReservationListX on List<Reservation> {
                   MapEntry<String, List<Reservation>> reservation1,
                   MapEntry<String, List<Reservation>> reservation2,
                 ) =>
-                    reservation2.key.compareTo(reservation1.key),
+                    reservation1.key.compareTo(reservation2.key),
               ),
           )
         : daysGroups;

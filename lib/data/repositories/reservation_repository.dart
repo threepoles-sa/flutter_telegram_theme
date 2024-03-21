@@ -8,10 +8,10 @@ import 'package:salon_template/data/models/abstracts/abstract_repository.dart';
 import 'package:salon_template/data/models/client.dart';
 import 'package:salon_template/data/models/filter_data.dart';
 import 'package:salon_template/data/models/reservation.dart';
+import 'package:salon_template/global.dart';
 
 class ReservationRepository extends AbstractRepository {
   final String ordersEndpoint = Endpoints.orders;
-  final String ordersCreate = '${Endpoints.orders}/create';
   final String ordersAttach = '${Endpoints.orders}/attach';
   final String ordersDetach = '${Endpoints.orders}/detach';
   final String ordersAccept = '${Endpoints.orders}/accept';
@@ -32,25 +32,28 @@ class ReservationRepository extends AbstractRepository {
   }) async {
     try {
       final List<Reservation> reservations = <Reservation>[];
-      final Map<String, dynamic> response = await apiBaseHelper.get(
-        ordersEndpoint,
-        queryParameters: <String, dynamic>{
-          'salon_id': salonId,
-        },
-      ).then(
-        (Response<Map<String, dynamic>> value) =>
-            value.data ?? <String, dynamic>{},
-      );
+      final Map<String, dynamic> response = await apiBaseHelper
+          .get(
+            ordersEndpoint,
+            // queryParameters: <String, dynamic>{
+            //   'salon_id': salonId,
+            // },
+          )
+          .then(
+            (Response<Map<String, dynamic>> value) =>
+                value.data ?? <String, dynamic>{},
+          );
 
       if (response['data'] != null) {
         for (final Map<String, dynamic> item in response['data']) {
-          reservations.add(Reservation.fromMap(item));
+          reservations.add(Reservation.fromResponse(item));
         }
       }
       return Right<ApiException, List<Reservation>>(reservations);
     } on ApiException catch (error) {
       return Left<ApiException, List<Reservation>>(error);
     } catch (error) {
+      logger.e('Get reservation error: $error');
       return Left<ApiException, List<Reservation>>(
         UnknownException(message: error.toString(), url: ordersEndpoint),
       );
@@ -80,17 +83,29 @@ class ReservationRepository extends AbstractRepository {
       }
 
       final dynamic response = await apiBaseHelper.post(
-        endpoint: ordersCreate,
-        body: FormData.fromMap(<String, dynamic>{
-          'customer_id': newClient?.id ?? '',
-          'amount': reservation.totalPrice,
-          'payment_method': reservation.paymentMethod,
-          'start_time': reservation.startTime.toServerDateFormat,
-          'end_time': reservation.finishTime.toServerDateFormat,
-          'CardPaymentTotal': reservation.totalPriceCredit,
-          'CashPaymentTotal': reservation.totalPriceCash,
-          'status': reservation.status.name,
-        }),
+        endpoint: ordersEndpoint,
+        body: FormData.fromMap(
+          reservation.status.isCompleted
+              ? <String, dynamic>{
+                  'user_id': reservation.specialistId,
+                  'customer_id': newClient?.id,
+                  'amount': reservation.totalPrice,
+                  'payment_method': reservation.paymentMethod,
+                  'start_time': reservation.startTime.toServerDateFormat,
+                  'end_time': reservation.finishTime.toServerDateFormat,
+                  'CardPaymentTotal': reservation.totalPriceCredit,
+                  'CashPaymentTotal': reservation.totalPriceCash,
+                  'status': reservation.status.name,
+                }
+              : <String, dynamic>{
+                  'user_id': reservation.specialistId,
+                  'customer_id': newClient?.id,
+                  'payment_method': reservation.paymentMethod,
+                  'start_time': reservation.startTime.toServerDateFormat,
+                  'end_time': reservation.finishTime.toServerDateFormat,
+                  'status': reservation.status.name,
+                },
+        ),
       );
 
       if (response['data'] != null) {
@@ -138,7 +153,10 @@ class ReservationRepository extends AbstractRepository {
       return Left<ApiException, void>(error);
     } catch (error) {
       return Left<ApiException, void>(
-        UnknownException(message: error.toString(), url: ordersEndpoint),
+        UnknownException(
+          message: error.toString(),
+          url: '$ordersEndpoint/${reservation.id}',
+        ),
       );
     }
   }
@@ -155,7 +173,7 @@ class ReservationRepository extends AbstractRepository {
   }) async {
     try {
       await apiBaseHelper.post(
-        endpoint: ordersCreate,
+        endpoint: ordersAttach,
         body: jsonEncode(
           <String, dynamic>{
             'order': reservationId,
@@ -169,7 +187,7 @@ class ReservationRepository extends AbstractRepository {
       return Left<ApiException, void>(error);
     } catch (error) {
       return Left<ApiException, void>(
-        UnknownException(message: error.toString(), url: ordersEndpoint),
+        UnknownException(message: error.toString(), url: ordersAttach),
       );
     }
   }

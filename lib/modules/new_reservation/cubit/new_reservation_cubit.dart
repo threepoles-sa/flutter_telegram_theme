@@ -16,6 +16,7 @@ import 'package:salon_template/data/repositories/reservation_repository.dart';
 import 'package:salon_template/data/repositories/services_repository.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
+import 'package:salon_template/global.dart';
 
 part 'new_reservation_state.dart';
 
@@ -55,13 +56,13 @@ class NewReservationCubit extends Cubit<NewReservationState> {
     await Future.wait(<Future<void>>[
       _servicesRepository.getAllServices().then(
             (Either<ApiException, List<Service>> value) => value.fold(
-              (ApiException l) => null,
+              (ApiException l) => logger.e('Get services error: ${l.message}'),
               (List<Service> r) => services.addAll(r),
             ),
           ),
       _servicesRepository.getAllServicesPackages().then(
             (Either<ApiException, List<ServicesPackage>> value) => value.fold(
-              (ApiException l) => null,
+              (ApiException l) => logger.e('Get services packages error: ${l.message}'),
               (List<ServicesPackage> r) => servicesPackages.addAll(r),
             ),
           ),
@@ -69,7 +70,7 @@ class NewReservationCubit extends Cubit<NewReservationState> {
       // Retrieve all the specialists
       _userRepository.getUsers().then(
             (Either<ApiException, List<User>> value) => value.fold(
-              (ApiException l) => null,
+              (ApiException l) => logger.e('Get users error: ${l.message}'),
               (List<User> r) => specialists.addAll(r.getActive()),
             ),
           ),

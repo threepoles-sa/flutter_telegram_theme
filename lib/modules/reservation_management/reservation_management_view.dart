@@ -1,4 +1,5 @@
 import 'package:auto_route/auto_route.dart';
+import 'package:collection/collection.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:easy_refresh/easy_refresh.dart';
 import 'package:flutter/material.dart';
@@ -1654,18 +1655,22 @@ class _ReservationManagementViewState extends State<ReservationManagementView> {
                                           (int i) {
                                             final Reservation reservation =
                                                 dailyReservations[dayIndex]![i];
-                                            final User specialist =
-                                                state.specialists.firstWhere(
-                                              (User element) =>
-                                                  element.id ==
-                                                  reservation.specialistId,
-                                            );
-                                            final User createdBy =
-                                                state.specialists.firstWhere(
-                                              (User element) =>
-                                                  element.id ==
-                                                  reservation.createdBy,
-                                            );
+                                            final User specialist = state
+                                                    .specialists
+                                                    .firstWhereOrNull(
+                                                  (User element) =>
+                                                      element.id ==
+                                                      reservation.specialistId,
+                                                ) ??
+                                                state.specialists.first;
+                                            final User createdBy = state
+                                                    .specialists
+                                                    .firstWhereOrNull(
+                                                  (User element) =>
+                                                      element.id ==
+                                                      reservation.createdBy,
+                                                ) ??
+                                                state.specialists.first;
                                             final List<Service> services =
                                                 reservation.services;
                                             final List<ServicesPackage>

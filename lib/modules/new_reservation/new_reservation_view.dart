@@ -43,7 +43,7 @@ import 'package:salon_template/widgets/simple_table_row.dart';
 import 'package:salon_template/widgets/small_specialist_card.dart';
 import 'package:salon_template/widgets/toggle_option.dart';
 
-@RoutePage<Reservation?>()
+@RoutePage()
 class NewReservationView extends StatelessWidget {
   final Reservation? reservation;
   final Client? client;
@@ -51,17 +51,20 @@ class NewReservationView extends StatelessWidget {
   final List<ServicesPackage> selectedServicesPackages;
   final bool isEdit;
 
+  /// On reservation created or updated.
+  final void Function(Reservation)? onReservationCreated;
+
   const NewReservationView({
     super.key,
     this.reservation,
     this.client,
     this.selectedServices = const <Service>[],
     this.selectedServicesPackages = const <ServicesPackage>[],
+    this.onReservationCreated,
   }) : isEdit = reservation != null;
 
   @override
   Widget build(BuildContext context) {
-    Reservation? result;
     final TextTheme textTheme = context.textTheme;
     const EdgeInsetsGeometry widgetPadding =
         EdgeInsets.symmetric(vertical: 12, horizontal: 26);
@@ -1088,659 +1091,639 @@ class NewReservationView extends StatelessWidget {
                         ),
 
                         // Next button
-                        PopScope(
-                          canPop: false,
-                          onPopInvoked: (bool value) =>
-                              context.appRouter.popForced(result),
-                          child: Padding(
-                            padding: const EdgeInsets.fromLTRB(
-                              14,
-                              8,
-                              14,
-                              20,
-                            ),
-                            child: BlocBuilder<NewReservationCubit,
-                                NewReservationState>(
-                              builder: (
-                                BuildContext context,
-                                NewReservationState state,
-                              ) =>
-                                  IndicatorButton(
-                                text: LocaleKeys.confirm.tr(),
-                                isLoading: state.requestStatus.isLoading,
-                                onLoadingText: LocaleKeys.saving_changes.tr(),
-                                onPressed: () async {
-                                  // Validate the form
-                                  if (state.selectedSpecialistId == null ||
-                                      ((appServices.salonSettings
-                                                  ?.enableBookWithoutService ??
-                                              false) &&
-                                          state.selectedServices.isEmpty &&
-                                          state.selectedServicesPackages
-                                              .isEmpty) ||
-                                      (state.isClintDataEnabled &&
-                                          clientPhoneController.text.isEmpty)) {
-                                    return context.showWarningSnackBar(
-                                      message: LocaleKeys
-                                          .please_fill_out_the_form
-                                          .tr(),
-                                    );
-                                  }
-
-                                  final double totalPrice =
-                                      state.selectedServices.getTotalPrice +
-                                          state.selectedServicesPackages
-                                              .getTotalPrice;
-                                  final Reservation reservation = Reservation(
-                                    id: '0',
-                                    createdBy: appServices.user?.id ?? '0',
-                                    specialistId:
-                                        state.selectedSpecialistId ?? '0',
-                                    closingCause: '',
-                                    totalPriceCredit: 0,
-                                    totalPriceCash: 0,
-                                    totalPrice: 0,
-                                    actualPrice: totalPrice,
-                                    discount: 0,
-                                    totalTax: totalPrice * 0.15,
-                                    tax: 0.15,
-                                    startTime: state.selectedTime,
-                                    finishTime: state.selectedTime,
-                                    status: state.isDone
-                                        ? ReservationStatus.completed
-                                        : ReservationStatus.active,
-                                    services: state.selectedServices,
-                                    servicesPackage:
-                                        state.selectedServicesPackages,
-                                    timeCreated: DateTime.now(),
-                                    paymentMethod: '',
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(
+                            14,
+                            8,
+                            14,
+                            20,
+                          ),
+                          child: BlocBuilder<NewReservationCubit,
+                              NewReservationState>(
+                            builder: (
+                              BuildContext context,
+                              NewReservationState state,
+                            ) =>
+                                IndicatorButton(
+                              text: LocaleKeys.confirm.tr(),
+                              isLoading: state.requestStatus.isLoading,
+                              onLoadingText: LocaleKeys.saving_changes.tr(),
+                              onPressed: () async {
+                                // Validate the form
+                                if (state.selectedSpecialistId == null ||
+                                    ((appServices.salonSettings
+                                                ?.enableBookWithoutService ??
+                                            false) &&
+                                        state.selectedServices.isEmpty &&
+                                        state.selectedServicesPackages
+                                            .isEmpty) ||
+                                    (state.isClintDataEnabled &&
+                                        clientPhoneController.text.isEmpty)) {
+                                  return context.showWarningSnackBar(
+                                    message: LocaleKeys.please_fill_out_the_form
+                                        .tr(),
                                   );
+                                }
 
-                                  if (!state.requestStatus.isLoading) {
-                                    // Show payment sheet only if the reservation is accepted and not active(Is done).
-                                    if (state.isDone) {
-                                      final double totalServicesPrice =
-                                          state.selectedServices.getTotalPrice;
-                                      final double totalServicesPackagePrice =
-                                          state.selectedServicesPackages
-                                              .getTotalPrice;
-                                      final double actualPrice =
-                                          totalServicesPrice +
-                                              totalServicesPackagePrice;
-                                      PaymentMethod selectedPaymentMethod =
-                                          PaymentMethod.credit;
-                                      final TextEditingController
-                                          cashController =
-                                          TextEditingController();
-                                      final TextEditingController
-                                          creditController =
-                                          TextEditingController(
-                                        text: actualPrice.toString(),
-                                      );
-                                      final FocusNode creditFocusNode =
-                                          FocusNode();
-                                      final GlobalKey<FormState> formKey =
-                                          GlobalKey<FormState>();
-                                      double cash = 0;
-                                      double credit = actualPrice;
-                                      bool isSubmitReady = false;
+                                final double totalPrice =
+                                    state.selectedServices.getTotalPrice +
+                                        state.selectedServicesPackages
+                                            .getTotalPrice;
+                                final Reservation reservation = Reservation(
+                                  id: '0',
+                                  createdBy: appServices.user?.id ?? '0',
+                                  specialistId:
+                                      state.selectedSpecialistId ?? '0',
+                                  closingCause: '',
+                                  totalPriceCredit: 0,
+                                  totalPriceCash: 0,
+                                  totalPrice: 0,
+                                  actualPrice: totalPrice,
+                                  discount: 0,
+                                  totalTax: totalPrice * 0.15,
+                                  tax: 0.15,
+                                  startTime: state.selectedTime,
+                                  finishTime: state.selectedTime,
+                                  status: state.isDone
+                                      ? ReservationStatus.completed
+                                      : ReservationStatus.active,
+                                  services: state.selectedServices,
+                                  servicesPackage:
+                                      state.selectedServicesPackages,
+                                  timeCreated: DateTime.now(),
+                                  paymentMethod: '',
+                                );
 
-                                      await CustomBottomSheet.show(
-                                        context,
-                                        title: LocaleKeys.payment_method.tr(),
-                                        height: 500,
-                                        widget: StatefulBuilder(
-                                          builder: (
-                                            BuildContext context,
-                                            setState,
-                                          ) =>
-                                              Column(
-                                            children: <Widget>[
-                                              // Payment methods
-                                              Padding(
-                                                padding: const EdgeInsets.only(
-                                                  top: 30.0,
-                                                  bottom: 8,
-                                                ),
-                                                child: SizedBox(
-                                                  height: 54,
-                                                  child: ListView(
-                                                    scrollDirection:
-                                                        Axis.horizontal,
-                                                    // padding: const EdgeInsets.only(
-                                                    //   top: 10,
-                                                    //   bottom: 150,
-                                                    // ),
-                                                    children: PaymentMethod
-                                                        .values
-                                                        .map((
-                                                      PaymentMethod
-                                                          paymentMethod,
-                                                    ) {
-                                                      final bool isSelected =
-                                                          selectedPaymentMethod ==
-                                                              paymentMethod;
+                                if (!state.requestStatus.isLoading) {
+                                  // Show payment sheet only if the reservation is accepted and not active(Is done).
+                                  if (state.isDone) {
+                                    final double totalServicesPrice =
+                                        state.selectedServices.getTotalPrice;
+                                    final double totalServicesPackagePrice =
+                                        state.selectedServicesPackages
+                                            .getTotalPrice;
+                                    final double actualPrice =
+                                        totalServicesPrice +
+                                            totalServicesPackagePrice;
+                                    PaymentMethod selectedPaymentMethod =
+                                        PaymentMethod.credit;
+                                    final TextEditingController cashController =
+                                        TextEditingController();
+                                    final TextEditingController
+                                        creditController =
+                                        TextEditingController(
+                                      text: actualPrice.toString(),
+                                    );
+                                    final FocusNode creditFocusNode =
+                                        FocusNode();
+                                    final GlobalKey<FormState> formKey =
+                                        GlobalKey<FormState>();
+                                    double cash = 0;
+                                    double credit = actualPrice;
+                                    bool isSubmitReady = false;
 
-                                                      return GestureDetector(
-                                                        behavior:
-                                                            HitTestBehavior
-                                                                .opaque,
-                                                        onTap: () =>
-                                                            setState(() {
-                                                          // Reset all data
-                                                          cashController
-                                                              .clear();
-                                                          creditController
-                                                              .clear();
-                                                          cash = 0;
-                                                          credit = 0;
+                                    await CustomBottomSheet.show(
+                                      context,
+                                      title: LocaleKeys.payment_method.tr(),
+                                      height: 500,
+                                      widget: StatefulBuilder(
+                                        builder: (
+                                          BuildContext context,
+                                          setState,
+                                        ) =>
+                                            Column(
+                                          children: <Widget>[
+                                            // Payment methods
+                                            Padding(
+                                              padding: const EdgeInsets.only(
+                                                top: 30.0,
+                                                bottom: 8,
+                                              ),
+                                              child: SizedBox(
+                                                height: 54,
+                                                child: ListView(
+                                                  scrollDirection:
+                                                      Axis.horizontal,
+                                                  // padding: const EdgeInsets.only(
+                                                  //   top: 10,
+                                                  //   bottom: 150,
+                                                  // ),
+                                                  children:
+                                                      PaymentMethod.values.map((
+                                                    PaymentMethod paymentMethod,
+                                                  ) {
+                                                    final bool isSelected =
+                                                        selectedPaymentMethod ==
+                                                            paymentMethod;
 
-                                                          selectedPaymentMethod =
-                                                              paymentMethod;
-                                                        }),
-                                                        child: Container(
-                                                          margin:
-                                                              const EdgeInsetsDirectional
-                                                                  .only(
-                                                            bottom: 12.0,
-                                                            end: 8,
-                                                          ),
-                                                          decoration:
-                                                              kContainerDecoration
-                                                                  .copyWith(
+                                                    return GestureDetector(
+                                                      behavior: HitTestBehavior
+                                                          .opaque,
+                                                      onTap: () => setState(() {
+                                                        // Reset all data
+                                                        cashController.clear();
+                                                        creditController
+                                                            .clear();
+                                                        cash = 0;
+                                                        credit = 0;
+
+                                                        selectedPaymentMethod =
+                                                            paymentMethod;
+                                                      }),
+                                                      child: Container(
+                                                        margin:
+                                                            const EdgeInsetsDirectional
+                                                                .only(
+                                                          bottom: 12.0,
+                                                          end: 8,
+                                                        ),
+                                                        decoration:
+                                                            kContainerDecoration
+                                                                .copyWith(
+                                                          color: isSelected
+                                                              ? kPrimaryColor100
+                                                              : kWhiteColor,
+                                                          border: Border.all(
                                                             color: isSelected
-                                                                ? kPrimaryColor100
-                                                                : kWhiteColor,
-                                                            border: Border.all(
-                                                              color: isSelected
-                                                                  ? kPrimaryColor
-                                                                  : kWhiteColor200,
-                                                            ),
+                                                                ? kPrimaryColor
+                                                                : kWhiteColor200,
                                                           ),
-                                                          child: Row(
-                                                            mainAxisSize:
-                                                                MainAxisSize
-                                                                    .min,
-                                                            children: <Widget>[
-                                                              // CheckBox widget
-                                                              OutlineRadioButton<
-                                                                  PaymentMethod>(
-                                                                value:
+                                                        ),
+                                                        child: Row(
+                                                          mainAxisSize:
+                                                              MainAxisSize.min,
+                                                          children: <Widget>[
+                                                            // CheckBox widget
+                                                            OutlineRadioButton<
+                                                                PaymentMethod>(
+                                                              value:
+                                                                  paymentMethod,
+                                                              groupValue:
+                                                                  selectedPaymentMethod,
+                                                              onChanged: (
+                                                                PaymentMethod?
                                                                     paymentMethod,
-                                                                groupValue:
-                                                                    selectedPaymentMethod,
-                                                                onChanged: (
-                                                                  PaymentMethod?
-                                                                      paymentMethod,
-                                                                ) =>
-                                                                    paymentMethod ==
-                                                                            null
-                                                                        ? null
-                                                                        : setState(
-                                                                            () {
-                                                                            selectedPaymentMethod =
-                                                                                paymentMethod;
-                                                                          }),
-                                                              ),
+                                                              ) =>
+                                                                  paymentMethod ==
+                                                                          null
+                                                                      ? null
+                                                                      : setState(
+                                                                          () {
+                                                                          selectedPaymentMethod =
+                                                                              paymentMethod;
+                                                                        }),
+                                                            ),
 
-                                                              Padding(
-                                                                padding:
-                                                                    const EdgeInsetsDirectional
-                                                                        .only(
-                                                                  end: 8.0,
+                                                            Padding(
+                                                              padding:
+                                                                  const EdgeInsetsDirectional
+                                                                      .only(
+                                                                end: 8.0,
+                                                              ),
+                                                              child: Text(
+                                                                paymentMethod
+                                                                    .name
+                                                                    .tr(),
+                                                                style: textTheme
+                                                                    .titleMedium
+                                                                    ?.copyWith(
+                                                                  color:
+                                                                      kDarkWhiteColor500,
                                                                 ),
-                                                                child: Text(
-                                                                  paymentMethod
-                                                                      .name
-                                                                      .tr(),
-                                                                  style: textTheme
-                                                                      .titleMedium
-                                                                      ?.copyWith(
-                                                                    color:
-                                                                        kDarkWhiteColor500,
+                                                              ),
+                                                            ),
+                                                          ],
+                                                        ),
+                                                      ),
+                                                    );
+                                                  }).toList(),
+                                                ),
+                                              ),
+                                            ),
+
+                                            // Financial details
+                                            Padding(
+                                              padding:
+                                                  const EdgeInsets.symmetric(
+                                                vertical: 16.0,
+                                              ),
+                                              child: InfoCard(
+                                                bodyPadding: EdgeInsets.zero,
+                                                title: Text(
+                                                  LocaleKeys.details.tr(),
+                                                ),
+                                                body: Column(
+                                                  children: <Widget>[
+                                                    SimpleTableRow(
+                                                      title: LocaleKeys.discount
+                                                          .tr(),
+                                                      value:
+                                                          '${actualPrice - (credit + cash)} ${LocaleKeys.sar.tr()}',
+                                                    ),
+
+                                                    // Total amount
+                                                    SimpleTableRow(
+                                                      title: LocaleKeys
+                                                          .actual_price
+                                                          .tr(),
+                                                      value:
+                                                          '$actualPrice ${LocaleKeys.sar.tr()}',
+                                                      isDark: true,
+                                                    ),
+                                                  ],
+                                                ),
+                                              ),
+                                            ),
+
+                                            // Total cost editing
+                                            Form(
+                                              key: formKey,
+                                              child: selectedPaymentMethod
+                                                      .isCashAndCredit
+                                                  ? Row(
+                                                      children: <Widget>[
+                                                        // Cash
+                                                        Expanded(
+                                                          flex: 1,
+                                                          child:
+                                                              BorderlessTextField(
+                                                            controller:
+                                                                cashController,
+                                                            labelWidget:
+                                                                RichText(
+                                                              text: TextSpan(
+                                                                children: <InlineSpan>[
+                                                                  TextSpan(
+                                                                    text: LocaleKeys
+                                                                        .cash
+                                                                        .tr(),
+                                                                    style: textTheme
+                                                                        .titleMedium
+                                                                        ?.copyWith(
+                                                                      color:
+                                                                          kDarkWhiteColor500,
+                                                                    ),
                                                                   ),
-                                                                ),
-                                                              ),
-                                                            ],
-                                                          ),
-                                                        ),
-                                                      );
-                                                    }).toList(),
-                                                  ),
-                                                ),
-                                              ),
-
-                                              // Financial details
-                                              Padding(
-                                                padding:
-                                                    const EdgeInsets.symmetric(
-                                                  vertical: 16.0,
-                                                ),
-                                                child: InfoCard(
-                                                  bodyPadding: EdgeInsets.zero,
-                                                  title: Text(
-                                                    LocaleKeys.details.tr(),
-                                                  ),
-                                                  body: Column(
-                                                    children: <Widget>[
-                                                      SimpleTableRow(
-                                                        title: LocaleKeys
-                                                            .discount
-                                                            .tr(),
-                                                        value:
-                                                            '${actualPrice - (credit + cash)} ${LocaleKeys.sar.tr()}',
-                                                      ),
-
-                                                      // Total amount
-                                                      SimpleTableRow(
-                                                        title: LocaleKeys
-                                                            .actual_price
-                                                            .tr(),
-                                                        value:
-                                                            '$actualPrice ${LocaleKeys.sar.tr()}',
-                                                        isDark: true,
-                                                      ),
-                                                    ],
-                                                  ),
-                                                ),
-                                              ),
-
-                                              // Total cost editing
-                                              Form(
-                                                key: formKey,
-                                                child: selectedPaymentMethod
-                                                        .isCashAndCredit
-                                                    ? Row(
-                                                        children: <Widget>[
-                                                          // Cash
-                                                          Expanded(
-                                                            flex: 1,
-                                                            child:
-                                                                BorderlessTextField(
-                                                              controller:
-                                                                  cashController,
-                                                              labelWidget:
-                                                                  RichText(
-                                                                text: TextSpan(
-                                                                  children: <InlineSpan>[
-                                                                    TextSpan(
-                                                                      text: LocaleKeys
-                                                                          .cash
-                                                                          .tr(),
-                                                                      style: textTheme
-                                                                          .titleMedium
-                                                                          ?.copyWith(
-                                                                        color:
-                                                                            kDarkWhiteColor500,
-                                                                      ),
-                                                                    ),
-                                                                    kMandatoryField,
-                                                                  ],
-                                                                ),
-                                                              ),
-                                                              suffixWidget:
-                                                                  Text(
-                                                                LocaleKeys.sar
-                                                                    .tr(),
-                                                                style: textTheme
-                                                                    .titleMedium
-                                                                    ?.copyWith(
-                                                                  color:
-                                                                      kDarkWhiteColor500,
-                                                                ),
-                                                              ),
-                                                              keyboardType:
-                                                                  const TextInputType
-                                                                      .numberWithOptions(
-                                                                decimal: true,
-                                                              ),
-                                                              textInputAction:
-                                                                  TextInputAction
-                                                                      .next,
-                                                              onEditingComplete:
-                                                                  () {
-                                                                creditFocusNode
-                                                                    .requestFocus();
-                                                              },
-                                                              onChanged: (
-                                                                String value,
-                                                              ) {
-                                                                final double
-                                                                    cashValue =
-                                                                    double.tryParse(
-                                                                          value,
-                                                                        ) ??
-                                                                        0;
-
-                                                                cash =
-                                                                    cashValue;
-                                                                // setState(
-                                                                //   () {
-                                                                //     if ((cashValue +
-                                                                //             credit) >
-                                                                //         actualPrice) {
-                                                                //       cashController
-                                                                //           .text = (actualPrice -
-                                                                //               credit)
-                                                                //           .toString();
-                                                                //       cash = actualPrice -
-                                                                //           credit;
-                                                                //     } else {
-                                                                //     }
-                                                                //   },
-                                                                // );
-                                                              },
-                                                              inputFormatters: <TextInputFormatter>[
-                                                                PriceInputFormatter(),
-                                                                NumericalRangeFormatter(
-                                                                  min: 0,
-                                                                  max: actualPrice -
-                                                                      credit,
-                                                                ),
-                                                              ],
-                                                              validator: (
-                                                                String? value,
-                                                              ) =>
-                                                                  FormValidator
-                                                                      .required(
-                                                                value,
-                                                                LocaleKeys
-                                                                    .enter_total_cash_cost
-                                                                    .tr(),
+                                                                  kMandatoryField,
+                                                                ],
                                                               ),
                                                             ),
-                                                          ),
-                                                          kHorizontalSpace,
-
-                                                          // Credit
-                                                          Expanded(
-                                                            flex: 1,
-                                                            child:
-                                                                BorderlessTextField(
-                                                              focusNode:
-                                                                  creditFocusNode,
-                                                              controller:
-                                                                  creditController,
-                                                              labelWidget:
-                                                                  RichText(
-                                                                text: TextSpan(
-                                                                  children: <InlineSpan>[
-                                                                    TextSpan(
-                                                                      text: LocaleKeys
-                                                                          .credit
-                                                                          .tr(),
-                                                                      style: textTheme
-                                                                          .titleMedium
-                                                                          ?.copyWith(
-                                                                        color:
-                                                                            kDarkWhiteColor500,
-                                                                      ),
-                                                                    ),
-                                                                    kMandatoryField,
-                                                                  ],
-                                                                ),
-                                                              ),
-                                                              suffixWidget:
-                                                                  Text(
-                                                                LocaleKeys.sar
-                                                                    .tr(),
-                                                                style: textTheme
-                                                                    .titleMedium
-                                                                    ?.copyWith(
-                                                                  color:
-                                                                      kDarkWhiteColor500,
-                                                                ),
-                                                              ),
-                                                              keyboardType:
-                                                                  const TextInputType
-                                                                      .numberWithOptions(
-                                                                decimal: true,
-                                                              ),
-                                                              onChanged: (
-                                                                String value,
-                                                              ) {
-                                                                final double
-                                                                    creditValue =
-                                                                    double.tryParse(
-                                                                          value,
-                                                                        ) ??
-                                                                        0;
-
-                                                                setState(
-                                                                  () {
-                                                                    credit =
-                                                                        creditValue;
-                                                                  },
-                                                                );
-                                                              },
-                                                              inputFormatters: <TextInputFormatter>[
-                                                                PriceInputFormatter(),
-                                                                NumericalRangeFormatter(
-                                                                  min: 0,
-                                                                  max:
-                                                                      actualPrice -
-                                                                          cash,
-                                                                ),
-                                                              ],
-                                                              validator: (
-                                                                String? value,
-                                                              ) =>
-                                                                  FormValidator
-                                                                      .required(
-                                                                value,
-                                                                LocaleKeys
-                                                                    .enter_total_credit_cost
-                                                                    .tr(),
+                                                            suffixWidget: Text(
+                                                              LocaleKeys.sar
+                                                                  .tr(),
+                                                              style: textTheme
+                                                                  .titleMedium
+                                                                  ?.copyWith(
+                                                                color:
+                                                                    kDarkWhiteColor500,
                                                               ),
                                                             ),
-                                                          ),
-                                                        ],
-                                                      )
-                                                    : BorderlessTextField(
-                                                        controller:
-                                                            creditController,
-                                                        labelWidget: RichText(
-                                                          text: TextSpan(
-                                                            children: <InlineSpan>[
-                                                              TextSpan(
-                                                                text: LocaleKeys
-                                                                    .amount_paid
-                                                                    .tr(),
-                                                                style: textTheme
-                                                                    .titleMedium
-                                                                    ?.copyWith(
-                                                                  color:
-                                                                      kDarkWhiteColor500,
-                                                                ),
-                                                              ),
-                                                              kMandatoryField,
-                                                            ],
-                                                          ),
-                                                        ),
-                                                        onChanged:
-                                                            (String value) {
-                                                          final double
-                                                              creditValue =
-                                                              double.tryParse(
-                                                                    value,
-                                                                  ) ??
-                                                                  0;
-
-                                                          setState(
-                                                            () {
-                                                              credit =
-                                                                  creditValue;
+                                                            keyboardType:
+                                                                const TextInputType
+                                                                    .numberWithOptions(
+                                                              decimal: true,
+                                                            ),
+                                                            textInputAction:
+                                                                TextInputAction
+                                                                    .next,
+                                                            onEditingComplete:
+                                                                () {
+                                                              creditFocusNode
+                                                                  .requestFocus();
                                                             },
-                                                          );
-                                                        },
-                                                        keyboardType:
-                                                            const TextInputType
-                                                                .numberWithOptions(
-                                                          decimal: true,
-                                                        ),
-                                                        suffixWidget: Text(
-                                                          LocaleKeys.sar.tr(),
-                                                          style: textTheme
-                                                              .titleMedium
-                                                              ?.copyWith(
-                                                            color:
-                                                                kDarkWhiteColor500,
-                                                          ),
-                                                        ),
-                                                        inputFormatters: <TextInputFormatter>[
-                                                          PriceInputFormatter(),
-                                                          NumericalRangeFormatter(
-                                                            min: 0,
-                                                            max: actualPrice,
-                                                          ),
-                                                        ],
-                                                        validator: (
-                                                          String? value,
-                                                        ) =>
-                                                            FormValidator
-                                                                .required(
-                                                          value,
-                                                          selectedPaymentMethod
-                                                                  .isCash
-                                                              ? LocaleKeys
+                                                            onChanged: (
+                                                              String value,
+                                                            ) {
+                                                              final double
+                                                                  cashValue =
+                                                                  double.tryParse(
+                                                                        value,
+                                                                      ) ??
+                                                                      0;
+
+                                                              cash = cashValue;
+                                                              // setState(
+                                                              //   () {
+                                                              //     if ((cashValue +
+                                                              //             credit) >
+                                                              //         actualPrice) {
+                                                              //       cashController
+                                                              //           .text = (actualPrice -
+                                                              //               credit)
+                                                              //           .toString();
+                                                              //       cash = actualPrice -
+                                                              //           credit;
+                                                              //     } else {
+                                                              //     }
+                                                              //   },
+                                                              // );
+                                                            },
+                                                            inputFormatters: <TextInputFormatter>[
+                                                              PriceInputFormatter(),
+                                                              NumericalRangeFormatter(
+                                                                min: 0,
+                                                                max:
+                                                                    actualPrice -
+                                                                        credit,
+                                                              ),
+                                                            ],
+                                                            validator: (
+                                                              String? value,
+                                                            ) =>
+                                                                FormValidator
+                                                                    .required(
+                                                              value,
+                                                              LocaleKeys
                                                                   .enter_total_cash_cost
-                                                                  .tr()
-                                                              : LocaleKeys
+                                                                  .tr(),
+                                                            ),
+                                                          ),
+                                                        ),
+                                                        kHorizontalSpace,
+
+                                                        // Credit
+                                                        Expanded(
+                                                          flex: 1,
+                                                          child:
+                                                              BorderlessTextField(
+                                                            focusNode:
+                                                                creditFocusNode,
+                                                            controller:
+                                                                creditController,
+                                                            labelWidget:
+                                                                RichText(
+                                                              text: TextSpan(
+                                                                children: <InlineSpan>[
+                                                                  TextSpan(
+                                                                    text: LocaleKeys
+                                                                        .credit
+                                                                        .tr(),
+                                                                    style: textTheme
+                                                                        .titleMedium
+                                                                        ?.copyWith(
+                                                                      color:
+                                                                          kDarkWhiteColor500,
+                                                                    ),
+                                                                  ),
+                                                                  kMandatoryField,
+                                                                ],
+                                                              ),
+                                                            ),
+                                                            suffixWidget: Text(
+                                                              LocaleKeys.sar
+                                                                  .tr(),
+                                                              style: textTheme
+                                                                  .titleMedium
+                                                                  ?.copyWith(
+                                                                color:
+                                                                    kDarkWhiteColor500,
+                                                              ),
+                                                            ),
+                                                            keyboardType:
+                                                                const TextInputType
+                                                                    .numberWithOptions(
+                                                              decimal: true,
+                                                            ),
+                                                            onChanged: (
+                                                              String value,
+                                                            ) {
+                                                              final double
+                                                                  creditValue =
+                                                                  double.tryParse(
+                                                                        value,
+                                                                      ) ??
+                                                                      0;
+
+                                                              setState(
+                                                                () {
+                                                                  credit =
+                                                                      creditValue;
+                                                                },
+                                                              );
+                                                            },
+                                                            inputFormatters: <TextInputFormatter>[
+                                                              PriceInputFormatter(),
+                                                              NumericalRangeFormatter(
+                                                                min: 0,
+                                                                max:
+                                                                    actualPrice -
+                                                                        cash,
+                                                              ),
+                                                            ],
+                                                            validator: (
+                                                              String? value,
+                                                            ) =>
+                                                                FormValidator
+                                                                    .required(
+                                                              value,
+                                                              LocaleKeys
                                                                   .enter_total_credit_cost
                                                                   .tr(),
+                                                            ),
+                                                          ),
+                                                        ),
+                                                      ],
+                                                    )
+                                                  : BorderlessTextField(
+                                                      controller:
+                                                          creditController,
+                                                      labelWidget: RichText(
+                                                        text: TextSpan(
+                                                          children: <InlineSpan>[
+                                                            TextSpan(
+                                                              text: LocaleKeys
+                                                                  .amount_paid
+                                                                  .tr(),
+                                                              style: textTheme
+                                                                  .titleMedium
+                                                                  ?.copyWith(
+                                                                color:
+                                                                    kDarkWhiteColor500,
+                                                              ),
+                                                            ),
+                                                            kMandatoryField,
+                                                          ],
                                                         ),
                                                       ),
-                                              ),
-                                              const Spacer(),
+                                                      onChanged:
+                                                          (String value) {
+                                                        final double
+                                                            creditValue =
+                                                            double.tryParse(
+                                                                  value,
+                                                                ) ??
+                                                                0;
 
-                                              // Confirm button
-                                              Padding(
-                                                padding:
-                                                    const EdgeInsets.symmetric(
-                                                  vertical: 16.0,
-                                                ),
-                                                child: ElevatedButton(
-                                                  onPressed: () {
-                                                    if (formKey.currentState!
-                                                        .validate()) {
-                                                      isSubmitReady = true;
-                                                    }
-                                                  },
-                                                  child: Text(
-                                                    LocaleKeys.confirm.tr(),
-                                                  ),
+                                                        setState(
+                                                          () {
+                                                            credit =
+                                                                creditValue;
+                                                          },
+                                                        );
+                                                      },
+                                                      keyboardType:
+                                                          const TextInputType
+                                                              .numberWithOptions(
+                                                        decimal: true,
+                                                      ),
+                                                      suffixWidget: Text(
+                                                        LocaleKeys.sar.tr(),
+                                                        style: textTheme
+                                                            .titleMedium
+                                                            ?.copyWith(
+                                                          color:
+                                                              kDarkWhiteColor500,
+                                                        ),
+                                                      ),
+                                                      inputFormatters: <TextInputFormatter>[
+                                                        PriceInputFormatter(),
+                                                        NumericalRangeFormatter(
+                                                          min: 0,
+                                                          max: actualPrice,
+                                                        ),
+                                                      ],
+                                                      validator: (
+                                                        String? value,
+                                                      ) =>
+                                                          FormValidator
+                                                              .required(
+                                                        value,
+                                                        selectedPaymentMethod
+                                                                .isCash
+                                                            ? LocaleKeys
+                                                                .enter_total_cash_cost
+                                                                .tr()
+                                                            : LocaleKeys
+                                                                .enter_total_credit_cost
+                                                                .tr(),
+                                                      ),
+                                                    ),
+                                            ),
+                                            const Spacer(),
+
+                                            // Confirm button
+                                            Padding(
+                                              padding:
+                                                  const EdgeInsets.symmetric(
+                                                vertical: 16.0,
+                                              ),
+                                              child: ElevatedButton(
+                                                onPressed: () {
+                                                  if (formKey.currentState!
+                                                      .validate()) {
+                                                    isSubmitReady = true;
+                                                    Navigator.pop(context);
+                                                  }
+                                                },
+                                                child: Text(
+                                                  LocaleKeys.confirm.tr(),
                                                 ),
                                               ),
-                                            ],
-                                          ),
+                                            ),
+                                          ],
                                         ),
-                                      ).then(
-                                        (value) {
-                                          final double totalPaid =
-                                              cash + credit;
-                                          isSubmitReady
-                                              ? isEdit
-                                                  ? context
-                                                      .read<
-                                                          NewReservationCubit>()
-                                                      .updateReservation(
-                                                        context,
-                                                        reservation.copyWith(
-                                                          paymentMethod:
-                                                              selectedPaymentMethod
-                                                                  .name,
-                                                          totalPriceCash: cash,
-                                                          totalPriceCredit:
-                                                              credit,
-                                                          discount:
-                                                              actualPrice -
-                                                                  (cash +
-                                                                      credit),
-                                                          totalPrice: totalPaid,
-                                                          totalTax: totalPaid *
-                                                              (salonSettings
-                                                                      ?.tax ??
-                                                                  1),
-                                                          tax: salonSettings
-                                                                  ?.tax ??
-                                                              0,
-                                                        ),
-                                                      )
-                                                      .then(
-                                                        (
-                                                          Reservation? value,
-                                                        ) =>
-                                                            result = value,
-                                                      )
-                                                  : context
-                                                      .read<
-                                                          NewReservationCubit>()
-                                                      .createReservation(
-                                                        context,
-                                                        reservation.copyWith(
-                                                          paymentMethod:
-                                                              selectedPaymentMethod
-                                                                  .name,
-                                                          totalPriceCash: cash,
-                                                          totalPriceCredit:
-                                                              credit,
-                                                          discount:
-                                                              actualPrice -
-                                                                  (cash +
-                                                                      credit),
-                                                          totalPrice: totalPaid,
-                                                          totalTax: totalPaid *
-                                                              (salonSettings
-                                                                      ?.tax ??
-                                                                  1),
-                                                          tax: salonSettings
-                                                                  ?.tax ??
-                                                              0,
-                                                        ),
-                                                      )
-                                                      .then(
-                                                        (Reservation? value) =>
-                                                            result = value,
-                                                      )
-                                                      .then(
-                                                        (
-                                                          Reservation? value,
-                                                        ) =>
-                                                            result = value,
-                                                      )
-                                              : null;
-                                        },
-                                      );
-                                    } else {
-                                      isEdit
-                                          ? context
-                                              .read<NewReservationCubit>()
-                                              .updateReservation(
-                                                context,
-                                                reservation,
-                                              )
-                                              .then(
-                                                (Reservation? value) =>
-                                                    result = value,
-                                              )
-                                          : context
-                                              .read<NewReservationCubit>()
-                                              .createReservation(
-                                                context,
-                                                reservation,
-                                              )
-                                              .then(
-                                                (Reservation? value) =>
-                                                    result = value,
-                                              )
-                                              .then(
-                                                (Reservation? value) =>
-                                                    result = value,
-                                              );
-                                    }
+                                      ),
+                                    ).then(
+                                      (value) {
+                                        final double totalPaid = cash + credit;
+                                        isSubmitReady
+                                            ? isEdit
+                                                ? context
+                                                    .read<NewReservationCubit>()
+                                                    .updateReservation(
+                                                      context,
+                                                      reservation.copyWith(
+                                                        paymentMethod:
+                                                            selectedPaymentMethod
+                                                                .name,
+                                                        totalPriceCash: cash,
+                                                        totalPriceCredit:
+                                                            credit,
+                                                        discount: actualPrice -
+                                                            (cash + credit),
+                                                        totalPrice: totalPaid,
+                                                        totalTax: totalPaid *
+                                                            (salonSettings
+                                                                    ?.tax ??
+                                                                1),
+                                                        tax: salonSettings
+                                                                ?.tax ??
+                                                            0,
+                                                      ),
+                                                    )
+                                                    .then(
+                                                      (
+                                                        Reservation? value,
+                                                      ) =>
+                                                          value != null
+                                                              ? onReservationCreated
+                                                                  ?.call(value)
+                                                              : null,
+                                                    )
+                                                : context
+                                                    .read<NewReservationCubit>()
+                                                    .createReservation(
+                                                      context,
+                                                      reservation.copyWith(
+                                                        paymentMethod:
+                                                            selectedPaymentMethod
+                                                                .name,
+                                                        totalPriceCash: cash,
+                                                        totalPriceCredit:
+                                                            credit,
+                                                        discount: actualPrice -
+                                                            (cash + credit),
+                                                        totalPrice: totalPaid,
+                                                        totalTax: totalPaid *
+                                                            (salonSettings
+                                                                    ?.tax ??
+                                                                1),
+                                                        tax: salonSettings
+                                                                ?.tax ??
+                                                            0,
+                                                      ),
+                                                    )
+                                                    .then(
+                                                      (Reservation? value) =>
+                                                          value != null
+                                                              ? onReservationCreated
+                                                                  ?.call(value)
+                                                              : null,
+                                                    )
+                                            : null;
+                                      },
+                                    );
+                                  } else {
+                                    isEdit
+                                        ? context
+                                            .read<NewReservationCubit>()
+                                            .updateReservation(
+                                              context,
+                                              reservation,
+                                            )
+                                            .then(
+                                              (Reservation? value) =>
+                                                  value != null
+                                                      ? onReservationCreated
+                                                          ?.call(value)
+                                                      : null,
+                                            )
+                                        : context
+                                            .read<NewReservationCubit>()
+                                            .createReservation(
+                                              context,
+                                              reservation,
+                                            )
+                                            .then(
+                                              (Reservation? value) =>
+                                                  value != null
+                                                      ? onReservationCreated
+                                                          ?.call(value)
+                                                      : null,
+                                            );
                                   }
-                                },
-                              ),
+                                }
+                              },
                             ),
                           ),
                         ),

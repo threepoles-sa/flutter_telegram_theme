@@ -100,7 +100,10 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
   /// Retrieve all salon specialists.
   Future<List<User>?> getSpecialists() async => _userRepository.getUsers().then(
         (Either<ApiException, List<User>> value) => value.fold(
-          (ApiException error) => null,
+          (ApiException error) {
+            logger.e('Get specialists error: $error');
+            return null;
+          },
           (List<User> value) => value,
         ),
       );
@@ -109,7 +112,10 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
   Future<List<Service>?> getServices() async =>
       _servicesRepository.getAllServices().then(
             (Either<ApiException, List<Service>> value) => value.fold(
-              (ApiException error) => null,
+              (ApiException error) {
+                logger.e('Get services error: $error');
+                return null;
+              },
               (List<Service> value) => value,
             ),
           );
@@ -118,7 +124,10 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
   Future<List<ServicesPackage>?> getServicesPackages() async =>
       _servicesRepository.getAllServicesPackages().then(
             (Either<ApiException, List<ServicesPackage>> value) => value.fold(
-              (ApiException error) => null,
+              (ApiException error) {
+                logger.e('Get services packages error: $error');
+                return null;
+              },
               (List<ServicesPackage> value) => value,
             ),
           );
