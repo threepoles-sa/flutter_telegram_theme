@@ -9,7 +9,8 @@ final class SetupSalonState extends Equatable {
   /// The value is between 0 and 1.
   /// 0 means no setup is completed.
   /// 1 means all the setup is completed.
-  double get progressPercentage => (isSpecialistDone ? 1 : 0) +
+  double get progressPercentage =>
+      (isSpecialistDone ? 1 : 0) +
       (isServicesDone ? 1 : 0) +
       (isWorkingHoursDone ? 1 : 0);
 

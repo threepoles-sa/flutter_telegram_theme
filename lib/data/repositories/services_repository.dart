@@ -69,14 +69,15 @@ class ServicesRepository extends AbstractRepository {
     try {
       final Map<String, dynamic> response = await apiBaseHelper
           .post(
-              endpoint: packagesEndpoint,
-              body: FormData.fromMap(<String, dynamic>{
-                'salon_id': salonId,
-                'name': servicePackage.name,
-                'price': servicePackage.price,
-                'status': 'active',
-                'desc': 'desc',
-              }))
+            endpoint: packagesEndpoint,
+            body: FormData.fromMap(<String, dynamic>{
+              'salon_id': salonId,
+              'name': servicePackage.name,
+              'price': servicePackage.price,
+              'status': 'active',
+              'desc': 'desc',
+            }),
+          )
           .then(
             (Response<Map<String, dynamic>> value) =>
                 value.data ?? <String, dynamic>{},

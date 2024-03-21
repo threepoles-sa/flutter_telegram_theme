@@ -22,7 +22,8 @@ Salon _$SalonFromJson(Map<String, dynamic> json) => Salon(
       placeGeometry: json['placeGeometry'] == null
           ? null
           : PlaceGeometry.fromJson(
-              json['placeGeometry'] as Map<String, dynamic>),
+              json['placeGeometry'] as Map<String, dynamic>,
+            ),
       id: json['id'] as String?,
       imagePath: json['imagePath'] as String?,
       commercialRegisterUrl: json['commercialRegisterUrl'] as String?,

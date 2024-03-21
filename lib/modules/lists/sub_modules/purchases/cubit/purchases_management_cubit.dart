@@ -126,7 +126,11 @@ class PurchasesManagementCubit extends Cubit<PurchasesManagementState> {
     final List<Purchase> purchases = state.purchases.toList();
     purchases.add(purchase);
 
-    emit(state.copyWith(
-        purchases: purchases, dailyPurchases: purchases.groupIntoDays()));
+    emit(
+      state.copyWith(
+        purchases: purchases,
+        dailyPurchases: purchases.groupIntoDays(),
+      ),
+    );
   }
 }
