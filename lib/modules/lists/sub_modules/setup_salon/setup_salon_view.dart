@@ -71,11 +71,12 @@ class SetupSalonView extends StatelessWidget {
                 Text(
                   title,
                   textAlign: TextAlign.right,
-                  style: textStyle.copyWith(
-                    decoration: isDone
-                        ? TextDecoration.lineThrough
-                        : TextDecoration.none,
-                  ),
+                  style: textStyle,
+                  // textStyle.copyWith(
+                  //   decoration: isDone
+                  //       ? TextDecoration.lineThrough
+                  //       : TextDecoration.none,
+                  // ),
                 ),
                 const Spacer(),
                 const Icon(

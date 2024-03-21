@@ -79,27 +79,15 @@ class _ReservationManagementViewState extends State<ReservationManagementView> {
     //   },
     // );
 
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (GetIt.I.isRegistered<SetupSalonHelper>()) {
-        logger.i(
-          'isSpecialistsCompleted: ${salon.specialists.length > 1}',
-        );
-        logger.i(
-          'isServicesCompleted: ${salon.services.isNotBlank}',
-        );
-        logger.i(
-          'isWorkingHoursCompleted: ${salon.weekDays.isNotEmpty}',
-        );
-        GetIt.I.get<SetupSalonHelper>().checkSetup(
-              context: context,
-              isSpecialistsCompleted: ((salon.specialists.length) > 1),
-              isServicesCompleted: salon.services.isNotBlank,
-              isWorkingHoursCompleted: salon.weekDays.isNotEmpty,
-              onCompleteSetup: () =>
-                  AutoTabsRouter.of(context).setActiveIndex(3),
-            );
-      }
-    });
+    WidgetsBinding.instance.addPostFrameCallback(
+      (_) => GetIt.I.get<SetupSalonHelper>().checkSetup(
+            context: context,
+            isSpecialistsCompleted: ((salon.specialists.length) > 1),
+            isServicesCompleted: salon.services.isNotBlank,
+            isWorkingHoursCompleted: salon.weekDays.isNotEmpty,
+            onCompleteSetup: () => AutoTabsRouter.of(context).setActiveIndex(3),
+          ),
+    );
   }
 
   @override
@@ -462,7 +450,8 @@ class _ReservationManagementViewState extends State<ReservationManagementView> {
                                         flex: 4,
                                         child: ElevatedButton(
                                           child: Text(
-                                              LocaleKeys.show_results.tr()),
+                                            LocaleKeys.show_results.tr(),
+                                          ),
                                           onPressed: () async {
                                             appRouter.maybePop();
                                             context
