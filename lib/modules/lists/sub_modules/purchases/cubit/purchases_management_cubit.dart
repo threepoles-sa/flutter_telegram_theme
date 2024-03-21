@@ -26,28 +26,33 @@ class PurchasesManagementCubit extends Cubit<PurchasesManagementState> {
           const PurchasesManagementState(
             purchases: <Purchase>[],
             dailyPurchases: <String, List<Purchase>>{},
+            requestStatus: RequestStatus.loading,
           ),
         );
 
-  Future<void> updatePurchases({
-    required BuildContext context,
+  Future<bool> updatePurchases({
     InvoiceDataFilter? filterData,
   }) async {
     try {
-      emit(state.copyWith(requestStatus: RequestStatus.loading));
+      bool result = true;
       List<Purchase> purchases = <Purchase>[];
       List<User> specialists = <User>[];
 
-      await Future.wait(<Future<void>>[
-        _purchasesRepository.getPurchases(filterData: filterData).then(
+      await Future.wait(<Future<Object>>[
+        _purchasesRepository
+            .getPurchases(filterData: filterData ?? state.filterData)
+            .then(
               (Either<ApiException, List<Purchase>> value) => value.fold(
-                (ApiException error) => null,
+                (ApiException error) => result = false,
                 (List<Purchase> value) => purchases = value,
               ),
             ),
-        getSpecialists().then(
-          (List<User>? value) => specialists = value ?? <User>[],
-        ),
+        _userRepository.getUsers().then(
+              (Either<ApiException, List<User>> value) => value.fold(
+                (ApiException error) => result = false,
+                (List<User> value) => specialists = value,
+              ),
+            ),
       ]).then(
         (List<void> value) => emit(
           state.copyWith(
@@ -58,19 +63,14 @@ class PurchasesManagementCubit extends Cubit<PurchasesManagementState> {
           ),
         ),
       );
+
+      return result;
     } catch (e) {
       logger.e('Error in updatePurchases: $e');
       emit(state.copyWith(requestStatus: RequestStatus.failure));
+      return false;
     }
   }
-
-  /// Retrieve all salon specialists.
-  Future<List<User>?> getSpecialists() async => _userRepository.getUsers().then(
-        (Either<ApiException, List<User>> value) => value.fold(
-          (ApiException error) => null,
-          (List<User> value) => value,
-        ),
-      );
 
   /// Resort the purchases.
   void resortPurchases({SortBy? sortBy}) {

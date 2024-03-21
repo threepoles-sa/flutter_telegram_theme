@@ -59,33 +59,17 @@ class _ReservationManagementViewState extends State<ReservationManagementView> {
   @override
   void initState() {
     super.initState();
-
-    // WidgetsBinding.instance.addPostFrameCallback(
-    //   (_) {
-    //     // Execute callback if page is mounted
-    //     if (mounted) {
-    //       if (GetIt.I.isRegistered<SetupSalonHelper>()) {
-    //         GetIt.I.get<SetupSalonHelper>().checkSetup(
-    //               context: context,
-    //               isSpecialistsCompleted: ((salon.specialists.length) > 1),
-    //               isServicesCompleted: salon.services.isNotEmpty,
-    //               isWorkingHoursCompleted: salon.weekDays.isNotEmpty,
-    //               onCompleteSetup: () =>
-    //                   AutoTabsRouter.of(context).setActiveIndex(3),
-    //             );
-    //       }
-    //     }
-    //   },
-    // );
-
     WidgetsBinding.instance.addPostFrameCallback(
-      (_) => GetIt.I.get<SetupSalonHelper>().checkSetup(
-            context: context,
-            isSpecialistsCompleted: ((salon.specialists.length) > 1),
-            isServicesCompleted: salon.services.isNotBlank,
-            isWorkingHoursCompleted: salon.weekDays.isNotEmpty,
-            onCompleteSetup: () => AutoTabsRouter.of(context).setActiveIndex(3),
-          ),
+      (_) => GetIt.I.isRegistered<SetupSalonHelper>()
+          ? GetIt.I.get<SetupSalonHelper>().checkSetup(
+                context: context,
+                isSpecialistsCompleted: ((salon.specialists.length) > 1),
+                isServicesCompleted: salon.services.isNotBlank,
+                isWorkingHoursCompleted: salon.weekDays.isNotEmpty,
+                onCompleteSetup: () =>
+                    AutoTabsRouter.of(context).setActiveIndex(3),
+              )
+          : null,
     );
   }
 
@@ -451,7 +435,7 @@ class _ReservationManagementViewState extends State<ReservationManagementView> {
                                           child: Text(
                                             LocaleKeys.show_results.tr(),
                                           ),
-                                          onPressed: () async {
+                                          onPressed: () {
                                             appRouter.maybePop();
                                             context
                                                 .read<

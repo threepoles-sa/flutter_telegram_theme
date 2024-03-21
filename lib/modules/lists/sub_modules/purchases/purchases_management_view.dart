@@ -47,6 +47,7 @@ class PurchasesManagementView extends StatelessWidget {
     final ButtonStyle? elevatedButtonStyle =
         context.appTheme.elevatedButtonTheme.style;
     final StackRouter appRouter = context.router;
+    final EasyRefreshController easyRefreshController = EasyRefreshController();
 
     return Container(
       decoration: kLinearGradientDecoration,
@@ -55,24 +56,18 @@ class PurchasesManagementView extends StatelessWidget {
           title: Text(LocaleKeys.purchases.tr()),
         ),
         body: BlocProvider<PurchasesManagementCubit>(
-          create: (BuildContext context) {
-            final PurchasesManagementCubit cubit = PurchasesManagementCubit(
-              PurchasesRepository(
-                apiBaseHelper: GetIt.I<ApiBaseHelper>(),
-                salonId: appServices.salon?.id ?? '0',
-                userId: appServices.user?.id ?? '0',
-              ),
-              UserRepository(
-                apiBaseHelper: GetIt.I<ApiBaseHelper>(),
-                salonId: appServices.salon?.id ?? '0',
-                userId: appServices.user?.id ?? '0',
-              ),
-            );
-
-            cubit.updatePurchases(context: context);
-            cubit.getSpecialists();
-            return cubit;
-          },
+          create: (BuildContext context) => PurchasesManagementCubit(
+            PurchasesRepository(
+              apiBaseHelper: GetIt.I<ApiBaseHelper>(),
+              salonId: appServices.salon?.id ?? '0',
+              userId: appServices.user?.id ?? '0',
+            ),
+            UserRepository(
+              apiBaseHelper: GetIt.I<ApiBaseHelper>(),
+              salonId: appServices.salon?.id ?? '0',
+              userId: appServices.user?.id ?? '0',
+            ),
+          ),
           child: Column(
             children: <Widget>[
               Expanded(
@@ -124,7 +119,7 @@ class PurchasesManagementView extends StatelessWidget {
                                     height: 350,
                                     widget: StatefulBuilder(
                                       builder:
-                                          (BuildContext context, setState) =>
+                                          (BuildContext setStateContext, setState) =>
                                               Column(
                                         crossAxisAlignment:
                                             CrossAxisAlignment.start,
@@ -237,7 +232,13 @@ class PurchasesManagementView extends StatelessWidget {
                                                 flex: 4,
                                                 child: ElevatedButton(
                                                   onPressed: () {
-                                                    appRouter.maybePop(true);
+                                                    appRouter.maybePop();
+                                                    context
+                                                        .read<
+                                                            PurchasesManagementCubit>()
+                                                        .resortPurchases(
+                                                          sortBy: sortBy,
+                                                        );
                                                   },
                                                   child: Text(
                                                     LocaleKeys.show_results
@@ -279,9 +280,7 @@ class PurchasesManagementView extends StatelessWidget {
                                         ],
                                       ),
                                     ),
-                                  ).then((value) {
-                                    if (value != null && value) {}
-                                  });
+                                  );
                                 },
                               ),
 
@@ -317,7 +316,7 @@ class PurchasesManagementView extends StatelessWidget {
                                     height: 500,
                                     widget: StatefulBuilder(
                                       builder:
-                                          (BuildContext context, setState) =>
+                                          (BuildContext setStateContext, setState) =>
                                               Column(
                                         crossAxisAlignment:
                                             CrossAxisAlignment.center,
@@ -430,14 +429,14 @@ class PurchasesManagementView extends StatelessWidget {
                                                         onTap: () async =>
                                                             CustomBottomSheet
                                                                 .show(
-                                                          context,
+                                                          setStateContext,
                                                           height: 350,
                                                           confirmText:
                                                               LocaleKeys.choose
                                                                   .tr(),
                                                           onConfirm: () {
                                                             Navigator.of(
-                                                              context,
+                                                              setStateContext,
                                                             ).maybePop();
                                                           },
                                                           widget:
@@ -491,13 +490,13 @@ class PurchasesManagementView extends StatelessWidget {
                                                                   ),
                                                                 );
                                                                 Navigator.of(
-                                                                  context,
+                                                                  setStateContext,
                                                                 ).maybePop();
                                                               }
                                                             },
                                                             onCancel: () {
                                                               Navigator.of(
-                                                                context,
+                                                                setStateContext,
                                                               ).maybePop();
                                                             },
                                                             rangeTextStyle:
@@ -741,7 +740,31 @@ class PurchasesManagementView extends StatelessWidget {
                                                 flex: 4,
                                                 child: ElevatedButton(
                                                   onPressed: () {
-                                                    appRouter.maybePop(true);
+                                                    appRouter.maybePop();
+                                                    context
+                                                        .read<
+                                                            PurchasesManagementCubit>()
+                                                        .updatePurchases(
+                                                          filterData: state
+                                                              .filterData
+                                                              .copyWith(
+                                                            startDate: dateRange
+                                                                ?.startDate,
+                                                            endDate: dateRange
+                                                                ?.endDate,
+                                                            isDateFilterFixed:
+                                                                isDateFilterFixed,
+                                                            isAllMonthsSelected:
+                                                                isAllMonthsSelected,
+                                                          ),
+                                                        );
+                                                    easyRefreshController
+                                                        .callRefresh(
+                                                      force: true,
+                                                      scrollController:
+                                                          scrollController,
+                                                      overOffset: 50,
+                                                    );
                                                   },
                                                   child: Text(
                                                     LocaleKeys.show_results
@@ -801,9 +824,7 @@ class PurchasesManagementView extends StatelessWidget {
                                         ],
                                       ),
                                     ),
-                                  ).then((value) {
-                                    if (value != null && value) {}
-                                  });
+                                  );
                                 },
                               ),
 
@@ -825,7 +846,7 @@ class PurchasesManagementView extends StatelessWidget {
                                     height: 500,
                                     widget: StatefulBuilder(
                                       builder: (
-                                        BuildContext context,
+                                        BuildContext setStateContext,
                                         setState,
                                       ) =>
                                           Column(
@@ -882,7 +903,25 @@ class PurchasesManagementView extends StatelessWidget {
                                                 flex: 4,
                                                 child: ElevatedButton(
                                                   onPressed: () {
-                                                    appRouter.maybePop(true);
+                                                    appRouter.maybePop();
+                                                    context
+                                                        .read<
+                                                            PurchasesManagementCubit>()
+                                                        .updatePurchases(
+                                                          filterData: state
+                                                              .filterData
+                                                              .copyWith(
+                                                            categories:
+                                                                selectedCategories,
+                                                          ),
+                                                        );
+                                                    easyRefreshController
+                                                        .callRefresh(
+                                                      force: true,
+                                                      scrollController:
+                                                          scrollController,
+                                                      overOffset: 50,
+                                                    );
                                                   },
                                                   child: Text(
                                                     LocaleKeys.show_results
@@ -945,7 +984,7 @@ class PurchasesManagementView extends StatelessWidget {
                                     height: 500,
                                     widget: StatefulBuilder(
                                       builder: (
-                                        BuildContext context,
+                                        BuildContext setStateContext,
                                         setState,
                                       ) =>
                                           Column(
@@ -1007,7 +1046,25 @@ class PurchasesManagementView extends StatelessWidget {
                                                 flex: 4,
                                                 child: ElevatedButton(
                                                   onPressed: () {
-                                                    appRouter.maybePop(true);
+                                                    appRouter.maybePop();
+                                                    context
+                                                        .read<
+                                                            PurchasesManagementCubit>()
+                                                        .updatePurchases(
+                                                          filterData: state
+                                                              .filterData
+                                                              .copyWith(
+                                                            specialistsIds:
+                                                                selectedSpecialistsIds,
+                                                          ),
+                                                        );
+                                                    easyRefreshController
+                                                        .callRefresh(
+                                                      force: true,
+                                                      scrollController:
+                                                          scrollController,
+                                                      overOffset: 50,
+                                                    );
                                                   },
                                                   child: Text(
                                                     LocaleKeys.show_results
@@ -1068,7 +1125,7 @@ class PurchasesManagementView extends StatelessWidget {
                                     height: 300,
                                     widget: StatefulBuilder(
                                       builder: (
-                                        BuildContext context,
+                                        BuildContext setStateContext,
                                         setState,
                                       ) =>
                                           Column(
@@ -1145,7 +1202,25 @@ class PurchasesManagementView extends StatelessWidget {
                                                 flex: 4,
                                                 child: ElevatedButton(
                                                   onPressed: () {
-                                                    appRouter.maybePop(true);
+                                                    appRouter.maybePop();
+                                                    context
+                                                        .read<
+                                                            PurchasesManagementCubit>()
+                                                        .updatePurchases(
+                                                          filterData: state
+                                                              .filterData
+                                                              .copyWith(
+                                                            paymentMethods:
+                                                                selectedPaymentMethods,
+                                                          ),
+                                                        );
+                                                    easyRefreshController
+                                                        .callRefresh(
+                                                      force: true,
+                                                      scrollController:
+                                                          scrollController,
+                                                      overOffset: 50,
+                                                    );
                                                   },
                                                   child: Text(
                                                     LocaleKeys.show_results
@@ -1214,19 +1289,27 @@ class PurchasesManagementView extends StatelessWidget {
                           final Map<String, List<Purchase>> dailyPurchases =
                               state.dailyPurchases;
                           return EasyRefresh.builder(
+                            controller: easyRefreshController,
                             refreshOnStart: true,
                             scrollBehaviorBuilder: (ScrollPhysics? physics) =>
                                 BouncingScrollBehavior(),
                             scrollController: scrollController,
-                            onRefresh: () async => context
-                                .read<PurchasesManagementCubit>()
-                                .updatePurchases(context: context),
+                            onRefresh: () async {
+                              final bool isSuccess = await context
+                                  .read<PurchasesManagementCubit>()
+                                  .updatePurchases();
+
+                              return isSuccess
+                                  ? IndicatorResult.success
+                                  : IndicatorResult.fail;
+                            },
                             header: ClassicHeader(
                               position: IndicatorPosition.locator,
                               showMessage: false,
-                              safeArea: false,
+                              safeArea: true,
                               clamping: true,
                               spacing: 0,
+                              triggerOffset: 50,
                               textBuilder: (
                                 BuildContext context,
                                 IndicatorState state,
@@ -1249,6 +1332,7 @@ class PurchasesManagementView extends StatelessWidget {
                               processingText: LocaleKeys.refreshing.tr(),
                               processedText:
                                   LocaleKeys.refreshed_successfully.tr(),
+                              failedText: LocaleKeys.failed_refreshed.tr(),
                             ),
                             childBuilder: (
                               BuildContext context,
