@@ -9,6 +9,7 @@ class ReservationManagementState extends Equatable {
   final List<Service> allServices;
   final List<ServicesPackage> allServicesPackages;
   final List<Client> allClients;
+  final bool showSetupSnackBar;
 
   const ReservationManagementState({
     this.reservations = const <Reservation>[],
@@ -21,6 +22,7 @@ class ReservationManagementState extends Equatable {
     this.filterData = const FilterData(
       statuses: <ElementStatus>[],
     ),
+    this.showSetupSnackBar = false,
   });
 
   ReservationManagementState copyWith({
@@ -32,6 +34,7 @@ class ReservationManagementState extends Equatable {
     RequestStatus? requestStatus,
     List<User>? specialists,
     FilterData? filterData,
+    bool? showSetupSnackBar,
   }) =>
       ReservationManagementState(
         reservations: reservations ?? this.reservations,
@@ -42,6 +45,7 @@ class ReservationManagementState extends Equatable {
         requestStatus: requestStatus ?? this.requestStatus,
         specialists: specialists ?? this.specialists,
         filterData: filterData ?? this.filterData,
+        showSetupSnackBar: showSetupSnackBar ?? this.showSetupSnackBar,
       );
 
   @override
@@ -58,5 +62,6 @@ class ReservationManagementState extends Equatable {
         requestStatus,
         specialists,
         filterData,
+        showSetupSnackBar,
       ];
 }

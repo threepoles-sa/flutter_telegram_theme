@@ -722,5 +722,6 @@ abstract class  LocaleKeys {
   static const filtering_in_progress = 'filtering_in_progress';
   static const reservation_updated = 'reservation_updated';
   static const failed_refreshed = 'failed_refreshed';
+  static const setup_your_account = 'setup_your_account';
 
 }

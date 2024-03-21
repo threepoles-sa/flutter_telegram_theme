@@ -114,13 +114,14 @@ class ServicesPackage extends AbstractService with EquatableMixin {
     return ServicesPackage(
       id: map['id'] ?? '',
       name: attributes['name'] ?? '',
-      price: attributes['price'].toDouble() ?? 0.0,
+      price: double.tryParse(attributes['price'].toString()) ?? 0.0,
       isActive: attributes['status'] == 'active',
       deleted: attributes['deleted_at'] == null,
       orderCount: attributes['order_count'] ?? 0,
       order: attributes['order'] ?? -1,
       services: List<Service>.from(
-        attributes['services']?.attributes((x) => Service.fromResponse(x)),
+        (attributes['services'] as List<dynamic>)
+            .map((x) => Service.fromResponse(x)),
       ),
       imgUrl: attributes['image'] ?? '',
     );

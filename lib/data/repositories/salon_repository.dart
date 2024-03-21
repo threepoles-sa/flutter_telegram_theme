@@ -319,17 +319,6 @@ class SalonRepository extends AbstractRepository {
               ],
           },
         }),
-        // FormData.fromMap(
-        //   <String, dynamic>{
-        //     'opening_hours': <String, List<String>>{
-        //       for (final WeekDay day in weekDays)
-        //         day.name: <String>[
-        //           for (final Period period in day.periods)
-        //             '${period.from.toHoursMinutes}-${period.to.toHoursMinutes}',
-        //         ],
-        //     },
-        //   },
-        // ),
       );
       return const Right<ApiException, void>(null);
     } on ApiException catch (error) {

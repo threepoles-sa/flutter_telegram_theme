@@ -60,7 +60,7 @@ class UserRepository extends AbstractRepository {
         endpoint: sendOtpEndpoint,
         body: <String, dynamic>{
           'username': phoneNumber,
-          'type': userRole.value,
+          'type': userRole.isAdmin ? 'admin' : 'specialist',
         },
       );
 
@@ -106,7 +106,7 @@ class UserRepository extends AbstractRepository {
         endpoint: verifyEndpoint,
         body: <String, dynamic>{
           'username': phoneNumber,
-          'type': userRole.value,
+          'type': userRole.isAdmin ? 'admin' : 'specialist',
           'code': otp,
         },
       );
@@ -184,7 +184,10 @@ class UserRepository extends AbstractRepository {
   }
 
   /// Get all users(Specialists).
-  Future<Either<ApiException, List<User>>> getUsers() async {
+  Future<Either<ApiException, List<User>>> getUsers({
+    /// Returns only the specialists & supervisors.
+    bool onlySpecialists = true,
+  }) async {
     try {
       final List<User> users = <User>[];
       final Map<String, dynamic> response = await apiBaseHelper.get(
@@ -202,7 +205,12 @@ class UserRepository extends AbstractRepository {
           users.add(User.fromResponse(item));
         }
       }
-      return Right<ApiException, List<User>>(users);
+
+      return Right<ApiException, List<User>>(
+        onlySpecialists
+            ? users.where((User user) => !user.role.isAdmin).toList()
+            : users,
+      );
     } on ApiException catch (error) {
       return Left<ApiException, List<User>>(error);
     } catch (error) {

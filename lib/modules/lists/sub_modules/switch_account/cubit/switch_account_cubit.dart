@@ -68,7 +68,7 @@ class SwitchAccountCubit extends Cubit<SwitchAccountState> {
     String? expectedUserId,
   }) async {
     try {
-      await _userRepository.getUsers().then(
+      await _userRepository.getUsers(onlySpecialists: false).then(
             (Either<ApiException, List<User>> value) =>
                 value.fold((ApiException l) {
               emit(state.copyWith(requestStatus: RequestStatus.failure));

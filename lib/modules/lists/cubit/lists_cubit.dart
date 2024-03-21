@@ -9,10 +9,12 @@ class ListsCubit extends Cubit<ListsState> {
   ListsCubit({
     required User user,
     required Salon salon,
+    required bool isSalonSetupDone,
   }) : super(
           ListsState(
             user: user,
             salon: salon,
+            isSalonSetupDone: isSalonSetupDone,
           ),
         );
 
@@ -21,4 +23,8 @@ class ListsCubit extends Cubit<ListsState> {
 
   /// Update salon
   void updateSalon(Salon salon) => emit(state.copyWith(salon: salon));
+
+  /// Update salon setup status
+  void updateSalonSetupStatus(bool isSalonSetupDone) =>
+      emit(state.copyWith(isSalonSetupDone: isSalonSetupDone));
 }

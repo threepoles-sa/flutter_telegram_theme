@@ -11,6 +11,7 @@ import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/models/salon.dart';
 import 'package:salon_template/data/models/user.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
+import 'package:salon_template/global.dart';
 import 'package:salon_template/helper/setup_salon_helper.dart';
 import 'package:salon_template/modules/lists/cubit/lists_cubit.dart';
 import 'package:salon_template/routes/app_router.dart';
@@ -91,29 +92,46 @@ class ListsView extends StatelessWidget {
     final bool isUserSpecialist = user.role.isSpecialist;
     final bool isUserSupervisor = user.role.isSupervisor;
     final StackRouter appRouter = context.appRouter;
+    bool isSetupCompleted = true;
 
     // Check setup status
     if (GetIt.I.isRegistered<SetupSalonHelper>()) {
       final SetupSalonHelper setupSalonHelper = GetIt.I.get<SetupSalonHelper>();
+      isSetupCompleted = false;
 
-      if (setupSalonHelper.startSpecialistSetup) {
-        appRouter.pushAll(<PageRouteInfo>[
-          SpecialistsManagementRoute(
-            isSetup: true,
+      // if (setupSalonHelper.startSpecialistSetup) {
+      //   appRouter.pushAll(<PageRouteInfo>[
+      //     SpecialistsManagementRoute(
+      //       isSetup: true,
+      //     ),
+      //     SpecialistEditingRoute(),
+      //   ]);
+      // } else if (setupSalonHelper.startServicesSetup) {
+      //   appRouter.pushAll(<PageRouteInfo>[
+      //     const ServicesManagementRoute(),
+      //     ServiceEditingRoute(),
+      //   ]);
+      // } else if (setupSalonHelper.startOpeningHoursSetup) {
+      //   appRouter.push(
+      //     const OpeningHoursRoute(),
+      //   );
+      // }
+
+      // If there a setup is not completed, move to SetupSalonView
+      if (setupSalonHelper.startSpecialistSetup ||
+          setupSalonHelper.startServicesSetup ||
+          setupSalonHelper.startOpeningHoursSetup) {
+        // Future<void>.delayed(const Duration(seconds: 1), () {
+        context.appRouter.push(
+          SetupSalonRoute(
+            onSetupCompleted: () =>
+                context.read<ListsCubit>().updateSalon(appServices.salon!),
           ),
-          SpecialistEditingRoute(),
-        ]);
-      } else if (setupSalonHelper.startServicesSetup) {
-        appRouter.pushAll(<PageRouteInfo>[
-          const ServicesManagementRoute(),
-          ServiceEditingRoute(),
-        ]);
-      } else if (setupSalonHelper.startOpeningHoursSetup) {
-        appRouter.push(
-          const OpeningHoursRoute(),
         );
+        // });
       }
     }
+    logger.i('isSetupCompleted: $isSetupCompleted');
 
     return Container(
       decoration: kLinearGradientDecoration,
@@ -127,8 +145,12 @@ class ListsView extends StatelessWidget {
           create: (BuildContext context) => ListsCubit(
             user: user,
             salon: salon,
+            isSalonSetupDone: isSetupCompleted,
           ),
           child: BlocBuilder<ListsCubit, ListsState>(
+            buildWhen: (ListsState previous, ListsState current) =>
+                previous.salon != current.salon ||
+                previous.user != current.user,
             builder: (BuildContext context, ListsState state) {
               final User user = state.user;
               final Salon salon = state.salon;
@@ -168,7 +190,9 @@ class ListsView extends StatelessWidget {
                                   )
                             : salon.imagePath.isBlank
                                 ? kPersonPlaceholder.image
-                                : CachedNetworkImageProvider(salon.imagePath??''),
+                                : CachedNetworkImageProvider(
+                                    salon.imagePath ?? '',
+                                  ),
                       ),
                     ),
                   ),
@@ -204,6 +228,61 @@ class ListsView extends StatelessWidget {
                       ),
                     ),
                   ),
+
+                  // - Completed setup if the user is owner and the setup isn't completed
+                  if (!isUserSpecialist)
+                    BlocBuilder<ListsCubit, ListsState>(
+                      buildWhen: (ListsState previous, ListsState current) =>
+                          previous.isSalonSetupDone != current.isSalonSetupDone,
+                      builder: (BuildContext context, ListsState state) => state
+                              .isSalonSetupDone
+                          ? kEmptyWidget
+                          : Center(
+                              child: Padding(
+                                padding: const EdgeInsetsDirectional.only(
+                                  top: 16.0,
+                                  bottom: 8,
+                                ),
+                                child: GestureDetector(
+                                  behavior: HitTestBehavior.opaque,
+                                  onTap: () => appRouter.push(
+                                    SetupSalonRoute(
+                                      onSetupCompleted: () {
+                                        context
+                                            .read<ListsCubit>()
+                                            .updateSalon(appServices.salon!);
+                                      },
+                                    ),
+                                  ),
+                                  child: RichText(
+                                    text: TextSpan(
+                                      children: <InlineSpan>[
+                                        const WidgetSpan(
+                                          child: Padding(
+                                            padding: EdgeInsetsDirectional.only(
+                                              end: 8,
+                                            ),
+                                            child: Icon(
+                                              Icons.edit_outlined,
+                                              color: kPrimaryColor,
+                                            ),
+                                          ),
+                                        ),
+                                        TextSpan(
+                                          text: LocaleKeys.setup_your_account
+                                              .tr(),
+                                          style: textTheme.titleLarge?.copyWith(
+                                            color: kPrimaryColor,
+                                            fontWeight: FontWeight.w500,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                    ),
 
                   // 5- My account title
                   Padding(
@@ -316,7 +395,7 @@ class ListsView extends StatelessWidget {
                         // 8.3- Services management
                         getRowItem(
                           onTap: () =>
-                              appRouter.push(const ServicesManagementRoute()),
+                              appRouter.push(ServicesManagementRoute()),
                           title: LocaleKeys.services_and_packages.tr(),
                           textStyle: titleStyle,
                           icon: Icons.playlist_add,
@@ -324,8 +403,7 @@ class ListsView extends StatelessWidget {
 
                         // 8.4- Opening hours
                         getRowItem(
-                          onTap: () =>
-                              appRouter.push(const OpeningHoursRoute()),
+                          onTap: () => appRouter.push(OpeningHoursRoute()),
                           title: LocaleKeys.opening_hours.tr(),
                           textStyle: titleStyle,
                           icon: Icons.access_time_outlined,

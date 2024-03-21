@@ -23,7 +23,8 @@ enum UserRole {
 
   factory UserRole.from(String role) {
     switch (role) {
-      case 'super-admin':
+      // TODO: Change the role names to match the server.
+      case 'admin':
         return UserRole.admin;
       case 'admin':
         return UserRole.supervisor;

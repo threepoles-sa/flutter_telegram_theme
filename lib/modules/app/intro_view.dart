@@ -72,9 +72,7 @@ class _IntroViewState extends State<IntroView> {
         cacheBase,
       );
       final AuthSettings? authSettings = appSettingsCache.getAuthSettings;
-      final String? activeToken =
-          'eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJodHRwOi8vc2hhcmlrdGVjaC5jb20vdjEvYXV0aC92ZXJpZnkiLCJpYXQiOjE3MTA5MDAyNTQsImV4cCI6MTcxMDk4NjY1NCwibmJmIjoxNzEwOTAwMjU0LCJqdGkiOiJhQVZ0d1U3UmhJdndxNU04Iiwic3ViIjoiMjYiLCJwcnYiOiIyM2JkNWM4OTQ5ZjYwMGFkYjM5ZTcwMWM0MDA4NzJkYjdhNTk3NmY3IiwidXNlciI6eyJpZCI6MjYsIm5hbWUiOiLYtdin2YTZiNmGINis2K_ZitivIn19.PUza1Gx4wcOhJ-DQk7rJg4NXmg7FfUaYYK6wWHczjjA';
-      authSettings?.getActiveUser;
+      final String? activeToken = authSettings?.getActiveUser;
       logger.i('AuthSettings: $authSettings');
       logger.i('ActiveUser: $activeToken');
 
@@ -96,15 +94,13 @@ class _IntroViewState extends State<IntroView> {
       // TODO: Retrieve the user and salon data from the backend.
       final UserRepository userRepository = UserRepository(
         apiBaseHelper: apiBaseHelper,
-        // userId: authSettings?.activeUserId ?? '',
-        userId: '26',
-        salonId: '37',
+        userId: authSettings?.activeUserId ?? '',
+        salonId: '',
       );
       final SalonRepository salonRepository = SalonRepository(
         apiBaseHelper: apiBaseHelper,
-        // userId: authSettings?.activeUserId ?? '',
-        userId: '26',
-        salonId: '37',
+        userId: authSettings?.activeUserId ?? '',
+        salonId: '',
       );
 
       User? user;
@@ -149,132 +145,6 @@ class _IntroViewState extends State<IntroView> {
         user: user,
         salon: salon,
         salonSettings: salonSettings,
-        // user: const User(
-        //   id: '2',
-        //   name: 'Test User',
-        //   phoneNumber: '1234567890',
-        //   email: 'test@test.com',
-        //   hasPassword: true,
-        //   isSpecialist: false,
-        // ),
-        // salon: Salon(
-        //   name: 'صالون',
-        //   imagePath:
-        //       'https://img.freepik.com/free-vector/document-vector-colorful-design_341269-1262.jpg',
-        //   isAvailable: true,
-        //   phoneNumber: '966123456789',
-        //   email: 'test@test.com',
-        //   placeGeometry: PlaceGeometry(
-        //     geohash: 'th3jp9h3pjz7',
-        //     latitude: 24.7908525,
-        //     longitude: 46.7419865,
-        //   ),
-        //   specialists: <String>[],
-        //   weekDays: <WeekDay>[
-        //     WeekDay(
-        //       index: 0,
-        //       name: 'sunday',
-        //       periods: <Period>[
-        //         Period(
-        //           from: DateTime(2021, 1, 1, 8, 30),
-        //           to: DateTime(2021, 1, 1, 13, 30),
-        //         ),
-        //         Period(
-        //           from: DateTime(2021, 1, 1, 15, 30),
-        //           to: DateTime(2021, 1, 1, 20, 30),
-        //         ),
-        //       ],
-        //     ),
-        //     WeekDay(
-        //       index: 1,
-        //       name: 'monday',
-        //       periods: <Period>[
-        //         Period(
-        //           from: DateTime(2021, 1, 1, 8, 30),
-        //           to: DateTime(2021, 1, 1, 13, 30),
-        //         ),
-        //         Period(
-        //           from: DateTime(2021, 1, 1, 15, 30),
-        //           to: DateTime(2021, 1, 1, 20, 30),
-        //         ),
-        //       ],
-        //     ),
-        //     WeekDay(
-        //       index: 2,
-        //       name: 'tuesday',
-        //       periods: <Period>[
-        //         Period(
-        //           from: DateTime(2021, 1, 1, 8, 30),
-        //           to: DateTime(2021, 1, 1, 13, 30),
-        //         ),
-        //         Period(
-        //           from: DateTime(2021, 1, 1, 15, 30),
-        //           to: DateTime(2021, 1, 1, 20, 30),
-        //         ),
-        //       ],
-        //     ),
-        //     WeekDay(
-        //       index: 3,
-        //       name: 'wednesday',
-        //       periods: <Period>[
-        //         Period(
-        //           from: DateTime(2021, 1, 1, 8, 30),
-        //           to: DateTime(2021, 1, 1, 13, 30),
-        //         ),
-        //         Period(
-        //           from: DateTime(2021, 1, 1, 15, 30),
-        //           to: DateTime(2021, 1, 1, 20, 30),
-        //         ),
-        //       ],
-        //     ),
-        //     WeekDay(
-        //       index: 4,
-        //       name: 'thursday',
-        //       periods: <Period>[
-        //         Period(
-        //           from: DateTime(2021, 1, 1, 8, 30),
-        //           to: DateTime(2021, 1, 1, 13, 30),
-        //         ),
-        //         Period(
-        //           from: DateTime(2021, 1, 1, 15, 30),
-        //           to: DateTime(2021, 1, 1, 20, 30),
-        //         ),
-        //       ],
-        //     ),
-        //     WeekDay(
-        //       index: 5,
-        //       name: 'friday',
-        //       periods: <Period>[
-        //         Period(
-        //           from: DateTime(2021, 1, 1, 8, 30),
-        //           to: DateTime(2021, 1, 1, 13, 30),
-        //         ),
-        //         Period(
-        //           from: DateTime(2021, 1, 1, 15, 30),
-        //           to: DateTime(2021, 1, 1, 20, 30),
-        //         ),
-        //       ],
-        //     ),
-        //     WeekDay(
-        //       index: 6,
-        //       name: 'saturday',
-        //       periods: <Period>[
-        //         Period(
-        //           from: DateTime(2021, 1, 1, 8, 30),
-        //           to: DateTime(2021, 1, 1, 13, 30),
-        //         ),
-        //         Period(
-        //           from: DateTime(2021, 1, 1, 15, 30),
-        //           to: DateTime(2021, 1, 1, 20, 30),
-        //         ),
-        //       ],
-        //     ),
-        //   ],
-        //   commercialRegisterUrl:
-        //       'https://img.freepik.com/free-vector/document-vector-colorful-design_341269-1262.jpg',
-        //   lastOrder: 0,
-        //   isUserSetup: false,
-        // ),
       );
 
       // Set up singleton instance of
@@ -290,10 +160,11 @@ class _IntroViewState extends State<IntroView> {
       );
 
       // Register the setup helper if the user is a salon owner, and the setup is not completed.
-      if (!(appServices.user?.role.isSpecialist ?? true) &&
-          (((salon?.specialists.length ?? 1) > 1) ||
+      if ((appServices.user?.role.isAdmin ?? false) &&
+          (((salon?.specialists.length ?? 1) <= 1) ||
               (salon?.weekDays.isEmpty ?? true) ||
               (salon?.services.isEmpty ?? true))) {
+        logger.i('Registering SetupSalonHelper...');
         GetIt.I.registerSingleton<SetupSalonHelper>(
           SetupSalonHelperImpl(),
         );

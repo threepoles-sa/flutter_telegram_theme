@@ -61,23 +61,45 @@ class _ReservationManagementViewState extends State<ReservationManagementView> {
   void initState() {
     super.initState();
 
-    WidgetsBinding.instance.addPostFrameCallback(
-      (_) {
-        // Execute callback if page is mounted
-        if (mounted) {
-          if (GetIt.I.isRegistered<SetupSalonHelper>()) {
-            GetIt.I.get<SetupSalonHelper>().checkSetup(
-                  context: context,
-                  isSpecialistsCompleted: ((salon.specialists.length) > 1),
-                  isServicesCompleted: salon.services.isNotEmpty,
-                  isWorkingHoursCompleted: salon.weekDays.isNotEmpty,
-                  onCompleteSetup: () =>
-                      AutoTabsRouter.of(context).setActiveIndex(3),
-                );
-          }
-        }
-      },
-    );
+    // WidgetsBinding.instance.addPostFrameCallback(
+    //   (_) {
+    //     // Execute callback if page is mounted
+    //     if (mounted) {
+    //       if (GetIt.I.isRegistered<SetupSalonHelper>()) {
+    //         GetIt.I.get<SetupSalonHelper>().checkSetup(
+    //               context: context,
+    //               isSpecialistsCompleted: ((salon.specialists.length) > 1),
+    //               isServicesCompleted: salon.services.isNotEmpty,
+    //               isWorkingHoursCompleted: salon.weekDays.isNotEmpty,
+    //               onCompleteSetup: () =>
+    //                   AutoTabsRouter.of(context).setActiveIndex(3),
+    //             );
+    //       }
+    //     }
+    //   },
+    // );
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (GetIt.I.isRegistered<SetupSalonHelper>()) {
+        logger.i(
+          'isSpecialistsCompleted: ${salon.specialists.length > 1}',
+        );
+        logger.i(
+          'isServicesCompleted: ${salon.services.isNotBlank}',
+        );
+        logger.i(
+          'isWorkingHoursCompleted: ${salon.weekDays.isNotEmpty}',
+        );
+        GetIt.I.get<SetupSalonHelper>().checkSetup(
+              context: context,
+              isSpecialistsCompleted: ((salon.specialists.length) > 1),
+              isServicesCompleted: salon.services.isNotBlank,
+              isWorkingHoursCompleted: salon.weekDays.isNotEmpty,
+              onCompleteSetup: () =>
+                  AutoTabsRouter.of(context).setActiveIndex(3),
+            );
+      }
+    });
   }
 
   @override
@@ -1372,7 +1394,6 @@ class _ReservationManagementViewState extends State<ReservationManagementView> {
                       scrollBehaviorBuilder: (ScrollPhysics? physics) =>
                           BouncingScrollBehavior(),
                       onRefresh: () async {
-                        logger.i('Refreshing reservations...');
                         final bool isSuccess = await context
                             .read<ReservationManagementCubit>()
                             .updateReservationGroup();

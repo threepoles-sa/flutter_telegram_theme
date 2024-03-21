@@ -4,10 +4,12 @@ import 'package:salon_template/data/models/abstracts/abstract_repository.dart';
 import 'package:salon_template/data/models/service.dart';
 import 'package:salon_template/data/models/service_type.dart';
 import 'package:salon_template/data/models/services_package.dart';
+import 'package:salon_template/global.dart';
 
 class ServicesRepository extends AbstractRepository {
   final String servicesEndpoint = Endpoints.services;
-  final String servicesPackageEndpoint = Endpoints.packageServices;
+  final String packagesEndpoint = Endpoints.packages;
+  final String packageServicesEndpoint = Endpoints.packageServices;
 
   ServicesRepository({
     required super.apiBaseHelper,
@@ -67,9 +69,14 @@ class ServicesRepository extends AbstractRepository {
     try {
       final Map<String, dynamic> response = await apiBaseHelper
           .post(
-            endpoint: servicesPackageEndpoint,
-            body: FormData.fromMap(<String, dynamic>{}),
-          )
+              endpoint: packagesEndpoint,
+              body: FormData.fromMap(<String, dynamic>{
+                'salon_id': salonId,
+                'name': servicePackage.name,
+                'price': servicePackage.price,
+                'status': 'active',
+                'desc': 'desc',
+              }))
           .then(
             (Response<Map<String, dynamic>> value) =>
                 value.data ?? <String, dynamic>{},
@@ -92,7 +99,7 @@ class ServicesRepository extends AbstractRepository {
         return Left<ApiException, String>(
           UnknownException(
             message: response['message'],
-            url: servicesPackageEndpoint,
+            url: packagesEndpoint,
           ),
         );
       }
@@ -102,7 +109,7 @@ class ServicesRepository extends AbstractRepository {
       return Left<ApiException, String>(
         UnknownException(
           message: error.toString(),
-          url: servicesPackageEndpoint,
+          url: packagesEndpoint,
         ),
       );
     }
@@ -128,8 +135,8 @@ class ServicesRepository extends AbstractRepository {
                 value.data ?? <String, dynamic>{},
           );
 
-      if (response['data'] != null) {
-        for (final Map<String, dynamic> item in response['data']) {
+      if (response['services'] != null) {
+        for (final Map<String, dynamic> item in response['services']) {
           services.add(Service.fromResponse(item));
         }
       }
@@ -137,6 +144,7 @@ class ServicesRepository extends AbstractRepository {
     } on ApiException catch (error) {
       return Left<ApiException, List<Service>>(error);
     } catch (error) {
+      logger.e('error: $error');
       return Left<ApiException, List<Service>>(
         UnknownException(message: error.toString(), url: servicesEndpoint),
       );
@@ -153,7 +161,7 @@ class ServicesRepository extends AbstractRepository {
 
       final Map<String, dynamic> response = await apiBaseHelper
           .get(
-            servicesPackageEndpoint,
+            packagesEndpoint,
             // queryParameters: <String, dynamic>{
             //   'includes_deleted': includesDeleted,
             // },
@@ -165,6 +173,7 @@ class ServicesRepository extends AbstractRepository {
 
       if (response['data'] != null) {
         for (final Map<String, dynamic> item in response['data']) {
+          logger.i('item: $item');
           services.add(ServicesPackage.fromResponse(item));
         }
       }
@@ -172,10 +181,11 @@ class ServicesRepository extends AbstractRepository {
     } on ApiException catch (error) {
       return Left<ApiException, List<ServicesPackage>>(error);
     } catch (error) {
+      logger.e('error: $error');
       return Left<ApiException, List<ServicesPackage>>(
         UnknownException(
           message: error.toString(),
-          url: servicesPackageEndpoint,
+          url: packagesEndpoint,
         ),
       );
     }
@@ -242,7 +252,7 @@ class ServicesRepository extends AbstractRepository {
     try {
       final Map<String, dynamic> response = await apiBaseHelper
           .post(
-            endpoint: '$servicesPackageEndpoint/$servicesPackageId',
+            endpoint: '$packagesEndpoint/$servicesPackageId',
             queryParameters: <String, dynamic>{'_method': 'PUT'},
             body: FormData.fromMap(<String, dynamic>{
               if (name != null) 'name': name,
@@ -289,7 +299,7 @@ class ServicesRepository extends AbstractRepository {
         return Left<ApiException, void>(
           UnknownException(
             message: response['message'],
-            url: '$servicesPackageEndpoint/$servicesPackageId',
+            url: '$packagesEndpoint/$servicesPackageId',
           ),
         );
       }
@@ -299,7 +309,7 @@ class ServicesRepository extends AbstractRepository {
       return Left<ApiException, void>(
         UnknownException(
           message: error.toString(),
-          url: '$servicesPackageEndpoint/$servicesPackageId',
+          url: '$packagesEndpoint/$servicesPackageId',
         ),
       );
     }
@@ -350,7 +360,7 @@ class ServicesRepository extends AbstractRepository {
     try {
       final Map<String, dynamic> response = await apiBaseHelper
           .delete(
-            endpoint: '$servicesPackageEndpoint/$servicesPackageId',
+            endpoint: '$packagesEndpoint/$servicesPackageId',
           )
           .then(
             (Response<Map<String, dynamic>> value) =>
@@ -363,7 +373,7 @@ class ServicesRepository extends AbstractRepository {
         return Left<ApiException, void>(
           UnknownException(
             message: response['message'],
-            url: '$servicesPackageEndpoint/$servicesPackageId',
+            url: '$packagesEndpoint/$servicesPackageId',
           ),
         );
       }
@@ -373,7 +383,7 @@ class ServicesRepository extends AbstractRepository {
       return Left<ApiException, void>(
         UnknownException(
           message: error.toString(),
-          url: '$servicesPackageEndpoint/$servicesPackageId',
+          url: '$packagesEndpoint/$servicesPackageId',
         ),
       );
     }
@@ -422,7 +432,7 @@ class ServicesRepository extends AbstractRepository {
     try {
       final Map<String, dynamic> response = await apiBaseHelper
           .post(
-            endpoint: servicesPackageEndpoint,
+            endpoint: packageServicesEndpoint,
             body: jsonEncode(<String, dynamic>{
               'packageId': servicesPackageId,
               'serviceIds': servicesIds,
@@ -439,7 +449,7 @@ class ServicesRepository extends AbstractRepository {
         return Left<ApiException, void>(
           UnknownException(
             message: response['message'],
-            url: '$servicesPackageEndpoint/$servicesPackageId',
+            url: packageServicesEndpoint,
           ),
         );
       }
@@ -449,7 +459,7 @@ class ServicesRepository extends AbstractRepository {
       return Left<ApiException, void>(
         UnknownException(
           message: error.toString(),
-          url: '$servicesPackageEndpoint/$servicesPackageId',
+          url: packageServicesEndpoint,
         ),
       );
     }
@@ -465,8 +475,7 @@ class ServicesRepository extends AbstractRepository {
     try {
       final Map<String, dynamic> response = await apiBaseHelper
           .post(
-            endpoint: servicesPackageEndpoint,
-            queryParameters: <String, dynamic>{'_method': 'PUT'},
+            endpoint: packageServicesEndpoint,
             body: jsonEncode(<String, dynamic>{
               'packageId': servicesPackageId,
               'serviceIds': servicesIds,
@@ -483,7 +492,7 @@ class ServicesRepository extends AbstractRepository {
         return Left<ApiException, void>(
           UnknownException(
             message: response['message'],
-            url: '$servicesPackageEndpoint/$servicesPackageId',
+            url: packageServicesEndpoint,
           ),
         );
       }
@@ -493,7 +502,7 @@ class ServicesRepository extends AbstractRepository {
       return Left<ApiException, void>(
         UnknownException(
           message: error.toString(),
-          url: '$servicesPackageEndpoint/$servicesPackageId',
+          url: packageServicesEndpoint,
         ),
       );
     }

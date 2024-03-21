@@ -29,6 +29,7 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
   ) : super(
           const ReservationManagementState(
             requestStatus: RequestStatus.loading,
+            showSetupSnackBar: true,
           ),
         );
 
@@ -68,6 +69,7 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
                     allServices: services,
                     specialists: specialists,
                     requestStatus: RequestStatus.failure,
+                    showSetupSnackBar: true,
                   ),
                 );
                 return false;
@@ -81,6 +83,7 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
                     allServices: services,
                     specialists: specialists,
                     requestStatus: RequestStatus.success,
+                    showSetupSnackBar: true,
                   ),
                 );
                 return true;
@@ -190,5 +193,6 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
     );
   }
 
-  void updateFilterData(FilterData filterData) => emit(state.copyWith(filterData: filterData));
+  void updateFilterData(FilterData filterData) =>
+      emit(state.copyWith(filterData: filterData));
 }
