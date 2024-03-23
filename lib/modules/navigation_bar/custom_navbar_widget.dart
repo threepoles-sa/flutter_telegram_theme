@@ -54,8 +54,10 @@ class CustomSalonNavBarWidget extends StatelessWidget {
       mainAxisAlignment: MainAxisAlignment.spaceEvenly,
       animationDuration: const Duration(milliseconds: 200),
       onActionItemSelected: () {
-        _updateIndex(0);
-        return appRouter.push(NewReservationRoute());
+        if (appServices.isSubscriptionActivated(context: context)) {
+          _updateIndex(0);
+          return appRouter.push(NewReservationRoute());
+        }
       },
 
       // If the current index is the same as the selected index, then go back to the root if there is a child.

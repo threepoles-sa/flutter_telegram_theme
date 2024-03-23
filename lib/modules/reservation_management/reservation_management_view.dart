@@ -300,9 +300,7 @@ class _ReservationManagementViewState extends State<ReservationManagementView> {
                                 ],
                               ),
                             ),
-                          ).then((value) {
-                            if (value != null && value) {}
-                          });
+                          );
                         },
                       ),
 
@@ -962,9 +960,7 @@ class _ReservationManagementViewState extends State<ReservationManagementView> {
                                 ],
                               ),
                             ),
-                          ).then((value) {
-                            if (value != null && value) {}
-                          });
+                          );
                         },
                       ),
 

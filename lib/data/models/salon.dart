@@ -1,14 +1,40 @@
 import 'package:flutter/foundation.dart';
 import 'package:json_annotation/json_annotation.dart';
 import 'package:salon_template/data/models/place_geometry.dart';
+import 'package:salon_template/data/models/subscription_record.dart';
 import 'package:salon_template/data/models/user.dart';
 import 'package:salon_template/data/models/week_day.dart';
 
 part 'salon.g.dart';
 
+enum SalonStatus {
+  active('active'),
+  suspended('suspended');
+
+  final String value;
+
+  const SalonStatus(this.value);
+
+  bool get isActive => this == SalonStatus.active;
+
+  bool get isSuspended => this == SalonStatus.suspended;
+
+  factory SalonStatus.fromString(String status) {
+    switch (status) {
+      case 'active':
+        return SalonStatus.active;
+      case 'suspended':
+        return SalonStatus.suspended;
+      default:
+        return SalonStatus.active;
+    }
+  }
+}
+
 @JsonSerializable()
 class Salon {
   final String? id;
+  final SalonStatus? status;
   final String? email;
   final String name;
   final String? imagePath;
@@ -18,7 +44,7 @@ class Salon {
   final List<String> services;
   final List<String> servicesPackages;
   final List<WeekDay> weekDays;
-  final String? birthday;
+  final SubscriptionRecord? subscription;
 
   Salon({
     required this.name,
@@ -26,12 +52,13 @@ class Salon {
     required this.services,
     required this.servicesPackages,
     required this.weekDays,
+    this.status = SalonStatus.active,
     this.placeGeometry,
     this.id,
     this.imagePath,
     this.commercialRegisterUrl,
     this.email,
-    this.birthday,
+    this.subscription,
   });
 
   Salon copyWith({
@@ -41,19 +68,21 @@ class Salon {
     String? imagePath,
     String? phoneNumber,
     String? commercialRegisterUrl,
+    SalonStatus? status,
     PlaceGeometry? placeGeometry,
     List<String>? specialists,
     List<String>? services,
     List<String>? servicesPackages,
     List<WeekDay>? weekDays,
     bool? isUserSetup,
-    String? birthday,
+    SubscriptionRecord? subscription,
   }) =>
       Salon(
         id: id ?? this.id,
         email: email ?? this.email,
         name: name ?? this.name,
         imagePath: imagePath ?? this.imagePath,
+        status: status ?? this.status,
         placeGeometry: placeGeometry ?? this.placeGeometry,
         specialists: specialists ?? this.specialists,
         services: services ?? this.services,
@@ -61,19 +90,22 @@ class Salon {
         weekDays: weekDays ?? this.weekDays,
         commercialRegisterUrl:
             commercialRegisterUrl ?? this.commercialRegisterUrl,
-        birthday: birthday ?? this.birthday,
+        subscription: subscription ?? this.subscription,
       );
 
   Map<String, dynamic> toMap() => <String, dynamic>{
         'id': id,
-        'email': email,
+        'status': status?.value,
         'name': name,
+        'email': email,
         'image_path': imagePath,
         'place_geometry': placeGeometry?.toJson(),
         'specialists': specialists,
         'week_days': weekDays.map((WeekDay x) => x.toMap()).toList(),
         'commercial_register_url': commercialRegisterUrl,
-        'birthday': birthday,
+        'services': services,
+        'services_packages': servicesPackages,
+        'subscription': subscription?.toJson() ?? <String, dynamic>{},
       };
 
   factory Salon.fromMap(
@@ -81,6 +113,7 @@ class Salon {
   ) =>
       Salon(
         id: map?['id'],
+        status: SalonStatus.fromString(map?['status'] ?? 'active'),
         email: map?['email'],
         name: map?['name'] ?? '',
         imagePath: map?['image_path'] ?? '',
@@ -99,7 +132,9 @@ class Salon {
           map?['week_days']?.map((x) => WeekDay.fromMap(x)) ??
               const Iterable<WeekDay>.empty(),
         ),
-        birthday: map?['birthday'],
+        subscription: SubscriptionRecord.fromJson(
+          map?['subscription'] ?? <String, dynamic>{},
+        ),
       );
 
   Map<String, dynamic> toJson() => _$SalonToJson(this);
@@ -114,6 +149,7 @@ class Salon {
     return Salon(
       id: map['data']['id'].toString(),
       name: salonAttributes['name'],
+      status: SalonStatus.fromString(salonRelationships['status'] ?? 'active'),
       weekDays: (salonAttributes['working_hours'] is List<dynamic>)
           ? (salonAttributes['working_hours'] as List<dynamic>)
               .map<WeekDay>(
@@ -170,12 +206,24 @@ class Salon {
               salonAttributes['location'],
             )
           : null,
+      subscription: salonRelationships['subscription_type'] != null
+          ? SubscriptionRecord.fromResponse(
+              salonRelationships['subscription_type'] ?? <String, dynamic>{},
+            )
+          : SubscriptionRecord(
+              id: '0',
+              subscriptionType: 'free',
+              isActive: false,
+              startDate: DateTime.now().subtract(const Duration(days: 7)),
+              endDate: DateTime.now().add(const Duration(days: 7)),
+              duration: 14,
+            ),
     );
   }
 
   @override
   String toString() =>
-      'Salon(\nname: $name,\n imagePath: $imagePath,\n placeGeometry: $placeGeometry,\n specialists: $specialists,\n weekDays: ${weekDays.map((WeekDay e) => "$e\n")}\n)';
+      'Salon(id: $id, status: $status, email: $email, name: $name, imagePath: $imagePath, commercialRegisterUrl: $commercialRegisterUrl, placeGeometry: $placeGeometry, specialists: $specialists, services: $services, servicesPackages: $servicesPackages, weekDays: $weekDays, subscription: $subscription)';
 
   @override
   bool operator ==(Object other) {
@@ -192,7 +240,8 @@ class Salon {
         other.services == services &&
         other.servicesPackages == servicesPackages &&
         other.weekDays == weekDays &&
-        other.birthday == birthday &&
+        other.status == status &&
+        other.subscription == subscription &&
         listEquals(other.specialists, specialists) &&
         listEquals(other.weekDays, weekDays);
   }
@@ -207,7 +256,9 @@ class Salon {
       services.hashCode ^
       servicesPackages.hashCode ^
       weekDays.hashCode ^
-      birthday.hashCode ^
+      status.hashCode ^
+      subscription.hashCode ^
       specialists.hashCode ^
+      status.hashCode ^
       weekDays.hashCode;
 }

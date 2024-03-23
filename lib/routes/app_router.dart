@@ -42,6 +42,7 @@ import 'package:salon_template/modules/reservation_details/reservation_details_v
 import 'package:salon_template/modules/reservation_management/reservation_management_base_view.dart';
 import 'package:salon_template/modules/reservation_management/reservation_management_view.dart';
 import 'package:salon_template/modules/store/store_view.dart';
+import 'package:salon_template/modules/suspended/suspended_view.dart';
 import 'package:salon_template/routes/deep_links.dart';
 import 'package:salon_template/routes/guards/auth_route_guard.dart';
 import 'package:salon_template/routes/guards/check_data_guard.dart';
@@ -59,6 +60,10 @@ class AppRouter extends _$AppRouter {
           page: IntroRoute.page,
           path: DeepLinks.introScreen,
           initial: true,
+        ),
+        AutoRoute(
+          page: SuspendedRoute.page,
+          path: DeepLinks.suspendedScreen,
         ),
 
         // **************************

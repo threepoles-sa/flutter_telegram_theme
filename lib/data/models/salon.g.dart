@@ -19,20 +19,25 @@ Salon _$SalonFromJson(Map<String, dynamic> json) => Salon(
       weekDays: (json['weekDays'] as List<dynamic>)
           .map((e) => WeekDay.fromJson(e as String))
           .toList(),
+      status: $enumDecodeNullable(_$SalonStatusEnumMap, json['status']) ??
+          SalonStatus.active,
       placeGeometry: json['placeGeometry'] == null
           ? null
           : PlaceGeometry.fromJson(
-              json['placeGeometry'] as Map<String, dynamic>,
-            ),
+              json['placeGeometry'] as Map<String, dynamic>),
       id: json['id'] as String?,
       imagePath: json['imagePath'] as String?,
       commercialRegisterUrl: json['commercialRegisterUrl'] as String?,
       email: json['email'] as String?,
-      birthday: json['birthday'] as String?,
+      subscription: json['subscription'] == null
+          ? null
+          : SubscriptionRecord.fromJson(
+              json['subscription'] as Map<String, dynamic>),
     );
 
 Map<String, dynamic> _$SalonToJson(Salon instance) => <String, dynamic>{
       'id': instance.id,
+      'status': _$SalonStatusEnumMap[instance.status],
       'email': instance.email,
       'name': instance.name,
       'imagePath': instance.imagePath,
@@ -42,5 +47,10 @@ Map<String, dynamic> _$SalonToJson(Salon instance) => <String, dynamic>{
       'services': instance.services,
       'servicesPackages': instance.servicesPackages,
       'weekDays': instance.weekDays,
-      'birthday': instance.birthday,
+      'subscription': instance.subscription,
     };
+
+const _$SalonStatusEnumMap = {
+  SalonStatus.active: 'active',
+  SalonStatus.suspended: 'suspended',
+};

@@ -1,8 +1,13 @@
+import 'package:auto_size_text/auto_size_text.dart';
 import 'package:dartz/dartz.dart';
+import 'package:easy_localization/easy_localization.dart';
+import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
+import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/base/api_base.dart';
 import 'package:salon_template/data/base/cache_base.dart';
 import 'package:salon_template/data/cache/app_settings_cache.dart';
+import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/models/app_settings.dart';
 import 'package:salon_template/data/models/auth_settings.dart';
 import 'package:salon_template/data/models/salon.dart';
@@ -13,7 +18,9 @@ import 'package:salon_template/data/models/user_preferences.dart';
 import 'package:salon_template/data/repositories/error_handler/api_exceptions.dart';
 import 'package:salon_template/data/repositories/salon_repository.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
+import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/global.dart';
+import 'package:salon_template/helper/snack_bar/app_snack_bar.dart';
 import 'package:salon_template/services/one_signal_service.dart';
 
 /// This file contains the abstract class `AppServices` and its implementation `AppServicesImplementation`.
@@ -81,6 +88,15 @@ abstract class AppServices {
 
   /// Update temporary cache data.
   Future<void> updateTempCacheData(TempCache tempCache);
+
+  /// Is subscription activated?
+  ///
+  /// If the subscription is inactivated, the user will not be able to use the app.
+  /// If the subscription is activated, the user will be able to use the app.
+  bool isSubscriptionActivated({BuildContext? context});
+
+  /// Refresh token.
+  Future<void> refreshToken(String token);
 
   @override
   String toString() =>
@@ -300,6 +316,119 @@ class AppServicesImplementation extends AppServices {
   @override
   Future<void> updateTempCacheData(TempCache tempCache) async =>
       appSettingsCache.putTempCache(tempCache.toMap());
+
+  @override
+  bool isSubscriptionActivated({BuildContext? context}) {
+    // final bool isActivated = (salon?.status?.isActive ?? false) &&
+    //     (salon?.subscription?.isActive ?? false);
+    final bool isSubscriptionActive = salon?.subscription?.isActive ?? false;
+
+    // Show subscription expired dialog
+    if (!isSubscriptionActive && context != null) {
+      final TextTheme textTheme = context.textTheme;
+      SnackbarController? snackBar;
+
+      snackBar = GetSnackBar(
+        context: context,
+        messageText: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: <Widget>[
+            Expanded(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  // Title
+                  Flexible(
+                    child: AutoSizeText(
+                      LocaleKeys.the_subscription_has_been_expired.tr(),
+                      maxLines: 3,
+                      style: textTheme.headlineSmall?.copyWith(
+                        color: kBlackColor,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ),
+
+                  // Description
+                  Flexible(
+                    child: AutoSizeText(
+                      LocaleKeys.please_contact_us_to_renew_your_subscription
+                          .tr(),
+                      maxLines: 3,
+                      style: textTheme.bodyLarge?.copyWith(
+                        color: kDarkWhiteColor500,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+
+            // Completing data button
+            GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: () {
+                snackBar?.close();
+              },
+              child: RichText(
+                text: TextSpan(
+                  children: <InlineSpan>[
+                    const WidgetSpan(
+                      child: Padding(
+                        padding: EdgeInsetsDirectional.only(end: 8),
+                        child: Icon(
+                          Icons.call_outlined,
+                          color: kPrimaryColor,
+                        ),
+                      ),
+                    ),
+                    TextSpan(
+                      text: LocaleKeys.contact_us.tr(),
+                      style: textTheme.titleLarge?.copyWith(
+                        color: kPrimaryColor,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+        snackPosition: SnackPosition.top,
+        backgroundColor: kWhiteColor100,
+        margin: const EdgeInsets.all(20),
+        padding: const EdgeInsets.all(16),
+        borderColor: kWhiteColor200,
+        borderRadius: 12,
+        duration: const Duration(seconds: 10),
+      ).show();
+    }
+    return isSubscriptionActive;
+  }
+
+  @override
+  Future<void> refreshToken(String token) async {
+    // Updating token in ApiBaseHelper
+    GetIt.I<ApiBaseHelper>().updateToken(token);
+
+    // Updating user token
+    user = user?.copyWith(token: token);
+
+    // Updating auth settings
+
+    final Map<String, String> users =
+        Map<String, String>.from(authSettings!.loggedUserData);
+    users[user?.id ?? '1'] = user?.token ?? '';
+
+    final AuthSettings updatedAuthSettings = authSettings!.copyWith(
+      activeUserId: user?.id,
+      loggedUserData: users,
+    );
+
+    await updateAuthSettings(updatedAuthSettings);
+  }
 
   @override
   String toString() =>

@@ -159,6 +159,7 @@ class UserRepository extends AbstractRepository {
                 .where((element) => element['type'] == 'users')
                 .toList()
                 .firstWhere((element) => element['id'].toString() == userId);
+        logger.i('User data: $userData');
 
         return Right<ApiException, Map<String, dynamic>>(<String, dynamic>{
           'user': User.fromResponse(userData),

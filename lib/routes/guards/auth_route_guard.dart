@@ -1,15 +1,21 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:get_it/get_it.dart';
 import 'package:salon_template/data/models/app_services.dart';
-
+import 'package:salon_template/data/models/salon.dart';
 import 'package:salon_template/routes/app_router.dart';
 
 class AuthRouteGuard extends AutoRouteGuard {
   @override
   void onNavigation(NavigationResolver resolver, StackRouter router) {
-    if (GetIt.I<AppServices>().salon != null) {
+    final Salon? salon = GetIt.I<AppServices>().salon;
+    final bool isSalonSuspended = salon?.status?.isSuspended ?? false;
+
+    if (salon != null && !isSalonSuspended) {
       // if we already have a logged in user, we push them to our home page.
       resolver.next(true);
+    } else if (isSalonSuspended) {
+      // if the salon is suspended, we redirect to the suspended page.
+      resolver.redirect(const SuspendedRoute());
     } else {
       // if we do not have a user yet, we resume navigation to the sign in page.
       resolver.redirect(const LoginRoute());

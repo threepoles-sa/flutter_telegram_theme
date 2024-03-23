@@ -720,5 +720,9 @@
   "filtering_in_progress": "Filtering in progress...",
   "reservation_updated": "Reservation updated",
   "failed_refreshed": "Failed refreshed",
-  "setup_your_account": "Set up your account"
+  "setup_your_account": "Set up your account",
+  "the_subscription_has_been_expired": "The subscription has been expired",
+  "please_contact_us_to_renew_your_subscription": "Please contact us to renew your subscription and continue your experience with the application.",
+  "sorry_your_account_has_been_suspended": "Sorry, your account has been suspended",
+  "please_contact_us_to_reactivate_your_account": "Please contact us to reactivate your account and continue your experience with the application."
 }

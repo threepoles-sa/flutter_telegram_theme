@@ -115,7 +115,7 @@ abstract class _$AppRouter extends RootStackRouter {
     NewReservationRoute.name: (routeData) {
       final args = routeData.argsAs<NewReservationRouteArgs>(
           orElse: () => const NewReservationRouteArgs());
-      return AutoRoutePage<Reservation?>(
+      return AutoRoutePage<dynamic>(
         routeData: routeData,
         child: NewReservationView(
           key: args.key,
@@ -123,6 +123,7 @@ abstract class _$AppRouter extends RootStackRouter {
           client: args.client,
           selectedServices: args.selectedServices,
           selectedServicesPackages: args.selectedServicesPackages,
+          onReservationCreated: args.onReservationCreated,
         ),
       );
     },
@@ -321,6 +322,12 @@ abstract class _$AppRouter extends RootStackRouter {
       return AutoRoutePage<dynamic>(
         routeData: routeData,
         child: const StoreView(),
+      );
+    },
+    SuspendedRoute.name: (routeData) {
+      return AutoRoutePage<dynamic>(
+        routeData: routeData,
+        child: const SuspendedView(),
       );
     },
     SwitchAccountRoute.name: (routeData) {
@@ -664,6 +671,7 @@ class NewReservationRoute extends PageRouteInfo<NewReservationRouteArgs> {
     Client? client,
     List<Service> selectedServices = const <Service>[],
     List<ServicesPackage> selectedServicesPackages = const <ServicesPackage>[],
+    void Function(Reservation)? onReservationCreated,
     List<PageRouteInfo>? children,
   }) : super(
           NewReservationRoute.name,
@@ -673,6 +681,7 @@ class NewReservationRoute extends PageRouteInfo<NewReservationRouteArgs> {
             client: client,
             selectedServices: selectedServices,
             selectedServicesPackages: selectedServicesPackages,
+            onReservationCreated: onReservationCreated,
           ),
           initialChildren: children,
         );
@@ -690,6 +699,7 @@ class NewReservationRouteArgs {
     this.client,
     this.selectedServices = const <Service>[],
     this.selectedServicesPackages = const <ServicesPackage>[],
+    this.onReservationCreated,
   });
 
   final Key? key;
@@ -702,9 +712,11 @@ class NewReservationRouteArgs {
 
   final List<ServicesPackage> selectedServicesPackages;
 
+  final void Function(Reservation)? onReservationCreated;
+
   @override
   String toString() {
-    return 'NewReservationRouteArgs{key: $key, reservation: $reservation, client: $client, selectedServices: $selectedServices, selectedServicesPackages: $selectedServicesPackages}';
+    return 'NewReservationRouteArgs{key: $key, reservation: $reservation, client: $client, selectedServices: $selectedServices, selectedServicesPackages: $selectedServicesPackages, onReservationCreated: $onReservationCreated}';
   }
 }
 
@@ -1411,6 +1423,20 @@ class StoreRoute extends PageRouteInfo<void> {
         );
 
   static const String name = 'StoreRoute';
+
+  static const PageInfo<void> page = PageInfo<void>(name);
+}
+
+/// generated route for
+/// [SuspendedView]
+class SuspendedRoute extends PageRouteInfo<void> {
+  const SuspendedRoute({List<PageRouteInfo>? children})
+      : super(
+          SuspendedRoute.name,
+          initialChildren: children,
+        );
+
+  static const String name = 'SuspendedRoute';
 
   static const PageInfo<void> page = PageInfo<void>(name);
 }

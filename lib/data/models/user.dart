@@ -71,11 +71,24 @@ class User with _$User {
       isActivated: userAttributes['status'] == 'active',
       name: userAttributes['name'],
       phoneNumber: userAttributes['phone'],
-      imgUrl: userAttributes['image_url'],
+      imgUrl: userAttributes['img'],
       email: userAttributes['email'],
       nationality: userAttributes['nationality'],
       aveTime: int.tryParse(userAttributes['ave_time'] ?? '0') ?? 0,
       hasPassword: userAttributes['has_password'] ?? false,
     );
   }
+
+  factory User.fromAuthResponse(Map<String, dynamic> map) => User(
+      id: map['id'].toString(),
+      role: UserRole.from(map['role']),
+      isActivated: map['status'] == 'active',
+      name: map['name'],
+      phoneNumber: map['phone'],
+      imgUrl: map['img'],
+      email: map['email'],
+      nationality: map['nationality'],
+      aveTime: int.tryParse(map['ave_time'] ?? '0') ?? 0,
+      hasPassword: map['has_password'] ?? false,
+    );
 }

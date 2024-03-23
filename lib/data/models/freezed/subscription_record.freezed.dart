@@ -21,11 +21,11 @@ SubscriptionRecord _$SubscriptionRecordFromJson(Map<String, dynamic> json) {
 /// @nodoc
 mixin _$SubscriptionRecord {
   String get id => throw _privateConstructorUsedError;
-  String get subscriptionId => throw _privateConstructorUsedError;
-  String get name => throw _privateConstructorUsedError;
   DateTime get startDate => throw _privateConstructorUsedError;
   DateTime get endDate => throw _privateConstructorUsedError;
   bool get isActive => throw _privateConstructorUsedError;
+  String get subscriptionType => throw _privateConstructorUsedError;
+  int get duration => throw _privateConstructorUsedError;
 
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
   @JsonKey(ignore: true)
@@ -41,11 +41,11 @@ abstract class $SubscriptionRecordCopyWith<$Res> {
   @useResult
   $Res call(
       {String id,
-      String subscriptionId,
-      String name,
       DateTime startDate,
       DateTime endDate,
-      bool isActive});
+      bool isActive,
+      String subscriptionType,
+      int duration});
 }
 
 /// @nodoc
@@ -62,24 +62,16 @@ class _$SubscriptionRecordCopyWithImpl<$Res, $Val extends SubscriptionRecord>
   @override
   $Res call({
     Object? id = null,
-    Object? subscriptionId = null,
-    Object? name = null,
     Object? startDate = null,
     Object? endDate = null,
     Object? isActive = null,
+    Object? subscriptionType = null,
+    Object? duration = null,
   }) {
     return _then(_value.copyWith(
       id: null == id
           ? _value.id
           : id // ignore: cast_nullable_to_non_nullable
-              as String,
-      subscriptionId: null == subscriptionId
-          ? _value.subscriptionId
-          : subscriptionId // ignore: cast_nullable_to_non_nullable
-              as String,
-      name: null == name
-          ? _value.name
-          : name // ignore: cast_nullable_to_non_nullable
               as String,
       startDate: null == startDate
           ? _value.startDate
@@ -93,6 +85,14 @@ class _$SubscriptionRecordCopyWithImpl<$Res, $Val extends SubscriptionRecord>
           ? _value.isActive
           : isActive // ignore: cast_nullable_to_non_nullable
               as bool,
+      subscriptionType: null == subscriptionType
+          ? _value.subscriptionType
+          : subscriptionType // ignore: cast_nullable_to_non_nullable
+              as String,
+      duration: null == duration
+          ? _value.duration
+          : duration // ignore: cast_nullable_to_non_nullable
+              as int,
     ) as $Val);
   }
 }
@@ -107,11 +107,11 @@ abstract class _$$SubscriptionRecordImplCopyWith<$Res>
   @useResult
   $Res call(
       {String id,
-      String subscriptionId,
-      String name,
       DateTime startDate,
       DateTime endDate,
-      bool isActive});
+      bool isActive,
+      String subscriptionType,
+      int duration});
 }
 
 /// @nodoc
@@ -126,24 +126,16 @@ class __$$SubscriptionRecordImplCopyWithImpl<$Res>
   @override
   $Res call({
     Object? id = null,
-    Object? subscriptionId = null,
-    Object? name = null,
     Object? startDate = null,
     Object? endDate = null,
     Object? isActive = null,
+    Object? subscriptionType = null,
+    Object? duration = null,
   }) {
     return _then(_$SubscriptionRecordImpl(
       id: null == id
           ? _value.id
           : id // ignore: cast_nullable_to_non_nullable
-              as String,
-      subscriptionId: null == subscriptionId
-          ? _value.subscriptionId
-          : subscriptionId // ignore: cast_nullable_to_non_nullable
-              as String,
-      name: null == name
-          ? _value.name
-          : name // ignore: cast_nullable_to_non_nullable
               as String,
       startDate: null == startDate
           ? _value.startDate
@@ -157,20 +149,29 @@ class __$$SubscriptionRecordImplCopyWithImpl<$Res>
           ? _value.isActive
           : isActive // ignore: cast_nullable_to_non_nullable
               as bool,
+      subscriptionType: null == subscriptionType
+          ? _value.subscriptionType
+          : subscriptionType // ignore: cast_nullable_to_non_nullable
+              as String,
+      duration: null == duration
+          ? _value.duration
+          : duration // ignore: cast_nullable_to_non_nullable
+              as int,
     ));
   }
 }
 
 /// @nodoc
 @JsonSerializable()
-class _$SubscriptionRecordImpl implements _SubscriptionRecord {
+class _$SubscriptionRecordImpl extends _SubscriptionRecord {
   const _$SubscriptionRecordImpl(
       {required this.id,
-      required this.subscriptionId,
-      required this.name,
       required this.startDate,
       required this.endDate,
-      required this.isActive});
+      required this.isActive,
+      this.subscriptionType = '',
+      this.duration = 0})
+      : super._();
 
   factory _$SubscriptionRecordImpl.fromJson(Map<String, dynamic> json) =>
       _$$SubscriptionRecordImplFromJson(json);
@@ -178,19 +179,21 @@ class _$SubscriptionRecordImpl implements _SubscriptionRecord {
   @override
   final String id;
   @override
-  final String subscriptionId;
-  @override
-  final String name;
-  @override
   final DateTime startDate;
   @override
   final DateTime endDate;
   @override
   final bool isActive;
+  @override
+  @JsonKey()
+  final String subscriptionType;
+  @override
+  @JsonKey()
+  final int duration;
 
   @override
   String toString() {
-    return 'SubscriptionRecord(id: $id, subscriptionId: $subscriptionId, name: $name, startDate: $startDate, endDate: $endDate, isActive: $isActive)';
+    return 'SubscriptionRecord(id: $id, startDate: $startDate, endDate: $endDate, isActive: $isActive, subscriptionType: $subscriptionType, duration: $duration)';
   }
 
   @override
@@ -199,20 +202,21 @@ class _$SubscriptionRecordImpl implements _SubscriptionRecord {
         (other.runtimeType == runtimeType &&
             other is _$SubscriptionRecordImpl &&
             (identical(other.id, id) || other.id == id) &&
-            (identical(other.subscriptionId, subscriptionId) ||
-                other.subscriptionId == subscriptionId) &&
-            (identical(other.name, name) || other.name == name) &&
             (identical(other.startDate, startDate) ||
                 other.startDate == startDate) &&
             (identical(other.endDate, endDate) || other.endDate == endDate) &&
             (identical(other.isActive, isActive) ||
-                other.isActive == isActive));
+                other.isActive == isActive) &&
+            (identical(other.subscriptionType, subscriptionType) ||
+                other.subscriptionType == subscriptionType) &&
+            (identical(other.duration, duration) ||
+                other.duration == duration));
   }
 
   @JsonKey(ignore: true)
   @override
-  int get hashCode => Object.hash(
-      runtimeType, id, subscriptionId, name, startDate, endDate, isActive);
+  int get hashCode => Object.hash(runtimeType, id, startDate, endDate, isActive,
+      subscriptionType, duration);
 
   @JsonKey(ignore: true)
   @override
@@ -229,14 +233,15 @@ class _$SubscriptionRecordImpl implements _SubscriptionRecord {
   }
 }
 
-abstract class _SubscriptionRecord implements SubscriptionRecord {
+abstract class _SubscriptionRecord extends SubscriptionRecord {
   const factory _SubscriptionRecord(
       {required final String id,
-      required final String subscriptionId,
-      required final String name,
       required final DateTime startDate,
       required final DateTime endDate,
-      required final bool isActive}) = _$SubscriptionRecordImpl;
+      required final bool isActive,
+      final String subscriptionType,
+      final int duration}) = _$SubscriptionRecordImpl;
+  const _SubscriptionRecord._() : super._();
 
   factory _SubscriptionRecord.fromJson(Map<String, dynamic> json) =
       _$SubscriptionRecordImpl.fromJson;
@@ -244,15 +249,15 @@ abstract class _SubscriptionRecord implements SubscriptionRecord {
   @override
   String get id;
   @override
-  String get subscriptionId;
-  @override
-  String get name;
-  @override
   DateTime get startDate;
   @override
   DateTime get endDate;
   @override
   bool get isActive;
+  @override
+  String get subscriptionType;
+  @override
+  int get duration;
   @override
   @JsonKey(ignore: true)
   _$$SubscriptionRecordImplCopyWith<_$SubscriptionRecordImpl> get copyWith =>
