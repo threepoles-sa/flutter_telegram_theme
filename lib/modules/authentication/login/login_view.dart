@@ -103,11 +103,7 @@ class _LoginViewState extends State<LoginView> {
                       ToggleButtons(
                     onPressed: (int index) =>
                         context.read<LoginCubit>().changeAccountType(
-                              index == 0
-                                  ? UserRole.specialist
-                                  : index == 1
-                                      ? UserRole.supervisor
-                                      : UserRole.admin,
+                              index == 0 ? UserRole.specialist : UserRole.admin,
                             ),
                     isSelected: <bool>[
                       state.userRole.isSpecialist,

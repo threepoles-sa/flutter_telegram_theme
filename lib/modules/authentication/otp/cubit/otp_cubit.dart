@@ -69,7 +69,8 @@ class OtpCubit extends Cubit<OtpState> {
             }),
           );
       return isOtpValid;
-    } on Exception {
+    } catch (error) {
+      logger.e('Error while validating OTP code: $error');
       emit(otpSate.copyWith(requestStatus: RequestStatus.failure));
       return false;
     }

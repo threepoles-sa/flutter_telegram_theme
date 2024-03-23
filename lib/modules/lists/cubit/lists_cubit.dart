@@ -9,12 +9,13 @@ class ListsCubit extends Cubit<ListsState> {
   ListsCubit({
     required User user,
     required Salon salon,
-    required bool isSalonSetupDone,
   }) : super(
           ListsState(
             user: user,
             salon: salon,
-            isSalonSetupDone: isSalonSetupDone,
+            isSpecialistsCompleted: salon.specialists.length>1,
+            isServicesCompleted: salon.services.isNotEmpty,
+            isWorkingHoursCompleted: salon.weekDays.isNotEmpty,
           ),
         );
 

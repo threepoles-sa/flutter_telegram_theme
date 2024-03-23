@@ -55,11 +55,13 @@ class OtpView extends StatelessWidget {
   });
 
   Future<void> _submitForm(BuildContext context) async {
-    if (await context.read<OtpCubit>().validateOtp(
+    final bool isValidated = await context.read<OtpCubit>().validateOtp(
           otp: otpController.text,
           userRole: userRole,
           phoneNumber: phoneNumber,
-        )) {
+        );
+
+    if (isValidated) {
       // Navigate to the home page.
       context.appRouter.replace(NavigationBarRoute());
     } else {
@@ -135,7 +137,7 @@ class OtpView extends StatelessWidget {
 
                     // Edit text button
                     GestureDetector(
-                      onTap: () => appRouter.pop(),
+                      onTap: () => appRouter.maybePop(),
                       child: Text(
                         LocaleKeys.edit.tr(),
                         style: textTheme.bodyLarge?.copyWith(
@@ -187,7 +189,7 @@ class OtpView extends StatelessWidget {
                     current.requestStatus != previous.requestStatus,
                 builder: (BuildContext context, OtpState state) =>
                     IndicatorButton(
-                  onPressed: () =>
+                  onPressed: () async =>
                       state.requestStatus.isLoading || state.isButtonEnabled
                           ? _submitForm(context)
                           : null,

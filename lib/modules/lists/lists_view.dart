@@ -1,4 +1,5 @@
 import 'package:auto_route/auto_route.dart';
+import 'package:auto_size_text/auto_size_text.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:flutter/material.dart';
@@ -92,46 +93,22 @@ class ListsView extends StatelessWidget {
     final bool isUserSpecialist = user.role.isSpecialist;
     final bool isUserSupervisor = user.role.isSupervisor;
     final StackRouter appRouter = context.appRouter;
-    bool isSetupCompleted = true;
 
     // Check setup status
     if (GetIt.I.isRegistered<SetupSalonHelper>()) {
       final SetupSalonHelper setupSalonHelper = GetIt.I.get<SetupSalonHelper>();
-      isSetupCompleted = false;
-
-      // if (setupSalonHelper.startSpecialistSetup) {
-      //   appRouter.pushAll(<PageRouteInfo>[
-      //     SpecialistsManagementRoute(
-      //       isSetup: true,
-      //     ),
-      //     SpecialistEditingRoute(),
-      //   ]);
-      // } else if (setupSalonHelper.startServicesSetup) {
-      //   appRouter.pushAll(<PageRouteInfo>[
-      //     const ServicesManagementRoute(),
-      //     ServiceEditingRoute(),
-      //   ]);
-      // } else if (setupSalonHelper.startOpeningHoursSetup) {
-      //   appRouter.push(
-      //     const OpeningHoursRoute(),
-      //   );
-      // }
-
       // If there a setup is not completed, move to SetupSalonView
       if (setupSalonHelper.startSpecialistSetup ||
           setupSalonHelper.startServicesSetup ||
           setupSalonHelper.startOpeningHoursSetup) {
-        // Future<void>.delayed(const Duration(seconds: 1), () {
         context.appRouter.push(
           SetupSalonRoute(
             onSetupCompleted: () =>
                 context.read<ListsCubit>().updateSalon(appServices.salon!),
           ),
         );
-        // });
       }
     }
-    logger.i('isSetupCompleted: $isSetupCompleted');
 
     return Container(
       decoration: kLinearGradientDecoration,
@@ -145,7 +122,6 @@ class ListsView extends StatelessWidget {
           create: (BuildContext context) => ListsCubit(
             user: user,
             salon: salon,
-            isSalonSetupDone: isSetupCompleted,
           ),
           child: BlocBuilder<ListsCubit, ListsState>(
             buildWhen: (ListsState previous, ListsState current) =>
@@ -232,57 +208,204 @@ class ListsView extends StatelessWidget {
                   // - Completed setup if the user is owner and the setup isn't completed
                   if (!isUserSpecialist)
                     BlocBuilder<ListsCubit, ListsState>(
-                      buildWhen: (ListsState previous, ListsState current) =>
-                          previous.isSalonSetupDone != current.isSalonSetupDone,
-                      builder: (BuildContext context, ListsState state) => state
-                              .isSalonSetupDone
-                          ? kEmptyWidget
-                          : Center(
-                              child: Padding(
-                                padding: const EdgeInsetsDirectional.only(
-                                  top: 16.0,
-                                  bottom: 8,
-                                ),
-                                child: GestureDetector(
-                                  behavior: HitTestBehavior.opaque,
-                                  onTap: () => appRouter.push(
-                                    SetupSalonRoute(
-                                      onSetupCompleted: () {
-                                        context
-                                            .read<ListsCubit>()
-                                            .updateSalon(appServices.salon!);
-                                      },
+                        buildWhen: (ListsState previous, ListsState current) =>
+                            previous.isSalonSetupDone !=
+                                current.isSalonSetupDone ||
+                            state.isSpecialistsCompleted !=
+                                current.isSpecialistsCompleted ||
+                            state.isServicesCompleted !=
+                                current.isServicesCompleted ||
+                            state.isWorkingHoursCompleted !=
+                                current.isWorkingHoursCompleted,
+                        builder: (BuildContext context, ListsState state) {
+                          double progressPercentage =
+                              (state.isSpecialistsCompleted ? 1 : 0) +
+                                  (state.isServicesCompleted ? 1 : 0) +
+                                  (state.isWorkingHoursCompleted ? 1 : 0);
+
+                          return state.isSalonSetupDone
+                              ? kEmptyWidget
+                              : Container(
+                                  margin: const EdgeInsets.all(20),
+                                  padding: const EdgeInsets.all(16),
+                                  decoration: BoxDecoration(
+                                    color: kWhiteColor100,
+                                    borderRadius: BorderRadius.circular(12),
+                                    border: Border.all(
+                                      color: kWhiteColor200,
+                                      width: 1,
                                     ),
                                   ),
-                                  child: RichText(
-                                    text: TextSpan(
-                                      children: <InlineSpan>[
-                                        const WidgetSpan(
-                                          child: Padding(
-                                            padding: EdgeInsetsDirectional.only(
-                                              end: 8,
-                                            ),
-                                            child: Icon(
-                                              Icons.edit_outlined,
-                                              color: kPrimaryColor,
+                                  child: Column(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: <Widget>[
+                                      Row(
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.spaceBetween,
+                                        children: <Widget>[
+                                          Expanded(
+                                            child: Column(
+                                              mainAxisSize: MainAxisSize.min,
+                                              crossAxisAlignment:
+                                                  CrossAxisAlignment.start,
+                                              children: <Widget>[
+                                                // Title
+                                                Flexible(
+                                                  child: AutoSizeText(
+                                                    LocaleKeys
+                                                        .complete_your_data
+                                                        .tr(),
+                                                    maxLines: 3,
+                                                    style: textTheme
+                                                        .headlineSmall
+                                                        ?.copyWith(
+                                                      color: kBlackColor,
+                                                      fontWeight:
+                                                          FontWeight.w500,
+                                                    ),
+                                                  ),
+                                                ),
+
+                                                // Description
+                                                Flexible(
+                                                  child: AutoSizeText(
+                                                    LocaleKeys
+                                                        .complete_your_data_to_improve_your_experience
+                                                        .tr(),
+                                                    maxLines: 3,
+                                                    style: textTheme.bodyLarge
+                                                        ?.copyWith(
+                                                      color: kDarkWhiteColor500,
+                                                    ),
+                                                  ),
+                                                ),
+                                              ],
                                             ),
                                           ),
-                                        ),
-                                        TextSpan(
-                                          text: LocaleKeys.setup_your_account
-                                              .tr(),
-                                          style: textTheme.titleLarge?.copyWith(
-                                            color: kPrimaryColor,
-                                            fontWeight: FontWeight.w500,
+
+                                          // Completing data button
+                                          GestureDetector(
+                                            behavior: HitTestBehavior.opaque,
+                                            onTap: () => appRouter.push(
+                                              SetupSalonRoute(
+                                                onSetupCompleted: () {
+                                                  context
+                                                      .read<ListsCubit>()
+                                                      .updateSalon(
+                                                          appServices.salon!);
+                                                },
+                                              ),
+                                            ),
+                                            child: RichText(
+                                              text: TextSpan(
+                                                children: <InlineSpan>[
+                                                  const WidgetSpan(
+                                                    child: Padding(
+                                                      padding:
+                                                          EdgeInsetsDirectional
+                                                              .only(end: 8),
+                                                      child: Icon(
+                                                        Icons.edit_outlined,
+                                                        color: kPrimaryColor,
+                                                      ),
+                                                    ),
+                                                  ),
+                                                  TextSpan(
+                                                    text: LocaleKeys.completing
+                                                        .tr(),
+                                                    style: textTheme.titleLarge
+                                                        ?.copyWith(
+                                                      color: kPrimaryColor,
+                                                      fontWeight:
+                                                          FontWeight.w500,
+                                                    ),
+                                                  ),
+                                                ],
+                                              ),
+                                            ),
                                           ),
-                                        ),
-                                      ],
-                                    ),
+                                        ],
+                                      ),
+                                      kVerticalSpace,
+
+                                      // Progress bar
+                                      Row(
+                                        children: <Widget>[
+                                          // Percentage text
+                                          Text(
+                                            '${(progressPercentage / 3 * 100).toStringAsFixed(0)}%',
+                                            style:
+                                                textTheme.titleLarge?.copyWith(
+                                              fontWeight: FontWeight.w500,
+                                            ),
+                                          ),
+                                          kHorizontalSpace,
+
+                                          Expanded(
+                                            child: LinearProgressIndicator(
+                                              backgroundColor: kWhiteColor,
+                                              valueColor:
+                                                  const AlwaysStoppedAnimation<
+                                                      Color>(kPrimaryColor),
+                                              minHeight: 10,
+                                              borderRadius:
+                                                  BorderRadius.circular(100),
+                                              value: progressPercentage / 3,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ],
                                   ),
-                                ),
-                              ),
-                            ),
-                    ),
+                                );
+                        }
+
+                        // Center(
+                        //         child: Padding(
+                        //           padding: const EdgeInsetsDirectional.only(
+                        //             top: 16.0,
+                        //             bottom: 8,
+                        //           ),
+                        //           child: GestureDetector(
+                        //             behavior: HitTestBehavior.opaque,
+                        //             onTap: () => appRouter.push(
+                        //               SetupSalonRoute(
+                        //                 onSetupCompleted: () {
+                        //                   context
+                        //                       .read<ListsCubit>()
+                        //                       .updateSalon(appServices.salon!);
+                        //                 },
+                        //               ),
+                        //             ),
+                        //             child: RichText(
+                        //               text: TextSpan(
+                        //                 children: <InlineSpan>[
+                        //                   const WidgetSpan(
+                        //                     child: Padding(
+                        //                       padding: EdgeInsetsDirectional.only(
+                        //                         end: 8,
+                        //                       ),
+                        //                       child: Icon(
+                        //                         Icons.edit_outlined,
+                        //                         color: kPrimaryColor,
+                        //                       ),
+                        //                     ),
+                        //                   ),
+                        //                   TextSpan(
+                        //                     text: LocaleKeys.setup_your_account
+                        //                         .tr(),
+                        //                     style: textTheme.titleLarge?.copyWith(
+                        //                       color: kPrimaryColor,
+                        //                       fontWeight: FontWeight.w500,
+                        //                     ),
+                        //                   ),
+                        //                 ],
+                        //               ),
+                        //             ),
+                        //           ),
+                        //         ),
+                        //       ),
+                        ),
 
                   // 5- My account title
                   Padding(
