@@ -21,12 +21,15 @@ AuthSettings _$AuthSettingsFromJson(Map<String, dynamic> json) {
 /// @nodoc
 mixin _$AuthSettings {
   /// The user who logged in to the device.
-  /// key: user id, value: user's token.
-  Map<String, String> get loggedUserData => throw _privateConstructorUsedError;
+  /// key: user id,
+  /// value: is Map<String, dynamic> of user data => {token, lastUpdated}}
+  Map<String, UserToken> get loggedUserData =>
+      throw _privateConstructorUsedError;
 
   /// The user who logged in to the device.
-  /// key: user id, value: user's token.
-  set loggedUserData(Map<String, String> value) =>
+  /// key: user id,
+  /// value: is Map<String, dynamic> of user data => {token, lastUpdated}}
+  set loggedUserData(Map<String, UserToken> value) =>
       throw _privateConstructorUsedError;
 
   /// The user who enabled the quick login feature on the device.
@@ -54,7 +57,7 @@ abstract class $AuthSettingsCopyWith<$Res> {
       _$AuthSettingsCopyWithImpl<$Res, AuthSettings>;
   @useResult
   $Res call(
-      {Map<String, String> loggedUserData,
+      {Map<String, UserToken> loggedUserData,
       String? quickLoginUserId,
       String? activeUserId});
 }
@@ -80,7 +83,7 @@ class _$AuthSettingsCopyWithImpl<$Res, $Val extends AuthSettings>
       loggedUserData: null == loggedUserData
           ? _value.loggedUserData
           : loggedUserData // ignore: cast_nullable_to_non_nullable
-              as Map<String, String>,
+              as Map<String, UserToken>,
       quickLoginUserId: freezed == quickLoginUserId
           ? _value.quickLoginUserId
           : quickLoginUserId // ignore: cast_nullable_to_non_nullable
@@ -102,7 +105,7 @@ abstract class _$$AuthSettingsImplCopyWith<$Res>
   @override
   @useResult
   $Res call(
-      {Map<String, String> loggedUserData,
+      {Map<String, UserToken> loggedUserData,
       String? quickLoginUserId,
       String? activeUserId});
 }
@@ -126,7 +129,7 @@ class __$$AuthSettingsImplCopyWithImpl<$Res>
       loggedUserData: null == loggedUserData
           ? _value.loggedUserData
           : loggedUserData // ignore: cast_nullable_to_non_nullable
-              as Map<String, String>,
+              as Map<String, UserToken>,
       quickLoginUserId: freezed == quickLoginUserId
           ? _value.quickLoginUserId
           : quickLoginUserId // ignore: cast_nullable_to_non_nullable
@@ -143,7 +146,7 @@ class __$$AuthSettingsImplCopyWithImpl<$Res>
 @JsonSerializable()
 class _$AuthSettingsImpl extends _AuthSettings {
   _$AuthSettingsImpl(
-      {this.loggedUserData = const <String, String>{},
+      {this.loggedUserData = const <String, UserToken>{},
       this.quickLoginUserId,
       this.activeUserId})
       : super._();
@@ -152,10 +155,11 @@ class _$AuthSettingsImpl extends _AuthSettings {
       _$$AuthSettingsImplFromJson(json);
 
   /// The user who logged in to the device.
-  /// key: user id, value: user's token.
+  /// key: user id,
+  /// value: is Map<String, dynamic> of user data => {token, lastUpdated}}
   @override
   @JsonKey()
-  Map<String, String> loggedUserData;
+  Map<String, UserToken> loggedUserData;
 
   /// The user who enabled the quick login feature on the device.
   @override
@@ -186,7 +190,7 @@ class _$AuthSettingsImpl extends _AuthSettings {
 
 abstract class _AuthSettings extends AuthSettings {
   factory _AuthSettings(
-      {Map<String, String> loggedUserData,
+      {Map<String, UserToken> loggedUserData,
       String? quickLoginUserId,
       String? activeUserId}) = _$AuthSettingsImpl;
   _AuthSettings._() : super._();
@@ -197,12 +201,14 @@ abstract class _AuthSettings extends AuthSettings {
   @override
 
   /// The user who logged in to the device.
-  /// key: user id, value: user's token.
-  Map<String, String> get loggedUserData;
+  /// key: user id,
+  /// value: is Map<String, dynamic> of user data => {token, lastUpdated}}
+  Map<String, UserToken> get loggedUserData;
 
   /// The user who logged in to the device.
-  /// key: user id, value: user's token.
-  set loggedUserData(Map<String, String> value);
+  /// key: user id,
+  /// value: is Map<String, dynamic> of user data => {token, lastUpdated}}
+  set loggedUserData(Map<String, UserToken> value);
   @override
 
   /// The user who enabled the quick login feature on the device.

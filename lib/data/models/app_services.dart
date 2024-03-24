@@ -7,6 +7,7 @@ import 'package:salon_template/constants/app_strings.dart';
 import 'package:salon_template/data/base/api_base.dart';
 import 'package:salon_template/data/base/cache_base.dart';
 import 'package:salon_template/data/cache/app_settings_cache.dart';
+import 'package:salon_template/data/cache/auth_cache.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/models/app_settings.dart';
 import 'package:salon_template/data/models/auth_settings.dart';
@@ -15,6 +16,7 @@ import 'package:salon_template/data/models/salon_settings.dart';
 import 'package:salon_template/data/models/temp_cache.dart';
 import 'package:salon_template/data/models/user.dart';
 import 'package:salon_template/data/models/user_preferences.dart';
+import 'package:salon_template/data/models/user_token.dart';
 import 'package:salon_template/data/repositories/error_handler/api_exceptions.dart';
 import 'package:salon_template/data/repositories/salon_repository.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
@@ -96,7 +98,7 @@ abstract class AppServices {
   bool isSubscriptionActivated({BuildContext? context});
 
   /// Refresh token.
-  Future<void> refreshToken(String token);
+  Future<void> refreshToken({String? token});
 
   @override
   String toString() =>
@@ -105,6 +107,8 @@ abstract class AppServices {
 
 /// The concrete implementation of `AppServices`.
 class AppServicesImplementation extends AppServices {
+  final AuthCache _authCache = const AuthCache();
+
   AppServicesImplementation({
     required CacheBase cacheBase,
     String? deviceId,
@@ -184,20 +188,27 @@ class AppServicesImplementation extends AppServices {
       // Create new auth settings
       final AuthSettings newAuthSettings = AuthSettings(
         activeUserId: this.user?.id,
-        loggedUserData: <String, String>{
-          this.user?.id ?? '1': this.user?.token ?? user.token ?? '',
+        loggedUserData: <String, UserToken>{
+          this.user?.id ?? '1': UserToken(
+            token: this.user?.token ?? user.token ?? '',
+            isAbleToRefresh: true,
+          ),
         },
       );
 
       await updateAuthSettings(newAuthSettings);
     } else {
-      final Map<String, String> users =
-          Map<String, String>.from(authSettings!.loggedUserData);
-      users[user.id ?? '1'] = this.user?.token ?? user.token ?? '';
+      // Update auth settings
+      final Map<String, UserToken> authUserData =
+          Map<String, UserToken>.from(authSettings!.loggedUserData);
+      authUserData[user.id ?? '1'] = UserToken(
+        token: this.user?.token ?? user.token ?? '',
+        isAbleToRefresh: true,
+      );
 
       final AuthSettings updatedAuthSettings = authSettings!.copyWith(
         activeUserId: this.user?.id,
-        loggedUserData: users,
+        loggedUserData: authUserData,
       );
 
       await updateAuthSettings(updatedAuthSettings);
@@ -213,7 +224,7 @@ class AppServicesImplementation extends AppServices {
     await updateAuthSettings(
       AuthSettings(
         quickLoginUserId: authSettings?.quickLoginUserId,
-        loggedUserData: authSettings?.loggedUserData ?? <String, String>{},
+        loggedUserData: authSettings?.loggedUserData ?? <String, UserToken>{},
       ),
     );
 
@@ -249,7 +260,7 @@ class AppServicesImplementation extends AppServices {
   @override
   Future<void> updateAuthSettings(AuthSettings newAuthSettings) async {
     authSettings = newAuthSettings;
-    await appSettingsCache.putAuthSettings(newAuthSettings);
+    await _authCache.putAuthSettings(newAuthSettings);
   }
 
   @override
@@ -401,25 +412,42 @@ class AppServicesImplementation extends AppServices {
   }
 
   @override
-  Future<void> refreshToken(String token) async {
-    // Updating token in ApiBaseHelper
-    GetIt.I<ApiBaseHelper>().updateToken(token);
+  Future<void> refreshToken({String? token}) async {
+    if (token != null) {
+      // Updating token in ApiBaseHelper
+      GetIt.I<ApiBaseHelper>().updateToken(token);
 
-    // Updating user token
-    user = user?.copyWith(token: token);
+      // Updating user token
+      user = user?.copyWith(token: token);
 
-    // Updating auth settings
+      // Updating auth settings
+      final Map<String, UserToken> authUserData =
+          Map<String, UserToken>.from(authSettings!.loggedUserData);
+      authUserData[user?.id ?? '1'] = UserToken(
+        token: token,
+        isAbleToRefresh: true,
+      );
 
-    final Map<String, String> users =
-        Map<String, String>.from(authSettings!.loggedUserData);
-    users[user?.id ?? '1'] = user?.token ?? '';
+      final AuthSettings updatedAuthSettings = authSettings!.copyWith(
+        activeUserId: user?.id,
+        loggedUserData: authUserData,
+      );
+      await updateAuthSettings(updatedAuthSettings);
+    } else {
+      // Updating auth settings
+      final Map<String, UserToken> authUserData =
+          Map<String, UserToken>.from(authSettings!.loggedUserData);
+      authUserData[user?.id ?? '1'] = UserToken(
+        token: user?.token ?? '',
+        isAbleToRefresh: false,
+      );
 
-    final AuthSettings updatedAuthSettings = authSettings!.copyWith(
-      activeUserId: user?.id,
-      loggedUserData: users,
-    );
-
-    await updateAuthSettings(updatedAuthSettings);
+      final AuthSettings updatedAuthSettings = authSettings!.copyWith(
+        activeUserId: user?.id,
+        loggedUserData: authUserData,
+      );
+      await updateAuthSettings(updatedAuthSettings);
+    }
   }
 
   @override

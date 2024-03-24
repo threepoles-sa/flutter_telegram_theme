@@ -55,20 +55,6 @@ class AppSettingsCache {
         userPreferences.toMap(),
       );
 
-  AuthSettings? get getAuthSettings {
-    String value = _cacheBase.getString('auth_settings');
-
-    return value.isNotEmpty ? AuthSettings.fromJson(jsonDecode(value)) : null;
-  }
-
-  Future<void> putAuthSettings(
-    AuthSettings authSettings,
-  ) async =>
-      _cacheBase.putString(
-        'auth_settings',
-        jsonEncode(authSettings.toJson()),
-      );
-
   Future<void> clearSwitchSettings() async =>
       _cacheBase.removeKey('switch_settings');
 

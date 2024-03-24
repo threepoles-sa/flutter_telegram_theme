@@ -1,5 +1,6 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:salon_template/data/extensions/string_extension.dart';
+import 'package:salon_template/data/models/user_token.dart';
 
 part 'freezed/auth_settings.freezed.dart';
 
@@ -9,8 +10,10 @@ part 'auth_settings.g.dart';
 class AuthSettings with _$AuthSettings {
   factory AuthSettings({
     /// The user who logged in to the device.
-    /// key: user id, value: user's token.
-    @Default(<String, String>{}) Map<String, String> loggedUserData,
+    /// key: user id,
+    /// value: is Map<String, dynamic> of user data => {token, lastUpdated}}
+    @Default(<String, UserToken>{})
+    Map<String, UserToken> loggedUserData,
 
     /// The user who enabled the quick login feature on the device.
     String? quickLoginUserId,
@@ -29,6 +32,6 @@ class AuthSettings with _$AuthSettings {
   bool get isQuickLoginEnable =>
       !quickLoginUserId.isBlank && quickLoginUserId == activeUserId;
 
-  /// The user who logged in to the device.
-  String? get getActiveUser => loggedUserData[activeUserId];
+  /// Return the user token of the active user.
+  UserToken? get getActiveUser => loggedUserData[activeUserId];
 }

@@ -9,9 +9,10 @@ part of 'auth_settings.dart';
 _$AuthSettingsImpl _$$AuthSettingsImplFromJson(Map<String, dynamic> json) =>
     _$AuthSettingsImpl(
       loggedUserData: (json['loggedUserData'] as Map<String, dynamic>?)?.map(
-            (k, e) => MapEntry(k, e as String),
+            (k, e) =>
+                MapEntry(k, UserToken.fromJson(e as Map<String, dynamic>)),
           ) ??
-          const <String, String>{},
+          const <String, UserToken>{},
       quickLoginUserId: json['quickLoginUserId'] as String?,
       activeUserId: json['activeUserId'] as String?,
     );

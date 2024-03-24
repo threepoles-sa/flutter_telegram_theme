@@ -11,14 +11,18 @@ library;
 import 'dart:async';
 import 'dart:io';
 
+import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import 'package:dio_cache_interceptor/dio_cache_interceptor.dart';
 import 'package:dio_cache_interceptor_hive_store/dio_cache_interceptor_hive_store.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/foundation.dart';
+import 'package:get_it/get_it.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:salon_template/constants/env.dart';
+import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/repositories/error_handler/api_exceptions.dart';
+import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/global.dart';
 import 'package:sentry_flutter/sentry_flutter.dart';
@@ -293,6 +297,52 @@ class ApiBaseHelper {
       logger.e(
         'Endpoint: $endpoint\nData: $data\nError: $error',
       );
+
+      // If the error is a unauthorized exception, try to refresh the token.
+      // Then retry the request.
+      if (error.response?.statusCode == 401 ||
+          error.type == DioExceptionType.unknown) {
+        // Refresh token
+        if (GetIt.I.isRegistered<AppServices>()) {
+          final AppServices appServices = GetIt.I<AppServices>();
+          if (appServices.authSettings?.getActiveUser?.isAbleToRefresh ??
+              false) {
+            // Close old token
+            await appServices.refreshToken(token: null);
+
+            // Refresh token
+            final UserRepository userRepo =
+                UserRepository(apiBaseHelper: this, salonId: '', userId: '');
+            return await userRepo.refreshToken().then(
+                  (Either<ApiException, String> value) => value.fold(
+                    (ApiException l) {
+                      logger.e('Error refreshing token: ${l.message}');
+                      throw UnauthorizedException(
+                        message: l.message,
+                      );
+                    },
+                    (String r) async {
+                      logger.i('Token refreshed successfully: $r');
+                      // Update the token
+                      await appServices.refreshToken(token: r);
+
+                      // Retry the request
+                      return await _dio.request(
+                        error.requestOptions.path,
+                        data: error.requestOptions.data,
+                        queryParameters: error.requestOptions.queryParameters,
+                        options: Options(
+                          method: error.requestOptions.method,
+                          responseType: ResponseType.json,
+                        ),
+                      );
+                    },
+                  ),
+                );
+          }
+        }
+      }
+
       await _throwException(
         dioException: error,
         stackTrace: stackTrace,
@@ -303,6 +353,51 @@ class ApiBaseHelper {
       requestOptions: RequestOptions(path: endpoint),
     );
   }
+
+  /// Refresh the token.
+  // Future<void> _refreshToken({
+  //   required DioException dioException,
+  // }) async {
+  //   // Refresh token
+  //   if (GetIt.I.isRegistered<AppServices>()) {
+  //     final AppServices appServices = GetIt.I<AppServices>();
+  //     if (appServices.authSettings?.getActiveUser?.isAbleToRefresh ?? false) {
+  //       // Close old token
+  //       await appServices.refreshToken(token: null);
+  //
+  //       // Refresh token
+  //       final UserRepository userRepo =
+  //           UserRepository(apiBaseHelper: this, salonId: '', userId: '');
+  //       await userRepo.refreshToken().then(
+  //             (Either<ApiException, String> value) => value.fold(
+  //               (ApiException l) {
+  //                 logger.e('Error refreshing token: ${l.message}');
+  //                 throw UnauthorizedException(
+  //                   message: l.message,
+  //                 );
+  //               },
+  //               (String r) async {
+  //                 logger.i('Token refreshed successfully: $r');
+  //                 // Update the token
+  //                 await appServices.refreshToken(token: r);
+  //
+  //                 // Retry the request
+  //                 await _dio.request(
+  //                   dioException.requestOptions.path,
+  //                   data: dioException.requestOptions.data,
+  //                   queryParameters:
+  //                       dioException.requestOptions.queryParameters,
+  //                   options: Options(
+  //                     method: dioException.requestOptions.method,
+  //                     responseType: ResponseType.json,
+  //                   ),
+  //                 );
+  //               },
+  //             ),
+  //           );
+  //     }
+  //   }
+  // }
 
   /// Throw an exception
   /// - [dioException] is the DioException that was thrown.
@@ -321,7 +416,7 @@ class ApiBaseHelper {
       stackTrace: stackTrace,
     );
     logger.e(
-      'Type: ${dioException.type} \nMessage: ${dioException.message}\nstatusMessage: ${dioException.response?.statusMessage}\n${dioException.response}',
+      'Type: ${dioException.type} \nCode: ${dioException.response?.statusCode}\nMessage: ${dioException.message}\nstatusMessage: ${dioException.response?.statusMessage}\n${dioException.response}',
       error: dioException,
       stackTrace: stackTrace,
     );
@@ -345,6 +440,9 @@ class ApiBaseHelper {
           endTimestamp: DateTime.now(),
           status: const SpanStatus.internalError(),
         );
+        // Try to refresh the token
+        // await _refreshToken(dioException: dioException);
+
         throw NoInternetConnection(
           message: LocaleKeys.there_is_no_internet_connection.tr(),
         );
@@ -364,6 +462,10 @@ class ApiBaseHelper {
               endTimestamp: DateTime.now(),
               status: const SpanStatus.unauthenticated(),
             );
+
+            // Try to refresh the token
+            // await _refreshToken(dioException: dioException);
+
             throw UnauthorizedException(
               message: getErrorMessage(dioException),
             );

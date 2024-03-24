@@ -9,6 +9,7 @@ import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/base/api_base.dart';
 import 'package:salon_template/data/base/cache_base.dart';
 import 'package:salon_template/data/cache/app_settings_cache.dart';
+import 'package:salon_template/data/cache/auth_cache.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/extensions/string_extension.dart';
 import 'package:salon_template/data/models/app_services.dart';
@@ -17,6 +18,7 @@ import 'package:salon_template/data/models/auth_settings.dart';
 import 'package:salon_template/data/models/salon.dart';
 import 'package:salon_template/data/models/salon_settings.dart';
 import 'package:salon_template/data/models/user.dart';
+import 'package:salon_template/data/models/user_token.dart';
 import 'package:salon_template/data/repositories/error_handler/api_exceptions.dart';
 import 'package:salon_template/data/repositories/salon_repository.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
@@ -68,22 +70,20 @@ class _IntroViewState extends State<IntroView> {
       // );
       final CacheBase cacheBase = await CacheBase.getInstance();
 
-      AppSettingsCache appSettingsCache = AppSettingsCache(
-        cacheBase,
-      );
-      final AuthSettings? authSettings = appSettingsCache.getAuthSettings;
-      final String? activeToken = authSettings?.getActiveUser;
+      AuthCache authCache = const AuthCache();
+      AuthSettings? authSettings = await authCache.getAuthSettings;
+      final UserToken? activeToken = authSettings?.getActiveUser;
       logger.i('AuthSettings: $authSettings');
       logger.i('ActiveUser: $activeToken');
 
       if (authSettings != null) {
         if (!(activeToken?.isBlank ?? true)) {
           logger.i('Updating token...');
-          apiBaseHelper.updateToken(activeToken ?? '');
+          apiBaseHelper.updateToken(activeToken?.token ?? '');
 
           // Update AppSettingsCache with the active user id.
-          appSettingsCache =
-              appSettingsCache.copyWith(userId: activeToken ?? '');
+          // appSettingsCache =
+          //     appSettingsCache.copyWith(userId: activeToken?.token ?? '');
         } else {
           logger.i('AuthSettings: null');
         }
@@ -112,7 +112,69 @@ class _IntroViewState extends State<IntroView> {
           // Get user data & salon data
           userRepository.getCurrentUser().then(
                 (Either<ApiException, Map<String, dynamic>> value) => value
-                    .fold((ApiException l) => false, (Map<String, dynamic> r) {
+                    .fold(
+                        (ApiException l) async => userRepository
+                            .refreshToken()
+                            .then(
+                              (Either<ApiException, String> value) =>
+                                  value.fold(
+                                (ApiException l) async {
+                                  // Close old token
+                                  // Updating auth settings
+                                  final Map<String, UserToken> authUserData =
+                                      Map<String, UserToken>.from(
+                                    authSettings!.loggedUserData,
+                                  );
+                                  authUserData[user?.id ?? '1'] = UserToken(
+                                    token: user?.token ?? '',
+                                    isAbleToRefresh: false,
+                                  );
+                                  authSettings = authSettings?.copyWith(
+                                    activeUserId: user?.id,
+                                    loggedUserData: authUserData,
+                                  );
+                                  await authCache
+                                      .putAuthSettings(authSettings!);
+                                  return false;
+                                },
+                                (String r) async {
+                                  logger.i('Token refreshed successfully: $r');
+                                  // Update the token
+                                  apiBaseHelper.updateToken(r);
+
+                                  // Update the active user token
+                                  authSettings?.loggedUserData[
+                                          authSettings?.activeUserId ?? ''] =
+                                      activeToken.copyWith(token: r);
+
+                                  // Update the auth settings
+                                  await authCache
+                                      .putAuthSettings(authSettings!);
+
+                                  // Retry the request
+                                  return userRepository.getCurrentUser().then(
+                                        (
+                                          Either<ApiException,
+                                                  Map<String, dynamic>>
+                                              value,
+                                        ) =>
+                                            value.fold(
+                                          (ApiException l) {
+                                            logger.e(
+                                              'Error occurred while loading user data: ${l.message}',
+                                            );
+                                            return false;
+                                          },
+                                          (Map<String, dynamic> r) {
+                                            user = r['user'];
+                                            salon = r['salon'];
+                                            return true;
+                                          },
+                                        ),
+                                      );
+                                },
+                              ),
+                            ), (Map<String, dynamic> r) {
                   logger.i('User: $r\nSalon: $r');
                   user = r['user'];
                   salon = r['salon'];

@@ -16,6 +16,7 @@ import 'package:salon_template/data/models/salon.dart';
 import 'package:salon_template/data/models/salon_settings.dart';
 import 'package:salon_template/data/models/user.dart';
 import 'package:salon_template/data/models/user_preferences.dart';
+import 'package:salon_template/data/models/user_token.dart';
 import 'package:salon_template/data/repositories/error_handler/api_exceptions.dart';
 import 'package:salon_template/data/repositories/salon_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
@@ -51,8 +52,11 @@ class AppSettingsCubit extends Cubit<AppSettingsState> {
                 AuthSettings(
                   quickLoginUserId: user.id,
                   activeUserId: user.id,
-                  loggedUserData: <String, String>{
-                    user.id ?? '1': user.token ?? '1',
+                  loggedUserData: <String, UserToken>{
+                    // user.id: UserToken(
+                    //   token: user.token,
+                    //   isAbleToRefresh: true,
+                    // ),
                   },
                 ),
           ),
