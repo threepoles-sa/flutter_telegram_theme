@@ -62,7 +62,8 @@ class NewReservationCubit extends Cubit<NewReservationState> {
           ),
       _servicesRepository.getAllServicesPackages().then(
             (Either<ApiException, List<ServicesPackage>> value) => value.fold(
-              (ApiException l) => logger.e('Get services packages error: ${l.message}'),
+              (ApiException l) =>
+                  logger.e('Get services packages error: ${l.message}'),
               (List<ServicesPackage> r) => servicesPackages.addAll(r),
             ),
           ),

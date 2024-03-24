@@ -18,6 +18,7 @@ import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/extensions/color_x.dart';
 import 'package:salon_template/data/extensions/form_validator.dart';
 import 'package:salon_template/data/extensions/string_extension.dart';
+import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/models/place_geometry.dart';
 import 'package:salon_template/data/models/request_status.dart';
 import 'package:salon_template/data/models/salon.dart';
@@ -69,8 +70,6 @@ class AccountInformationView extends StatelessWidget {
       text: isUserSpecialist ? user.email : salon.email,
     );
 
-    logger.i('PlaceGeometry: ${salon.placeGeometry}');
-
     final FocusNode phoneFocusNode = FocusNode();
     final FocusNode emailFocusNode = FocusNode();
     PlatformFile? pickedImage;
@@ -78,6 +77,10 @@ class AccountInformationView extends StatelessWidget {
     bool isPickedRegisterPhoto = false;
     const EdgeInsets itemPadding = EdgeInsets.symmetric(vertical: 8);
     final GlobalKey<FormState> formKey = GlobalKey<FormState>();
+    final AppServices appServices = GetIt.I.get<AppServices>();
+
+    bool isSubscriptionExpired() =>
+        !appServices.isSubscriptionActivated(context: context);
 
     return Container(
       decoration: kLinearGradientDecoration,
@@ -115,14 +118,14 @@ class AccountInformationView extends StatelessWidget {
                   previous.user != current.user,
               builder: (BuildContext context, AccountInformationState state) =>
                   PopScope(
-                canPop: false,
+                canPop: true,
                 onPopInvoked: (bool value) async {
                   if (salon != state.salon || user != state.user) {
                     onFinished?.call(true);
                   } else {
                     onFinished?.call(false);
                   }
-                  appRouter.popForced();
+                  appRouter.maybePop();
                 },
                 child: Column(
                   children: <Widget>[
@@ -146,6 +149,9 @@ class AccountInformationView extends StatelessWidget {
                                 ) =>
                                     GestureDetector(
                                   onTap: () async {
+                                    if (isSubscriptionExpired()) {
+                                      return;
+                                    }
                                     try {
                                       // Pick a single file
                                       FilePickerResult? result =
@@ -474,6 +480,9 @@ class AccountInformationView extends StatelessWidget {
                                   ) =>
                                       GestureDetector(
                                     onTap: () async {
+                                      if (isSubscriptionExpired()) {
+                                        return;
+                                      }
                                       Map<String, dynamic>? result;
 
                                       PlaceGeometry placeGeometry =
@@ -1193,6 +1202,9 @@ class AccountInformationView extends StatelessWidget {
                             isEnabled: state.requestStatus.isReady,
                             onLoadingText: LocaleKeys.saving_changes.tr(),
                             onPressed: () async {
+                              if (isSubscriptionExpired()) {
+                                return;
+                              }
                               if (formKey.currentState!.validate()) {
                                 if (isUserSpecialist) {
                                   // Update user data

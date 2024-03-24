@@ -86,6 +86,9 @@ class _ReservationManagementViewState extends State<ReservationManagementView> {
     final ScrollController scrollController = ScrollController();
     final EasyRefreshController easyRefreshController = EasyRefreshController();
 
+    bool isSubscriptionExpired() =>
+        !appServices.isSubscriptionActivated(context: context);
+
     return Container(
       decoration: kLinearGradientDecoration,
       child: Scaffold(
@@ -142,6 +145,9 @@ class _ReservationManagementViewState extends State<ReservationManagementView> {
                         isEnabled: state.filterData.sortBy != null,
                         margin: filterBoxMargin,
                         onTap: () {
+                          if (isSubscriptionExpired()) {
+                            return;
+                          }
                           SortBy? sortBy = state.filterData.sortBy;
 
                           CustomBottomSheet.show(
@@ -310,6 +316,9 @@ class _ReservationManagementViewState extends State<ReservationManagementView> {
                         isEnabled: state.filterData.statuses.isNotEmpty,
                         margin: filterBoxMargin,
                         onTap: () {
+                          if (isSubscriptionExpired()) {
+                            return;
+                          }
                           List<ElementStatus> reservationStatus =
                               state.filterData.statuses.toList();
 
@@ -493,6 +502,9 @@ class _ReservationManagementViewState extends State<ReservationManagementView> {
                         isEnabled: state.filterData.startDate != null,
                         margin: filterBoxMargin,
                         onTap: () {
+                          if (isSubscriptionExpired()) {
+                            return;
+                          }
                           PickerDateRange? dateRange = PickerDateRange(
                             state.filterData.startDate,
                             state.filterData.endDate,
@@ -971,6 +983,9 @@ class _ReservationManagementViewState extends State<ReservationManagementView> {
                           isEnabled: state.filterData.specialistsIds.isNotEmpty,
                           margin: filterBoxMargin,
                           onTap: () {
+                            if (isSubscriptionExpired()) {
+                              return;
+                            }
                             List<String> selectedSpecialistsIds =
                                 state.filterData.specialistsIds.toList();
 
@@ -1115,6 +1130,9 @@ class _ReservationManagementViewState extends State<ReservationManagementView> {
                             state.filterData.servicesPackageIds.isNotEmpty,
                         margin: filterBoxMargin,
                         onTap: () async {
+                          if (isSubscriptionExpired()) {
+                            return;
+                          }
                           String searchQuery = '';
                           final List<String> selectedService =
                               state.filterData.servicesIds.toList();

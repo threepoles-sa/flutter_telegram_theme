@@ -213,7 +213,7 @@ class Salon {
           : SubscriptionRecord(
               id: '0',
               subscriptionType: 'free',
-              isActive: false,
+              isActive: true,
               startDate: DateTime.now().subtract(const Duration(days: 7)),
               endDate: DateTime.now().add(const Duration(days: 7)),
               duration: 14,

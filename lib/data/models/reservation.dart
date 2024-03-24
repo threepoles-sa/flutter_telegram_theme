@@ -3,8 +3,6 @@ import 'dart:convert';
 import 'package:equatable/equatable.dart';
 import 'package:salon_template/data/models/service.dart';
 import 'package:salon_template/data/models/services_package.dart';
-import 'package:salon_template/global.dart';
-import 'package:salon_template/utilities/date_time_utils.dart';
 
 enum ReservationStatus {
   /// The reservation is still not completed or canceled.
@@ -119,13 +117,13 @@ class Reservation extends Equatable {
     required this.servicesPackage,
     required this.timeCreated,
     required this.paymentMethod,
-    this.specialistId,
-    this.closingCause,
     required this.totalPrice,
     required this.actualPrice,
     required this.discount,
     required this.tax,
     required this.createdBy,
+    this.specialistId,
+    this.closingCause,
     this.clientId,
     this.status = ReservationStatus.active,
   });

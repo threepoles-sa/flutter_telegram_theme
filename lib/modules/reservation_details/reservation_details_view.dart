@@ -3,12 +3,14 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:get_it/get_it.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/extensions/date_time_x.dart';
 import 'package:salon_template/data/extensions/num_x.dart';
 import 'package:salon_template/data/extensions/string_extension.dart';
 import 'package:salon_template/data/models/abstracts/abstract_service.dart';
+import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/models/client.dart';
 import 'package:salon_template/data/models/reservation.dart';
 import 'package:salon_template/data/models/service.dart';
@@ -45,6 +47,10 @@ class ReservationDetailsView extends StatelessWidget {
   Widget build(BuildContext context) {
     final TextTheme textTheme = context.textTheme;
     final String languageCode = context.languageCode;
+    final AppServices appServices = GetIt.I<AppServices>();
+
+    bool isSubscriptionExpired() =>
+        !appServices.isSubscriptionActivated(context: context);
 
     // badge variables
     Color badgeColor = kGreenColor;
@@ -123,11 +129,13 @@ class ReservationDetailsView extends StatelessWidget {
                     state.reservation.status.isActive
                         ? GestureDetector(
                             behavior: HitTestBehavior.opaque,
-                            onTap: () => context.appRouter.push(
-                              NewReservationRoute(
-                                reservation: state.reservation,
-                              ),
-                            ),
+                            onTap: () => isSubscriptionExpired()
+                                ? null
+                                : context.appRouter.push(
+                                    NewReservationRoute(
+                                      reservation: state.reservation,
+                                    ),
+                                  ),
                             child: RichText(
                               text: TextSpan(
                                 children: <InlineSpan>[

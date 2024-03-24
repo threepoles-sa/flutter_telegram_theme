@@ -16,7 +16,8 @@ class ListsState extends Equatable {
     this.isWorkingHoursCompleted = false,
   });
 
-  bool get isSalonSetupDone => isSpecialistsCompleted && isServicesCompleted && isWorkingHoursCompleted;
+  bool get isSalonSetupDone =>
+      isSpecialistsCompleted && isServicesCompleted && isWorkingHoursCompleted;
 
   ListsState copyWith({
     Salon? salon,
@@ -29,9 +30,11 @@ class ListsState extends Equatable {
       ListsState(
         salon: salon ?? this.salon,
         user: user ?? this.user,
-        isSpecialistsCompleted: isSpecialistsCompleted ?? this.isSpecialistsCompleted,
+        isSpecialistsCompleted:
+            isSpecialistsCompleted ?? this.isSpecialistsCompleted,
         isServicesCompleted: isServicesCompleted ?? this.isServicesCompleted,
-        isWorkingHoursCompleted: isWorkingHoursCompleted ?? this.isWorkingHoursCompleted,
+        isWorkingHoursCompleted:
+            isWorkingHoursCompleted ?? this.isWorkingHoursCompleted,
       );
 
   @override

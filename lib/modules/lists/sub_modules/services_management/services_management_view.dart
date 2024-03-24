@@ -113,6 +113,9 @@ class _ServicesManagementViewState extends State<ServicesManagementView>
     );
     bool isThereChanges = false;
 
+    bool isSubscriptionExpired() =>
+        !appServices.isSubscriptionActivated(context: context);
+
     TabBar tabBar(int index) => TabBar(
           isScrollable: false,
           controller: tabController,
@@ -363,15 +366,21 @@ class _ServicesManagementViewState extends State<ServicesManagementView>
                                                               onChanged: (
                                                                 bool value,
                                                               ) =>
-                                                                  context
-                                                                      .read<
-                                                                          ServicesManagementCubit>()
-                                                                      .setServiceStatus(
-                                                                        service,
-                                                                        value,
-                                                                      ),
+                                                                  isSubscriptionExpired()
+                                                                      ? null
+                                                                      : context
+                                                                          .read<
+                                                                              ServicesManagementCubit>()
+                                                                          .setServiceStatus(
+                                                                            service,
+                                                                            value,
+                                                                          ),
                                                             ),
                                                       onPress: () async {
+                                                        if (isSubscriptionExpired()) {
+                                                          return;
+                                                        }
+
                                                         if (!isUserSpecialist) {
                                                           await appRouter
                                                               .push<Service?>(
@@ -590,12 +599,17 @@ class _ServicesManagementViewState extends State<ServicesManagementView>
                                                                           bool
                                                                               value,
                                                                         ) =>
-                                                                            context.read<ServicesManagementCubit>().setServicePackageStatus(
-                                                                                  servicePackage,
-                                                                                  value,
-                                                                                ),
+                                                                            isSubscriptionExpired()
+                                                                                ? null
+                                                                                : context.read<ServicesManagementCubit>().setServicePackageStatus(
+                                                                                      servicePackage,
+                                                                                      value,
+                                                                                    ),
                                                                       ),
                                                             onPress: () {
+                                                              if (isSubscriptionExpired()) {
+                                                                return;
+                                                              }
                                                               if (!isUserSpecialist) {
                                                                 appRouter.push<
                                                                     ServicesPackage>(
@@ -665,34 +679,38 @@ class _ServicesManagementViewState extends State<ServicesManagementView>
                       ) {
                         final bool isServicesTab = state.tabIndex == 0;
                         return ElevatedButton(
-                          onPressed: () async => isServicesTab
-                              ? appRouter.push<Service?>(
-                                  ServiceEditingRoute(
-                                    onServiceCreated: (Service? service) {
-                                      if (service != null) {
-                                        isThereChanges = true;
-                                        context
-                                            .read<ServicesManagementCubit>()
-                                            .addNewService(service);
-                                        widget.onServicesChanged?.call();
-                                      }
-                                    },
-                                  ),
-                                ).then((Service? value) {})
-                              : appRouter.push<ServicesPackage?>(
-                                  ServicesPackageEditingRoute(
-                                    availableServices: state.selectedServices,
-                                    onPackageCreated: (ServicesPackage? value) {
-                                      if (value != null) {
-                                        isThereChanges = true;
-                                        context
-                                            .read<ServicesManagementCubit>()
-                                            .addNewServicePackage(value);
-                                        widget.onServicesChanged?.call();
-                                      }
-                                    },
-                                  ),
-                                ),
+                          onPressed: () async => isSubscriptionExpired()
+                              ? null
+                              : isServicesTab
+                                  ? appRouter.push<Service?>(
+                                      ServiceEditingRoute(
+                                        onServiceCreated: (Service? service) {
+                                          if (service != null) {
+                                            isThereChanges = true;
+                                            context
+                                                .read<ServicesManagementCubit>()
+                                                .addNewService(service);
+                                            widget.onServicesChanged?.call();
+                                          }
+                                        },
+                                      ),
+                                    ).then((Service? value) {})
+                                  : appRouter.push<ServicesPackage?>(
+                                      ServicesPackageEditingRoute(
+                                        availableServices:
+                                            state.selectedServices,
+                                        onPackageCreated:
+                                            (ServicesPackage? value) {
+                                          if (value != null) {
+                                            isThereChanges = true;
+                                            context
+                                                .read<ServicesManagementCubit>()
+                                                .addNewServicePackage(value);
+                                            widget.onServicesChanged?.call();
+                                          }
+                                        },
+                                      ),
+                                    ),
                           child: Padding(
                             padding: const EdgeInsets.symmetric(
                               horizontal: 12,

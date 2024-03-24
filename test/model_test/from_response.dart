@@ -4,7 +4,7 @@ import 'package:salon_template/data/models/user.dart';
 void main() {
   group('User model', () {
     test('fromAuthResponse should return valid User object for valid map', () {
-      final Map<String, dynamic> map = {
+      final Map<String, dynamic> map = <String, dynamic>{
         'id': '1',
         'role': 'admin',
         'status': 'active',
@@ -32,7 +32,7 @@ void main() {
     });
 
     test('fromAuthResponse should handle missing fields gracefully', () {
-      final Map<String, dynamic> map = {
+      final Map<String, dynamic> map = <String, dynamic>{
         'id': '1',
         'role': 'admin',
         'status': 'active',
@@ -56,9 +56,9 @@ void main() {
 
   group('User model', () {
     test('fromResponse should return valid User object for valid map', () {
-      final Map<String, dynamic> map = {
+      final Map<String, dynamic> map = <String, dynamic>{
         'id': '1',
-        'attributes': {
+        'attributes': <String, Object>{
           'role': 'admin',
           'status': 'active',
           'name': 'Test User',
@@ -68,7 +68,7 @@ void main() {
           'nationality': 'Testland',
           // 'ave_time': '30',
           'has_password': true,
-        }
+        },
       };
 
       final User user = User.fromResponse(map);
@@ -94,13 +94,13 @@ void main() {
     });
 
     test('fromResponse should handle missing fields gracefully', () {
-      final Map<String, dynamic> map = {
+      final Map<String, dynamic> map = <String, dynamic>{
         'id': '1',
-        'attributes': {
+        'attributes': <String, String>{
           'role': 'admin',
           'status': 'active',
           'name': 'Test User',
-        }
+        },
       };
 
       final User user = User.fromResponse(map);

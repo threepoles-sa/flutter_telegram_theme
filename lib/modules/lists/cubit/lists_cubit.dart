@@ -13,7 +13,7 @@ class ListsCubit extends Cubit<ListsState> {
           ListsState(
             user: user,
             salon: salon,
-            isSpecialistsCompleted: salon.specialists.length>1,
+            isSpecialistsCompleted: salon.specialists.length > 1,
             isServicesCompleted: salon.services.isNotEmpty,
             isWorkingHoursCompleted: salon.weekDays.isNotEmpty,
           ),

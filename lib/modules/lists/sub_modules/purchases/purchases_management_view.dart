@@ -49,6 +49,9 @@ class PurchasesManagementView extends StatelessWidget {
     final StackRouter appRouter = context.router;
     final EasyRefreshController easyRefreshController = EasyRefreshController();
 
+    bool isSubscriptionExpired() =>
+        !appServices.isSubscriptionActivated(context: context);
+
     return Container(
       decoration: kLinearGradientDecoration,
       child: Scaffold(
@@ -111,6 +114,9 @@ class PurchasesManagementView extends StatelessWidget {
                                 title: LocaleKeys.sort.tr(),
                                 margin: filterBoxMargin,
                                 onTap: () {
+                                  if (isSubscriptionExpired()) {
+                                    return;
+                                  }
                                   SortBy? sortBy = state.filterData.sortBy;
 
                                   CustomBottomSheet.show(
@@ -118,9 +124,11 @@ class PurchasesManagementView extends StatelessWidget {
                                     title: LocaleKeys.sort_by.tr(),
                                     height: 350,
                                     widget: StatefulBuilder(
-                                      builder:
-                                          (BuildContext setStateContext, setState) =>
-                                              Column(
+                                      builder: (
+                                        BuildContext setStateContext,
+                                        setState,
+                                      ) =>
+                                          Column(
                                         crossAxisAlignment:
                                             CrossAxisAlignment.start,
                                         children: <Widget>[
@@ -289,6 +297,9 @@ class PurchasesManagementView extends StatelessWidget {
                                 title: LocaleKeys.date.tr(),
                                 margin: filterBoxMargin,
                                 onTap: () {
+                                  if (isSubscriptionExpired()) {
+                                    return;
+                                  }
                                   PickerDateRange? dateRange = PickerDateRange(
                                     state.filterData.startDate,
                                     state.filterData.endDate,
@@ -315,9 +326,11 @@ class PurchasesManagementView extends StatelessWidget {
                                     title: LocaleKeys.date.tr(),
                                     height: 500,
                                     widget: StatefulBuilder(
-                                      builder:
-                                          (BuildContext setStateContext, setState) =>
-                                              Column(
+                                      builder: (
+                                        BuildContext setStateContext,
+                                        setState,
+                                      ) =>
+                                          Column(
                                         crossAxisAlignment:
                                             CrossAxisAlignment.center,
                                         children: <Widget>[
@@ -835,6 +848,9 @@ class PurchasesManagementView extends StatelessWidget {
                                     state.filterData.categories.isNotEmpty,
                                 margin: filterBoxMargin,
                                 onTap: () {
+                                  if (isSubscriptionExpired()) {
+                                    return;
+                                  }
                                   List<String> allCategories =
                                       AppStrings.purchaseCategories;
                                   List<String> selectedCategories =
@@ -975,6 +991,9 @@ class PurchasesManagementView extends StatelessWidget {
                                     state.filterData.specialistsIds.isNotEmpty,
                                 margin: filterBoxMargin,
                                 onTap: () {
+                                  if (isSubscriptionExpired()) {
+                                    return;
+                                  }
                                   List<String> selectedSpecialistsIds =
                                       state.filterData.specialistsIds.toList();
 
@@ -1116,6 +1135,9 @@ class PurchasesManagementView extends StatelessWidget {
                                 title: LocaleKeys.payment_method.tr(),
                                 margin: filterBoxMargin,
                                 onTap: () {
+                                  if (isSubscriptionExpired()) {
+                                    return;
+                                  }
                                   List<PaymentMethod> selectedPaymentMethods =
                                       state.filterData.paymentMethods.toList();
 
@@ -1643,15 +1665,18 @@ class PurchasesManagementView extends StatelessWidget {
                         ? Padding(
                             padding: const EdgeInsets.all(12),
                             child: ElevatedButton(
-                              onPressed: () async => appRouter
-                                  .push<Purchase?>(const NewPurchaseRoute())
-                                  .then(
-                                    (Purchase? value) => value != null
-                                        ? context
-                                            .read<PurchasesManagementCubit>()
-                                            .addNewPurchase(value)
-                                        : null,
-                                  ),
+                              onPressed: () async => isSubscriptionExpired()
+                                  ? null
+                                  : appRouter
+                                      .push<Purchase?>(const NewPurchaseRoute())
+                                      .then(
+                                        (Purchase? value) => value != null
+                                            ? context
+                                                .read<
+                                                    PurchasesManagementCubit>()
+                                                .addNewPurchase(value)
+                                            : null,
+                                      ),
                               child: Text(
                                 LocaleKeys.adding_purchase.tr(),
                                 style: textTheme.titleLarge?.copyWith(

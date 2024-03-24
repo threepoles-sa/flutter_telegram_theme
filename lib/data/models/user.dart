@@ -80,15 +80,15 @@ class User with _$User {
   }
 
   factory User.fromAuthResponse(Map<String, dynamic> map) => User(
-      id: map['id'].toString(),
-      role: UserRole.from(map['role']),
-      isActivated: map['status'] == 'active',
-      name: map['name'],
-      phoneNumber: map['phone'],
-      imgUrl: map['img'],
-      email: map['email'],
-      nationality: map['nationality'],
-      aveTime: int.tryParse(map['ave_time'] ?? '0') ?? 0,
-      hasPassword: map['has_password'] ?? false,
-    );
+        id: map['id'].toString(),
+        role: UserRole.from(map['role']),
+        isActivated: map['status'] == 'active',
+        name: map['name'],
+        phoneNumber: map['phone'],
+        imgUrl: map['img'],
+        email: map['email'],
+        nationality: map['nationality'],
+        aveTime: int.tryParse(map['ave_time'] ?? '0') ?? 0,
+        hasPassword: map['has_password'] ?? false,
+      );
 }

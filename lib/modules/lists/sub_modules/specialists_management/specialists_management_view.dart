@@ -16,7 +16,6 @@ import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/models/user.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
-import 'package:salon_template/global.dart';
 import 'package:salon_template/modules/lists/sub_modules/specialists_management/cubit/specialists_management_cubit.dart';
 import 'package:salon_template/routes/app_router.dart';
 import 'package:salon_template/widgets/CustomListTile.dart';
@@ -40,6 +39,9 @@ class SpecialistsManagementView extends StatelessWidget {
     final AppServices appServices = GetIt.I<AppServices>();
     final User currentUser = appServices.user!;
     final ScrollController scrollController = ScrollController();
+
+    bool isSubscriptionExpired() =>
+        !appServices.isSubscriptionActivated(context: context);
 
     return Container(
       decoration: kLinearGradientDecoration,
@@ -308,40 +310,39 @@ class SpecialistsManagementView extends StatelessWidget {
                                                       onChanged: (
                                                         bool? value,
                                                       ) =>
-                                                          context
-                                                              .read<
-                                                                  SpecialistsManagementCubit>()
-                                                              .setSpecialistActiveStatus(
-                                                                context:
-                                                                    context,
-                                                                index: index,
-                                                                isActive:
-                                                                    value ??
-                                                                        false,
-                                                              ),
+                                                          isSubscriptionExpired()
+                                                              ? null
+                                                              : context
+                                                                  .read<
+                                                                      SpecialistsManagementCubit>()
+                                                                  .setSpecialistActiveStatus(
+                                                                    context:
+                                                                        context,
+                                                                    index:
+                                                                        index,
+                                                                    isActive:
+                                                                        value ??
+                                                                            false,
+                                                                  ),
                                                     )
                                                   : null,
                                               onPress: () => appRouter
                                                   .push<User?>(
-                                                SpecialistDetailsRoute(
-                                                  specialist: specialist,
-                                                ),
-                                              )
+                                                    SpecialistDetailsRoute(
+                                                      specialist: specialist,
+                                                    ),
+                                                  )
                                                   .then(
-                                                (User? value) {
-                                                  logger.i(
-                                                    'SpecialistDetailsRoute value: $value',
-                                                  );
-                                                  value == null
-                                                      ? null
-                                                      : context
-                                                          .read<
-                                                              SpecialistsManagementCubit>()
-                                                          .updateSpecialist(
-                                                            value,
-                                                          );
-                                                },
-                                              ),
+                                                    (User? value) => value ==
+                                                            null
+                                                        ? null
+                                                        : context
+                                                            .read<
+                                                                SpecialistsManagementCubit>()
+                                                            .updateSpecialist(
+                                                              value,
+                                                            ),
+                                                  ),
                                             );
                                           }),
                                         ),
@@ -371,18 +372,20 @@ class SpecialistsManagementView extends StatelessWidget {
                   child: Padding(
                     padding: const EdgeInsets.all(16.0),
                     child: ElevatedButton(
-                      onPressed: () async => appRouter.push(
-                        SpecialistEditingRoute(
-                          onSpecialistAdded: (User? specialist) {
-                            if (specialist != null) {
-                              context
-                                  .read<SpecialistsManagementCubit>()
-                                  .addNewSpecialist(specialist);
-                            }
-                            onSpecialistAdded?.call();
-                          },
-                        ),
-                      ),
+                      onPressed: () async => isSubscriptionExpired()
+                          ? null
+                          : appRouter.push(
+                              SpecialistEditingRoute(
+                                onSpecialistAdded: (User? specialist) {
+                                  if (specialist != null) {
+                                    context
+                                        .read<SpecialistsManagementCubit>()
+                                        .addNewSpecialist(specialist);
+                                  }
+                                  onSpecialistAdded?.call();
+                                },
+                              ),
+                            ),
                       child: Text(
                         LocaleKeys.add_new_specialist.tr(),
                       ),

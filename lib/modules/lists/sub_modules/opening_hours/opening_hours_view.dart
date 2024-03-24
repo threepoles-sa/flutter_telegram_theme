@@ -23,7 +23,6 @@ import 'package:salon_template/data/models/week_day.dart';
 import 'package:salon_template/data/repositories/error_handler/api_exceptions.dart';
 import 'package:salon_template/data/repositories/salon_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
-import 'package:salon_template/global.dart';
 import 'package:salon_template/helper/datetime_helper.dart';
 import 'package:salon_template/modules/lists/sub_modules/opening_hours/cubit/opening_hours_cubit.dart';
 import 'package:salon_template/routes/app_router.dart';
@@ -61,12 +60,13 @@ class OpeningHoursView extends StatelessWidget {
       (int index) => GlobalKey(),
     );
 
+    bool isSubscriptionExpired() =>
+        !appServices.isSubscriptionActivated(context: context);
+
     return PopScope(
       canPop: true,
-      onPopInvoked: (bool value) async {
-        logger.i('returned value: $isOpeningHoursChanged');
-        await appRouter.maybePop<bool?>(isOpeningHoursChanged);
-      },
+      onPopInvoked: (bool value) async =>
+          appRouter.maybePop<bool?>(isOpeningHoursChanged),
       child: Container(
         decoration: kLinearGradientDecoration,
         child: Scaffold(
@@ -98,6 +98,9 @@ class OpeningHoursView extends StatelessWidget {
                           (BuildContext context, OpeningHoursState state) =>
                               GestureDetector(
                         onTap: () async {
+                          if (isSubscriptionExpired()) {
+                            return;
+                          }
                           Map<String, dynamic>? result;
 
                           PlaceGeometry placeGeometry = state.placeGeometry ??
@@ -553,18 +556,21 @@ class OpeningHoursView extends StatelessWidget {
                         isLoading: state.requestStatus.isLoading,
                         text: LocaleKeys.save_changes.tr(),
                         onLoadingText: LocaleKeys.saving_changes.tr(),
-                        onPressed: () async => context
-                            .read<OpeningHoursCubit>()
-                            .submitForm(context: context)
-                            .then(
-                              (Either<ApiException?, void> value) => value.fold(
-                                (ApiException? l) => null,
-                                (r) {
-                                  onWeekDaysChanged?.call(state.weekDays);
-                                  return isOpeningHoursChanged = true;
-                                },
-                              ),
-                            ),
+                        onPressed: () async => isSubscriptionExpired()
+                            ? null
+                            : context
+                                .read<OpeningHoursCubit>()
+                                .submitForm(context: context)
+                                .then(
+                                  (Either<ApiException?, void> value) =>
+                                      value.fold(
+                                    (ApiException? l) => null,
+                                    (r) {
+                                      onWeekDaysChanged?.call(state.weekDays);
+                                      return isOpeningHoursChanged = true;
+                                    },
+                                  ),
+                                ),
                       ),
                     ),
                   ),

@@ -1,9 +1,9 @@
-import 'package:auto_size_text/auto_size_text.dart';
 import 'package:dartz/dartz.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 import 'package:salon_template/constants/app_constants.dart';
+import 'package:salon_template/constants/app_strings.dart';
 import 'package:salon_template/data/base/api_base.dart';
 import 'package:salon_template/data/base/cache_base.dart';
 import 'package:salon_template/data/cache/app_settings_cache.dart';
@@ -20,7 +20,7 @@ import 'package:salon_template/data/repositories/salon_repository.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/global.dart';
-import 'package:salon_template/helper/snack_bar/app_snack_bar.dart';
+import 'package:salon_template/helper/custom_bottom_sheet.dart';
 import 'package:salon_template/services/one_signal_service.dart';
 
 /// This file contains the abstract class `AppServices` and its implementation `AppServicesImplementation`.
@@ -147,15 +147,6 @@ class AppServicesImplementation extends AppServices {
       apiBaseHelper: GetIt.I<ApiBaseHelper>(),
       salonId: '',
     );
-    //
-    // // Get user data & salon data
-    // await userRepository.getCurrentUser().then(
-    //       (Either<ApiException, Map<String, dynamic>> value) =>
-    //           value.fold((ApiException l) => null, (Map<String, dynamic> r) {
-    //         salon = r['salon'];
-    //         this.user = r['user'];
-    //       }),
-    //     );
 
     await Future.wait(<Future<bool>>[
       // Get user data & salon data
@@ -233,7 +224,6 @@ class AppServicesImplementation extends AppServices {
     GetIt.I<ApiBaseHelper>().removeToken();
 
     // TODO: Send logout request to server.
-
     logger.i('authSettings: $authSettings');
 
     // Clear user data
@@ -323,87 +313,89 @@ class AppServicesImplementation extends AppServices {
     //     (salon?.subscription?.isActive ?? false);
     final bool isSubscriptionActive = salon?.subscription?.isActive ?? false;
 
-    // Show subscription expired dialog
+    // Show subscription expired sheet
     if (!isSubscriptionActive && context != null) {
       final TextTheme textTheme = context.textTheme;
-      SnackbarController? snackBar;
 
-      snackBar = GetSnackBar(
-        context: context,
-        messageText: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      CustomBottomSheet.show(
+        context,
+        height: 350,
+        // title: ' ',
+        confirmText: LocaleKeys.contact_us.tr(),
+        // cancelText: LocaleKeys.close.tr(),
+        onConfirm: () {
+          Navigator.of(context).pop();
+        },
+        // onCancel: () {
+        //   Navigator.of(context).pop();
+        // },
+        widget: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
-            Expanded(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  // Title
-                  Flexible(
-                    child: AutoSizeText(
-                      LocaleKeys.the_subscription_has_been_expired.tr(),
-                      maxLines: 3,
-                      style: textTheme.headlineSmall?.copyWith(
-                        color: kBlackColor,
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                  ),
+            // Warning image.
+            const Spacer(),
+            Center(
+              child: Image.asset(
+                AppStrings.warningImage,
+                height: 100,
+                width: 100,
+              ),
+            ),
+            const Spacer(),
 
-                  // Description
-                  Flexible(
-                    child: AutoSizeText(
-                      LocaleKeys.please_contact_us_to_renew_your_subscription
-                          .tr(),
-                      maxLines: 3,
-                      style: textTheme.bodyLarge?.copyWith(
-                        color: kDarkWhiteColor500,
-                      ),
-                    ),
-                  ),
-                ],
+            // Title
+            Text(
+              LocaleKeys.the_subscription_has_been_expired.tr(),
+              maxLines: 3,
+              style: textTheme.headlineSmall?.copyWith(
+                color: kBlackColor,
+                fontWeight: FontWeight.w500,
               ),
             ),
 
-            // Completing data button
-            GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onTap: () {
-                snackBar?.close();
-              },
-              child: RichText(
-                text: TextSpan(
-                  children: <InlineSpan>[
-                    const WidgetSpan(
-                      child: Padding(
-                        padding: EdgeInsetsDirectional.only(end: 8),
-                        child: Icon(
-                          Icons.call_outlined,
-                          color: kPrimaryColor,
-                        ),
-                      ),
-                    ),
-                    TextSpan(
-                      text: LocaleKeys.contact_us.tr(),
-                      style: textTheme.titleLarge?.copyWith(
-                        color: kPrimaryColor,
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                  ],
-                ),
+            // Description
+            Text(
+              LocaleKeys.please_contact_us_to_renew_your_subscription.tr(),
+              maxLines: 3,
+              style: textTheme.bodyLarge?.copyWith(
+                color: kDarkWhiteColor500,
               ),
             ),
+            const Spacer(),
+
+            // Row(
+            //   children: <Widget>[
+            //     // Completing data button
+            //     Expanded(
+            //       child: ElevatedButton(
+            //         onPressed: () {
+            //           Navigator.of(context).pop();
+            //         },
+            //         child: Text(
+            //           LocaleKeys.contact_us.tr(),
+            //         ),
+            //       ),
+            //     ),
+            //     const SizedBox(width: 15),
+            //
+            //     // Close button
+            //     Expanded(
+            //       child: ElevatedButton(
+            //         style: kElevatedOutlinedButtonTheme,
+            //         onPressed: () {
+            //           Navigator.of(context).pop();
+            //         },
+            //         child: Text(
+            //           LocaleKeys.close.tr(),
+            //         ),
+            //       ),
+            //     ),
+            //   ],
+            // ),
           ],
         ),
-        snackPosition: SnackPosition.top,
-        backgroundColor: kWhiteColor100,
-        margin: const EdgeInsets.all(20),
-        padding: const EdgeInsets.all(16),
-        borderColor: kWhiteColor200,
-        borderRadius: 12,
-        duration: const Duration(seconds: 10),
-      ).show();
+      );
     }
     return isSubscriptionActive;
   }

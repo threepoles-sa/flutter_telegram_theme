@@ -57,6 +57,9 @@ class SpecialistDetailsView extends StatelessWidget {
 
     final AppServices appServices = GetIt.I<AppServices>();
 
+    bool isSubscriptionExpired() =>
+        !appServices.isSubscriptionActivated(context: context);
+
     return Container(
       decoration: kLinearGradientDecoration,
       child: Scaffold(
@@ -125,6 +128,9 @@ class SpecialistDetailsView extends StatelessWidget {
                                   trailing: Switch(
                                     value: state.specialist.role.isSupervisor,
                                     onChanged: (bool value) {
+                                      if (isSubscriptionExpired()) {
+                                        return;
+                                      }
                                       context
                                           .read<SpecialistDetailsCubit>()
                                           .changeSupervisorStatus(
@@ -167,6 +173,9 @@ class SpecialistDetailsView extends StatelessWidget {
                                       GestureDetector(
                                         behavior: HitTestBehavior.opaque,
                                         onTap: () async {
+                                          if (isSubscriptionExpired()) {
+                                            return;
+                                          }
                                           final User? updatedSpecialist =
                                               await context.appRouter
                                                   .push<User?>(
@@ -330,6 +339,9 @@ class SpecialistDetailsView extends StatelessWidget {
                                   GestureDetector(
                                     behavior: HitTestBehavior.opaque,
                                     onTap: () async {
+                                      if (isSubscriptionExpired()) {
+                                        return;
+                                      }
                                       final Contract? updatedSpecialist =
                                           await context.appRouter
                                               .push<Contract?>(
@@ -448,7 +460,11 @@ class SpecialistDetailsView extends StatelessWidget {
                                                 child: GestureDetector(
                                                   behavior:
                                                       HitTestBehavior.opaque,
-                                                  onTap: () {},
+                                                  onTap: () {
+                                                    if (isSubscriptionExpired()) {
+                                                      return;
+                                                    }
+                                                  },
                                                   child: DottedBorder(
                                                     borderType:
                                                         BorderType.RRect,
@@ -674,6 +690,9 @@ class SpecialistDetailsView extends StatelessWidget {
                                           trailing: GestureDetector(
                                             behavior: HitTestBehavior.opaque,
                                             onTap: () {
+                                              if (isSubscriptionExpired()) {
+                                                return;
+                                              }
                                               bool isLoading = false;
 
                                               /// Show confirmation bottom sheet before send request to API.
@@ -831,6 +850,9 @@ class SpecialistDetailsView extends StatelessWidget {
                                       child: GestureDetector(
                                         behavior: HitTestBehavior.opaque,
                                         onTap: () {
+                                          if (isSubscriptionExpired()) {
+                                            return;
+                                          }
                                           appRouter.push(
                                             NewIncentiveRoute(
                                               specialistId:
@@ -1146,6 +1168,9 @@ class SpecialistDetailsView extends StatelessWidget {
                                                 behavior:
                                                     HitTestBehavior.opaque,
                                                 onTap: () {
+                                                  if (isSubscriptionExpired()) {
+                                                    return;
+                                                  }
                                                   appRouter.push(
                                                     FinancialHistoryRoute(
                                                       specialistId:

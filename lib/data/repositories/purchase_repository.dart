@@ -43,7 +43,7 @@ class PurchasesRepository extends AbstractRepository {
           .post(
         endpoint: purchasesEndpoint,
         body: FormData.fromMap(<String, dynamic>{
-          'user_id': newPurchase.creatorId,
+          // 'user_id': newPurchase.creatorId,
           'date': newPurchase.boughtAt.toServerDateFormat,
           'status': 'done',
 
@@ -52,6 +52,7 @@ class PurchasesRepository extends AbstractRepository {
           'CardPaymentTotal': newPurchase.totalPriceCredit,
           'CashPaymentTotal': newPurchase.totalPriceCash,
           'supplier_id': newPurchase.supplier?.id,
+          'invoice_type': newPurchase.category,
         }),
       )
           .then(

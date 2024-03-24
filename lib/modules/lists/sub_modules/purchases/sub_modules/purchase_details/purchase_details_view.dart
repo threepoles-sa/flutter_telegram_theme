@@ -36,11 +36,15 @@ class PurchaseDetailsView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final TextTheme textTheme = context.textTheme;
-    final User currentUser = GetIt.I.get<AppServices>().user!;
+    final AppServices appServices = GetIt.I.get<AppServices>();
+    final User currentUser = appServices.user!;
     const EdgeInsetsGeometry rowPadding =
         EdgeInsets.symmetric(vertical: 8, horizontal: 12);
     const EdgeInsetsGeometry cardPadding = EdgeInsets.symmetric(vertical: 12);
     final String languageCode = context.languageCode;
+
+    bool isSubscriptionExpired() =>
+        !appServices.isSubscriptionActivated(context: context);
 
     return Container(
       decoration: kLinearGradientDecoration,
