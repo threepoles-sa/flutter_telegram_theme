@@ -42,9 +42,6 @@ abstract class AppServices {
   );
   UserPreferences userPreferences = const UserPreferences();
 
-  /// Initializes the application data.
-  Future<void> initializeAppData(bool isUserSpecialist);
-
   /// Updates the application settings with the provided new settings.
   /// This method also updates the settings in the cache.
   Future<void> updateAppSettings(AppSettings newAppSettings);
@@ -264,18 +261,6 @@ class AppServicesImplementation extends AppServices {
   }
 
   @override
-  Future<void> initializeAppData(bool isUserSpecialist) async {
-    /* Load specialist data */
-    if (isUserSpecialist) {
-      // currentSpecialist
-      //     .bindStream(SpecialistsRepository.instance.getCurrentSpecialist());
-      // currentSpecialist.listen((p0) {
-      //   log(p0.toString(), name: "Specialist Stream");
-      // });
-    }
-  }
-
-  @override
   Future<void> updateSpecialistsSetupStatus({
     bool isSpecialistsCompleted = true,
     bool permanently = false,
@@ -340,71 +325,74 @@ class AppServicesImplementation extends AppServices {
         // onCancel: () {
         //   Navigator.of(context).pop();
         // },
-        widget: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: <Widget>[
-            // Warning image.
-            const Spacer(),
-            Center(
-              child: Image.asset(
-                AppStrings.warningImage,
-                height: 100,
-                width: 100,
+        widget: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 34.0),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              // Warning image.
+              const Spacer(),
+              const Center(
+                child: Icon(
+                  Icons.error_outline,
+                  size: 80,
+                  color: kOrangeColor,
+                ),
               ),
-            ),
-            const Spacer(),
+              const Spacer(),
 
-            // Title
-            Text(
-              LocaleKeys.the_subscription_has_been_expired.tr(),
-              maxLines: 3,
-              style: textTheme.headlineSmall?.copyWith(
-                color: kBlackColor,
-                fontWeight: FontWeight.w500,
+              // Title
+              Text(
+                LocaleKeys.the_subscription_has_been_expired.tr(),
+                maxLines: 3,
+                style: textTheme.headlineSmall?.copyWith(
+                  color: kBlackColor,
+                  fontWeight: FontWeight.w500,
+                ),
               ),
-            ),
 
-            // Description
-            Text(
-              LocaleKeys.please_contact_us_to_renew_your_subscription.tr(),
-              maxLines: 3,
-              style: textTheme.bodyLarge?.copyWith(
-                color: kDarkWhiteColor500,
+              // Description
+              Text(
+                LocaleKeys.please_contact_us_to_renew_your_subscription.tr(),
+                maxLines: 3,
+                style: textTheme.bodyLarge?.copyWith(
+                  color: kDarkWhiteColor500,
+                ),
               ),
-            ),
-            const Spacer(),
+              const Spacer(),
 
-            // Row(
-            //   children: <Widget>[
-            //     // Completing data button
-            //     Expanded(
-            //       child: ElevatedButton(
-            //         onPressed: () {
-            //           Navigator.of(context).pop();
-            //         },
-            //         child: Text(
-            //           LocaleKeys.contact_us.tr(),
-            //         ),
-            //       ),
-            //     ),
-            //     const SizedBox(width: 15),
-            //
-            //     // Close button
-            //     Expanded(
-            //       child: ElevatedButton(
-            //         style: kElevatedOutlinedButtonTheme,
-            //         onPressed: () {
-            //           Navigator.of(context).pop();
-            //         },
-            //         child: Text(
-            //           LocaleKeys.close.tr(),
-            //         ),
-            //       ),
-            //     ),
-            //   ],
-            // ),
-          ],
+              // Row(
+              //   children: <Widget>[
+              //     // Completing data button
+              //     Expanded(
+              //       child: ElevatedButton(
+              //         onPressed: () {
+              //           Navigator.of(context).pop();
+              //         },
+              //         child: Text(
+              //           LocaleKeys.contact_us.tr(),
+              //         ),
+              //       ),
+              //     ),
+              //     const SizedBox(width: 15),
+              //
+              //     // Close button
+              //     Expanded(
+              //       child: ElevatedButton(
+              //         style: kElevatedOutlinedButtonTheme,
+              //         onPressed: () {
+              //           Navigator.of(context).pop();
+              //         },
+              //         child: Text(
+              //           LocaleKeys.close.tr(),
+              //         ),
+              //       ),
+              //     ),
+              //   ],
+              // ),
+            ],
+          ),
         ),
       );
     }
