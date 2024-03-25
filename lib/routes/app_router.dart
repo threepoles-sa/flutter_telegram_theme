@@ -48,6 +48,7 @@ import 'package:salon_template/routes/guards/auth_route_guard.dart';
 import 'package:salon_template/routes/guards/check_data_guard.dart';
 import 'package:salon_template/routes/guards/new_reservation_guard.dart';
 import 'package:salon_template/routes/guards/otp_guard.dart';
+import 'package:salon_template/routes/guards/subscription_guard.dart';
 import 'package:salon_template/widgets/place_picker_view.dart';
 
 part 'app_router.gr.dart';
@@ -124,12 +125,16 @@ class AppRouter extends _$AppRouter {
                       '${route.name}-${route.pathParams.get('id')}',
                   page: NewReservationRoute.page,
                   path: DeepLinks.newReservation,
-                  guards: <AutoRouteGuard>[NewReservationGuard()],
+                  guards: <AutoRouteGuard>[
+                    NewReservationGuard(),
+                    SubscriptionGuard()
+                  ],
                 ),
                 // Confirm Reservation
                 AutoRoute(
                   page: ReservationConfirmRoute.page,
                   path: DeepLinks.reservationConfirm,
+                  guards: <AutoRouteGuard>[SubscriptionGuard()],
                 ),
                 // Confirm Reservation
                 AutoRoute(
@@ -176,6 +181,7 @@ class AppRouter extends _$AppRouter {
                 AutoRoute(
                   page: NewPurchaseRoute.page,
                   path: DeepLinks.newPurchase,
+                  guards: <AutoRouteGuard>[SubscriptionGuard()],
                 ),
                 AutoRoute(
                   page: PurchaseDetailsRoute.page,
@@ -195,6 +201,7 @@ class AppRouter extends _$AppRouter {
                 AutoRoute(
                   page: SpecialistEditingRoute.page,
                   path: DeepLinks.specialistEditing,
+                  guards: <AutoRouteGuard>[SubscriptionGuard()],
                 ),
                 AutoRoute(
                   page: SpecialistDetailsRoute.page,
@@ -210,10 +217,12 @@ class AppRouter extends _$AppRouter {
                 AutoRoute(
                   page: NewContractRoute.page,
                   path: DeepLinks.newContract,
+                  guards: <AutoRouteGuard>[SubscriptionGuard()],
                 ),
                 AutoRoute(
                   page: NewIncentiveRoute.page,
                   path: DeepLinks.newIncentive,
+                  guards: <AutoRouteGuard>[SubscriptionGuard()],
                 ),
                 AutoRoute(
                   page: ServicesManagementRoute.page,
@@ -222,10 +231,12 @@ class AppRouter extends _$AppRouter {
                 AutoRoute(
                   page: ServiceEditingRoute.page,
                   path: DeepLinks.serviceEditing,
+                  guards: <AutoRouteGuard>[SubscriptionGuard()],
                 ),
                 AutoRoute(
                   page: ServicesPackageEditingRoute.page,
                   path: DeepLinks.servicesPackageEditing,
+                  guards: <AutoRouteGuard>[SubscriptionGuard()],
                 ),
                 AutoRoute(
                   page: OpeningHoursRoute.page,

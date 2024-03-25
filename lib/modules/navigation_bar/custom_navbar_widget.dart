@@ -64,7 +64,7 @@ class CustomSalonNavBarWidget extends StatelessWidget {
       onItemSelected: (int index) {
         if (index == currentIndex) {
           if (pageController.canPop()) {
-            appRouter.popTop();
+            appRouter.maybePopTop();
           }
         } else {
           _updateIndex(index);

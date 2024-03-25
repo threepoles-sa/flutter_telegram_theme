@@ -107,9 +107,14 @@ abstract class _$AppRouter extends RootStackRouter {
       );
     },
     NewPurchaseRoute.name: (routeData) {
-      return AutoRoutePage<Purchase?>(
+      final args = routeData.argsAs<NewPurchaseRouteArgs>(
+          orElse: () => const NewPurchaseRouteArgs());
+      return AutoRoutePage<dynamic>(
         routeData: routeData,
-        child: const NewPurchaseView(),
+        child: NewPurchaseView(
+          key: args.key,
+          onPurchaseAdded: args.onPurchaseAdded,
+        ),
       );
     },
     NewReservationRoute.name: (routeData) {
@@ -651,16 +656,40 @@ class NewIncentiveRouteArgs {
 
 /// generated route for
 /// [NewPurchaseView]
-class NewPurchaseRoute extends PageRouteInfo<void> {
-  const NewPurchaseRoute({List<PageRouteInfo>? children})
-      : super(
+class NewPurchaseRoute extends PageRouteInfo<NewPurchaseRouteArgs> {
+  NewPurchaseRoute({
+    Key? key,
+    dynamic Function(Purchase)? onPurchaseAdded,
+    List<PageRouteInfo>? children,
+  }) : super(
           NewPurchaseRoute.name,
+          args: NewPurchaseRouteArgs(
+            key: key,
+            onPurchaseAdded: onPurchaseAdded,
+          ),
           initialChildren: children,
         );
 
   static const String name = 'NewPurchaseRoute';
 
-  static const PageInfo<void> page = PageInfo<void>(name);
+  static const PageInfo<NewPurchaseRouteArgs> page =
+      PageInfo<NewPurchaseRouteArgs>(name);
+}
+
+class NewPurchaseRouteArgs {
+  const NewPurchaseRouteArgs({
+    this.key,
+    this.onPurchaseAdded,
+  });
+
+  final Key? key;
+
+  final dynamic Function(Purchase)? onPurchaseAdded;
+
+  @override
+  String toString() {
+    return 'NewPurchaseRouteArgs{key: $key, onPurchaseAdded: $onPurchaseAdded}';
+  }
 }
 
 /// generated route for
