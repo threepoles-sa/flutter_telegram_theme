@@ -35,6 +35,7 @@ class OtpCubit extends Cubit<OtpState> {
     required String otp,
     required UserRole userRole,
     required String phoneNumber,
+    Future<void> Function()? onSuccess,
   }) async {
     bool isOtpValid = false;
     OtpState otpSate = state.copyWith(
@@ -65,6 +66,7 @@ class OtpCubit extends Cubit<OtpState> {
                 ),
               );
               isOtpValid = true;
+              await onSuccess?.call();
               emit(otpSate.copyWith(requestStatus: RequestStatus.success));
             }),
           );
@@ -112,26 +114,28 @@ class OtpCubit extends Cubit<OtpState> {
 
   void startTimer() {
     timer = Timer.periodic(const Duration(seconds: 1), (Timer timer) {
-      if (timer.tick == 60) {
-        timer.cancel();
-        this.timer.cancel();
-        emit(
-          state.copyWith(
-            counterSec: 0,
-          ),
-        );
-      } else {
-        emit(
-          state.copyWith(
-            counterSec: 60 - timer.tick,
-          ),
-        );
+      if (!isClosed) {
+        if (timer.tick == 60) {
+          timer.cancel();
+          this.timer.cancel();
+          emit(
+            state.copyWith(
+              counterSec: 0,
+            ),
+          );
+        } else {
+          emit(
+            state.copyWith(
+              counterSec: 60 - timer.tick,
+            ),
+          );
+        }
       }
     });
   }
 
   @override
-  Future<void> close() {
+  Future<void> close() async {
     timer.cancel();
     return super.close();
   }

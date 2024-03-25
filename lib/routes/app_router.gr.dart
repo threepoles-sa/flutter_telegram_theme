@@ -147,6 +147,7 @@ abstract class _$AppRouter extends RootStackRouter {
           otp: args.otp,
           userRole: args.userRole,
           verificationPurpose: args.verificationPurpose,
+          onOtpValidated: args.onOtpValidated,
           key: args.key,
         ),
       );
@@ -766,6 +767,7 @@ class OtpRoute extends PageRouteInfo<OtpRouteArgs> {
     required String otp,
     required UserRole userRole,
     required VerificationPurpose verificationPurpose,
+    Future<void> Function()? onOtpValidated,
     Key? key,
     List<PageRouteInfo>? children,
   }) : super(
@@ -775,6 +777,7 @@ class OtpRoute extends PageRouteInfo<OtpRouteArgs> {
             otp: otp,
             userRole: userRole,
             verificationPurpose: verificationPurpose,
+            onOtpValidated: onOtpValidated,
             key: key,
           ),
           initialChildren: children,
@@ -791,6 +794,7 @@ class OtpRouteArgs {
     required this.otp,
     required this.userRole,
     required this.verificationPurpose,
+    this.onOtpValidated,
     this.key,
   });
 
@@ -802,11 +806,13 @@ class OtpRouteArgs {
 
   final VerificationPurpose verificationPurpose;
 
+  final Future<void> Function()? onOtpValidated;
+
   final Key? key;
 
   @override
   String toString() {
-    return 'OtpRouteArgs{phoneNumber: $phoneNumber, otp: $otp, userRole: $userRole, verificationPurpose: $verificationPurpose, key: $key}';
+    return 'OtpRouteArgs{phoneNumber: $phoneNumber, otp: $otp, userRole: $userRole, verificationPurpose: $verificationPurpose, onOtpValidated: $onOtpValidated, key: $key}';
   }
 }
 

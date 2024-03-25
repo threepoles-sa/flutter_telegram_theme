@@ -438,4 +438,24 @@ class SalonRepository extends AbstractRepository {
       );
     }
   }
+
+  /// Delete salon.
+  ///
+  Future<Either<ApiException, void>> deleteSalon() async {
+    try {
+      await apiBaseHelper.delete(
+        endpoint: '$salonsEndpoint/$salonId',
+      );
+      return const Right<ApiException, void>(null);
+    } on ApiException catch (error) {
+      return Left<ApiException, void>(error);
+    } catch (error) {
+      return Left<ApiException, void>(
+        UnknownException(
+          message: error.toString(),
+          url: '$salonsEndpoint/$salonId',
+        ),
+      );
+    }
+  }
 }

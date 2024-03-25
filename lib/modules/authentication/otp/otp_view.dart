@@ -21,7 +21,8 @@ enum VerificationPurpose {
   login,
   register,
   updatePassword,
-  switchAccount;
+  switchAccount,
+  deleteAccount;
 
   bool get isLogin => this == VerificationPurpose.login;
 
@@ -30,6 +31,8 @@ enum VerificationPurpose {
   bool get isUpdatePassword => this == VerificationPurpose.updatePassword;
 
   bool get isSwitchAccount => this == VerificationPurpose.switchAccount;
+
+  bool get isDeleteAccount => this == VerificationPurpose.deleteAccount;
 }
 
 @RoutePage<bool>()
@@ -46,11 +49,14 @@ class OtpView extends StatelessWidget {
 
   final TextEditingController otpController = TextEditingController();
 
+  final Future<void> Function()? onOtpValidated;
+
   OtpView({
     required this.phoneNumber,
     required this.otp,
     required this.userRole,
     required this.verificationPurpose,
+    this.onOtpValidated,
     super.key,
   });
 
@@ -59,11 +65,25 @@ class OtpView extends StatelessWidget {
           otp: otpController.text,
           userRole: userRole,
           phoneNumber: phoneNumber,
+          onSuccess: onOtpValidated,
         );
 
     if (isValidated) {
       // Navigate to the home page.
-      context.appRouter.replace(NavigationBarRoute());
+      // context.appRouter.replace(NavigationBarRoute());
+      switch (verificationPurpose) {
+        case VerificationPurpose.login:
+        case VerificationPurpose.register:
+        case VerificationPurpose.switchAccount:
+          context.appRouter.replace(NavigationBarRoute());
+          break;
+        case VerificationPurpose.updatePassword:
+          context.appRouter.replace(NavigationBarRoute());
+          break;
+        case VerificationPurpose.deleteAccount:
+          context.appRouter.replace(const LoginRoute());
+          break;
+      }
     } else {
       // Show error message.
       CustomSnackBar.error(
@@ -93,6 +113,15 @@ class OtpView extends StatelessWidget {
               ),
               otpCode: otp,
             );
+
+            // Send OTP code if otp is empty
+            if (otp.isEmpty) {
+              cubit.resendOtp(
+                userRole: userRole,
+                context: context,
+                phoneNumber: phoneNumber,
+              );
+            }
 
             // Start resend OTP timer
             cubit.startTimer();

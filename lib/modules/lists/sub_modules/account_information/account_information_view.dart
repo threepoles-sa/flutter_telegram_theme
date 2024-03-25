@@ -13,6 +13,7 @@ import 'package:get_it/get_it.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:salon_template/constants/app_constants.dart';
+import 'package:salon_template/constants/app_strings.dart';
 import 'package:salon_template/data/base/api_base.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/extensions/color_x.dart';
@@ -29,6 +30,7 @@ import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/global.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
 import 'package:salon_template/helper/custom_snack_bar.dart';
+import 'package:salon_template/modules/authentication/otp/otp_view.dart';
 import 'package:salon_template/modules/lists/sub_modules/account_information/cubit/account_information_cubit.dart';
 import 'package:salon_template/routes/app_router.dart';
 import 'package:salon_template/widgets/borderless_test_field/borderless_text_field.dart';
@@ -81,6 +83,11 @@ class AccountInformationView extends StatelessWidget {
 
     bool isSubscriptionExpired() =>
         !appServices.isSubscriptionActivated(context: context);
+    final SalonRepository salonRepository = SalonRepository(
+      apiBaseHelper: apiHelper,
+      userId: user.id,
+      salonId: salon.id,
+    );
 
     return Container(
       decoration: kLinearGradientDecoration,
@@ -90,11 +97,7 @@ class AccountInformationView extends StatelessWidget {
         ),
         body: BlocProvider<AccountInformationCubit>(
           create: (BuildContext context) => AccountInformationCubit(
-            SalonRepository(
-              apiBaseHelper: apiHelper,
-              userId: user.id,
-              salonId: salon.id,
-            ),
+            salonRepository,
             UserRepository(
               apiBaseHelper: apiHelper,
               userId: user.id,
@@ -1181,6 +1184,155 @@ class AccountInformationView extends StatelessWidget {
                                 ),
                               ),
                             ),
+                            if (!isUserSpecialist)
+                              // - Delete account button
+                              Padding(
+                                padding: itemPadding,
+                                child: Padding(
+                                  padding: itemPadding,
+                                  child: TextButton(
+                                    onPressed: () => CustomBottomSheet.show(
+                                      context,
+                                      height: 500,
+                                      widget: Column(
+                                        children: <Widget>[
+                                          Expanded(
+                                            child: Padding(
+                                              padding:
+                                                  const EdgeInsets.symmetric(
+                                                horizontal: 34,
+                                              ),
+                                              child: Column(
+                                                mainAxisSize: MainAxisSize.max,
+                                                mainAxisAlignment:
+                                                    MainAxisAlignment.center,
+                                                crossAxisAlignment:
+                                                    CrossAxisAlignment.start,
+                                                children: <Widget>[
+                                                  const Spacer(),
+
+                                                  // Warning image.
+                                                  Center(
+                                                    child: Image.asset(
+                                                      AppStrings
+                                                          .warningSignImage,
+                                                      width: 100,
+                                                      height: 100,
+                                                    ),
+                                                  ),
+                                                  const Spacer(),
+
+                                                  // Title
+                                                  Text(
+                                                    LocaleKeys
+                                                        .delete_account_confirmation_message
+                                                        .tr(),
+                                                    maxLines: 3,
+                                                    style: textTheme
+                                                        .headlineSmall
+                                                        ?.copyWith(
+                                                      color: kBlackColor,
+                                                      fontWeight:
+                                                          FontWeight.w500,
+                                                    ),
+                                                  ),
+                                                  kVerticalSpace,
+
+                                                  // Description
+                                                  Text(
+                                                    LocaleKeys
+                                                        .delete_account_message
+                                                        .tr(),
+                                                    // maxLines: 3,
+                                                    style: textTheme.bodyLarge
+                                                        ?.copyWith(
+                                                      color: kDarkWhiteColor500,
+                                                    ),
+                                                  ),
+                                                  const Spacer(),
+                                                ],
+                                              ),
+                                            ),
+                                          ),
+                                          Padding(
+                                            padding: const EdgeInsets.symmetric(
+                                                vertical: 8.0),
+                                            child: Row(
+                                              children: <Widget>[
+                                                // Completing data button
+                                                Expanded(
+                                                  child: ElevatedButton(
+                                                    style: appTheme
+                                                        .elevatedButtonTheme
+                                                        .style
+                                                        ?.copyWith(
+                                                      backgroundColor:
+                                                          MaterialStateProperty
+                                                              .all(
+                                                        kRedColor,
+                                                      ),
+                                                    ),
+                                                    onPressed: () {
+                                                      // Move to OTP screen
+                                                      appRouter.push(
+                                                        OtpRoute(
+                                                          phoneNumber:
+                                                              user.phoneNumber ??
+                                                                  '',
+                                                          otp: '',
+                                                          userRole: user.role,
+                                                          verificationPurpose:
+                                                              VerificationPurpose
+                                                                  .deleteAccount,
+                                                          onOtpValidated: () async =>
+                                                              salonRepository
+                                                                  .deleteSalon(),
+                                                        ),
+                                                      );
+                                                      Navigator.of(context)
+                                                          .maybePop();
+                                                    },
+                                                    child: Text(
+                                                      LocaleKeys.delete_account
+                                                          .tr(),
+                                                    ),
+                                                  ),
+                                                ),
+                                                const SizedBox(width: 15),
+
+                                                // Close button
+                                                Expanded(
+                                                  child: ElevatedButton(
+                                                    style:
+                                                        kElevatedOutlinedButtonTheme,
+                                                    onPressed: () =>
+                                                        Navigator.of(context)
+                                                            .pop(),
+                                                    child: Text(
+                                                      LocaleKeys.cancel.tr(),
+                                                    ),
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                    // Underline text
+                                    child: Text(
+                                      LocaleKeys.delete_account.tr(),
+                                      style: textTheme.titleMedium?.copyWith(
+                                        color: kRedColor,
+                                        fontWeight: FontWeight.w500,
+                                        decoration: TextDecoration.underline,
+                                        decorationColor: kRedColor,
+                                        height: 1.5,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ),
                           ],
                         ),
                       ),
