@@ -728,5 +728,6 @@
   "delete_account": "Delete account",
   "deleting_account": "Deleting account...",
   "delete_account_confirmation_message": "Are you sure you want to delete your account?",
-  "delete_account_message": "We wanted to inform you that your data and the data of registered specialists associated with your account stored on our platform will be deleted within the next thirty days according to our data retention policy. We understand the importance of your privacy and want to ensure that only relevant and necessary information is retained.\n\nIf you wish to retract the deletion process at any time, you can log back into the platform before the specified deadline to cancel the deletion process."
+  "delete_account_message": "Data will be kept for 30 days.\nAfter 30 days, your data will be permanently deleted.\n\nIf you want to recover data, you just have to log in to the account again.",
+  "deleted_data_includes": "The data includes all salon data, your account data, and also specialist data."
 }

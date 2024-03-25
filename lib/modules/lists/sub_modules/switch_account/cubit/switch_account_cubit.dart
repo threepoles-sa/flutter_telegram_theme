@@ -21,66 +21,39 @@ class SwitchAccountCubit extends Cubit<SwitchAccountState> {
     this._userRepository,
   ) : super(
           const SwitchAccountState(
-            users: <User>[
-              User(
-                name: 'Ahmed',
-                phoneNumber: '966123456789',
-                nationality: 'EG',
-              ),
-              User(
-                id: '2',
-                name: 'Mohammed',
-                phoneNumber: '966123456789',
-                nationality: 'SA',
-                hasPassword: true,
-              ),
-              User(
-                id: '3',
-                name: 'Ali',
-                phoneNumber: '966123456789',
-                nationality: 'SA',
-              ),
-              User(
-                id: '4',
-                name: 'Khalid',
-                nationality: 'JP',
-                phoneNumber: '966123456789',
-              ),
-              User(
-                id: '5',
-                name: 'Abdullah',
-                phoneNumber: '966123456789',
-              ),
-              User(
-                id: '6',
-                name: 'Nasser',
-                phoneNumber: '966123456789',
-              ),
-            ],
+            moduleStatus: RequestStatus.loading,
           ),
         );
 
   /// Get all users.
-  Future<void> getUsers({
-    required BuildContext context,
+  /// Return null if the process is successful, otherwise return the error message.
+  Future<String?> getUsers({
     String? expectedUserId,
   }) async {
     try {
-      await _userRepository.getUsers(onlySpecialists: false).then(
+      return await _userRepository.getUsers().then(
             (Either<ApiException, List<User>> value) =>
                 value.fold((ApiException l) {
-              emit(state.copyWith(requestStatus: RequestStatus.failure));
-              context.showErrorSnackBar(message: l.message);
+              emit(state.copyWith(moduleStatus: RequestStatus.failure));
+              return l.message;
             }, (List<User> result) {
               final List<User> users = result;
-              users.removeWhere((User user) => user.id == expectedUserId);
-              emit(state.copyWith(users: users));
+              if (expectedUserId != null) {
+                users.removeWhere((User user) => user.id == expectedUserId);
+              }
+              emit(
+                state.copyWith(
+                  users: users,
+                  moduleStatus: RequestStatus.success,
+                ),
+              );
+              return null;
             }),
           );
     } catch (e) {
-      context.showErrorSnackBar(message: LocaleKeys.error_happend.tr());
-
-      emit(state.copyWith(requestStatus: RequestStatus.failure));
+      emit(state.copyWith(moduleStatus: RequestStatus.failure));
+      logger.e(e);
+      return LocaleKeys.error_happend.tr();
     }
   }
 
@@ -137,11 +110,11 @@ class SwitchAccountCubit extends Cubit<SwitchAccountState> {
 
   /// If the phone number is valid, the button will be enabled, otherwise it will be disabled.
   void validatePhoneNumber(String phoneNumber) {
-    if (phoneNumber.length == 12) {
+    if (phoneNumber.length == 13) {
       emit(
         state.copyWith(
           requestStatus: RequestStatus.ready,
-          phoneNumber: phoneNumber.replaceFirst('966', '0'),
+          phoneNumber: phoneNumber,
         ),
       );
     } else {

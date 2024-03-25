@@ -731,5 +731,6 @@ abstract class  LocaleKeys {
   static const deleting_account = 'deleting_account';
   static const delete_account_confirmation_message = 'delete_account_confirmation_message';
   static const delete_account_message = 'delete_account_message';
+  static const deleted_data_includes = 'deleted_data_includes';
 
 }

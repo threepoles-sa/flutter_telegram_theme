@@ -65,16 +65,20 @@ class SwitchAccountView extends StatelessWidget {
             create: (_) {
               final SwitchAccountCubit cubit =
                   SwitchAccountCubit(userRepository);
-              // cubit.getUsers(
-              //   context: context,
-              //   expectedUserId: authSettings?.userId,
-              // );
+              cubit.getUsers().then(
+                    (String? value) => value != null
+                        ? CustomSnackBar.error(
+                            context,
+                            message: value,
+                          )
+                        : null,
+                  );
 
               return cubit;
             },
             child: BlocBuilder<SwitchAccountCubit, SwitchAccountState>(
               builder: (BuildContext context, SwitchAccountState state) => state
-                      .requestStatus.isLoading
+                      .moduleStatus.isLoading
                   ? GridView(
                       shrinkWrap: true,
                       physics: const NeverScrollableScrollPhysics(),

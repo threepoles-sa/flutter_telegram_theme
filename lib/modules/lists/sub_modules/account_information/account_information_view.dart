@@ -1193,7 +1193,7 @@ class AccountInformationView extends StatelessWidget {
                                   child: TextButton(
                                     onPressed: () => CustomBottomSheet.show(
                                       context,
-                                      height: 500,
+                                      height: 400,
                                       widget: Column(
                                         children: <Widget>[
                                           Expanded(
@@ -1249,6 +1249,23 @@ class AccountInformationView extends StatelessWidget {
                                                       color: kDarkWhiteColor500,
                                                     ),
                                                   ),
+
+                                                  // Data loss warning
+                                                  // Padding(
+                                                  //   padding: const EdgeInsets.only(
+                                                  //     top: 12.0,
+                                                  //   ),
+                                                  //   child: Text(
+                                                  //     LocaleKeys
+                                                  //         .deleted_data_includes
+                                                  //         .tr(),
+                                                  //     style: textTheme.bodyMedium
+                                                  //         ?.copyWith(
+                                                  //       color: kRedColor,
+                                                  //       fontWeight: FontWeight.w500,
+                                                  //     ),
+                                                  //   ),
+                                                  // ),
                                                   const Spacer(),
                                                 ],
                                               ),
@@ -1256,7 +1273,7 @@ class AccountInformationView extends StatelessWidget {
                                           ),
                                           Padding(
                                             padding: const EdgeInsets.symmetric(
-                                                vertical: 8.0),
+                                                vertical: 8.0,),
                                             child: Row(
                                               children: <Widget>[
                                                 // Completing data button

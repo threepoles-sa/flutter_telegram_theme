@@ -191,15 +191,14 @@ class UserRepository extends AbstractRepository {
   }) async {
     try {
       final List<User> users = <User>[];
-      final Map<String, dynamic> response = await apiBaseHelper.get(
-        usersEndpoint,
-        queryParameters: <String, dynamic>{
-          'salon_id': salonId,
-        },
-      ).then(
-        (Response<Map<String, dynamic>> value) =>
-            value.data ?? <String, dynamic>{},
-      );
+      final Map<String, dynamic> response = await apiBaseHelper
+          .get(
+            usersEndpoint,
+          )
+          .then(
+            (Response<Map<String, dynamic>> value) =>
+                value.data ?? <String, dynamic>{},
+          );
 
       if (response['data'] != null) {
         for (final Map<String, dynamic> item in response['data']) {
