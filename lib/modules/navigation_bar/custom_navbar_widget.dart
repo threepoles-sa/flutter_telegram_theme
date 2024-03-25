@@ -117,21 +117,21 @@ class CustomSalonNavBarWidget extends StatelessWidget {
         BottomNavyBarItem(
           icon: Stack(
             children: <Widget>[
-              CircleAvatar(
-                radius: 12,
-                backgroundColor: kWhiteColor100,
-                backgroundImage: (!user.role.isAdmin && user.imgUrl.isBlank) ||
-                        (user.role.isAdmin &&
-                            (appServices.salon?.imagePath.isBlank ?? false))
-                    ? user.role.isAdmin
-                        ? kSalonPlaceholder.image
-                        : kPersonPlaceholder.image
-                    : CachedNetworkImageProvider(
+              (!user.role.isAdmin && user.imgUrl.isBlank) ||
+                      (user.role.isAdmin &&
+                          (appServices.salon?.imagePath.isBlank ?? false))
+                  ? const Icon(
+                      Icons.person,
+                    )
+                  : CircleAvatar(
+                      radius: 12,
+                      backgroundColor: kWhiteColor100,
+                      backgroundImage: CachedNetworkImageProvider(
                         user.role.isAdmin
                             ? appServices.salon?.imagePath ?? ''
                             : user.imgUrl ?? '',
                       ),
-              ),
+                    ),
 
               // Tag for owner or supervisor
               if (user.role.isAdmin || user.role.isSupervisor)

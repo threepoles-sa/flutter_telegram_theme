@@ -64,26 +64,6 @@ class _NavigationBarViewState extends State<NavigationBarView> {
               ),
             );
           },
-          // transitionBuilder: (
-          //   BuildContext context,
-          //   Widget child,
-          //   Animation<double> animation,
-          // ) =>
-          //     SlideTransition(
-          //   transformHitTests: true,
-          //   position: Tween<Offset>(
-          //     // from left to right or right to left based on the current index
-          //     begin: Offset(
-          //       context.tabsRouter.activeIndex >
-          //               (context.tabsRouter.previousIndex ?? 0)
-          //           ? -1
-          //           : 1,
-          //       0,
-          //     ),
-          //     end: Offset.zero,
-          //   ).animate(animation),
-          //   child: child,
-          // ),
         ),
       );
 
