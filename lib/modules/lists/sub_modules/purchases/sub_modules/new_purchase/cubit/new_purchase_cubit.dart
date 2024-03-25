@@ -11,32 +11,48 @@ import 'package:salon_template/data/models/supplier.dart';
 import 'package:salon_template/data/models/user.dart';
 import 'package:salon_template/data/repositories/error_handler/api_exceptions.dart';
 import 'package:salon_template/data/repositories/purchase_repository.dart';
+import 'package:salon_template/data/repositories/user_repository.dart';
 
 part 'new_purchase_state.dart';
 
 class NewPurchaseCubit extends Cubit<NewPurchaseState> {
   final PurchasesRepository _purchasesRepository;
+  final UserRepository _userRepository;
 
-  NewPurchaseCubit(this._purchasesRepository)
-      : super(
-          const NewPurchaseState(
+  NewPurchaseCubit(
+    this._purchasesRepository,
+    this._userRepository, {
+    required User beneficiary,
+  }) : super(
+          NewPurchaseState(
             activeIndex: 0,
-            suppliers: <Supplier>[
-              Supplier(
-                name: 'ahmed',
-                phoneNumber: '966123456789',
-              ),
-              Supplier(
-                name: 'mohamed',
-                phoneNumber: '966111111111',
-              ),
-              Supplier(
-                name: 'ali',
-                phoneNumber: '966222222222',
-              ),
-            ],
+            moduleStatus: RequestStatus.loading,
+            beneficiaries: <User>[beneficiary],
           ),
         );
+
+  /// Retrieve the list of suppliers & users
+  Future<bool> initModule() =>
+      Future.wait(<Future<Either<ApiException, List<Object>>>>[
+        _purchasesRepository.getSuppliers(),
+        _userRepository.getUsers(),
+      ]).then((List<dynamic> value) {
+        final List<Supplier> suppliers = value[0] as List<Supplier>;
+        final List<User> users = value[1] as List<User>;
+
+        emit(
+          state.copyWith(
+            moduleStatus: RequestStatus.success,
+            suppliers: suppliers,
+            users: users,
+          ),
+        );
+
+        return true;
+      }).catchError((Object error) {
+        emit(state.copyWith(moduleStatus: RequestStatus.failure));
+        return false;
+      });
 
   void setActiveIndex(int index) => emit(state.copyWith(activeIndex: index));
 
@@ -79,7 +95,7 @@ class NewPurchaseCubit extends Cubit<NewPurchaseState> {
       );
 
   void onSelectUser(User user) {
-    final List<User> users = state.users.toList();
+    final List<User> users = state.beneficiaries.toList();
     if (users.contains(user)) {
       users.remove(user);
     } else {
@@ -148,7 +164,7 @@ class NewPurchaseCubit extends Cubit<NewPurchaseState> {
       discount: 0,
       totalPrice: state.cash + state.credit,
       actualPrice: state.cost,
-      beneficiariesIds: state.users.ids,
+      beneficiariesIds: state.beneficiaries.ids,
       isCanceled: false,
       category: state.purchaseCategory ?? '',
     );

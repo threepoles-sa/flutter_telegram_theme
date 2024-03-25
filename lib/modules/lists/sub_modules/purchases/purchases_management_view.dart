@@ -1475,19 +1475,19 @@ class PurchasesManagementView extends StatelessWidget {
                                                         ),
                                                         child: ElevatedButton(
                                                           onPressed: () async =>
-                                                              appRouter
-                                                                  .push<
-                                                                      Purchase?>(
-                                                                    const NewPurchaseRoute(),
-                                                                  )
-                                                                  .then(
-                                                                    (Purchase? value) => value !=
-                                                                            null
-                                                                        ? context
-                                                                            .read<PurchasesManagementCubit>()
-                                                                            .addNewPurchase(value)
-                                                                        : null,
-                                                                  ),
+                                                              appRouter.push(
+                                                            NewPurchaseRoute(
+                                                              onPurchaseAdded:
+                                                                  (Purchase
+                                                                      purchase,) {
+                                                                context
+                                                                    .read<
+                                                                        PurchasesManagementCubit>()
+                                                                    .addNewPurchase(
+                                                                        purchase,);
+                                                              },
+                                                            ),
+                                                          ),
                                                           child: Text(
                                                             LocaleKeys
                                                                 .adding_purchase
@@ -1667,16 +1667,13 @@ class PurchasesManagementView extends StatelessWidget {
                             child: ElevatedButton(
                               onPressed: () async => isSubscriptionExpired()
                                   ? null
-                                  : appRouter
-                                      .push<Purchase?>(const NewPurchaseRoute())
-                                      .then(
-                                        (Purchase? value) => value != null
-                                            ? context
-                                                .read<
-                                                    PurchasesManagementCubit>()
-                                                .addNewPurchase(value)
-                                            : null,
-                                      ),
+                                  : appRouter.push(NewPurchaseRoute(
+                                      onPurchaseAdded: (Purchase purchase) {
+                                        context
+                                            .read<PurchasesManagementCubit>()
+                                            .addNewPurchase(purchase);
+                                      },
+                                    ),),
                               child: Text(
                                 LocaleKeys.adding_purchase.tr(),
                                 style: textTheme.titleLarge?.copyWith(

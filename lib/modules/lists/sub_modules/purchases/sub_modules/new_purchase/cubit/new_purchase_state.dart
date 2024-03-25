@@ -5,9 +5,11 @@ class NewPurchaseState extends Equatable {
   final DateTime? purchasedDate;
   final int activeIndex;
   final RequestStatus requestStatus;
+  final RequestStatus moduleStatus;
   final Supplier? selectedSupplier;
   final String? invoiceNumber;
   final String? purchaseCategory;
+  final List<User> beneficiaries;
   final List<User> users;
   final List<Product> products;
   final List<Supplier> suppliers;
@@ -23,9 +25,11 @@ class NewPurchaseState extends Equatable {
     this.purchasedDate,
     this.activeIndex = 0,
     this.requestStatus = RequestStatus.initial,
+    this.moduleStatus = RequestStatus.initial,
     this.selectedSupplier,
     this.invoiceNumber,
     this.purchaseCategory,
+    this.beneficiaries = const <User>[],
     this.users = const <User>[],
     this.products = const <Product>[],
     this.suppliers = const <Supplier>[],
@@ -41,12 +45,14 @@ class NewPurchaseState extends Equatable {
     DateTime? purchasedDate,
     int? activeIndex,
     RequestStatus? requestStatus,
+    RequestStatus? moduleStatus,
     String? invoiceNumber,
     Supplier? selectedSupplier,
     bool clearInvoiceNumber = false,
     String? purchaseCategory,
     bool clearPurchaseCategory = false,
     List<User>? users,
+    List<User>? beneficiaries,
     List<Product>? products,
     List<Supplier>? suppliers,
     PaymentMethod? paymentMethod,
@@ -61,12 +67,14 @@ class NewPurchaseState extends Equatable {
         purchasedDate: purchasedDate ?? this.purchasedDate,
         activeIndex: activeIndex ?? this.activeIndex,
         requestStatus: requestStatus ?? this.requestStatus,
+        moduleStatus: moduleStatus ?? this.moduleStatus,
         selectedSupplier: selectedSupplier ?? this.selectedSupplier,
         invoiceNumber:
             clearInvoiceNumber ? null : invoiceNumber ?? this.invoiceNumber,
         purchaseCategory: clearPurchaseCategory
             ? null
             : purchaseCategory ?? this.purchaseCategory,
+        beneficiaries: beneficiaries ?? this.beneficiaries,
         users: users ?? this.users,
         products: products ?? this.products,
         suppliers: suppliers ?? this.suppliers,
@@ -84,9 +92,11 @@ class NewPurchaseState extends Equatable {
         purchasedDate,
         activeIndex,
         requestStatus,
+        moduleStatus,
         selectedSupplier,
         invoiceNumber,
         purchaseCategory,
+        beneficiaries,
         users,
         products,
         suppliers,

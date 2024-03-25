@@ -29,6 +29,7 @@ import 'package:salon_template/data/models/supplier.dart';
 import 'package:salon_template/data/models/user.dart';
 import 'package:salon_template/data/repositories/error_handler/api_exceptions.dart';
 import 'package:salon_template/data/repositories/purchase_repository.dart';
+import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/global.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
@@ -41,11 +42,12 @@ import 'package:salon_template/widgets/custom_auto_complete_text_field/custom_au
 import 'package:salon_template/widgets/indicator_button.dart';
 import 'package:salon_template/widgets/outline_radio_button.dart';
 import 'package:salon_template/widgets/product_card.dart';
-import 'package:salon_template/widgets/small_specialist_card.dart';
 
-@RoutePage<Purchase?>()
+@RoutePage()
 class NewPurchaseView extends StatelessWidget {
-  const NewPurchaseView({super.key});
+  final Function(Purchase)? onPurchaseAdded;
+
+  const NewPurchaseView({super.key, this.onPurchaseAdded});
 
   Widget getStepIndicator(bool isActive) => Container(
         decoration: BoxDecoration(
@@ -84,18 +86,7 @@ class NewPurchaseView extends StatelessWidget {
     );
     final bool isRtl = context.isRtl;
     const List<String> allPurchaseCategories = AppStrings.purchaseCategories;
-
-    const List<User> users = <User>[
-      User(name: 'User1', nationality: 'EG'),
-      User(
-        name: 'User2',
-        nationality: 'SA',
-      ),
-      User(
-        name: 'User11',
-      ),
-      User(name: 'User3'),
-    ];
+    final ApiBaseHelper apiBaseHelper = GetIt.I<ApiBaseHelper>();
 
     // Fields controllers.
     final TextEditingController supplierNameController =
@@ -440,13 +431,24 @@ class NewPurchaseView extends StatelessWidget {
           title: Text(LocaleKeys.adding_purchase.tr()),
         ),
         body: BlocProvider<NewPurchaseCubit>(
-          create: (BuildContext context) => NewPurchaseCubit(
-            PurchasesRepository(
-              userId: currentUser.id,
-              salonId: salon.id,
-              apiBaseHelper: GetIt.I<ApiBaseHelper>(),
-            ),
-          ),
+          create: (BuildContext context) {
+            final NewPurchaseCubit cubit = NewPurchaseCubit(
+              PurchasesRepository(
+                userId: currentUser.id,
+                salonId: salon.id,
+                apiBaseHelper: apiBaseHelper,
+              ),
+              UserRepository(
+                userId: currentUser.id,
+                salonId: salon.id,
+                apiBaseHelper: apiBaseHelper,
+              ),
+              beneficiary: currentUser,
+            );
+
+            cubit.initModule();
+            return cubit;
+          },
           child: Column(
             children: <Widget>[
               // 1. Step indicator.
@@ -1093,75 +1095,75 @@ class NewPurchaseView extends StatelessWidget {
                                     ),
 
                                     // Purchase for who title.
-                                    Padding(
-                                      padding: rowPadding.copyWith(
-                                        bottom: 16,
-                                      ),
-                                      child: RichText(
-                                        text: TextSpan(
-                                          text:
-                                              LocaleKeys.purchase_for_who.tr(),
-                                          style: textTheme.titleMedium,
-                                          children: const <InlineSpan>[
-                                            kMandatoryField,
-                                          ],
-                                        ),
-                                      ),
-                                    ),
+                                    // Padding(
+                                    //   padding: rowPadding.copyWith(
+                                    //     bottom: 16,
+                                    //   ),
+                                    //   child: RichText(
+                                    //     text: TextSpan(
+                                    //       text:
+                                    //           LocaleKeys.purchase_for_who.tr(),
+                                    //       style: textTheme.titleMedium,
+                                    //       children: const <InlineSpan>[
+                                    //         kMandatoryField,
+                                    //       ],
+                                    //     ),
+                                    //   ),
+                                    // ),
 
                                     // Users list.
-                                    SizedBox(
-                                      height: 110,
-                                      child: BlocBuilder<NewPurchaseCubit,
-                                          NewPurchaseState>(
-                                        buildWhen: (
-                                          NewPurchaseState previous,
-                                          NewPurchaseState current,
-                                        ) =>
-                                            previous.users != current.users,
-                                        builder: (
-                                          BuildContext context,
-                                          NewPurchaseState state,
-                                        ) =>
-                                            ListView(
-                                          padding: const EdgeInsets.symmetric(
-                                            horizontal: 16,
-                                          ),
-                                          scrollDirection: Axis.horizontal,
-                                          shrinkWrap: true,
-                                          children: <Widget>[
-                                            // Salon
-                                            SmallSpecialistCard(
-                                              specialist: salonOwner,
-                                              isSalon: true,
-                                              isSelected: state.users
-                                                  .contains(salonOwner),
-                                              onTap: () => context
-                                                  .read<NewPurchaseCubit>()
-                                                  .onSelectUser(
-                                                    salonOwner,
-                                                  ),
-                                            ),
-
-                                            ...users.map(
-                                              (User user) =>
-                                                  SmallSpecialistCard(
-                                                specialist: user,
-                                                isSelected:
-                                                    state.users.contains(
-                                                  user,
-                                                ),
-                                                onTap: () => context
-                                                    .read<NewPurchaseCubit>()
-                                                    .onSelectUser(
-                                                      user,
-                                                    ),
-                                              ),
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-                                    ),
+                                    // SizedBox(
+                                    //   height: 110,
+                                    //   child: BlocBuilder<NewPurchaseCubit,
+                                    //       NewPurchaseState>(
+                                    //     buildWhen: (
+                                    //       NewPurchaseState previous,
+                                    //       NewPurchaseState current,
+                                    //     ) =>
+                                    //         previous.users != current.users,
+                                    //     builder: (
+                                    //       BuildContext context,
+                                    //       NewPurchaseState state,
+                                    //     ) =>
+                                    //         ListView(
+                                    //       padding: const EdgeInsets.symmetric(
+                                    //         horizontal: 16,
+                                    //       ),
+                                    //       scrollDirection: Axis.horizontal,
+                                    //       shrinkWrap: true,
+                                    //       children: <Widget>[
+                                    //         // Salon
+                                    //         SmallSpecialistCard(
+                                    //           specialist: salonOwner,
+                                    //           isSalon: true,
+                                    //           isSelected: state.users
+                                    //               .contains(salonOwner),
+                                    //           onTap: () => context
+                                    //               .read<NewPurchaseCubit>()
+                                    //               .onSelectUser(
+                                    //                 salonOwner,
+                                    //               ),
+                                    //         ),
+                                    //
+                                    //         ...users.map(
+                                    //           (User user) =>
+                                    //               SmallSpecialistCard(
+                                    //             specialist: user,
+                                    //             isSelected:
+                                    //                 state.users.contains(
+                                    //               user,
+                                    //             ),
+                                    //             onTap: () => context
+                                    //                 .read<NewPurchaseCubit>()
+                                    //                 .onSelectUser(
+                                    //                   user,
+                                    //                 ),
+                                    //           ),
+                                    //         ),
+                                    //       ],
+                                    //     ),
+                                    //   ),
+                                    // ),
                                   ],
                                 ),
                               ),
@@ -1213,7 +1215,7 @@ class NewPurchaseView extends StatelessWidget {
                                         isFormValid = false;
                                       } else if (state.purchaseCategory ==
                                               null ||
-                                          state.users.isEmpty) {
+                                          state.beneficiaries.isEmpty) {
                                         // Don't showing the snackbar if the form is not valid.
                                         if (!isFormValid) return;
 
@@ -1977,6 +1979,8 @@ class NewPurchaseView extends StatelessWidget {
                                               message: l.message,
                                             ),
                                             (Purchase r) {
+                                              onPurchaseAdded?.call(r);
+
                                               CustomSnackBar.successful(
                                                 context,
                                                 message: LocaleKeys
