@@ -44,6 +44,18 @@ mixin _$AuthSettings {
   /// The user who active on the device.
   set activeUserId(String? value) => throw _privateConstructorUsedError;
 
+  /// Is switch user feature enabled on the device.
+  String? get activeSalonId => throw _privateConstructorUsedError;
+
+  /// Is switch user feature enabled on the device.
+  set activeSalonId(String? value) => throw _privateConstructorUsedError;
+
+  /// Is switch user feature enabled on the device.
+  bool get isSwitchUserEnable => throw _privateConstructorUsedError;
+
+  /// Is switch user feature enabled on the device.
+  set isSwitchUserEnable(bool value) => throw _privateConstructorUsedError;
+
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
   @JsonKey(ignore: true)
   $AuthSettingsCopyWith<AuthSettings> get copyWith =>
@@ -59,7 +71,9 @@ abstract class $AuthSettingsCopyWith<$Res> {
   $Res call(
       {Map<String, UserToken> loggedUserData,
       String? quickLoginUserId,
-      String? activeUserId});
+      String? activeUserId,
+      String? activeSalonId,
+      bool isSwitchUserEnable});
 }
 
 /// @nodoc
@@ -78,6 +92,8 @@ class _$AuthSettingsCopyWithImpl<$Res, $Val extends AuthSettings>
     Object? loggedUserData = null,
     Object? quickLoginUserId = freezed,
     Object? activeUserId = freezed,
+    Object? activeSalonId = freezed,
+    Object? isSwitchUserEnable = null,
   }) {
     return _then(_value.copyWith(
       loggedUserData: null == loggedUserData
@@ -92,6 +108,14 @@ class _$AuthSettingsCopyWithImpl<$Res, $Val extends AuthSettings>
           ? _value.activeUserId
           : activeUserId // ignore: cast_nullable_to_non_nullable
               as String?,
+      activeSalonId: freezed == activeSalonId
+          ? _value.activeSalonId
+          : activeSalonId // ignore: cast_nullable_to_non_nullable
+              as String?,
+      isSwitchUserEnable: null == isSwitchUserEnable
+          ? _value.isSwitchUserEnable
+          : isSwitchUserEnable // ignore: cast_nullable_to_non_nullable
+              as bool,
     ) as $Val);
   }
 }
@@ -107,7 +131,9 @@ abstract class _$$AuthSettingsImplCopyWith<$Res>
   $Res call(
       {Map<String, UserToken> loggedUserData,
       String? quickLoginUserId,
-      String? activeUserId});
+      String? activeUserId,
+      String? activeSalonId,
+      bool isSwitchUserEnable});
 }
 
 /// @nodoc
@@ -124,6 +150,8 @@ class __$$AuthSettingsImplCopyWithImpl<$Res>
     Object? loggedUserData = null,
     Object? quickLoginUserId = freezed,
     Object? activeUserId = freezed,
+    Object? activeSalonId = freezed,
+    Object? isSwitchUserEnable = null,
   }) {
     return _then(_$AuthSettingsImpl(
       loggedUserData: null == loggedUserData
@@ -138,6 +166,14 @@ class __$$AuthSettingsImplCopyWithImpl<$Res>
           ? _value.activeUserId
           : activeUserId // ignore: cast_nullable_to_non_nullable
               as String?,
+      activeSalonId: freezed == activeSalonId
+          ? _value.activeSalonId
+          : activeSalonId // ignore: cast_nullable_to_non_nullable
+              as String?,
+      isSwitchUserEnable: null == isSwitchUserEnable
+          ? _value.isSwitchUserEnable
+          : isSwitchUserEnable // ignore: cast_nullable_to_non_nullable
+              as bool,
     ));
   }
 }
@@ -148,7 +184,9 @@ class _$AuthSettingsImpl extends _AuthSettings {
   _$AuthSettingsImpl(
       {this.loggedUserData = const <String, UserToken>{},
       this.quickLoginUserId,
-      this.activeUserId})
+      this.activeUserId,
+      this.activeSalonId,
+      this.isSwitchUserEnable = false})
       : super._();
 
   factory _$AuthSettingsImpl.fromJson(Map<String, dynamic> json) =>
@@ -169,9 +207,18 @@ class _$AuthSettingsImpl extends _AuthSettings {
   @override
   String? activeUserId;
 
+  /// Is switch user feature enabled on the device.
+  @override
+  String? activeSalonId;
+
+  /// Is switch user feature enabled on the device.
+  @override
+  @JsonKey()
+  bool isSwitchUserEnable;
+
   @override
   String toString() {
-    return 'AuthSettings(loggedUserData: $loggedUserData, quickLoginUserId: $quickLoginUserId, activeUserId: $activeUserId)';
+    return 'AuthSettings(loggedUserData: $loggedUserData, quickLoginUserId: $quickLoginUserId, activeUserId: $activeUserId, activeSalonId: $activeSalonId, isSwitchUserEnable: $isSwitchUserEnable)';
   }
 
   @JsonKey(ignore: true)
@@ -192,7 +239,9 @@ abstract class _AuthSettings extends AuthSettings {
   factory _AuthSettings(
       {Map<String, UserToken> loggedUserData,
       String? quickLoginUserId,
-      String? activeUserId}) = _$AuthSettingsImpl;
+      String? activeUserId,
+      String? activeSalonId,
+      bool isSwitchUserEnable}) = _$AuthSettingsImpl;
   _AuthSettings._() : super._();
 
   factory _AuthSettings.fromJson(Map<String, dynamic> json) =
@@ -223,6 +272,20 @@ abstract class _AuthSettings extends AuthSettings {
 
   /// The user who active on the device.
   set activeUserId(String? value);
+  @override
+
+  /// Is switch user feature enabled on the device.
+  String? get activeSalonId;
+
+  /// Is switch user feature enabled on the device.
+  set activeSalonId(String? value);
+  @override
+
+  /// Is switch user feature enabled on the device.
+  bool get isSwitchUserEnable;
+
+  /// Is switch user feature enabled on the device.
+  set isSwitchUserEnable(bool value);
   @override
   @JsonKey(ignore: true)
   _$$AuthSettingsImplCopyWith<_$AuthSettingsImpl> get copyWith =>

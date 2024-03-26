@@ -82,6 +82,8 @@ class AuthHelper {
                         final bool isAuthorized =
                             await biometricAuthHelper.isAuthorizedToLogin();
                         if (isAuthorized) {
+                          // TODO: Send the user's fingerprint to the server to verify the user's identity.
+
                           // Close the bottom sheet
                           await appRouter.maybePop();
 
@@ -264,6 +266,7 @@ class AuthHelper {
                             );
                           } else {
                             // Verify password and switch account
+                            // TODO: Send the user's password to the server to verify the user's identity.
                             await onSubmitForm.call(
                               passwordController.text,
                             );

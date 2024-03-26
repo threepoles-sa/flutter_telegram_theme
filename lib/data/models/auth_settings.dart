@@ -20,6 +20,12 @@ class AuthSettings with _$AuthSettings {
 
     /// The user who active on the device.
     String? activeUserId,
+
+    /// Is switch user feature enabled on the device.
+    String? activeSalonId,
+
+    /// Is switch user feature enabled on the device.
+    @Default(false) bool isSwitchUserEnable,
   }) = _AuthSettings;
 
   AuthSettings._();
@@ -32,6 +38,6 @@ class AuthSettings with _$AuthSettings {
   bool get isQuickLoginEnable =>
       !quickLoginUserId.isBlank && quickLoginUserId == activeUserId;
 
-  /// Return the user token of the active user.
+  /// Returns the user token of the active user.
   UserToken? get getActiveUser => loggedUserData[activeUserId];
 }

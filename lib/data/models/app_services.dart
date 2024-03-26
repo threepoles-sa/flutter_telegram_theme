@@ -3,7 +3,6 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 import 'package:salon_template/constants/app_constants.dart';
-import 'package:salon_template/constants/app_strings.dart';
 import 'package:salon_template/data/base/api_base.dart';
 import 'package:salon_template/data/base/cache_base.dart';
 import 'package:salon_template/data/cache/app_settings_cache.dart';
@@ -24,6 +23,7 @@ import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/global.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
 import 'package:salon_template/services/one_signal_service.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 /// This file contains the abstract class `AppServices` and its implementation `AppServicesImplementation`.
 /// `AppServices` defines the methods and properties required for managing the application services.
@@ -62,7 +62,9 @@ abstract class AppServices {
   Future<void> signIn({required User user});
 
   /// Signs out the current user.
-  Future<void> signOut();
+  /// If [isLogoutPermanently] is true, the user will be logged out permanently, the switch user feature will be disabled. Otherwise, the user will be logged out temporarily.
+  /// This method also updates the auth settings.
+  Future<void> signOut({bool isLogoutPermanently = false});
 
   /// Update specialists setup status.
   /// - [permanently] if true the status will be updated in the cache.
@@ -205,6 +207,7 @@ class AppServicesImplementation extends AppServices {
 
       final AuthSettings updatedAuthSettings = authSettings!.copyWith(
         activeUserId: this.user?.id,
+        activeSalonId: salon?.id,
         loggedUserData: authUserData,
       );
 
@@ -216,12 +219,15 @@ class AppServicesImplementation extends AppServices {
   }
 
   @override
-  Future<void> signOut() async {
+  Future<void> signOut({bool isLogoutPermanently = false}) async {
     // Update [authSettings]
     await updateAuthSettings(
       AuthSettings(
         quickLoginUserId: authSettings?.quickLoginUserId,
         loggedUserData: authSettings?.loggedUserData ?? <String, UserToken>{},
+        isSwitchUserEnable:
+            !isLogoutPermanently && (authSettings?.isSwitchUserEnable ?? false),
+        activeSalonId: isLogoutPermanently ? null : authSettings?.activeSalonId,
       ),
     );
 
@@ -236,7 +242,8 @@ class AppServicesImplementation extends AppServices {
 
     // Clear user data
     user = null;
-    salon = null;
+    // If logout permanently, clear salon data
+    isLogoutPermanently ? salon = null : null;
   }
 
   @override
@@ -320,6 +327,10 @@ class AppServicesImplementation extends AppServices {
         confirmText: LocaleKeys.contact_us.tr(),
         // cancelText: LocaleKeys.close.tr(),
         onConfirm: () {
+          launchUrl(
+            Uri.parse('https://wa.me/966542585793'),
+            mode: LaunchMode.externalApplication,
+          );
           Navigator.of(context).pop();
         },
         // onCancel: () {

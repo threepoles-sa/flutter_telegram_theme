@@ -560,7 +560,7 @@ class ListsView extends StatelessWidget {
                       children: <Widget>[
                         // 10.1- Contact us
                         getRowItem(
-                          onTap: () => launchUrl(
+                          onTap: () async => launchUrl(
                             Uri.parse('https://wa.me/966542585793'),
                             mode: LaunchMode.externalApplication,
                           ),
@@ -582,7 +582,7 @@ class ListsView extends StatelessWidget {
                         getRowItem(
                           onTap: () async => Future.wait(<Future<void>>[
                             appRouter.replace(const LoginRoute()),
-                            appServices.signOut(),
+                            appServices.signOut(isLogoutPermanently: false),
                           ]),
                           title: LocaleKeys.sign_out.tr(),
                           textStyle: titleStyle.copyWith(color: kRedColor),

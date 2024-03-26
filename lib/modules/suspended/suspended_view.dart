@@ -5,6 +5,7 @@ import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/constants/app_strings.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 @RoutePage()
 class SuspendedView extends StatelessWidget {
@@ -45,7 +46,10 @@ class SuspendedView extends StatelessWidget {
 
           // Contact button.
           ElevatedButton(
-            onPressed: () {},
+            onPressed: () async => launchUrl(
+              Uri.parse('https://wa.me/966542585793'),
+              mode: LaunchMode.externalApplication,
+            ),
             child: Text(
               LocaleKeys.contact_us.tr(),
             ),

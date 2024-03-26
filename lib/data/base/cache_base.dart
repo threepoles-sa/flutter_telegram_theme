@@ -75,17 +75,14 @@ final class CacheBase {
   Future<void> removeAllCacheData() async {
     /*
     * Except key:
-    * auth_settings
     * deviceIdKey
     * */
-    final String authSettings = getString('auth_settings');
     final String deviceId = getString(AppStrings.deviceIdKey);
 
     // Clear all key
     await _prefs?.clear();
 
     // Put back quick_login_settings and deviceIdKey
-    await putString('auth_settings', authSettings);
     await putString(AppStrings.deviceIdKey, deviceId);
   }
 }

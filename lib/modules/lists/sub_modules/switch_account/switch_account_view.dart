@@ -30,7 +30,7 @@ class SwitchAccountView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final TextTheme textTheme = context.textTheme;
-    final StackRouter appRouter = context.router;
+    final StackRouter appRouter = context.appRouter;
     final AppServices appServices = GetIt.I<AppServices>();
     const SizedBox verticalSpace = SizedBox(height: 10);
     const SizedBox horizontalSpace = SizedBox(width: 6);
@@ -58,6 +58,17 @@ class SwitchAccountView extends StatelessWidget {
           title: Text(
             LocaleKeys.switch_account.tr(),
           ),
+          actions: <Widget>[
+            // Logout button
+            // If the user is not logged in, the logout button will not be displayed.
+            if (appServices.user == null)
+              IconButton(
+                icon: const Icon(Icons.logout, color: kRedColor),
+                onPressed: () async {
+                  await appServices.signOut(isLogoutPermanently: true);
+                },
+              ),
+          ],
         ),
         body: Padding(
           padding: kScaffoldPadding,
@@ -198,6 +209,12 @@ class SwitchAccountView extends StatelessWidget {
                                         VerificationPurpose.switchAccount,
                                     phoneNumber: user.phoneNumber ?? '',
                                     otp: otpCode,
+                                    onOtpValidated: () async {
+                                      await GetIt.I<AppServices>()
+                                          .updateAuthSettings(
+                                        authSettings!.copyWith(),
+                                      );
+                                    },
                                   ),
                                 );
                               }

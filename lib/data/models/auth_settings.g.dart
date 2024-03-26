@@ -15,6 +15,8 @@ _$AuthSettingsImpl _$$AuthSettingsImplFromJson(Map<String, dynamic> json) =>
           const <String, UserToken>{},
       quickLoginUserId: json['quickLoginUserId'] as String?,
       activeUserId: json['activeUserId'] as String?,
+      activeSalonId: json['activeSalonId'] as String?,
+      isSwitchUserEnable: json['isSwitchUserEnable'] as bool? ?? false,
     );
 
 Map<String, dynamic> _$$AuthSettingsImplToJson(_$AuthSettingsImpl instance) =>
@@ -22,4 +24,6 @@ Map<String, dynamic> _$$AuthSettingsImplToJson(_$AuthSettingsImpl instance) =>
       'loggedUserData': instance.loggedUserData,
       'quickLoginUserId': instance.quickLoginUserId,
       'activeUserId': instance.activeUserId,
+      'activeSalonId': instance.activeSalonId,
+      'isSwitchUserEnable': instance.isSwitchUserEnable,
     };
