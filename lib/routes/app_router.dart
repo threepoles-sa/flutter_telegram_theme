@@ -127,7 +127,7 @@ class AppRouter extends _$AppRouter {
                   path: DeepLinks.newReservation,
                   guards: <AutoRouteGuard>[
                     NewReservationGuard(),
-                    SubscriptionGuard()
+                    SubscriptionGuard(),
                   ],
                 ),
                 // Confirm Reservation

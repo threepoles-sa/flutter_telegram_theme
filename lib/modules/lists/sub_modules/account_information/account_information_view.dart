@@ -1273,7 +1273,8 @@ class AccountInformationView extends StatelessWidget {
                                           ),
                                           Padding(
                                             padding: const EdgeInsets.symmetric(
-                                                vertical: 8.0,),
+                                              vertical: 8.0,
+                                            ),
                                             child: Row(
                                               children: <Widget>[
                                                 // Completing data button

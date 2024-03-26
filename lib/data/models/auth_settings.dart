@@ -12,8 +12,7 @@ class AuthSettings with _$AuthSettings {
     /// The user who logged in to the device.
     /// key: user id,
     /// value: is Map<String, dynamic> of user data => {token, lastUpdated}}
-    @Default(<String, UserToken>{})
-    Map<String, UserToken> loggedUserData,
+    @Default(<String, UserToken>{}) Map<String, UserToken> loggedUserData,
 
     /// The user who enabled the quick login feature on the device.
     String? quickLoginUserId,

@@ -756,7 +756,8 @@ class NewReservationView extends StatelessWidget {
                                                       color: kWhiteColor100,
                                                       borderRadius:
                                                           BorderRadius.circular(
-                                                              50),
+                                                        50,
+                                                      ),
                                                     ),
                                                     child: Text(
                                                       service.name,
@@ -778,7 +779,8 @@ class NewReservationView extends StatelessWidget {
                                                       color: kWhiteColor100,
                                                       borderRadius:
                                                           BorderRadius.circular(
-                                                              50),
+                                                        50,
+                                                      ),
                                                     ),
                                                     child: Text(
                                                       service.name,

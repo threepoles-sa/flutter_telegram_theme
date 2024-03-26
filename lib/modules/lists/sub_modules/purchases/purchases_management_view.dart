@@ -1477,14 +1477,16 @@ class PurchasesManagementView extends StatelessWidget {
                                                           onPressed: () async =>
                                                               appRouter.push(
                                                             NewPurchaseRoute(
-                                                              onPurchaseAdded:
-                                                                  (Purchase
-                                                                      purchase,) {
+                                                              onPurchaseAdded: (
+                                                                Purchase
+                                                                    purchase,
+                                                              ) {
                                                                 context
                                                                     .read<
                                                                         PurchasesManagementCubit>()
                                                                     .addNewPurchase(
-                                                                        purchase,);
+                                                                      purchase,
+                                                                    );
                                                               },
                                                             ),
                                                           ),
@@ -1667,13 +1669,15 @@ class PurchasesManagementView extends StatelessWidget {
                             child: ElevatedButton(
                               onPressed: () async => isSubscriptionExpired()
                                   ? null
-                                  : appRouter.push(NewPurchaseRoute(
-                                      onPurchaseAdded: (Purchase purchase) {
-                                        context
-                                            .read<PurchasesManagementCubit>()
-                                            .addNewPurchase(purchase);
-                                      },
-                                    ),),
+                                  : appRouter.push(
+                                      NewPurchaseRoute(
+                                        onPurchaseAdded: (Purchase purchase) {
+                                          context
+                                              .read<PurchasesManagementCubit>()
+                                              .addNewPurchase(purchase);
+                                        },
+                                      ),
+                                    ),
                               child: Text(
                                 LocaleKeys.adding_purchase.tr(),
                                 style: textTheme.titleLarge?.copyWith(

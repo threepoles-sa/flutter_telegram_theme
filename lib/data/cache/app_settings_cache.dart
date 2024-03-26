@@ -1,8 +1,5 @@
-import 'dart:convert';
-
 import 'package:salon_template/data/base/cache_base.dart';
 import 'package:salon_template/data/models/app_settings.dart';
-import 'package:salon_template/data/models/auth_settings.dart';
 import 'package:salon_template/data/models/user_preferences.dart';
 
 class AppSettingsCache {

@@ -13,8 +13,8 @@ class UserToken with _$UserToken {
 
   const UserToken._();
 
-  factory UserToken.fromJson(Map<String, dynamic> json) => _$UserTokenFromJson(json);
-
+  factory UserToken.fromJson(Map<String, dynamic> json) =>
+      _$UserTokenFromJson(json);
 
   /// Is data blank.
   bool get isBlank => token.isBlank;
