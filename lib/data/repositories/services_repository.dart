@@ -1,6 +1,9 @@
 import 'dart:convert';
 
+import 'package:get_it/get_it.dart';
+import 'package:salon_template/data/extensions/abstract_service_x.dart';
 import 'package:salon_template/data/models/abstracts/abstract_repository.dart';
+import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/models/service.dart';
 import 'package:salon_template/data/models/service_type.dart';
 import 'package:salon_template/data/models/services_package.dart';
@@ -141,6 +144,10 @@ class ServicesRepository extends AbstractRepository {
           services.add(Service.fromResponse(item));
         }
       }
+
+      // Sort the services based on the order count or the order.
+      services.customSort(GetIt.I<AppServices>().userPreferences);
+
       return Right<ApiException, List<Service>>(services);
     } on ApiException catch (error) {
       return Left<ApiException, List<Service>>(error);
@@ -178,6 +185,10 @@ class ServicesRepository extends AbstractRepository {
           services.add(ServicesPackage.fromResponse(item));
         }
       }
+
+      // Sort the services packages based on the order count or the order.
+      services.customSort(GetIt.I<AppServices>().userPreferences);
+
       return Right<ApiException, List<ServicesPackage>>(services);
     } on ApiException catch (error) {
       return Left<ApiException, List<ServicesPackage>>(error);

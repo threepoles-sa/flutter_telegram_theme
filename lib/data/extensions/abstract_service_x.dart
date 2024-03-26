@@ -1,0 +1,44 @@
+import 'package:salon_template/data/models/abstracts/abstract_service.dart';
+import 'package:salon_template/data/models/app_settings_enumerate.dart';
+import 'package:salon_template/data/models/user_preferences.dart';
+
+extension AbstractServiceListX on List<AbstractService> {
+  /// Sorting service based on most order.
+  /// If the [ServicesOrderOption] is [ServicesOrderOption.custom], sort the list based on the saved arrangement.
+  /// If the [ServicesOrderOption] is not [ServicesOrderOption.custom], sort the list based on the order count.
+  /// If the [ServicesOrderOption] is [ServicesOrderOption.mostSelling], sort the list in descending order of order count.
+  ///
+  void customSort(UserPreferences userPreferences) {
+    if (userPreferences.servicesOrderOption == ServicesOrderOption.custom) {
+      if (userPreferences.serviceOrder.isEmpty) {
+        // Sorting based on the salon services arrangement saved on the database
+        sort((AbstractService a, AbstractService b) => a.order - b.order);
+      } else {
+        // Sorting based on the saved arrangement in local storage
+        sort((AbstractService a, AbstractService b) {
+          final int aOrder = userPreferences.serviceOrder[a.id] ?? 0;
+          final int bOrder = userPreferences.serviceOrder[b.id] ?? 0;
+
+          return aOrder - bOrder;
+        });
+      }
+    } else {
+      // Create two separate lists to hold items with counter > 0 and counter <= 0
+      List<AbstractService> greaterThanZero = <AbstractService>[];
+      List<AbstractService> lessThanOrEqualZero = <AbstractService>[];
+
+      // Separate items based on counter value
+      for (AbstractService item in this) {
+        if (item.orderCount > 0) {
+          greaterThanZero.add(item);
+        } else {
+          lessThanOrEqualZero.add(item);
+        }
+      }
+
+      // Sort the list with counter > 0 in descending order of counter
+      greaterThanZero.sort((AbstractService a, AbstractService b) =>
+          b.orderCount.compareTo(a.orderCount));
+    }
+  }
+}

@@ -1,10 +1,12 @@
 import 'dart:convert';
 
+import 'package:get_it/get_it.dart';
 import 'package:salon_template/data/extensions/date_time_x.dart';
 import 'package:salon_template/data/extensions/response_x.dart';
 import 'package:salon_template/data/extensions/services_list_x.dart';
 import 'package:salon_template/data/extensions/services_packages_list_x.dart';
 import 'package:salon_template/data/models/abstracts/abstract_repository.dart';
+import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/models/client.dart';
 import 'package:salon_template/data/models/filter_data.dart';
 import 'package:salon_template/data/models/reservation.dart';
@@ -172,16 +174,45 @@ class ReservationRepository extends AbstractRepository {
     required List<String> servicesPackagesIds,
   }) async {
     try {
-      await apiBaseHelper.post(
-        endpoint: ordersAttach,
-        body: jsonEncode(
-          <String, dynamic>{
-            'order': reservationId,
-            'serviceIds': servicesIds,
-            'packageIds': servicesPackagesIds,
-          },
+      // Variables to update services & packages order count.
+      final AppServices appServices = GetIt.I.get<AppServices>();
+      final Map<String, int> serviceCounter =
+          appServices.userPreferences.serviceCounter;
+      final Map<String, int> servicePackageCounter =
+          appServices.userPreferences.servicePackageCounter;
+
+      // Update services order count.
+      for (final String serviceId in servicesIds) {
+        serviceCounter[serviceId] = (serviceCounter[serviceId] ?? 0) + 1;
+      }
+
+      // Update services packages order count.
+      for (final String servicePackageId in servicesPackagesIds) {
+        servicePackageCounter[servicePackageId] =
+            (servicePackageCounter[servicePackageId] ?? 0) + 1;
+      }
+
+      await Future.wait(<Future<void>>[
+        apiBaseHelper.post(
+          endpoint: ordersAttach,
+          body: jsonEncode(
+            <String, dynamic>{
+              'order': reservationId,
+              'serviceIds': servicesIds,
+              'packageIds': servicesPackagesIds,
+            },
+          ),
         ),
-      );
+
+        // Update services & packages order count in the cache.
+        appServices.updateUserPreferences(
+          appServices.userPreferences.copyWith(
+            serviceCounter: serviceCounter,
+            servicePackageCounter: servicePackageCounter,
+          ),
+        )
+      ]);
+
       return const Right<ApiException, void>(null);
     } on ApiException catch (error) {
       return Left<ApiException, void>(error);

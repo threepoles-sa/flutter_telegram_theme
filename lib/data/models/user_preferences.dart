@@ -19,7 +19,7 @@ class UserPreferences {
   final Map<String, int> serviceCounter;
   final Map<String, int> servicePackageCounter;
 
-//<editor-fold desc="Data Methods">
+
   const UserPreferences({
     this.language = 'ar',
     this.dateFormat = kDefaultDateTimeFormat,
@@ -31,6 +31,25 @@ class UserPreferences {
     this.serviceCounter = const <String, int>{},
     this.servicePackageCounter = const <String, int>{},
   });
+
+
+  /// Increase the counter of the service
+  /// [serviceId] is the id of the service.
+  /// [serviceCounter] is the current counter of the service.
+  UserPreferences increaseServiceCounter(String serviceId) {
+    final int counter = serviceCounter[serviceId] ?? 0;
+
+    return copyWith(
+      serviceCounter: <String, int>{
+        ...serviceCounter,
+        serviceId: counter + 1,
+      },
+    );
+  }
+
+  /// Increase the counter of the service package
+  /// [servicePackageId] is the id of the service package.
+  /// [servicePackageCounter] is the current counter of the service package.
 
   @override
   bool operator ==(Object other) =>
