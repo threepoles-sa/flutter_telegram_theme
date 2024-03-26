@@ -187,6 +187,7 @@ class AppServicesImplementation extends AppServices {
       // Create new auth settings
       final AuthSettings newAuthSettings = AuthSettings(
         activeUserId: this.user?.id,
+        activeSalonId: salon?.id,
         loggedUserData: <String, UserToken>{
           this.user?.id ?? '1': UserToken(
             token: this.user?.token ?? user.token ?? '',

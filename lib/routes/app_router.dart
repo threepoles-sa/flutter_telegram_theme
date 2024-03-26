@@ -95,7 +95,7 @@ class AppRouter extends _$AppRouter {
         AutoRoute(
           page: SwitchAccountRoute.page,
           path: '/${DeepLinks.switchAccount}',
-          guards: <AutoRouteGuard>[CheckDataGuard(), AuthRouteGuard()],
+          guards: <AutoRouteGuard>[CheckDataGuard()],
         ),
 
         // **************************
