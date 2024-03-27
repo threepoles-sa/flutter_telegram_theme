@@ -13,6 +13,7 @@ enum ServicesOrderOption {
   custom('custom');
 
   bool get isMostSelling => this == ServicesOrderOption.mostSelling;
+
   bool get isCustom => this == ServicesOrderOption.custom;
 
   const ServicesOrderOption(this.value);
@@ -72,4 +73,36 @@ enum DateFormats {
   const DateFormats(this.value);
 
   final String value;
+}
+
+enum ElementStatus {
+  active,
+  completed,
+  canceled,
+  deleted;
+
+  bool get isCompleted => this == ElementStatus.completed;
+
+  bool get isCanceled => this == ElementStatus.canceled;
+
+  bool get isActive => this == ElementStatus.active;
+
+  bool get isDeleted => this == ElementStatus.deleted;
+
+  factory ElementStatus.from(String status) {
+    switch (status) {
+      case 'active':
+        return ElementStatus.active;
+      case 'pending':
+        return ElementStatus.active;
+      case 'completed':
+        return ElementStatus.completed;
+      case 'canceled':
+        return ElementStatus.canceled;
+      case 'deleted':
+        return ElementStatus.deleted;
+      default:
+        return ElementStatus.active;
+    }
+  }
 }

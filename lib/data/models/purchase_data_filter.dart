@@ -1,4 +1,5 @@
 import 'package:salon_template/data/extensions/list_extension.dart';
+import 'package:salon_template/data/models/app_settings_enumerate.dart';
 import 'package:salon_template/data/models/filter_data.dart';
 
 class InvoiceDataFilter extends FilterData {

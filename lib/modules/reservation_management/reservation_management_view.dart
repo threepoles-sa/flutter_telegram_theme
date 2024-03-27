@@ -16,6 +16,7 @@ import 'package:salon_template/data/extensions/list_extension.dart';
 import 'package:salon_template/data/extensions/services_list_x.dart';
 import 'package:salon_template/data/extensions/services_packages_list_x.dart';
 import 'package:salon_template/data/models/app_services.dart';
+import 'package:salon_template/data/models/app_settings_enumerate.dart';
 import 'package:salon_template/data/models/filter_data.dart';
 import 'package:salon_template/data/models/reservation.dart';
 import 'package:salon_template/data/models/salon.dart';
@@ -346,7 +347,7 @@ class _ReservationManagementViewState extends State<ReservationManagementView> {
                                     onTap: () {
                                       setState(() {
                                         reservationStatus.onSelect(
-                                          ElementStatus.newElement,
+                                          ElementStatus.active,
                                         );
                                       });
                                     },
@@ -359,12 +360,12 @@ class _ReservationManagementViewState extends State<ReservationManagementView> {
                                       ),
                                       leading: Checkbox(
                                         value: reservationStatus.contains(
-                                          ElementStatus.newElement,
+                                          ElementStatus.active,
                                         ),
                                         onChanged: (bool? value) {
                                           setState(() {
                                             reservationStatus.onSelect(
-                                              ElementStatus.newElement,
+                                              ElementStatus.active,
                                             );
                                           });
                                         },

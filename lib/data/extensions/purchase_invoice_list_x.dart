@@ -1,5 +1,5 @@
 import 'package:collection/collection.dart';
-import 'package:salon_template/data/models/order_filter.dart';
+import 'package:salon_template/data/models/filter_data.dart';
 import 'package:salon_template/data/models/purchase.dart';
 import 'package:salon_template/data/models/salon.dart';
 import 'package:salon_template/data/models/user.dart';
@@ -44,12 +44,12 @@ extension PurchasesInvoiceListX on List<Purchase> {
 
   /// Filter list based on payment method
   List<Purchase> paymentMethodsFilter(
-    List<OrderFilterPaymentMethod> paymentMethods,
+    List<PaymentMethod> paymentMethods,
   ) =>
       where(
         (Purchase purchase) => paymentMethods
             .where(
-              (OrderFilterPaymentMethod paymentMethod) =>
+              (PaymentMethod paymentMethod) =>
                   paymentMethod.name == purchase.paymentMethod,
             )
             .isNotEmpty,

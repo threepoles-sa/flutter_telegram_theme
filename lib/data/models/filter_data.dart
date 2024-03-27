@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:equatable/equatable.dart';
 import 'package:salon_template/data/extensions/list_extension.dart';
+import 'package:salon_template/data/models/app_settings_enumerate.dart';
 
 enum PaymentMethod {
   credit,
@@ -31,18 +32,6 @@ enum SortBy {
   bool get isHighest => this == SortBy.highest;
 
   bool get isLowest => this == SortBy.lowest;
-}
-
-enum ElementStatus {
-  newElement,
-  completed,
-  canceled;
-
-  bool get isNewElement => this == ElementStatus.newElement;
-
-  bool get isCompleted => this == ElementStatus.completed;
-
-  bool get isCanceled => this == ElementStatus.canceled;
 }
 
 class FilterData extends Equatable {
@@ -132,7 +121,7 @@ class FilterData extends Equatable {
 
   void onSelectStatus(ElementStatus status) => statuses.onSelect(status);
 
-  // Checking if the filter empty or not
+// Checking if the filter empty or not
   bool get isEmpty =>
       paymentMethods.isEmpty &&
       specialistsIds.isEmpty &&
@@ -152,7 +141,7 @@ class FilterData extends Equatable {
       startDate != null ||
       endDate != null;
 
-  // Clear all filters
+// Clear all filters
   void clearAll() {
     paymentMethods.clear();
     specialistsIds.clear();

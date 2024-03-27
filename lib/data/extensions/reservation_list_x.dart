@@ -1,4 +1,5 @@
-import 'package:salon_template/data/models/order_filter.dart';
+import 'package:salon_template/data/models/filter_data.dart';
+
 import 'package:salon_template/data/models/reservation.dart';
 import 'package:salon_template/data/models/service.dart';
 import 'package:salon_template/data/models/services_package.dart';
@@ -46,12 +47,12 @@ extension ReservationListX on List<Reservation> {
   /// Filter list based on payment method.
   /// It returns list of reservations that their payment method is in the [paymentMethods] list.
   List<Reservation> paymentMethodsFilter(
-    List<OrderFilterPaymentMethod> paymentMethods,
+    List<PaymentMethod> paymentMethods,
   ) =>
       where(
         (Reservation reservation) => paymentMethods
             .where(
-              (OrderFilterPaymentMethod paymentMethod) =>
+              (PaymentMethod paymentMethod) =>
                   paymentMethod.name == reservation.paymentMethod,
             )
             .isNotEmpty,
@@ -133,5 +134,56 @@ extension ReservationListX on List<Reservation> {
     }
 
     return specialistDetails;
+  }
+
+  /// Filter reservation list by [filterData].
+  /// It returns list of reservations that match the filter data.
+  /// The relation between the filters is AND.
+  ///
+  List<Reservation> filterReservation(FilterData filterData) {
+    List<Reservation> filteredReservations = this;
+
+    if (filterData.isNotEmpty) {
+      // Filter by payment methods
+      if (filterData.paymentMethods.isNotEmpty) {
+        filteredReservations = filteredReservations
+            .paymentMethodsFilter(filterData.paymentMethods);
+      }
+
+      // Filter by statuses
+      if (filterData.statuses.isNotEmpty) {
+        filteredReservations = filteredReservations
+            .where(
+              (Reservation reservation) =>
+                  filterData.statuses.contains(reservation.status),
+            )
+            .toList();
+      }
+
+      // Filter by date
+      // if(filterData.startDate != null && filterData.endDate != null){
+      //   filteredReservations = filteredReservations.where((Reservation reservation) => reservation.startTime.isAfter(filterData.startDate!) && reservation.startTime.isBefore(filterData.endDate!)).toList();
+      // }
+
+      // Filter by specialists
+      if (filterData.specialistsIds.isNotEmpty) {
+        filteredReservations =
+            filteredReservations.specialistFilter(filterData.specialistsIds);
+      }
+
+      // Filter by services
+      if (filterData.servicesIds.isNotEmpty) {
+        filteredReservations =
+            filteredReservations.servicesFilter(filterData.servicesIds)!;
+      }
+
+      // Filter by services packages
+      if (filterData.servicesPackageIds.isNotEmpty) {
+        filteredReservations = filteredReservations
+            .servicesGroupsFilter(filterData.servicesPackageIds);
+      }
+    }
+
+    return filteredReservations;
   }
 }

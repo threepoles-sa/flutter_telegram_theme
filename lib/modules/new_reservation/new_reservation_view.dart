@@ -18,6 +18,7 @@ import 'package:salon_template/data/extensions/list_extension.dart';
 import 'package:salon_template/data/extensions/services_list_x.dart';
 import 'package:salon_template/data/extensions/services_packages_list_x.dart';
 import 'package:salon_template/data/models/app_services.dart';
+import 'package:salon_template/data/models/app_settings_enumerate.dart';
 import 'package:salon_template/data/models/client.dart';
 import 'package:salon_template/data/models/filter_data.dart';
 import 'package:salon_template/data/models/reservation.dart';
@@ -1099,7 +1100,7 @@ class NewReservationView extends StatelessWidget {
 
                               // Validate the form
                               if (state.selectedSpecialistId == null ||
-                                  ((appServices.salonSettings
+                                  (!(appServices.salonSettings
                                               ?.enableBookWithoutService ??
                                           false) &&
                                       state.selectedServices.isEmpty &&
@@ -1130,8 +1131,8 @@ class NewReservationView extends StatelessWidget {
                                 startTime: state.selectedTime,
                                 finishTime: state.selectedTime,
                                 status: state.isDone
-                                    ? ReservationStatus.completed
-                                    : ReservationStatus.active,
+                                    ? ElementStatus.completed
+                                    : ElementStatus.active,
                                 services: state.selectedServices,
                                 servicesPackage: state.selectedServicesPackages,
                                 timeCreated: DateTime.now(),

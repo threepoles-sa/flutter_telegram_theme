@@ -1,47 +1,10 @@
 import 'dart:convert';
 
 import 'package:equatable/equatable.dart';
+import 'package:salon_template/data/models/app_settings_enumerate.dart';
 import 'package:salon_template/data/models/service.dart';
 import 'package:salon_template/data/models/services_package.dart';
 
-enum ReservationStatus {
-  /// The reservation is still not completed or canceled.
-  active,
-
-  /// The reservation is completed.
-  completed,
-
-  /// The reservation is canceled.
-  canceled,
-
-  /// The reservation is deleted after completion.
-  deleted;
-
-  bool get isActive => this == ReservationStatus.active;
-
-  bool get isCompleted => this == ReservationStatus.completed;
-
-  bool get isCanceled => this == ReservationStatus.canceled;
-
-  bool get isDeleted => this == ReservationStatus.deleted;
-
-  factory ReservationStatus.from(String status) {
-    switch (status) {
-      case 'active':
-        return ReservationStatus.active;
-      case 'pending':
-        return ReservationStatus.active;
-      case 'completed':
-        return ReservationStatus.completed;
-      case 'canceled':
-        return ReservationStatus.canceled;
-      case 'deleted':
-        return ReservationStatus.deleted;
-      default:
-        return ReservationStatus.active;
-    }
-  }
-}
 
 class Reservation extends Equatable {
   /// Unique id of the reservation in the database.
@@ -99,7 +62,7 @@ class Reservation extends Equatable {
   /// The id of the user who created the reservation.
   final String createdBy;
 
-  final ReservationStatus status;
+  final ElementStatus status;
 
   final String? clientId;
 
@@ -125,7 +88,7 @@ class Reservation extends Equatable {
     this.specialistId,
     this.closingCause,
     this.clientId,
-    this.status = ReservationStatus.active,
+    this.status = ElementStatus.active,
   });
 
   @override
@@ -233,7 +196,7 @@ class Reservation extends Equatable {
         ),
         paymentMethod: map['payment_method'] ?? 'cash',
         createdBy: map['created_by'],
-        status: ReservationStatus.from(map['status']),
+        status: ElementStatus.from(map['status']),
         clientId: map['client_id'],
       );
 
@@ -269,7 +232,7 @@ class Reservation extends Equatable {
       createdBy: reservationAttributes['created_by'] ??
           reservationAttributes['user_id'] ??
           '',
-      status: ReservationStatus.from(reservationAttributes['status']),
+      status: ElementStatus.from(reservationAttributes['status']),
       clientId: reservationAttributes['client_id'],
     );
   }
@@ -318,7 +281,7 @@ class Reservation extends Equatable {
     String? paymentMethod,
     String? createdBy,
     String? clientId,
-    ReservationStatus? status,
+    ElementStatus? status,
   }) =>
       Reservation(
         id: id ?? this.id,
