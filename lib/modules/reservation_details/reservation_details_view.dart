@@ -134,6 +134,7 @@ class ReservationDetailsView extends StatelessWidget {
                                 : context.appRouter.push(
                                     NewReservationRoute(
                                       reservation: state.reservation,
+                                      client: client,
                                     ),
                                   ),
                             child: RichText(

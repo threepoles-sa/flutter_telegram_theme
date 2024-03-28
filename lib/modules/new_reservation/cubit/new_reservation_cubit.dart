@@ -42,7 +42,7 @@ class NewReservationCubit extends Cubit<NewReservationState> {
             selectedServicesPackages: selectedServicesPackages,
             client: client,
             isDone: reservation?.startTime.isPast ?? true,
-            isClintDataEnabled: reservation?.id != null,
+            isClintDataEnabled: client != null,
           ),
         );
 
