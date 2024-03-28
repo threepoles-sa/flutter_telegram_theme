@@ -1,3 +1,5 @@
+import 'package:salon_template/data/models/app_settings_enumerate.dart';
+import 'package:salon_template/data/models/filter_data.dart';
 import 'package:salon_template/data/models/product.dart';
 import 'package:salon_template/data/models/supplier.dart';
 
@@ -21,14 +23,16 @@ class Purchase {
 
   // final double totalTax;
   // final double tax;
-  final String paymentMethod;
+  final PaymentMethod paymentMethod;
 
   // final String localInvoiceId;
   final DateTime createdAt;
   final DateTime boughtAt;
-  final bool isCanceled;
+
+  // final bool isCanceled;
   final String? causeCancel;
   final String? category;
+  final ElementStatus status;
 
   // final String? categoryEn;
 
@@ -54,13 +58,14 @@ class Purchase {
     // required this.localInvoiceId,
     required this.createdAt,
     required this.boughtAt,
-    required this.isCanceled,
+    // required this.isCanceled,
     this.id,
     this.sourceInvoiceId,
     this.supplier,
     this.causeCancel,
     this.category,
     // this.categoryEn,
+    this.status = ElementStatus.active,
   });
 
   @override
@@ -88,11 +93,10 @@ class Purchase {
           // localInvoiceId == other.localInvoiceId &&
           createdAt == other.createdAt &&
           boughtAt == other.boughtAt &&
-          isCanceled == other.isCanceled &&
           causeCancel == other.causeCancel &&
-          category == other.category
-      // && categoryEn == other.categoryEn
-      );
+          category == other.category &&
+          // && categoryEn == other.categoryEn
+          status == other.status);
 
   @override
   int get hashCode =>
@@ -116,9 +120,9 @@ class Purchase {
       // localInvoiceId.hashCode ^
       createdAt.hashCode ^
       boughtAt.hashCode ^
-      isCanceled.hashCode ^
       causeCancel.hashCode ^
-      category.hashCode
+      category.hashCode ^
+      status.hashCode
       // ^ categoryEn.hashCode
       ;
 
@@ -139,13 +143,13 @@ class Purchase {
     double? discount,
     double? totalTax,
     double? tax,
-    String? paymentMethod,
+    PaymentMethod? paymentMethod,
     String? localInvoiceId,
     DateTime? createdAt,
     DateTime? boughtAt,
-    bool? isCanceled,
     String? causeCancel,
     String? category,
+    ElementStatus? status,
   }) =>
       Purchase(
         id: id ?? this.id,
@@ -168,10 +172,10 @@ class Purchase {
         // localInvoiceId: localInvoiceId ?? this.localInvoiceId,
         createdAt: createdAt ?? this.createdAt,
         boughtAt: boughtAt ?? this.boughtAt,
-        isCanceled: isCanceled ?? this.isCanceled,
         causeCancel: causeCancel ?? this.causeCancel,
         category: category ?? this.category,
         // categoryEn: categoryEn ?? this.categoryEn,
+        status: status ?? this.status,
       );
 
   Map<String, dynamic> toMap() => <String, dynamic>{
@@ -195,10 +199,10 @@ class Purchase {
         // 'localInvoiceId': localInvoiceId,
         'createdAt': createdAt,
         'boughtAt': boughtAt,
-        'isCanceled': isCanceled,
         'causeCancel': causeCancel,
-        'categoryAr': category,
+        'category': category,
         // 'categoryEn': categoryEn,
+        'status': status.toString(),
       };
 
   factory Purchase.fromMap(Map<String, dynamic> map) => Purchase(
@@ -221,14 +225,14 @@ class Purchase {
         discount: map['discount'] as double,
         // totalTax: map['totalTax'] as double,
         // tax: map['tax'] as double,
-        paymentMethod: map['paymentMethod'] as String,
+        paymentMethod: PaymentMethod.fromString(map['paymentMethod']),
         // localInvoiceId: map['localInvoiceId'],
         createdAt: map['createdAt'].toDate(),
         boughtAt: map['boughtAt'].toDate(),
-        isCanceled: map['isCanceled'] as bool,
         causeCancel: map['causeCancel'] as String?,
         category: map['categoryAr'] as String?,
         // categoryEn: map['categoryEn'] as String?,
+        status: ElementStatus.fromString(map['status']),
       );
 
 //</editor-fold>

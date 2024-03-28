@@ -107,7 +107,7 @@ class PurchasesRepository extends AbstractRepository {
 
   /// Get all purchases.
   Future<Either<ApiException, List<Purchase>>> getPurchases({
-    InvoiceDataFilter? filterData,
+    PurchaseDataFilter? filterData,
   }) async {
     try {
       final List<Purchase> purchases = <Purchase>[];

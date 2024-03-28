@@ -14,6 +14,20 @@ enum PaymentMethod {
   bool get isCredit => this == PaymentMethod.credit;
 
   bool get isCashAndCredit => this == PaymentMethod.cash_and_credit;
+
+  factory PaymentMethod.fromString(String paymentMethod) {
+    switch (paymentMethod) {
+      case 'credit':
+        return PaymentMethod.credit;
+      case 'cash':
+        return PaymentMethod.cash;
+      case 'cash_and_credit':
+        return PaymentMethod.cash_and_credit;
+      default:
+        return PaymentMethod.cash;
+    }
+
+  }
 }
 
 enum SortBy {

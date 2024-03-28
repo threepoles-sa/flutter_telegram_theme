@@ -158,7 +158,7 @@ class PurchaseDetailsView extends StatelessWidget {
                     children: <Widget>[
                       SimpleTableRow(
                         title: LocaleKeys.payment_method.tr(),
-                        value: purchase.paymentMethod.tr(),
+                        value: purchase.paymentMethod.name.tr(),
                       ),
                       SimpleTableRow(
                         title: LocaleKeys.credit.tr(),

@@ -2,7 +2,7 @@ part of 'purchases_management_cubit.dart';
 
 class PurchasesManagementState extends Equatable {
   final List<User> specialists;
-  final InvoiceDataFilter filterData;
+  final PurchaseDataFilter filterData;
   final List<Purchase> purchases;
   final Map<String, List<Purchase>> dailyPurchases;
   final RequestStatus requestStatus;
@@ -11,7 +11,7 @@ class PurchasesManagementState extends Equatable {
     this.requestStatus = RequestStatus.initial,
     this.purchases = const <Purchase>[],
     this.dailyPurchases = const <String, List<Purchase>>{},
-    this.filterData = const InvoiceDataFilter(),
+    this.filterData = const PurchaseDataFilter(),
     this.specialists = const <User>[],
   });
 
@@ -19,7 +19,7 @@ class PurchasesManagementState extends Equatable {
     List<Purchase>? purchases,
     Map<String, List<Purchase>>? dailyPurchases,
     RequestStatus? requestStatus,
-    InvoiceDataFilter? filterData,
+    PurchaseDataFilter? filterData,
     List<User>? specialists,
   }) =>
       PurchasesManagementState(

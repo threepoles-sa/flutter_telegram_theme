@@ -1,6 +1,7 @@
 import 'package:collection/collection.dart';
 import 'package:salon_template/data/models/filter_data.dart';
 import 'package:salon_template/data/models/purchase.dart';
+import 'package:salon_template/data/models/purchase_data_filter.dart';
 import 'package:salon_template/data/models/salon.dart';
 import 'package:salon_template/data/models/user.dart';
 import 'package:salon_template/utilities/date_time_utils.dart';
@@ -79,7 +80,7 @@ extension PurchasesInvoiceListX on List<Purchase> {
 
     isNotEmpty
         ? forEach((Purchase purchase) {
-            if (!purchase.isCanceled) {
+            if (!purchase.status.isCanceled) {
               // Get the specialist of the purchase
               final dynamic user = specialistList.firstWhereOrNull(
                     (User specialist) =>
@@ -149,4 +150,23 @@ extension PurchasesInvoiceListX on List<Purchase> {
 
     return Map<dynamic, Map<String, double>>.fromEntries(values);
   }
+
+  /// Filter purchases list by [filterData].
+  /// It returns list of purchases that match the filter data.
+  /// The relation between the filters is AND.
+  ///
+  List<Purchase> filterBy({
+    required PurchaseDataFilter filterData,
+  }) =>
+      where(
+        (Purchase purchase) =>
+            (filterData.statuses.isEmpty ||
+                filterData.statuses.contains(purchase.status)) &&
+            (filterData.paymentMethods.isEmpty ||
+                filterData.paymentMethods.contains(purchase.paymentMethod)) &&
+            (filterData.specialistsIds.isEmpty ||
+                filterData.specialistsIds.any(
+                  (String id) => purchase.beneficiariesIds.contains(id),
+                )),
+      ).toList();
 }

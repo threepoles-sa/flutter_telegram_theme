@@ -158,14 +158,13 @@ class NewPurchaseCubit extends Cubit<NewPurchaseState> {
       supplier: state.selectedSupplier,
       sourceInvoiceId: state.invoiceNumber,
       products: state.products,
-      paymentMethod: state.paymentMethod.name,
+      paymentMethod: state.paymentMethod,
       totalPriceCash: state.cash,
       totalPriceCredit: state.credit,
       discount: 0,
       totalPrice: state.cash + state.credit,
       actualPrice: state.cost,
       beneficiariesIds: state.beneficiaries.ids,
-      isCanceled: false,
       category: state.purchaseCategory ?? '',
     );
 

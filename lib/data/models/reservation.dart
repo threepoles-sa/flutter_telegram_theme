@@ -196,7 +196,7 @@ class Reservation extends Equatable {
         ),
         paymentMethod: map['payment_method'] ?? 'cash',
         createdBy: map['created_by'],
-        status: ElementStatus.from(map['status']),
+        status: ElementStatus.fromString(map['status']),
         clientId: map['client_id'],
       );
 
@@ -232,7 +232,7 @@ class Reservation extends Equatable {
       createdBy: reservationAttributes['created_by'] ??
           reservationAttributes['user_id'] ??
           '',
-      status: ElementStatus.from(reservationAttributes['status']),
+      status: ElementStatus.fromString(reservationAttributes['status']),
       clientId: reservationAttributes['client_id'],
     );
   }

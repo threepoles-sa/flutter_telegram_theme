@@ -2,10 +2,10 @@ import 'package:salon_template/data/extensions/list_extension.dart';
 import 'package:salon_template/data/models/app_settings_enumerate.dart';
 import 'package:salon_template/data/models/filter_data.dart';
 
-class InvoiceDataFilter extends FilterData {
+class PurchaseDataFilter extends FilterData {
   final List<String> categories;
 
-  const InvoiceDataFilter({
+  const PurchaseDataFilter({
     this.categories = const <String>[],
     super.name = '',
     super.paymentMethods = const <PaymentMethod>[],
@@ -20,7 +20,7 @@ class InvoiceDataFilter extends FilterData {
   });
 
   @override
-  InvoiceDataFilter copyWith({
+  PurchaseDataFilter copyWith({
     String? name,
     List<PaymentMethod>? paymentMethods,
     List<String>? specialistsIds,
@@ -36,7 +36,7 @@ class InvoiceDataFilter extends FilterData {
     bool? isAllMonthsSelected,
     bool removeSortBy = false,
   }) =>
-      InvoiceDataFilter(
+      PurchaseDataFilter(
         name: name ?? this.name,
         paymentMethods: paymentMethods ?? this.paymentMethods,
         specialistsIds: specialistsIds ?? this.specialistsIds,
@@ -74,8 +74,8 @@ class InvoiceDataFilter extends FilterData {
   }
 
   @override
-  factory InvoiceDataFilter.fromMap(Map<String, dynamic> map) =>
-      InvoiceDataFilter(
+  factory PurchaseDataFilter.fromMap(Map<String, dynamic> map) =>
+      PurchaseDataFilter(
         name: map['name'] as String,
         paymentMethods: map['paymentMethods'] as List<PaymentMethod>,
         specialistsIds: map['specialistsIds'] as List<String>,

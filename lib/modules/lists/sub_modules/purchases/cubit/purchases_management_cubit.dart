@@ -30,7 +30,7 @@ class PurchasesManagementCubit extends Cubit<PurchasesManagementState> {
         );
 
   Future<bool> updatePurchases({
-    InvoiceDataFilter? filterData,
+    PurchaseDataFilter? filterData,
   }) async {
     try {
       bool result = true;

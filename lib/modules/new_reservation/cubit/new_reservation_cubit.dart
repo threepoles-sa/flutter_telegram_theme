@@ -133,7 +133,10 @@ class NewReservationCubit extends Cubit<NewReservationState> {
   /// Update [state.client] with the given [client].
   void updateClient(Client client) => validateForm(
         state.copyWith(
-          client: client,
+          client: Client(
+            name: client.name,
+            phoneNumber: client.phoneNumber,
+          ),
         ),
       );
 
@@ -180,40 +183,29 @@ class NewReservationCubit extends Cubit<NewReservationState> {
   ) async {
     Reservation newReservation = reservation;
     emit(state.copyWith(requestStatus: RequestStatus.loading));
-    // If there is a client, then create a new client.
-    if (state.isClintDataEnabled) {
-      await _reservationRepository.createClient(state.client!).then(
-            (Either<ApiException, Client> value) => value.fold(
-              (ApiException l) {
-                emit(state.copyWith(requestStatus: RequestStatus.failure));
-                context.showErrorSnackBar(message: l.message);
-              },
-              (Client r) {
-                newReservation = newReservation.copyWith(clientId: r.id);
-              },
-            ),
-          );
-    }
-
     return _reservationRepository
         .createReservation(
           reservation: newReservation,
+          // If clint id is null, then create a new client.
+          client: state.isClintDataEnabled && state.client?.id == null
+              ? state.client
+              : null,
         )
         .then(
-          (Either<ApiException, String> value) => value.fold(
+          (Either<ApiException, Reservation> value) => value.fold(
             (ApiException l) {
               emit(state.copyWith(requestStatus: RequestStatus.failure));
               context.showErrorSnackBar(message: l.message);
               return null;
             },
-            (String r) {
+            (Reservation r) {
               emit(state.copyWith(requestStatus: RequestStatus.success));
               context.showSuccessSnackBar(
                 message: newReservation.status.isActive
                     ? LocaleKeys.reservation_added.tr()
                     : LocaleKeys.reservation_confirmed.tr(),
               );
-              return newReservation.copyWith(id: r);
+              return r;
             },
           ),
         )
@@ -243,7 +235,13 @@ class NewReservationCubit extends Cubit<NewReservationState> {
   ) async {
     emit(state.copyWith(requestStatus: RequestStatus.loading));
     return _reservationRepository
-        .updateReservation(reservation)
+        .updateReservation(
+          reservation: reservation.copyWith(),
+          // If clint id is null, then create a new client.
+          newClient: state.isClintDataEnabled && state.client?.id == null
+              ? state.client
+              : null,
+        )
         .then(
           (Either<ApiException, void> value) => value.fold(
             (ApiException l) {

@@ -67,11 +67,12 @@ class ReservationRepository extends AbstractRepository {
   ///
   /// Returns the id of the reservation.
 
-  Future<Either<ApiException, String>> createReservation({
+  Future<Either<ApiException, Reservation>> createReservation({
     required Reservation reservation,
     Client? client,
   }) async {
     Client? newClient;
+    Reservation? newReservation;
 
     try {
       // First check if the client exists. if there is no client with the same phone number, create a new client.
@@ -84,11 +85,13 @@ class ReservationRepository extends AbstractRepository {
         );
       }
 
-      final dynamic response = await apiBaseHelper.post(
+      final dynamic response = await apiBaseHelper
+          .post(
         endpoint: ordersEndpoint,
         body: FormData.fromMap(
           reservation.status.isCompleted
               ? <String, dynamic>{
+                  'created_by_id': reservation.createdBy,
                   'user_id': reservation.specialistId,
                   'customer_id': newClient?.id,
                   'amount': reservation.totalPrice,
@@ -100,6 +103,7 @@ class ReservationRepository extends AbstractRepository {
                   'status': reservation.status.name,
                 }
               : <String, dynamic>{
+                  'created_by_id': reservation.createdBy,
                   'user_id': reservation.specialistId,
                   'customer_id': newClient?.id,
                   'payment_method': reservation.paymentMethod,
@@ -108,24 +112,36 @@ class ReservationRepository extends AbstractRepository {
                   'status': reservation.status.name,
                 },
         ),
+      )
+          .then(
+        (Response<Map<String, dynamic>> value) {
+          // If the reservation is created successfully, update the reservation with the id.
+          if (value.isSuccessful) {
+            newReservation = Reservation.fromResponse(value.data?['data']);
+          }
+        },
       );
 
       if (response['data'] != null) {
-        // Add services and packages to the reservation.
-        await addServicesToReservation(
-          reservationId: response['data']['id'],
-          servicesIds: reservation.services.getIds,
-          servicesPackagesIds: reservation.servicesPackage.getIds,
-        );
+        await Future.wait(<Future<void>>[
+          // Add services and packages to the reservation.
+          addServicesToReservation(
+            reservationId: response['data']['id'],
+            servicesIds: reservation.services.getIds,
+            servicesPackagesIds: reservation.servicesPackage.getIds,
+          ),
 
-        return Right<ApiException, String>(response['data']['id']);
+          // Confirm reservation if it's completed.
+          if (reservation.status.isCompleted)
+            confirmReservation(response['data']['id'].toString()),
+        ]);
       }
 
-      return const Right<ApiException, String>('');
+      return Right<ApiException, Reservation>(newReservation!);
     } on ApiException catch (error) {
-      return Left<ApiException, String>(error);
+      return Left<ApiException, Reservation>(error);
     } catch (error) {
-      return Left<ApiException, String>(
+      return Left<ApiException, Reservation>(
         UnknownException(message: error.toString(), url: ordersEndpoint),
       );
     }
@@ -134,27 +150,55 @@ class ReservationRepository extends AbstractRepository {
   /// Update reservation.
   /// - [reservation] is the reservation to be updated.
   ///
-  Future<Either<ApiException, void>> updateReservation(
-    Reservation reservation,
-  ) async {
+  Future<Either<ApiException, Reservation>> updateReservation({
+    required Reservation reservation,
+    Client? newClient,
+  }) async {
     try {
-      await apiBaseHelper.put(
-        endpoint: '$ordersEndpoint/${reservation.id}',
-        body: FormData.fromMap(<String, dynamic>{
-          'amount': reservation.totalPrice,
-          'payment_method': reservation.paymentMethod,
-          'start_time': reservation.startTime.toServerDateFormat,
-          'end_time': reservation.finishTime.toServerDateFormat,
-          'CardPaymentTotal': reservation.totalPriceCredit,
-          'CashPaymentTotal': reservation.totalPriceCash,
-          'status': reservation.status.name,
-        }),
-      );
-      return const Right<ApiException, void>(null);
+      String? newClientId;
+
+      // Create new client if it is exist.
+      if (newClient != null) {
+        await createClient(newClient).then(
+          (Either<ApiException, Client> value) => value.fold(
+            (ApiException l) => null,
+            (Client r) => newClientId = r.id,
+          ),
+        );
+      }
+
+      return await apiBaseHelper
+          .post(
+            endpoint: '$ordersEndpoint/${reservation.id}',
+            queryParameters: <String, dynamic>{'_method': 'PUT'},
+            body: FormData.fromMap(<String, dynamic>{
+              'user_id': reservation.specialistId,
+              if (newClientId != null) 'customer_id': newClientId,
+              'amount': reservation.totalPrice,
+              'payment_method': reservation.paymentMethod,
+              'start_time': reservation.startTime.toServerDateFormat,
+              'end_time': reservation.finishTime.toServerDateFormat,
+              'CardPaymentTotal': reservation.totalPriceCredit,
+              'CashPaymentTotal': reservation.totalPriceCash,
+              'status': reservation.status.name,
+            }),
+          )
+          .then(
+            (value) => value.data != null
+                ? Right<ApiException, Reservation>(
+                    Reservation.fromResponse(value.data?['data']),
+                  )
+                : Left<ApiException, Reservation>(
+                    UnknownException(
+                      message: 'Failed to update reservation',
+                      url: '$ordersEndpoint/${reservation.id}',
+                    ),
+                  ),
+          );
     } on ApiException catch (error) {
-      return Left<ApiException, void>(error);
+      return Left<ApiException, Reservation>(error);
     } catch (error) {
-      return Left<ApiException, void>(
+      return Left<ApiException, Reservation>(
         UnknownException(
           message: error.toString(),
           url: '$ordersEndpoint/${reservation.id}',
@@ -210,7 +254,7 @@ class ReservationRepository extends AbstractRepository {
             serviceCounter: serviceCounter,
             servicePackageCounter: servicePackageCounter,
           ),
-        )
+        ),
       ]);
 
       return const Right<ApiException, void>(null);

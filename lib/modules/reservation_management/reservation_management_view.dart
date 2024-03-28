@@ -497,6 +497,150 @@ class _ReservationManagementViewState extends State<ReservationManagementView> {
                         },
                       ),
 
+                      // Payment method
+                      FilterBox(
+                        title: LocaleKeys.payment_method.tr(),
+                        margin: filterBoxMargin,
+                        onTap: () {
+                          if (isSubscriptionExpired()) {
+                            return;
+                          }
+                          List<PaymentMethod> selectedPaymentMethods =
+                              state.filterData.paymentMethods.toList();
+
+                          CustomBottomSheet.show(
+                            context,
+                            title: LocaleKeys.payment_method.tr(),
+                            height: 300,
+                            widget: StatefulBuilder(
+                              builder: (
+                                BuildContext setStateContext,
+                                setState,
+                              ) =>
+                                  Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: <Widget>[
+                                  // Payment methods list
+                                  Expanded(
+                                    child: ListView.builder(
+                                      itemCount: PaymentMethod.values.length,
+                                      itemBuilder: (
+                                        BuildContext context,
+                                        int i,
+                                      ) {
+                                        final PaymentMethod paymentMethod =
+                                            PaymentMethod.values[i];
+                                        final bool isSelected =
+                                            selectedPaymentMethods.contains(
+                                          paymentMethod,
+                                        );
+                                        return ListTile(
+                                          shape: InputBorder.none,
+                                          horizontalTitleGap: 0,
+                                          onTap: () {
+                                            if (isSelected) {
+                                              selectedPaymentMethods.remove(
+                                                paymentMethod,
+                                              );
+                                            } else {
+                                              selectedPaymentMethods.add(
+                                                paymentMethod,
+                                              );
+                                            }
+                                            setState(() {});
+                                          },
+                                          title: Text(
+                                            paymentMethod.name.tr(),
+                                            style: textTheme.bodyLarge,
+                                          ),
+                                          leading: Checkbox(
+                                            value: isSelected,
+                                            onChanged: (bool? value) {
+                                              if (value != null) {
+                                                if (value) {
+                                                  selectedPaymentMethods.add(
+                                                    paymentMethod,
+                                                  );
+                                                } else {
+                                                  selectedPaymentMethods.remove(
+                                                    paymentMethod,
+                                                  );
+                                                }
+                                                setState(() {});
+                                              }
+                                            },
+                                          ),
+                                        );
+                                      },
+                                    ),
+                                  ),
+
+                                  // Buttons
+                                  Row(
+                                    children: <Widget>[
+                                      // Apply button
+                                      Expanded(
+                                        flex: 4,
+                                        child: ElevatedButton(
+                                          onPressed: () {
+                                            appRouter.maybePop();
+                                            context
+                                                .read<
+                                                    ReservationManagementCubit>()
+                                                .updateReservationGroup(
+                                                  filterData:
+                                                      state.filterData.copyWith(
+                                                    paymentMethods:
+                                                        selectedPaymentMethods,
+                                                  ),
+                                                );
+                                            easyRefreshController.callRefresh(
+                                              force: true,
+                                              scrollController:
+                                                  scrollController,
+                                              overOffset: 50,
+                                            );
+                                          },
+                                          child: Text(
+                                            LocaleKeys.show_results.tr(),
+                                          ),
+                                        ),
+                                      ),
+                                      kHorizontalSpace,
+
+                                      // Reset button
+                                      Expanded(
+                                        flex: 2,
+                                        child: ElevatedButton(
+                                          onPressed: () {
+                                            setState(() {
+                                              selectedPaymentMethods = state
+                                                  .filterData.paymentMethods;
+                                            });
+                                          },
+                                          style: kElevatedOutlinedButtonTheme,
+                                          child: Text(
+                                            LocaleKeys.reset.tr(),
+                                            style: elevatedButtonStyle
+                                                ?.textStyle
+                                                ?.resolve(
+                                                  MaterialState.values.toSet(),
+                                                )
+                                                ?.copyWith(
+                                                  color: kDarkWhiteColor500,
+                                                ),
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ],
+                              ),
+                            ),
+                          );
+                        },
+                      ),
+
                       // Date
                       FilterBox(
                         title: LocaleKeys.date.tr(),

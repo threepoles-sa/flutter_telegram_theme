@@ -89,7 +89,7 @@ enum ElementStatus {
 
   bool get isDeleted => this == ElementStatus.deleted;
 
-  factory ElementStatus.from(String status) {
+  factory ElementStatus.fromString(String status) {
     switch (status) {
       case 'active':
         return ElementStatus.active;

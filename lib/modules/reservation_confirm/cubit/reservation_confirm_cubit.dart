@@ -33,12 +33,12 @@ class ReservationConfirmCubit extends Cubit<ReservationConfirmState> {
           reservation: reservation,
         )
         .then(
-          (Either<ApiException, String> value) => value.fold(
+          (Either<ApiException, Reservation> value) => value.fold(
             (ApiException l) {
               emit(state.copyWith(requestStatus: RequestStatus.failure));
               context.showErrorSnackBar(message: l.message);
             },
-            (String r) {
+            (Reservation r) {
               emit(state.copyWith(requestStatus: RequestStatus.success));
               context.showSuccessSnackBar(
                 message: reservation.status.isActive

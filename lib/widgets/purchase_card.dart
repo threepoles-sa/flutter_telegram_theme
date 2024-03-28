@@ -41,7 +41,7 @@ class PurchaseCard extends StatelessWidget {
     String badgeString = LocaleKeys.confirmed.tr();
 
     // Check the purchase status
-    if (purchase.isCanceled) {
+    if (purchase.status.isCanceled) {
       badgeColor = kRed300;
       badgeString = LocaleKeys.cancelled.tr();
     }
