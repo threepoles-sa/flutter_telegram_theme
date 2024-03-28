@@ -11,6 +11,7 @@ import 'package:salon_template/global.dart';
 
 class UserRepository extends AbstractRepository {
   final String usersEndpoint = Endpoints.users;
+  final String findUser = Endpoints.findUser;
   final String contractEndpoint = Endpoints.contract;
   final String incentiveEndpoint = Endpoints.incentive;
 
@@ -392,58 +393,33 @@ class UserRepository extends AbstractRepository {
     required UserRole userRole,
   }) async {
     try {
-      final String phone = phoneNumber.replaceFirst('0', '+966');
-      final Map<String, dynamic> response = await apiBaseHelper.get(
-        usersEndpoint,
-        data: <String, dynamic>{
-          'phone_number': phone,
-          'type': userRole.value,
-        },
-      ).then(
-        (Response<Map<String, dynamic>> value) =>
-            value.data ?? <String, dynamic>{},
-      );
+      final Map<String, dynamic> response = await apiBaseHelper
+          .get(
+            '$findUser/$phoneNumber',
+          )
+          .then(
+            (Response<Map<String, dynamic>> value) =>
+                value.data ?? <String, dynamic>{},
+          );
 
       logger.i('Data: ${response['data']}');
-      logger
-          .i('Type: ${(response['data'] as List<dynamic>).first.runtimeType}');
 
       if (response['data'] != null) {
-        final Map<String, dynamic>? user =
-            (response['data'] as List<dynamic>).firstWhereOrNull(
-                  (element) => element['attributes']['phone'] == phone,
-                ) ??
-                <String, dynamic>{};
+        // final Map<String, dynamic>? user =
+        //     (response['data'] as List<dynamic>).firstWhereOrNull(
+        //           (element) => element['attributes']['phone'] == phoneNumber,
+        //         ) ??
+        //         <String, dynamic>{};
+        //
+        // final Map<String, dynamic>? userAttributes = user?['attributes'];
+        // User? userObj;
 
-        final Map<String, dynamic>? userAttributes = user?['attributes'];
-        User? userObj;
-
-        if (userAttributes != null) {
-          userObj = User(
-            id: user?['id'].toString(),
-            name: userAttributes['name'],
-            phoneNumber: userAttributes['phone'],
-            role: userAttributes['role'] == 'admin'
-                ? UserRole.admin
-                : userAttributes['role'] == 'supervisor'
-                    ? UserRole.supervisor
-                    : UserRole.specialist,
-            hasPassword: userAttributes['has_password'] ?? false,
-          );
-
-          return Right<ApiException, User>(userObj);
-        } else {
-          return Left<ApiException, User>(
-            NotFoundException(
-              message: LocaleKeys.there_is_no_user_registered.tr(),
-              url: usersEndpoint,
-            ),
-          );
-        }
+        // if (userAttributes != null) {
+        return Right<ApiException, User>(User.fromResponse(response['data']));
       } else {
         return Left<ApiException, User>(
-          UnknownException(
-            message: 'No user found with phone number $phoneNumber',
+          NotFoundException(
+            message: LocaleKeys.there_is_no_user_registered.tr(),
             url: usersEndpoint,
           ),
         );

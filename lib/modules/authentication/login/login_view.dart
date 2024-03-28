@@ -248,79 +248,73 @@ class _LoginViewState extends State<LoginView> {
                         if (formKey.currentState?.validate() ?? false) {
                           context.read<LoginCubit>().startLoginProcess();
 
-                          // TODO: Convert commented code to uncommented code.
                           // Fetch user info from the server.
-                          // final User? userData = await context
-                          //     .read<LoginCubit>()
-                          //     .fetchUserData(context);
+                          final User? userData = await context
+                              .read<LoginCubit>()
+                              .fetchUserData(context);
 
-                          // if (userData != null) {
-                          //   if (!context.mounted) {
-                          //     return;
-                          //   }
-                          await AuthHelper.startAuthProcess(
-                            context: context,
-                            // user: userData,
-                            user: User(
-                              id: '0',
-                              name: 'Test User',
-                              phoneNumber: phoneNumber,
-                              role: state.userRole,
-                            ),
-                            authSettings: authSettings,
-                            onMoveToOTP: () async {
-                              final String? otpCode = await context
-                                  .read<LoginCubit>()
-                                  .validateUserInfo(context: context);
-                              if (otpCode != null) {
-                                // If validateUserInfo returns true, navigate to OTP screen.
-                                if (!context.mounted) {
-                                  return;
-                                }
-                                context.appRouter.push(
-                                  OtpRoute(
-                                    userRole: context
-                                        .read<LoginCubit>()
-                                        .state
-                                        .userRole,
-                                    verificationPurpose:
-                                        VerificationPurpose.login,
-                                    phoneNumber: phoneNumber,
-                                    otp: otpCode,
-                                  ),
-                                );
-                              }
-                              context.read<LoginCubit>().endLoginProcess();
-                            },
-                            onSubmitForm: (String? password) async {
-                              if (password == null) {
-                                CustomSnackBar.error(
-                                  context,
-                                  message: LocaleKeys
-                                      .please_enter_a_password_that_is_not_less_than_6_characters
-                                      .tr(),
-                                );
-                              } else {
-                                // If the user has a password, navigate to the password screen.
-                                if (!context.mounted) {
-                                  return;
-                                }
-                                await context
+                          if (userData != null) {
+                            if (!context.mounted) {
+                              return;
+                            }
+                            await AuthHelper.startAuthProcess(
+                              context: context,
+                              // user: userData,
+                              user: userData,
+                              authSettings: authSettings,
+                              onMoveToOTP: () async {
+                                final String? otpCode = await context
                                     .read<LoginCubit>()
-                                    .submitViaPassword(
-                                      context: context,
-                                      password: password,
-                                    );
+                                    .validateUserInfo(context: context);
+                                if (otpCode != null) {
+                                  // If validateUserInfo returns true, navigate to OTP screen.
+                                  if (!context.mounted) {
+                                    return;
+                                  }
+                                  context.appRouter.push(
+                                    OtpRoute(
+                                      userRole: context
+                                          .read<LoginCubit>()
+                                          .state
+                                          .userRole,
+                                      verificationPurpose:
+                                          VerificationPurpose.login,
+                                      phoneNumber: phoneNumber,
+                                      otp: otpCode,
+                                    ),
+                                  );
+                                }
                                 context.read<LoginCubit>().endLoginProcess();
-                              }
-                            },
-                          );
-                        } else {
-                          context.read<LoginCubit>().endLoginProcess();
+                              },
+                              onSubmitForm: (String? password) async {
+                                if (password == null) {
+                                  CustomSnackBar.error(
+                                    context,
+                                    message: LocaleKeys
+                                        .please_enter_a_password_that_is_not_less_than_6_characters
+                                        .tr(),
+                                  );
+                                } else {
+                                  // If the user has a password, navigate to the password screen.
+                                  if (!context.mounted) {
+                                    return;
+                                  }
+                                  await context
+                                      .read<LoginCubit>()
+                                      .submitViaPassword(
+                                        context: context,
+                                        password: password,
+                                      );
+                                  context.read<LoginCubit>().endLoginProcess();
+                                }
+                              },
+                            );
+                          } else {
+                            context.read<LoginCubit>().endLoginProcess();
+                          }
                         }
                       }
                     },
-                    // },
                   ),
                 ),
               ),
