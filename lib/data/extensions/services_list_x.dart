@@ -1,6 +1,4 @@
-import 'package:salon_template/data/models/app_settings_enumerate.dart';
 import 'package:salon_template/data/models/service.dart';
-import 'package:salon_template/data/models/user_preferences.dart';
 
 extension ServicesListX on List<Service> {
   /// Check if the list contains the [service].

@@ -463,8 +463,10 @@ class _ReportsViewState extends State<ReportsView>
                                                 enabled: true,
                                                 touchTooltipData:
                                                     BarTouchTooltipData(
-                                                  tooltipBgColor:
-                                                      kPrimaryColor200,
+                                                  getTooltipColor:
+                                                      (BarChartGroupData
+                                                              group) =>
+                                                          kPrimaryColor200,
                                                   tooltipPadding:
                                                       const EdgeInsets
                                                           .symmetric(
@@ -852,8 +854,10 @@ class _ReportsViewState extends State<ReportsView>
                                                 enabled: true,
                                                 touchTooltipData:
                                                     BarTouchTooltipData(
-                                                  tooltipBgColor:
-                                                      kPrimaryColor200,
+                                                  getTooltipColor:
+                                                      (BarChartGroupData
+                                                              group) =>
+                                                          kPrimaryColor200,
                                                   tooltipPadding:
                                                       const EdgeInsets
                                                           .symmetric(

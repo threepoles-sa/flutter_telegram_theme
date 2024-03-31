@@ -184,7 +184,7 @@ class ReservationRepository extends AbstractRepository {
             }),
           )
           .then(
-            (value) => value.data != null
+            (Response<Map<String, dynamic>> value) => value.data != null
                 ? Right<ApiException, Reservation>(
                     Reservation.fromResponse(value.data?['data']),
                   )

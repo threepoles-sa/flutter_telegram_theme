@@ -26,7 +26,6 @@ enum PaymentMethod {
       default:
         return PaymentMethod.cash;
     }
-
   }
 }
 

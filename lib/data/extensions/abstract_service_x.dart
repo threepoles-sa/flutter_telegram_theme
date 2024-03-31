@@ -37,8 +37,10 @@ extension AbstractServiceListX on List<AbstractService> {
       }
 
       // Sort the list with counter > 0 in descending order of counter
-      greaterThanZero.sort((AbstractService a, AbstractService b) =>
-          b.orderCount.compareTo(a.orderCount));
+      greaterThanZero.sort(
+        (AbstractService a, AbstractService b) =>
+            b.orderCount.compareTo(a.orderCount),
+      );
     }
   }
 }

@@ -19,7 +19,6 @@ class UserPreferences {
   final Map<String, int> serviceCounter;
   final Map<String, int> servicePackageCounter;
 
-
   const UserPreferences({
     this.language = 'ar',
     this.dateFormat = kDefaultDateTimeFormat,
@@ -31,7 +30,6 @@ class UserPreferences {
     this.serviceCounter = const <String, int>{},
     this.servicePackageCounter = const <String, int>{},
   });
-
 
   /// Increase the counter of the service
   /// [serviceId] is the id of the service.

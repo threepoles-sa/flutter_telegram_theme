@@ -301,8 +301,7 @@ class InvoiceHelper {
 
                       // Total cash and credit
                       if (invoiceData.reservation.paymentMethod ==
-                          PaymentMethod
-                              .cash_and_credit.name) ...<pw.Widget>[
+                          PaymentMethod.cash_and_credit.name) ...<pw.Widget>[
                         pw.Row(
                           mainAxisAlignment: pw.MainAxisAlignment.start,
                           mainAxisSize: pw.MainAxisSize.max,
