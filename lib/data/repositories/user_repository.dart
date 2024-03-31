@@ -1,6 +1,7 @@
 import 'package:collection/collection.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:salon_template/data/extensions/response_x.dart';
+import 'package:salon_template/data/extensions/string_extension.dart';
 import 'package:salon_template/data/models/abstracts/abstract_repository.dart';
 import 'package:salon_template/data/models/contract.dart';
 import 'package:salon_template/data/models/incentive.dart';
@@ -229,7 +230,8 @@ class UserRepository extends AbstractRepository {
     required User user,
     MultipartFile? image,
   }) async {
-    logger.i('phone number: ${user.phoneNumber}');
+    // TODO: Add image to server via StorageRepository
+
     try {
       return await apiBaseHelper
           .post(
@@ -237,11 +239,11 @@ class UserRepository extends AbstractRepository {
             body: FormData.fromMap(<String, dynamic>{
               'name': user.name,
               'phone': user.phoneNumber,
-              'email': user.email,
+              if (user.email.isNotBlank) 'email': user.email,
               'nationality': user.nationality,
               'avgTime': user.aveTime,
               'status': 'active',
-              if (image != null) 'img': image,
+              // if (image != null) 'img': image,
             }),
           )
           .then(

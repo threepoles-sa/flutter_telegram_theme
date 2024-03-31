@@ -327,7 +327,7 @@ class ApiBaseHelper {
                       await appServices.refreshToken(token: r);
 
                       // Retry the request
-                      return await _dio.request(
+                      return _dio.request(
                         error.requestOptions.path,
                         data: error.requestOptions.data,
                         queryParameters: error.requestOptions.queryParameters,

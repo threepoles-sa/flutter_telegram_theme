@@ -192,6 +192,7 @@ class AppServicesImplementation extends AppServices {
           this.user?.id ?? '1': UserToken(
             token: this.user?.token ?? user.token ?? '',
             isAbleToRefresh: true,
+            lastUpdated: DateTime.now(),
           ),
         },
       );
@@ -204,6 +205,7 @@ class AppServicesImplementation extends AppServices {
       authUserData[user.id ?? '1'] = UserToken(
         token: this.user?.token ?? user.token ?? '',
         isAbleToRefresh: true,
+        lastUpdated: DateTime.now(),
       );
 
       final AuthSettings updatedAuthSettings = authSettings!.copyWith(
@@ -426,6 +428,7 @@ class AppServicesImplementation extends AppServices {
       authUserData[user?.id ?? '1'] = UserToken(
         token: token,
         isAbleToRefresh: true,
+        lastUpdated: DateTime.now(),
       );
 
       final AuthSettings updatedAuthSettings = authSettings!.copyWith(
@@ -440,6 +443,7 @@ class AppServicesImplementation extends AppServices {
       authUserData[user?.id ?? '1'] = UserToken(
         token: user?.token ?? '',
         isAbleToRefresh: false,
+        lastUpdated: DateTime.now(),
       );
 
       final AuthSettings updatedAuthSettings = authSettings!.copyWith(
