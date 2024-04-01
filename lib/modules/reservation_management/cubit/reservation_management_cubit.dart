@@ -141,7 +141,7 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
     switch (sortBy) {
       case SortBy.newest:
         allReservations.sort(
-          (Reservation a, Reservation b) => b.startTime.compareTo(a.startTime),
+          (Reservation a, Reservation b)  =>a.startTime.compareTo(b.startTime),
         );
         updatedDailyReservations = allReservations.groupIntoDays(doSort: false);
         break;
