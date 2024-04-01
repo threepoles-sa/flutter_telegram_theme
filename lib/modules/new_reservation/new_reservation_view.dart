@@ -20,6 +20,7 @@ import 'package:salon_template/data/extensions/services_packages_list_x.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/models/app_settings_enumerate.dart';
 import 'package:salon_template/data/models/client.dart';
+import 'package:salon_template/data/models/dummy_data.dart';
 import 'package:salon_template/data/models/filter_data.dart';
 import 'package:salon_template/data/models/reservation.dart';
 import 'package:salon_template/data/models/salon_settings.dart';
@@ -86,6 +87,8 @@ class NewReservationView extends StatelessWidget {
     bool isSubscriptionExpired() =>
         !appServices.isSubscriptionActivated(context: context);
 
+    bool isDemoModeActivated() => appServices.isDemoModeActivated();
+
     return Container(
       decoration: kLinearGradientDecoration,
       child: Scaffold(
@@ -115,10 +118,19 @@ class NewReservationView extends StatelessWidget {
                 userId: appServices.user?.id,
                 apiBaseHelper: apiBaseHelper,
               ),
+              isDemoMode: appServices.isDemoModeActivated(),
               reservation: reservation,
               client: client,
               selectedServices: selectedServices,
               selectedServicesPackages: selectedServicesPackages,
+              availableServices:
+                  isDemoModeActivated() ? DummyData.services : <Service>[],
+              availableServicesPackages: isDemoModeActivated()
+                  ? DummyData.servicesPackages
+                  : <ServicesPackage>[],
+              availableUsers: isDemoModeActivated()
+                  ? DummyData.usersWithoutAdmin
+                  : <User>[],
             );
             cubit.insertSalonData();
             return cubit;
@@ -1094,7 +1106,8 @@ class NewReservationView extends StatelessWidget {
                             isLoading: state.requestStatus.isLoading,
                             onLoadingText: LocaleKeys.saving_changes.tr(),
                             onPressed: () async {
-                              if (isSubscriptionExpired()) {
+                              if (!isDemoModeActivated() &&
+                                  isSubscriptionExpired()) {
                                 return;
                               }
 

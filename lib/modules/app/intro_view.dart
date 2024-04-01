@@ -264,8 +264,10 @@ class _IntroViewState extends State<IntroView> {
 
       if (appServices?.salon != null && appServices?.user == null) {
         // if we have a salon but no user, we push the user to the switch account page.
+        logger.i('Go to the switch account page...');
         context.appRouter.replace(const SwitchAccountRoute());
       } else if (widget.routeTo != null) {
+        logger.i('Go to the ${widget.routeTo} page...');
         context.appRouter.replaceNamed(widget.routeTo!);
       } else {
         final User? user = appServices?.user;
@@ -279,6 +281,7 @@ class _IntroViewState extends State<IntroView> {
           );
         }
 
+        logger.i('Go to the home page...');
         context.appRouter.replace(
           NavigationBarRoute(
             onInit: () {

@@ -24,5 +24,7 @@ class UserToken with _$UserToken {
   /// Check if the token is expired.
   /// Is should to be refresh daily.
   /// The token is expired if the last updated is not today.
-  bool get isExpired => !lastUpdated.isInSameDayMonthAndYear(DateTime.now());
+  bool get isExpired =>
+      false;
+      // !lastUpdated.isInSameDayMonthAndYear(DateTime.now());
 }

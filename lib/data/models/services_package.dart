@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:equatable/equatable.dart';
 import 'package:salon_template/data/models/abstracts/abstract_service.dart';
 
@@ -80,7 +82,7 @@ class ServicesPackage extends AbstractService with EquatableMixin {
   Map<String, dynamic> toMap() => <String, dynamic>{
         'id': id,
         // 'name_en': nameEn,
-        'name_ar': name,
+        'name': name,
         'price': price,
         'enable': isActive,
         'deleted': deleted,
@@ -105,6 +107,11 @@ class ServicesPackage extends AbstractService with EquatableMixin {
             List<Service>.from(map['services']?.map((x) => Service.fromMap(x))),
         imgUrl: map['img_url'] ?? '',
       );
+
+  // Implement toJson & fromJson
+  String toJson() => jsonEncode(toMap());
+
+  factory ServicesPackage.fromJson(String source) => ServicesPackage.fromMap(jsonDecode(source));
 
   factory ServicesPackage.fromResponse(
     Map<String, dynamic> map,

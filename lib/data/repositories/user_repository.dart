@@ -61,7 +61,7 @@ class UserRepository extends AbstractRepository {
         endpoint: sendOtpEndpoint,
         body: <String, dynamic>{
           'username': phoneNumber,
-          'type': userRole.isAdmin ? 'admin' : 'specialist',
+          'type': userRole.isAdmin ? userRole.name : UserRole.specialist.name,
         },
       );
 
@@ -388,7 +388,7 @@ class UserRepository extends AbstractRepository {
 
   /// Get user by phone number.
   /// - [phoneNumber] is the phone number of the user to be fetched.
-  /// - [isSpecialist] is the type of the user to be fetched.
+  /// - [userRole] is the role of the user to be fetched.
   Future<Either<ApiException, User>> getUserByPhoneNumber({
     required String phoneNumber,
     required UserRole userRole,

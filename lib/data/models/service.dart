@@ -82,10 +82,8 @@ class Service extends AbstractService with EquatableMixin {
 
   @override
   Map<String, dynamic> toMap() => <String, dynamic>{
-        // 'service_type_id': serviceTypeId,
         'id': id,
-        'name_ar': name,
-        // 'name_en': nameEn,
+        'name': name,
         'time': time,
         'price': price,
         'enabled': isActive,
@@ -109,6 +107,8 @@ class Service extends AbstractService with EquatableMixin {
 
   factory Service.fromJson(String source) =>
       Service.fromMap(json.decode(source));
+
+  String toJson() => json.encode(toMap());
 
   factory Service.fromResponse(Map<String, dynamic> map) => Service(
         id: map['id']?.toString() ?? '',

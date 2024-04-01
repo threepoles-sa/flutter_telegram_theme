@@ -37,6 +37,7 @@ class AuthSettings with _$AuthSettings {
   bool get isQuickLoginEnable =>
       !quickLoginUserId.isBlank && quickLoginUserId == activeUserId;
 
+  // TODO: Update value to `loggedUserData[activeUserId]`
   /// Returns the user token of the active user.
-  UserToken? get getActiveUser => loggedUserData[activeUserId];
+  UserToken? get getActiveUser => loggedUserData.values.first;
 }

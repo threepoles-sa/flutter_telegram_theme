@@ -6,6 +6,7 @@ import 'package:salon_template/data/extensions/string_extension.dart';
 import 'package:salon_template/data/models/app_settings.dart';
 import 'package:salon_template/data/models/reservation.dart';
 import 'package:salon_template/data/models/user_preferences.dart';
+import 'package:salon_template/global.dart';
 
 class AppSettingsCache {
   final String _userId;
@@ -68,32 +69,74 @@ class AppSettingsCache {
   /// Saving list of reservation
   ///
   Future<void> putReservationList(List<Reservation> reservationList) async =>
-      _cacheBase.putStringList('reservation_list', reservationList.map((Reservation item) => jsonEncode(item.toMap())).toList());
+      _cacheBase.putStringList(
+          'reservation_list',
+          reservationList
+              .map((Reservation item) => jsonEncode(item.toMap()))
+              .toList());
 
   /// Getting list of reservation
   ///
   List<Reservation> getReservationList() {
-    final List<String> reservationList = _cacheBase.getStringList('reservation_list');
+    final List<String> reservationList =
+        _cacheBase.getStringList('reservation_list');
+    logger.i('reservationList: $reservationList');
     if (reservationList.isBlank) {
       return <Reservation>[];
     }
 
-    return reservationList.map((String item) => Reservation.fromMap(jsonDecode(item))).toList();
+    return reservationList
+        .map((String item) => Reservation.fromMap(jsonDecode(item)))
+        .toList();
+  }
+
+  /// Adding a new reservation to the list
+  Future<bool> addReservation(Reservation reservation) async {
+    try {
+      final List<Reservation> reservationList = getReservationList();
+      reservationList.add(reservation);
+      await putReservationList(reservationList);
+      return true;
+    } catch (e) {
+      logger.e('Error adding reservation: $e');
+      return false;
+    }
   }
 
   /// Saving list of purchases
-  ///
+  /// [reservationList] is the list of purchases to be saved.
   Future<void> putPurchasesList(List<Reservation> reservationList) async =>
-      _cacheBase.putStringList('purchases_list', reservationList.map((Reservation item) => jsonEncode(item.toMap())).toList());
+      _cacheBase.putStringList(
+          'purchases_list',
+          reservationList
+              .map((Reservation item) => jsonEncode(item.toMap()))
+              .toList());
 
   /// Getting list of purchases
   ///
   List<Reservation> getPurchasesList() {
-    final List<String> purchasesList = _cacheBase.getStringList('purchases_list');
+    final List<String> purchasesList =
+        _cacheBase.getStringList('purchases_list');
     if (purchasesList.isBlank) {
       return <Reservation>[];
     }
 
-    return purchasesList.map((String item) => Reservation.fromMap(jsonDecode(item))).toList();
+    return purchasesList
+        .map((String item) => Reservation.fromMap(jsonDecode(item)))
+        .toList();
+  }
+
+  /// Adding a new reservation to the list
+  /// [reservation] is the reservation to be added.
+  Future<bool> addPurchase(Reservation reservation) async {
+    try {
+      final List<Reservation> purchasesList = getPurchasesList();
+      purchasesList.add(reservation);
+      await putPurchasesList(purchasesList);
+      return true;
+    } catch (e) {
+      logger.e('Error adding purchase: $e');
+      return false;
+    }
   }
 }

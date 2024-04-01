@@ -2,10 +2,12 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:get_it/get_it.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/extensions/date_time_x.dart';
 import 'package:salon_template/data/extensions/user_list.dart';
 import 'package:salon_template/data/models/abstracts/abstract_repository.dart';
+import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/models/client.dart';
 import 'package:salon_template/data/models/request_status.dart';
 import 'package:salon_template/data/models/reservation.dart';
@@ -24,18 +26,24 @@ class NewReservationCubit extends Cubit<NewReservationState> {
   final ReservationRepository _reservationRepository;
   final ServicesRepository _servicesRepository;
   final UserRepository _userRepository;
+  final bool isDemoMode;
 
   NewReservationCubit(
     this._reservationRepository,
     this._servicesRepository,
     this._userRepository, {
+    required this.isDemoMode,
     required List<Service> selectedServices,
     required List<ServicesPackage> selectedServicesPackages,
     Reservation? reservation,
     Client? client,
+    List<Service> availableServices = const <Service>[],
+    List<ServicesPackage> availableServicesPackages = const <ServicesPackage>[],
+    List<User> availableUsers = const <User>[],
   }) : super(
           NewReservationState(
-            moduleStatus: RequestStatus.loading,
+            moduleStatus:
+                isDemoMode ? RequestStatus.ready : RequestStatus.loading,
             selectedTime: reservation?.startTime ?? DateTime.now(),
             selectedSpecialistId: reservation?.specialistId,
             selectedServices: selectedServices,
@@ -43,11 +51,17 @@ class NewReservationCubit extends Cubit<NewReservationState> {
             client: client,
             isDone: reservation?.startTime.isPast ?? true,
             isClintDataEnabled: client != null,
+            availableServices: availableServices,
+            availableServicesPackages: availableServicesPackages,
+            availableUsers: availableUsers,
           ),
         );
 
   // Update services and packages and specialists
   Future<void> insertSalonData() async {
+    if (isDemoMode) {
+      return;
+    }
     final List<Service> services = <Service>[];
     final List<ServicesPackage> servicesPackages = <ServicesPackage>[];
     final List<User> specialists = <User>[];
@@ -183,50 +197,67 @@ class NewReservationCubit extends Cubit<NewReservationState> {
   ) async {
     Reservation newReservation = reservation;
     emit(state.copyWith(requestStatus: RequestStatus.loading));
-    return _reservationRepository
-        .createReservation(
-          reservation: newReservation,
-          // If clint id is null, then create a new client.
-          client: state.isClintDataEnabled && state.client?.id == null
-              ? state.client
-              : null,
-        )
-        .then(
-          (Either<ApiException, Reservation> value) => value.fold(
-            (ApiException l) {
-              emit(state.copyWith(requestStatus: RequestStatus.failure));
-              context.showErrorSnackBar(message: l.message);
-              return null;
-            },
-            (Reservation r) {
-              emit(state.copyWith(requestStatus: RequestStatus.success));
-              context.showSuccessSnackBar(
-                message: newReservation.status.isActive
-                    ? LocaleKeys.reservation_added.tr()
-                    : LocaleKeys.reservation_confirmed.tr(),
+
+    if (isDemoMode) {
+      emit(state.copyWith(requestStatus: RequestStatus.success));
+
+      return GetIt.I<AppServices>()
+          .appSettingsCache
+          .addReservation(newReservation)
+          .then((bool value) {
+        context.showSuccessSnackBar(
+          message: newReservation.status.isActive
+              ? LocaleKeys.reservation_added.tr()
+              : LocaleKeys.reservation_confirmed.tr(),
+        );
+        return newReservation;
+      });
+    } else {
+      return _reservationRepository
+          .createReservation(
+            reservation: newReservation,
+            // If clint id is null, then create a new client.
+            client: state.isClintDataEnabled && state.client?.id == null
+                ? state.client
+                : null,
+          )
+          .then(
+            (Either<ApiException, Reservation> value) => value.fold(
+              (ApiException l) {
+                emit(state.copyWith(requestStatus: RequestStatus.failure));
+                context.showErrorSnackBar(message: l.message);
+                return null;
+              },
+              (Reservation r) {
+                emit(state.copyWith(requestStatus: RequestStatus.success));
+                context.showSuccessSnackBar(
+                  message: newReservation.status.isActive
+                      ? LocaleKeys.reservation_added.tr()
+                      : LocaleKeys.reservation_confirmed.tr(),
+                );
+                return r;
+              },
+            ),
+          )
+          .then((Reservation? value) async {
+        // If the reservation is created successfully & the status is completed, then send confirm request to the server.
+        if (newReservation.status.isCompleted) {
+          await _reservationRepository.confirmReservation(value!.id).then(
+                (Either<ApiException, void> value) => value.fold(
+                  (ApiException l) {
+                    context.showErrorSnackBar(message: l.message);
+                  },
+                  (void r) {
+                    context.showSuccessSnackBar(
+                      message: LocaleKeys.reservation_confirmed.tr(),
+                    );
+                  },
+                ),
               );
-              return r;
-            },
-          ),
-        )
-        .then((Reservation? value) async {
-      // If the reservation is created successfully & the status is completed, then send confirm request to the server.
-      if (newReservation.status.isCompleted) {
-        await _reservationRepository.confirmReservation(value!.id).then(
-              (Either<ApiException, void> value) => value.fold(
-                (ApiException l) {
-                  context.showErrorSnackBar(message: l.message);
-                },
-                (void r) {
-                  context.showSuccessSnackBar(
-                    message: LocaleKeys.reservation_confirmed.tr(),
-                  );
-                },
-              ),
-            );
-      }
-      return value;
-    });
+        }
+        return value;
+      });
+    }
   }
 
   Future<Reservation?> updateReservation(

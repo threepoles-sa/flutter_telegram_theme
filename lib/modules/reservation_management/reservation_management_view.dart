@@ -87,8 +87,12 @@ class _ReservationManagementViewState extends State<ReservationManagementView> {
     final ScrollController scrollController = ScrollController();
     final EasyRefreshController easyRefreshController = EasyRefreshController();
 
-    bool isSubscriptionExpired() =>
-        !appServices.isSubscriptionActivated(context: context);
+    bool isDemoModeActivated() => appServices.isDemoModeActivated();
+
+    bool isSubscriptionExpired() => !appServices.isSubscriptionActivated(
+          context: context,
+          showSheet: !isDemoModeActivated(),
+        );
 
     return Container(
       decoration: kLinearGradientDecoration,
@@ -115,6 +119,8 @@ class _ReservationManagementViewState extends State<ReservationManagementView> {
               salonId: salon.id,
               userId: user.id ?? '0',
             ),
+            appServices.appSettingsCache,
+            isDemoMode: isDemoModeActivated(),
           ),
           child: Column(
             children: <Widget>[

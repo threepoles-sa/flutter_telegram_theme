@@ -95,7 +95,11 @@ abstract class AppServices {
   ///
   /// If the subscription is inactivated, the user will not be able to use the app.
   /// If the subscription is activated, the user will be able to use the app.
-  bool isSubscriptionActivated({BuildContext? context});
+  bool isSubscriptionActivated({BuildContext? context, bool showSheet = true});
+
+  /// Is demo mode activated?
+  /// If the demo mode is activated, the user will be able to use the app, but with limited features.
+  bool isDemoModeActivated();
 
   /// Refresh token.
   Future<void> refreshToken({String? token});
@@ -454,6 +458,10 @@ class AppServicesImplementation extends AppServices {
       await updateAuthSettings(updatedAuthSettings);
     }
   }
+
+  @override
+  bool isDemoModeActivated() =>
+      salon?.subscription == null && (salon?.status?.isActive ?? false);
 
   @override
   String toString() =>

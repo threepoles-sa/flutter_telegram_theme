@@ -4,6 +4,7 @@ import 'package:equatable/equatable.dart';
 import 'package:salon_template/data/models/app_settings_enumerate.dart';
 import 'package:salon_template/data/models/service.dart';
 import 'package:salon_template/data/models/services_package.dart';
+import 'package:salon_template/global.dart';
 
 class Reservation extends Equatable {
   /// Unique id of the reservation in the database.
@@ -166,38 +167,63 @@ class Reservation extends Equatable {
         'client_id': clientId,
       };
 
-  factory Reservation.fromMap(Map<String, dynamic> map) => Reservation(
-        id: map['id'],
-        specialistId: map['specialist_id'],
-        // userId: map['user_id'] ?? '',
-        closingCause: map['closing_cause'] ?? '',
-        totalPriceCredit: map['total_price_credit']?.toDouble() ?? 0.0,
-        totalPriceCash:
-            (map['total_price_cash'] ?? map['total_price'] ?? map['avg_price'])
-                    .toDouble() ??
-                0.0,
-        discount: (map['discount']?.toDouble() ?? 0) > 0
-            ? map['discount']?.toDouble() * -1
-            : map['discount']?.toDouble() ?? 0,
-        totalPrice: (map['total_price'] ?? map['avg_price']).toDouble() ?? 0.0,
-        actualPrice: map['actual_price']?.toDouble() ?? 0.0,
-        tax: map['tax'] ?? 0.15,
-        totalTax: map['total_tax'] ?? 0.0,
-        startTime: map['start_time'].toDate(),
-        finishTime: map['finish_time'].toDate(),
-        // date: map['date'].toDate(),
-        timeCreated: map['create_time'].toDate(),
-        services: List<Service>.from(
-          map['services'] ?? const Iterable<String>.empty(),
-        ),
-        servicesPackage: List<ServicesPackage>.from(
-          map['services_package'] ?? const Iterable<String>.empty(),
-        ),
-        paymentMethod: map['payment_method'] ?? 'cash',
-        createdBy: map['created_by'],
-        status: ElementStatus.fromString(map['status']),
-        clientId: map['client_id'],
-      );
+  factory Reservation.fromMap(Map<String, dynamic> map) {
+    logger.i('Services: ${map['services'].runtimeType}');
+
+    return Reservation(
+      id: map['id'],
+      specialistId: map['specialist_id'],
+      // userId: map['user_id'] ?? '',
+      closingCause: map['closing_cause'] ?? '',
+      totalPriceCredit: map['total_price_credit']?.toDouble() ?? 0.0,
+      totalPriceCash:
+          (map['total_price_cash'] ?? map['total_price'] ?? map['avg_price'])
+                  .toDouble() ??
+              0.0,
+      discount: (map['discount']?.toDouble() ?? 0) > 0
+          ? map['discount']?.toDouble() * -1
+          : map['discount']?.toDouble() ?? 0,
+      totalPrice: (map['total_price'] ?? map['avg_price']).toDouble() ?? 0.0,
+      actualPrice: map['actual_price']?.toDouble() ?? 0.0,
+      tax: map['tax'] ?? 0.15,
+      totalTax: map['total_tax'] ?? 0.0,
+      // startTime: map['start_time'].toDate(),
+      // finishTime: map['finish_time'].toDate(),
+      // // date: map['date'].toDate(),
+      // timeCreated: map['create_time'].toDate(),
+      startTime: DateTime.tryParse(map['start_time']) ?? DateTime.now(),
+      finishTime: DateTime.tryParse(map['finish_time']) ?? DateTime.now(),
+      timeCreated: DateTime.tryParse(map['create_time']) ?? DateTime.now(),
+
+      services: map['services'] != null
+          ? List<Service>.from(
+              map['services']?.map(
+                    (x) {
+                      logger.i('Service: $x');
+                      return Service.fromJson(x);
+                    },
+                  ) ??
+                  const Iterable<Service>.empty(),
+            ).toList()
+          : const <Service>[],
+
+      servicesPackage: map['services_package'] != null
+          ? List<ServicesPackage>.from(
+              map['services_package']?.map(
+                    (x) {
+                      logger.i('ServicesPackage: $x');
+                      return ServicesPackage.fromJson(x);
+                    },
+                  ) ??
+                  const Iterable<ServicesPackage>.empty(),
+            ).toList()
+          : const <ServicesPackage>[],
+      paymentMethod: map['payment_method'] ?? 'cash',
+      createdBy: map['created_by'],
+      status: ElementStatus.fromString(map['status']),
+      clientId: map['client_id'],
+    );
+  }
 
 //</editor-fold>
 

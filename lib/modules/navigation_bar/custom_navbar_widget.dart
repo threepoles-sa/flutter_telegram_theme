@@ -54,7 +54,8 @@ class CustomSalonNavBarWidget extends StatelessWidget {
       mainAxisAlignment: MainAxisAlignment.spaceEvenly,
       animationDuration: const Duration(milliseconds: 200),
       onActionItemSelected: () {
-        if (appServices.isSubscriptionActivated(context: context)) {
+        if (appServices.isDemoModeActivated() ||
+            appServices.isSubscriptionActivated(context: context)) {
           _updateIndex(0);
           return appRouter.push(NewReservationRoute());
         }

@@ -206,12 +206,13 @@ class Salon {
               salonAttributes['location'],
             )
           : null,
-      subscription: salonAttributes['subscription_type'] != null &&
-              salonAttributes['subscription_type'].isNotEmpty
-          ? SubscriptionRecord.fromResponse(
-              salonAttributes['subscription_type'] ?? <String, dynamic>{},
-            )
-          : null,
+      // TODO: Uncomment this when the subscription type is available.
+      // subscription: salonAttributes['subscription_type'] != null &&
+      //         salonAttributes['subscription_type'].isNotEmpty
+      //     ? SubscriptionRecord.fromResponse(
+      //         salonAttributes['subscription_type'] ?? <String, dynamic>{},
+      //       )
+      //     : null,
     );
   }
 

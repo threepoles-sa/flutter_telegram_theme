@@ -5,10 +5,12 @@ import 'package:salon_template/data/models/app_services.dart';
 class SubscriptionGuard extends AutoRouteGuard {
   @override
   void onNavigation(NavigationResolver resolver, StackRouter router) {
+    final AppServices appServices = GetIt.I<AppServices>();
     final bool isSubscriptionActive =
-        GetIt.I<AppServices>().salon?.subscription?.isActive ?? false;
+        appServices.salon?.subscription?.isActive ?? false;
+    final bool isDemoModeActivated = appServices.isDemoModeActivated();
 
-    resolver.next(isSubscriptionActive);
+    resolver.next(isDemoModeActivated || isSubscriptionActive);
 
     // if (isSubscriptionActive) {
     //   // if we already have a logged in user, we push them to our home page.

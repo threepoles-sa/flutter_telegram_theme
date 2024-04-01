@@ -1,0 +1,126 @@
+import 'package:salon_template/data/models/service.dart';
+import 'package:salon_template/data/models/services_package.dart';
+import 'package:salon_template/data/models/supplier.dart';
+import 'package:salon_template/data/models/user.dart';
+
+/// This class provides a list of dummy data that can be used in the application.
+/// The data is used to populate the UI and simulate real-world scenarios.
+/// It helps to test the application without using real data and without connecting to the server.
+///
+final class DummyData {
+  const DummyData._();
+
+  /// A list of dummy user data.
+  static const List<User> users = <User>[
+    User(
+      id: '0',
+      name: 'علي',
+      email: 'ali@test.com',
+      role: UserRole.admin,
+      phoneNumber: '+966511111111',
+      hasPassword: false,
+      nationality: 'SA',
+      isActivated: true,
+    ),
+    User(
+      id: '2',
+      name: 'أحمد',
+      email: 'ahmed@test.com',
+      role: UserRole.supervisor,
+      phoneNumber: '+966533333333',
+      hasPassword: true,
+      nationality: 'EG',
+      isActivated: true,
+    ),
+    User(
+      id: '1',
+      name: 'محمد',
+      email: 'mohammed@test.com',
+      role: UserRole.specialist,
+      phoneNumber: '+966522222222',
+      hasPassword: true,
+      nationality: 'PH',
+      isActivated: true,
+    ),
+  ];
+
+  /// Get users with the role isn't [UserRole.admin].
+  static List<User> get usersWithoutAdmin =>
+      users.where((User user) => user.role != UserRole.admin).toList();
+
+  /// A list of dummy services data.
+  static List<Service> services = <Service>[
+    Service(
+      id: '0',
+      name: 'حلاقة شعر',
+      price: 15,
+      orderCount: 0,
+      isActive: true,
+      time: 20,
+    ),
+    Service(
+      id: '1',
+      name: 'صنفرة الوجه',
+      price: 20,
+      orderCount: 1,
+      isActive: true,
+      time: 60,
+    ),
+    Service(
+      id: '2',
+      name: 'صبغة شعر',
+      price: 50,
+      orderCount: 2,
+      isActive: true,
+      time: 30,
+    ),
+    Service(
+      id: '3',
+      name: 'سيشوار الشعر',
+      price: 30,
+      orderCount: 3,
+      isActive: true,
+      time: 40,
+    ),
+  ];
+
+  /// A list of dummy services packages data.
+  static List<ServicesPackage> servicesPackages = <ServicesPackage>[
+    ServicesPackage(
+      id: '0',
+      name: 'باقة 1',
+      price: 60,
+      orderCount: 0,
+      isActive: true,
+      services: <Service>[
+        services[0],
+        services[1],
+      ],
+    ),
+    ServicesPackage(
+      id: '1',
+      name: 'باقة 2',
+      price: 40,
+      orderCount: 1,
+      isActive: true,
+      services: <Service>[
+        services[2],
+        services[3],
+      ],
+    ),
+  ];
+
+  /// A list of dummy purchases suppliers data.
+  static const List<Supplier> suppliers = <Supplier>[
+    Supplier(
+      id: '0',
+      name: 'مستلزمات الصالون',
+      phoneNumber: ' +966511111111',
+    ),
+    Supplier(
+      id: '1',
+      name: 'مستلزمات الشعر',
+      phoneNumber: ' +966522222222',
+    ),
+  ];
+}
