@@ -238,7 +238,7 @@
   "enter_ar_package_name": "Enter the package name in Arabic",
   "enter_en_package_name": "Enter the package name in English",
   "enter_total_group_services_price": "Enter the package price",
-  "your_services_package_successfully": "Your services package was created successfully",
+  "services_package_created_successfully": "Services package created successfully",
   "you_should_complete_new_package_info": "You must complete the new package information",
   "fill_at_least_one_name_of_package": "You must fill in at least one name of the package",
   "services_packages": "Packages",

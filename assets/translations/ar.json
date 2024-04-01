@@ -239,7 +239,7 @@
   "enter_ar_package_name": "أدخل اسم الباقة باللغة العربية",
   "enter_en_package_name": "أدخل اسم الباقة باللغة الأنجليزية",
   "enter_total_group_services_price": "ادخل سعر الباقة",
-  "your_services_package_successfully": "تم إنشاء حزمة الخدمات الخاصة بك بنجاح",
+  "services_package_created_successfully": "تم إنشاء حزمة الخدمات بنجاح",
   "you_should_complete_new_package_info": "يجب عليك إكمال معلومات الباقة الجديدة",
   "fill_at_least_one_name_of_package": "يجب أن تملأ اسمًا واحدًا على الأقل للحزمة",
   "services_packages": "الباقات",

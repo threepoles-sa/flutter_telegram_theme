@@ -207,15 +207,43 @@ class Reservation extends Equatable {
       id: map['id'],
       specialistId: reservationAttributes['user_id'],
       closingCause: reservationAttributes['closing_cause'] ?? '',
-      totalPriceCredit:
-          reservationAttributes['CardPaymentTotal']?.toDouble() ?? 0.0,
-      totalPriceCash:
-          reservationAttributes['CashPaymentTotal']?.toDouble() ?? 0.0,
-      totalPrice: reservationAttributes['total']?.toDouble() ?? 0.0,
-      actualPrice: reservationAttributes['actual_price']?.toDouble() ?? 0.0,
-      discount: reservationAttributes['discount_amount']?.toDouble() ?? 0.0,
-      totalTax: reservationAttributes['total_tax']?.toDouble() ?? 0.0,
-      tax: reservationAttributes['tax']?.toDouble() ?? 0.0,
+      // totalPriceCredit:
+      //     reservationAttributes['CardPaymentTotal']?.toDouble() ?? 0.0,
+      // totalPriceCash:
+      //     reservationAttributes['CashPaymentTotal']?.toDouble() ?? 0.0,
+      // totalPrice: reservationAttributes['total']?.toDouble() ?? 0.0,
+      // actualPrice: reservationAttributes['actual_price']?.toDouble() ?? 0.0,
+      // discount: reservationAttributes['discount_amount']?.toDouble() ?? 0.0,
+      // totalTax: reservationAttributes['total_tax']?.toDouble() ?? 0.0,
+      // tax: reservationAttributes['tax']?.toDouble() ?? 0.0,
+      totalPriceCredit: double.tryParse(
+            reservationAttributes['CardPaymentTotal']?.toString() ?? '0.0',
+          ) ??
+          0.0,
+      totalPriceCash: double.tryParse(
+            reservationAttributes['CashPaymentTotal']?.toString() ?? '0.0',
+          ) ??
+          0.0,
+      totalPrice: double.tryParse(
+            reservationAttributes['total']?.toString() ?? '0.0',
+          ) ??
+          0.0,
+      actualPrice: double.tryParse(
+            reservationAttributes['actual_price']?.toString() ?? '0.0',
+          ) ??
+          0.0,
+      discount: double.tryParse(
+            reservationAttributes['discount_amount']?.toString() ?? '0.0',
+          ) ??
+          0.0,
+      totalTax: double.tryParse(
+            reservationAttributes['total_tax']?.toString() ?? '0.0',
+          ) ??
+          0.0,
+      tax: double.tryParse(
+            reservationAttributes['tax']?.toString() ?? '0.0',
+          ) ??
+          0.0,
       startTime: DateTime.parse(reservationAttributes['start_time']),
       finishTime: DateTime.parse(reservationAttributes['end_time']),
       // date: reservationAttributes['date'].toDate(),
