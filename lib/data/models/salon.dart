@@ -206,18 +206,12 @@ class Salon {
               salonAttributes['location'],
             )
           : null,
-      subscription: salonRelationships['subscription_type'] != null
+      subscription: salonAttributes['subscription_type'] != null &&
+              salonAttributes['subscription_type'].isNotEmpty
           ? SubscriptionRecord.fromResponse(
-              salonRelationships['subscription_type'] ?? <String, dynamic>{},
+              salonAttributes['subscription_type'] ?? <String, dynamic>{},
             )
-          : SubscriptionRecord(
-              id: '0',
-              subscriptionType: 'free',
-              isActive: true,
-              startDate: DateTime.now().subtract(const Duration(days: 7)),
-              endDate: DateTime.now().add(const Duration(days: 7)),
-              duration: 14,
-            ),
+          : null,
     );
   }
 

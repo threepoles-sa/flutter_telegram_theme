@@ -68,6 +68,11 @@ final class CacheBase {
   Future<void> putStringList(String key, List<String> list) async =>
       await _prefs?.setStringList(key, list);
 
+  /// Retrieves a list of string from the cache using the specified [key]. Returns an empty list if the key is not found.
+  /// [key] is the key to get the list.
+  /// Returns a list of string.
+  List<String> getStringList(String key) => _prefs?.getStringList(key) ?? <String>[];
+
   /// Clear all key.
   /// Expect quick_login_settings.
   /// This method is used when the user logs out.

@@ -87,6 +87,12 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
                     showSetupSnackBar: true,
                   ),
                 );
+
+                // If there an active sort by, resort the reservations.
+                if (state.filterData.sortBy != null) {
+                  resortReservations(sortBy: state.filterData.sortBy);
+                }
+
                 return true;
               },
             ),
@@ -134,21 +140,23 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
           );
 
   /// Resort the reservations.
-  void resortReservations({SortBy? sortBy}) {
+  void resortReservations({
+    SortBy? sortBy,
+  }) {
     final List<Reservation> allReservations = state.reservations.toList();
     Map<String, List<Reservation>>? updatedDailyReservations;
 
     switch (sortBy) {
       case SortBy.newest:
         allReservations.sort(
-          (Reservation a, Reservation b)  =>a.startTime.compareTo(b.startTime),
+          (Reservation a, Reservation b) => a.startTime.compareTo(b.startTime),
         );
         updatedDailyReservations = allReservations.groupIntoDays(doSort: false);
         break;
 
       case SortBy.oldest:
         allReservations.sort(
-          (Reservation a, Reservation b) => a.startTime.compareTo(b.startTime),
+          (Reservation a, Reservation b) => b.startTime.compareTo(a.startTime),
         );
         updatedDailyReservations = allReservations.groupIntoDays(doSort: false);
         break;

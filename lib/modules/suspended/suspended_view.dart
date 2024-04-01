@@ -47,7 +47,7 @@ class SuspendedView extends StatelessWidget {
           // Contact button.
           ElevatedButton(
             onPressed: () async => launchUrl(
-              Uri.parse('https://wa.me/966542585793'),
+              Uri.parse(AppStrings.whatsappContactUrl),
               mode: LaunchMode.externalApplication,
             ),
             child: Text(

@@ -1,5 +1,10 @@
+import 'dart:convert';
+
 import 'package:salon_template/data/base/cache_base.dart';
+import 'package:salon_template/data/extensions/list_extension.dart';
+import 'package:salon_template/data/extensions/string_extension.dart';
 import 'package:salon_template/data/models/app_settings.dart';
+import 'package:salon_template/data/models/reservation.dart';
 import 'package:salon_template/data/models/user_preferences.dart';
 
 class AppSettingsCache {
@@ -59,4 +64,36 @@ class AppSettingsCache {
       _cacheBase.putMap('temp_cache', tempCache);
 
   Map<String, dynamic> getTempCache() => _cacheBase.getMap('temp_cache');
+
+  /// Saving list of reservation
+  ///
+  Future<void> putReservationList(List<Reservation> reservationList) async =>
+      _cacheBase.putStringList('reservation_list', reservationList.map((Reservation item) => jsonEncode(item.toMap())).toList());
+
+  /// Getting list of reservation
+  ///
+  List<Reservation> getReservationList() {
+    final List<String> reservationList = _cacheBase.getStringList('reservation_list');
+    if (reservationList.isBlank) {
+      return <Reservation>[];
+    }
+
+    return reservationList.map((String item) => Reservation.fromMap(jsonDecode(item))).toList();
+  }
+
+  /// Saving list of purchases
+  ///
+  Future<void> putPurchasesList(List<Reservation> reservationList) async =>
+      _cacheBase.putStringList('purchases_list', reservationList.map((Reservation item) => jsonEncode(item.toMap())).toList());
+
+  /// Getting list of purchases
+  ///
+  List<Reservation> getPurchasesList() {
+    final List<String> purchasesList = _cacheBase.getStringList('purchases_list');
+    if (purchasesList.isBlank) {
+      return <Reservation>[];
+    }
+
+    return purchasesList.map((String item) => Reservation.fromMap(jsonDecode(item))).toList();
+  }
 }

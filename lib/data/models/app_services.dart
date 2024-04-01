@@ -3,6 +3,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 import 'package:salon_template/constants/app_constants.dart';
+import 'package:salon_template/constants/app_strings.dart';
 import 'package:salon_template/data/base/api_base.dart';
 import 'package:salon_template/data/base/cache_base.dart';
 import 'package:salon_template/data/cache/app_settings_cache.dart';
@@ -314,13 +315,13 @@ class AppServicesImplementation extends AppServices {
       appSettingsCache.putTempCache(tempCache.toMap());
 
   @override
-  bool isSubscriptionActivated({BuildContext? context}) {
+  bool isSubscriptionActivated({BuildContext? context, bool showSheet = true}) {
     // final bool isActivated = (salon?.status?.isActive ?? false) &&
     //     (salon?.subscription?.isActive ?? false);
     final bool isSubscriptionActive = salon?.subscription?.isActive ?? false;
 
     // Show subscription expired sheet
-    if (!isSubscriptionActive && context != null) {
+    if (!isSubscriptionActive && context != null && showSheet) {
       final TextTheme textTheme = context.textTheme;
 
       CustomBottomSheet.show(
@@ -331,7 +332,7 @@ class AppServicesImplementation extends AppServices {
         // cancelText: LocaleKeys.close.tr(),
         onConfirm: () {
           launchUrl(
-            Uri.parse('https://wa.me/966542585793'),
+            Uri.parse(AppStrings.whatsappContactUrl),
             mode: LaunchMode.externalApplication,
           );
           Navigator.of(context).pop();

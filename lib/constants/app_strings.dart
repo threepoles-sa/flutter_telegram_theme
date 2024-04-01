@@ -2,6 +2,7 @@ final class AppStrings {
   AppStrings._();
 
   static const String appId = 'com.example.salon_template';
+  static const String whatsappContactUrl = 'https://wa.me/966542585793';
   static const String sunday = 'Sunday';
   static const String monday = 'Monday';
   static const String tuesday = 'Tuesday';
