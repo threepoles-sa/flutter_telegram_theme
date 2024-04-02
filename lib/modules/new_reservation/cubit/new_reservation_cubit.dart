@@ -195,7 +195,10 @@ class NewReservationCubit extends Cubit<NewReservationState> {
     BuildContext context,
     Reservation reservation,
   ) async {
-    Reservation newReservation = reservation;
+    Reservation newReservation = reservation.copyWith(
+      client: state.isClintDataEnabled ? state.client : null,
+      clearClient: !state.isClintDataEnabled,
+    );
     emit(state.copyWith(requestStatus: RequestStatus.loading));
 
     if (isDemoMode) {
@@ -231,9 +234,7 @@ class NewReservationCubit extends Cubit<NewReservationState> {
               (Reservation r) {
                 emit(state.copyWith(requestStatus: RequestStatus.success));
                 context.showSuccessSnackBar(
-                  message: newReservation.status.isActive
-                      ? LocaleKeys.reservation_added.tr()
-                      : LocaleKeys.reservation_confirmed.tr(),
+                  message: LocaleKeys.reservation_added.tr(),
                 );
                 return r;
               },

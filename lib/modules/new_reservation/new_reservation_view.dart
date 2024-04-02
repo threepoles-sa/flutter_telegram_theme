@@ -31,6 +31,7 @@ import 'package:salon_template/data/repositories/reservation_repository.dart';
 import 'package:salon_template/data/repositories/services_repository.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
+import 'package:salon_template/global.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
 import 'package:salon_template/helper/numerical_range_formatter.dart';
 import 'package:salon_template/helper/price_input_formatter.dart';
@@ -84,10 +85,11 @@ class NewReservationView extends StatelessWidget {
     final SalonSettings? salonSettings = appServices.salonSettings;
     final ApiBaseHelper apiBaseHelper = GetIt.I.get<ApiBaseHelper>();
 
+    final bool isDemoMode = appServices.salon?.isInDemoMode ?? false;
     bool isSubscriptionExpired() =>
         !appServices.isSubscriptionActivated(context: context);
 
-    bool isDemoModeActivated() => appServices.isDemoModeActivated();
+    bool isDemoModeActivated() => appServices.isDemoActionAccessible();
 
     return Container(
       decoration: kLinearGradientDecoration,
@@ -118,7 +120,7 @@ class NewReservationView extends StatelessWidget {
                 userId: appServices.user?.id,
                 apiBaseHelper: apiBaseHelper,
               ),
-              isDemoMode: appServices.isDemoModeActivated(),
+              isDemoMode: appServices.isDemoActionAccessible(),
               reservation: reservation,
               client: client,
               selectedServices: selectedServices,
@@ -975,7 +977,8 @@ class NewReservationView extends StatelessWidget {
                                                         name:
                                                             clientNameController
                                                                 .text,
-                                                        phoneNumber: value,
+                                                        phoneNumber:
+                                                            '+966$value',
                                                       ),
                                                 ),
                                             labelWidget: RichText(
@@ -1087,7 +1090,7 @@ class NewReservationView extends StatelessWidget {
                         ),
                       ),
 
-                      // Next button
+                      // Confirm button
                       Padding(
                         padding: const EdgeInsets.fromLTRB(
                           14,
@@ -1106,7 +1109,13 @@ class NewReservationView extends StatelessWidget {
                             isLoading: state.requestStatus.isLoading,
                             onLoadingText: LocaleKeys.saving_changes.tr(),
                             onPressed: () async {
-                              if (!isDemoModeActivated() &&
+                              if (!appServices.isDemoActionAccessible(
+                                context: context,
+                                showSheet: true,
+                                action: DemoAction.addReservation,
+                              )) {
+                                return;
+                              } else if (!isDemoMode &&
                                   isSubscriptionExpired()) {
                                 return;
                               }
@@ -1392,22 +1401,12 @@ class NewReservationView extends StatelessWidget {
                                                                     ) ??
                                                                     0;
 
-                                                            cash = cashValue;
-                                                            // setState(
-                                                            //   () {
-                                                            //     if ((cashValue +
-                                                            //             credit) >
-                                                            //         actualPrice) {
-                                                            //       cashController
-                                                            //           .text = (actualPrice -
-                                                            //               credit)
-                                                            //           .toString();
-                                                            //       cash = actualPrice -
-                                                            //           credit;
-                                                            //     } else {
-                                                            //     }
-                                                            //   },
-                                                            // );
+                                                            setState(
+                                                              () {
+                                                                cash =
+                                                                    cashValue;
+                                                              },
+                                                            );
                                                           },
                                                           inputFormatters: <TextInputFormatter>[
                                                             PriceInputFormatter(),

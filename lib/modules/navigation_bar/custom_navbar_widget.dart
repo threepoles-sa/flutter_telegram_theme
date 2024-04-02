@@ -2,6 +2,7 @@ import 'package:auto_route/auto_route.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:get_it/get_it.dart';
 
@@ -10,9 +11,14 @@ import 'package:salon_template/constants/app_strings.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/extensions/string_extension.dart';
 import 'package:salon_template/data/models/app_services.dart';
+import 'package:salon_template/data/models/app_settings_enumerate.dart';
+import 'package:salon_template/data/models/reservation.dart';
+import 'package:salon_template/data/models/salon.dart';
 import 'package:salon_template/data/models/user.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
+import 'package:salon_template/global.dart';
 import 'package:salon_template/modules/navigation_bar/custom_animated_bottom_bar.dart';
+import 'package:salon_template/modules/reservation_management/cubit/reservation_management_cubit.dart';
 import 'package:salon_template/routes/app_router.dart';
 
 class CustomSalonNavBarWidget extends StatelessWidget {
@@ -41,6 +47,7 @@ class CustomSalonNavBarWidget extends StatelessWidget {
 
     final AppServices appServices = GetIt.I<AppServices>();
     final User user = appServices.user!;
+    final Salon salon = appServices.salon!;
 
     return CustomAnimatedBottomBar(
       containerHeight: 64,
@@ -54,11 +61,26 @@ class CustomSalonNavBarWidget extends StatelessWidget {
       mainAxisAlignment: MainAxisAlignment.spaceEvenly,
       animationDuration: const Duration(milliseconds: 200),
       onActionItemSelected: () {
-        if (appServices.isDemoModeActivated() ||
-            appServices.isSubscriptionActivated(context: context)) {
-          _updateIndex(0);
-          return appRouter.push(NewReservationRoute());
+        if (!appServices.isDemoActionAccessible(
+          context: context,
+          showSheet: true,
+          action: DemoAction.addReservation,
+        )) {
+          return null;
+        } else if (!salon.isInDemoMode &&
+            !appServices.isSubscriptionActivated(context: context)) {
+          return null;
         }
+        _updateIndex(0);
+        return appRouter.push(
+          NewReservationRoute(
+            onReservationCreated: (Reservation? value) {
+              if (GetIt.I.isRegistered<ReservationManagementCubit>()) {
+                GetIt.I<ReservationManagementCubit>().addReservation(value!);
+              }
+            },
+          ),
+        );
       },
 
       // If the current index is the same as the selected index, then go back to the root if there is a child.

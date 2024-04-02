@@ -143,4 +143,12 @@ final class AppStrings {
     'salon_supplies',
     'maintenance',
   ];
+
+  /*
+  * Cache keys
+  * */
+
+  static String reservationList(String userId) => '${userId}_reservation_list';
+
+  static String purchasesList(String userId) => '${userId}_purchases_list';
 }

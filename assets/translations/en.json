@@ -729,5 +729,10 @@
   "deleting_account": "Deleting account...",
   "delete_account_confirmation_message": "Are you sure you want to delete your account?",
   "delete_account_message": "Data will be kept for 30 days.\nAfter 30 days, your data will be permanently deleted.\n\nIf you want to recover data, you just have to log in to the account again.",
-  "deleted_data_includes": "The data includes all salon data, your account data, and also specialist data."
+  "deleted_data_includes": "The data includes all salon data, your account data, and also specialist data.",
+  "demo_mode_warning_title": "Please subscribe to our platform",
+  "demo_mode_warning_message": "You are using the application in trial mode, to fully use the application you must subscribe to our platform.",
+  "you_are_in_demo_mode": "You are in demo mode",
+  "demo_mode_explanation": "You will be able to use some of the application features for a limited period. The data that will be created will be temporarily saved for the purpose of experiencing the application.",
+  "start_real_mode": "To benefit from all the application features, please contact us to activate the subscription"
 }

@@ -10,6 +10,7 @@ import 'package:salon_template/data/cache/app_settings_cache.dart';
 import 'package:salon_template/data/cache/auth_cache.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/models/app_settings.dart';
+import 'package:salon_template/data/models/app_settings_enumerate.dart';
 import 'package:salon_template/data/models/auth_settings.dart';
 import 'package:salon_template/data/models/salon.dart';
 import 'package:salon_template/data/models/salon_settings.dart';
@@ -99,7 +100,11 @@ abstract class AppServices {
 
   /// Is demo mode activated?
   /// If the demo mode is activated, the user will be able to use the app, but with limited features.
-  bool isDemoModeActivated();
+  bool isDemoActionAccessible({
+    BuildContext? context,
+    DemoAction? action,
+    bool showSheet = false,
+  });
 
   /// Refresh token.
   Future<void> refreshToken({String? token});
@@ -341,9 +346,6 @@ class AppServicesImplementation extends AppServices {
           );
           Navigator.of(context).pop();
         },
-        // onCancel: () {
-        //   Navigator.of(context).pop();
-        // },
         widget: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 34.0),
           child: Column(
@@ -380,36 +382,6 @@ class AppServicesImplementation extends AppServices {
                 ),
               ),
               const Spacer(),
-
-              // Row(
-              //   children: <Widget>[
-              //     // Completing data button
-              //     Expanded(
-              //       child: ElevatedButton(
-              //         onPressed: () {
-              //           Navigator.of(context).pop();
-              //         },
-              //         child: Text(
-              //           LocaleKeys.contact_us.tr(),
-              //         ),
-              //       ),
-              //     ),
-              //     const SizedBox(width: 15),
-              //
-              //     // Close button
-              //     Expanded(
-              //       child: ElevatedButton(
-              //         style: kElevatedOutlinedButtonTheme,
-              //         onPressed: () {
-              //           Navigator.of(context).pop();
-              //         },
-              //         child: Text(
-              //           LocaleKeys.close.tr(),
-              //         ),
-              //       ),
-              //     ),
-              //   ],
-              // ),
             ],
           ),
         ),
@@ -460,8 +432,97 @@ class AppServicesImplementation extends AppServices {
   }
 
   @override
-  bool isDemoModeActivated() =>
-      salon?.subscription == null && (salon?.status?.isActive ?? false);
+  bool isDemoActionAccessible({
+    BuildContext? context,
+    DemoAction? action,
+    bool showSheet = false,
+  }) {
+    final bool isDemoModeActivated =
+        salon?.subscription == null && (salon?.status.isActive ?? false);
+
+    bool isActionAccessible = true;
+
+    switch (action) {
+      case DemoAction.addReservation:
+        if (appSettingsCache.getReservationList().length >= 5) {
+          isActionAccessible = false;
+        }
+        break;
+      case DemoAction.addPurchase:
+        if (appSettingsCache.getPurchasesList().length >= 5) {
+          isActionAccessible = false;
+        }
+        break;
+      default:
+        break;
+    }
+    // Show demo mode sheet
+    if (!isActionAccessible &&
+        isDemoModeActivated &&
+        context != null &&
+        showSheet) {
+      final TextTheme textTheme = context.textTheme;
+
+      CustomBottomSheet.show(
+        context,
+        height: 350,
+        // title: ' ',
+        confirmText: LocaleKeys.contact_us.tr(),
+        // cancelText: LocaleKeys.close.tr(),
+        onConfirm: () {
+          launchUrl(
+            Uri.parse(AppStrings.whatsappContactUrl),
+            mode: LaunchMode.externalApplication,
+          );
+          Navigator.of(context).pop();
+        },
+        // onCancel: () {
+        //   Navigator.of(context).pop();
+        // },
+        widget: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 34.0),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              // Warning image.
+              const Spacer(),
+              const Center(
+                child: Icon(
+                  Icons.error_outline,
+                  size: 80,
+                  color: kOrangeColor,
+                ),
+              ),
+              const Spacer(),
+
+              // Title
+              Text(
+                LocaleKeys.demo_mode_warning_title.tr(),
+                maxLines: 3,
+                style: textTheme.headlineSmall?.copyWith(
+                  color: kBlackColor,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+
+              // Description
+              Text(
+                LocaleKeys.demo_mode_warning_message.tr(),
+                maxLines: 3,
+                style: textTheme.bodyLarge?.copyWith(
+                  color: kDarkWhiteColor500,
+                ),
+              ),
+              const Spacer(),
+            ],
+          ),
+        ),
+      );
+    }
+
+    return isDemoModeActivated && isActionAccessible;
+  }
 
   @override
   String toString() =>

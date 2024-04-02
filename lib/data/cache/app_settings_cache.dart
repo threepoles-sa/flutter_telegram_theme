@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:salon_template/constants/app_strings.dart';
 import 'package:salon_template/data/base/cache_base.dart';
 import 'package:salon_template/data/extensions/list_extension.dart';
 import 'package:salon_template/data/extensions/string_extension.dart';
@@ -70,17 +71,18 @@ class AppSettingsCache {
   ///
   Future<void> putReservationList(List<Reservation> reservationList) async =>
       _cacheBase.putStringList(
-          'reservation_list',
-          reservationList
-              .map((Reservation item) => jsonEncode(item.toMap()))
-              .toList());
+        AppStrings.reservationList(_userId),
+        reservationList
+            .map((Reservation item) => jsonEncode(item.toMap()))
+            .toList(),
+      );
 
   /// Getting list of reservation
   ///
   List<Reservation> getReservationList() {
     final List<String> reservationList =
-        _cacheBase.getStringList('reservation_list');
-    logger.i('reservationList: $reservationList');
+        _cacheBase.getStringList(AppStrings.reservationList(_userId));
+
     if (reservationList.isBlank) {
       return <Reservation>[];
     }
@@ -107,16 +109,17 @@ class AppSettingsCache {
   /// [reservationList] is the list of purchases to be saved.
   Future<void> putPurchasesList(List<Reservation> reservationList) async =>
       _cacheBase.putStringList(
-          'purchases_list',
-          reservationList
-              .map((Reservation item) => jsonEncode(item.toMap()))
-              .toList());
+        AppStrings.purchasesList(_userId),
+        reservationList
+            .map((Reservation item) => jsonEncode(item.toMap()))
+            .toList(),
+      );
 
   /// Getting list of purchases
   ///
   List<Reservation> getPurchasesList() {
     final List<String> purchasesList =
-        _cacheBase.getStringList('purchases_list');
+        _cacheBase.getStringList(AppStrings.purchasesList(_userId));
     if (purchasesList.isBlank) {
       return <Reservation>[];
     }

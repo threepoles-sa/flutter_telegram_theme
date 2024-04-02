@@ -34,7 +34,7 @@ enum SalonStatus {
 @JsonSerializable()
 class Salon {
   final String? id;
-  final SalonStatus? status;
+  final SalonStatus status;
   final String? email;
   final String name;
   final String? imagePath;
@@ -45,6 +45,8 @@ class Salon {
   final List<String> servicesPackages;
   final List<WeekDay> weekDays;
   final SubscriptionRecord? subscription;
+
+  bool get isInDemoMode => subscription == null;
 
   Salon({
     required this.name,
@@ -95,7 +97,7 @@ class Salon {
 
   Map<String, dynamic> toMap() => <String, dynamic>{
         'id': id,
-        'status': status?.value,
+        'status': status.value,
         'name': name,
         'email': email,
         'image_path': imagePath,

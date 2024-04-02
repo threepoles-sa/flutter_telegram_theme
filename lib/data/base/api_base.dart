@@ -300,48 +300,49 @@ class ApiBaseHelper {
 
       // If the error is a unauthorized exception, try to refresh the token.
       // Then retry the request.
-      if (error.response?.statusCode == 401 ||
-          error.type == DioExceptionType.unknown) {
-        // Refresh token
-        if (GetIt.I.isRegistered<AppServices>()) {
-          final AppServices appServices = GetIt.I<AppServices>();
-          if (appServices.authSettings?.getActiveUser?.isAbleToRefresh ??
-              false) {
-            // Close old token
-            await appServices.refreshToken(token: null);
-
-            // Refresh token
-            final UserRepository userRepo =
-                UserRepository(apiBaseHelper: this, salonId: '', userId: '');
-            return await userRepo.refreshToken().then(
-                  (Either<ApiException, String> value) => value.fold(
-                    (ApiException l) {
-                      logger.e('Error refreshing token: ${l.message}');
-                      throw UnauthorizedException(
-                        message: l.message,
-                      );
-                    },
-                    (String r) async {
-                      logger.i('Token refreshed successfully: $r');
-                      // Update the token
-                      await appServices.refreshToken(token: r);
-
-                      // Retry the request
-                      return _dio.request(
-                        error.requestOptions.path,
-                        data: error.requestOptions.data,
-                        queryParameters: error.requestOptions.queryParameters,
-                        options: Options(
-                          method: error.requestOptions.method,
-                          responseType: ResponseType.json,
-                        ),
-                      );
-                    },
-                  ),
-                );
-          }
-        }
-      }
+      // TODO: Uncomment this code when the refresh token is implemented.
+      // if (error.response?.statusCode == 401 ||
+      //     error.type == DioExceptionType.unknown) {
+      //   // Refresh token
+      //   if (GetIt.I.isRegistered<AppServices>()) {
+      //     final AppServices appServices = GetIt.I<AppServices>();
+      //     if (appServices.authSettings?.getActiveUser?.isAbleToRefresh ??
+      //         false) {
+      //       // Close old token
+      //       await appServices.refreshToken(token: null);
+      //
+      //       // Refresh token
+      //       final UserRepository userRepo =
+      //           UserRepository(apiBaseHelper: this, salonId: '', userId: '');
+      //       return await userRepo.refreshToken().then(
+      //             (Either<ApiException, String> value) => value.fold(
+      //               (ApiException l) {
+      //                 logger.e('Error refreshing token: ${l.message}');
+      //                 throw UnauthorizedException(
+      //                   message: l.message,
+      //                 );
+      //               },
+      //               (String r) async {
+      //                 logger.i('Token refreshed successfully: $r');
+      //                 // Update the token
+      //                 await appServices.refreshToken(token: r);
+      //
+      //                 // Retry the request
+      //                 return _dio.request(
+      //                   error.requestOptions.path,
+      //                   data: error.requestOptions.data,
+      //                   queryParameters: error.requestOptions.queryParameters,
+      //                   options: Options(
+      //                     method: error.requestOptions.method,
+      //                     responseType: ResponseType.json,
+      //                   ),
+      //                 );
+      //               },
+      //             ),
+      //           );
+      //     }
+      //   }
+      // }
 
       await _throwException(
         dioException: error,

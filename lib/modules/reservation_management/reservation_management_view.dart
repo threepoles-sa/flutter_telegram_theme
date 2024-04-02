@@ -27,6 +27,7 @@ import 'package:salon_template/data/repositories/reservation_repository.dart';
 import 'package:salon_template/data/repositories/services_repository.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
+import 'package:salon_template/global.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
 import 'package:salon_template/helper/setup_salon_helper.dart';
 import 'package:salon_template/modules/new_reservation/widgets/service_list_tile.dart';
@@ -87,7 +88,9 @@ class _ReservationManagementViewState extends State<ReservationManagementView> {
     final ScrollController scrollController = ScrollController();
     final EasyRefreshController easyRefreshController = EasyRefreshController();
 
-    bool isDemoModeActivated() => appServices.isDemoModeActivated();
+    final bool isSalonInDemoMode = salon.isInDemoMode;
+
+    bool isDemoModeActivated() => appServices.isDemoActionAccessible();
 
     bool isSubscriptionExpired() => !appServices.isSubscriptionActivated(
           context: context,
@@ -103,25 +106,34 @@ class _ReservationManagementViewState extends State<ReservationManagementView> {
           ),
         ),
         body: BlocProvider<ReservationManagementCubit>(
-          create: (BuildContext context) => ReservationManagementCubit(
-            ReservationRepository(
-              apiBaseHelper: apiBaseHelper,
-              salonId: salon.id,
-              userId: user.id ?? '0',
-            ),
-            ServicesRepository(
-              apiBaseHelper: apiBaseHelper,
-              salonId: salon.id,
-              userId: user.id ?? '0',
-            ),
-            UserRepository(
-              apiBaseHelper: apiBaseHelper,
-              salonId: salon.id,
-              userId: user.id ?? '0',
-            ),
-            appServices.appSettingsCache,
-            isDemoMode: isDemoModeActivated(),
-          ),
+          create: (BuildContext context) {
+            final ReservationManagementCubit cubit = ReservationManagementCubit(
+              ReservationRepository(
+                apiBaseHelper: apiBaseHelper,
+                salonId: salon.id,
+                userId: user.id ?? '0',
+              ),
+              ServicesRepository(
+                apiBaseHelper: apiBaseHelper,
+                salonId: salon.id,
+                userId: user.id ?? '0',
+              ),
+              UserRepository(
+                apiBaseHelper: apiBaseHelper,
+                salonId: salon.id,
+                userId: user.id ?? '0',
+              ),
+              appServices.appSettingsCache,
+              isDemoMode: isDemoModeActivated(),
+            );
+
+            // Register the cubit with GetIt.
+            // It is necessary to register the cubit with GetIt to be able to access it from navigation bar when adding a new reservation.
+            GetIt.I.registerSingleton(cubit);
+            GetIt.I.allReady();
+
+            return cubit;
+          },
           child: Column(
             children: <Widget>[
               // Filter
@@ -152,7 +164,7 @@ class _ReservationManagementViewState extends State<ReservationManagementView> {
                         isEnabled: state.filterData.sortBy != null,
                         margin: filterBoxMargin,
                         onTap: () {
-                          if (isSubscriptionExpired()) {
+                          if (!isSalonInDemoMode && isSubscriptionExpired()) {
                             return;
                           }
                           SortBy? sortBy = state.filterData.sortBy;
@@ -323,7 +335,9 @@ class _ReservationManagementViewState extends State<ReservationManagementView> {
                         isEnabled: state.filterData.statuses.isNotEmpty,
                         margin: filterBoxMargin,
                         onTap: () {
-                          if (isSubscriptionExpired()) {
+                          logger
+                              .i('statsus tapped ${state.filterData.statuses}');
+                          if (!isSalonInDemoMode && isSubscriptionExpired()) {
                             return;
                           }
                           List<ElementStatus> reservationStatus =
@@ -454,8 +468,9 @@ class _ReservationManagementViewState extends State<ReservationManagementView> {
                                             context
                                                 .read<
                                                     ReservationManagementCubit>()
-                                                .updateFilterData(
-                                                  state.filterData.copyWith(
+                                                .updateReservationGroup(
+                                                  filterData:
+                                                      state.filterData.copyWith(
                                                     statuses: reservationStatus,
                                                   ),
                                                 );
@@ -508,7 +523,7 @@ class _ReservationManagementViewState extends State<ReservationManagementView> {
                         title: LocaleKeys.payment_method.tr(),
                         margin: filterBoxMargin,
                         onTap: () {
-                          if (isSubscriptionExpired()) {
+                          if (!isSalonInDemoMode && isSubscriptionExpired()) {
                             return;
                           }
                           List<PaymentMethod> selectedPaymentMethods =
@@ -653,7 +668,7 @@ class _ReservationManagementViewState extends State<ReservationManagementView> {
                         isEnabled: state.filterData.startDate != null,
                         margin: filterBoxMargin,
                         onTap: () {
-                          if (isSubscriptionExpired()) {
+                          if (!isSalonInDemoMode && isSubscriptionExpired()) {
                             return;
                           }
                           PickerDateRange? dateRange = PickerDateRange(
@@ -1058,8 +1073,9 @@ class _ReservationManagementViewState extends State<ReservationManagementView> {
                                             context
                                                 .read<
                                                     ReservationManagementCubit>()
-                                                .updateFilterData(
-                                                  state.filterData.copyWith(
+                                                .updateReservationGroup(
+                                                  filterData:
+                                                      state.filterData.copyWith(
                                                     startDate:
                                                         dateRange?.startDate,
                                                     endDate: dateRange?.endDate,
@@ -1134,7 +1150,7 @@ class _ReservationManagementViewState extends State<ReservationManagementView> {
                           isEnabled: state.filterData.specialistsIds.isNotEmpty,
                           margin: filterBoxMargin,
                           onTap: () {
-                            if (isSubscriptionExpired()) {
+                            if (!isSalonInDemoMode && isSubscriptionExpired()) {
                               return;
                             }
                             List<String> selectedSpecialistsIds =
@@ -1223,8 +1239,9 @@ class _ReservationManagementViewState extends State<ReservationManagementView> {
                                               context
                                                   .read<
                                                       ReservationManagementCubit>()
-                                                  .updateFilterData(
-                                                    state.filterData.copyWith(
+                                                  .updateReservationGroup(
+                                                    filterData: state.filterData
+                                                        .copyWith(
                                                       specialistsIds:
                                                           selectedSpecialistsIds,
                                                     ),
@@ -1281,7 +1298,7 @@ class _ReservationManagementViewState extends State<ReservationManagementView> {
                             state.filterData.servicesPackageIds.isNotEmpty,
                         margin: filterBoxMargin,
                         onTap: () async {
-                          if (isSubscriptionExpired()) {
+                          if (!isSalonInDemoMode && isSubscriptionExpired()) {
                             return;
                           }
                           String searchQuery = '';
@@ -1411,7 +1428,7 @@ class _ReservationManagementViewState extends State<ReservationManagementView> {
                                                     service: service,
                                                     isSelected: selectedService
                                                         .contains(
-                                                      service,
+                                                      service.id,
                                                     ),
                                                     onTap: () => setState(
                                                       () => selectedService
@@ -1433,7 +1450,7 @@ class _ReservationManagementViewState extends State<ReservationManagementView> {
                                                     isSelected:
                                                         selectedServicesPackages
                                                             .contains(
-                                                      servicePackage,
+                                                      servicePackage.id,
                                                     ),
                                                     onTap: () => setState(
                                                       () =>
@@ -1464,8 +1481,9 @@ class _ReservationManagementViewState extends State<ReservationManagementView> {
                                           context
                                               .read<
                                                   ReservationManagementCubit>()
-                                              .updateFilterData(
-                                                state.filterData.copyWith(
+                                              .updateReservationGroup(
+                                                filterData:
+                                                    state.filterData.copyWith(
                                                   servicesIds: selectedService,
                                                   servicesPackageIds:
                                                       selectedServicesPackages,
@@ -1675,25 +1693,25 @@ class _ReservationManagementViewState extends State<ReservationManagementView> {
                                                     vertical: 20.0,
                                                   ),
                                                   child: ElevatedButton(
-                                                    onPressed: () async =>
-                                                        appRouter
-                                                            .push<Reservation?>(
-                                                              NewReservationRoute(),
-                                                            )
-                                                            .then(
-                                                              (
-                                                                Reservation?
-                                                                    value,
-                                                              ) =>
-                                                                  value == null
-                                                                      ? null
-                                                                      : context
-                                                                          .read<
-                                                                              ReservationManagementCubit>()
-                                                                          .addReservation(
-                                                                            value,
-                                                                          ),
-                                                            ),
+                                                    onPressed: () async {
+                                                      !isSalonInDemoMode &&
+                                                              isSubscriptionExpired()
+                                                          ? null
+                                                          : appRouter.push<
+                                                              Reservation?>(
+                                                              NewReservationRoute(
+                                                                onReservationCreated: (
+                                                                  Reservation?
+                                                                      value,
+                                                                ) =>
+                                                                    value == null
+                                                                        ? null
+                                                                        : context.read<ReservationManagementCubit>().addReservation(
+                                                                              value,
+                                                                            ),
+                                                              ),
+                                                            );
+                                                    },
                                                     child: Text(
                                                       LocaleKeys
                                                           .adding_reservation

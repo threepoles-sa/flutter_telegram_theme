@@ -27,21 +27,20 @@ import 'package:salon_template/widgets/simple_table_row.dart';
 @RoutePage()
 class ReservationDetailsView extends StatelessWidget {
   final Reservation reservation;
-  final Client? client;
   final List<Service> services;
   final List<ServicesPackage> servicesPackages;
   final User specialist;
   final User createdBy;
+  final Client? client;
 
-  const ReservationDetailsView({
+  ReservationDetailsView({
     required this.reservation,
     required this.specialist,
     required this.createdBy,
     required this.services,
     required this.servicesPackages,
-    this.client,
     super.key,
-  });
+  }) : client = reservation.client;
 
   @override
   Widget build(BuildContext context) {
@@ -134,7 +133,6 @@ class ReservationDetailsView extends StatelessWidget {
                                 : context.appRouter.push(
                                     NewReservationRoute(
                                       reservation: state.reservation,
-                                      client: client,
                                     ),
                                   ),
                             child: RichText(

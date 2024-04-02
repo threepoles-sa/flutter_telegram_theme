@@ -106,3 +106,11 @@ enum ElementStatus {
     }
   }
 }
+
+enum DemoAction {
+  addReservation,
+  addPurchase;
+
+  bool get isAddReservation => this == DemoAction.addReservation;
+  bool get isAddPurchase => this == DemoAction.addPurchase;
+}

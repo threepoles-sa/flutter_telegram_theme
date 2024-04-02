@@ -8,7 +8,7 @@ class SubscriptionGuard extends AutoRouteGuard {
     final AppServices appServices = GetIt.I<AppServices>();
     final bool isSubscriptionActive =
         appServices.salon?.subscription?.isActive ?? false;
-    final bool isDemoModeActivated = appServices.isDemoModeActivated();
+    final bool isDemoModeActivated = appServices.isDemoActionAccessible();
 
     resolver.next(isDemoModeActivated || isSubscriptionActive);
 

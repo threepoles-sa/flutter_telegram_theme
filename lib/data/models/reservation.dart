@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:equatable/equatable.dart';
 import 'package:salon_template/data/models/app_settings_enumerate.dart';
+import 'package:salon_template/data/models/client.dart';
 import 'package:salon_template/data/models/service.dart';
 import 'package:salon_template/data/models/services_package.dart';
 import 'package:salon_template/global.dart';
@@ -64,7 +65,7 @@ class Reservation extends Equatable {
 
   final ElementStatus status;
 
-  final String? clientId;
+  final Client? client;
 
   bool isLate() => startTime.isBefore(DateTime.now());
 
@@ -87,7 +88,7 @@ class Reservation extends Equatable {
     required this.createdBy,
     this.specialistId,
     this.closingCause,
-    this.clientId,
+    this.client,
     this.status = ElementStatus.active,
   });
 
@@ -114,7 +115,7 @@ class Reservation extends Equatable {
           timeCreated == other.timeCreated &&
           paymentMethod == other.paymentMethod &&
           createdBy == other.createdBy &&
-          clientId == other.clientId &&
+          client == other.client &&
           status == other.status);
 
   @override
@@ -137,7 +138,7 @@ class Reservation extends Equatable {
       timeCreated.hashCode ^
       paymentMethod.hashCode ^
       createdBy.hashCode ^
-      clientId.hashCode ^
+      client.hashCode ^
       status.hashCode;
 
   String toJson() => jsonEncode(toMap());
@@ -163,14 +164,11 @@ class Reservation extends Equatable {
         'start_time': startTime.toString(),
         'finish_time': finishTime.toString(),
         'create_time': timeCreated.toString(),
-        'status': status.toString(),
-        'client_id': clientId,
+        'status': status.name,
+        'client': client,
       };
 
-  factory Reservation.fromMap(Map<String, dynamic> map) {
-    logger.i('Services: ${map['services'].runtimeType}');
-
-    return Reservation(
+  factory Reservation.fromMap(Map<String, dynamic> map) => Reservation(
       id: map['id'],
       specialistId: map['specialist_id'],
       // userId: map['user_id'] ?? '',
@@ -198,10 +196,7 @@ class Reservation extends Equatable {
       services: map['services'] != null
           ? List<Service>.from(
               map['services']?.map(
-                    (x) {
-                      logger.i('Service: $x');
-                      return Service.fromJson(x);
-                    },
+                    (x) => Service.fromJson(x),
                   ) ??
                   const Iterable<Service>.empty(),
             ).toList()
@@ -210,10 +205,7 @@ class Reservation extends Equatable {
       servicesPackage: map['services_package'] != null
           ? List<ServicesPackage>.from(
               map['services_package']?.map(
-                    (x) {
-                      logger.i('ServicesPackage: $x');
-                      return ServicesPackage.fromJson(x);
-                    },
+                    (x) => ServicesPackage.fromJson(x),
                   ) ??
                   const Iterable<ServicesPackage>.empty(),
             ).toList()
@@ -221,9 +213,8 @@ class Reservation extends Equatable {
       paymentMethod: map['payment_method'] ?? 'cash',
       createdBy: map['created_by'],
       status: ElementStatus.fromString(map['status']),
-      clientId: map['client_id'],
+      client: map['client'] == null ? null : Client.fromJson(map['client']),
     );
-  }
 
 //</editor-fold>
 
@@ -286,7 +277,9 @@ class Reservation extends Equatable {
           reservationAttributes['user_id'] ??
           '',
       status: ElementStatus.fromString(reservationAttributes['status']),
-      clientId: reservationAttributes['client_id'],
+      client: reservationAttributes['client'] != null
+          ? Client.fromJson(reservationAttributes['client'])
+          : null,
     );
   }
 
@@ -304,13 +297,12 @@ class Reservation extends Equatable {
         tax,
         startTime,
         finishTime,
-        // date,
         services,
         servicesPackage,
         timeCreated,
         paymentMethod,
-        // createdBy,
-        clientId,
+        createdBy,
+        client,
         status,
       ];
 
@@ -333,8 +325,9 @@ class Reservation extends Equatable {
     DateTime? timeCreated,
     String? paymentMethod,
     String? createdBy,
-    String? clientId,
+    Client? client,
     ElementStatus? status,
+    bool clearClient = false,
   }) =>
       Reservation(
         id: id ?? this.id,
@@ -355,7 +348,7 @@ class Reservation extends Equatable {
         timeCreated: timeCreated ?? this.timeCreated,
         paymentMethod: paymentMethod ?? this.paymentMethod,
         createdBy: createdBy ?? this.createdBy,
-        clientId: clientId ?? this.clientId,
+        client: clearClient ? null : client ?? this.client,
         status: status ?? this.status,
       );
 }

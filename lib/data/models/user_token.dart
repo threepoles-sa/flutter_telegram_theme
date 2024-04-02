@@ -3,6 +3,7 @@ import 'package:salon_template/data/extensions/date_time_x.dart';
 import 'package:salon_template/data/extensions/string_extension.dart';
 
 part 'freezed/user_token.freezed.dart';
+
 part 'user_token.g.dart';
 
 @freezed
@@ -24,7 +25,5 @@ class UserToken with _$UserToken {
   /// Check if the token is expired.
   /// Is should to be refresh daily.
   /// The token is expired if the last updated is not today.
-  bool get isExpired =>
-      false;
-      // !lastUpdated.isInSameDayMonthAndYear(DateTime.now());
+  bool get isExpired => !lastUpdated.isInSameDayMonthAndYear(DateTime.now());
 }

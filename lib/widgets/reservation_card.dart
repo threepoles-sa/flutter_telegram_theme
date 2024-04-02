@@ -7,11 +7,13 @@ import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/extensions/date_time_x.dart';
 import 'package:salon_template/data/extensions/num_x.dart';
 import 'package:salon_template/data/extensions/string_extension.dart';
+import 'package:salon_template/data/models/app_settings_enumerate.dart';
 import 'package:salon_template/data/models/reservation.dart';
 import 'package:salon_template/data/models/service.dart';
 import 'package:salon_template/data/models/services_package.dart';
 import 'package:salon_template/data/models/user.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
+import 'package:salon_template/global.dart';
 
 class ReservationCard extends StatelessWidget {
   final Reservation reservation;
@@ -44,24 +46,47 @@ class ReservationCard extends StatelessWidget {
     Color badgeColor = kGreenColor;
     String badgeString = LocaleKeys.completed.tr();
 
-    // Check the reservation status
-    if (reservation.status.isActive) {
-      // Check if reservation is late
-      if (reservation.isLate()) {
-        badgeColor = kRedColor;
-        badgeString = LocaleKeys.late.tr();
-      } else {
-        // The reservation is active and not late.
-        badgeColor = kPrimaryColorBrighter;
-        badgeString = LocaleKeys.new_word.tr();
-      }
-    } else {
-      // The reservation is not active
-      // Check if the reservation is accepted (is done)
-      if (reservation.status.isCanceled) {
+    // // Check the reservation status
+    // if (reservation.status.isActive) {
+    //   // Check if reservation is late
+    //   if (reservation.isLate()) {
+    //     badgeColor = kRedColor;
+    //     badgeString = LocaleKeys.late.tr();
+    //   } else {
+    //     // The reservation is active and not late.
+    //     badgeColor = kPrimaryColorBrighter;
+    //     badgeString = LocaleKeys.new_word.tr();
+    //   }
+    // } else {
+    //   // The reservation is not active
+    //   // Check if the reservation is accepted (is done)
+    //   if (reservation.status.isCanceled) {
+    //     badgeColor = kRed300;
+    //     badgeString = LocaleKeys.cancelled.tr();
+    //   }
+    // }
+
+    switch (reservation.status) {
+      case ElementStatus.active:
+        logger.i('Reservation is ${reservation.status}');
+        if (reservation.isLate()) {
+          badgeColor = kRedColor;
+          badgeString = LocaleKeys.late.tr();
+        } else {
+          badgeColor = kPrimaryColorBrighter;
+          badgeString = LocaleKeys.new_word.tr();
+        }
+        break;
+      case ElementStatus.completed:
+        badgeColor = kGreenColor;
+        badgeString = LocaleKeys.completed.tr();
+        break;
+      case ElementStatus.canceled:
         badgeColor = kRed300;
         badgeString = LocaleKeys.cancelled.tr();
-      }
+        break;
+      default:
+        break;
     }
 
     return GestureDetector(

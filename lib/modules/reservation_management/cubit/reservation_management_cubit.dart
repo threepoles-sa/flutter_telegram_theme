@@ -59,7 +59,9 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
         servicesPackages = DummyData.servicesPackages;
 
         // Retrieve reservations from cache.
-        final List<Reservation> reservations = _appSettingsCache.getReservationList();
+        final List<Reservation> reservations = _appSettingsCache
+            .getReservationList()
+            .filterReservation(filterData ?? state.filterData);
         emit(
           state.copyWith(
             reservations: reservations,
@@ -69,6 +71,7 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
             specialists: specialists,
             requestStatus: RequestStatus.success,
             showSetupSnackBar: false,
+            filterData: filterData ?? state.filterData,
           ),
         );
 
