@@ -4,6 +4,7 @@ import 'package:equatable/equatable.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
+import 'package:salon_template/data/models/dummy_data.dart';
 import 'package:salon_template/data/models/request_status.dart';
 import 'package:salon_template/data/models/user.dart';
 import 'package:salon_template/data/repositories/error_handler/api_exceptions.dart';
@@ -15,9 +16,11 @@ part 'specialists_management_state.dart';
 
 class SpecialistsManagementCubit extends Cubit<SpecialistsManagementState> {
   final UserRepository _userRepository;
+  final bool isDemoMode;
 
   SpecialistsManagementCubit(
     this._userRepository, {
+    required this.isDemoMode,
     required bool isSetup,
   }) : super(
           SpecialistsManagementState(
@@ -27,27 +30,36 @@ class SpecialistsManagementCubit extends Cubit<SpecialistsManagementState> {
         );
 
   Future<void> getAllSpecialists() async {
-    emit(
-      state.copyWith(
-        moduleStatus: RequestStatus.loading,
-      ),
-    );
+    if (isDemoMode) {
+      emit(
+        state.copyWith(
+          specialists: DummyData.usersWithoutAdmin,
+        ),
+      );
+      return;
+    } else {
+      emit(
+        state.copyWith(
+          moduleStatus: RequestStatus.loading,
+        ),
+      );
 
-    return _userRepository.getUsers().then(
-          (Either<ApiException, List<User>> value) => value.fold(
-            (ApiException failure) => emit(
-              state.copyWith(
-                moduleStatus: RequestStatus.failure,
+      return _userRepository.getUsers().then(
+            (Either<ApiException, List<User>> value) => value.fold(
+              (ApiException failure) => emit(
+                state.copyWith(
+                  moduleStatus: RequestStatus.failure,
+                ),
+              ),
+              (List<User> specialists) => emit(
+                state.copyWith(
+                  moduleStatus: RequestStatus.success,
+                  specialists: specialists,
+                ),
               ),
             ),
-            (List<User> specialists) => emit(
-              state.copyWith(
-                moduleStatus: RequestStatus.success,
-                specialists: specialists,
-              ),
-            ),
-          ),
-        );
+          );
+    }
   }
 
   Future<void> setSpecialistActiveStatus({

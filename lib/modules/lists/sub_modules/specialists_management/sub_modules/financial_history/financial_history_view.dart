@@ -695,7 +695,7 @@ class FinancialHistoryView extends StatelessWidget {
 
                                   // Contract type
                                   Text(
-                                    contract.type?.tr() ?? '',
+                                    contract.type?.name.tr() ?? '',
                                   ),
                                 ],
                               ),

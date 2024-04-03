@@ -11,7 +11,6 @@ import 'package:salon_template/data/extensions/contract_list_x.dart';
 import 'package:salon_template/data/extensions/list_extension.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/models/contract.dart';
-import 'package:salon_template/data/models/contract_type.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/modules/lists/sub_modules/specialists_management/sub_modules/new_contract/cubit/new_contract_cubit.dart';

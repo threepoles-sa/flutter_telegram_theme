@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:auto_route/auto_route.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:country_picker/country_picker.dart';
+import 'package:dartz/dartz.dart';
 import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:file_picker/file_picker.dart';
 import 'package:flag/flag_widget.dart';
@@ -19,6 +20,7 @@ import 'package:salon_template/data/extensions/form_validator.dart';
 import 'package:salon_template/data/extensions/string_extension.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/models/user.dart';
+import 'package:salon_template/data/repositories/error_handler/api_exceptions.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/global.dart';
@@ -30,17 +32,19 @@ import 'package:salon_template/widgets/borderless_test_field/borderless_text_fie
 import 'package:salon_template/widgets/clear_widget.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
 
-@RoutePage<User?>()
+@RoutePage()
 class SpecialistEditingView extends StatelessWidget {
   final User? specialist;
   final bool isEditing;
 
-  final void Function(User?)? onSpecialistAdded;
+  final void Function(User)? onSpecialistAdded;
+  final void Function(User)? onSpecialistUpdated;
 
   const SpecialistEditingView({
     this.specialist,
     super.key,
     this.onSpecialistAdded,
+    this.onSpecialistUpdated,
   }) : isEditing = specialist != null;
 
   @override
@@ -660,7 +664,6 @@ class SpecialistEditingView extends StatelessWidget {
                               await context
                                   .read<SpecialistEditingCubit>()
                                   .updateSpecialist(
-                                    context: context,
                                     image: pickedImage,
                                     specialist: specialist!.copyWith(
                                       name: nameController.text,
@@ -675,12 +678,19 @@ class SpecialistEditingView extends StatelessWidget {
                                           : UserRole.specialist,
                                       email: emailController.text,
                                     ),
-                                  );
+                                  )
+                                  .then((Either<ApiException, User> value) {
+                                value.fold(
+                                  (ApiException l) => context.showErrorSnackBar(
+                                    message: l.message,
+                                  ),
+                                  (User r) => onSpecialistUpdated?.call(r),
+                                );
+                              });
                             } else {
                               await context
                                   .read<SpecialistEditingCubit>()
                                   .createSpecialist(
-                                    context: context,
                                     image: pickedImage,
                                     specialist: User(
                                       name: nameController.text,
@@ -698,138 +708,147 @@ class SpecialistEditingView extends StatelessWidget {
                                     ),
                                   )
                                   .then(
-                                (User? user) async {
-                                  if (user != null) {
-                                    onSpecialistAdded?.call(user);
-                                    await CustomBottomSheet.show(
-                                      context,
-                                      height: 350,
-                                      widget: Column(
-                                        children: <Widget>[
-                                          const Spacer(),
-                                          // New item asset image
-                                          Image.asset(
-                                            AppStrings.successfulAddingImage,
-                                            height: 130,
-                                            width: 130,
-                                          ),
-                                          kVerticalSpace,
-
-                                          // Title
-                                          Text(
-                                            LocaleKeys
-                                                .congratulations_added_successfully
-                                                .tr(),
-                                            style: textTheme.headlineMedium
-                                                ?.copyWith(
-                                              fontWeight: FontWeight.w500,
+                                (Either<ApiException, User> value) {
+                                  value.fold(
+                                    (ApiException l) =>
+                                        context.showErrorSnackBar(
+                                      message: l.message,
+                                    ),
+                                    (User user) async {
+                                      onSpecialistAdded?.call(user);
+                                      await CustomBottomSheet.show(
+                                        context,
+                                        height: 350,
+                                        widget: Column(
+                                          children: <Widget>[
+                                            const Spacer(),
+                                            // New item asset image
+                                            Image.asset(
+                                              AppStrings.successfulAddingImage,
+                                              height: 130,
+                                              width: 130,
                                             ),
-                                          ),
+                                            kVerticalSpace,
 
-                                          // Description
-                                          Padding(
-                                            padding: const EdgeInsets.only(
-                                              top: 8.0,
-                                            ),
-                                            child: Text(
+                                            // Title
+                                            Text(
                                               LocaleKeys
-                                                  .a_new_specialist_has_been_added_you_can_add_contract
+                                                  .congratulations_added_successfully
                                                   .tr(),
-                                              style: textTheme.titleMedium
+                                              style: textTheme.headlineMedium
                                                   ?.copyWith(
-                                                color: kGrayColor500,
-                                                fontWeight: FontWeight.w400,
+                                                fontWeight: FontWeight.w500,
                                               ),
                                             ),
-                                          ),
-                                          const Spacer(),
 
-                                          // Buttons
-                                          Padding(
-                                            padding: const EdgeInsets.only(
-                                              top: 12.0,
+                                            // Description
+                                            Padding(
+                                              padding: const EdgeInsets.only(
+                                                top: 8.0,
+                                              ),
+                                              child: Text(
+                                                LocaleKeys
+                                                    .a_new_specialist_has_been_added_you_can_add_contract
+                                                    .tr(),
+                                                style: textTheme.titleMedium
+                                                    ?.copyWith(
+                                                  color: kGrayColor500,
+                                                  fontWeight: FontWeight.w400,
+                                                ),
+                                              ),
                                             ),
-                                            child: Row(
-                                              mainAxisAlignment:
-                                                  MainAxisAlignment
-                                                      .spaceBetween,
-                                              children: <Widget>[
-                                                // Move to new contract view
-                                                Expanded(
-                                                  child: ElevatedButton(
-                                                    onPressed: () {
-                                                      appRouter.replace(
-                                                        NewContractRoute(
-                                                          specialistId:
-                                                              user.id ?? '',
-                                                        ),
-                                                      );
-                                                    },
-                                                    child: Text(
-                                                      LocaleKeys.adding_contract
-                                                          .tr(),
+                                            const Spacer(),
+
+                                            // Buttons
+                                            Padding(
+                                              padding: const EdgeInsets.only(
+                                                top: 12.0,
+                                              ),
+                                              child: Row(
+                                                mainAxisAlignment:
+                                                    MainAxisAlignment
+                                                        .spaceBetween,
+                                                children: <Widget>[
+                                                  // Move to new contract view
+                                                  Expanded(
+                                                    child: ElevatedButton(
+                                                      onPressed: () {
+                                                        appRouter.replace(
+                                                          NewContractRoute(
+                                                            specialistId:
+                                                                user.id ?? '',
+                                                          ),
+                                                        );
+                                                      },
+                                                      child: Text(
+                                                        LocaleKeys
+                                                            .adding_contract
+                                                            .tr(),
+                                                      ),
                                                     ),
                                                   ),
-                                                ),
-                                                kHorizontalSpace,
+                                                  kHorizontalSpace,
 
-                                                // Not now button
-                                                Expanded(
-                                                  child: ElevatedButton(
-                                                    onPressed: () {
-                                                      appRouter
-                                                          .popUntilRouteWithName(
-                                                        SpecialistsManagementRoute
-                                                            .name,
-                                                      );
-                                                    },
-                                                    style: elevatedButtonStyle
-                                                        ?.copyWith(
-                                                      shape:
-                                                          MaterialStateProperty
-                                                              .all(
-                                                        RoundedRectangleBorder(
-                                                          borderRadius:
-                                                              BorderRadius
-                                                                  .circular(
-                                                            kRadius,
-                                                          ),
-                                                          side:
-                                                              const BorderSide(
-                                                            color:
-                                                                kWhiteColor300,
-                                                          ),
-                                                        ),
-                                                      ),
-                                                      backgroundColor:
-                                                          MaterialStateProperty
-                                                              .all(
-                                                        kTransparent,
-                                                      ),
-                                                    ),
-                                                    child: Text(
-                                                      LocaleKeys.not_now.tr(),
+                                                  // Not now button
+                                                  Expanded(
+                                                    child: ElevatedButton(
+                                                      onPressed: () {
+                                                        appRouter
+                                                            .popUntilRouteWithName(
+                                                          SpecialistsManagementRoute
+                                                              .name,
+                                                        );
+                                                      },
                                                       style: elevatedButtonStyle
-                                                          ?.textStyle
-                                                          ?.resolve(
-                                                            MaterialState.values
-                                                                .toSet(),
-                                                          )
                                                           ?.copyWith(
-                                                            color:
-                                                                kDarkWhiteColor500,
+                                                        shape:
+                                                            MaterialStateProperty
+                                                                .all(
+                                                          RoundedRectangleBorder(
+                                                            borderRadius:
+                                                                BorderRadius
+                                                                    .circular(
+                                                              kRadius,
+                                                            ),
+                                                            side:
+                                                                const BorderSide(
+                                                              color:
+                                                                  kWhiteColor300,
+                                                            ),
                                                           ),
+                                                        ),
+                                                        backgroundColor:
+                                                            MaterialStateProperty
+                                                                .all(
+                                                          kTransparent,
+                                                        ),
+                                                      ),
+                                                      child: Text(
+                                                        LocaleKeys.not_now.tr(),
+                                                        style:
+                                                            elevatedButtonStyle
+                                                                ?.textStyle
+                                                                ?.resolve(
+                                                                  MaterialState
+                                                                      .values
+                                                                      .toSet(),
+                                                                )
+                                                                ?.copyWith(
+                                                                  color:
+                                                                      kDarkWhiteColor500,
+                                                                ),
+                                                      ),
                                                     ),
                                                   ),
-                                                ),
-                                              ],
+                                                ],
+                                              ),
                                             ),
-                                          ),
-                                          kVerticalSpace,
-                                        ],
-                                      ),
-                                    );
-                                  }
+                                            kVerticalSpace,
+                                          ],
+                                        ),
+                                      );
+                                    },
+                                  );
                                 },
                               );
                             }

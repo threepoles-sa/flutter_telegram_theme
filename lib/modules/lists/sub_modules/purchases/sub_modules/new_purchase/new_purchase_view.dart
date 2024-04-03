@@ -21,6 +21,7 @@ import 'package:salon_template/data/extensions/form_validator.dart';
 import 'package:salon_template/data/extensions/num_x.dart';
 import 'package:salon_template/data/extensions/string_extension.dart';
 import 'package:salon_template/data/models/app_services.dart';
+import 'package:salon_template/data/models/app_settings_enumerate.dart';
 import 'package:salon_template/data/models/filter_data.dart';
 import 'package:salon_template/data/models/product.dart';
 import 'package:salon_template/data/models/purchase.dart';
@@ -1958,6 +1959,14 @@ class NewPurchaseView extends StatelessWidget {
                               ) =>
                                   IndicatorButton(
                                 onPressed: () async {
+                                  if (!appServices.isDemoActionAccessible(
+                                    context: context,
+                                    showSheet: true,
+                                    action: DemoAction.addPurchase,
+                                  )) {
+                                    return;
+                                  }
+
                                   if (costForm.currentState?.validate() ??
                                       false) {
                                     await context

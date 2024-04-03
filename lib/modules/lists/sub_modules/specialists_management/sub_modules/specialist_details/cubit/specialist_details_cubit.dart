@@ -5,6 +5,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/models/contract.dart';
+import 'package:salon_template/data/models/dummy_data.dart';
 import 'package:salon_template/data/models/incentive.dart';
 import 'package:salon_template/data/models/request_status.dart';
 import 'package:salon_template/data/models/user.dart';
@@ -16,42 +17,39 @@ part 'specialist_details_state.dart';
 
 class SpecialistDetailsCubit extends Cubit<SpecialistDetailsState> {
   final UserRepository _userRepository;
+  final bool isDemoMode;
 
   SpecialistDetailsCubit(
     this._userRepository, {
     required User specialist,
+    required this.isDemoMode,
   }) : super(
           SpecialistDetailsState(
             specialist: specialist,
-            incentives: <Incentive>[
-              Incentive(
-                specialistId: 'specialistId',
-                amount: 100,
-                createdTime: DateTime.now(),
-                exchangeDate: DateTime.now(),
-              ),
-              Incentive(
-                specialistId: 'specialistId',
-                amount: 100,
-                createdTime: DateTime.now(),
-                exchangeDate: DateTime.now(),
-              ),
-              Incentive(
-                specialistId: 'specialistId',
-                amount: -100,
-                createdTime: DateTime.now(),
-                exchangeDate: DateTime.now(),
-              ),
-            ],
           ),
         ) {
-    getContracts();
+    initData();
   }
 
-  void changeSupervisorStatus({
-    required BuildContext context,
+  Future<void> initData() async {
+    if (isDemoMode) {
+      emit(
+        state.copyWith(
+          contracts: DummyData.contracts,
+          incentives: DummyData.incentives,
+        ),
+      );
+    } else {
+      await Future.wait(<Future<void>>[
+        getContracts(),
+        getIncentives(),
+      ]);
+    }
+  }
+
+  Future<Either<ApiException, User>> changeSupervisorStatus({
     required bool isSupervisor,
-  }) {
+  }) async {
     final User specialist = state.specialist.copyWith(
       role: isSupervisor ? UserRole.supervisor : UserRole.specialist,
     );
@@ -61,7 +59,7 @@ class SpecialistDetailsCubit extends Cubit<SpecialistDetailsState> {
       ),
     );
 
-    _userRepository
+    return _userRepository
         .changeRole(
           userId: specialist.id ?? '',
           isUpgrade: isSupervisor,
@@ -69,7 +67,6 @@ class SpecialistDetailsCubit extends Cubit<SpecialistDetailsState> {
         .then(
           (Either<ApiException, void> value) => value.fold(
             (ApiException l) {
-              context.showErrorSnackBar(message: l.message);
               emit(
                 state.copyWith(
                   specialist: state.specialist.copyWith(
@@ -77,8 +74,9 @@ class SpecialistDetailsCubit extends Cubit<SpecialistDetailsState> {
                   ),
                 ),
               );
+              return Left<ApiException, User>(l);
             },
-            (r) => null,
+            (r) => Right<ApiException, User>(state.specialist),
           ),
         );
   }
@@ -114,12 +112,12 @@ class SpecialistDetailsCubit extends Cubit<SpecialistDetailsState> {
           )
           .then(
             (Either<ApiException, void> value) => value.fold(
-              (ApiException l) => left(l.message),
-              (r) => right(r),
+              (ApiException l) => Left<String, void>(l.message),
+              (r) => Right<String, void>(r),
             ),
           );
     } catch (e) {
-      return left(LocaleKeys.error_happend.tr());
+      return Left<String, void>(LocaleKeys.error_happend.tr());
     }
   }
 
@@ -138,6 +136,30 @@ class SpecialistDetailsCubit extends Cubit<SpecialistDetailsState> {
               (List<Contract> r) => emit(
                 state.copyWith(
                   contracts: r,
+                ),
+              ),
+            ),
+          );
+    } catch (e) {
+      emit(state.copyWith(moduleStatus: RequestStatus.failure));
+    }
+  }
+
+  Future<void> getIncentives() async {
+    emit(state.copyWith(requestStatus: RequestStatus.loading));
+    try {
+      await _userRepository
+          .getIncentives(userId: state.specialist.id ?? '')
+          .then(
+            (Either<ApiException, List<Incentive>> value) => value.fold(
+              (ApiException l) => emit(
+                state.copyWith(
+                  incentives: <Incentive>[],
+                ),
+              ),
+              (List<Incentive> r) => emit(
+                state.copyWith(
+                  incentives: r,
                 ),
               ),
             ),

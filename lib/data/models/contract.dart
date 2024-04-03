@@ -1,10 +1,36 @@
 import 'package:salon_template/constants/app_strings.dart';
 
+enum ContractType {
+  salary_only,
+  percentage_only,
+  salary_percentage_of_income;
+
+  bool get isSalaryOnly => this == ContractType.salary_only;
+
+  bool get isPercentageOnly => this == ContractType.percentage_only;
+
+  bool get isSalaryPercentageOfIncome =>
+      this == ContractType.salary_percentage_of_income;
+
+  factory ContractType.fromString(String type) {
+    switch (type) {
+      case 'salary_only':
+        return ContractType.salary_only;
+      case 'percentage_only':
+        return ContractType.percentage_only;
+      case 'salary_percentage_of_income':
+        return ContractType.salary_percentage_of_income;
+      default:
+        return ContractType.salary_only;
+    }
+  }
+}
+
 class Contract {
   final String? id;
   final String specialistId;
   final DateTime createdTime;
-  final String? type;
+  final ContractType? type;
 
   /// Salary amount for the contract, it can be salary or percentage of income.
   final double amount;
@@ -69,7 +95,7 @@ class Contract {
     String? id,
     String? specialistId,
     DateTime? createdTime,
-    String? type,
+    ContractType? type,
     double? amount,
     bool? isActive,
   }) =>
@@ -97,7 +123,7 @@ class Contract {
         id: map['salonId'] ?? '',
         specialistId: map['specialistId'] as String,
         createdTime: map['createdTime'].toDate(),
-        type: map['type'] as String?,
+        type: ContractType.fromString(map['type'] as String),
         amount: map['amount'] as double,
         isActive: map['isActive'] as bool,
       );

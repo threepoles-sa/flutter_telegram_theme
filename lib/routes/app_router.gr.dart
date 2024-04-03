@@ -291,10 +291,11 @@ abstract class _$AppRouter extends RootStackRouter {
     },
     SpecialistDetailsRoute.name: (routeData) {
       final args = routeData.argsAs<SpecialistDetailsRouteArgs>();
-      return AutoRoutePage<User?>(
+      return AutoRoutePage<dynamic>(
         routeData: routeData,
         child: SpecialistDetailsView(
           specialist: args.specialist,
+          onSpecialistUpdated: args.onSpecialistUpdated,
           key: args.key,
         ),
       );
@@ -302,12 +303,13 @@ abstract class _$AppRouter extends RootStackRouter {
     SpecialistEditingRoute.name: (routeData) {
       final args = routeData.argsAs<SpecialistEditingRouteArgs>(
           orElse: () => const SpecialistEditingRouteArgs());
-      return AutoRoutePage<User?>(
+      return AutoRoutePage<dynamic>(
         routeData: routeData,
         child: SpecialistEditingView(
           specialist: args.specialist,
           key: args.key,
           onSpecialistAdded: args.onSpecialistAdded,
+          onSpecialistUpdated: args.onSpecialistUpdated,
         ),
       );
     },
@@ -1322,12 +1324,14 @@ class SetupSalonRouteArgs {
 class SpecialistDetailsRoute extends PageRouteInfo<SpecialistDetailsRouteArgs> {
   SpecialistDetailsRoute({
     required User specialist,
+    dynamic Function(User)? onSpecialistUpdated,
     Key? key,
     List<PageRouteInfo>? children,
   }) : super(
           SpecialistDetailsRoute.name,
           args: SpecialistDetailsRouteArgs(
             specialist: specialist,
+            onSpecialistUpdated: onSpecialistUpdated,
             key: key,
           ),
           initialChildren: children,
@@ -1342,16 +1346,19 @@ class SpecialistDetailsRoute extends PageRouteInfo<SpecialistDetailsRouteArgs> {
 class SpecialistDetailsRouteArgs {
   const SpecialistDetailsRouteArgs({
     required this.specialist,
+    this.onSpecialistUpdated,
     this.key,
   });
 
   final User specialist;
 
+  final dynamic Function(User)? onSpecialistUpdated;
+
   final Key? key;
 
   @override
   String toString() {
-    return 'SpecialistDetailsRouteArgs{specialist: $specialist, key: $key}';
+    return 'SpecialistDetailsRouteArgs{specialist: $specialist, onSpecialistUpdated: $onSpecialistUpdated, key: $key}';
   }
 }
 
@@ -1361,7 +1368,8 @@ class SpecialistEditingRoute extends PageRouteInfo<SpecialistEditingRouteArgs> {
   SpecialistEditingRoute({
     User? specialist,
     Key? key,
-    void Function(User?)? onSpecialistAdded,
+    void Function(User)? onSpecialistAdded,
+    void Function(User)? onSpecialistUpdated,
     List<PageRouteInfo>? children,
   }) : super(
           SpecialistEditingRoute.name,
@@ -1369,6 +1377,7 @@ class SpecialistEditingRoute extends PageRouteInfo<SpecialistEditingRouteArgs> {
             specialist: specialist,
             key: key,
             onSpecialistAdded: onSpecialistAdded,
+            onSpecialistUpdated: onSpecialistUpdated,
           ),
           initialChildren: children,
         );
@@ -1384,17 +1393,20 @@ class SpecialistEditingRouteArgs {
     this.specialist,
     this.key,
     this.onSpecialistAdded,
+    this.onSpecialistUpdated,
   });
 
   final User? specialist;
 
   final Key? key;
 
-  final void Function(User?)? onSpecialistAdded;
+  final void Function(User)? onSpecialistAdded;
+
+  final void Function(User)? onSpecialistUpdated;
 
   @override
   String toString() {
-    return 'SpecialistEditingRouteArgs{specialist: $specialist, key: $key, onSpecialistAdded: $onSpecialistAdded}';
+    return 'SpecialistEditingRouteArgs{specialist: $specialist, key: $key, onSpecialistAdded: $onSpecialistAdded, onSpecialistUpdated: $onSpecialistUpdated}';
   }
 }
 

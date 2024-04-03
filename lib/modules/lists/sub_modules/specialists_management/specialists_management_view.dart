@@ -13,9 +13,11 @@ import 'package:salon_template/data/base/api_base.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/extensions/string_extension.dart';
 import 'package:salon_template/data/models/app_services.dart';
+import 'package:salon_template/data/models/app_settings_enumerate.dart';
 import 'package:salon_template/data/models/user.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
+import 'package:salon_template/global.dart';
 import 'package:salon_template/modules/lists/sub_modules/specialists_management/cubit/specialists_management_cubit.dart';
 import 'package:salon_template/routes/app_router.dart';
 import 'package:salon_template/widgets/CustomListTile.dart';
@@ -40,6 +42,12 @@ class SpecialistsManagementView extends StatelessWidget {
     final User currentUser = appServices.user!;
     final ScrollController scrollController = ScrollController();
 
+    final bool isSalonInDemoMode = appServices.salon?.isInDemoMode ?? true;
+    bool isDemoModeActivated() => appServices.isDemoActionAccessible(
+          action: DemoAction.other,
+          showSheet: true,
+          context: context,
+        );
     bool isSubscriptionExpired() =>
         !appServices.isSubscriptionActivated(context: context);
 
@@ -58,6 +66,7 @@ class SpecialistsManagementView extends StatelessWidget {
               userId: currentUser.id,
               apiBaseHelper: GetIt.I.get<ApiBaseHelper>(),
             ),
+            isDemoMode: isSalonInDemoMode,
             isSetup: isSetup,
           ),
           child: Stack(
@@ -300,36 +309,48 @@ class SpecialistsManagementView extends StatelessWidget {
                                                   fontWeight: FontWeight.w400,
                                                 ),
                                               ),
-                                              trailing: currentUser
-                                                          .role.isSupervisor ||
-                                                      !currentUser
-                                                          .role.isSpecialist
-                                                  ? Switch(
-                                                      value: specialist
-                                                          .isActivated,
-                                                      onChanged: (
-                                                        bool? value,
-                                                      ) =>
-                                                          isSubscriptionExpired()
-                                                              ? null
-                                                              : context
-                                                                  .read<
-                                                                      SpecialistsManagementCubit>()
-                                                                  .setSpecialistActiveStatus(
-                                                                    context:
-                                                                        context,
-                                                                    index:
-                                                                        index,
-                                                                    isActive:
-                                                                        value ??
-                                                                            false,
-                                                                  ),
-                                                    )
-                                                  : null,
+                                              trailing:
+                                                  currentUser.role
+                                                              .isSupervisor ||
+                                                          !currentUser
+                                                              .role.isSpecialist
+                                                      ? Switch(
+                                                          value: specialist
+                                                              .isActivated,
+                                                          onChanged: (
+                                                            bool? value,
+                                                          ) =>
+                                                              !isDemoModeActivated()
+                                                                  ? null
+                                                                  : (!isSalonInDemoMode &&
+                                                                          isSubscriptionExpired())
+                                                                      ? null
+                                                                      : context
+                                                                          .read<
+                                                                              SpecialistsManagementCubit>()
+                                                                          .setSpecialistActiveStatus(
+                                                                            context:
+                                                                                context,
+                                                                            index:
+                                                                                index,
+                                                                            isActive:
+                                                                                value ?? false,
+                                                                          ),
+                                                        )
+                                                      : null,
                                               onPress: () => appRouter
                                                   .push<User?>(
                                                     SpecialistDetailsRoute(
                                                       specialist: specialist,
+                                                      onSpecialistUpdated: (
+                                                        User specialist,
+                                                      ) =>
+                                                          context
+                                                              .read<
+                                                                  SpecialistsManagementCubit>()
+                                                              .updateSpecialist(
+                                                                specialist,
+                                                              ),
                                                     ),
                                                   )
                                                   .then(
@@ -372,20 +393,22 @@ class SpecialistsManagementView extends StatelessWidget {
                   child: Padding(
                     padding: const EdgeInsets.all(16.0),
                     child: ElevatedButton(
-                      onPressed: () async => isSubscriptionExpired()
+                      onPressed: () async => !isDemoModeActivated()
                           ? null
-                          : appRouter.push(
-                              SpecialistEditingRoute(
-                                onSpecialistAdded: (User? specialist) {
-                                  if (specialist != null) {
-                                    context
-                                        .read<SpecialistsManagementCubit>()
-                                        .addNewSpecialist(specialist);
-                                  }
-                                  onSpecialistAdded?.call();
-                                },
-                              ),
-                            ),
+                          : (!isSalonInDemoMode && isSubscriptionExpired())
+                              ? null
+                              : appRouter.push(
+                                  SpecialistEditingRoute(
+                                    onSpecialistAdded: (User? specialist) {
+                                      if (specialist != null) {
+                                        context
+                                            .read<SpecialistsManagementCubit>()
+                                            .addNewSpecialist(specialist);
+                                      }
+                                      onSpecialistAdded?.call();
+                                    },
+                                  ),
+                                ),
                       child: Text(
                         LocaleKeys.add_new_specialist.tr(),
                       ),

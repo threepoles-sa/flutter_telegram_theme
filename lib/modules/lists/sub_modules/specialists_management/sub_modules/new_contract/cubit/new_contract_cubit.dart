@@ -8,7 +8,6 @@ import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/extensions/contract_list_x.dart';
 import 'package:salon_template/data/extensions/list_extension.dart';
 import 'package:salon_template/data/models/contract.dart';
-import 'package:salon_template/data/models/contract_type.dart';
 import 'package:salon_template/data/models/request_status.dart';
 import 'package:salon_template/data/repositories/error_handler/api_exceptions.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
@@ -56,7 +55,7 @@ class NewContractCubit extends Cubit<NewContractState> {
               state.contractType.isSalaryPercentageOfIncome)
             Contract(
               specialistId: specialistId,
-              type: AppStrings.salary,
+              type: ContractType.salary_only,
               amount: state.salary,
               createdTime: DateTime.now(),
             ),
@@ -66,7 +65,7 @@ class NewContractCubit extends Cubit<NewContractState> {
               state.contractType.isSalaryPercentageOfIncome)
             Contract(
               specialistId: specialistId,
-              type: AppStrings.percentage,
+              type: ContractType.percentage_only,
               amount: state.contractType.isSalaryOnly
                   ? state.salary
                   : state.contractType.isPercentageOnly

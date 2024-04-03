@@ -1,3 +1,5 @@
+import 'package:salon_template/data/models/contract.dart';
+import 'package:salon_template/data/models/incentive.dart';
 import 'package:salon_template/data/models/service.dart';
 import 'package:salon_template/data/models/services_package.dart';
 import 'package:salon_template/data/models/supplier.dart';
@@ -121,6 +123,58 @@ final class DummyData {
       id: '1',
       name: 'مستلزمات الشعر',
       phoneNumber: ' +966522222222',
+    ),
+  ];
+
+  /// A list of dummy contracts data.
+  static List<Contract> contracts = <Contract>[
+    Contract(
+      specialistId: '1',
+      amount: 1000,
+      type: ContractType.salary_only,
+      isActive: false,
+      createdTime: DateTime(2021, 1, 1),
+    ),
+    Contract(
+      specialistId: '1',
+      amount: 0.1,
+      type: ContractType.percentage_only,
+      isActive: false,
+      createdTime: DateTime(2022, 1, 1),
+    ),
+    Contract(
+      specialistId: '1',
+      amount: 0.2,
+      type: ContractType.salary_percentage_of_income,
+      isActive: true,
+      createdTime: DateTime(2023, 1, 1),
+    ),
+    Contract(
+      specialistId: '1',
+      amount: 1000,
+      type: ContractType.salary_percentage_of_income,
+      isActive: true,
+      createdTime: DateTime(2023, 1, 1),
+    ),
+  ];
+
+  /// A list of dummy incentives data.
+  static List<Incentive> incentives = <Incentive>[
+    Incentive(
+      id: '0',
+      specialistId: '1',
+      exchangeDate: DateTime(2021, 1, 1),
+      createdTime: DateTime(2020, 1, 1),
+      amount: 500,
+      note: 'مكافأة',
+    ),
+    Incentive(
+      id: '1',
+      specialistId: '1',
+      exchangeDate: DateTime.now().add(const Duration(days: 2)),
+      createdTime: DateTime.now(),
+      amount: 1000,
+      note: 'مكافأة',
     ),
   ];
 }

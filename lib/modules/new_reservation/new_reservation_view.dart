@@ -125,12 +125,11 @@ class NewReservationView extends StatelessWidget {
               client: client,
               selectedServices: selectedServices,
               selectedServicesPackages: selectedServicesPackages,
-              availableServices:
-                  isDemoModeActivated() ? DummyData.services : <Service>[],
-              availableServicesPackages: isDemoModeActivated()
+              availableServices:isDemoMode ? DummyData.services : <Service>[],
+              availableServicesPackages:isDemoMode
                   ? DummyData.servicesPackages
                   : <ServicesPackage>[],
-              availableUsers: isDemoModeActivated()
+              availableUsers:isDemoMode
                   ? DummyData.usersWithoutAdmin
                   : <User>[],
             );

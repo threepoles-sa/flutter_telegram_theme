@@ -37,7 +37,7 @@ Salon _$SalonFromJson(Map<String, dynamic> json) => Salon(
 
 Map<String, dynamic> _$SalonToJson(Salon instance) => <String, dynamic>{
       'id': instance.id,
-      'status': _$SalonStatusEnumMap[instance.status],
+      'status': _$SalonStatusEnumMap[instance.status]!,
       'email': instance.email,
       'name': instance.name,
       'imagePath': instance.imagePath,

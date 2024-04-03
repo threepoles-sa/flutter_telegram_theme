@@ -453,6 +453,8 @@ class AppServicesImplementation extends AppServices {
           isActionAccessible = false;
         }
         break;
+      case DemoAction.other:
+        isActionAccessible = false;
       default:
         break;
     }

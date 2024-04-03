@@ -1,3 +1,4 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:equatable/equatable.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/cupertino.dart';
@@ -13,6 +14,7 @@ import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/models/request_status.dart';
 import 'package:salon_template/data/models/user.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
+import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/setup_salon_helper.dart';
 
 part 'specialist_editing_state.dart';
@@ -139,13 +141,12 @@ class SpecialistEditingCubit extends Cubit<SpecialistEditingState> {
         ),
       );
 
-  Future<void> updateSpecialist({
-    required BuildContext context,
+  Future<Either<ApiException, User>> updateSpecialist({
     required User specialist,
     PlatformFile? image,
   }) async {
     try {
-      await _userRepository
+      return await _userRepository
           .updateUser(
             userId: specialist.id ?? '',
           )
@@ -153,7 +154,7 @@ class SpecialistEditingCubit extends Cubit<SpecialistEditingState> {
             (Either<ApiException, User> value) => value.fold(
               (ApiException l) {
                 emit(state.copyWith(requestStatus: RequestStatus.failure));
-                context.showErrorSnackBar(message: l.message);
+                return Left<ApiException, User>(l);
               },
               (User user) async {
                 emit(
@@ -162,17 +163,19 @@ class SpecialistEditingCubit extends Cubit<SpecialistEditingState> {
                     specialist: user,
                   ),
                 );
-                // await context.appRouter.pop<User>(specialist);
+                return Right<ApiException, User>(user);
               },
             ),
           );
     } catch (e) {
       emit(state.copyWith(requestStatus: RequestStatus.failure));
+      return Left<ApiException, User>(
+        UnknownException(message: LocaleKeys.error_happend.tr()),
+      );
     }
   }
 
-  Future<User?> createSpecialist({
-    required BuildContext context,
+  Future<Either<ApiException, User>> createSpecialist({
     required User specialist,
     PlatformFile? image,
   }) async {
@@ -188,8 +191,7 @@ class SpecialistEditingCubit extends Cubit<SpecialistEditingState> {
             (Either<ApiException, User> value) => value.fold(
               (ApiException l) {
                 emit(state.copyWith(requestStatus: RequestStatus.failure));
-                context.showErrorSnackBar(message: l.message);
-                return null;
+                return Left<ApiException, User>(l);
               },
               (User user) async {
                 // Update setup data
@@ -210,13 +212,15 @@ class SpecialistEditingCubit extends Cubit<SpecialistEditingState> {
                     specialist: user,
                   ),
                 );
-                return specialist;
+                return Right<ApiException, User>(user);
               },
             ),
           );
     } catch (e) {
       emit(state.copyWith(requestStatus: RequestStatus.failure));
+      return Left<ApiException, User>(
+        UnknownException(message: LocaleKeys.error_happend.tr()),
+      );
     }
-    return null;
   }
 }
