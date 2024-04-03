@@ -10,6 +10,7 @@ import 'package:salon_template/constants/app_strings.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/extensions/string_extension.dart';
 import 'package:salon_template/data/models/app_services.dart';
+import 'package:salon_template/data/models/app_settings_enumerate.dart';
 import 'package:salon_template/data/models/salon.dart';
 import 'package:salon_template/data/models/user.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
@@ -93,6 +94,12 @@ class ListsView extends StatelessWidget {
     final bool isUserSpecialist = user.role.isSpecialist;
     final bool isUserSupervisor = user.role.isSupervisor;
     final StackRouter appRouter = context.appRouter;
+
+    bool isDemoModeActivated() => appServices.isDemoActionAccessible(
+          context: context,
+          showSheet: true,
+          action: DemoAction.other,
+        );
 
     // Check setup status
     if (GetIt.I.isRegistered<SetupSalonHelper>()) {
@@ -242,7 +249,8 @@ class ListsView extends StatelessWidget {
                                     // Description
                                     Flexible(
                                       child: AutoSizeText(
-                                        LocaleKeys.demo_mode_warning_message.tr(),
+                                        LocaleKeys.demo_mode_warning_message
+                                            .tr(),
                                         maxLines: 3,
                                         style: textTheme.bodyLarge?.copyWith(
                                           color: kDarkWhiteColor500,
@@ -691,8 +699,9 @@ class ListsView extends StatelessWidget {
 
                         // 10.2- Switch account
                         getRowItem(
-                          onTap: () =>
-                              appRouter.push(const SwitchAccountRoute()),
+                          onTap: () => isDemoModeActivated()
+                              ? null
+                              : appRouter.push(const SwitchAccountRoute()),
                           title: LocaleKeys.switch_account.tr(),
                           textStyle: titleStyle,
                           icon: Icons.swap_horiz_outlined,

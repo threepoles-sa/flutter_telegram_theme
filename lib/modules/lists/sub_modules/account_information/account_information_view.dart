@@ -486,7 +486,6 @@ class AccountInformationView extends StatelessWidget {
                                       if (isSubscriptionExpired()) {
                                         return;
                                       }
-                                      Map<String, dynamic>? result;
 
                                       PlaceGeometry placeGeometry =
                                           state.placeGeometry ??
@@ -497,28 +496,24 @@ class AccountInformationView extends StatelessWidget {
                                                 longitude: 46.738586,
                                               );
 
-                                      await appRouter
-                                          .push(
+                                      await appRouter.push(
                                         PlacePickerRoute(
                                           initialPosition:
                                               placeGeometry.getLatLng,
+                                          onPlacePicked:
+                                              (Map<String, dynamic> result) {
+                                            context
+                                                .read<AccountInformationCubit>()
+                                                .addressChanged(
+                                                  placemark: result['placemark']
+                                                      as Placemark,
+                                                  placeGeometry:
+                                                      result['placeGeometry']
+                                                          as PlaceGeometry,
+                                                );
+                                          },
                                         ),
-                                      )
-                                          .then((Object? value) {
-                                        result = value as Map<String, dynamic>?;
-                                      });
-
-                                      if (result != null) {
-                                        context
-                                            .read<AccountInformationCubit>()
-                                            .addressChanged(
-                                              placemark: result?['placemark']
-                                                  as Placemark,
-                                              placeGeometry:
-                                                  result?['placeGeometry']
-                                                      as PlaceGeometry,
-                                            );
-                                      }
+                                      );
                                     },
                                     child: SizedBox(
                                       height: 80,

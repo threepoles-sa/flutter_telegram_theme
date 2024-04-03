@@ -21,9 +21,11 @@ part 'opening_hours_state.dart';
 
 class OpeningHoursCubit extends Cubit<OpeningHoursState> {
   final SalonRepository _salonRepository;
+  final bool isDemoMode;
 
   OpeningHoursCubit(
     this._salonRepository, {
+    required this.isDemoMode,
     required List<WeekDay> weekDays,
   }) : super(
           OpeningHoursState(

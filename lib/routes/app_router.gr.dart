@@ -166,6 +166,7 @@ abstract class _$AppRouter extends RootStackRouter {
           key: args.key,
           initialPosition: args.initialPosition,
           isPickOpeningHours: args.isPickOpeningHours,
+          onPlacePicked: args.onPlacePicked,
         ),
       );
     },
@@ -853,6 +854,7 @@ class PlacePickerRoute extends PageRouteInfo<PlacePickerRouteArgs> {
     Key? key,
     LatLng? initialPosition,
     bool isPickOpeningHours = false,
+    void Function(Map<String, dynamic>)? onPlacePicked,
     List<PageRouteInfo>? children,
   }) : super(
           PlacePickerRoute.name,
@@ -860,6 +862,7 @@ class PlacePickerRoute extends PageRouteInfo<PlacePickerRouteArgs> {
             key: key,
             initialPosition: initialPosition,
             isPickOpeningHours: isPickOpeningHours,
+            onPlacePicked: onPlacePicked,
           ),
           initialChildren: children,
         );
@@ -875,6 +878,7 @@ class PlacePickerRouteArgs {
     this.key,
     this.initialPosition,
     this.isPickOpeningHours = false,
+    this.onPlacePicked,
   });
 
   final Key? key;
@@ -883,9 +887,11 @@ class PlacePickerRouteArgs {
 
   final bool isPickOpeningHours;
 
+  final void Function(Map<String, dynamic>)? onPlacePicked;
+
   @override
   String toString() {
-    return 'PlacePickerRouteArgs{key: $key, initialPosition: $initialPosition, isPickOpeningHours: $isPickOpeningHours}';
+    return 'PlacePickerRouteArgs{key: $key, initialPosition: $initialPosition, isPickOpeningHours: $isPickOpeningHours, onPlacePicked: $onPlacePicked}';
   }
 }
 

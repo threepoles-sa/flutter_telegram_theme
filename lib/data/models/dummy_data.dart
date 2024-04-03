@@ -1,9 +1,12 @@
 import 'package:salon_template/data/models/contract.dart';
 import 'package:salon_template/data/models/incentive.dart';
+import 'package:salon_template/data/models/period.dart';
 import 'package:salon_template/data/models/service.dart';
 import 'package:salon_template/data/models/services_package.dart';
 import 'package:salon_template/data/models/supplier.dart';
 import 'package:salon_template/data/models/user.dart';
+import 'package:salon_template/data/models/week_day.dart';
+import 'package:salon_template/data/translations/locale_keys.g.dart';
 
 /// This class provides a list of dummy data that can be used in the application.
 /// The data is used to populate the UI and simulate real-world scenarios.
@@ -175,6 +178,106 @@ final class DummyData {
       createdTime: DateTime.now(),
       amount: 1000,
       note: 'مكافأة',
+    ),
+  ];
+
+  /// Opening hours for the salon.
+  static List<WeekDay> openingHours = <WeekDay>[
+    WeekDay(
+      index: 0,
+      name: LocaleKeys.sunday,
+      isOpen: true,
+      periods: <Period>[
+        Period(
+          from: DateTime(2024, 1, 1, 6, 0),
+          to: DateTime(2024, 1, 1, 13, 0),
+        ),
+        Period(
+          from: DateTime(2024, 1, 1, 16, 0),
+          to: DateTime(2024, 1, 1, 22, 0),
+        ),
+      ],
+    ),
+    WeekDay(
+      index: 1,
+      name: LocaleKeys.monday,
+      isOpen: true,
+      periods: <Period>[
+        Period(
+          from: DateTime(2024, 1, 1, 6, 0),
+          to: DateTime(2024, 1, 1, 13, 0),
+        ),
+        Period(
+          from: DateTime(2024, 1, 1, 16, 0),
+          to: DateTime(2024, 1, 1, 22, 0),
+        ),
+      ],
+    ),
+    WeekDay(
+      index: 2,
+      name: LocaleKeys.tuesday,
+      isOpen: true,
+      periods: <Period>[
+        Period(
+          from: DateTime(2024, 1, 1, 6, 0),
+          to: DateTime(2024, 1, 1, 13, 0),
+        ),
+        Period(
+          from: DateTime(2024, 1, 1, 16, 0),
+          to: DateTime(2024, 1, 1, 22, 0),
+        ),
+      ],
+    ),
+    WeekDay(
+      index: 3,
+      name: LocaleKeys.wednesday,
+      isOpen: true,
+      periods: <Period>[
+        Period(
+          from: DateTime(2024, 1, 1, 6, 0),
+          to: DateTime(2024, 1, 1, 13, 0),
+        ),
+        Period(
+          from: DateTime(2024, 1, 1, 16, 0),
+          to: DateTime(2024, 1, 1, 22, 0),
+        ),
+      ],
+    ),
+    WeekDay(
+      index: 4,
+      name: LocaleKeys.thursday,
+      isOpen: true,
+      periods: <Period>[
+        Period(
+          from: DateTime(2024, 1, 1, 6, 0),
+          to: DateTime(2024, 1, 1, 13, 0),
+        ),
+        Period(
+          from: DateTime(2024, 1, 1, 16, 0),
+          to: DateTime(2024, 1, 1, 22, 0),
+        ),
+      ],
+    ),
+    const WeekDay(
+      index: 5,
+      name: LocaleKeys.friday,
+      isOpen: false,
+      periods: <Period>[],
+    ),
+    WeekDay(
+      index: 6,
+      name: LocaleKeys.saturday,
+      isOpen: true,
+      periods: <Period>[
+        Period(
+          from: DateTime(2024, 1, 1, 6, 0),
+          to: DateTime(2024, 1, 1, 13, 0),
+        ),
+        Period(
+          from: DateTime(2024, 1, 1, 16, 0),
+          to: DateTime(2024, 1, 1, 22, 0),
+        ),
+      ],
     ),
   ];
 }

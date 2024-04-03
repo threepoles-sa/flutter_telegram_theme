@@ -10,8 +10,8 @@ class ServicesManagementState extends Equatable {
   final RequestStatus requestStatus;
 
   const ServicesManagementState({
-    required this.selectedServices,
-    required this.selectedServicePackages,
+    this.selectedServices = const <Service>[],
+    this.selectedServicePackages = const <ServicesPackage>[],
     this.requestStatus = RequestStatus.initial,
     this.moduleStatus = RequestStatus.initial,
     this.tabIndex = 0,

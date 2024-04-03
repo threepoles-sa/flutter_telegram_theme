@@ -113,6 +113,12 @@ class _ServicesManagementViewState extends State<ServicesManagementView>
     );
     bool isThereChanges = false;
 
+    final bool isSalonInDemoMode = salon.isInDemoMode;
+    bool isDemoModeActivated() => appServices.isDemoActionAccessible(
+          context: context,
+          showSheet: true,
+          action: DemoAction.other,
+        );
     bool isSubscriptionExpired() =>
         !appServices.isSubscriptionActivated(context: context);
 
@@ -193,10 +199,7 @@ class _ServicesManagementViewState extends State<ServicesManagementView>
                 salonId: salon.id,
                 userId: appServices.user!.id,
               ),
-              serviceTypes: <String>[],
-              availableServiceTypes: <String>[],
-              selectedServices: <Service>[],
-              selectedServicePackages: <ServicesPackage>[],
+              isDemoMode: isSalonInDemoMode,
             );
             cubit.init();
 
@@ -294,148 +297,166 @@ class _ServicesManagementViewState extends State<ServicesManagementView>
                               Flexible(
                                 child: state.moduleStatus.isLoading
                                     ? loadingWidget
-                                    : ReorderableListView(
-                                        key: serviceGridKey,
-                                        scrollController: servicesController,
-                                        padding: const EdgeInsets.only(
-                                          bottom: 120,
-                                        ),
-                                        physics: const BouncingScrollPhysics(),
-                                        shrinkWrap: true,
-                                        dragStartBehavior:
-                                            DragStartBehavior.start,
-                                        // padding: listPadding,
-                                        buildDefaultDragHandles: false,
-                                        onReorder: context
-                                            .read<ServicesManagementCubit>()
-                                            .onReorderServices,
-                                        proxyDecorator: proxyDecorator,
-                                        children: services
-                                            .map(
-                                              (Service service) => Row(
-                                                key: ValueKey<String>(
-                                                  service.id,
+                                    : services.isEmpty &&
+                                            !state.moduleStatus.isLoading
+                                        ? Padding(
+                                            padding: const EdgeInsets.symmetric(
+                                              horizontal: 12.0,
+                                            ),
+                                            child: Column(
+                                              mainAxisAlignment:
+                                                  MainAxisAlignment.center,
+                                              children: <Widget>[
+                                                Text(
+                                                  LocaleKeys
+                                                      .empty_service_message
+                                                      .tr(),
+                                                  style: textTheme.bodyLarge
+                                                      ?.copyWith(
+                                                    color: kGrayColor500,
+                                                  ),
                                                 ),
-                                                mainAxisSize: MainAxisSize.min,
-                                                children: <Widget>[
-                                                  if (userPreferences
-                                                          .servicesOrderOption ==
-                                                      ServicesOrderOption
-                                                          .custom)
-                                                    reorderLines(
-                                                      state.selectedServices
-                                                          .indexOf(
-                                                        service,
-                                                      ),
+                                              ],
+                                            ),
+                                          )
+                                        : ReorderableListView(
+                                            key: serviceGridKey,
+                                            scrollController:
+                                                servicesController,
+                                            padding: const EdgeInsets.only(
+                                              bottom: 120,
+                                            ),
+                                            physics:
+                                                const BouncingScrollPhysics(),
+                                            shrinkWrap: true,
+                                            dragStartBehavior:
+                                                DragStartBehavior.start,
+                                            // padding: listPadding,
+                                            buildDefaultDragHandles: false,
+                                            onReorder: context
+                                                .read<ServicesManagementCubit>()
+                                                .onReorderServices,
+                                            proxyDecorator: proxyDecorator,
+                                            children: services
+                                                .map(
+                                                  (Service service) => Row(
+                                                    key: ValueKey<String>(
+                                                      service.id,
                                                     ),
-                                                  Flexible(
-                                                    child: CustomListTile(
-                                                      selectable: false,
-                                                      padding: cardPadding,
-                                                      title: ConstrainedBox(
-                                                        constraints:
-                                                            titleConstraints,
-                                                        child: Text(
-                                                          service.name,
-                                                          textAlign:
-                                                              TextAlign.start,
-                                                          softWrap: true,
-                                                          overflow: TextOverflow
-                                                              .ellipsis,
-                                                          maxLines: 2,
-                                                          style: textTheme
-                                                              .titleMedium,
+                                                    mainAxisSize:
+                                                        MainAxisSize.min,
+                                                    children: <Widget>[
+                                                      if (userPreferences
+                                                              .servicesOrderOption ==
+                                                          ServicesOrderOption
+                                                              .custom)
+                                                        reorderLines(
+                                                          state.selectedServices
+                                                              .indexOf(
+                                                            service,
+                                                          ),
                                                         ),
-                                                      ),
-                                                      subTitle1: Text(
-                                                        '${service.price.toCurrency} ${LocaleKeys.sar.tr()}',
-                                                        style: textTheme
-                                                            .titleMedium
-                                                            ?.copyWith(
-                                                          color:
-                                                              kDarkWhiteColor400,
-                                                          fontWeight:
-                                                              FontWeight.w400,
-                                                        ),
-                                                      ),
-                                                      trailing: isUserSpecialist
-                                                          ? null
-                                                          : Switch(
-                                                              value: service
-                                                                  .isActive,
-                                                              onChanged: (
-                                                                bool value,
-                                                              ) =>
-                                                                  isSubscriptionExpired()
-                                                                      ? null
-                                                                      : context
+                                                      Flexible(
+                                                        child: CustomListTile(
+                                                          selectable: false,
+                                                          padding: cardPadding,
+                                                          title: ConstrainedBox(
+                                                            constraints:
+                                                                titleConstraints,
+                                                            child: Text(
+                                                              service.name,
+                                                              textAlign:
+                                                                  TextAlign
+                                                                      .start,
+                                                              softWrap: true,
+                                                              overflow:
+                                                                  TextOverflow
+                                                                      .ellipsis,
+                                                              maxLines: 2,
+                                                              style: textTheme
+                                                                  .titleMedium,
+                                                            ),
+                                                          ),
+                                                          subTitle1: Text(
+                                                            '${service.price.toCurrency} ${LocaleKeys.sar.tr()}',
+                                                            style: textTheme
+                                                                .titleMedium
+                                                                ?.copyWith(
+                                                              color:
+                                                                  kDarkWhiteColor400,
+                                                              fontWeight:
+                                                                  FontWeight
+                                                                      .w400,
+                                                            ),
+                                                          ),
+                                                          trailing:
+                                                              isUserSpecialist
+                                                                  ? null
+                                                                  : Switch(
+                                                                      value: service
+                                                                          .isActive,
+                                                                      onChanged: (
+                                                                        bool
+                                                                            value,
+                                                                      ) =>
+                                                                          !isDemoModeActivated()
+                                                                              ? null
+                                                                              : (!isSalonInDemoMode && isSubscriptionExpired())
+                                                                                  ? null
+                                                                                  : context.read<ServicesManagementCubit>().setServiceStatus(
+                                                                                        service,
+                                                                                        value,
+                                                                                      ),
+                                                                    ),
+                                                          onPress: () async {
+                                                            if (!isDemoModeActivated()) {
+                                                              return;
+                                                            } else if (isSubscriptionExpired()) {
+                                                              return;
+                                                            }
+
+                                                            if (!isUserSpecialist) {
+                                                              await appRouter
+                                                                  .push(
+                                                                ServiceEditingRoute(
+                                                                  service:
+                                                                      service,
+                                                                  onServiceUpdated:
+                                                                      (
+                                                                    Service?
+                                                                        service,
+                                                                  ) {
+                                                                    if (service !=
+                                                                        null) {
+                                                                      context
                                                                           .read<
                                                                               ServicesManagementCubit>()
-                                                                          .setServiceStatus(
+                                                                          .updateService(
                                                                             service,
-                                                                            value,
-                                                                          ),
-                                                            ),
-                                                      onPress: () async {
-                                                        if (isSubscriptionExpired()) {
-                                                          return;
-                                                        }
+                                                                          );
+                                                                      widget
+                                                                          .onServicesChanged
+                                                                          ?.call();
 
-                                                        if (!isUserSpecialist) {
-                                                          await appRouter
-                                                              .push<Service?>(
-                                                            ServiceEditingRoute(
-                                                              service: service,
-                                                              onServiceUpdated:
-                                                                  (
-                                                                Service?
-                                                                    service,
-                                                              ) {
-                                                                if (service !=
-                                                                    null) {
-                                                                  context
-                                                                      .read<
-                                                                          ServicesManagementCubit>()
-                                                                      .updateService(
-                                                                        service,
-                                                                      );
-                                                                  widget
-                                                                      .onServicesChanged
-                                                                      ?.call();
-
-                                                                  isThereChanges =
-                                                                      true;
-                                                                }
-                                                              },
-                                                            ),
-                                                          )
-                                                              .then(
-                                                            (Service? value) {
-                                                              if (value !=
-                                                                  null) {
-                                                                isThereChanges =
-                                                                    true;
-                                                                context
-                                                                    .read<
-                                                                        ServicesManagementCubit>()
-                                                                    .updateService(
-                                                                      value,
-                                                                    );
-                                                              }
-                                                            },
-                                                          );
-                                                        }
-                                                      },
-                                                      leadingHeight: 80,
-                                                      image: kServicePlaceholder
-                                                          .image,
-                                                    ),
+                                                                      isThereChanges =
+                                                                          true;
+                                                                    }
+                                                                  },
+                                                                ),
+                                                              );
+                                                            }
+                                                          },
+                                                          leadingHeight: 80,
+                                                          image:
+                                                              kServicePlaceholder
+                                                                  .image,
+                                                        ),
+                                                      ),
+                                                    ],
                                                   ),
-                                                ],
-                                              ),
-                                            )
-                                            .toList(),
-                                      ),
+                                                )
+                                                .toList(),
+                                          ),
                               ),
                             ],
                           );
@@ -599,15 +620,19 @@ class _ServicesManagementViewState extends State<ServicesManagementView>
                                                                           bool
                                                                               value,
                                                                         ) =>
-                                                                            isSubscriptionExpired()
+                                                                            !isDemoModeActivated()
                                                                                 ? null
-                                                                                : context.read<ServicesManagementCubit>().setServicePackageStatus(
-                                                                                      servicePackage,
-                                                                                      value,
-                                                                                    ),
+                                                                                : (!isSalonInDemoMode && isSubscriptionExpired())
+                                                                                    ? null
+                                                                                    : context.read<ServicesManagementCubit>().setServicePackageStatus(
+                                                                                          servicePackage,
+                                                                                          value,
+                                                                                        ),
                                                                       ),
                                                             onPress: () {
-                                                              if (isSubscriptionExpired()) {
+                                                              if (!isDemoModeActivated()) {
+                                                                return;
+                                                              } else if (isSubscriptionExpired()) {
                                                                 return;
                                                               }
                                                               if (!isUserSpecialist) {
@@ -679,38 +704,47 @@ class _ServicesManagementViewState extends State<ServicesManagementView>
                       ) {
                         final bool isServicesTab = state.tabIndex == 0;
                         return ElevatedButton(
-                          onPressed: () async => isSubscriptionExpired()
+                          onPressed: () async => !isDemoModeActivated()
                               ? null
-                              : isServicesTab
-                                  ? appRouter.push<Service?>(
-                                      ServiceEditingRoute(
-                                        onServiceCreated: (Service? service) {
-                                          if (service != null) {
-                                            isThereChanges = true;
-                                            context
-                                                .read<ServicesManagementCubit>()
-                                                .addNewService(service);
-                                            widget.onServicesChanged?.call();
-                                          }
-                                        },
-                                      ),
-                                    ).then((Service? value) {})
-                                  : appRouter.push<ServicesPackage?>(
-                                      ServicesPackageEditingRoute(
-                                        availableServices:
-                                            state.selectedServices,
-                                        onPackageCreated:
-                                            (ServicesPackage? value) {
-                                          if (value != null) {
-                                            isThereChanges = true;
-                                            context
-                                                .read<ServicesManagementCubit>()
-                                                .addNewServicePackage(value);
-                                            widget.onServicesChanged?.call();
-                                          }
-                                        },
-                                      ),
-                                    ),
+                              : (!isSalonInDemoMode && isSubscriptionExpired())
+                                  ? null
+                                  : isServicesTab
+                                      ? appRouter.push<Service?>(
+                                          ServiceEditingRoute(
+                                            onServiceCreated:
+                                                (Service? service) {
+                                              if (service != null) {
+                                                isThereChanges = true;
+                                                context
+                                                    .read<
+                                                        ServicesManagementCubit>()
+                                                    .addNewService(service);
+                                                widget.onServicesChanged
+                                                    ?.call();
+                                              }
+                                            },
+                                          ),
+                                        ).then((Service? value) {})
+                                      : appRouter.push<ServicesPackage?>(
+                                          ServicesPackageEditingRoute(
+                                            availableServices:
+                                                state.selectedServices,
+                                            onPackageCreated:
+                                                (ServicesPackage? value) {
+                                              if (value != null) {
+                                                isThereChanges = true;
+                                                context
+                                                    .read<
+                                                        ServicesManagementCubit>()
+                                                    .addNewServicePackage(
+                                                      value,
+                                                    );
+                                                widget.onServicesChanged
+                                                    ?.call();
+                                              }
+                                            },
+                                          ),
+                                        ),
                           child: Padding(
                             padding: const EdgeInsets.symmetric(
                               horizontal: 12,

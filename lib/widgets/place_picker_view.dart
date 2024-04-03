@@ -20,11 +20,13 @@ import 'package:salon_template/utilities/date_time_utils.dart';
 class PlacePickerView extends StatelessWidget {
   final LatLng? initialPosition;
   final bool isPickOpeningHours;
+  final void Function(Map<String, dynamic> result)? onPlacePicked;
 
   const PlacePickerView({
     super.key,
     this.initialPosition,
     this.isPickOpeningHours = false,
+    this.onPlacePicked,
   });
 
   @override
@@ -240,7 +242,7 @@ class PlacePickerView extends StatelessWidget {
                             if (!context.mounted) {
                               return;
                             }
-                            await context.appRouter.maybePop(<String, dynamic>{
+                            onPlacePicked?.call(<String, dynamic>{
                               'opening_hours': pickedWeekDays,
                               'placemark':
                                   isCurrentLocaleAr ? placemarkAr : placemarkEn,
@@ -258,6 +260,7 @@ class PlacePickerView extends StatelessWidget {
                                 address: pickResult.formattedAddress,
                               ),
                             });
+                            await context.appRouter.maybePop();
                           },
                           child: SizedBox(
                             width: double.infinity,

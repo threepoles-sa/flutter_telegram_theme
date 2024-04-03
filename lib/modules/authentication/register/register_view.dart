@@ -418,8 +418,6 @@ class RegisterView extends StatelessWidget {
                               (BuildContext context, RegisterState state) =>
                                   GestureDetector(
                             onTap: () async {
-                              Map<String, dynamic>? result;
-
                               PlaceGeometry placeGeometry =
                                   state.placeGeometry ??
                                       PlaceGeometry(
@@ -428,33 +426,31 @@ class RegisterView extends StatelessWidget {
                                         longitude: 46.738586,
                                       );
 
-                              await appRouter
-                                  .push(
+                              await appRouter.push(
                                 PlacePickerRoute(
                                   initialPosition: placeGeometry.getLatLng,
+                                  onPlacePicked:
+                                      (Map<String, dynamic> result) async {
+                                    context
+                                        .read<RegisterCubit>()
+                                        .addressChanged(
+                                          address:
+                                              result['placemark'] as Placemark,
+                                          placeGeometry: result['placeGeometry']
+                                              as PlaceGeometry,
+                                        );
+
+                                    // Save working hours if is it exist in cache
+                                    if (result['opening_hours'] != null) {
+                                      await appServices.updateTempCacheData(
+                                        TempCache(
+                                          workingHours: result['opening_hours'],
+                                        ),
+                                      );
+                                    }
+                                  },
                                 ),
-                              )
-                                  .then((Object? value) {
-                                result = value as Map<String, dynamic>?;
-                              });
-
-                              if (result != null) {
-                                context.read<RegisterCubit>().addressChanged(
-                                      address:
-                                          result?['placemark'] as Placemark,
-                                      placeGeometry: result?['placeGeometry']
-                                          as PlaceGeometry,
-                                    );
-
-                                // Save working hours if is it exist in cache
-                                if (result?['opening_hours'] != null) {
-                                  await appServices.updateTempCacheData(
-                                    TempCache(
-                                      workingHours: result?['opening_hours'],
-                                    ),
-                                  );
-                                }
-                              }
+                              );
                             },
                             child: SizedBox(
                               height: 80,

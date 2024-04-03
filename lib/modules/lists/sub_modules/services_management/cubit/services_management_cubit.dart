@@ -5,6 +5,7 @@ import 'package:salon_template/data/cache/app_settings_cache.dart';
 import 'package:salon_template/data/extensions/services_list_x.dart';
 import 'package:salon_template/data/extensions/services_packages_list_x.dart';
 import 'package:salon_template/data/models/app_services.dart';
+import 'package:salon_template/data/models/dummy_data.dart';
 import 'package:salon_template/data/models/request_status.dart';
 import 'package:salon_template/data/models/service.dart';
 import 'package:salon_template/data/models/services_package.dart';
@@ -19,62 +20,66 @@ class ServicesManagementCubit extends Cubit<ServicesManagementState> {
   final AppServices _appServices;
   final ServicesRepository _servicesRepository;
   final AppSettingsCache _appSettingsCache;
+  final bool isDemoMode;
 
   ServicesManagementCubit({
     required AppServices appServices,
     required ServicesRepository servicesRepository,
     required AppSettingsCache appSettingsCache,
-    required List<String> serviceTypes,
-    required List<String> availableServiceTypes,
-    required List<Service> selectedServices,
-    required List<ServicesPackage> selectedServicePackages,
+    required this.isDemoMode,
   })  : _appServices = appServices,
         _appSettingsCache = appSettingsCache,
         _servicesRepository = servicesRepository,
-        super(
-          ServicesManagementState(
-            selectedServices: selectedServices,
-            selectedServicePackages: selectedServicePackages,
-          ),
-        );
+        super(const ServicesManagementState());
 
   Future<void> init() async {
     await getAllServices();
   }
 
   Future<void> getAllServices() async {
-    emit(state.copyWith(moduleStatus: RequestStatus.loading));
-
-    try {
-      List<Service> services = <Service>[];
-      List<ServicesPackage> servicesPackages = <ServicesPackage>[];
-
-      // Get all services and service packages
-      await Future.wait(<Future<List<Object>?>>[
-        _servicesRepository.getAllServices().then(
-              (Either<ApiException, List<Service>> value) => value.fold(
-                (ApiException l) => null,
-                (List<Service> r) => services = r,
-              ),
-            ),
-        _servicesRepository.getAllServicesPackages().then(
-              (Either<ApiException, List<ServicesPackage>> value) => value.fold(
-                (ApiException l) => null,
-                (List<ServicesPackage> r) => servicesPackages = r,
-              ),
-            ),
-      ]);
-
+    if (isDemoMode) {
       emit(
         state.copyWith(
           moduleStatus: RequestStatus.success,
-          selectedServices: services,
-          selectedServicePackages: servicesPackages,
+          selectedServices: DummyData.services,
+          selectedServicePackages: DummyData.servicesPackages,
         ),
       );
-    } catch (e) {
-      logger.e('Error getting services: $e');
-      emit(state.copyWith(moduleStatus: RequestStatus.failure));
+    } else {
+      emit(state.copyWith(moduleStatus: RequestStatus.loading));
+
+      try {
+        List<Service> services = <Service>[];
+        List<ServicesPackage> servicesPackages = <ServicesPackage>[];
+
+        // Get all services and service packages
+        await Future.wait(<Future<List<Object>?>>[
+          _servicesRepository.getAllServices().then(
+                (Either<ApiException, List<Service>> value) => value.fold(
+                  (ApiException l) => null,
+                  (List<Service> r) => services = r,
+                ),
+              ),
+          _servicesRepository.getAllServicesPackages().then(
+                (Either<ApiException, List<ServicesPackage>> value) =>
+                    value.fold(
+                  (ApiException l) => null,
+                  (List<ServicesPackage> r) => servicesPackages = r,
+                ),
+              ),
+        ]);
+
+        emit(
+          state.copyWith(
+            moduleStatus: RequestStatus.success,
+            selectedServices: services,
+            selectedServicePackages: servicesPackages,
+          ),
+        );
+      } catch (e) {
+        logger.e('Error getting services: $e');
+        emit(state.copyWith(moduleStatus: RequestStatus.failure));
+      }
     }
   }
 

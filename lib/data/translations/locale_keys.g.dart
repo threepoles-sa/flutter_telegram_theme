@@ -737,5 +737,7 @@ abstract class  LocaleKeys {
   static const you_are_in_demo_mode = 'you_are_in_demo_mode';
   static const demo_mode_explanation = 'demo_mode_explanation';
   static const start_real_mode = 'start_real_mode';
+  static const empty_service_message = 'empty_service_message';
+  static const getting_opening_hours_from_google_maps = 'getting_opening_hours_from_google_maps';
 
 }
