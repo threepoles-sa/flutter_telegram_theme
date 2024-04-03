@@ -202,8 +202,6 @@ class NewReservationCubit extends Cubit<NewReservationState> {
     emit(state.copyWith(requestStatus: RequestStatus.loading));
 
     if (isDemoMode) {
-      emit(state.copyWith(requestStatus: RequestStatus.success));
-
       return GetIt.I<AppServices>()
           .appSettingsCache
           .addReservation(newReservation)
@@ -213,6 +211,7 @@ class NewReservationCubit extends Cubit<NewReservationState> {
               ? LocaleKeys.reservation_added.tr()
               : LocaleKeys.reservation_confirmed.tr(),
         );
+        emit(state.copyWith(requestStatus: RequestStatus.success));
         return newReservation;
       });
     } else {

@@ -13,6 +13,7 @@ import 'package:salon_template/data/models/product.dart';
 import 'package:salon_template/data/models/purchase.dart';
 import 'package:salon_template/data/models/user.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
+import 'package:salon_template/global.dart';
 import 'package:salon_template/modules/lists/sub_modules/purchases/sub_modules/purchase_details/cubit/purchase_details_cubit.dart';
 import 'package:salon_template/widgets/info_card.dart';
 import 'package:salon_template/widgets/product_card.dart';
@@ -69,20 +70,20 @@ class PurchaseDetailsView extends StatelessWidget {
                         LocaleKeys.user_data.tr(),
                         style: textTheme.titleMedium,
                       ),
-                      Row(
-                        children: <Widget>[
-                          const Icon(
-                            Icons.edit_outlined,
-                            color: kDarkWhiteColor400,
-                          ),
-                          Text(
-                            LocaleKeys.edit.tr(),
-                            style: textTheme.bodyLarge?.copyWith(
-                              color: kDarkWhiteColor400,
-                            ),
-                          ),
-                        ],
-                      ),
+                      // Row(
+                      //   children: <Widget>[
+                      //     const Icon(
+                      //       Icons.edit_outlined,
+                      //       color: kDarkWhiteColor400,
+                      //     ),
+                      //     Text(
+                      //       LocaleKeys.edit.tr(),
+                      //       style: textTheme.bodyLarge?.copyWith(
+                      //         color: kDarkWhiteColor400,
+                      //       ),
+                      //     ),
+                      //   ],
+                      // ),
                     ],
                   ),
                   body: Column(
@@ -174,7 +175,7 @@ class PurchaseDetailsView extends StatelessWidget {
                       SimpleTableRow(
                         title: LocaleKeys.actual_price.tr(),
                         value:
-                            '${purchase.totalPrice.toCurrency} ${LocaleKeys.sar.tr()}',
+                            '${purchase.actualPrice.toCurrency} ${LocaleKeys.sar.tr()}',
                         isDark: true,
                       ),
                       SimpleTableRow(

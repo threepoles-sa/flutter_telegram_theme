@@ -243,6 +243,24 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
     );
   }
 
+  /// Update reservation object.
+  /// [reservation] is the reservation to be updated.
+  ///
+  void updateReservation(Reservation reservation) {
+    final List<Reservation> allReservations = state.reservations.toList();
+    final int index = allReservations.indexWhere((Reservation element) => element.id == reservation.id);
+    allReservations[index] = reservation;
+
+    emit(
+      state.copyWith(
+        reservations: allReservations,
+        dailyReservations: allReservations.groupIntoDays(
+          doSort: state.filterData.sortBy == null,
+        ),
+      ),
+    );
+  }
+
   void updateFilterData(FilterData filterData) =>
       emit(state.copyWith(filterData: filterData));
 }

@@ -90,11 +90,10 @@ class _ReservationManagementViewState extends State<ReservationManagementView> {
 
     final bool isSalonInDemoMode = salon.isInDemoMode;
 
-    bool isDemoModeActivated() => appServices.isDemoActionAccessible();
 
     bool isSubscriptionExpired() => !appServices.isSubscriptionActivated(
           context: context,
-          showSheet: !isDemoModeActivated(),
+          showSheet: !isSalonInDemoMode,
         );
 
     return Container(
@@ -124,7 +123,7 @@ class _ReservationManagementViewState extends State<ReservationManagementView> {
                 userId: user.id ?? '0',
               ),
               appServices.appSettingsCache,
-              isDemoMode: isDemoModeActivated(),
+              isDemoMode: isSalonInDemoMode,
             );
 
             // Register the cubit with GetIt.
@@ -1693,25 +1692,24 @@ class _ReservationManagementViewState extends State<ReservationManagementView> {
                                                     vertical: 20.0,
                                                   ),
                                                   child: ElevatedButton(
-                                                    onPressed: () async {
-                                                      !isSalonInDemoMode &&
-                                                              isSubscriptionExpired()
-                                                          ? null
-                                                          : appRouter.push<
-                                                              Reservation?>(
-                                                              NewReservationRoute(
-                                                                onReservationCreated: (
-                                                                  Reservation?
-                                                                      value,
-                                                                ) =>
-                                                                    value == null
-                                                                        ? null
-                                                                        : context.read<ReservationManagementCubit>().addReservation(
-                                                                              value,
-                                                                            ),
+                                                    onPressed: () async =>
+                                                        !isSalonInDemoMode &&
+                                                                isSubscriptionExpired()
+                                                            ? null
+                                                            : appRouter.push<
+                                                                Reservation?>(
+                                                                NewReservationRoute(
+                                                                  onReservationCreated: (
+                                                                    Reservation?
+                                                                        value,
+                                                                  ) =>
+                                                                      value == null
+                                                                          ? null
+                                                                          : context.read<ReservationManagementCubit>().addReservation(
+                                                                                value,
+                                                                              ),
+                                                                ),
                                                               ),
-                                                            );
-                                                    },
                                                     child: Text(
                                                       LocaleKeys
                                                           .adding_reservation

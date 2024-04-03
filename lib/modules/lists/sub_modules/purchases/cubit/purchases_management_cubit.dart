@@ -1,7 +1,9 @@
 import 'package:dartz/dartz.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:salon_template/data/cache/app_settings_cache.dart';
 import 'package:salon_template/data/extensions/purchase_invoice_list_x.dart';
+import 'package:salon_template/data/models/dummy_data.dart';
 import 'package:salon_template/data/models/filter_data.dart';
 import 'package:salon_template/data/models/purchase.dart';
 import 'package:salon_template/data/models/purchase_data_filter.dart';
@@ -17,11 +19,16 @@ part 'purchases_management_state.dart';
 class PurchasesManagementCubit extends Cubit<PurchasesManagementState> {
   final PurchasesRepository _purchasesRepository;
   final UserRepository _userRepository;
+  final AppSettingsCache _appSettingsCache;
+
+  final bool isDemoMode;
 
   PurchasesManagementCubit(
     this._purchasesRepository,
     this._userRepository,
-  ) : super(
+    this._appSettingsCache, {
+    required this.isDemoMode,
+  }) : super(
           const PurchasesManagementState(
             purchases: <Purchase>[],
             dailyPurchases: <String, List<Purchase>>{},
@@ -37,31 +44,51 @@ class PurchasesManagementCubit extends Cubit<PurchasesManagementState> {
       List<Purchase> purchases = <Purchase>[];
       List<User> specialists = <User>[];
 
-      await Future.wait(<Future<Object>>[
-        _purchasesRepository
-            .getPurchases(filterData: filterData ?? state.filterData)
-            .then(
-              (Either<ApiException, List<Purchase>> value) => value.fold(
-                (ApiException error) => result = false,
-                (List<Purchase> value) => purchases = value,
-              ),
-            ),
-        _userRepository.getUsers().then(
-              (Either<ApiException, List<User>> value) => value.fold(
-                (ApiException error) => result = false,
-                (List<User> value) => specialists = value,
-              ),
-            ),
-      ]).then(
-        (List<void> value) => emit(
+      if (isDemoMode) {
+        // Retrieve base data.
+        specialists = DummyData.users;
+
+        // Retrieve purchases from cache.
+        final List<Purchase> purchases = _appSettingsCache
+            .getPurchasesList()
+            .filterBy(filterData: filterData ?? state.filterData);
+
+        emit(
           state.copyWith(
             requestStatus: RequestStatus.success,
             purchases: purchases,
             dailyPurchases: purchases.groupIntoDays(),
             specialists: specialists,
+            filterData: filterData ?? state.filterData,
           ),
-        ),
-      );
+        );
+      } else {
+        await Future.wait(<Future<Object>>[
+          _purchasesRepository
+              .getPurchases(filterData: filterData ?? state.filterData)
+              .then(
+                (Either<ApiException, List<Purchase>> value) => value.fold(
+                  (ApiException error) => result = false,
+                  (List<Purchase> value) => purchases = value,
+                ),
+              ),
+          _userRepository.getUsers().then(
+                (Either<ApiException, List<User>> value) => value.fold(
+                  (ApiException error) => result = false,
+                  (List<User> value) => specialists = value,
+                ),
+              ),
+        ]).then(
+          (List<void> value) => emit(
+            state.copyWith(
+              requestStatus: RequestStatus.success,
+              purchases: purchases,
+              dailyPurchases: purchases.groupIntoDays(),
+              specialists: specialists,
+            ),
+          ),
+        );
+      }
 
       return result;
     } catch (e) {
@@ -128,7 +155,9 @@ class PurchasesManagementCubit extends Cubit<PurchasesManagementState> {
     emit(
       state.copyWith(
         purchases: purchases,
-        dailyPurchases: purchases.groupIntoDays(),
+        dailyPurchases: purchases.groupIntoDays(
+          doSort: state.filterData.sortBy == null,
+        ),
       ),
     );
   }

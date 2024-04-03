@@ -5,6 +5,7 @@ import 'package:salon_template/data/base/cache_base.dart';
 import 'package:salon_template/data/extensions/list_extension.dart';
 import 'package:salon_template/data/extensions/string_extension.dart';
 import 'package:salon_template/data/models/app_settings.dart';
+import 'package:salon_template/data/models/purchase.dart';
 import 'package:salon_template/data/models/reservation.dart';
 import 'package:salon_template/data/models/user_preferences.dart';
 import 'package:salon_template/global.dart';
@@ -106,35 +107,35 @@ class AppSettingsCache {
   }
 
   /// Saving list of purchases
-  /// [reservationList] is the list of purchases to be saved.
-  Future<void> putPurchasesList(List<Reservation> reservationList) async =>
+  /// [purchasesList] is the list of purchases to be saved.
+  Future<void> putPurchasesList(List<Purchase> purchasesList) async =>
       _cacheBase.putStringList(
         AppStrings.purchasesList(_userId),
-        reservationList
-            .map((Reservation item) => jsonEncode(item.toMap()))
+        purchasesList
+            .map((Purchase item) => jsonEncode(item.toMap()))
             .toList(),
       );
 
   /// Getting list of purchases
   ///
-  List<Reservation> getPurchasesList() {
+  List<Purchase> getPurchasesList() {
     final List<String> purchasesList =
         _cacheBase.getStringList(AppStrings.purchasesList(_userId));
     if (purchasesList.isBlank) {
-      return <Reservation>[];
+      return <Purchase>[];
     }
 
     return purchasesList
-        .map((String item) => Reservation.fromMap(jsonDecode(item)))
+        .map((String item) => Purchase.fromMap(jsonDecode(item)))
         .toList();
   }
 
-  /// Adding a new reservation to the list
-  /// [reservation] is the reservation to be added.
-  Future<bool> addPurchase(Reservation reservation) async {
+  /// Adding a new purchase to the list
+  /// [purchase] is the purchase to be added.
+  Future<bool> addPurchase(Purchase purchase) async {
     try {
-      final List<Reservation> purchasesList = getPurchasesList();
-      purchasesList.add(reservation);
+      final List<Purchase> purchasesList = getPurchasesList();
+      purchasesList.add(purchase);
       await putPurchasesList(purchasesList);
       return true;
     } catch (e) {

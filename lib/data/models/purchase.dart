@@ -2,6 +2,7 @@ import 'package:salon_template/data/models/app_settings_enumerate.dart';
 import 'package:salon_template/data/models/filter_data.dart';
 import 'package:salon_template/data/models/product.dart';
 import 'package:salon_template/data/models/supplier.dart';
+import 'package:salon_template/global.dart';
 
 class Purchase {
   final String? id;
@@ -182,58 +183,51 @@ class Purchase {
         'id': id,
         'salonId': salonId,
         'creatorId': creatorId,
-        // 'isCreatorSpecialist': isCreatorSpecialist,
-        // 'isForSpecialist': isForSpecialist,
         'forWhoId': beneficiariesIds,
         'sourceInvoiceId': sourceInvoiceId,
-        'products': products.map((Product? x) => x?.toJson()).toList(),
+        'products': products,
         'supplier': supplier?.toJson(),
         'totalPriceCredit': totalPriceCredit,
         'totalPriceCash': totalPriceCash,
         'totalPrice': totalPrice,
         'actualPrice': actualPrice,
         'discount': discount,
-        // 'totalTax': totalTax,
-        // 'tax': tax,
-        'paymentMethod': paymentMethod,
-        // 'localInvoiceId': localInvoiceId,
-        'createdAt': createdAt,
-        'boughtAt': boughtAt,
+        'paymentMethod': paymentMethod.name,
+        'createdAt': createdAt.toString(),
+        'boughtAt': boughtAt.toString(),
         'causeCancel': causeCancel,
         'category': category,
-        // 'categoryEn': categoryEn,
-        'status': status.toString(),
+        'status': status.name,
       };
 
-  factory Purchase.fromMap(Map<String, dynamic> map) => Purchase(
+  factory Purchase.fromMap(Map<String, dynamic> map) {
+    logger.i('Purchase.fromMap: $map');
+    return Purchase(
         id: map['id'],
         salonId: map['salonId'],
         creatorId: map['creatorId'],
-        beneficiariesIds: map['forWhoId'],
-        // isCreatorSpecialist: map['isCreatorSpecialist'] as bool,
-        // isForSpecialist: map['isForSpecialist'] as bool,
+        beneficiariesIds: List<String>.from(map['forWhoId']),
         sourceInvoiceId: map['sourceInvoiceId'] as String?,
-        products: List<Product>.from(
-          map['products']?.map((x) => Product.fromJson(x)),
-        ),
+        products: map['products'] != null
+            ? List<Product>.from(
+                map['products'].map((dynamic x) => Product.fromJson(x)))
+            : <Product>[],
         supplier:
             map['supplier'] != null ? Supplier.fromJson(map['supplier']) : null,
-        totalPriceCredit: map['totalPriceCredit'] as double,
-        totalPriceCash: map['totalPriceCash'] as double,
-        totalPrice: map['totalPrice'] as double,
-        actualPrice: map['actualPrice'] as double,
-        discount: map['discount'] as double,
-        // totalTax: map['totalTax'] as double,
-        // tax: map['tax'] as double,
+        totalPriceCredit: map['totalPriceCredit'] ?.toDouble() ?? 0,
+        totalPriceCash: map['totalPriceCash'] ?.toDouble() ?? 0,
+        totalPrice: map['totalPrice'] ?.toDouble() ?? 0,
+        actualPrice: map['actualPrice'] ?.toDouble() ?? 0,
+        discount: map['discount'] ?.toDouble() ?? 0,
         paymentMethod: PaymentMethod.fromString(map['paymentMethod']),
-        // localInvoiceId: map['localInvoiceId'],
-        createdAt: map['createdAt'].toDate(),
-        boughtAt: map['boughtAt'].toDate(),
+        createdAt: DateTime.tryParse(map['createdAt']) ?? DateTime.now(),
+        boughtAt: DateTime.tryParse(map['boughtAt']) ?? DateTime.now(),
         causeCancel: map['causeCancel'] as String?,
-        category: map['categoryAr'] as String?,
+        category: map['category'] as String?,
         // categoryEn: map['categoryEn'] as String?,
         status: ElementStatus.fromString(map['status']),
       );
+  }
 
 //</editor-fold>
 }

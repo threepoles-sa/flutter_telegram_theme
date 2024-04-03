@@ -167,6 +167,12 @@ extension PurchasesInvoiceListX on List<Purchase> {
             (filterData.specialistsIds.isEmpty ||
                 filterData.specialistsIds.any(
                   (String id) => purchase.beneficiariesIds.contains(id),
-                )),
+                )) &&
+            (filterData.categories.isEmpty ||
+                filterData.categories.contains(purchase.category)) &&
+            (filterData.startDate == null && filterData.endDate == null ||
+                purchase.boughtAt.isAfter(filterData.startDate!) &&
+                    purchase.boughtAt.isBefore(
+                        filterData.endDate!.add(const Duration(days: 1)))),
       ).toList();
 }

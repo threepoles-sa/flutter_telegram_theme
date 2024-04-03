@@ -16,6 +16,7 @@ import 'package:salon_template/data/extensions/list_extension.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/models/filter_data.dart';
 import 'package:salon_template/data/models/purchase.dart';
+import 'package:salon_template/data/models/salon.dart';
 import 'package:salon_template/data/models/user.dart';
 import 'package:salon_template/data/repositories/purchase_repository.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
@@ -41,6 +42,9 @@ class PurchasesManagementView extends StatelessWidget {
     final Size size = context.mediaQuery.size;
     final String languageCode = context.languageCode;
     final AppServices appServices = GetIt.I<AppServices>();
+    final ApiBaseHelper apiBaseHelper = GetIt.I<ApiBaseHelper>();
+    final Salon salon = appServices.salon!;
+    final User user = appServices.user!;
     const EdgeInsetsGeometry filterBoxMargin =
         EdgeInsets.symmetric(horizontal: 4);
     final ScrollController scrollController = ScrollController();
@@ -49,6 +53,8 @@ class PurchasesManagementView extends StatelessWidget {
     final StackRouter appRouter = context.router;
     final EasyRefreshController easyRefreshController = EasyRefreshController();
 
+    final bool isSalonInDemoMode = salon.isInDemoMode;
+    bool isDemoModeActivated() => appServices.isDemoActionAccessible();
     bool isSubscriptionExpired() =>
         !appServices.isSubscriptionActivated(context: context);
 
@@ -61,15 +67,17 @@ class PurchasesManagementView extends StatelessWidget {
         body: BlocProvider<PurchasesManagementCubit>(
           create: (BuildContext context) => PurchasesManagementCubit(
             PurchasesRepository(
-              apiBaseHelper: GetIt.I<ApiBaseHelper>(),
-              salonId: appServices.salon?.id ?? '0',
-              userId: appServices.user?.id ?? '0',
+              apiBaseHelper: apiBaseHelper,
+              salonId: salon.id ?? '0',
+              userId: user.id ?? '0',
             ),
             UserRepository(
-              apiBaseHelper: GetIt.I<ApiBaseHelper>(),
-              salonId: appServices.salon?.id ?? '0',
-              userId: appServices.user?.id ?? '0',
+              apiBaseHelper: apiBaseHelper,
+              salonId: salon.id ?? '0',
+              userId: user.id ?? '0',
             ),
+            appServices.appSettingsCache,
+            isDemoMode: salon.isInDemoMode,
           ),
           child: Column(
             children: <Widget>[
@@ -77,607 +85,508 @@ class PurchasesManagementView extends StatelessWidget {
                 child: Column(
                   children: <Widget>[
                     // Filter
-                    BlocBuilder<PurchasesManagementCubit,
-                        PurchasesManagementState>(
-                      buildWhen: (
-                        PurchasesManagementState previous,
-                        PurchasesManagementState current,
-                      ) =>
-                          previous.filterData != current.filterData ||
-                          previous.specialists != current.specialists,
-                      builder: (
-                        BuildContext context,
-                        PurchasesManagementState state,
-                      ) =>
-                          SizedBox(
-                        height: 60,
-                        child: BlocBuilder<PurchasesManagementCubit,
-                            PurchasesManagementState>(
-                          buildWhen: (
-                            PurchasesManagementState previous,
-                            PurchasesManagementState current,
-                          ) =>
-                              previous.filterData != current.filterData,
-                          builder: (
-                            BuildContext context,
-                            PurchasesManagementState state,
-                          ) =>
-                              ListView(
-                            scrollDirection: Axis.horizontal,
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 14.0,
-                              vertical: 12.0,
+                    SizedBox(
+                      height: 60,
+                      child: BlocBuilder<PurchasesManagementCubit,
+                          PurchasesManagementState>(
+                        buildWhen: (
+                          PurchasesManagementState previous,
+                          PurchasesManagementState current,
+                        ) =>
+                            previous.filterData != current.filterData ||
+                            previous.specialists != current.specialists,
+                        builder: (
+                          BuildContext context,
+                          PurchasesManagementState state,
+                        ) =>
+                            ListView(
+                          scrollDirection: Axis.horizontal,
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 14.0,
+                            vertical: 12.0,
+                          ),
+                          children: <Widget>[
+                            // Sort by
+                            FilterBox(
+                              title: LocaleKeys.sort.tr(),
+                              margin: filterBoxMargin,
+                              isEnabled: state.filterData.sortBy != null,
+                              onTap: () {
+                                if (!isSalonInDemoMode &&
+                                    isSubscriptionExpired()) {
+                                  return;
+                                }
+                                SortBy? sortBy = state.filterData.sortBy;
+
+                                CustomBottomSheet.show(
+                                  context,
+                                  title: LocaleKeys.sort_by.tr(),
+                                  height: 350,
+                                  widget: StatefulBuilder(
+                                    builder: (
+                                      BuildContext setStateContext,
+                                      setState,
+                                    ) =>
+                                        Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: <Widget>[
+                                        Text(
+                                          LocaleKeys.sort_purchases_by.tr(),
+                                          style:
+                                              textTheme.titleMedium?.copyWith(
+                                            color: kDarkWhiteColor500,
+                                          ),
+                                        ),
+                                        kVerticalSpace,
+
+                                        // Newer
+                                        GestureDetector(
+                                          behavior: HitTestBehavior.opaque,
+                                          onTap: () {
+                                            sortBy = sortBy == null ||
+                                                    !sortBy!.isNewest
+                                                ? SortBy.newest
+                                                : null;
+                                            setState(() {});
+                                          },
+                                          child: ListTile(
+                                            horizontalTitleGap: 0,
+                                            shape: InputBorder.none,
+                                            title: Text(
+                                              LocaleKeys.newest.tr(),
+                                              style: textTheme.bodyLarge,
+                                            ),
+                                            leading: Checkbox(
+                                              value: sortBy?.isNewest ?? false,
+                                              onChanged: (bool? value) {
+                                                sortBy = (value ?? false)
+                                                    ? SortBy.newest
+                                                    : null;
+                                                setState(() {});
+                                              },
+                                            ),
+                                          ),
+                                        ),
+
+                                        // High price
+                                        GestureDetector(
+                                          behavior: HitTestBehavior.opaque,
+                                          onTap: () {
+                                            sortBy = sortBy == null ||
+                                                    !sortBy!.isHighest
+                                                ? SortBy.highest
+                                                : null;
+                                            setState(() {});
+                                          },
+                                          child: ListTile(
+                                            horizontalTitleGap: 0,
+                                            shape: InputBorder.none,
+                                            title: Text(
+                                              LocaleKeys.the_highest_cost.tr(),
+                                              style: textTheme.bodyLarge,
+                                            ),
+                                            leading: Checkbox(
+                                              value: sortBy?.isHighest ?? false,
+                                              onChanged: (bool? value) {
+                                                sortBy = (value ?? false)
+                                                    ? SortBy.highest
+                                                    : null;
+                                                setState(() {});
+                                              },
+                                            ),
+                                          ),
+                                        ),
+
+                                        // Low price
+                                        GestureDetector(
+                                          behavior: HitTestBehavior.opaque,
+                                          onTap: () {
+                                            sortBy = sortBy == null ||
+                                                    !sortBy!.isLowest
+                                                ? SortBy.lowest
+                                                : null;
+                                            setState(() {});
+                                          },
+                                          child: ListTile(
+                                            horizontalTitleGap: 0,
+                                            shape: InputBorder.none,
+                                            title: Text(
+                                              LocaleKeys.the_lowest_cost.tr(),
+                                              style: textTheme.bodyLarge,
+                                            ),
+                                            leading: Checkbox(
+                                              value: sortBy?.isLowest ?? false,
+                                              onChanged: (bool? value) {
+                                                sortBy = (value ?? false)
+                                                    ? SortBy.lowest
+                                                    : null;
+                                                setState(() {});
+                                              },
+                                            ),
+                                          ),
+                                        ),
+                                        const Spacer(),
+
+                                        Row(
+                                          children: <Widget>[
+                                            // Apply button
+                                            Expanded(
+                                              flex: 4,
+                                              child: ElevatedButton(
+                                                onPressed: () {
+                                                  appRouter.maybePop();
+                                                  context
+                                                      .read<
+                                                          PurchasesManagementCubit>()
+                                                      .resortPurchases(
+                                                        sortBy: sortBy,
+                                                      );
+                                                },
+                                                child: Text(
+                                                  LocaleKeys.show_results.tr(),
+                                                ),
+                                              ),
+                                            ),
+                                            kHorizontalSpace,
+
+                                            // Reset button
+                                            Expanded(
+                                              flex: 2,
+                                              child: ElevatedButton(
+                                                onPressed: () {
+                                                  setState(() {
+                                                    sortBy =
+                                                        state.filterData.sortBy;
+                                                  });
+                                                },
+                                                style:
+                                                    kElevatedOutlinedButtonTheme,
+                                                child: Text(
+                                                  LocaleKeys.reset.tr(),
+                                                  style: elevatedButtonStyle
+                                                      ?.textStyle
+                                                      ?.resolve(
+                                                        MaterialState.values
+                                                            .toSet(),
+                                                      )
+                                                      ?.copyWith(
+                                                        color:
+                                                            kDarkWhiteColor500,
+                                                      ),
+                                                ),
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                );
+                              },
                             ),
-                            children: <Widget>[
-                              // Sort by
-                              FilterBox(
-                                title: LocaleKeys.sort.tr(),
-                                margin: filterBoxMargin,
-                                onTap: () {
-                                  if (isSubscriptionExpired()) {
-                                    return;
-                                  }
-                                  SortBy? sortBy = state.filterData.sortBy;
 
-                                  CustomBottomSheet.show(
-                                    context,
-                                    title: LocaleKeys.sort_by.tr(),
-                                    height: 350,
-                                    widget: StatefulBuilder(
-                                      builder: (
-                                        BuildContext setStateContext,
-                                        setState,
-                                      ) =>
-                                          Column(
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.start,
-                                        children: <Widget>[
-                                          Text(
-                                            LocaleKeys.sort_purchases_by.tr(),
-                                            style:
-                                                textTheme.titleMedium?.copyWith(
-                                              color: kDarkWhiteColor500,
-                                            ),
-                                          ),
-                                          kVerticalSpace,
+                            // Date
+                            FilterBox(
+                              title: LocaleKeys.date.tr(),
+                              margin: filterBoxMargin,
+                              isEnabled: state.filterData.startDate != null,
+                              onTap: () {
+                                if (!isSalonInDemoMode &&
+                                    isSubscriptionExpired()) {
+                                  return;
+                                }
+                                PickerDateRange? dateRange = PickerDateRange(
+                                  state.filterData.startDate,
+                                  state.filterData.endDate,
+                                );
 
-                                          // Newer
-                                          GestureDetector(
-                                            behavior: HitTestBehavior.opaque,
-                                            onTap: () {
-                                              sortBy = sortBy == null ||
-                                                      !sortBy!.isNewest
-                                                  ? SortBy.newest
-                                                  : null;
-                                              setState(() {});
+                                bool isDateFilterFixed =
+                                    state.filterData.isDateFilterFixed;
+                                bool isAllMonthsSelected =
+                                    state.filterData.isAllMonthsSelected;
+                                final TextEditingController selectedYear =
+                                    TextEditingController(
+                                  text: (dateRange.startDate ?? DateTime.now())
+                                      .year
+                                      .toString(),
+                                );
+                                final PageController pageController =
+                                    PageController(
+                                  initialPage: isDateFilterFixed ? 1 : 0,
+                                );
+
+                                CustomBottomSheet.show(
+                                  context,
+                                  title: LocaleKeys.date.tr(),
+                                  height: 500,
+                                  widget: StatefulBuilder(
+                                    builder: (
+                                      BuildContext setStateContext,
+                                      setState,
+                                    ) =>
+                                        Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.center,
+                                      children: <Widget>[
+                                        kVerticalSpace,
+
+                                        // Toggle date range or filter by month
+                                        Center(
+                                          child: ToggleButtons(
+                                            isSelected: <bool>[
+                                              !isDateFilterFixed,
+                                              isDateFilterFixed,
+                                            ],
+                                            onPressed: (int index) {
+                                              setState(() {
+                                                isDateFilterFixed = index == 1;
+                                              });
+                                              pageController.animateToPage(
+                                                index,
+                                                duration:
+                                                    kThemeAnimationDuration,
+                                                curve: Curves.easeInOut,
+                                              );
                                             },
-                                            child: ListTile(
-                                              horizontalTitleGap: 0,
-                                              shape: InputBorder.none,
-                                              title: Text(
-                                                LocaleKeys.newest.tr(),
-                                                style: textTheme.bodyLarge,
-                                              ),
-                                              leading: Checkbox(
-                                                value:
-                                                    sortBy?.isNewest ?? false,
-                                                onChanged: (bool? value) {
-                                                  sortBy = (value ?? false)
-                                                      ? SortBy.newest
-                                                      : null;
-                                                  setState(() {});
-                                                },
-                                              ),
-                                            ),
-                                          ),
-
-                                          // High price
-                                          GestureDetector(
-                                            behavior: HitTestBehavior.opaque,
-                                            onTap: () {
-                                              sortBy = sortBy == null ||
-                                                      !sortBy!.isHighest
-                                                  ? SortBy.highest
-                                                  : null;
-                                              setState(() {});
-                                            },
-                                            child: ListTile(
-                                              horizontalTitleGap: 0,
-                                              shape: InputBorder.none,
-                                              title: Text(
-                                                LocaleKeys.the_highest_cost
-                                                    .tr(),
-                                                style: textTheme.bodyLarge,
-                                              ),
-                                              leading: Checkbox(
-                                                value:
-                                                    sortBy?.isHighest ?? false,
-                                                onChanged: (bool? value) {
-                                                  sortBy = (value ?? false)
-                                                      ? SortBy.highest
-                                                      : null;
-                                                  setState(() {});
-                                                },
-                                              ),
-                                            ),
-                                          ),
-
-                                          // Low price
-                                          GestureDetector(
-                                            behavior: HitTestBehavior.opaque,
-                                            onTap: () {
-                                              sortBy = sortBy == null ||
-                                                      !sortBy!.isLowest
-                                                  ? SortBy.lowest
-                                                  : null;
-                                              setState(() {});
-                                            },
-                                            child: ListTile(
-                                              horizontalTitleGap: 0,
-                                              shape: InputBorder.none,
-                                              title: Text(
-                                                LocaleKeys.the_lowest_cost.tr(),
-                                                style: textTheme.bodyLarge,
-                                              ),
-                                              leading: Checkbox(
-                                                value:
-                                                    sortBy?.isLowest ?? false,
-                                                onChanged: (bool? value) {
-                                                  sortBy = (value ?? false)
-                                                      ? SortBy.lowest
-                                                      : null;
-                                                  setState(() {});
-                                                },
-                                              ),
-                                            ),
-                                          ),
-                                          const Spacer(),
-
-                                          Row(
                                             children: <Widget>[
-                                              // Apply button
-                                              Expanded(
-                                                flex: 4,
-                                                child: ElevatedButton(
-                                                  onPressed: () {
-                                                    appRouter.maybePop();
-                                                    context
-                                                        .read<
-                                                            PurchasesManagementCubit>()
-                                                        .resortPurchases(
-                                                          sortBy: sortBy,
-                                                        );
-                                                  },
-                                                  child: Text(
-                                                    LocaleKeys.show_results
-                                                        .tr(),
-                                                  ),
-                                                ),
+                                              ToggleOption(
+                                                title: LocaleKeys.range.tr(),
+                                                isSelected: !isDateFilterFixed,
+                                                minWidth: 120,
                                               ),
-                                              kHorizontalSpace,
-
-                                              // Reset button
-                                              Expanded(
-                                                flex: 2,
-                                                child: ElevatedButton(
-                                                  onPressed: () {
-                                                    setState(() {
-                                                      sortBy = state
-                                                          .filterData.sortBy;
-                                                    });
-                                                  },
-                                                  style:
-                                                      kElevatedOutlinedButtonTheme,
-                                                  child: Text(
-                                                    LocaleKeys.reset.tr(),
-                                                    style: elevatedButtonStyle
-                                                        ?.textStyle
-                                                        ?.resolve(
-                                                          MaterialState.values
-                                                              .toSet(),
-                                                        )
-                                                        ?.copyWith(
-                                                          color:
-                                                              kDarkWhiteColor500,
-                                                        ),
-                                                  ),
-                                                ),
+                                              ToggleOption(
+                                                title: LocaleKeys.months.tr(),
+                                                isSelected: isDateFilterFixed,
+                                                minWidth: 120,
                                               ),
                                             ],
                                           ),
-                                        ],
-                                      ),
-                                    ),
-                                  );
-                                },
-                              ),
+                                        ),
 
-                              // Date
-                              FilterBox(
-                                title: LocaleKeys.date.tr(),
-                                margin: filterBoxMargin,
-                                onTap: () {
-                                  if (isSubscriptionExpired()) {
-                                    return;
-                                  }
-                                  PickerDateRange? dateRange = PickerDateRange(
-                                    state.filterData.startDate,
-                                    state.filterData.endDate,
-                                  );
-
-                                  bool isDateFilterFixed =
-                                      state.filterData.isDateFilterFixed;
-                                  bool isAllMonthsSelected =
-                                      state.filterData.isAllMonthsSelected;
-                                  final TextEditingController selectedYear =
-                                      TextEditingController(
-                                    text:
-                                        (dateRange.startDate ?? DateTime.now())
-                                            .year
-                                            .toString(),
-                                  );
-                                  final PageController pageController =
-                                      PageController(
-                                    initialPage: isDateFilterFixed ? 1 : 0,
-                                  );
-
-                                  CustomBottomSheet.show(
-                                    context,
-                                    title: LocaleKeys.date.tr(),
-                                    height: 500,
-                                    widget: StatefulBuilder(
-                                      builder: (
-                                        BuildContext setStateContext,
-                                        setState,
-                                      ) =>
-                                          Column(
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.center,
-                                        children: <Widget>[
-                                          kVerticalSpace,
-
-                                          // Toggle date range or filter by month
-                                          Center(
-                                            child: ToggleButtons(
-                                              isSelected: <bool>[
-                                                !isDateFilterFixed,
-                                                isDateFilterFixed,
-                                              ],
-                                              onPressed: (int index) {
-                                                setState(() {
-                                                  isDateFilterFixed =
-                                                      index == 1;
-                                                });
-                                                pageController.animateToPage(
-                                                  index,
-                                                  duration:
-                                                      kThemeAnimationDuration,
-                                                  curve: Curves.easeInOut,
-                                                );
-                                              },
-                                              children: <Widget>[
-                                                ToggleOption(
-                                                  title: LocaleKeys.range.tr(),
-                                                  isSelected:
-                                                      !isDateFilterFixed,
-                                                  minWidth: 120,
-                                                ),
-                                                ToggleOption(
-                                                  title: LocaleKeys.months.tr(),
-                                                  isSelected: isDateFilterFixed,
-                                                  minWidth: 120,
-                                                ),
-                                              ],
-                                            ),
-                                          ),
-
-                                          Expanded(
-                                            child: PageView(
-                                              controller: pageController,
-                                              physics:
-                                                  const NeverScrollableScrollPhysics(),
-                                              children: <Widget>[
-                                                // Date range
-                                                SizedBox(
-                                                  height: 480,
-                                                  child: SfDateRangePicker(
-                                                    selectionMode:
-                                                        DateRangePickerSelectionMode
-                                                            .range,
-                                                    view: DateRangePickerView
-                                                        .month,
-                                                    initialSelectedRange:
-                                                        dateRange,
-                                                    showActionButtons: false,
-                                                    toggleDaySelection: true,
-                                                    showTodayButton: true,
-                                                    showNavigationArrow: true,
-                                                    maxDate: DateTime.now(),
-                                                    headerHeight: 90,
-                                                    onSubmit: (Object? value) {
-                                                      if (value
-                                                          is PickerDateRange) {
-                                                        dateRange = value;
-                                                      }
-                                                    },
-                                                    onSelectionChanged: (
-                                                      DateRangePickerSelectionChangedArgs
-                                                          args,
-                                                    ) =>
-                                                        args.value
-                                                                is PickerDateRange
-                                                            ? dateRange =
-                                                                args.value
-                                                            : null,
-                                                    headerStyle:
-                                                        DateRangePickerHeaderStyle(
-                                                      textAlign:
-                                                          TextAlign.center,
-                                                      textStyle:
-                                                          textTheme.titleLarge,
-                                                    ),
+                                        Expanded(
+                                          child: PageView(
+                                            controller: pageController,
+                                            physics:
+                                                const NeverScrollableScrollPhysics(),
+                                            children: <Widget>[
+                                              // Date range
+                                              SizedBox(
+                                                height: 480,
+                                                child: SfDateRangePicker(
+                                                  selectionMode:
+                                                      DateRangePickerSelectionMode
+                                                          .range,
+                                                  view:
+                                                      DateRangePickerView.month,
+                                                  initialSelectedRange:
+                                                      dateRange,
+                                                  showActionButtons: false,
+                                                  toggleDaySelection: true,
+                                                  showTodayButton: true,
+                                                  showNavigationArrow: true,
+                                                  maxDate: DateTime.now(),
+                                                  headerHeight: 90,
+                                                  onSubmit: (Object? value) {
+                                                    if (value
+                                                        is PickerDateRange) {
+                                                      dateRange = value;
+                                                    }
+                                                  },
+                                                  onSelectionChanged: (
+                                                    DateRangePickerSelectionChangedArgs
+                                                        args,
+                                                  ) =>
+                                                      args.value
+                                                              is PickerDateRange
+                                                          ? dateRange =
+                                                              args.value
+                                                          : null,
+                                                  headerStyle:
+                                                      DateRangePickerHeaderStyle(
+                                                    textAlign: TextAlign.center,
+                                                    textStyle:
+                                                        textTheme.titleLarge,
                                                   ),
                                                 ),
+                                              ),
 
-                                                // Fixed month
-                                                Column(
-                                                  children: <Widget>[
-                                                    // Year field
-                                                    Padding(
-                                                      padding: const EdgeInsets
-                                                          .symmetric(
-                                                        vertical: 12.0,
+                                              // Fixed month
+                                              Column(
+                                                children: <Widget>[
+                                                  // Year field
+                                                  Padding(
+                                                    padding: const EdgeInsets
+                                                        .symmetric(
+                                                      vertical: 12.0,
+                                                    ),
+                                                    child: BorderlessTextField(
+                                                      controller: selectedYear,
+                                                      readOnly: true,
+                                                      suffixWidget: const Icon(
+                                                        Icons
+                                                            .calendar_today_outlined,
+                                                        color: kBlackColor,
                                                       ),
-                                                      child:
-                                                          BorderlessTextField(
-                                                        controller:
-                                                            selectedYear,
-                                                        readOnly: true,
-                                                        suffixWidget:
-                                                            const Icon(
-                                                          Icons
-                                                              .calendar_today_outlined,
-                                                          color: kBlackColor,
-                                                        ),
-                                                        onTap: () async =>
-                                                            CustomBottomSheet
-                                                                .show(
-                                                          setStateContext,
-                                                          height: 350,
+                                                      onTap: () async =>
+                                                          CustomBottomSheet
+                                                              .show(
+                                                        setStateContext,
+                                                        height: 350,
+                                                        confirmText: LocaleKeys
+                                                            .choose
+                                                            .tr(),
+                                                        onConfirm: () {
+                                                          Navigator.of(
+                                                            setStateContext,
+                                                          ).maybePop();
+                                                        },
+                                                        widget:
+                                                            SfDateRangePicker(
+                                                          selectionMode:
+                                                              DateRangePickerSelectionMode
+                                                                  .single,
+                                                          view:
+                                                              DateRangePickerView
+                                                                  .decade,
                                                           confirmText:
                                                               LocaleKeys.choose
                                                                   .tr(),
-                                                          onConfirm: () {
+                                                          cancelText: LocaleKeys
+                                                              .cancel
+                                                              .tr(),
+                                                          showActionButtons:
+                                                              false,
+                                                          initialSelectedDate:
+                                                              dateRange
+                                                                  ?.startDate,
+                                                          allowViewNavigation:
+                                                              false,
+                                                          onSelectionChanged: (
+                                                            DateRangePickerSelectionChangedArgs?
+                                                                dateTimeRange,
+                                                          ) {
+                                                            if (dateTimeRange !=
+                                                                null) {
+                                                              final int year =
+                                                                  (dateTimeRange
+                                                                              .value
+                                                                          as DateTime)
+                                                                      .year;
+                                                              selectedYear
+                                                                      .text =
+                                                                  year.toString();
+                                                              dateRange =
+                                                                  PickerDateRange(
+                                                                dateRange
+                                                                    ?.startDate
+                                                                    ?.copyWith(
+                                                                  year: year,
+                                                                ),
+                                                                dateRange
+                                                                    ?.endDate
+                                                                    ?.copyWith(
+                                                                  year: year,
+                                                                ),
+                                                              );
+                                                              Navigator.of(
+                                                                setStateContext,
+                                                              ).maybePop();
+                                                            }
+                                                          },
+                                                          onCancel: () {
                                                             Navigator.of(
                                                               setStateContext,
                                                             ).maybePop();
                                                           },
-                                                          widget:
-                                                              SfDateRangePicker(
-                                                            selectionMode:
-                                                                DateRangePickerSelectionMode
-                                                                    .single,
-                                                            view:
-                                                                DateRangePickerView
-                                                                    .decade,
-                                                            confirmText:
-                                                                LocaleKeys
-                                                                    .choose
-                                                                    .tr(),
-                                                            cancelText:
-                                                                LocaleKeys
-                                                                    .cancel
-                                                                    .tr(),
-                                                            showActionButtons:
-                                                                false,
-                                                            initialSelectedDate:
-                                                                dateRange
-                                                                    ?.startDate,
-                                                            allowViewNavigation:
-                                                                false,
-                                                            onSelectionChanged:
-                                                                (
-                                                              DateRangePickerSelectionChangedArgs?
-                                                                  dateTimeRange,
-                                                            ) {
-                                                              if (dateTimeRange !=
-                                                                  null) {
-                                                                final int year =
-                                                                    (dateTimeRange.value
-                                                                            as DateTime)
-                                                                        .year;
-                                                                selectedYear
-                                                                        .text =
-                                                                    year.toString();
-                                                                dateRange =
-                                                                    PickerDateRange(
-                                                                  dateRange
-                                                                      ?.startDate
-                                                                      ?.copyWith(
-                                                                    year: year,
-                                                                  ),
-                                                                  dateRange
-                                                                      ?.endDate
-                                                                      ?.copyWith(
-                                                                    year: year,
-                                                                  ),
-                                                                );
-                                                                Navigator.of(
-                                                                  setStateContext,
-                                                                ).maybePop();
-                                                              }
-                                                            },
-                                                            onCancel: () {
-                                                              Navigator.of(
-                                                                setStateContext,
-                                                              ).maybePop();
-                                                            },
-                                                            rangeTextStyle:
-                                                                textTheme
-                                                                    .bodyMedium,
-                                                            maxDate:
-                                                                DateTime.now(),
-                                                          ),
+                                                          rangeTextStyle:
+                                                              textTheme
+                                                                  .bodyMedium,
+                                                          maxDate:
+                                                              DateTime.now(),
                                                         ),
                                                       ),
                                                     ),
+                                                  ),
 
-                                                    // Months selector
-                                                    // Months
-                                                    GridView.builder(
-                                                      shrinkWrap: true,
-                                                      physics:
-                                                          const NeverScrollableScrollPhysics(),
-                                                      itemCount: 12,
-                                                      gridDelegate:
-                                                          const SliverGridDelegateWithFixedCrossAxisCount(
-                                                        crossAxisCount: 4,
-                                                        mainAxisSpacing: 1,
-                                                        crossAxisSpacing: 8,
-                                                        childAspectRatio:
-                                                            16 / 9,
-                                                      ),
-                                                      itemBuilder: (
-                                                        BuildContext context,
-                                                        int index,
-                                                      ) {
-                                                        final String month =
-                                                            DateTimeUtilities
-                                                                .months[index];
-                                                        final bool
-                                                            isCurrentMonth =
+                                                  // Months selector
+                                                  // Months
+                                                  GridView.builder(
+                                                    shrinkWrap: true,
+                                                    physics:
+                                                        const NeverScrollableScrollPhysics(),
+                                                    itemCount: 12,
+                                                    gridDelegate:
+                                                        const SliverGridDelegateWithFixedCrossAxisCount(
+                                                      crossAxisCount: 4,
+                                                      mainAxisSpacing: 1,
+                                                      crossAxisSpacing: 8,
+                                                      childAspectRatio: 16 / 9,
+                                                    ),
+                                                    itemBuilder: (
+                                                      BuildContext context,
+                                                      int index,
+                                                    ) {
+                                                      final String month =
+                                                          DateTimeUtilities
+                                                              .months[index];
+                                                      final bool
+                                                          isCurrentMonth =
+                                                          DateTime.now()
+                                                                  .month ==
+                                                              index + 1;
+                                                      final bool isSelected =
+                                                          dateRange?.startDate
+                                                                      ?.month ==
+                                                                  index + 1 &&
+                                                              !isAllMonthsSelected;
+
+                                                      return GestureDetector(
+                                                        onTap: () {
+                                                          dateRange =
+                                                              PickerDateRange(
                                                             DateTime.now()
-                                                                    .month ==
-                                                                index + 1;
-                                                        final bool isSelected =
-                                                            dateRange?.startDate
-                                                                        ?.month ==
-                                                                    index + 1 &&
-                                                                !isAllMonthsSelected;
-
-                                                        return GestureDetector(
-                                                          onTap: () {
-                                                            dateRange =
-                                                                PickerDateRange(
-                                                              DateTime.now()
-                                                                  .copyWith(
-                                                                month:
-                                                                    index + 1,
-                                                                day: 1,
-                                                                year: int.parse(
-                                                                  selectedYear
-                                                                      .text,
-                                                                ),
-                                                              ),
-                                                              DateTime.now()
-                                                                  .copyWith(
-                                                                month:
-                                                                    index + 1,
-                                                                day: 30,
-                                                                year: int.parse(
-                                                                  selectedYear
-                                                                      .text,
-                                                                ),
-                                                              ),
-                                                            );
-
-                                                            isAllMonthsSelected =
-                                                                false;
-                                                            setState(() {});
-                                                          },
-                                                          child: Center(
-                                                            child: Container(
-                                                              width: double
-                                                                  .maxFinite,
-                                                              decoration: isSelected
-                                                                  ? BoxDecoration(
-                                                                      borderRadius:
-                                                                          BorderRadius
-                                                                              .circular(
-                                                                        kBorderRadius,
-                                                                      ),
-                                                                      color:
-                                                                          kPrimaryColor,
-                                                                      border:
-                                                                          Border
-                                                                              .all(
-                                                                        color:
-                                                                            kPrimaryColor,
-                                                                      ),
-                                                                    )
-                                                                  : BoxDecoration(
-                                                                      borderRadius:
-                                                                          BorderRadius
-                                                                              .circular(
-                                                                        kBorderRadius,
-                                                                      ),
-                                                                      color:
-                                                                          kWhiteColor100,
-                                                                      border: isCurrentMonth
-                                                                          ? Border.all(
-                                                                              color: kPrimaryColor,
-                                                                            )
-                                                                          : null,
-                                                                    ),
-                                                              child: Padding(
-                                                                padding:
-                                                                    const EdgeInsets
-                                                                        .symmetric(
-                                                                  vertical: 8.0,
-                                                                  horizontal:
-                                                                      15,
-                                                                ),
-                                                                child: Text(
-                                                                  month.tr(),
-                                                                  softWrap:
-                                                                      false,
-                                                                  textAlign:
-                                                                      TextAlign
-                                                                          .center,
-                                                                  style: textTheme
-                                                                      .titleSmall
-                                                                      ?.copyWith(
-                                                                    fontWeight:
-                                                                        FontWeight
-                                                                            .w500,
-                                                                    color: isSelected
-                                                                        ? kWhiteColor
-                                                                        : isCurrentMonth
-                                                                            ? kPrimaryColor
-                                                                            : kDarkWhiteColor500,
-                                                                  ),
-                                                                ),
+                                                                .copyWith(
+                                                              month: index + 1,
+                                                              day: 1,
+                                                              year: int.parse(
+                                                                selectedYear
+                                                                    .text,
                                                               ),
                                                             ),
-                                                          ),
-                                                        );
-                                                      },
-                                                    ),
+                                                            DateTime.now()
+                                                                .copyWith(
+                                                              month: index + 1,
+                                                              day: 30,
+                                                              year: int.parse(
+                                                                selectedYear
+                                                                    .text,
+                                                              ),
+                                                            ),
+                                                          );
 
-                                                    //Select all months option
-                                                    Center(
-                                                      child: Container(
-                                                        decoration:
-                                                            isAllMonthsSelected
+                                                          isAllMonthsSelected =
+                                                              false;
+                                                          setState(() {});
+                                                        },
+                                                        child: Center(
+                                                          child: Container(
+                                                            width: double
+                                                                .maxFinite,
+                                                            decoration: isSelected
                                                                 ? BoxDecoration(
                                                                     borderRadius:
-                                                                        const BorderRadius
-                                                                            .all(
-                                                                      Radius
-                                                                          .circular(
-                                                                        kBorderRadius,
-                                                                      ),
+                                                                        BorderRadius
+                                                                            .circular(
+                                                                      kBorderRadius,
                                                                     ),
                                                                     color:
                                                                         kPrimaryColor,
                                                                     border:
                                                                         Border
                                                                             .all(
-                                                                      color: isAllMonthsSelected
-                                                                          ? kPrimaryColor
-                                                                          : kBlackColor.withOpacity(
-                                                                              0.8,
-                                                                            ),
+                                                                      color:
+                                                                          kPrimaryColor,
                                                                     ),
                                                                   )
                                                                 : BoxDecoration(
@@ -688,608 +597,675 @@ class PurchasesManagementView extends StatelessWidget {
                                                                     ),
                                                                     color:
                                                                         kWhiteColor100,
+                                                                    border: isCurrentMonth
+                                                                        ? Border.all(
+                                                                            color:
+                                                                                kPrimaryColor,
+                                                                          )
+                                                                        : null,
                                                                   ),
-                                                        child: GestureDetector(
-                                                          onTap: () {
-                                                            final int year =
-                                                                int.parse(
-                                                              selectedYear.text,
-                                                            );
-                                                            setState(() {
-                                                              dateRange =
-                                                                  PickerDateRange(
-                                                                DateTime(
-                                                                  year,
-                                                                  1,
-                                                                  1,
-                                                                ),
-                                                                DateTime(
-                                                                  year,
-                                                                  12,
-                                                                  31,
-                                                                ),
-                                                              );
-                                                              isAllMonthsSelected =
-                                                                  !isAllMonthsSelected;
-                                                            });
-                                                          },
-                                                          child: Padding(
-                                                            padding:
-                                                                const EdgeInsets
-                                                                    .symmetric(
-                                                              vertical: 8.0,
-                                                              horizontal: 18,
-                                                            ),
-                                                            child: Text(
-                                                              LocaleKeys
-                                                                  .all_months
-                                                                  .tr(),
-                                                              style: textTheme
-                                                                  .titleSmall
-                                                                  ?.copyWith(
-                                                                fontWeight:
-                                                                    FontWeight
-                                                                        .w500,
-                                                                color: isAllMonthsSelected
-                                                                    ? kWhiteColor
-                                                                    : kDarkWhiteColor500,
+                                                            child: Padding(
+                                                              padding:
+                                                                  const EdgeInsets
+                                                                      .symmetric(
+                                                                vertical: 8.0,
+                                                                horizontal: 15,
                                                               ),
+                                                              child: Text(
+                                                                month.tr(),
+                                                                softWrap: false,
+                                                                textAlign:
+                                                                    TextAlign
+                                                                        .center,
+                                                                style: textTheme
+                                                                    .titleSmall
+                                                                    ?.copyWith(
+                                                                  fontWeight:
+                                                                      FontWeight
+                                                                          .w500,
+                                                                  color: isSelected
+                                                                      ? kWhiteColor
+                                                                      : isCurrentMonth
+                                                                          ? kPrimaryColor
+                                                                          : kDarkWhiteColor500,
+                                                                ),
+                                                              ),
+                                                            ),
+                                                          ),
+                                                        ),
+                                                      );
+                                                    },
+                                                  ),
+
+                                                  //Select all months option
+                                                  Center(
+                                                    child: Container(
+                                                      decoration:
+                                                          isAllMonthsSelected
+                                                              ? BoxDecoration(
+                                                                  borderRadius:
+                                                                      const BorderRadius
+                                                                          .all(
+                                                                    Radius
+                                                                        .circular(
+                                                                      kBorderRadius,
+                                                                    ),
+                                                                  ),
+                                                                  color:
+                                                                      kPrimaryColor,
+                                                                  border: Border
+                                                                      .all(
+                                                                    color: isAllMonthsSelected
+                                                                        ? kPrimaryColor
+                                                                        : kBlackColor.withOpacity(
+                                                                            0.8,
+                                                                          ),
+                                                                  ),
+                                                                )
+                                                              : BoxDecoration(
+                                                                  borderRadius:
+                                                                      BorderRadius
+                                                                          .circular(
+                                                                    kBorderRadius,
+                                                                  ),
+                                                                  color:
+                                                                      kWhiteColor100,
+                                                                ),
+                                                      child: GestureDetector(
+                                                        onTap: () {
+                                                          final int year =
+                                                              int.parse(
+                                                            selectedYear.text,
+                                                          );
+                                                          setState(() {
+                                                            dateRange =
+                                                                PickerDateRange(
+                                                              DateTime(
+                                                                year,
+                                                                1,
+                                                                1,
+                                                              ),
+                                                              DateTime(
+                                                                year,
+                                                                12,
+                                                                31,
+                                                              ),
+                                                            );
+                                                            isAllMonthsSelected =
+                                                                !isAllMonthsSelected;
+                                                          });
+                                                        },
+                                                        child: Padding(
+                                                          padding:
+                                                              const EdgeInsets
+                                                                  .symmetric(
+                                                            vertical: 8.0,
+                                                            horizontal: 18,
+                                                          ),
+                                                          child: Text(
+                                                            LocaleKeys
+                                                                .all_months
+                                                                .tr(),
+                                                            style: textTheme
+                                                                .titleSmall
+                                                                ?.copyWith(
+                                                              fontWeight:
+                                                                  FontWeight
+                                                                      .w500,
+                                                              color: isAllMonthsSelected
+                                                                  ? kWhiteColor
+                                                                  : kDarkWhiteColor500,
                                                             ),
                                                           ),
                                                         ),
                                                       ),
                                                     ),
-                                                  ],
-                                                ),
-                                              ],
-                                            ),
-                                          ),
-
-                                          // Buttons
-                                          Row(
-                                            children: <Widget>[
-                                              // Apply button
-                                              Expanded(
-                                                flex: 4,
-                                                child: ElevatedButton(
-                                                  onPressed: () {
-                                                    appRouter.maybePop();
-                                                    context
-                                                        .read<
-                                                            PurchasesManagementCubit>()
-                                                        .updatePurchases(
-                                                          filterData: state
-                                                              .filterData
-                                                              .copyWith(
-                                                            startDate: dateRange
-                                                                ?.startDate,
-                                                            endDate: dateRange
-                                                                ?.endDate,
-                                                            isDateFilterFixed:
-                                                                isDateFilterFixed,
-                                                            isAllMonthsSelected:
-                                                                isAllMonthsSelected,
-                                                          ),
-                                                        );
-                                                    easyRefreshController
-                                                        .callRefresh(
-                                                      force: true,
-                                                      scrollController:
-                                                          scrollController,
-                                                      overOffset: 50,
-                                                    );
-                                                  },
-                                                  child: Text(
-                                                    LocaleKeys.show_results
-                                                        .tr(),
                                                   ),
-                                                ),
-                                              ),
-                                              kHorizontalSpace,
-
-                                              // Reset button
-                                              Expanded(
-                                                flex: 2,
-                                                child: ElevatedButton(
-                                                  onPressed: () {
-                                                    setState(() {
-                                                      isAllMonthsSelected = state
-                                                          .filterData
-                                                          .isAllMonthsSelected;
-                                                      isAllMonthsSelected = state
-                                                          .filterData
-                                                          .isAllMonthsSelected;
-                                                      isDateFilterFixed = state
-                                                          .filterData
-                                                          .isDateFilterFixed;
-                                                    });
-
-                                                    pageController
-                                                        .animateToPage(
-                                                      state.filterData
-                                                              .isDateFilterFixed
-                                                          ? 1
-                                                          : 0,
-                                                      duration:
-                                                          kThemeAnimationDuration,
-                                                      curve: Curves.easeInOut,
-                                                    );
-                                                  },
-                                                  style:
-                                                      kElevatedOutlinedButtonTheme,
-                                                  child: Text(
-                                                    LocaleKeys.reset.tr(),
-                                                    style: elevatedButtonStyle
-                                                        ?.textStyle
-                                                        ?.resolve(
-                                                          MaterialState.values
-                                                              .toSet(),
-                                                        )
-                                                        ?.copyWith(
-                                                          color:
-                                                              kDarkWhiteColor500,
-                                                        ),
-                                                  ),
-                                                ),
+                                                ],
                                               ),
                                             ],
                                           ),
-                                        ],
-                                      ),
-                                    ),
-                                  );
-                                },
-                              ),
+                                        ),
 
-                              // Purchase category
-                              FilterBox(
-                                title: LocaleKeys.invoice_category.tr(),
-                                isEnabled:
-                                    state.filterData.categories.isNotEmpty,
-                                margin: filterBoxMargin,
-                                onTap: () {
-                                  if (isSubscriptionExpired()) {
-                                    return;
-                                  }
-                                  List<String> allCategories =
-                                      AppStrings.purchaseCategories;
-                                  List<String> selectedCategories =
-                                      state.filterData.categories.toList();
-
-                                  CustomBottomSheet.show(
-                                    context,
-                                    title: LocaleKeys.invoice_category.tr(),
-                                    height: 500,
-                                    widget: StatefulBuilder(
-                                      builder: (
-                                        BuildContext setStateContext,
-                                        setState,
-                                      ) =>
-                                          Column(
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.start,
-                                        children: <Widget>[
-                                          // Specialists list
-                                          Expanded(
-                                            child: ListView.builder(
-                                              itemCount: allCategories.length,
-                                              itemBuilder: (
-                                                BuildContext context,
-                                                int i,
-                                              ) {
-                                                final String category =
-                                                    allCategories[i];
-                                                final bool isSelected =
-                                                    selectedCategories
-                                                        .contains(category);
-                                                return ListTile(
-                                                  shape: InputBorder.none,
-                                                  horizontalTitleGap: 0,
-                                                  onTap: () {
-                                                    selectedCategories
-                                                        .onSelect(category);
-                                                    setState(() {});
-                                                  },
-                                                  title: Text(
-                                                    category.tr(),
-                                                    style: textTheme.bodyLarge,
-                                                  ),
-                                                  leading: Checkbox(
-                                                    value: isSelected,
-                                                    onChanged: (bool? value) {
-                                                      if (value != null) {
-                                                        selectedCategories
-                                                            .onSelect(
-                                                          category,
-                                                        );
-                                                        setState(() {});
-                                                      }
-                                                    },
-                                                  ),
-                                                );
-                                              },
-                                            ),
-                                          ),
-
-                                          // Buttons
-                                          Row(
-                                            children: <Widget>[
-                                              // Apply button
-                                              Expanded(
-                                                flex: 4,
-                                                child: ElevatedButton(
-                                                  onPressed: () {
-                                                    appRouter.maybePop();
-                                                    context
-                                                        .read<
-                                                            PurchasesManagementCubit>()
-                                                        .updatePurchases(
-                                                          filterData: state
-                                                              .filterData
-                                                              .copyWith(
-                                                            categories:
-                                                                selectedCategories,
-                                                          ),
-                                                        );
-                                                    easyRefreshController
-                                                        .callRefresh(
-                                                      force: true,
-                                                      scrollController:
-                                                          scrollController,
-                                                      overOffset: 50,
-                                                    );
-                                                  },
-                                                  child: Text(
-                                                    LocaleKeys.show_results
-                                                        .tr(),
-                                                  ),
-                                                ),
-                                              ),
-                                              kHorizontalSpace,
-
-                                              // Reset button
-                                              Expanded(
-                                                flex: 2,
-                                                child: ElevatedButton(
-                                                  onPressed: () {
-                                                    setState(() {
-                                                      selectedCategories = state
-                                                          .filterData
-                                                          .specialistsIds;
-                                                    });
-                                                  },
-                                                  style:
-                                                      kElevatedOutlinedButtonTheme,
-                                                  child: Text(
-                                                    LocaleKeys.reset.tr(),
-                                                    style: elevatedButtonStyle
-                                                        ?.textStyle
-                                                        ?.resolve(
-                                                          MaterialState.values
-                                                              .toSet(),
-                                                        )
-                                                        ?.copyWith(
-                                                          color:
-                                                              kDarkWhiteColor500,
+                                        // Buttons
+                                        Row(
+                                          children: <Widget>[
+                                            // Apply button
+                                            Expanded(
+                                              flex: 4,
+                                              child: ElevatedButton(
+                                                onPressed: () {
+                                                  appRouter.maybePop();
+                                                  context
+                                                      .read<
+                                                          PurchasesManagementCubit>()
+                                                      .updatePurchases(
+                                                        filterData: state
+                                                            .filterData
+                                                            .copyWith(
+                                                          startDate: dateRange
+                                                              ?.startDate,
+                                                          endDate: dateRange
+                                                              ?.endDate,
+                                                          isDateFilterFixed:
+                                                              isDateFilterFixed,
+                                                          isAllMonthsSelected:
+                                                              isAllMonthsSelected,
                                                         ),
-                                                  ),
-                                                ),
-                                              ),
-                                            ],
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                  );
-                                },
-                              ),
-
-                              // Specialist
-                              FilterBox(
-                                title: LocaleKeys.specialist.tr(),
-                                isEnabled:
-                                    state.filterData.specialistsIds.isNotEmpty,
-                                margin: filterBoxMargin,
-                                onTap: () {
-                                  if (isSubscriptionExpired()) {
-                                    return;
-                                  }
-                                  List<String> selectedSpecialistsIds =
-                                      state.filterData.specialistsIds.toList();
-
-                                  CustomBottomSheet.show(
-                                    context,
-                                    title: LocaleKeys.specialist.tr(),
-                                    height: 500,
-                                    widget: StatefulBuilder(
-                                      builder: (
-                                        BuildContext setStateContext,
-                                        setState,
-                                      ) =>
-                                          Column(
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.start,
-                                        children: <Widget>[
-                                          // Specialists list
-                                          Expanded(
-                                            child: ListView.builder(
-                                              itemCount:
-                                                  state.specialists.length,
-                                              itemBuilder: (
-                                                BuildContext context,
-                                                int i,
-                                              ) {
-                                                final User specialist =
-                                                    state.specialists[i];
-                                                final bool isSelected =
-                                                    selectedSpecialistsIds
-                                                        .contains(
-                                                  specialist.id,
-                                                );
-                                                return ListTile(
-                                                  shape: InputBorder.none,
-                                                  horizontalTitleGap: 0,
-                                                  onTap: () {
-                                                    selectedSpecialistsIds
-                                                        .onSelect(
-                                                      specialist.id ?? 'a',
-                                                    );
-                                                    setState(() {});
-                                                  },
-                                                  title: Text(
-                                                    specialist.name,
-                                                    style: textTheme.bodyLarge,
-                                                  ),
-                                                  leading: Checkbox(
-                                                    value: isSelected,
-                                                    onChanged: (bool? value) {
-                                                      if (value != null) {
-                                                        selectedSpecialistsIds
-                                                            .onSelect(
-                                                          specialist.id ?? 'a',
-                                                        );
-                                                        setState(() {});
-                                                      }
-                                                    },
-                                                  ),
-                                                );
-                                              },
-                                            ),
-                                          ),
-
-                                          // Buttons
-                                          Row(
-                                            children: <Widget>[
-                                              // Apply button
-                                              Expanded(
-                                                flex: 4,
-                                                child: ElevatedButton(
-                                                  onPressed: () {
-                                                    appRouter.maybePop();
-                                                    context
-                                                        .read<
-                                                            PurchasesManagementCubit>()
-                                                        .updatePurchases(
-                                                          filterData: state
-                                                              .filterData
-                                                              .copyWith(
-                                                            specialistsIds:
-                                                                selectedSpecialistsIds,
-                                                          ),
-                                                        );
-                                                    easyRefreshController
-                                                        .callRefresh(
-                                                      force: true,
-                                                      scrollController:
-                                                          scrollController,
-                                                      overOffset: 50,
-                                                    );
-                                                  },
-                                                  child: Text(
-                                                    LocaleKeys.show_results
-                                                        .tr(),
-                                                  ),
-                                                ),
-                                              ),
-                                              kHorizontalSpace,
-
-                                              // Reset button
-                                              Expanded(
-                                                flex: 2,
-                                                child: ElevatedButton(
-                                                  onPressed: () {
-                                                    setState(() {
-                                                      selectedSpecialistsIds =
-                                                          state.filterData
-                                                              .specialistsIds;
-                                                    });
-                                                  },
-                                                  style:
-                                                      kElevatedOutlinedButtonTheme,
-                                                  child: Text(
-                                                    LocaleKeys.reset.tr(),
-                                                    style: elevatedButtonStyle
-                                                        ?.textStyle
-                                                        ?.resolve(
-                                                          MaterialState.values
-                                                              .toSet(),
-                                                        )
-                                                        ?.copyWith(
-                                                          color:
-                                                              kDarkWhiteColor500,
-                                                        ),
-                                                  ),
-                                                ),
-                                              ),
-                                            ],
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                  );
-                                },
-                              ),
-
-                              // Payment method
-                              FilterBox(
-                                title: LocaleKeys.payment_method.tr(),
-                                margin: filterBoxMargin,
-                                onTap: () {
-                                  if (isSubscriptionExpired()) {
-                                    return;
-                                  }
-                                  List<PaymentMethod> selectedPaymentMethods =
-                                      state.filterData.paymentMethods.toList();
-
-                                  CustomBottomSheet.show(
-                                    context,
-                                    title: LocaleKeys.payment_method.tr(),
-                                    height: 300,
-                                    widget: StatefulBuilder(
-                                      builder: (
-                                        BuildContext setStateContext,
-                                        setState,
-                                      ) =>
-                                          Column(
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.start,
-                                        children: <Widget>[
-                                          // Payment methods list
-                                          Expanded(
-                                            child: ListView.builder(
-                                              itemCount:
-                                                  PaymentMethod.values.length,
-                                              itemBuilder: (
-                                                BuildContext context,
-                                                int i,
-                                              ) {
-                                                final PaymentMethod
-                                                    paymentMethod =
-                                                    PaymentMethod.values[i];
-                                                final bool isSelected =
-                                                    selectedPaymentMethods
-                                                        .contains(
-                                                  paymentMethod,
-                                                );
-                                                return ListTile(
-                                                  shape: InputBorder.none,
-                                                  horizontalTitleGap: 0,
-                                                  onTap: () {
-                                                    if (isSelected) {
-                                                      selectedPaymentMethods
-                                                          .remove(
-                                                        paymentMethod,
                                                       );
-                                                    } else {
-                                                      selectedPaymentMethods
-                                                          .add(
-                                                        paymentMethod,
+                                                  easyRefreshController
+                                                      .callRefresh(
+                                                    force: true,
+                                                    scrollController:
+                                                        scrollController,
+                                                    overOffset: 50,
+                                                  );
+                                                },
+                                                child: Text(
+                                                  LocaleKeys.show_results.tr(),
+                                                ),
+                                              ),
+                                            ),
+                                            kHorizontalSpace,
+
+                                            // Reset button
+                                            Expanded(
+                                              flex: 2,
+                                              child: ElevatedButton(
+                                                onPressed: () {
+                                                  setState(() {
+                                                    isAllMonthsSelected = state
+                                                        .filterData
+                                                        .isAllMonthsSelected;
+                                                    isAllMonthsSelected = state
+                                                        .filterData
+                                                        .isAllMonthsSelected;
+                                                    isDateFilterFixed = state
+                                                        .filterData
+                                                        .isDateFilterFixed;
+                                                  });
+
+                                                  pageController.animateToPage(
+                                                    state.filterData
+                                                            .isDateFilterFixed
+                                                        ? 1
+                                                        : 0,
+                                                    duration:
+                                                        kThemeAnimationDuration,
+                                                    curve: Curves.easeInOut,
+                                                  );
+                                                },
+                                                style:
+                                                    kElevatedOutlinedButtonTheme,
+                                                child: Text(
+                                                  LocaleKeys.reset.tr(),
+                                                  style: elevatedButtonStyle
+                                                      ?.textStyle
+                                                      ?.resolve(
+                                                        MaterialState.values
+                                                            .toSet(),
+                                                      )
+                                                      ?.copyWith(
+                                                        color:
+                                                            kDarkWhiteColor500,
+                                                      ),
+                                                ),
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                );
+                              },
+                            ),
+
+                            // Purchase category
+                            FilterBox(
+                              title: LocaleKeys.invoice_category.tr(),
+                              isEnabled: state.filterData.categories.isNotEmpty,
+                              margin: filterBoxMargin,
+                              onTap: () {
+                                if (!isSalonInDemoMode &&
+                                    isSubscriptionExpired()) {
+                                  return;
+                                }
+                                List<String> allCategories =
+                                    AppStrings.purchaseCategories;
+                                List<String> selectedCategories =
+                                    state.filterData.categories.toList();
+
+                                CustomBottomSheet.show(
+                                  context,
+                                  title: LocaleKeys.invoice_category.tr(),
+                                  height: 500,
+                                  widget: StatefulBuilder(
+                                    builder: (
+                                      BuildContext setStateContext,
+                                      setState,
+                                    ) =>
+                                        Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: <Widget>[
+                                        // Specialists list
+                                        Expanded(
+                                          child: ListView.builder(
+                                            itemCount: allCategories.length,
+                                            itemBuilder: (
+                                              BuildContext context,
+                                              int i,
+                                            ) {
+                                              final String category =
+                                                  allCategories[i];
+                                              final bool isSelected =
+                                                  selectedCategories
+                                                      .contains(category);
+                                              return ListTile(
+                                                shape: InputBorder.none,
+                                                horizontalTitleGap: 0,
+                                                onTap: () {
+                                                  selectedCategories
+                                                      .onSelect(category);
+                                                  setState(() {});
+                                                },
+                                                title: Text(
+                                                  category.tr(),
+                                                  style: textTheme.bodyLarge,
+                                                ),
+                                                leading: Checkbox(
+                                                  value: isSelected,
+                                                  onChanged: (bool? value) {
+                                                    if (value != null) {
+                                                      selectedCategories
+                                                          .onSelect(
+                                                        category,
                                                       );
+                                                      setState(() {});
                                                     }
-                                                    setState(() {});
                                                   },
-                                                  title: Text(
-                                                    paymentMethod.name.tr(),
-                                                    style: textTheme.bodyLarge,
-                                                  ),
-                                                  leading: Checkbox(
-                                                    value: isSelected,
-                                                    onChanged: (bool? value) {
-                                                      if (value != null) {
-                                                        if (value) {
-                                                          selectedPaymentMethods
-                                                              .add(
-                                                            paymentMethod,
-                                                          );
-                                                        } else {
-                                                          selectedPaymentMethods
-                                                              .remove(
-                                                            paymentMethod,
-                                                          );
-                                                        }
-                                                        setState(() {});
-                                                      }
-                                                    },
-                                                  ),
-                                                );
-                                              },
-                                            ),
-                                          ),
-
-                                          // Buttons
-                                          Row(
-                                            children: <Widget>[
-                                              // Apply button
-                                              Expanded(
-                                                flex: 4,
-                                                child: ElevatedButton(
-                                                  onPressed: () {
-                                                    appRouter.maybePop();
-                                                    context
-                                                        .read<
-                                                            PurchasesManagementCubit>()
-                                                        .updatePurchases(
-                                                          filterData: state
-                                                              .filterData
-                                                              .copyWith(
-                                                            paymentMethods:
-                                                                selectedPaymentMethods,
-                                                          ),
-                                                        );
-                                                    easyRefreshController
-                                                        .callRefresh(
-                                                      force: true,
-                                                      scrollController:
-                                                          scrollController,
-                                                      overOffset: 50,
-                                                    );
-                                                  },
-                                                  child: Text(
-                                                    LocaleKeys.show_results
-                                                        .tr(),
-                                                  ),
                                                 ),
-                                              ),
-                                              kHorizontalSpace,
+                                              );
+                                            },
+                                          ),
+                                        ),
 
-                                              // Reset button
-                                              Expanded(
-                                                flex: 2,
-                                                child: ElevatedButton(
-                                                  onPressed: () {
-                                                    setState(() {
-                                                      selectedPaymentMethods =
-                                                          state.filterData
-                                                              .paymentMethods;
-                                                    });
-                                                  },
-                                                  style:
-                                                      kElevatedOutlinedButtonTheme,
-                                                  child: Text(
-                                                    LocaleKeys.reset.tr(),
-                                                    style: elevatedButtonStyle
-                                                        ?.textStyle
-                                                        ?.resolve(
-                                                          MaterialState.values
-                                                              .toSet(),
-                                                        )
-                                                        ?.copyWith(
-                                                          color:
-                                                              kDarkWhiteColor500,
+                                        // Buttons
+                                        Row(
+                                          children: <Widget>[
+                                            // Apply button
+                                            Expanded(
+                                              flex: 4,
+                                              child: ElevatedButton(
+                                                onPressed: () {
+                                                  appRouter.maybePop();
+                                                  context
+                                                      .read<
+                                                          PurchasesManagementCubit>()
+                                                      .updatePurchases(
+                                                        filterData: state
+                                                            .filterData
+                                                            .copyWith(
+                                                          categories:
+                                                              selectedCategories,
                                                         ),
-                                                  ),
+                                                      );
+                                                  easyRefreshController
+                                                      .callRefresh(
+                                                    force: true,
+                                                    scrollController:
+                                                        scrollController,
+                                                    overOffset: 50,
+                                                  );
+                                                },
+                                                child: Text(
+                                                  LocaleKeys.show_results.tr(),
                                                 ),
                                               ),
-                                            ],
-                                          ),
-                                        ],
-                                      ),
+                                            ),
+                                            kHorizontalSpace,
+
+                                            // Reset button
+                                            Expanded(
+                                              flex: 2,
+                                              child: ElevatedButton(
+                                                onPressed: () {
+                                                  setState(() {
+                                                    selectedCategories = state
+                                                        .filterData
+                                                        .specialistsIds;
+                                                  });
+                                                },
+                                                style:
+                                                    kElevatedOutlinedButtonTheme,
+                                                child: Text(
+                                                  LocaleKeys.reset.tr(),
+                                                  style: elevatedButtonStyle
+                                                      ?.textStyle
+                                                      ?.resolve(
+                                                        MaterialState.values
+                                                            .toSet(),
+                                                      )
+                                                      ?.copyWith(
+                                                        color:
+                                                            kDarkWhiteColor500,
+                                                      ),
+                                                ),
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ],
                                     ),
-                                  );
-                                },
-                              ),
-                            ],
-                          ),
+                                  ),
+                                );
+                              },
+                            ),
+
+                            // Specialist
+                            FilterBox(
+                              title: LocaleKeys.specialist.tr(),
+                              isEnabled:
+                                  state.filterData.specialistsIds.isNotEmpty,
+                              margin: filterBoxMargin,
+                              onTap: () {
+                                if (!isSalonInDemoMode &&
+                                    isSubscriptionExpired()) {
+                                  return;
+                                }
+                                List<String> selectedSpecialistsIds =
+                                    state.filterData.specialistsIds.toList();
+
+                                CustomBottomSheet.show(
+                                  context,
+                                  title: LocaleKeys.specialist.tr(),
+                                  height: 500,
+                                  widget: StatefulBuilder(
+                                    builder: (
+                                      BuildContext setStateContext,
+                                      setState,
+                                    ) =>
+                                        Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: <Widget>[
+                                        // Specialists list
+                                        Expanded(
+                                          child: ListView.builder(
+                                            itemCount: state.specialists.length,
+                                            itemBuilder: (
+                                              BuildContext context,
+                                              int i,
+                                            ) {
+                                              final User specialist =
+                                                  state.specialists[i];
+                                              final bool isSelected =
+                                                  selectedSpecialistsIds
+                                                      .contains(
+                                                specialist.id,
+                                              );
+                                              return ListTile(
+                                                shape: InputBorder.none,
+                                                horizontalTitleGap: 0,
+                                                onTap: () {
+                                                  selectedSpecialistsIds
+                                                      .onSelect(
+                                                    specialist.id ?? 'a',
+                                                  );
+                                                  setState(() {});
+                                                },
+                                                title: Text(
+                                                  specialist.name,
+                                                  style: textTheme.bodyLarge,
+                                                ),
+                                                leading: Checkbox(
+                                                  value: isSelected,
+                                                  onChanged: (bool? value) {
+                                                    if (value != null) {
+                                                      selectedSpecialistsIds
+                                                          .onSelect(
+                                                        specialist.id ?? 'a',
+                                                      );
+                                                      setState(() {});
+                                                    }
+                                                  },
+                                                ),
+                                              );
+                                            },
+                                          ),
+                                        ),
+
+                                        // Buttons
+                                        Row(
+                                          children: <Widget>[
+                                            // Apply button
+                                            Expanded(
+                                              flex: 4,
+                                              child: ElevatedButton(
+                                                onPressed: () {
+                                                  appRouter.maybePop();
+                                                  context
+                                                      .read<
+                                                          PurchasesManagementCubit>()
+                                                      .updatePurchases(
+                                                        filterData: state
+                                                            .filterData
+                                                            .copyWith(
+                                                          specialistsIds:
+                                                              selectedSpecialistsIds,
+                                                        ),
+                                                      );
+                                                  easyRefreshController
+                                                      .callRefresh(
+                                                    force: true,
+                                                    scrollController:
+                                                        scrollController,
+                                                    overOffset: 50,
+                                                  );
+                                                },
+                                                child: Text(
+                                                  LocaleKeys.show_results.tr(),
+                                                ),
+                                              ),
+                                            ),
+                                            kHorizontalSpace,
+
+                                            // Reset button
+                                            Expanded(
+                                              flex: 2,
+                                              child: ElevatedButton(
+                                                onPressed: () {
+                                                  setState(() {
+                                                    selectedSpecialistsIds =
+                                                        state.filterData
+                                                            .specialistsIds;
+                                                  });
+                                                },
+                                                style:
+                                                    kElevatedOutlinedButtonTheme,
+                                                child: Text(
+                                                  LocaleKeys.reset.tr(),
+                                                  style: elevatedButtonStyle
+                                                      ?.textStyle
+                                                      ?.resolve(
+                                                        MaterialState.values
+                                                            .toSet(),
+                                                      )
+                                                      ?.copyWith(
+                                                        color:
+                                                            kDarkWhiteColor500,
+                                                      ),
+                                                ),
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                );
+                              },
+                            ),
+
+                            // Payment method
+                            FilterBox(
+                              title: LocaleKeys.payment_method.tr(),
+                              margin: filterBoxMargin,
+                              onTap: () {
+                                if (!isSalonInDemoMode &&
+                                    isSubscriptionExpired()) {
+                                  return;
+                                }
+                                List<PaymentMethod> selectedPaymentMethods =
+                                    state.filterData.paymentMethods.toList();
+
+                                CustomBottomSheet.show(
+                                  context,
+                                  title: LocaleKeys.payment_method.tr(),
+                                  height: 300,
+                                  widget: StatefulBuilder(
+                                    builder: (
+                                      BuildContext setStateContext,
+                                      setState,
+                                    ) =>
+                                        Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: <Widget>[
+                                        // Payment methods list
+                                        Expanded(
+                                          child: ListView.builder(
+                                            itemCount:
+                                                PaymentMethod.values.length,
+                                            itemBuilder: (
+                                              BuildContext context,
+                                              int i,
+                                            ) {
+                                              final PaymentMethod
+                                                  paymentMethod =
+                                                  PaymentMethod.values[i];
+                                              final bool isSelected =
+                                                  selectedPaymentMethods
+                                                      .contains(
+                                                paymentMethod,
+                                              );
+                                              return ListTile(
+                                                shape: InputBorder.none,
+                                                horizontalTitleGap: 0,
+                                                onTap: () {
+                                                  if (isSelected) {
+                                                    selectedPaymentMethods
+                                                        .remove(
+                                                      paymentMethod,
+                                                    );
+                                                  } else {
+                                                    selectedPaymentMethods.add(
+                                                      paymentMethod,
+                                                    );
+                                                  }
+                                                  setState(() {});
+                                                },
+                                                title: Text(
+                                                  paymentMethod.name.tr(),
+                                                  style: textTheme.bodyLarge,
+                                                ),
+                                                leading: Checkbox(
+                                                  value: isSelected,
+                                                  onChanged: (bool? value) {
+                                                    if (value != null) {
+                                                      if (value) {
+                                                        selectedPaymentMethods
+                                                            .add(
+                                                          paymentMethod,
+                                                        );
+                                                      } else {
+                                                        selectedPaymentMethods
+                                                            .remove(
+                                                          paymentMethod,
+                                                        );
+                                                      }
+                                                      setState(() {});
+                                                    }
+                                                  },
+                                                ),
+                                              );
+                                            },
+                                          ),
+                                        ),
+
+                                        // Buttons
+                                        Row(
+                                          children: <Widget>[
+                                            // Apply button
+                                            Expanded(
+                                              flex: 4,
+                                              child: ElevatedButton(
+                                                onPressed: () {
+                                                  appRouter.maybePop();
+                                                  context
+                                                      .read<
+                                                          PurchasesManagementCubit>()
+                                                      .updatePurchases(
+                                                        filterData: state
+                                                            .filterData
+                                                            .copyWith(
+                                                          paymentMethods:
+                                                              selectedPaymentMethods,
+                                                        ),
+                                                      );
+                                                  easyRefreshController
+                                                      .callRefresh(
+                                                    force: true,
+                                                    scrollController:
+                                                        scrollController,
+                                                    overOffset: 50,
+                                                  );
+                                                },
+                                                child: Text(
+                                                  LocaleKeys.show_results.tr(),
+                                                ),
+                                              ),
+                                            ),
+                                            kHorizontalSpace,
+
+                                            // Reset button
+                                            Expanded(
+                                              flex: 2,
+                                              child: ElevatedButton(
+                                                onPressed: () {
+                                                  setState(() {
+                                                    selectedPaymentMethods =
+                                                        state.filterData
+                                                            .paymentMethods;
+                                                  });
+                                                },
+                                                style:
+                                                    kElevatedOutlinedButtonTheme,
+                                                child: Text(
+                                                  LocaleKeys.reset.tr(),
+                                                  style: elevatedButtonStyle
+                                                      ?.textStyle
+                                                      ?.resolve(
+                                                        MaterialState.values
+                                                            .toSet(),
+                                                      )
+                                                      ?.copyWith(
+                                                        color:
+                                                            kDarkWhiteColor500,
+                                                      ),
+                                                ),
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                );
+                              },
+                            ),
+                          ],
                         ),
                       ),
                     ),
@@ -1619,28 +1595,38 @@ class PurchasesManagementView extends StatelessWidget {
                                                           i];
                                                   return PurchaseCard(
                                                     purchase: purchase,
-                                                    user: const User(
-                                                      name: 'name',
-                                                    ),
-                                                    onTap: () {
-                                                      context.router.push(
-                                                        PurchaseDetailsRoute(
-                                                          purchase: purchase,
-                                                          createdBy: const User(
-                                                            name: 'name',
-                                                            phoneNumber:
-                                                                '966123456789',
+                                                    user: state.specialists
+                                                        .where(
+                                                          (element) => purchase
+                                                              .beneficiariesIds
+                                                              .contains(
+                                                            element.id,
                                                           ),
-                                                          users: const <User>[
-                                                            User(
-                                                              name: 'name',
-                                                              phoneNumber:
-                                                                  '966123456789',
+                                                        )
+                                                        .first,
+                                                    onTap: () => !isSalonInDemoMode &&
+                                                            isSubscriptionExpired()
+                                                        ? null
+                                                        : context.router.push(
+                                                            PurchaseDetailsRoute(
+                                                              purchase:
+                                                                  purchase,
+                                                              createdBy: state
+                                                                  .specialists
+                                                                  .where(
+                                                                    (element) =>
+                                                                        purchase
+                                                                            .beneficiariesIds
+                                                                            .contains(
+                                                                      element
+                                                                          .id,
+                                                                    ),
+                                                                  )
+                                                                  .first,
+                                                              users: state
+                                                                  .specialists,
                                                             ),
-                                                          ],
-                                                        ),
-                                                      );
-                                                    },
+                                                          ),
                                                   );
                                                 },
                                               ),
@@ -1667,7 +1653,8 @@ class PurchasesManagementView extends StatelessWidget {
                         ? Padding(
                             padding: const EdgeInsets.all(12),
                             child: ElevatedButton(
-                              onPressed: () async => isSubscriptionExpired()
+                              onPressed: () async => !isSalonInDemoMode &&
+                                      isSubscriptionExpired()
                                   ? null
                                   : appRouter.push(
                                       NewPurchaseRoute(

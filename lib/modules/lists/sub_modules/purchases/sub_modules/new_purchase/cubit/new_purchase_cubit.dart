@@ -1,8 +1,11 @@
 import 'package:dartz/dartz.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:get_it/get_it.dart';
 import 'package:salon_template/data/extensions/products_list.dart';
 import 'package:salon_template/data/extensions/user_list.dart';
+import 'package:salon_template/data/models/app_services.dart';
+import 'package:salon_template/data/models/dummy_data.dart';
 import 'package:salon_template/data/models/filter_data.dart';
 import 'package:salon_template/data/models/product.dart';
 import 'package:salon_template/data/models/purchase.dart';
@@ -18,10 +21,12 @@ part 'new_purchase_state.dart';
 class NewPurchaseCubit extends Cubit<NewPurchaseState> {
   final PurchasesRepository _purchasesRepository;
   final UserRepository _userRepository;
+  final bool isDemoMode;
 
   NewPurchaseCubit(
     this._purchasesRepository,
     this._userRepository, {
+    required this.isDemoMode,
     required User beneficiary,
   }) : super(
           NewPurchaseState(
@@ -32,8 +37,18 @@ class NewPurchaseCubit extends Cubit<NewPurchaseState> {
         );
 
   /// Retrieve the list of suppliers & users
-  Future<bool> initModule() =>
-      Future.wait(<Future<Either<ApiException, List<Object>>>>[
+  Future<bool> initModule() {
+    if (isDemoMode) {
+      emit(
+        state.copyWith(
+          moduleStatus: RequestStatus.success,
+          suppliers: DummyData.suppliers,
+          users: DummyData.users,
+        ),
+      );
+      return Future<bool>.value(true);
+    } else {
+      return Future.wait(<Future<Either<ApiException, List<Object>>>>[
         _purchasesRepository.getSuppliers(),
         _userRepository.getUsers(),
       ]).then((List<dynamic> value) {
@@ -53,6 +68,8 @@ class NewPurchaseCubit extends Cubit<NewPurchaseState> {
         emit(state.copyWith(moduleStatus: RequestStatus.failure));
         return false;
       });
+    }
+  }
 
   void setActiveIndex(int index) => emit(state.copyWith(activeIndex: index));
 
@@ -161,26 +178,38 @@ class NewPurchaseCubit extends Cubit<NewPurchaseState> {
       paymentMethod: state.paymentMethod,
       totalPriceCash: state.cash,
       totalPriceCredit: state.credit,
-      discount: 0,
+      discount: state.cost - (state.credit + state.cash),
       totalPrice: state.cash + state.credit,
       actualPrice: state.cost,
       beneficiariesIds: state.beneficiaries.ids,
       category: state.purchaseCategory ?? '',
     );
 
-    return _purchasesRepository.createPurchase(newPurchase).then(
-          (Either<ApiException, String> value) => value.fold(
-            (ApiException error) {
-              emit(state.copyWith(requestStatus: RequestStatus.failure));
-              return Left<ApiException, Purchase>(error);
-            },
-            (String value) {
-              emit(state.copyWith(requestStatus: RequestStatus.success));
-              return Right<ApiException, Purchase>(
-                newPurchase.copyWith(id: value),
-              );
-            },
-          ),
-        );
+    if (isDemoMode) {
+      return GetIt.I<AppServices>()
+          .appSettingsCache
+          .addPurchase(newPurchase)
+          .then(
+        (bool value) {
+          emit(state.copyWith(requestStatus: RequestStatus.success));
+          return Right<ApiException, Purchase>(newPurchase);
+        },
+      );
+    } else {
+      return _purchasesRepository.createPurchase(newPurchase).then(
+            (Either<ApiException, String> value) => value.fold(
+              (ApiException error) {
+                emit(state.copyWith(requestStatus: RequestStatus.failure));
+                return Left<ApiException, Purchase>(error);
+              },
+              (String value) {
+                emit(state.copyWith(requestStatus: RequestStatus.success));
+                return Right<ApiException, Purchase>(
+                  newPurchase.copyWith(id: value),
+                );
+              },
+            ),
+          );
+    }
   }
 }

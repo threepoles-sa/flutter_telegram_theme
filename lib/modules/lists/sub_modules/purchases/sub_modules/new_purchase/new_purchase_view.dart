@@ -87,6 +87,7 @@ class NewPurchaseView extends StatelessWidget {
     final bool isRtl = context.isRtl;
     const List<String> allPurchaseCategories = AppStrings.purchaseCategories;
     final ApiBaseHelper apiBaseHelper = GetIt.I<ApiBaseHelper>();
+    final bool isSalonInDemoMode = salon.isInDemoMode;
 
     // Fields controllers.
     final TextEditingController supplierNameController =
@@ -443,6 +444,7 @@ class NewPurchaseView extends StatelessWidget {
                 salonId: salon.id,
                 apiBaseHelper: apiBaseHelper,
               ),
+              isDemoMode: isSalonInDemoMode,
               beneficiary: currentUser,
             );
 
@@ -795,10 +797,7 @@ class NewPurchaseView extends StatelessWidget {
                                             ) {
                                               supplierPhoneController.text =
                                                   value?.phoneNumber
-                                                          .replaceFirst(
-                                                        '966',
-                                                        '',
-                                                      ) ??
+                                                          .substring(5, 14) ??
                                                       '';
                                               supplierNameController.text =
                                                   value?.name ?? '';
