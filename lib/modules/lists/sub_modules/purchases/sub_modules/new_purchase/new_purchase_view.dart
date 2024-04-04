@@ -773,7 +773,7 @@ class NewPurchaseView extends StatelessWidget {
                                               context
                                                   .read<NewPurchaseCubit>()
                                                   .setSupplierPhoneNumber(
-                                                    value,
+                                                    '+966$value',
                                                   );
                                             },
                                             focusNode: supplierPhoneFocusNode,
@@ -1194,7 +1194,7 @@ class NewPurchaseView extends StatelessWidget {
 
                                       if (supplierPhoneNumber.isBlank ||
                                           (supplierPhoneNumber?.length ?? 0) <
-                                              12) {
+                                              13) {
                                         isFormValid = false;
                                         context
                                             .read<NewPurchaseCubit>()
