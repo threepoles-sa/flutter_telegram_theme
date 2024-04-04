@@ -4,7 +4,7 @@ class ServicesPackageEditingState extends Equatable {
   final String? name;
 
   /// Image can be either [String] as url or [File].
-  final Object? image;
+  final MultipartFile? image;
   final List<Service>? services;
   final double? price;
 
@@ -24,7 +24,7 @@ class ServicesPackageEditingState extends Equatable {
 
   ServicesPackageEditingState copyWith({
     String? name,
-    Object? image,
+    MultipartFile? image,
     List<Service>? services,
     double? price,
     bool? isActive,

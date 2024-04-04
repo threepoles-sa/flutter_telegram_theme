@@ -120,18 +120,16 @@ class NewReservationView extends StatelessWidget {
                 userId: appServices.user?.id,
                 apiBaseHelper: apiBaseHelper,
               ),
-              isDemoMode: appServices.isDemoActionAccessible(),
+              isDemoMode: isDemoMode,
               reservation: reservation,
               client: client,
               selectedServices: selectedServices,
               selectedServicesPackages: selectedServicesPackages,
-              availableServices:isDemoMode ? DummyData.services : <Service>[],
-              availableServicesPackages:isDemoMode
-                  ? DummyData.servicesPackages
-                  : <ServicesPackage>[],
-              availableUsers:isDemoMode
-                  ? DummyData.usersWithoutAdmin
-                  : <User>[],
+              availableServices: isDemoMode ? DummyData.services : <Service>[],
+              availableServicesPackages:
+                  isDemoMode ? DummyData.servicesPackages : <ServicesPackage>[],
+              availableUsers:
+                  isDemoMode ? DummyData.usersWithoutAdmin : <User>[],
             );
             cubit.insertSalonData();
             return cubit;
@@ -1108,11 +1106,12 @@ class NewReservationView extends StatelessWidget {
                             isLoading: state.requestStatus.isLoading,
                             onLoadingText: LocaleKeys.saving_changes.tr(),
                             onPressed: () async {
-                              if (!appServices.isDemoActionAccessible(
-                                context: context,
-                                showSheet: true,
-                                action: DemoAction.addReservation,
-                              )) {
+                              if (isDemoMode &&
+                                  !appServices.isDemoActionAccessible(
+                                    context: context,
+                                    showSheet: true,
+                                    action: DemoAction.addReservation,
+                                  )) {
                                 return;
                               } else if (!isDemoMode &&
                                   isSubscriptionExpired()) {

@@ -2,7 +2,9 @@ import 'dart:io';
 
 import 'package:auto_route/auto_route.dart';
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:dartz/dartz.dart';
 import 'package:dashed_line/dashed_line.dart';
+import 'package:dio/dio.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
@@ -13,6 +15,7 @@ import 'package:get_it/get_it.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/base/api_base.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
+import 'package:salon_template/data/extensions/file_picker_x.dart';
 import 'package:salon_template/data/extensions/form_validator.dart';
 import 'package:salon_template/data/extensions/list_extension.dart';
 import 'package:salon_template/data/extensions/services_list_x.dart';
@@ -40,8 +43,8 @@ class ServicesPackageEditingView extends StatelessWidget {
   /// Old package's services' ids.
   final List<String>? oldServices;
 
-  final Function(ServicesPackage?)? onPackageCreated;
-  final Function(ServicesPackage?)? onPackageUpdated;
+  final Function(ServicesPackage)? onPackageCreated;
+  final Function(ServicesPackage)? onPackageUpdated;
 
   ServicesPackageEditingView({
     required this.availableServices,
@@ -207,8 +210,6 @@ class ServicesPackageEditingView extends StatelessWidget {
                 apiBaseHelper: GetIt.I<ApiBaseHelper>(),
               ),
               name: servicesPackage?.name,
-              // enName: servicesPackage?.nameEn,
-              image: servicesPackage?.imgUrl,
               services: servicesPackage?.services,
               price: servicesPackage?.price,
               isActive: servicesPackage?.isActive ?? true,
@@ -253,9 +254,11 @@ class ServicesPackageEditingView extends StatelessWidget {
 
                                 if (pickedFile != null) {
                                   serviceImage = pickedFile;
+                                  final MultipartFile image =
+                                      await pickedFile.createMultipartFile();
                                   context
                                       .read<ServicesPackageEditingCubit>()
-                                      .setImage(pickedFile.name);
+                                      .setImage(image);
                                 }
                               },
                               child: Stack(
@@ -263,20 +266,19 @@ class ServicesPackageEditingView extends StatelessWidget {
                                   CircleAvatar(
                                     radius: 40,
                                     backgroundColor: kWhiteColor200,
-                                    backgroundImage: servicesPackage?.imgUrl ==
-                                            null
-                                        ? serviceImage == null
-                                            ? null
-                                            : kIsWeb
-                                                ? MemoryImage(
-                                                    serviceImage!.bytes!,
-                                                  )
-                                                : Image.file(
-                                                    File(serviceImage!.path!),
-                                                  ).image
-                                        : CachedNetworkImageProvider(
-                                            servicesPackage!.imgUrl!,
-                                          ),
+                                    backgroundImage: serviceImage == null
+                                        ? servicesPackage?.imgUrl != null
+                                            ? CachedNetworkImageProvider(
+                                                servicesPackage!.imgUrl!,
+                                              )
+                                            : null
+                                        : kIsWeb
+                                            ? MemoryImage(
+                                                serviceImage!.bytes!,
+                                              )
+                                            : Image.file(
+                                                File(serviceImage!.path!),
+                                              ).image,
                                     child: servicesPackage?.imgUrl == null &&
                                             serviceImage == null
                                         ? const Icon(
@@ -738,22 +740,28 @@ class ServicesPackageEditingView extends StatelessWidget {
                           if (isNewServicesPackage) {
                             return context
                                 .read<ServicesPackageEditingCubit>()
-                                .createNewPackage(context: context)
+                                .createNewPackage()
                                 .then(
-                              (ServicesPackage? value) {
-                                if (value != null) {
-                                  isNewServicesPackage = false;
-                                  showSuccessfulSnackBar();
+                                  (Either<String, ServicesPackage> value) =>
+                                      value.fold(
+                                    (String l) {
+                                      CustomSnackBar.error(
+                                        context,
+                                        message: l,
+                                      );
+                                    },
+                                    (ServicesPackage r) {
+                                      isNewServicesPackage = false;
+                                      showSuccessfulSnackBar();
 
-                                  onPackageCreated?.call(value);
-                                }
-                              },
-                            );
+                                      onPackageCreated?.call(r);
+                                    },
+                                  ),
+                                );
                           } else {
                             return context
                                 .read<ServicesPackageEditingCubit>()
                                 .updatePackage(
-                                  context: context,
                                   newServicesIds: oldServices?.getDifference(
                                     state.services?.getIds ?? <String>[],
                                   ),
@@ -769,15 +777,20 @@ class ServicesPackageEditingView extends StatelessWidget {
                                   ),
                                 )
                                 .then(
-                              (ServicesPackage? value) {
-                                if (value != null) {
-                                  isNewServicesPackage = false;
-                                  showSuccessfulSnackBar();
-
-                                  onPackageUpdated?.call(value);
-                                }
-                              },
-                            );
+                                  (Either<String, ServicesPackage> value) =>
+                                      value.fold(
+                                    (String l) {
+                                      CustomSnackBar.error(
+                                        context,
+                                        message: l,
+                                      );
+                                    },
+                                    (ServicesPackage r) {
+                                      showSuccessfulSnackBar();
+                                      onPackageUpdated?.call(r);
+                                    },
+                                  ),
+                                );
                           }
                         }
                       },

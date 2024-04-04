@@ -242,6 +242,7 @@ abstract class  LocaleKeys {
   static const enter_en_package_name = 'enter_en_package_name';
   static const enter_total_group_services_price = 'enter_total_group_services_price';
   static const services_package_created_successfully = 'services_package_created_successfully';
+  static const service_created_successfully = 'service_created_successfully';
   static const you_should_complete_new_package_info = 'you_should_complete_new_package_info';
   static const fill_at_least_one_name_of_package = 'fill_at_least_one_name_of_package';
   static const services_packages = 'services_packages';

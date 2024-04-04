@@ -19,8 +19,6 @@ class ServicesManagementState extends Equatable {
 
   ServicesManagementState copyWith({
     int? tabIndex,
-    List<String>? serviceTypes,
-    List<String>? availableServiceTypes,
     List<Service>? selectedServices,
     List<ServicesPackage>? selectedServicePackages,
     RequestStatus? requestStatus,

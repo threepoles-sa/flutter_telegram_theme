@@ -2,7 +2,7 @@ part of 'service_editing_cubit.dart';
 
 class ServiceEditingState extends Equatable {
   /// Image can be either [String] as url or [File].
-  final Object? image;
+  final MultipartFile? image;
   final String? name;
   final double? price;
 
@@ -20,7 +20,7 @@ class ServiceEditingState extends Equatable {
   });
 
   ServiceEditingState copyWith({
-    Object? image,
+    MultipartFile? image,
     String? name,
     double? price,
     bool? isActive,

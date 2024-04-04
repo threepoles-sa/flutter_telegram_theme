@@ -1,6 +1,7 @@
 import 'dart:ui';
 
 import 'package:auto_route/auto_route.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
@@ -409,7 +410,8 @@ class _ServicesManagementViewState extends State<ServicesManagementView>
                                                                                       ),
                                                                     ),
                                                           onPress: () async {
-                                                            if (isSalonInDemoMode && !isDemoModeActivated()) {
+                                                            if (isSalonInDemoMode &&
+                                                                !isDemoModeActivated()) {
                                                               return;
                                                             } else if (isSubscriptionExpired()) {
                                                               return;
@@ -447,8 +449,13 @@ class _ServicesManagementViewState extends State<ServicesManagementView>
                                                             }
                                                           },
                                                           leadingHeight: 80,
-                                                          image:
-                                                              kServicePlaceholder
+                                                          image: service.imgUrl
+                                                                  .isNotBlank
+                                                              ? CachedNetworkImageProvider(
+                                                                  service
+                                                                      .imgUrl!,
+                                                                )
+                                                              : kServicePlaceholder
                                                                   .image,
                                                         ),
                                                       ),
@@ -620,7 +627,7 @@ class _ServicesManagementViewState extends State<ServicesManagementView>
                                                                           bool
                                                                               value,
                                                                         ) =>
-                                                                           isSalonInDemoMode && !isDemoModeActivated()
+                                                                            isSalonInDemoMode && !isDemoModeActivated()
                                                                                 ? null
                                                                                 : (!isSalonInDemoMode && isSubscriptionExpired())
                                                                                     ? null
@@ -630,7 +637,8 @@ class _ServicesManagementViewState extends State<ServicesManagementView>
                                                                                         ),
                                                                       ),
                                                             onPress: () {
-                                                              if (isSalonInDemoMode && !isDemoModeActivated()) {
+                                                              if (isSalonInDemoMode &&
+                                                                  !isDemoModeActivated()) {
                                                                 return;
                                                               } else if (isSubscriptionExpired()) {
                                                                 return;
@@ -669,8 +677,14 @@ class _ServicesManagementViewState extends State<ServicesManagementView>
                                                               }
                                                             },
                                                             leadingHeight: 80,
-                                                            image:
-                                                                kServicePlaceholder
+                                                            image: servicePackage
+                                                                    .imgUrl
+                                                                    .isNotBlank
+                                                                ? CachedNetworkImageProvider(
+                                                                    servicePackage
+                                                                        .imgUrl!,
+                                                                  )
+                                                                : kServicePlaceholder
                                                                     .image,
                                                           ),
                                                         ),
@@ -704,7 +718,8 @@ class _ServicesManagementViewState extends State<ServicesManagementView>
                       ) {
                         final bool isServicesTab = state.tabIndex == 0;
                         return ElevatedButton(
-                          onPressed: () async => isSalonInDemoMode && !isDemoModeActivated()
+                          onPressed: () async => isSalonInDemoMode &&
+                                  !isDemoModeActivated()
                               ? null
                               : (!isSalonInDemoMode && isSubscriptionExpired())
                                   ? null

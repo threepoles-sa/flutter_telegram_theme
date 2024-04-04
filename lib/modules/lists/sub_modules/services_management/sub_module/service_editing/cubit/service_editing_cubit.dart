@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:dartz/dartz.dart';
+import 'package:dio/dio.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter/cupertino.dart';
@@ -13,6 +14,7 @@ import 'package:salon_template/data/models/service.dart';
 import 'package:salon_template/data/repositories/error_handler/api_exceptions.dart';
 import 'package:salon_template/data/repositories/services_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
+import 'package:salon_template/global.dart';
 import 'package:salon_template/helper/custom_snack_bar.dart';
 import 'package:salon_template/helper/setup_salon_helper.dart';
 
@@ -24,7 +26,7 @@ class ServiceEditingCubit extends Cubit<ServiceEditingState> {
   ServiceEditingCubit(
     this._servicesRepository, {
     required bool isActive,
-    Object? image,
+    MultipartFile? image,
     String? serviceType,
     double? price,
   }) : super(
@@ -36,7 +38,7 @@ class ServiceEditingCubit extends Cubit<ServiceEditingState> {
           ),
         );
 
-  void setImage(Object? image) => emit(state.copyWith(image: image));
+  void setImage(MultipartFile? image) => emit(state.copyWith(image: image));
 
   void setServiceName(String name) => emit(state.copyWith(name: name));
 
@@ -45,48 +47,40 @@ class ServiceEditingCubit extends Cubit<ServiceEditingState> {
   void setServiceStatus(bool isActive) =>
       emit(state.copyWith(isActive: isActive));
 
-  Future<Service?> createService({
-    required BuildContext context,
-  }) async {
+  Future<Either<String, Service>> createService() async {
     emit(state.copyWith(requestStatus: RequestStatus.loading));
     Service newService = Service(
       id: 'id',
       name: state.name ?? '',
       price: state.price ?? 0,
       orderCount: 0,
+      isActive: state.isActive,
     );
 
-    return _servicesRepository.createService(newService).then(
-          (Either<ApiException, String> value) => value.fold((ApiException l) {
-            CustomSnackBar.error(
-              context,
-              message: l.message,
-            );
+    return _servicesRepository
+        .createService(service: newService, image: state.image)
+        .then(
+          (Either<ApiException, Service> value) => value.fold((ApiException l) {
             emit(state.copyWith(requestStatus: RequestStatus.failure));
-            return null;
-          }, (String r) async {
+            return Left<String, Service>(l.message);
+          }, (Service r) async {
             if (GetIt.I.isRegistered<SetupSalonHelper>()) {
               GetIt.I<SetupSalonHelper>().updateServicesSetupStatus(false);
 
-              // Update local data
+// Update local data
               await GetIt.I<AppServices>().updateServicesSetupStatus(
                 isServicesCompleted: true,
                 permanently: true,
               );
             }
 
-            CustomSnackBar.successful(
-              context,
-              message: LocaleKeys.successfully_confirmed.tr(),
-            ); // Update setup data
             emit(state.copyWith(requestStatus: RequestStatus.success));
-            return newService.copyWith(id: r);
+            return Right<String, Service>(r);
           }),
         );
   }
 
-  Future<Service?> updateService({
-    required BuildContext context,
+  Future<Either<String, Service>> updateService({
     required Service service,
   }) async {
     emit(state.copyWith(requestStatus: RequestStatus.loading));
@@ -102,16 +96,13 @@ class ServiceEditingCubit extends Cubit<ServiceEditingState> {
           name: newService.name,
           price: newService.price,
           isActive: newService.isActive,
+          image: state.image,
         )
         .then(
-          (Either<ApiException, void> value) => value.fold((ApiException l) {
-            CustomSnackBar.error(
-              context,
-              message: l.message,
-            );
+          (Either<ApiException, Service> value) => value.fold((ApiException l) {
             emit(state.copyWith(requestStatus: RequestStatus.failure));
-            return null;
-          }, (void r) async {
+            return Left<String, Service>(l.message);
+          }, (Service r) async {
             if (GetIt.I.isRegistered<SetupSalonHelper>()) {
               GetIt.I<SetupSalonHelper>().updateServicesSetupStatus(false);
 
@@ -121,13 +112,10 @@ class ServiceEditingCubit extends Cubit<ServiceEditingState> {
                 permanently: true,
               );
             }
+            logger.i('Updated service: ${r}');
 
-            CustomSnackBar.successful(
-              context,
-              message: LocaleKeys.successfully_confirmed.tr(),
-            ); // Update setup data
             emit(state.copyWith(requestStatus: RequestStatus.success));
-            return newService;
+            return Right<String, Service>(r);
           }),
         );
   }

@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:dartz/dartz.dart';
+import 'package:dio/dio.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter/cupertino.dart';
@@ -11,6 +12,7 @@ import 'package:salon_template/data/models/services_package.dart';
 import 'package:salon_template/data/repositories/error_handler/api_exceptions.dart';
 import 'package:salon_template/data/repositories/services_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
+import 'package:salon_template/global.dart';
 import 'package:salon_template/helper/custom_snack_bar.dart';
 
 part 'services_package_editing_state.dart';
@@ -21,14 +23,12 @@ class ServicesPackageEditingCubit extends Cubit<ServicesPackageEditingState> {
   ServicesPackageEditingCubit(
     this._servicesRepository, {
     String? name,
-    Object? image,
     List<Service>? services,
     double? price,
     bool isActive = true,
   }) : super(
           ServicesPackageEditingState(
             name: name,
-            image: image,
             services: services,
             price: price,
             isActive: isActive,
@@ -37,7 +37,7 @@ class ServicesPackageEditingCubit extends Cubit<ServicesPackageEditingState> {
 
   void setName(String name) => emit(state.copyWith(name: name));
 
-  void setImage(Object? image) => emit(state.copyWith(image: image));
+  void setImage(MultipartFile? image) => emit(state.copyWith(image: image));
 
   void setServices(List<Service>? services) =>
       emit(state.copyWith(services: services));
@@ -47,16 +47,12 @@ class ServicesPackageEditingCubit extends Cubit<ServicesPackageEditingState> {
   void setServiceStatus(bool isActive) =>
       emit(state.copyWith(isActive: isActive));
 
-  Future<ServicesPackage?> createNewPackage({
-    required BuildContext context,
-  }) async {
+  Future<Either<String, ServicesPackage>> createNewPackage() async {
     // Validate the form.
     if (state.services == null || state.services!.isEmpty) {
-      CustomSnackBar.warning(
-        context,
-        message: LocaleKeys.you_should_select_service.tr(),
+      return Left<String, ServicesPackage>(
+        LocaleKeys.you_should_select_service.tr(),
       );
-      return null;
     }
 
     try {
@@ -69,38 +65,36 @@ class ServicesPackageEditingCubit extends Cubit<ServicesPackageEditingState> {
         orderCount: 0,
       );
       return await _servicesRepository
-          .createServicePackage(servicesPackage)
+          .createServicePackage(
+            servicePackage: servicesPackage,
+            image: state.image,
+          )
           .then(
-            (Either<ApiException, String> value) => value.fold(
-              (ApiException l) => null,
-              (String r) {
+            (Either<ApiException, ServicesPackage> value) => value.fold(
+              (ApiException l) => Left<String, ServicesPackage>(l.message),
+              (ServicesPackage r) {
                 emit(state.copyWith(requestStatus: RequestStatus.success));
-
-                return servicesPackage.copyWith(
-                  id: r,
-                );
+                return Right<String, ServicesPackage>(r);
               },
             ),
           );
     } catch (e) {
       emit(state.copyWith(requestStatus: RequestStatus.failure));
+      logger.e('Error while creating new package: $e');
+      return Left<String, ServicesPackage>(LocaleKeys.error_happend.tr());
     }
-    return null;
   }
 
-  Future<ServicesPackage?> updatePackage({
-    required BuildContext context,
+  Future<Either<String, ServicesPackage>> updatePackage({
     required ServicesPackage servicesPackage,
     List<String>? newServicesIds,
     List<String>? removedServicesIds,
   }) async {
     // Validate the form.
     if (state.services == null || state.services!.isEmpty) {
-      CustomSnackBar.warning(
-        context,
-        message: LocaleKeys.you_should_select_service.tr(),
+      return Left<String, ServicesPackage>(
+        LocaleKeys.you_should_select_service.tr(),
       );
-      return null;
     }
 
     try {
@@ -111,28 +105,26 @@ class ServicesPackageEditingCubit extends Cubit<ServicesPackageEditingState> {
             name: servicesPackage.name,
             price: servicesPackage.price,
             isActive: servicesPackage.isActive,
+            image: state.image,
             newServicesIds: newServicesIds,
             removedServicesIds: removedServicesIds,
           )
           .then(
-            (Either<ApiException, void> value) => value.fold(
+            (Either<ApiException, ServicesPackage> value) => value.fold(
               (ApiException l) {
-                CustomSnackBar.error(
-                  context,
-                  message: l.message,
-                );
                 emit(state.copyWith(requestStatus: RequestStatus.failure));
-                return null;
+                return Left<String, ServicesPackage>(l.message);
               },
               (void r) {
                 emit(state.copyWith(requestStatus: RequestStatus.success));
-                return servicesPackage;
+                return Right<String, ServicesPackage>(servicesPackage);
               },
             ),
           );
     } catch (e) {
       emit(state.copyWith(requestStatus: RequestStatus.failure));
+      logger.e('Error while updating package: $e');
+      return Left<String, ServicesPackage>(LocaleKeys.error_happend.tr());
     }
-    return null;
   }
 }

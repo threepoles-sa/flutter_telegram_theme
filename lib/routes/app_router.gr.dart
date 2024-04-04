@@ -246,7 +246,7 @@ abstract class _$AppRouter extends RootStackRouter {
     ServiceEditingRoute.name: (routeData) {
       final args = routeData.argsAs<ServiceEditingRouteArgs>(
           orElse: () => const ServiceEditingRouteArgs());
-      return AutoRoutePage<Service?>(
+      return AutoRoutePage<dynamic>(
         routeData: routeData,
         child: ServiceEditingView(
           key: args.key,

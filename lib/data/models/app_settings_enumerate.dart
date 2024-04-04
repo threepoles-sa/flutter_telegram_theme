@@ -77,6 +77,7 @@ enum DateFormats {
 
 enum ElementStatus {
   active,
+  inactive,
   completed,
   canceled,
   deleted;
@@ -87,12 +88,16 @@ enum ElementStatus {
 
   bool get isActive => this == ElementStatus.active;
 
+  bool get isInactive => this == ElementStatus.inactive;
+
   bool get isDeleted => this == ElementStatus.deleted;
 
   factory ElementStatus.fromString(String status) {
     switch (status) {
       case 'active':
         return ElementStatus.active;
+      case 'inactive':
+        return ElementStatus.inactive;
       case 'pending':
         return ElementStatus.active;
       case 'completed':

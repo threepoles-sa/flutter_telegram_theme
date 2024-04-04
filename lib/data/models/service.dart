@@ -122,6 +122,23 @@ class Service extends AbstractService with EquatableMixin {
         imgUrl: map['image'],
       );
 
+  /// This method is used to convert the response from the server to a [Service] object.
+  /// With `data` map
+  factory Service.fromResponse2(Map<String, dynamic> map) {
+    final Map<String, dynamic> serviceAttributes = map['attributes'];
+    return Service(
+        id: map['id']?.toString() ?? '',
+        name: serviceAttributes['name'] ?? '',
+        time: double.tryParse(serviceAttributes['avg_time'].toString()) ?? 0.0,
+        price: double.tryParse(serviceAttributes['price'].toString()) ?? 0.0,
+        isActive: (serviceAttributes['status'] ?? 'active') == 'active',
+        deleted: serviceAttributes['deletedAt'] != null,
+        orderCount: serviceAttributes['order_count'] ?? 0,
+        order: serviceAttributes['order'] ?? -1,
+        imgUrl: serviceAttributes['image'],
+      );
+  }
+
   @override
   String toString() =>
       'Service{id: $id, arName: $name, time: $time, price: $price, enabled: $isActive, deleted: $deleted, orderCount: $orderCount, order: $order, imgUrl: $imgUrl}';

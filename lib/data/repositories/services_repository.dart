@@ -24,7 +24,10 @@ class ServicesRepository extends AbstractRepository {
   /// - [service] is the service to be created.
   ///
   /// Returns the id of the service created.
-  Future<Either<ApiException, String>> createService(Service service) async {
+  Future<Either<ApiException, Service>> createService({
+    required Service service,
+    MultipartFile? image,
+  }) async {
     try {
       final Map<String, dynamic> response = await apiBaseHelper
           .post(
@@ -34,8 +37,9 @@ class ServicesRepository extends AbstractRepository {
               'name': service.name,
               'price': service.price,
               'avg_time': service.time,
-              'status': 'active',
+              'status': service.isActive ? 'active' : 'inactive',
               'desc': 'desc',
+              if (image != null) 'image': image,
             }),
           )
           .then(
@@ -44,9 +48,11 @@ class ServicesRepository extends AbstractRepository {
           );
 
       if (response['data'] != null) {
-        return Right<ApiException, String>(response['data']['id']);
+        return Right<ApiException, Service>(
+          Service.fromResponse2(response['data']),
+        );
       } else {
-        return Left<ApiException, String>(
+        return Left<ApiException, Service>(
           UnknownException(
             message: response['message'],
             url: servicesEndpoint,
@@ -54,9 +60,9 @@ class ServicesRepository extends AbstractRepository {
         );
       }
     } on ApiException catch (error) {
-      return Left<ApiException, String>(error);
+      return Left<ApiException, Service>(error);
     } catch (error) {
-      return Left<ApiException, String>(
+      return Left<ApiException, Service>(
         UnknownException(message: error.toString(), url: servicesEndpoint),
       );
     }
@@ -66,9 +72,10 @@ class ServicesRepository extends AbstractRepository {
   /// - [servicePackage] is the service package to be created.
   ///
   /// Returns the id of the services package created.
-  Future<Either<ApiException, String>> createServicePackage(
-    ServicesPackage servicePackage,
-  ) async {
+  Future<Either<ApiException, ServicesPackage>> createServicePackage({
+    required ServicesPackage servicePackage,
+    MultipartFile? image,
+  }) async {
     try {
       final Map<String, dynamic> response = await apiBaseHelper
           .post(
@@ -79,6 +86,7 @@ class ServicesRepository extends AbstractRepository {
               'price': servicePackage.price,
               'status': 'active',
               'desc': 'desc',
+              if (image != null) 'image': image,
             }),
           )
           .then(
@@ -98,9 +106,11 @@ class ServicesRepository extends AbstractRepository {
           ),
         );
 
-        return Right<ApiException, String>(response['data']['id']);
+        return Right<ApiException, ServicesPackage>(
+          ServicesPackage.fromResponse(response['data']),
+        );
       } else {
-        return Left<ApiException, String>(
+        return Left<ApiException, ServicesPackage>(
           UnknownException(
             message: response['message'],
             url: packagesEndpoint,
@@ -108,9 +118,9 @@ class ServicesRepository extends AbstractRepository {
         );
       }
     } on ApiException catch (error) {
-      return Left<ApiException, String>(error);
+      return Left<ApiException, ServicesPackage>(error);
     } catch (error) {
-      return Left<ApiException, String>(
+      return Left<ApiException, ServicesPackage>(
         UnknownException(
           message: error.toString(),
           url: packagesEndpoint,
@@ -205,11 +215,12 @@ class ServicesRepository extends AbstractRepository {
 
   /// Update service.
   /// - [service] is the service to be updated.
-  Future<Either<ApiException, void>> updateService({
+  Future<Either<ApiException, Service>> updateService({
     required String serviceId,
     String? name,
     double? price,
     bool? isActive,
+    MultipartFile? image,
   }) async {
     try {
       final Map<String, dynamic> response = await apiBaseHelper
@@ -220,6 +231,7 @@ class ServicesRepository extends AbstractRepository {
               if (name != null) 'name': name,
               if (price != null) 'price': price,
               if (isActive != null) 'status': isActive ? 'active' : 'inactive',
+              if (image != null) 'image': image,
             }),
           )
           .then(
@@ -228,9 +240,11 @@ class ServicesRepository extends AbstractRepository {
           );
 
       if (response['data'] != null) {
-        return const Right<ApiException, void>(null);
+        return Right<ApiException, Service>(
+          Service.fromResponse2(response['data']),
+        );
       } else {
-        return Left<ApiException, void>(
+        return Left<ApiException, Service>(
           UnknownException(
             message: response['message'],
             url: '$servicesEndpoint/$serviceId',
@@ -238,9 +252,9 @@ class ServicesRepository extends AbstractRepository {
         );
       }
     } on ApiException catch (error) {
-      return Left<ApiException, void>(error);
+      return Left<ApiException, Service>(error);
     } catch (error) {
-      return Left<ApiException, void>(
+      return Left<ApiException, Service>(
         UnknownException(
           message: error.toString(),
           url: '$servicesEndpoint/$serviceId',
@@ -253,13 +267,14 @@ class ServicesRepository extends AbstractRepository {
   /// - [newServicesIds] is the ids of the new services to be added to the package.
   /// - [removedServicesIds] is the ids of the services to be removed from the package.
   ///
-  Future<Either<ApiException, void>> updateServicesPackage({
+  Future<Either<ApiException, ServicesPackage>> updateServicesPackage({
     required String servicesPackageId,
     String? name,
     double? price,
     bool? isActive,
     List<String>? newServicesIds,
     List<String>? removedServicesIds,
+    MultipartFile? image,
   }) async {
     try {
       final Map<String, dynamic> response = await apiBaseHelper
@@ -270,6 +285,7 @@ class ServicesRepository extends AbstractRepository {
               if (name != null) 'name': name,
               if (price != null) 'price': price,
               if (isActive != null) 'status': isActive ? 'active' : 'inactive',
+              if (image != null) 'image': image,
             }),
           )
           .then(
@@ -306,9 +322,11 @@ class ServicesRepository extends AbstractRepository {
           );
         }
 
-        return const Right<ApiException, void>(null);
+        return Right<ApiException, ServicesPackage>(
+          ServicesPackage.fromResponse(response['data']),
+        );
       } else {
-        return Left<ApiException, void>(
+        return Left<ApiException, ServicesPackage>(
           UnknownException(
             message: response['message'],
             url: '$packagesEndpoint/$servicesPackageId',
@@ -316,9 +334,9 @@ class ServicesRepository extends AbstractRepository {
         );
       }
     } on ApiException catch (error) {
-      return Left<ApiException, void>(error);
+      return Left<ApiException, ServicesPackage>(error);
     } catch (error) {
-      return Left<ApiException, void>(
+      return Left<ApiException, ServicesPackage>(
         UnknownException(
           message: error.toString(),
           url: '$packagesEndpoint/$servicesPackageId',

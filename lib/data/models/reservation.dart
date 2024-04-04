@@ -221,8 +221,8 @@ class Reservation extends Equatable {
   factory Reservation.fromResponse(Map<String, dynamic> map) {
     final Map<String, dynamic> reservationAttributes = map['attributes'];
     return Reservation(
-      id: map['id'],
-      specialistId: reservationAttributes['user_id'],
+      id: map['id'].toString(),
+      specialistId: reservationAttributes['user_id'].toString(),
       closingCause: reservationAttributes['closing_cause'] ?? '',
       // totalPriceCredit:
       //     reservationAttributes['CardPaymentTotal']?.toDouble() ?? 0.0,
@@ -273,8 +273,8 @@ class Reservation extends Equatable {
       ),
       timeCreated: DateTime.parse(reservationAttributes['createdAt']),
       paymentMethod: reservationAttributes['payment_method'] ?? 'cash',
-      createdBy: reservationAttributes['created_by'] ??
-          reservationAttributes['user_id'] ??
+      createdBy: reservationAttributes['created_by']?.toString() ??
+          reservationAttributes['user_id']?.toString() ??
           '',
       status: ElementStatus.fromString(reservationAttributes['status']),
       client: reservationAttributes['client'] != null
