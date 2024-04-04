@@ -2,6 +2,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:salon_template/data/extensions/response_x.dart';
 import 'package:salon_template/data/extensions/string_extension.dart';
 import 'package:salon_template/data/models/abstracts/abstract_repository.dart';
+import 'package:salon_template/data/models/app_settings_enumerate.dart';
 import 'package:salon_template/data/models/contract.dart';
 import 'package:salon_template/data/models/incentive.dart';
 import 'package:salon_template/data/models/salon.dart';
@@ -61,7 +62,7 @@ class UserRepository extends AbstractRepository {
         endpoint: sendOtpEndpoint,
         body: <String, dynamic>{
           'username': phoneNumber,
-          'type': userRole.isAdmin ? userRole.name : UserRole.specialist.name,
+          'type': userRole.isAdmin ? userRole.value : UserRole.specialist.value,
         },
       );
 
@@ -107,7 +108,7 @@ class UserRepository extends AbstractRepository {
         endpoint: verifyEndpoint,
         body: <String, dynamic>{
           'username': phoneNumber,
-          'type': userRole.isAdmin ? 'admin' : 'specialist',
+          'type': userRole.isAdmin ? userRole.value : UserRole.specialist.value,
           'code': otp,
         },
       );
@@ -229,39 +230,46 @@ class UserRepository extends AbstractRepository {
     required User user,
     MultipartFile? image,
   }) async {
-    // TODO: Add image to server via StorageRepository
-
     try {
       return await apiBaseHelper
           .post(
-            endpoint: usersEndpoint,
-            body: FormData.fromMap(<String, dynamic>{
-              'name': user.name,
-              'phone': user.phoneNumber,
-              if (user.email.isNotBlank) 'email': user.email,
-              'nationality': user.nationality,
-              'avgTime': user.aveTime,
-              'status': 'active',
-              // if (image != null) 'img': image,
-            }),
-          )
+        endpoint: usersEndpoint,
+        body: FormData.fromMap(<String, dynamic>{
+          'name': user.name,
+          'phone': user.phoneNumber,
+          if (user.email.isNotBlank) 'email': user.email,
+          'nationality': user.nationality,
+          'avgTime': user.aveTime,
+          'status': ElementStatus.active.name,
+          if (image != null) 'img': image,
+        }),
+      )
           .then(
-            (Response<Map<String, dynamic>> response) => response.isSuccessful
-                ? Right<ApiException, User>(
-                    User.fromResponse(response.data ?? <String, dynamic>{}),
-                  )
-                : Left<ApiException, User>(
-                    UnknownException(
-                      message: response.data?['message'],
-                      url: usersEndpoint,
-                    ),
-                  ),
-          );
+        (Response<Map<String, dynamic>> response) async {
+          logger.i('Response: ${response.data}');
+          final User newUser =
+              User.fromResponse(response.data?['data'] ?? <String, dynamic>{});
 
-      // TODO: Add request to set supervision status
+          // Change upgrade user role if the created user is a supervisor.
+          if (user.role.isSupervisor) {
+            await changeRole(userId: newUser.id ?? '', isUpgrade: true);
+          }
+
+          return response.isSuccessful
+              ? Right<ApiException, User>(newUser)
+              : Left<ApiException, User>(
+                  UnknownException(
+                    message: response.data?['message'],
+                    url: usersEndpoint,
+                  ),
+                );
+        },
+      );
     } on ApiException catch (error) {
+      logger.e('Error ApiException: $error');
       return Left<ApiException, User>(error);
     } catch (error) {
+      logger.e('Error: $error');
       return Left<ApiException, User>(
         UnknownException(message: error.toString(), url: usersEndpoint),
       );

@@ -23,7 +23,6 @@ enum UserRole {
 
   factory UserRole.from(String role) {
     switch (role) {
-      // TODO: Change the role names to match the server.
       case 'super-admin':
         return UserRole.admin;
       case 'admin':
@@ -79,6 +78,7 @@ class User with _$User {
     );
   }
 
+  /// Without user attributes map.
   factory User.fromAuthResponse(Map<String, dynamic> map) => User(
         id: map['id'].toString(),
         role: UserRole.from(map['role']),

@@ -115,7 +115,7 @@ class Service extends AbstractService with EquatableMixin {
         name: map['name'] ?? '',
         time: double.tryParse(map['avg_time'].toString()) ?? 0.0,
         price: double.tryParse(map['price'].toString()) ?? 0.0,
-        isActive: map['status'] ?? 'active' == 'active',
+        isActive: (map['status'] ?? 'active') == 'active',
         deleted: map['deleted_at'] != null,
         orderCount: map['order_count'] ?? 0,
         order: map['order'] ?? -1,

@@ -102,7 +102,7 @@ class OpeningHoursView extends StatelessWidget {
                     builder: (BuildContext context, OpeningHoursState state) =>
                         GestureDetector(
                       onTap: () async {
-                        if (!isDemoModeActivated()) {
+                        if (isSalonInDemoMode && !isDemoModeActivated()) {
                           return;
                         } else if (isSubscriptionExpired()) {
                           return;
@@ -342,7 +342,7 @@ class OpeningHoursView extends StatelessWidget {
                                       value:
                                           state.weekDays[weekDayIndex].isOpen,
                                       onChanged: (bool? status) =>
-                                          !isDemoModeActivated()
+                                          isSalonInDemoMode && !isDemoModeActivated()
                                               ? null
                                               : (!isSalonInDemoMode &&
                                                       isSubscriptionExpired())
@@ -386,7 +386,7 @@ class OpeningHoursView extends StatelessWidget {
                                             child: GestureDetector(
                                               behavior: HitTestBehavior.opaque,
                                               onTap: () async {
-                                                if (!isDemoModeActivated()) {
+                                                if (isSalonInDemoMode && !isDemoModeActivated()) {
                                                   return;
                                                 } else if (isSubscriptionExpired()) {
                                                   return;
@@ -431,7 +431,7 @@ class OpeningHoursView extends StatelessWidget {
                                             child: GestureDetector(
                                               behavior: HitTestBehavior.opaque,
                                               onTap: () async {
-                                                if (!isDemoModeActivated()) {
+                                                if (isSalonInDemoMode && !isDemoModeActivated()) {
                                                   return;
                                                 } else if (isSubscriptionExpired()) {
                                                   return;
@@ -476,7 +476,7 @@ class OpeningHoursView extends StatelessWidget {
                                             GestureDetector(
                                               behavior: HitTestBehavior.opaque,
                                               onTap: () =>
-                                                  !isDemoModeActivated()
+                                                 isSalonInDemoMode && !isDemoModeActivated()
                                                       ? null
                                                       : (!isSalonInDemoMode &&
                                                               isSubscriptionExpired())
@@ -506,7 +506,7 @@ class OpeningHoursView extends StatelessWidget {
                               if (isUserAdmin)
                                 GestureDetector(
                                   behavior: HitTestBehavior.opaque,
-                                  onTap: () => !isDemoModeActivated()
+                                  onTap: () => isSalonInDemoMode && !isDemoModeActivated()
                                       ? null
                                       : (!isSalonInDemoMode &&
                                               isSubscriptionExpired())
@@ -578,7 +578,7 @@ class OpeningHoursView extends StatelessWidget {
                       isLoading: state.requestStatus.isLoading,
                       text: LocaleKeys.save_changes.tr(),
                       onLoadingText: LocaleKeys.saving_changes.tr(),
-                      onPressed: () async => !isDemoModeActivated()
+                      onPressed: () async => isSalonInDemoMode && !isDemoModeActivated()
                           ? null
                           : (!isSalonInDemoMode && isSubscriptionExpired())
                               ? null

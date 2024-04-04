@@ -121,7 +121,7 @@ class SpecialistsManagementView extends StatelessWidget {
                             SpecialistsManagementState state,
                           ) =>
                               EasyRefresh.builder(
-                            refreshOnStart: !isSetup,
+                            refreshOnStart: true,
                             scrollBehaviorBuilder: (ScrollPhysics? physics) =>
                                 BouncingScrollBehavior(),
                             scrollController: scrollController,
@@ -320,7 +320,7 @@ class SpecialistsManagementView extends StatelessWidget {
                                                           onChanged: (
                                                             bool? value,
                                                           ) =>
-                                                              !isDemoModeActivated()
+                                                              isSalonInDemoMode && !isDemoModeActivated()
                                                                   ? null
                                                                   : (!isSalonInDemoMode &&
                                                                           isSubscriptionExpired())
@@ -393,22 +393,23 @@ class SpecialistsManagementView extends StatelessWidget {
                   child: Padding(
                     padding: const EdgeInsets.all(16.0),
                     child: ElevatedButton(
-                      onPressed: () async => !isDemoModeActivated()
-                          ? null
-                          : (!isSalonInDemoMode && isSubscriptionExpired())
-                              ? null
-                              : appRouter.push(
-                                  SpecialistEditingRoute(
-                                    onSpecialistAdded: (User? specialist) {
-                                      if (specialist != null) {
-                                        context
-                                            .read<SpecialistsManagementCubit>()
-                                            .addNewSpecialist(specialist);
-                                      }
-                                      onSpecialistAdded?.call();
-                                    },
+                      onPressed: () async => isSalonInDemoMode && !isDemoModeActivated()
+                            ? null
+                            : (!isSalonInDemoMode && isSubscriptionExpired())
+                                ? null
+                                : await appRouter.push(
+                                    SpecialistEditingRoute(
+                                      onSpecialistAdded: (User? specialist) {
+                                        if (specialist != null) {
+                                          context
+                                              .read<
+                                                  SpecialistsManagementCubit>()
+                                              .addNewSpecialist(specialist);
+                                        }
+                                        onSpecialistAdded?.call();
+                                      },
+                                    ),
                                   ),
-                                ),
                       child: Text(
                         LocaleKeys.add_new_specialist.tr(),
                       ),

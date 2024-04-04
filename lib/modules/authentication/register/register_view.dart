@@ -902,7 +902,7 @@ class RegisterView extends StatelessWidget {
                           ),
                           GestureDetector(
                             onTap: () => appRouter.canPop()
-                                ? appRouter.pop()
+                                ? appRouter.maybePop()
                                 : appRouter.replace(const LoginRoute()),
                             child: Text(
                               LocaleKeys.login.tr(),

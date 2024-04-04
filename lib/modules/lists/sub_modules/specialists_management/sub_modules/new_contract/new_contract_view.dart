@@ -1,4 +1,5 @@
 import 'package:auto_route/annotations.dart';
+import 'package:dartz/dartz.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -25,9 +26,14 @@ class NewContractView extends StatelessWidget {
   final bool isEditing;
   final Contract? salaryContract;
   final Contract? percentageContract;
+  final void Function(Contract)? onContractAdded;
 
-  NewContractView({required this.specialistId, this.contractList, super.key})
-      : isEditing = contractList.isBlank,
+  NewContractView({
+    required this.specialistId,
+    this.contractList,
+    super.key,
+    this.onContractAdded,
+  })  : isEditing = contractList.isBlank,
         salaryContract = (contractList ?? <Contract>[]).salaryContract,
         percentageContract = (contractList ?? <Contract>[]).percentageContract;
 
@@ -257,7 +263,7 @@ class NewContractView extends StatelessWidget {
 
                   // Confirm button
                   IndicatorButton(
-                    onPressed: () {
+                    onPressed: () async {
                       // Validate inputs
                       if ((state.contractType.isSalaryOnly &&
                               salaryController.text.isEmpty) ||
@@ -273,9 +279,23 @@ class NewContractView extends StatelessWidget {
                       }
 
                       // Confirm
-                      context.read<NewContractCubit>().confirm(
-                            context: context,
+                      await context
+                          .read<NewContractCubit>()
+                          .confirm(
                             specialistId: specialistId,
+                          )
+                          .then(
+                            (Either<String, List<Contract>> value) => value.fold(
+                              (String message) {
+                                context.showErrorSnackBar(message: message);
+                              },
+                              (List<Contract> newContracts) {
+                                if (onContractAdded != null) {
+                                  onContractAdded!(newContracts.first);
+                                }
+                                Navigator.of(context).pop(newContracts.first);
+                              },
+                            ),
                           );
                     },
                     isLoading: state.requestStatus.isLoading,

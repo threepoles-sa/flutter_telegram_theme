@@ -93,6 +93,7 @@ abstract class _$AppRouter extends RootStackRouter {
           specialistId: args.specialistId,
           contractList: args.contractList,
           key: args.key,
+          onContractAdded: args.onContractAdded,
         ),
       );
     },
@@ -582,6 +583,7 @@ class NewContractRoute extends PageRouteInfo<NewContractRouteArgs> {
     required String specialistId,
     List<Contract>? contractList,
     Key? key,
+    void Function(Contract)? onContractAdded,
     List<PageRouteInfo>? children,
   }) : super(
           NewContractRoute.name,
@@ -589,6 +591,7 @@ class NewContractRoute extends PageRouteInfo<NewContractRouteArgs> {
             specialistId: specialistId,
             contractList: contractList,
             key: key,
+            onContractAdded: onContractAdded,
           ),
           initialChildren: children,
         );
@@ -604,6 +607,7 @@ class NewContractRouteArgs {
     required this.specialistId,
     this.contractList,
     this.key,
+    this.onContractAdded,
   });
 
   final String specialistId;
@@ -612,9 +616,11 @@ class NewContractRouteArgs {
 
   final Key? key;
 
+  final void Function(Contract)? onContractAdded;
+
   @override
   String toString() {
-    return 'NewContractRouteArgs{specialistId: $specialistId, contractList: $contractList, key: $key}';
+    return 'NewContractRouteArgs{specialistId: $specialistId, contractList: $contractList, key: $key, onContractAdded: $onContractAdded}';
   }
 }
 

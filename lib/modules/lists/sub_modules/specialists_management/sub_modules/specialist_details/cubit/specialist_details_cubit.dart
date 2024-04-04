@@ -178,4 +178,18 @@ class SpecialistDetailsCubit extends Cubit<SpecialistDetailsState> {
       ),
     );
   }
+
+  /// Add new contract in the first index of the list
+  void addContract(Contract contract) {
+    final List<Contract> contracts = state.contracts.toList();
+    contracts.insert(0, contract);
+    emit(state.copyWith(contracts: contracts));
+  }
+
+  /// Add new incentive in the first index of the list
+  void addIncentive(Incentive incentive) {
+    final List<Incentive> incentives = state.incentives.toList();
+    incentives.insert(0, incentive);
+    emit(state.copyWith(incentives: incentives));
+  }
 }

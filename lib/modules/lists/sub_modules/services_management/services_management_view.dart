@@ -399,7 +399,7 @@ class _ServicesManagementViewState extends State<ServicesManagementView>
                                                                         bool
                                                                             value,
                                                                       ) =>
-                                                                          !isDemoModeActivated()
+                                                                          isSalonInDemoMode && !isDemoModeActivated()
                                                                               ? null
                                                                               : (!isSalonInDemoMode && isSubscriptionExpired())
                                                                                   ? null
@@ -409,7 +409,7 @@ class _ServicesManagementViewState extends State<ServicesManagementView>
                                                                                       ),
                                                                     ),
                                                           onPress: () async {
-                                                            if (!isDemoModeActivated()) {
+                                                            if (isSalonInDemoMode && !isDemoModeActivated()) {
                                                               return;
                                                             } else if (isSubscriptionExpired()) {
                                                               return;
@@ -620,7 +620,7 @@ class _ServicesManagementViewState extends State<ServicesManagementView>
                                                                           bool
                                                                               value,
                                                                         ) =>
-                                                                            !isDemoModeActivated()
+                                                                           isSalonInDemoMode && !isDemoModeActivated()
                                                                                 ? null
                                                                                 : (!isSalonInDemoMode && isSubscriptionExpired())
                                                                                     ? null
@@ -630,7 +630,7 @@ class _ServicesManagementViewState extends State<ServicesManagementView>
                                                                                         ),
                                                                       ),
                                                             onPress: () {
-                                                              if (!isDemoModeActivated()) {
+                                                              if (isSalonInDemoMode && !isDemoModeActivated()) {
                                                                 return;
                                                               } else if (isSubscriptionExpired()) {
                                                                 return;
@@ -704,7 +704,7 @@ class _ServicesManagementViewState extends State<ServicesManagementView>
                       ) {
                         final bool isServicesTab = state.tabIndex == 0;
                         return ElevatedButton(
-                          onPressed: () async => !isDemoModeActivated()
+                          onPressed: () async => isSalonInDemoMode && !isDemoModeActivated()
                               ? null
                               : (!isSalonInDemoMode && isSubscriptionExpired())
                                   ? null

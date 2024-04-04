@@ -16,10 +16,8 @@ import 'package:salon_template/data/models/app_settings.dart';
 import 'package:salon_template/data/models/auth_settings.dart';
 import 'package:salon_template/data/models/salon.dart';
 import 'package:salon_template/data/models/salon_settings.dart';
-import 'package:salon_template/data/models/subscription_record.dart';
 import 'package:salon_template/data/models/user.dart';
 import 'package:salon_template/data/models/user_token.dart';
-import 'package:salon_template/data/models/week_day.dart';
 import 'package:salon_template/data/repositories/error_handler/api_exceptions.dart';
 import 'package:salon_template/data/repositories/salon_repository.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
@@ -102,154 +100,134 @@ class _IntroViewState extends State<IntroView> {
           salonId: '',
         );
 
-        User? user = const User(
-          name: 'Pavel',
-          id: '1',
-          token: 'token',
-          role: UserRole.admin,
-          phoneNumber: '+966123456789',
-        );
-        Salon? salon = Salon(
-          id: '1',
-          name: 'Salon Name',
-          email: 'new',
-          services: <String>[],
-          servicesPackages: <String>[],
-          specialists: <String>[],
-          weekDays: <WeekDay>[],
-          // subscription: SubscriptionRecord(
-          //   id: '1',
-          //   startDate: DateTime.now(),
-          //   endDate: DateTime.now().add(const Duration(days: 30)),
-          //   isActive: false,
-          // ),
-        );
+        User? user;
+        Salon? salon;
         SalonSettings? salonSettings;
 
-        // if (activeToken != null) {
-        //   // if token is expired, refresh the token
-        //   if (activeToken.isExpired) {
-        //     final Either<ApiException, String> refreshedToken =
-        //         await userRepository.refreshToken();
-        //     refreshedToken.fold(
-        //       (ApiException l) {
-        //         logger.e(
-        //           'Error occurred while refreshing the token: ${l.message}',
-        //         );
-        //       },
-        //       (String r) async {
-        //         logger.i('Token refreshed successfully: $r');
-        //         // Update the token
-        //         apiBaseHelper.updateToken(r);
-        //
-        //         // Update the active user token
-        //         authSettings?.loggedUserData[authSettings?.activeUserId ?? ''] =
-        //             activeToken.copyWith(
-        //           token: r,
-        //           lastUpdated: DateTime.now(),
-        //           isAbleToRefresh: true,
-        //         );
-        //
-        //         // Update the auth settings
-        //         await authCache.putAuthSettings(authSettings!);
-        //       },
-        //     );
-        //   }
-        //
-        //   // Get user data & salon data
-        //   await Future.wait(<Future<bool>>[
-        //     // Get user data & salon data
-        //     userRepository.getCurrentUser().then(
-        //           (Either<ApiException, Map<String, dynamic>> value) => value
-        //               .fold(
-        //                   (ApiException l) async => userRepository
-        //                       .refreshToken()
-        //                       .then(
-        //                         (Either<ApiException, String> value) =>
-        //                             value.fold(
-        //                           (ApiException l) async {
-        //                             // Close old token
-        //                             // Updating auth settings
-        //                             final Map<String, UserToken> authUserData =
-        //                                 Map<String, UserToken>.from(
-        //                               authSettings!.loggedUserData,
-        //                             );
-        //                             authUserData[user?.id ?? '1'] = UserToken(
-        //                               token: user?.token ?? '',
-        //                               isAbleToRefresh: false,
-        //                               lastUpdated: DateTime.now(),
-        //                             );
-        //                             authSettings = authSettings?.copyWith(
-        //                               activeUserId: user?.id,
-        //                               loggedUserData: authUserData,
-        //                             );
-        //                             await authCache
-        //                                 .putAuthSettings(authSettings!);
-        //                             return false;
-        //                           },
-        //                           (String r) async {
-        //                             logger
-        //                                 .i('Token refreshed successfully: $r');
-        //                             // Update the token
-        //                             apiBaseHelper.updateToken(r);
-        //
-        //                             // Update the active user token
-        //                             authSettings?.loggedUserData[
-        //                                     authSettings?.activeUserId ?? ''] =
-        //                                 activeToken.copyWith(token: r);
-        //
-        //                             // Update the auth settings
-        //                             await authCache
-        //                                 .putAuthSettings(authSettings!);
-        //
-        //                             // Retry the request
-        //                             return userRepository.getCurrentUser().then(
-        //                                   (
-        //                                     Either<ApiException,
-        //                                             Map<String, dynamic>>
-        //                                         value,
-        //                                   ) =>
-        //                                       value.fold(
-        //                                     (ApiException l) {
-        //                                       logger.e(
-        //                                         'Error occurred while loading user data: ${l.message}',
-        //                                       );
-        //                                       return false;
-        //                                     },
-        //                                     (Map<String, dynamic> r) {
-        //                                       user = r['user'];
-        //                                       salon = r['salon'];
-        //                                       return true;
-        //                                     },
-        //                                   ),
-        //                                 );
-        //                           },
-        //                         ),
-        //                       ), (Map<String, dynamic> r) {
-        //             logger.i('User: $r\nSalon: $r');
-        //             user = r['user'];
-        //             salon = r['salon'];
-        //             return true;
-        //           }),
-        //         ),
-        //
-        //     // Get salon settings
-        //     salonRepository.getSalonSettings().then(
-        //           (Either<ApiException, SalonSettings> value) => value.fold(
-        //             (ApiException l) {
-        //               logger.e(
-        //                 'Error occurred while loading salon settings: ${l.message}',
-        //               );
-        //               return false;
-        //             },
-        //             (SalonSettings r) {
-        //               salonSettings = r;
-        //               return true;
-        //             },
-        //           ),
-        //         ),
-        //   ]);
-        // }
+        if (activeToken != null) {
+          // if token is expired, refresh the token
+          if (activeToken.isExpired) {
+            final Either<ApiException, String> refreshedToken =
+                await userRepository.refreshToken();
+            refreshedToken.fold(
+              (ApiException l) {
+                logger.e(
+                  'Error occurred while refreshing the token: ${l.message}',
+                );
+              },
+              (String r) async {
+                logger.i('Token refreshed successfully: $r');
+                // Update the token
+                apiBaseHelper.updateToken(r);
+
+                // Update the active user token
+                authSettings?.loggedUserData[authSettings?.activeUserId ?? ''] =
+                    activeToken.copyWith(
+                  token: r,
+                  lastUpdated: DateTime.now(),
+                  isAbleToRefresh: true,
+                );
+
+                // Update the auth settings
+                await authCache.putAuthSettings(authSettings!);
+              },
+            );
+          }
+
+          // Get user data & salon data
+          await Future.wait(<Future<bool>>[
+            // Get user data & salon data
+            userRepository.getCurrentUser().then(
+                  (Either<ApiException, Map<String, dynamic>> value) => value
+                      .fold(
+                          (ApiException l) async => userRepository
+                              .refreshToken()
+                              .then(
+                                (Either<ApiException, String> value) =>
+                                    value.fold(
+                                  (ApiException l) async {
+                                    // Close old token
+                                    // Updating auth settings
+                                    final Map<String, UserToken> authUserData =
+                                        Map<String, UserToken>.from(
+                                      authSettings!.loggedUserData,
+                                    );
+                                    authUserData[user?.id ?? '1'] = UserToken(
+                                      token: user?.token ?? '',
+                                      isAbleToRefresh: false,
+                                      lastUpdated: DateTime.now(),
+                                    );
+                                    authSettings = authSettings?.copyWith(
+                                      activeUserId: user?.id,
+                                      loggedUserData: authUserData,
+                                    );
+                                    await authCache
+                                        .putAuthSettings(authSettings!);
+                                    return false;
+                                  },
+                                  (String r) async {
+                                    logger
+                                        .i('Token refreshed successfully: $r');
+                                    // Update the token
+                                    apiBaseHelper.updateToken(r);
+
+                                    // Update the active user token
+                                    authSettings?.loggedUserData[
+                                            authSettings?.activeUserId ?? ''] =
+                                        activeToken.copyWith(token: r);
+
+                                    // Update the auth settings
+                                    await authCache
+                                        .putAuthSettings(authSettings!);
+
+                                    // Retry the request
+                                    return userRepository.getCurrentUser().then(
+                                          (
+                                            Either<ApiException,
+                                                    Map<String, dynamic>>
+                                                value,
+                                          ) =>
+                                              value.fold(
+                                            (ApiException l) {
+                                              logger.e(
+                                                'Error occurred while loading user data: ${l.message}',
+                                              );
+                                              return false;
+                                            },
+                                            (Map<String, dynamic> r) {
+                                              user = r['user'];
+                                              salon = r['salon'];
+                                              return true;
+                                            },
+                                          ),
+                                        );
+                                  },
+                                ),
+                              ), (Map<String, dynamic> r) {
+                    logger.i('User: $r\nSalon: $r');
+                    user = r['user'];
+                    salon = r['salon'];
+                    return true;
+                  }),
+                ),
+
+            // Get salon settings
+            salonRepository.getSalonSettings().then(
+                  (Either<ApiException, SalonSettings> value) => value.fold(
+                    (ApiException l) {
+                      logger.e(
+                        'Error occurred while loading salon settings: ${l.message}',
+                      );
+                      return false;
+                    },
+                    (SalonSettings r) {
+                      salonSettings = r;
+                      return true;
+                    },
+                  ),
+                ),
+          ]);
+        }
 
         appServices = AppServicesImplementation(
           cacheBase: cacheBase,
@@ -273,7 +251,7 @@ class _IntroViewState extends State<IntroView> {
         );
 
         // Register the setup helper if the user is a salon owner, and the setup is not completed.
-        if (!(appServices?.isDemoActionAccessible() ?? false) &&
+        if (!(appServices.isDemoActionAccessible() ?? false) &&
             (appServices.user?.role.isAdmin ?? false) &&
             (((salon?.specialists.length ?? 1) <= 1) ||
                 (salon?.weekDays.isEmpty ?? true) ||
@@ -308,7 +286,8 @@ class _IntroViewState extends State<IntroView> {
           NavigationBarRoute(
             onInit: () {
               final bool isDemoModeActivated =
-                  appServices?.isDemoActionAccessible(showSheet: false) ?? false;
+                  appServices?.isDemoActionAccessible(showSheet: false) ??
+                      false;
               if (isDemoModeActivated) {
                 final TextTheme textTheme = context.textTheme;
 

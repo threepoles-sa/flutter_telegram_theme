@@ -144,7 +144,8 @@ class SpecialistDetailsView extends StatelessWidget {
                                   trailing: Switch(
                                     value: state.specialist.role.isSupervisor,
                                     onChanged: (bool value) {
-                                      if (!isDemoModeActivated() ||
+                                      if (isSalonInDemoMode &&
+                                              !isDemoModeActivated() ||
                                           isSubscriptionExpired()) {
                                         return;
                                       }
@@ -185,165 +186,158 @@ class SpecialistDetailsView extends StatelessWidget {
                                 SpecialistDetailsState state,
                               ) =>
                                   InfoCard(
-                                    title: Row(
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.spaceBetween,
-                                      children: <Widget>[
-                                        Text(
-                                          LocaleKeys.specialist_data.tr(),
-                                          style: infoTitleStyle,
-                                        ),
+                                title: Row(
+                                  mainAxisAlignment:
+                                      MainAxisAlignment.spaceBetween,
+                                  children: <Widget>[
+                                    Text(
+                                      LocaleKeys.specialist_data.tr(),
+                                      style: infoTitleStyle,
+                                    ),
 
-                                        // Edit specialists button
-                                        GestureDetector(
-                                          behavior: HitTestBehavior.opaque,
-                                          onTap: () async {
-                                            if (!isDemoModeActivated() ||
-                                                isSubscriptionExpired()) {
-                                              return;
-                                            }
-                                            final User? updatedSpecialist =
-                                                await context.appRouter
-                                                    .push<User?>(
-                                              SpecialistEditingRoute(
-                                                specialist: context
-                                                    .read<
-                                                        SpecialistDetailsCubit>()
-                                                    .state
-                                                    .specialist,
-                                                onSpecialistUpdated:
-                                                    (User updatedUser) {
-                                                  context
-                                                      .read<
-                                                          SpecialistDetailsCubit>()
-                                                      .updateSpecialist(
-                                                        specialist: updatedUser,
-                                                      );
-                                                  onSpecialistUpdated
-                                                      ?.call(updatedUser);
-                                                },
-                                              ),
-                                            );
-                                          },
-                                          child: Row(
-                                            children: <Widget>[
-                                              const Icon(
-                                                Icons.edit_outlined,
+                                    // Edit specialists button
+                                    GestureDetector(
+                                      behavior: HitTestBehavior.opaque,
+                                      onTap: () async {
+                                        if (isSalonInDemoMode &&
+                                                !isDemoModeActivated() ||
+                                            isSubscriptionExpired()) {
+                                          return;
+                                        }
+                                        final User? updatedSpecialist =
+                                            await context.appRouter.push<User?>(
+                                          SpecialistEditingRoute(
+                                            specialist: context
+                                                .read<SpecialistDetailsCubit>()
+                                                .state
+                                                .specialist,
+                                            onSpecialistUpdated:
+                                                (User updatedUser) {
+                                              context
+                                                  .read<
+                                                      SpecialistDetailsCubit>()
+                                                  .updateSpecialist(
+                                                    specialist: updatedUser,
+                                                  );
+                                              onSpecialistUpdated
+                                                  ?.call(updatedUser);
+                                            },
+                                          ),
+                                        );
+                                      },
+                                      child: Row(
+                                        children: <Widget>[
+                                          const Icon(
+                                            Icons.edit_outlined,
+                                            color: kDarkWhiteColor400,
+                                          ),
+                                          Padding(
+                                            padding: const EdgeInsetsDirectional
+                                                .only(
+                                              start: 6,
+                                            ),
+                                            child: Text(
+                                              LocaleKeys.edit.tr(),
+                                              style:
+                                                  textTheme.bodyLarge?.copyWith(
                                                 color: kDarkWhiteColor400,
                                               ),
-                                              Padding(
-                                                padding:
-                                                    const EdgeInsetsDirectional
-                                                        .only(
-                                                  start: 6,
-                                                ),
-                                                child: Text(
-                                                  LocaleKeys.edit.tr(),
-                                                  style: textTheme.bodyLarge
-                                                      ?.copyWith(
-                                                    color: kDarkWhiteColor400,
-                                                  ),
-                                                ),
-                                              ),
-                                            ],
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                                bodyPadding: EdgeInsets.zero,
+                                body: CustomListTile(
+                                  selectable: false,
+                                  borderColor: kTransparent,
+                                  leadingHeight:
+                                      specialist.email.isBlank ? null : 150,
+                                  image: state.specialist.imgUrl.isBlank
+                                      ? kPersonPlaceholder.image
+                                      : CachedNetworkImageProvider(
+                                          state.specialist.imgUrl ?? '',
+                                        ),
+                                  title: Text(
+                                    state.specialist.name,
+                                    style: textTheme.titleLarge,
+                                  ),
+                                  subTitle1: Row(
+                                    children: <Widget>[
+                                      Column(
+                                        // mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: <Widget>[
+                                          Text(
+                                            state.specialist.phoneNumber
+                                                    ?.formatPhoneNumber ??
+                                                '',
+                                            textDirection: TextDirection.ltr,
+                                          ),
+                                          if (!specialist.email.isBlank)
+                                            Text(
+                                              state.specialist.email ?? '',
+                                              textDirection: TextDirection.ltr,
+                                            ),
+                                        ],
+                                      ),
+                                    ],
+                                  ),
+                                  subTitle2: RichText(
+                                    text: TextSpan(
+                                      style: textTheme.bodyLarge
+                                          ?.copyWith(color: Colors.black),
+                                      children: <TextSpan>[
+                                        TextSpan(
+                                          text:
+                                              '${LocaleKeys.nationality.tr()}: ',
+                                          style: textTheme.bodyLarge?.copyWith(
+                                            color: kDarkWhiteColor400,
+                                            fontWeight: FontWeight.w400,
+                                          ),
+                                        ),
+                                        TextSpan(
+                                          text: state.specialist.nationality,
+                                          style: textTheme.bodyLarge?.copyWith(
+                                            color: kDarkWhiteColor500,
+                                            fontWeight: FontWeight.w400,
+                                          ),
+                                        ),
+
+                                        // Vertical line
+                                        const TextSpan(
+                                          text: ' | ',
+                                          style: TextStyle(
+                                            color: kWhiteColor300,
+                                            fontWeight: FontWeight.bold,
+                                          ),
+                                        ),
+
+                                        // Service time
+                                        TextSpan(
+                                          text:
+                                              '${LocaleKeys.service_time.tr()}: ',
+                                          style: textTheme.bodyLarge?.copyWith(
+                                            color: kDarkWhiteColor400,
+                                            fontWeight: FontWeight.w400,
+                                          ),
+                                        ),
+                                        TextSpan(
+                                          text:
+                                              '${state.specialist.aveTime} ${LocaleKeys.minute_symbol.tr()}',
+                                          style: textTheme.bodyLarge?.copyWith(
+                                            color: kDarkWhiteColor500,
+                                            fontWeight: FontWeight.w400,
                                           ),
                                         ),
                                       ],
                                     ),
-                                    bodyPadding: EdgeInsets.zero,
-                                    body: CustomListTile(
-                                      selectable: false,
-                                      borderColor: kTransparent,
-                                      leadingHeight:
-                                          specialist.email.isBlank ? null : 150,
-                                      image: state.specialist.imgUrl.isBlank
-                                          ? kPersonPlaceholder.image
-                                          : CachedNetworkImageProvider(
-                                              state.specialist.imgUrl ?? '',
-                                            ),
-                                      title: Text(
-                                        state.specialist.name,
-                                        style: textTheme.titleLarge,
-                                      ),
-                                      subTitle1: Row(
-                                        children: <Widget>[
-                                          Column(
-                                            // mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                            crossAxisAlignment:
-                                                CrossAxisAlignment.start,
-                                            children: <Widget>[
-                                              Text(
-                                                state.specialist.phoneNumber
-                                                        ?.formatPhoneNumber ??
-                                                    '',
-                                                textDirection: TextDirection.ltr,
-                                              ),
-                                              if (!specialist.email.isBlank)
-                                                Text(
-                                                  state.specialist.email ?? '',
-                                                  textDirection:
-                                                      TextDirection.ltr,
-                                                ),
-                                            ],
-                                          ),
-                                        ],
-                                      ),
-                                      subTitle2: RichText(
-                                        text: TextSpan(
-                                          style: textTheme.bodyLarge
-                                              ?.copyWith(color: Colors.black),
-                                          children: <TextSpan>[
-                                            TextSpan(
-                                              text:
-                                                  '${LocaleKeys.nationality.tr()}: ',
-                                              style:
-                                                  textTheme.bodyLarge?.copyWith(
-                                                color: kDarkWhiteColor400,
-                                                fontWeight: FontWeight.w400,
-                                              ),
-                                            ),
-                                            TextSpan(
-                                              text: state.specialist.nationality,
-                                              style:
-                                                  textTheme.bodyLarge?.copyWith(
-                                                color: kDarkWhiteColor500,
-                                                fontWeight: FontWeight.w400,
-                                              ),
-                                            ),
-
-                                            // Vertical line
-                                            const TextSpan(
-                                              text: ' | ',
-                                              style: TextStyle(
-                                                color: kWhiteColor300,
-                                                fontWeight: FontWeight.bold,
-                                              ),
-                                            ),
-
-                                            // Service time
-                                            TextSpan(
-                                              text:
-                                                  '${LocaleKeys.service_time.tr()}: ',
-                                              style:
-                                                  textTheme.bodyLarge?.copyWith(
-                                                color: kDarkWhiteColor400,
-                                                fontWeight: FontWeight.w400,
-                                              ),
-                                            ),
-                                            TextSpan(
-                                              text:
-                                                  '${state.specialist.aveTime} ${LocaleKeys.minute_symbol.tr()}',
-                                              style:
-                                                  textTheme.bodyLarge?.copyWith(
-                                                color: kDarkWhiteColor500,
-                                                fontWeight: FontWeight.w400,
-                                              ),
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-                                    ),
                                   ),
+                                ),
+                              ),
                             ),
                             kVerticalSpace,
 
@@ -362,13 +356,12 @@ class SpecialistDetailsView extends StatelessWidget {
                                   GestureDetector(
                                     behavior: HitTestBehavior.opaque,
                                     onTap: () async {
-                                      if (!isDemoModeActivated() ||
+                                      if (isSalonInDemoMode &&
+                                              !isDemoModeActivated() ||
                                           isSubscriptionExpired()) {
                                         return;
                                       }
-                                      final Contract? updatedSpecialist =
-                                          await context.appRouter
-                                              .push<Contract?>(
+                                      await context.appRouter.push<Contract?>(
                                         NewContractRoute(
                                           specialistId: specialist.id ?? '',
 
@@ -378,21 +371,20 @@ class SpecialistDetailsView extends StatelessWidget {
                                               .state
                                               .contracts
                                               .getActive(),
+
+                                          onContractAdded:
+                                              (Contract contract) {
+                                            context
+                                                .read<SpecialistDetailsCubit>()
+                                                .addContract(contract);
+                                            context.showSuccessSnackBar(
+                                              message: LocaleKeys
+                                                  .updated_successfully
+                                                  .tr(),
+                                            );
+                                          },
                                         ),
                                       );
-
-                                      if (updatedSpecialist != null) {
-                                        // context
-                                        //     .read<SpecialistDetailsCubit>()
-                                        //     .updateSpecialist(
-                                        //       specialist: updatedSpecialist,
-                                        //     );
-                                        // context.showSuccessSnackBar(
-                                        //   message: LocaleKeys
-                                        //       .updated_successfully
-                                        //       .tr(),
-                                        // );
-                                      }
                                     },
                                     child: Row(
                                       children: <Widget>[
@@ -485,7 +477,8 @@ class SpecialistDetailsView extends StatelessWidget {
                                                   behavior:
                                                       HitTestBehavior.opaque,
                                                   onTap: () {
-                                                    if (!isDemoModeActivated() ||
+                                                    if (isSalonInDemoMode &&
+                                                            !isDemoModeActivated() ||
                                                         isSubscriptionExpired()) {
                                                       return;
                                                     }
@@ -716,7 +709,8 @@ class SpecialistDetailsView extends StatelessWidget {
                                           trailing: GestureDetector(
                                             behavior: HitTestBehavior.opaque,
                                             onTap: () {
-                                              if (!isDemoModeActivated() ||
+                                              if (isSalonInDemoMode &&
+                                                      !isDemoModeActivated() ||
                                                   isSubscriptionExpired()) {
                                                 return;
                                               }
@@ -877,7 +871,8 @@ class SpecialistDetailsView extends StatelessWidget {
                                       child: GestureDetector(
                                         behavior: HitTestBehavior.opaque,
                                         onTap: () {
-                                          if (!isDemoModeActivated() ||
+                                          if (isSalonInDemoMode &&
+                                                  !isDemoModeActivated() ||
                                               isSubscriptionExpired()) {
                                             return;
                                           }
@@ -1201,7 +1196,8 @@ class SpecialistDetailsView extends StatelessWidget {
                                                 behavior:
                                                     HitTestBehavior.opaque,
                                                 onTap: () {
-                                                  if (!isDemoModeActivated() ||
+                                                  if (isSalonInDemoMode &&
+                                                          !isDemoModeActivated() ||
                                                       isSubscriptionExpired()) {
                                                     return;
                                                   }
