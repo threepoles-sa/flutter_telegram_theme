@@ -7,6 +7,7 @@ import 'package:salon_template/data/models/app_settings_enumerate.dart';
 import 'package:salon_template/data/models/client.dart';
 import 'package:salon_template/data/models/dummy_data.dart';
 import 'package:salon_template/data/models/filter_data.dart';
+import 'package:salon_template/data/models/referenceable_order_item.dart';
 import 'package:salon_template/data/models/request_status.dart';
 import 'package:salon_template/data/models/reservation.dart';
 import 'package:salon_template/data/models/service.dart';
@@ -107,6 +108,30 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
                   return false;
                 },
                 (List<Reservation> value) {
+                  // Assign services & packages to the reservations.
+                  for (final Reservation element in value) {
+                    element.services.addAll(
+                      services.where(
+                        (Service service) => element.orderItems.any(
+                          (ReferenceableOrderItem orderItem) =>
+                              orderItem.serviceId == service.id &&
+                              orderItem.type.isService,
+                        ),
+                      ),
+                    );
+
+                    element.servicesPackage.addAll(
+                      servicesPackages.where(
+                        (ServicesPackage servicesPackage) =>
+                            element.orderItems.any(
+                          (ReferenceableOrderItem orderItem) =>
+                              orderItem.serviceId == servicesPackage.id &&
+                              orderItem.type.isServicePackage,
+                        ),
+                      ),
+                    );
+                  }
+
                   emit(
                     state.copyWith(
                       reservations: value,

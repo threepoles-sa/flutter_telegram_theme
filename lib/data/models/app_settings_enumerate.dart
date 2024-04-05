@@ -94,13 +94,11 @@ enum ElementStatus {
 
   factory ElementStatus.fromString(String status) {
     switch (status) {
-      case 'active':
+      case 'active' || 'pending':
         return ElementStatus.active;
       case 'inactive':
         return ElementStatus.inactive;
-      case 'pending':
-        return ElementStatus.active;
-      case 'completed':
+      case 'completed' || 'paid':
         return ElementStatus.completed;
       case 'canceled':
         return ElementStatus.canceled;

@@ -33,8 +33,6 @@ class NewReservationCubit extends Cubit<NewReservationState> {
     this._servicesRepository,
     this._userRepository, {
     required this.isDemoMode,
-    required List<Service> selectedServices,
-    required List<ServicesPackage> selectedServicesPackages,
     Reservation? reservation,
     Client? client,
     List<Service> availableServices = const <Service>[],
@@ -46,8 +44,9 @@ class NewReservationCubit extends Cubit<NewReservationState> {
                 isDemoMode ? RequestStatus.ready : RequestStatus.loading,
             selectedTime: reservation?.startTime ?? DateTime.now(),
             selectedSpecialistId: reservation?.specialistId,
-            selectedServices: selectedServices,
-            selectedServicesPackages: selectedServicesPackages,
+            selectedServices: reservation?.services ?? <Service>[],
+            selectedServicesPackages:
+                reservation?.servicesPackage ?? <ServicesPackage>[],
             client: client,
             isDone: reservation?.startTime.isPast ?? true,
             isClintDataEnabled: client != null,
@@ -230,7 +229,7 @@ class NewReservationCubit extends Cubit<NewReservationState> {
                 context.showErrorSnackBar(message: l.message);
                 return null;
               },
-              (Reservation r) {
+              (Reservation r) async {
                 emit(state.copyWith(requestStatus: RequestStatus.success));
                 context.showSuccessSnackBar(
                   message: LocaleKeys.reservation_added.tr(),
@@ -238,25 +237,25 @@ class NewReservationCubit extends Cubit<NewReservationState> {
                 return r;
               },
             ),
-          )
-          .then((Reservation? value) async {
-        // If the reservation is created successfully & the status is completed, then send confirm request to the server.
-        if (newReservation.status.isCompleted) {
-          await _reservationRepository.confirmReservation(value!.id).then(
-                (Either<ApiException, void> value) => value.fold(
-                  (ApiException l) {
-                    context.showErrorSnackBar(message: l.message);
-                  },
-                  (void r) {
-                    context.showSuccessSnackBar(
-                      message: LocaleKeys.reservation_confirmed.tr(),
-                    );
-                  },
-                ),
-              );
-        }
-        return value;
-      });
+          );
+      //     .then((Reservation? value) async {
+      //   // If the reservation is created successfully & the status is completed, then send confirm request to the server.
+      //   if (newReservation.status.isCompleted) {
+      //     await _reservationRepository.confirmReservation(value!.id).then(
+      //           (Either<ApiException, void> value) => value.fold(
+      //             (ApiException l) {
+      //               context.showErrorSnackBar(message: l.message);
+      //             },
+      //             (void r) {
+      //               context.showSuccessSnackBar(
+      //                 message: LocaleKeys.reservation_confirmed.tr(),
+      //               );
+      //             },
+      //           ),
+      //         );
+      //   }
+      //   return value;
+      // });
     }
   }
 
@@ -282,31 +281,18 @@ class NewReservationCubit extends Cubit<NewReservationState> {
             },
             (void r) {
               emit(state.copyWith(requestStatus: RequestStatus.success));
+              if (reservation.status.isCompleted) {
+                context.showSuccessSnackBar(
+                  message: LocaleKeys.reservation_confirmed.tr(),
+                );
+              } else {
+                context.showSuccessSnackBar(
+                  message: LocaleKeys.updated.tr(),
+                );
+              }
               return reservation;
             },
           ),
-        )
-        .then((Reservation? value) {
-      // If the reservation is updated successfully & the status is completed, then send confirm request to the server.
-      if (reservation.status.isCompleted) {
-        _reservationRepository.confirmReservation(reservation.id).then(
-              (Either<ApiException, void> value) => value.fold(
-                (ApiException l) {
-                  context.showErrorSnackBar(message: l.message);
-                },
-                (void r) {
-                  context.showSuccessSnackBar(
-                    message: LocaleKeys.reservation_confirmed.tr(),
-                  );
-                },
-              ),
-            );
-      } else {
-        context.showSuccessSnackBar(
-          message: LocaleKeys.updated.tr(),
         );
-      }
-      return value;
-    });
   }
 }

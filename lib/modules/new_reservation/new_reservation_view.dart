@@ -31,6 +31,7 @@ import 'package:salon_template/data/repositories/reservation_repository.dart';
 import 'package:salon_template/data/repositories/services_repository.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
+import 'package:salon_template/global.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
 import 'package:salon_template/helper/numerical_range_formatter.dart';
 import 'package:salon_template/helper/price_input_formatter.dart';
@@ -49,8 +50,6 @@ import 'package:salon_template/widgets/toggle_option.dart';
 class NewReservationView extends StatelessWidget {
   final Reservation? reservation;
   final Client? client;
-  final List<Service> selectedServices;
-  final List<ServicesPackage> selectedServicesPackages;
   final bool isEdit;
 
   /// On reservation created or updated.
@@ -60,8 +59,6 @@ class NewReservationView extends StatelessWidget {
     super.key,
     this.reservation,
     this.client,
-    this.selectedServices = const <Service>[],
-    this.selectedServicesPackages = const <ServicesPackage>[],
     this.onReservationCreated,
   }) : isEdit = reservation != null;
 
@@ -124,8 +121,6 @@ class NewReservationView extends StatelessWidget {
               isDemoMode: isDemoMode,
               reservation: reservation,
               client: client,
-              selectedServices: selectedServices,
-              selectedServicesPackages: selectedServicesPackages,
               availableServices: isDemoMode ? DummyData.services : <Service>[],
               availableServicesPackages:
                   isDemoMode ? DummyData.servicesPackages : <ServicesPackage>[],
@@ -1129,28 +1124,44 @@ class NewReservationView extends StatelessWidget {
                               final double totalPrice = state
                                       .selectedServices.getTotalPrice +
                                   state.selectedServicesPackages.getTotalPrice;
-                              final Reservation reservation = Reservation(
-                                id: '0',
-                                createdBy: appServices.user?.id ?? '0',
-                                specialistId: state.selectedSpecialistId ?? '0',
-                                closingCause: '',
-                                totalPriceCredit: 0,
-                                totalPriceCash: 0,
-                                totalPrice: 0,
-                                actualPrice: totalPrice,
-                                discount: 0,
-                                totalTax: totalPrice * 0.15,
-                                tax: 0.15,
-                                startTime: state.selectedTime,
-                                finishTime: state.selectedTime,
-                                status: state.isDone
-                                    ? ElementStatus.completed
-                                    : ElementStatus.active,
-                                services: state.selectedServices,
-                                servicesPackage: state.selectedServicesPackages,
-                                timeCreated: DateTime.now(),
-                                paymentMethod: '',
-                              );
+                              final Reservation newReservation = reservation !=
+                                      null
+                                  ? reservation!.copyWith(
+                                      specialistId: state.selectedSpecialistId,
+                                      startTime: state.selectedTime,
+                                      finishTime: state.selectedTime,
+                                      actualPrice: totalPrice,
+                                      status: state.isDone
+                                          ? ElementStatus.completed
+                                          : ElementStatus.active,
+                                      services: state.selectedServices,
+                                      servicesPackage:
+                                          state.selectedServicesPackages,
+                                    )
+                                  : Reservation(
+                                      id: '0',
+                                      createdBy: appServices.user?.id ?? '0',
+                                      specialistId:
+                                          state.selectedSpecialistId ?? '0',
+                                      closingCause: '',
+                                      totalPriceCredit: 0,
+                                      totalPriceCash: 0,
+                                      totalPrice: 0,
+                                      actualPrice: totalPrice,
+                                      discount: 0,
+                                      totalTax: totalPrice * 0.15,
+                                      tax: 0.15,
+                                      startTime: state.selectedTime,
+                                      finishTime: state.selectedTime,
+                                      status: state.isDone
+                                          ? ElementStatus.completed
+                                          : ElementStatus.active,
+                                      services: state.selectedServices,
+                                      servicesPackage:
+                                          state.selectedServicesPackages,
+                                      timeCreated: DateTime.now(),
+                                      paymentMethod: '',
+                                    );
 
                               if (!state.requestStatus.isLoading) {
                                 // Show payment sheet only if the reservation is accepted and not active(Is done).
@@ -1605,7 +1616,7 @@ class NewReservationView extends StatelessWidget {
                                                   .read<NewReservationCubit>()
                                                   .updateReservation(
                                                     context,
-                                                    reservation.copyWith(
+                                                    newReservation.copyWith(
                                                       paymentMethod:
                                                           selectedPaymentMethod
                                                               .name,
@@ -1636,7 +1647,7 @@ class NewReservationView extends StatelessWidget {
                                                   .read<NewReservationCubit>()
                                                   .createReservation(
                                                     context,
-                                                    reservation.copyWith(
+                                                    newReservation.copyWith(
                                                       paymentMethod:
                                                           selectedPaymentMethod
                                                               .name,
@@ -1670,7 +1681,7 @@ class NewReservationView extends StatelessWidget {
                                           .read<NewReservationCubit>()
                                           .updateReservation(
                                             context,
-                                            reservation,
+                                            newReservation,
                                           )
                                           .then((Reservation? value) {
                                           if (value != null) {
@@ -1682,7 +1693,7 @@ class NewReservationView extends StatelessWidget {
                                           .read<NewReservationCubit>()
                                           .createReservation(
                                             context,
-                                            reservation,
+                                            newReservation,
                                           )
                                           .then((Reservation? value) {
                                           if (value != null) {

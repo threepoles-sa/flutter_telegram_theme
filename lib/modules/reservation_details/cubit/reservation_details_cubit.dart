@@ -13,15 +13,14 @@ class ReservationDetailsCubit extends Cubit<ReservationDetailsState> {
     required Reservation reservation,
     required User specialist,
     required User createdBy,
-    required List<Service> services,
-    required List<ServicesPackage> servicesPackages,
   }) : super(
           ReservationDetailsState(
             reservation: reservation,
             specialist: specialist,
             createdBy: createdBy,
-            services: services,
-            servicesPackages: servicesPackages,
           ),
         );
+
+  /// Updating current [Reservation] object.
+  void updateReservation(Reservation reservation) => emit(state.copyWith(reservation: reservation));
 }

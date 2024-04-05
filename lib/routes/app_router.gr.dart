@@ -127,8 +127,6 @@ abstract class _$AppRouter extends RootStackRouter {
           key: args.key,
           reservation: args.reservation,
           client: args.client,
-          selectedServices: args.selectedServices,
-          selectedServicesPackages: args.selectedServicesPackages,
           onReservationCreated: args.onReservationCreated,
         ),
       );
@@ -707,8 +705,6 @@ class NewReservationRoute extends PageRouteInfo<NewReservationRouteArgs> {
     Key? key,
     Reservation? reservation,
     Client? client,
-    List<Service> selectedServices = const <Service>[],
-    List<ServicesPackage> selectedServicesPackages = const <ServicesPackage>[],
     void Function(Reservation)? onReservationCreated,
     List<PageRouteInfo>? children,
   }) : super(
@@ -717,8 +713,6 @@ class NewReservationRoute extends PageRouteInfo<NewReservationRouteArgs> {
             key: key,
             reservation: reservation,
             client: client,
-            selectedServices: selectedServices,
-            selectedServicesPackages: selectedServicesPackages,
             onReservationCreated: onReservationCreated,
           ),
           initialChildren: children,
@@ -735,8 +729,6 @@ class NewReservationRouteArgs {
     this.key,
     this.reservation,
     this.client,
-    this.selectedServices = const <Service>[],
-    this.selectedServicesPackages = const <ServicesPackage>[],
     this.onReservationCreated,
   });
 
@@ -746,15 +738,11 @@ class NewReservationRouteArgs {
 
   final Client? client;
 
-  final List<Service> selectedServices;
-
-  final List<ServicesPackage> selectedServicesPackages;
-
   final void Function(Reservation)? onReservationCreated;
 
   @override
   String toString() {
-    return 'NewReservationRouteArgs{key: $key, reservation: $reservation, client: $client, selectedServices: $selectedServices, selectedServicesPackages: $selectedServicesPackages, onReservationCreated: $onReservationCreated}';
+    return 'NewReservationRouteArgs{key: $key, reservation: $reservation, client: $client, onReservationCreated: $onReservationCreated}';
   }
 }
 
@@ -1158,8 +1146,8 @@ class ServiceEditingRoute extends PageRouteInfo<ServiceEditingRouteArgs> {
   ServiceEditingRoute({
     Key? key,
     Service? service,
-    dynamic Function(Service?)? onServiceCreated,
-    dynamic Function(Service?)? onServiceUpdated,
+    dynamic Function(Service)? onServiceCreated,
+    dynamic Function(Service)? onServiceUpdated,
     List<PageRouteInfo>? children,
   }) : super(
           ServiceEditingRoute.name,
@@ -1190,9 +1178,9 @@ class ServiceEditingRouteArgs {
 
   final Service? service;
 
-  final dynamic Function(Service?)? onServiceCreated;
+  final dynamic Function(Service)? onServiceCreated;
 
-  final dynamic Function(Service?)? onServiceUpdated;
+  final dynamic Function(Service)? onServiceUpdated;
 
   @override
   String toString() {
@@ -1247,8 +1235,8 @@ class ServicesPackageEditingRoute
     required List<Service> availableServices,
     Key? key,
     ServicesPackage? servicesPackage,
-    dynamic Function(ServicesPackage?)? onPackageCreated,
-    dynamic Function(ServicesPackage?)? onPackageUpdated,
+    dynamic Function(ServicesPackage)? onPackageCreated,
+    dynamic Function(ServicesPackage)? onPackageUpdated,
     List<PageRouteInfo>? children,
   }) : super(
           ServicesPackageEditingRoute.name,
@@ -1283,9 +1271,9 @@ class ServicesPackageEditingRouteArgs {
 
   final ServicesPackage? servicesPackage;
 
-  final dynamic Function(ServicesPackage?)? onPackageCreated;
+  final dynamic Function(ServicesPackage)? onPackageCreated;
 
-  final dynamic Function(ServicesPackage?)? onPackageUpdated;
+  final dynamic Function(ServicesPackage)? onPackageUpdated;
 
   @override
   String toString() {

@@ -115,8 +115,6 @@ class ReservationDetailsView extends StatelessWidget {
           reservation: reservation,
           specialist: specialist,
           createdBy: createdBy,
-          services: services,
-          servicesPackages: servicesPackages,
         ),
         child: Scaffold(
           appBar: AppBar(
@@ -136,6 +134,7 @@ class ReservationDetailsView extends StatelessWidget {
                                 ? context.appRouter.push(
                                     NewReservationRoute(
                                       reservation: state.reservation,
+                                      onReservationCreated: (Reservation reservation) => context.read<ReservationDetailsCubit>().updateReservation(reservation),
                                     ),
                                   )
                                 : null,
@@ -317,10 +316,10 @@ class ReservationDetailsView extends StatelessWidget {
                     title: Text(LocaleKeys.services.tr()),
                     body: Column(
                       children: <Widget>[
-                        ...state.servicesPackages.map(
+                        ...state.reservation.servicesPackage.map(
                           (ServicesPackage service) => getServiceCard(service),
                         ),
-                        ...state.services.map(
+                        ...state.reservation.services.map(
                           (Service service) => getServiceCard(service),
                         ),
                       ],

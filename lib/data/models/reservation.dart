@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:equatable/equatable.dart';
 import 'package:salon_template/data/models/app_settings_enumerate.dart';
 import 'package:salon_template/data/models/client.dart';
+import 'package:salon_template/data/models/referenceable_order_item.dart';
 import 'package:salon_template/data/models/service.dart';
 import 'package:salon_template/data/models/services_package.dart';
 
@@ -43,8 +44,9 @@ class Reservation extends Equatable {
   /// The time when the reservation ends.
   final DateTime finishTime;
 
-  /// The date when the reservation will take place.
-  // final DateTime date;
+  /// The list of [ReferenceableOrderItem] that references the reservation's services & packages.
+  ///
+  final List<ReferenceableOrderItem> orderItems;
 
   /// The services that the client will receive.
   final List<Service> services;
@@ -85,6 +87,7 @@ class Reservation extends Equatable {
     required this.discount,
     required this.tax,
     required this.createdBy,
+    this.orderItems = const <ReferenceableOrderItem>[],
     this.specialistId,
     this.closingCause,
     this.client,
@@ -219,19 +222,25 @@ class Reservation extends Equatable {
 
   factory Reservation.fromResponse(Map<String, dynamic> map) {
     final Map<String, dynamic> reservationAttributes = map['attributes'];
+    // final double actualPrice  = double.tryParse(
+    //       reservationAttributes['total']?.toString() ?? '0.0',
+    //     ) ??
+    //     0.0;
+    // final double totalPrice = double.tryParse(
+    //       reservationAttributes['actual_price']?.toString() ?? '0.0',
+    //     ) ??
+    //     0.0;
+    // final double discount = double.tryParse(
+    //       reservationAttributes['discount_amount']?.toString() ?? '0.0',
+    //     ) ??
+    //     0.0;
     return Reservation(
       id: map['id'].toString(),
       specialistId: reservationAttributes['user_id'].toString(),
+      createdBy: reservationAttributes['created_by']?.toString() ??
+          reservationAttributes['user_id']?.toString() ??
+          '',
       closingCause: reservationAttributes['closing_cause'] ?? '',
-      // totalPriceCredit:
-      //     reservationAttributes['CardPaymentTotal']?.toDouble() ?? 0.0,
-      // totalPriceCash:
-      //     reservationAttributes['CashPaymentTotal']?.toDouble() ?? 0.0,
-      // totalPrice: reservationAttributes['total']?.toDouble() ?? 0.0,
-      // actualPrice: reservationAttributes['actual_price']?.toDouble() ?? 0.0,
-      // discount: reservationAttributes['discount_amount']?.toDouble() ?? 0.0,
-      // totalTax: reservationAttributes['total_tax']?.toDouble() ?? 0.0,
-      // tax: reservationAttributes['tax']?.toDouble() ?? 0.0,
       totalPriceCredit: double.tryParse(
             reservationAttributes['CardPaymentTotal']?.toString() ?? '0.0',
           ) ??
@@ -241,11 +250,11 @@ class Reservation extends Equatable {
           ) ??
           0.0,
       totalPrice: double.tryParse(
-            reservationAttributes['total']?.toString() ?? '0.0',
+            reservationAttributes['amount']?.toString() ?? '0.0',
           ) ??
           0.0,
       actualPrice: double.tryParse(
-            reservationAttributes['actual_price']?.toString() ?? '0.0',
+            reservationAttributes['total']?.toString() ?? '0.0',
           ) ??
           0.0,
       discount: double.tryParse(
@@ -262,19 +271,24 @@ class Reservation extends Equatable {
           0.0,
       startTime: DateTime.parse(reservationAttributes['start_time']),
       finishTime: DateTime.parse(reservationAttributes['end_time']),
-      // date: reservationAttributes['date'].toDate(),
-      services: List<Service>.from(
-        reservationAttributes['services'] ?? const Iterable<String>.empty(),
+      // services: List<Service>.from(
+      //   reservationAttributes['services'] ?? const Iterable<String>.empty(),
+      // ),
+      // servicesPackage: List<ServicesPackage>.from(
+      //   reservationAttributes['services_package'] ??
+      //       const Iterable<String>.empty(),
+      // ),
+      services: <Service>[],
+      servicesPackage: <ServicesPackage>[],
+      orderItems: List<ReferenceableOrderItem>.from(
+        reservationAttributes['orderItems']?.map(
+              (x) => ReferenceableOrderItem.fromResponse(x),
+            ) ??
+            const Iterable<ReferenceableOrderItem>.empty(),
       ),
-      servicesPackage: List<ServicesPackage>.from(
-        reservationAttributes['services_package'] ??
-            const Iterable<String>.empty(),
-      ),
+
       timeCreated: DateTime.parse(reservationAttributes['createdAt']),
       paymentMethod: reservationAttributes['payment_method'] ?? 'cash',
-      createdBy: reservationAttributes['created_by']?.toString() ??
-          reservationAttributes['user_id']?.toString() ??
-          '',
       status: ElementStatus.fromString(reservationAttributes['status']),
       client: reservationAttributes['client'] != null
           ? Client.fromJson(reservationAttributes['client'])
@@ -350,4 +364,8 @@ class Reservation extends Equatable {
         client: clearClient ? null : client ?? this.client,
         status: status ?? this.status,
       );
+
+  @override
+  String toString() =>
+      'Reservation{id: $id, specialistId: $specialistId, closingCause: $closingCause, totalPriceCredit: $totalPriceCredit, totalPriceCash: $totalPriceCash, totalPrice: $totalPrice, actualPrice: $actualPrice, discount: $discount, totalTax: $totalTax, tax: $tax, startTime: $startTime, finishTime: $finishTime, orderItems: $orderItems, services: $services, servicesPackage: $servicesPackage, timeCreated: $timeCreated, paymentMethod: $paymentMethod, createdBy: $createdBy, status: $status, client: $client}';
 }

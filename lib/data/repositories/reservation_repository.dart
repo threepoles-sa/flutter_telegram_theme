@@ -94,6 +94,7 @@ class ReservationRepository extends AbstractRepository {
                   'created_by_id': reservation.createdBy,
                   'user_id': reservation.specialistId,
                   'customer_id': newClient?.id,
+                  'total': reservation.actualPrice,
                   'amount': reservation.totalPrice,
                   'payment_method': reservation.paymentMethod,
                   'start_time': reservation.startTime.toServerDateFormat,
@@ -118,22 +119,23 @@ class ReservationRepository extends AbstractRepository {
           // If the reservation is created successfully, update the reservation with the id.
           if (value.isSuccessful) {
             newReservation = Reservation.fromResponse(value.data?['data']);
+            logger.i('Reservation created: $newReservation');
           }
         },
       );
 
       if (response['data'] != null) {
-        await Future.wait(<Future<void>>[
+        await Future.wait(<Future<Either<ApiException, void>>>[
           // Add services and packages to the reservation.
           addServicesToReservation(
-            reservationId: response['data']['id'],
+            reservationId: newReservation?.id.toString() ?? '',
             servicesIds: reservation.services.getIds,
             servicesPackagesIds: reservation.servicesPackage.getIds,
           ),
 
           // Confirm reservation if it's completed.
           if (reservation.status.isCompleted)
-            confirmReservation(response['data']['id'].toString()),
+            confirmReservation(newReservation?.id.toString() ?? ''),
         ]);
       }
 
@@ -157,15 +159,19 @@ class ReservationRepository extends AbstractRepository {
     try {
       String? newClientId;
 
-      // Create new client if it is exist.
-      if (newClient != null) {
-        await createClient(newClient).then(
-          (Either<ApiException, Client> value) => value.fold(
-            (ApiException l) => null,
-            (Client r) => newClientId = r.id,
+      // Create new client if it is exist & confirm reservation, if it's completed.
+      await Future.wait(<Future<void>>[
+        if (newClient != null)
+          createClient(newClient).then(
+            (Either<ApiException, Client> value) => value.fold(
+              (ApiException l) => null,
+              (Client r) => newClientId = r.id,
+            ),
           ),
-        );
-      }
+
+        // Confirm reservation if it's completed.
+        if (reservation.status.isCompleted) confirmReservation(reservation.id),
+      ]);
 
       return await apiBaseHelper
           .post(
@@ -174,6 +180,7 @@ class ReservationRepository extends AbstractRepository {
             body: FormData.fromMap(<String, dynamic>{
               'user_id': reservation.specialistId,
               if (newClientId != null) 'customer_id': newClientId,
+              'total': reservation.actualPrice,
               'amount': reservation.totalPrice,
               'payment_method': reservation.paymentMethod,
               'start_time': reservation.startTime.toServerDateFormat,
