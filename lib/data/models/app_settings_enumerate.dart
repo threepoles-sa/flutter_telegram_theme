@@ -112,14 +112,19 @@ enum ElementStatus {
   }
 }
 
-enum DemoAction {
+enum FunctionAction {
   addReservation,
   addPurchase,
-  other;
+  other,
 
-  bool get isAddReservation => this == DemoAction.addReservation;
+  /// Used for action can done locally without any server request
+  localAction;
 
-  bool get isAddPurchase => this == DemoAction.addPurchase;
+  bool get isAddReservation => this == FunctionAction.addReservation;
 
-  bool get isOther => this == DemoAction.other;
+  bool get isAddPurchase => this == FunctionAction.addPurchase;
+
+  bool get isOther => this == FunctionAction.other;
+
+  bool get isLocalAction => this == FunctionAction.localAction;
 }

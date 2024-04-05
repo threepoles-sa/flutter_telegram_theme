@@ -92,17 +92,20 @@ abstract class AppServices {
   /// Update temporary cache data.
   Future<void> updateTempCacheData(TempCache tempCache);
 
-  /// Is subscription activated?
-  ///
+  /// Is function accessible?
+  /// This method checks salon subscription status and demo mode status.
   /// If the subscription is inactivated, the user will not be able to use the app.
-  /// If the subscription is activated, the user will be able to use the app.
-  bool isSubscriptionActivated({BuildContext? context, bool showSheet = true});
-
-  /// Is demo mode activated?
   /// If the demo mode is activated, the user will be able to use the app, but with limited features.
-  bool isDemoActionAccessible({
+  /// If the function is not accessible, it will show a warning sheet, if [showSheet] is true.
+  ///
+  /// params:
+  /// - [context] the build context.
+  /// - [action] the action to check.
+  /// - [showSheet] if true, it will show a warning sheet.
+  ///
+  bool isFunctionAccessible({
     BuildContext? context,
-    DemoAction? action,
+    FunctionAction? action,
     bool showSheet = false,
   });
 
@@ -324,70 +327,166 @@ class AppServicesImplementation extends AppServices {
       appSettingsCache.putTempCache(tempCache.toMap());
 
   @override
-  bool isSubscriptionActivated({BuildContext? context, bool showSheet = true}) {
-    // final bool isActivated = (salon?.status?.isActive ?? false) &&
-    //     (salon?.subscription?.isActive ?? false);
-    final bool isSubscriptionActive = salon?.subscription?.isActive ?? false;
+  bool isFunctionAccessible({
+    BuildContext? context,
+    FunctionAction? action,
+    bool showSheet = false,
+  }) {
+    bool isActionAccessible = true;
 
-    // Show subscription expired sheet
-    if (!isSubscriptionActive && context != null && showSheet) {
-      final TextTheme textTheme = context.textTheme;
+    switch (salon?.status ?? SalonStatus.active) {
+      case SalonStatus.active:
+        isActionAccessible = true;
+        break;
+      case SalonStatus.suspended:
+        isActionAccessible = false;
+        break;
 
-      CustomBottomSheet.show(
-        context,
-        height: 350,
-        // title: ' ',
-        confirmText: LocaleKeys.contact_us.tr(),
-        // cancelText: LocaleKeys.close.tr(),
-        onConfirm: () {
-          launchUrl(
-            Uri.parse(AppStrings.whatsappContactUrl),
-            mode: LaunchMode.externalApplication,
+      case SalonStatus.subscriptionExpired:
+        isActionAccessible = false;
+
+        // Show subscription expired sheet
+        if (!isActionAccessible && context != null && showSheet) {
+          final TextTheme textTheme = context.textTheme;
+
+          CustomBottomSheet.show(
+            context,
+            height: 350,
+            confirmText: LocaleKeys.contact_us.tr(),
+            onConfirm: () {
+              launchUrl(
+                Uri.parse(AppStrings.whatsappContactUrl),
+                mode: LaunchMode.externalApplication,
+              );
+              Navigator.of(context).pop();
+            },
+            widget: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 34.0),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  // Warning image.
+                  const Spacer(),
+                  const Center(
+                    child: Icon(
+                      Icons.error_outline,
+                      size: 80,
+                      color: kOrangeColor,
+                    ),
+                  ),
+                  const Spacer(),
+
+                  // Title
+                  Text(
+                    LocaleKeys.the_subscription_has_been_expired.tr(),
+                    maxLines: 3,
+                    style: textTheme.headlineSmall?.copyWith(
+                      color: kBlackColor,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+
+                  // Description
+                  Text(
+                    LocaleKeys.please_contact_us_to_renew_your_subscription
+                        .tr(),
+                    maxLines: 3,
+                    style: textTheme.bodyLarge?.copyWith(
+                      color: kDarkWhiteColor500,
+                    ),
+                  ),
+                  const Spacer(),
+                ],
+              ),
+            ),
           );
-          Navigator.of(context).pop();
-        },
-        widget: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 34.0),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: <Widget>[
-              // Warning image.
-              const Spacer(),
-              const Center(
-                child: Icon(
-                  Icons.error_outline,
-                  size: 80,
-                  color: kOrangeColor,
-                ),
-              ),
-              const Spacer(),
+        }
+        break;
 
-              // Title
-              Text(
-                LocaleKeys.the_subscription_has_been_expired.tr(),
-                maxLines: 3,
-                style: textTheme.headlineSmall?.copyWith(
-                  color: kBlackColor,
-                  fontWeight: FontWeight.w500,
-                ),
-              ),
+      case SalonStatus.demo:
+        switch (action) {
+          case FunctionAction.addReservation:
+            if (appSettingsCache.getReservationList().length >= 5) {
+              isActionAccessible = false;
+            }
+            break;
+          case FunctionAction.addPurchase:
+            if (appSettingsCache.getPurchasesList().length >= 5) {
+              isActionAccessible = false;
+            }
+            break;
+          case FunctionAction.other:
+            isActionAccessible = false;
+            break;
+          case FunctionAction.localAction:
+            isActionAccessible = true;
+            break;
+          default:
+            break;
+        }
+        // Show demo mode sheet
+        if (!isActionAccessible && context != null && showSheet) {
+          final TextTheme textTheme = context.textTheme;
 
-              // Description
-              Text(
-                LocaleKeys.please_contact_us_to_renew_your_subscription.tr(),
-                maxLines: 3,
-                style: textTheme.bodyLarge?.copyWith(
-                  color: kDarkWhiteColor500,
-                ),
+          CustomBottomSheet.show(
+            context,
+            height: 350,
+            confirmText: LocaleKeys.contact_us.tr(),
+            onConfirm: () {
+              launchUrl(
+                Uri.parse(AppStrings.whatsappContactUrl),
+                mode: LaunchMode.externalApplication,
+              );
+              Navigator.of(context).pop();
+            },
+            widget: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 34.0),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  // Warning image.
+                  const Spacer(),
+                  const Center(
+                    child: Icon(
+                      Icons.error_outline,
+                      size: 80,
+                      color: kOrangeColor,
+                    ),
+                  ),
+                  const Spacer(),
+
+                  // Title
+                  Text(
+                    LocaleKeys.demo_mode_warning_title.tr(),
+                    maxLines: 3,
+                    style: textTheme.headlineSmall?.copyWith(
+                      color: kBlackColor,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+
+                  // Description
+                  Text(
+                    LocaleKeys.demo_mode_warning_message.tr(),
+                    maxLines: 3,
+                    style: textTheme.bodyLarge?.copyWith(
+                      color: kDarkWhiteColor500,
+                    ),
+                  ),
+                  const Spacer(),
+                ],
               ),
-              const Spacer(),
-            ],
-          ),
-        ),
-      );
+            ),
+          );
+        }
+        break;
+      default:
+        break;
     }
-    return isSubscriptionActive;
+
+    return isActionAccessible;
   }
 
   @override
@@ -429,101 +528,6 @@ class AppServicesImplementation extends AppServices {
       );
       await updateAuthSettings(updatedAuthSettings);
     }
-  }
-
-  @override
-  bool isDemoActionAccessible({
-    BuildContext? context,
-    DemoAction? action,
-    bool showSheet = false,
-  }) {
-    final bool isDemoModeActivated =
-        salon?.subscription == null && (salon?.status.isActive ?? false);
-
-    bool isActionAccessible = true;
-
-    switch (action) {
-      case DemoAction.addReservation:
-        if (appSettingsCache.getReservationList().length >= 5) {
-          isActionAccessible = false;
-        }
-        break;
-      case DemoAction.addPurchase:
-        if (appSettingsCache.getPurchasesList().length >= 5) {
-          isActionAccessible = false;
-        }
-        break;
-      case DemoAction.other:
-        isActionAccessible = false;
-      default:
-        break;
-    }
-    // Show demo mode sheet
-    if (!isActionAccessible &&
-        isDemoModeActivated &&
-        context != null &&
-        showSheet) {
-      final TextTheme textTheme = context.textTheme;
-
-      CustomBottomSheet.show(
-        context,
-        height: 350,
-        // title: ' ',
-        confirmText: LocaleKeys.contact_us.tr(),
-        // cancelText: LocaleKeys.close.tr(),
-        onConfirm: () {
-          launchUrl(
-            Uri.parse(AppStrings.whatsappContactUrl),
-            mode: LaunchMode.externalApplication,
-          );
-          Navigator.of(context).pop();
-        },
-        // onCancel: () {
-        //   Navigator.of(context).pop();
-        // },
-        widget: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 34.0),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: <Widget>[
-              // Warning image.
-              const Spacer(),
-              const Center(
-                child: Icon(
-                  Icons.error_outline,
-                  size: 80,
-                  color: kOrangeColor,
-                ),
-              ),
-              const Spacer(),
-
-              // Title
-              Text(
-                LocaleKeys.demo_mode_warning_title.tr(),
-                maxLines: 3,
-                style: textTheme.headlineSmall?.copyWith(
-                  color: kBlackColor,
-                  fontWeight: FontWeight.w500,
-                ),
-              ),
-
-              // Description
-              Text(
-                LocaleKeys.demo_mode_warning_message.tr(),
-                maxLines: 3,
-                style: textTheme.bodyLarge?.copyWith(
-                  color: kDarkWhiteColor500,
-                ),
-              ),
-              const Spacer(),
-            ],
-          ),
-        ),
-      );
-    }
-
-    return isDemoModeActivated && isActionAccessible;
   }
 
   @override

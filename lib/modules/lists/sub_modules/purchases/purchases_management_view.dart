@@ -14,6 +14,7 @@ import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/extensions/date_time_x.dart';
 import 'package:salon_template/data/extensions/list_extension.dart';
 import 'package:salon_template/data/models/app_services.dart';
+import 'package:salon_template/data/models/app_settings_enumerate.dart';
 import 'package:salon_template/data/models/filter_data.dart';
 import 'package:salon_template/data/models/purchase.dart';
 import 'package:salon_template/data/models/salon.dart';
@@ -53,10 +54,14 @@ class PurchasesManagementView extends StatelessWidget {
     final StackRouter appRouter = context.router;
     final EasyRefreshController easyRefreshController = EasyRefreshController();
 
-    final bool isSalonInDemoMode = salon.isInDemoMode;
-    bool isDemoModeActivated() => appServices.isDemoActionAccessible();
-    bool isSubscriptionExpired() =>
-        !appServices.isSubscriptionActivated(context: context);
+    bool isFunctionActionAccessible({
+      FunctionAction action = FunctionAction.other,
+    }) =>
+        appServices.isFunctionAccessible(
+          action: action,
+          showSheet: true,
+          context: context,
+        );
 
     return Container(
       decoration: kLinearGradientDecoration,
@@ -77,7 +82,7 @@ class PurchasesManagementView extends StatelessWidget {
               userId: user.id ?? '0',
             ),
             appServices.appSettingsCache,
-            isDemoMode: salon.isInDemoMode,
+            isDemoMode: salon.status.isDemo,
           ),
           child: Column(
             children: <Widget>[
@@ -112,8 +117,9 @@ class PurchasesManagementView extends StatelessWidget {
                               margin: filterBoxMargin,
                               isEnabled: state.filterData.sortBy != null,
                               onTap: () {
-                                if (!isSalonInDemoMode &&
-                                    isSubscriptionExpired()) {
+                                if (!isFunctionActionAccessible(
+                                  action: FunctionAction.localAction,
+                                )) {
                                   return;
                                 }
                                 SortBy? sortBy = state.filterData.sortBy;
@@ -292,8 +298,9 @@ class PurchasesManagementView extends StatelessWidget {
                               margin: filterBoxMargin,
                               isEnabled: state.filterData.startDate != null,
                               onTap: () {
-                                if (!isSalonInDemoMode &&
-                                    isSubscriptionExpired()) {
+                                if (!isFunctionActionAccessible(
+                                  action: FunctionAction.localAction,
+                                )) {
                                   return;
                                 }
                                 PickerDateRange? dateRange = PickerDateRange(
@@ -827,8 +834,9 @@ class PurchasesManagementView extends StatelessWidget {
                               isEnabled: state.filterData.categories.isNotEmpty,
                               margin: filterBoxMargin,
                               onTap: () {
-                                if (!isSalonInDemoMode &&
-                                    isSubscriptionExpired()) {
+                                if (!isFunctionActionAccessible(
+                                  action: FunctionAction.localAction,
+                                )) {
                                   return;
                                 }
                                 List<String> allCategories =
@@ -970,8 +978,9 @@ class PurchasesManagementView extends StatelessWidget {
                                   state.filterData.specialistsIds.isNotEmpty,
                               margin: filterBoxMargin,
                               onTap: () {
-                                if (!isSalonInDemoMode &&
-                                    isSubscriptionExpired()) {
+                                if (!isFunctionActionAccessible(
+                                  action: FunctionAction.localAction,
+                                )) {
                                   return;
                                 }
                                 List<String> selectedSpecialistsIds =
@@ -1113,8 +1122,9 @@ class PurchasesManagementView extends StatelessWidget {
                               title: LocaleKeys.payment_method.tr(),
                               margin: filterBoxMargin,
                               onTap: () {
-                                if (!isSalonInDemoMode &&
-                                    isSubscriptionExpired()) {
+                                if (!isFunctionActionAccessible(
+                                  action: FunctionAction.localAction,
+                                )) {
                                   return;
                                 }
                                 List<PaymentMethod> selectedPaymentMethods =
@@ -1451,21 +1461,28 @@ class PurchasesManagementView extends StatelessWidget {
                                                         ),
                                                         child: ElevatedButton(
                                                           onPressed: () async =>
-                                                              appRouter.push(
-                                                            NewPurchaseRoute(
-                                                              onPurchaseAdded: (
-                                                                Purchase
-                                                                    purchase,
-                                                              ) {
-                                                                context
-                                                                    .read<
-                                                                        PurchasesManagementCubit>()
-                                                                    .addNewPurchase(
-                                                                      purchase,
-                                                                    );
-                                                              },
-                                                            ),
-                                                          ),
+                                                              isFunctionActionAccessible(
+                                                            action:
+                                                                FunctionAction
+                                                                    .addPurchase,
+                                                          )
+                                                                  ? appRouter
+                                                                      .push(
+                                                                      NewPurchaseRoute(
+                                                                        onPurchaseAdded:
+                                                                            (
+                                                                          Purchase
+                                                                              purchase,
+                                                                        ) {
+                                                                          context
+                                                                              .read<PurchasesManagementCubit>()
+                                                                              .addNewPurchase(
+                                                                                purchase,
+                                                                              );
+                                                                        },
+                                                                      ),
+                                                                    )
+                                                                  : null,
                                                           child: Text(
                                                             LocaleKeys
                                                                 .adding_purchase
@@ -1596,37 +1613,43 @@ class PurchasesManagementView extends StatelessWidget {
                                                   return PurchaseCard(
                                                     purchase: purchase,
                                                     user: state.specialists
-                                                        .where(
-                                                          (element) => purchase
-                                                              .beneficiariesIds
-                                                              .contains(
-                                                            element.id,
-                                                          ),
-                                                        )
-                                                        .first,
-                                                    onTap: () => !isSalonInDemoMode &&
-                                                            isSubscriptionExpired()
-                                                        ? null
-                                                        : context.router.push(
-                                                            PurchaseDetailsRoute(
-                                                              purchase:
-                                                                  purchase,
-                                                              createdBy: state
-                                                                  .specialists
-                                                                  .where(
-                                                                    (element) =>
-                                                                        purchase
-                                                                            .beneficiariesIds
-                                                                            .contains(
-                                                                      element
-                                                                          .id,
-                                                                    ),
-                                                                  )
-                                                                  .first,
-                                                              users: state
-                                                                  .specialists,
-                                                            ),
-                                                          ),
+                                                            .where(
+                                                              (User element) =>
+                                                                  purchase
+                                                                      .beneficiariesIds
+                                                                      .contains(
+                                                                element.id,
+                                                              ),
+                                                            )
+                                                            .firstOrNull ??
+                                                        state.specialists.first,
+                                                    onTap: () =>
+                                                        isFunctionActionAccessible(
+                                                      action: FunctionAction
+                                                          .localAction,
+                                                    )
+                                                            ? context.router
+                                                                .push(
+                                                                PurchaseDetailsRoute(
+                                                                  purchase:
+                                                                      purchase,
+                                                                  createdBy: state
+                                                                          .specialists
+                                                                          .where(
+                                                                            (User element) =>
+                                                                                purchase.beneficiariesIds.contains(
+                                                                              element.id,
+                                                                            ),
+                                                                          )
+                                                                          .firstOrNull ??
+                                                                      state
+                                                                          .specialists
+                                                                          .first,
+                                                                  users: state
+                                                                      .specialists,
+                                                                ),
+                                                              )
+                                                            : null,
                                                   );
                                                 },
                                               ),
@@ -1653,10 +1676,10 @@ class PurchasesManagementView extends StatelessWidget {
                         ? Padding(
                             padding: const EdgeInsets.all(12),
                             child: ElevatedButton(
-                              onPressed: () async => !isSalonInDemoMode &&
-                                      isSubscriptionExpired()
-                                  ? null
-                                  : appRouter.push(
+                              onPressed: () async => isFunctionActionAccessible(
+                                action: FunctionAction.addPurchase,
+                              )
+                                  ? appRouter.push(
                                       NewPurchaseRoute(
                                         onPurchaseAdded: (Purchase purchase) {
                                           context
@@ -1664,7 +1687,8 @@ class PurchasesManagementView extends StatelessWidget {
                                               .addNewPurchase(purchase);
                                         },
                                       ),
-                                    ),
+                                    )
+                                  : null,
                               child: Text(
                                 LocaleKeys.adding_purchase.tr(),
                                 style: textTheme.titleLarge?.copyWith(

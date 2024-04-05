@@ -248,7 +248,8 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
   ///
   void updateReservation(Reservation reservation) {
     final List<Reservation> allReservations = state.reservations.toList();
-    final int index = allReservations.indexWhere((Reservation element) => element.id == reservation.id);
+    final int index = allReservations
+        .indexWhere((Reservation element) => element.id == reservation.id);
     allReservations[index] = reservation;
 
     emit(

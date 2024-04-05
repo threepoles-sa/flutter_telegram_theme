@@ -13,7 +13,6 @@ import 'package:salon_template/data/models/service.dart';
 import 'package:salon_template/data/models/services_package.dart';
 import 'package:salon_template/data/models/user.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
-import 'package:salon_template/global.dart';
 
 class ReservationCard extends StatelessWidget {
   final Reservation reservation;

@@ -111,7 +111,8 @@ class ServicesPackage extends AbstractService with EquatableMixin {
   // Implement toJson & fromJson
   String toJson() => jsonEncode(toMap());
 
-  factory ServicesPackage.fromJson(String source) => ServicesPackage.fromMap(jsonDecode(source));
+  factory ServicesPackage.fromJson(String source) =>
+      ServicesPackage.fromMap(jsonDecode(source));
 
   factory ServicesPackage.fromResponse(
     Map<String, dynamic> map,

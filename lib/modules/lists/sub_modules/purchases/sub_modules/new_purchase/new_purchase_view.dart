@@ -88,7 +88,6 @@ class NewPurchaseView extends StatelessWidget {
     final bool isRtl = context.isRtl;
     const List<String> allPurchaseCategories = AppStrings.purchaseCategories;
     final ApiBaseHelper apiBaseHelper = GetIt.I<ApiBaseHelper>();
-    final bool isSalonInDemoMode = salon.isInDemoMode;
 
     // Fields controllers.
     final TextEditingController supplierNameController =
@@ -445,7 +444,7 @@ class NewPurchaseView extends StatelessWidget {
                 salonId: salon.id,
                 apiBaseHelper: apiBaseHelper,
               ),
-              isDemoMode: isSalonInDemoMode,
+              isDemoMode: salon.status.isDemo,
               beneficiary: currentUser,
             );
 
@@ -1959,10 +1958,10 @@ class NewPurchaseView extends StatelessWidget {
                               ) =>
                                   IndicatorButton(
                                 onPressed: () async {
-                                  if (!appServices.isDemoActionAccessible(
+                                  if (!appServices.isFunctionAccessible(
                                     context: context,
                                     showSheet: true,
-                                    action: DemoAction.addPurchase,
+                                    action: FunctionAction.addPurchase,
                                   )) {
                                     return;
                                   }

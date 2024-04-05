@@ -3,7 +3,6 @@ import 'dart:convert';
 import 'package:salon_template/constants/app_strings.dart';
 import 'package:salon_template/data/base/cache_base.dart';
 import 'package:salon_template/data/extensions/list_extension.dart';
-import 'package:salon_template/data/extensions/string_extension.dart';
 import 'package:salon_template/data/models/app_settings.dart';
 import 'package:salon_template/data/models/purchase.dart';
 import 'package:salon_template/data/models/reservation.dart';
@@ -111,9 +110,7 @@ class AppSettingsCache {
   Future<void> putPurchasesList(List<Purchase> purchasesList) async =>
       _cacheBase.putStringList(
         AppStrings.purchasesList(_userId),
-        purchasesList
-            .map((Purchase item) => jsonEncode(item.toMap()))
-            .toList(),
+        purchasesList.map((Purchase item) => jsonEncode(item.toMap())).toList(),
       );
 
   /// Getting list of purchases

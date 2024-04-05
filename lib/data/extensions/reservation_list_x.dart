@@ -163,10 +163,13 @@ extension ReservationListX on List<Reservation> {
       // Filter by date
       if (filterData.startDate != null && filterData.endDate != null) {
         filteredReservations = filteredReservations
-            .where((Reservation reservation) =>
-                reservation.startTime.isAfter(filterData.startDate!) &&
-                reservation.startTime
-                    .isBefore(filterData.endDate!.add(const Duration(days: 1))))
+            .where(
+              (Reservation reservation) =>
+                  reservation.startTime.isAfter(filterData.startDate!) &&
+                  reservation.startTime.isBefore(
+                    filterData.endDate!.add(const Duration(days: 1)),
+                  ),
+            )
             .toList();
       }
 

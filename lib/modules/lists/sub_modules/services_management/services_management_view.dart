@@ -114,14 +114,11 @@ class _ServicesManagementViewState extends State<ServicesManagementView>
     );
     bool isThereChanges = false;
 
-    final bool isSalonInDemoMode = salon.isInDemoMode;
-    bool isDemoModeActivated() => appServices.isDemoActionAccessible(
-          context: context,
+    bool isFunctionActionAccessible() => appServices.isFunctionAccessible(
+          action: FunctionAction.other,
           showSheet: true,
-          action: DemoAction.other,
+          context: context,
         );
-    bool isSubscriptionExpired() =>
-        !appServices.isSubscriptionActivated(context: context);
 
     TabBar tabBar(int index) => TabBar(
           isScrollable: false,
@@ -200,7 +197,7 @@ class _ServicesManagementViewState extends State<ServicesManagementView>
                 salonId: salon.id,
                 userId: appServices.user!.id,
               ),
-              isDemoMode: isSalonInDemoMode,
+              isDemoMode: salon.status.isDemo,
             );
             cubit.init();
 
@@ -400,20 +397,15 @@ class _ServicesManagementViewState extends State<ServicesManagementView>
                                                                         bool
                                                                             value,
                                                                       ) =>
-                                                                          isSalonInDemoMode && !isDemoModeActivated()
-                                                                              ? null
-                                                                              : (!isSalonInDemoMode && isSubscriptionExpired())
-                                                                                  ? null
-                                                                                  : context.read<ServicesManagementCubit>().setServiceStatus(
-                                                                                        service,
-                                                                                        value,
-                                                                                      ),
+                                                                          isFunctionActionAccessible()
+                                                                              ? context.read<ServicesManagementCubit>().setServiceStatus(
+                                                                                    service,
+                                                                                    value,
+                                                                                  )
+                                                                              : null,
                                                                     ),
                                                           onPress: () async {
-                                                            if (isSalonInDemoMode &&
-                                                                !isDemoModeActivated()) {
-                                                              return;
-                                                            } else if (isSubscriptionExpired()) {
+                                                            if (!isFunctionActionAccessible()) {
                                                               return;
                                                             }
 
@@ -627,20 +619,15 @@ class _ServicesManagementViewState extends State<ServicesManagementView>
                                                                           bool
                                                                               value,
                                                                         ) =>
-                                                                            isSalonInDemoMode && !isDemoModeActivated()
-                                                                                ? null
-                                                                                : (!isSalonInDemoMode && isSubscriptionExpired())
-                                                                                    ? null
-                                                                                    : context.read<ServicesManagementCubit>().setServicePackageStatus(
-                                                                                          servicePackage,
-                                                                                          value,
-                                                                                        ),
+                                                                            isFunctionActionAccessible()
+                                                                                ? context.read<ServicesManagementCubit>().setServicePackageStatus(
+                                                                                      servicePackage,
+                                                                                      value,
+                                                                                    )
+                                                                                : null,
                                                                       ),
                                                             onPress: () {
-                                                              if (isSalonInDemoMode &&
-                                                                  !isDemoModeActivated()) {
-                                                                return;
-                                                              } else if (isSubscriptionExpired()) {
+                                                              if (!isFunctionActionAccessible()) {
                                                                 return;
                                                               }
                                                               if (!isUserSpecialist) {
@@ -718,48 +705,40 @@ class _ServicesManagementViewState extends State<ServicesManagementView>
                       ) {
                         final bool isServicesTab = state.tabIndex == 0;
                         return ElevatedButton(
-                          onPressed: () async => isSalonInDemoMode &&
-                                  !isDemoModeActivated()
-                              ? null
-                              : (!isSalonInDemoMode && isSubscriptionExpired())
-                                  ? null
-                                  : isServicesTab
-                                      ? appRouter.push<Service?>(
-                                          ServiceEditingRoute(
-                                            onServiceCreated:
-                                                (Service? service) {
-                                              if (service != null) {
-                                                isThereChanges = true;
-                                                context
-                                                    .read<
-                                                        ServicesManagementCubit>()
-                                                    .addNewService(service);
-                                                widget.onServicesChanged
-                                                    ?.call();
-                                              }
-                                            },
-                                          ),
-                                        ).then((Service? value) {})
-                                      : appRouter.push<ServicesPackage?>(
-                                          ServicesPackageEditingRoute(
-                                            availableServices:
-                                                state.selectedServices,
-                                            onPackageCreated:
-                                                (ServicesPackage? value) {
-                                              if (value != null) {
-                                                isThereChanges = true;
-                                                context
-                                                    .read<
-                                                        ServicesManagementCubit>()
-                                                    .addNewServicePackage(
-                                                      value,
-                                                    );
-                                                widget.onServicesChanged
-                                                    ?.call();
-                                              }
-                                            },
-                                          ),
-                                        ),
+                          onPressed: () async => isFunctionActionAccessible()
+                              ? isServicesTab
+                                  ? appRouter.push<Service?>(
+                                      ServiceEditingRoute(
+                                        onServiceCreated: (Service? service) {
+                                          if (service != null) {
+                                            isThereChanges = true;
+                                            context
+                                                .read<ServicesManagementCubit>()
+                                                .addNewService(service);
+                                            widget.onServicesChanged?.call();
+                                          }
+                                        },
+                                      ),
+                                    ).then((Service? value) {})
+                                  : appRouter.push<ServicesPackage?>(
+                                      ServicesPackageEditingRoute(
+                                        availableServices:
+                                            state.selectedServices,
+                                        onPackageCreated:
+                                            (ServicesPackage? value) {
+                                          if (value != null) {
+                                            isThereChanges = true;
+                                            context
+                                                .read<ServicesManagementCubit>()
+                                                .addNewServicePackage(
+                                                  value,
+                                                );
+                                            widget.onServicesChanged?.call();
+                                          }
+                                        },
+                                      ),
+                                    )
+                              : null,
                           child: Padding(
                             padding: const EdgeInsets.symmetric(
                               horizontal: 12,

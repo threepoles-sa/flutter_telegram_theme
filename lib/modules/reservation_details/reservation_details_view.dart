@@ -11,6 +11,7 @@ import 'package:salon_template/data/extensions/num_x.dart';
 import 'package:salon_template/data/extensions/string_extension.dart';
 import 'package:salon_template/data/models/abstracts/abstract_service.dart';
 import 'package:salon_template/data/models/app_services.dart';
+import 'package:salon_template/data/models/app_settings_enumerate.dart';
 import 'package:salon_template/data/models/client.dart';
 import 'package:salon_template/data/models/reservation.dart';
 import 'package:salon_template/data/models/service.dart';
@@ -48,8 +49,11 @@ class ReservationDetailsView extends StatelessWidget {
     final String languageCode = context.languageCode;
     final AppServices appServices = GetIt.I<AppServices>();
 
-    bool isSubscriptionExpired() =>
-        !appServices.isSubscriptionActivated(context: context);
+    bool isFunctionActionAccessible() => appServices.isFunctionAccessible(
+          action: FunctionAction.other,
+          showSheet: true,
+          context: context,
+        );
 
     // badge variables
     Color badgeColor = kGreenColor;
@@ -128,13 +132,13 @@ class ReservationDetailsView extends StatelessWidget {
                     state.reservation.status.isActive
                         ? GestureDetector(
                             behavior: HitTestBehavior.opaque,
-                            onTap: () => isSubscriptionExpired()
-                                ? null
-                                : context.appRouter.push(
+                            onTap: () => isFunctionActionAccessible()
+                                ? context.appRouter.push(
                                     NewReservationRoute(
                                       reservation: state.reservation,
                                     ),
-                                  ),
+                                  )
+                                : null,
                             child: RichText(
                               text: TextSpan(
                                 children: <InlineSpan>[

@@ -9,7 +9,9 @@ part 'salon.g.dart';
 
 enum SalonStatus {
   active('active'),
-  suspended('suspended');
+  suspended('suspended'),
+  subscriptionExpired('subscription_expired'),
+  demo('demo');
 
   final String value;
 
@@ -19,12 +21,20 @@ enum SalonStatus {
 
   bool get isSuspended => this == SalonStatus.suspended;
 
+  bool get isSubscriptionExpired => this == SalonStatus.subscriptionExpired;
+
+  bool get isDemo => this == SalonStatus.demo;
+
   factory SalonStatus.fromString(String status) {
     switch (status) {
       case 'active':
         return SalonStatus.active;
       case 'suspended':
         return SalonStatus.suspended;
+      case 'subscription_expired':
+        return SalonStatus.subscriptionExpired;
+      case 'demo':
+        return SalonStatus.demo;
       default:
         return SalonStatus.active;
     }
@@ -45,8 +55,6 @@ class Salon {
   final List<String> servicesPackages;
   final List<WeekDay> weekDays;
   final SubscriptionRecord? subscription;
-
-  bool get isInDemoMode => subscription == null;
 
   Salon({
     required this.name,
@@ -148,10 +156,26 @@ class Salon {
     final Map<String, dynamic> salonAttributes = map['data']['attributes'];
     final Map<String, dynamic> salonRelationships =
         map['data']['relationships'];
+    final SubscriptionRecord? subscription =
+        salonAttributes['subscription_type'] != null &&
+                salonAttributes['subscription_type'].isNotEmpty
+            ? SubscriptionRecord.fromResponse(
+                salonAttributes['subscription_type'] ?? <String, dynamic>{},
+              )
+            : null;
+
+    final SalonStatus status = subscription == null
+        ? SalonStatus.demo
+        : subscription.isExpired
+            ? SalonStatus.subscriptionExpired
+            : SalonStatus.fromString(
+                salonAttributes['status'] ?? 'active',
+              );
+
     return Salon(
       id: map['data']['id'].toString(),
       name: salonAttributes['name'],
-      status: SalonStatus.fromString(salonRelationships['status'] ?? 'active'),
+      status: status,
       weekDays: (salonAttributes['working_hours'] is List<dynamic>)
           ? (salonAttributes['working_hours'] as List<dynamic>)
               .map<WeekDay>(
@@ -208,12 +232,7 @@ class Salon {
               salonAttributes['location'],
             )
           : null,
-      subscription: salonAttributes['subscription_type'] != null &&
-              salonAttributes['subscription_type'].isNotEmpty
-          ? SubscriptionRecord.fromResponse(
-              salonAttributes['subscription_type'] ?? <String, dynamic>{},
-            )
-          : null,
+      subscription: subscription,
     );
   }
 

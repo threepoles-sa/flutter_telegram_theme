@@ -18,6 +18,7 @@ import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/models/app_settings_enumerate.dart';
 import 'package:salon_template/data/models/contract.dart';
 import 'package:salon_template/data/models/incentive.dart';
+import 'package:salon_template/data/models/salon.dart';
 import 'package:salon_template/data/models/user.dart';
 import 'package:salon_template/data/repositories/error_handler/api_exceptions.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
@@ -65,15 +66,13 @@ class SpecialistDetailsView extends StatelessWidget {
         context.appTheme.elevatedButtonTheme.style;
 
     final AppServices appServices = GetIt.I<AppServices>();
+    final Salon salon = appServices.salon!;
 
-    final bool isSalonInDemoMode = appServices.salon?.isInDemoMode ?? true;
-    bool isDemoModeActivated() => appServices.isDemoActionAccessible(
-          context: context,
+    bool isFunctionActionAccessible() => appServices.isFunctionAccessible(
+          action: FunctionAction.other,
           showSheet: true,
-          action: DemoAction.other,
+          context: context,
         );
-    bool isSubscriptionExpired() =>
-        !appServices.isSubscriptionActivated(context: context);
 
     return Container(
       decoration: kLinearGradientDecoration,
@@ -85,11 +84,11 @@ class SpecialistDetailsView extends StatelessWidget {
           create: (BuildContext context) => SpecialistDetailsCubit(
             UserRepository(
               userId: appServices.user?.id ?? '',
-              salonId: appServices.salon?.id ?? '',
+              salonId: salon.id ?? '',
               apiBaseHelper: GetIt.I<ApiBaseHelper>(),
             ),
             specialist: specialist,
-            isDemoMode: isSalonInDemoMode,
+            isDemoMode: salon.status.isDemo,
           ),
           child: BlocBuilder<SpecialistDetailsCubit, SpecialistDetailsState>(
             buildWhen: (
@@ -144,9 +143,7 @@ class SpecialistDetailsView extends StatelessWidget {
                                   trailing: Switch(
                                     value: state.specialist.role.isSupervisor,
                                     onChanged: (bool value) {
-                                      if (isSalonInDemoMode &&
-                                              !isDemoModeActivated() ||
-                                          isSubscriptionExpired()) {
+                                      if (!isFunctionActionAccessible()) {
                                         return;
                                       }
                                       context
@@ -199,9 +196,7 @@ class SpecialistDetailsView extends StatelessWidget {
                                     GestureDetector(
                                       behavior: HitTestBehavior.opaque,
                                       onTap: () async {
-                                        if (isSalonInDemoMode &&
-                                                !isDemoModeActivated() ||
-                                            isSubscriptionExpired()) {
+                                        if (!isFunctionActionAccessible()) {
                                           return;
                                         }
                                         final User? updatedSpecialist =
@@ -356,9 +351,7 @@ class SpecialistDetailsView extends StatelessWidget {
                                   GestureDetector(
                                     behavior: HitTestBehavior.opaque,
                                     onTap: () async {
-                                      if (isSalonInDemoMode &&
-                                              !isDemoModeActivated() ||
-                                          isSubscriptionExpired()) {
+                                      if (!isFunctionActionAccessible()) {
                                         return;
                                       }
                                       await context.appRouter.push<Contract?>(
@@ -372,8 +365,7 @@ class SpecialistDetailsView extends StatelessWidget {
                                               .contracts
                                               .getActive(),
 
-                                          onContractAdded:
-                                              (Contract contract) {
+                                          onContractAdded: (Contract contract) {
                                             context
                                                 .read<SpecialistDetailsCubit>()
                                                 .addContract(contract);
@@ -477,9 +469,7 @@ class SpecialistDetailsView extends StatelessWidget {
                                                   behavior:
                                                       HitTestBehavior.opaque,
                                                   onTap: () {
-                                                    if (isSalonInDemoMode &&
-                                                            !isDemoModeActivated() ||
-                                                        isSubscriptionExpired()) {
+                                                    if (!isFunctionActionAccessible()) {
                                                       return;
                                                     }
                                                   },
@@ -709,9 +699,7 @@ class SpecialistDetailsView extends StatelessWidget {
                                           trailing: GestureDetector(
                                             behavior: HitTestBehavior.opaque,
                                             onTap: () {
-                                              if (isSalonInDemoMode &&
-                                                      !isDemoModeActivated() ||
-                                                  isSubscriptionExpired()) {
+                                              if (!isFunctionActionAccessible()) {
                                                 return;
                                               }
                                               bool isLoading = false;
@@ -871,9 +859,7 @@ class SpecialistDetailsView extends StatelessWidget {
                                       child: GestureDetector(
                                         behavior: HitTestBehavior.opaque,
                                         onTap: () {
-                                          if (isSalonInDemoMode &&
-                                                  !isDemoModeActivated() ||
-                                              isSubscriptionExpired()) {
+                                          if (!isFunctionActionAccessible()) {
                                             return;
                                           }
                                           appRouter.push(
@@ -1008,7 +994,8 @@ class SpecialistDetailsView extends StatelessWidget {
                                                         .getPrevious(contract);
 
                                                 logger.i(
-                                                    'previousContract: $previousContract');
+                                                  'previousContract: $previousContract',
+                                                );
                                                 logger.i('contract: $contract');
 
                                                 return InfoCard(
@@ -1196,9 +1183,7 @@ class SpecialistDetailsView extends StatelessWidget {
                                                 behavior:
                                                     HitTestBehavior.opaque,
                                                 onTap: () {
-                                                  if (isSalonInDemoMode &&
-                                                          !isDemoModeActivated() ||
-                                                      isSubscriptionExpired()) {
+                                                  if (!isFunctionActionAccessible()) {
                                                     return;
                                                   }
                                                   appRouter.push(

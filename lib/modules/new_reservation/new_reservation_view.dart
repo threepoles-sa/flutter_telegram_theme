@@ -31,7 +31,6 @@ import 'package:salon_template/data/repositories/reservation_repository.dart';
 import 'package:salon_template/data/repositories/services_repository.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
-import 'package:salon_template/global.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
 import 'package:salon_template/helper/numerical_range_formatter.dart';
 import 'package:salon_template/helper/price_input_formatter.dart';
@@ -71,6 +70,7 @@ class NewReservationView extends StatelessWidget {
     final TextTheme textTheme = context.textTheme;
     const EdgeInsetsGeometry widgetPadding =
         EdgeInsets.symmetric(vertical: 12, horizontal: 26);
+    final StackRouter appRouter = context.appRouter;
     final String languageCode = context.languageCode;
     final Size size = context.mediaQuery.size;
     final TextEditingController clientNameController = TextEditingController(
@@ -84,12 +84,13 @@ class NewReservationView extends StatelessWidget {
     final AppServices appServices = GetIt.I.get<AppServices>();
     final SalonSettings? salonSettings = appServices.salonSettings;
     final ApiBaseHelper apiBaseHelper = GetIt.I.get<ApiBaseHelper>();
+    final bool isDemoMode = appServices.salon?.status.isDemo ?? false;
 
-    final bool isDemoMode = appServices.salon?.isInDemoMode ?? false;
-    bool isSubscriptionExpired() =>
-        !appServices.isSubscriptionActivated(context: context);
-
-    bool isDemoModeActivated() => appServices.isDemoActionAccessible();
+    bool isFunctionActionAccessible() => appServices.isFunctionAccessible(
+          action: FunctionAction.addReservation,
+          showSheet: true,
+          context: context,
+        );
 
     return Container(
       decoration: kLinearGradientDecoration,
@@ -1106,15 +1107,7 @@ class NewReservationView extends StatelessWidget {
                             isLoading: state.requestStatus.isLoading,
                             onLoadingText: LocaleKeys.saving_changes.tr(),
                             onPressed: () async {
-                              if (isDemoMode &&
-                                  !appServices.isDemoActionAccessible(
-                                    context: context,
-                                    showSheet: true,
-                                    action: DemoAction.addReservation,
-                                  )) {
-                                return;
-                              } else if (!isDemoMode &&
-                                  isSubscriptionExpired()) {
+                              if (!isFunctionActionAccessible()) {
                                 return;
                               }
 
@@ -1629,14 +1622,16 @@ class NewReservationView extends StatelessWidget {
                                                     ),
                                                   )
                                                   .then(
-                                                    (
-                                                      Reservation? value,
-                                                    ) =>
-                                                        value != null
-                                                            ? onReservationCreated
-                                                                ?.call(value)
-                                                            : null,
-                                                  )
+                                                  (
+                                                    Reservation? value,
+                                                  ) {
+                                                    if (value != null) {
+                                                      onReservationCreated
+                                                          ?.call(value);
+                                                      appRouter.maybePop();
+                                                    }
+                                                  },
+                                                )
                                               : context
                                                   .read<NewReservationCubit>()
                                                   .createReservation(
@@ -1658,12 +1653,14 @@ class NewReservationView extends StatelessWidget {
                                                     ),
                                                   )
                                                   .then(
-                                                    (Reservation? value) =>
-                                                        value != null
-                                                            ? onReservationCreated
-                                                                ?.call(value)
-                                                            : null,
-                                                  )
+                                                  (Reservation? value) {
+                                                    if (value != null) {
+                                                      onReservationCreated
+                                                          ?.call(value);
+                                                      appRouter.maybePop();
+                                                    }
+                                                  },
+                                                )
                                           : null;
                                     },
                                   );
@@ -1675,26 +1672,24 @@ class NewReservationView extends StatelessWidget {
                                             context,
                                             reservation,
                                           )
-                                          .then(
-                                            (Reservation? value) =>
-                                                value != null
-                                                    ? onReservationCreated
-                                                        ?.call(value)
-                                                    : null,
-                                          )
+                                          .then((Reservation? value) {
+                                          if (value != null) {
+                                            onReservationCreated?.call(value);
+                                            appRouter.maybePop();
+                                          }
+                                        })
                                       : context
                                           .read<NewReservationCubit>()
                                           .createReservation(
                                             context,
                                             reservation,
                                           )
-                                          .then(
-                                            (Reservation? value) =>
-                                                value != null
-                                                    ? onReservationCreated
-                                                        ?.call(value)
-                                                    : null,
-                                          );
+                                          .then((Reservation? value) {
+                                          if (value != null) {
+                                            onReservationCreated?.call(value);
+                                            appRouter.maybePop();
+                                          }
+                                        });
                                 }
                               }
                             },

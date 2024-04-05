@@ -12,7 +12,7 @@ class SwitchAccountGuard extends AutoRouteGuard {
     final AppServices appServices = GetIt.I<AppServices>();
     final Salon? salon = appServices.salon;
     final AuthSettings? authSettings = appServices.authSettings;
-    final bool isSalonSuspended = salon?.status?.isSuspended ?? false;
+    final bool isSalonSuspended = salon?.status.isSuspended ?? false;
     logger.i('Active user ID: ${authSettings?.activeUserId}');
     logger.i('Active salon ID: ${authSettings?.activeSalonId}');
 

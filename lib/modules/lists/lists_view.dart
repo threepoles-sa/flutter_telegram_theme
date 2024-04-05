@@ -95,10 +95,10 @@ class ListsView extends StatelessWidget {
     final bool isUserSupervisor = user.role.isSupervisor;
     final StackRouter appRouter = context.appRouter;
 
-    bool isDemoModeActivated() => appServices.isDemoActionAccessible(
+    bool isFunctionAccessible() => appServices.isFunctionAccessible(
           context: context,
           showSheet: true,
-          action: DemoAction.other,
+          action: FunctionAction.other,
         );
 
     // Check setup status
@@ -213,7 +213,7 @@ class ListsView extends StatelessWidget {
                   ),
 
                   // Demo mode card
-                  salon.isInDemoMode
+                  salon.status.isDemo
                       ? Container(
                           margin: const EdgeInsets.all(20),
                           padding: const EdgeInsets.all(16),
@@ -699,9 +699,9 @@ class ListsView extends StatelessWidget {
 
                         // 10.2- Switch account
                         getRowItem(
-                          onTap: () => isDemoModeActivated()
-                              ? null
-                              : appRouter.push(const SwitchAccountRoute()),
+                          onTap: () => isFunctionAccessible()
+                              ? appRouter.push(const SwitchAccountRoute())
+                              : null,
                           title: LocaleKeys.switch_account.tr(),
                           textStyle: titleStyle,
                           icon: Icons.swap_horiz_outlined,

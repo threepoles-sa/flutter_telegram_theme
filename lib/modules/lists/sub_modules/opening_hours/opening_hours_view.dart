@@ -61,14 +61,12 @@ class OpeningHoursView extends StatelessWidget {
       (int index) => GlobalKey(),
     );
 
-    final bool isSalonInDemoMode = salon.isInDemoMode;
-    bool isDemoModeActivated() => appServices.isDemoActionAccessible(
-          action: DemoAction.other,
+    final bool isSalonInDemoMode = salon.status.isDemo;
+    bool isFunctionActionAccessible() => appServices.isFunctionAccessible(
+          action: FunctionAction.other,
           showSheet: true,
           context: context,
         );
-    bool isSubscriptionExpired() =>
-        !appServices.isSubscriptionActivated(context: context);
 
     return Container(
       decoration: kLinearGradientDecoration,
@@ -102,9 +100,7 @@ class OpeningHoursView extends StatelessWidget {
                     builder: (BuildContext context, OpeningHoursState state) =>
                         GestureDetector(
                       onTap: () async {
-                        if (isSalonInDemoMode && !isDemoModeActivated()) {
-                          return;
-                        } else if (isSubscriptionExpired()) {
+                        if (!isFunctionActionAccessible()) {
                           return;
                         }
                         Map<String, dynamic>? result;
@@ -342,20 +338,16 @@ class OpeningHoursView extends StatelessWidget {
                                       value:
                                           state.weekDays[weekDayIndex].isOpen,
                                       onChanged: (bool? status) =>
-                                          isSalonInDemoMode && !isDemoModeActivated()
-                                              ? null
-                                              : (!isSalonInDemoMode &&
-                                                      isSubscriptionExpired())
-                                                  ? null
-                                                  : context
-                                                      .read<OpeningHoursCubit>()
-                                                      .changeStatus(
-                                                        weekDayIndex,
-                                                        !state
-                                                            .weekDays[
-                                                                weekDayIndex]
-                                                            .isOpen,
-                                                      ),
+                                          isFunctionActionAccessible()
+                                              ? context
+                                                  .read<OpeningHoursCubit>()
+                                                  .changeStatus(
+                                                    weekDayIndex,
+                                                    !state
+                                                        .weekDays[weekDayIndex]
+                                                        .isOpen,
+                                                  )
+                                              : null,
                                     ),
                                   ),
                               ],
@@ -386,9 +378,7 @@ class OpeningHoursView extends StatelessWidget {
                                             child: GestureDetector(
                                               behavior: HitTestBehavior.opaque,
                                               onTap: () async {
-                                                if (isSalonInDemoMode && !isDemoModeActivated()) {
-                                                  return;
-                                                } else if (isSubscriptionExpired()) {
+                                                if (!isFunctionActionAccessible()) {
                                                   return;
                                                 }
                                                 if (isUserAdmin) {
@@ -431,9 +421,7 @@ class OpeningHoursView extends StatelessWidget {
                                             child: GestureDetector(
                                               behavior: HitTestBehavior.opaque,
                                               onTap: () async {
-                                                if (isSalonInDemoMode && !isDemoModeActivated()) {
-                                                  return;
-                                                } else if (isSubscriptionExpired()) {
+                                                if (!isFunctionActionAccessible()) {
                                                   return;
                                                 }
                                                 if (isUserAdmin) {
@@ -476,20 +464,17 @@ class OpeningHoursView extends StatelessWidget {
                                             GestureDetector(
                                               behavior: HitTestBehavior.opaque,
                                               onTap: () =>
-                                                 isSalonInDemoMode && !isDemoModeActivated()
-                                                      ? null
-                                                      : (!isSalonInDemoMode &&
-                                                              isSubscriptionExpired())
-                                                          ? null
-                                                          : context
-                                                              .read<
-                                                                  OpeningHoursCubit>()
-                                                              .removePeriod(
-                                                                weekDayIndex:
-                                                                    weekDayIndex,
-                                                                periodIndex:
-                                                                    periodIndex,
-                                                              ),
+                                                  isFunctionActionAccessible()
+                                                      ? context
+                                                          .read<
+                                                              OpeningHoursCubit>()
+                                                          .removePeriod(
+                                                            weekDayIndex:
+                                                                weekDayIndex,
+                                                            periodIndex:
+                                                                periodIndex,
+                                                          )
+                                                      : null,
                                               child: const Icon(
                                                 Icons.delete_outlined,
                                                 color: kRedColor,
@@ -506,38 +491,37 @@ class OpeningHoursView extends StatelessWidget {
                               if (isUserAdmin)
                                 GestureDetector(
                                   behavior: HitTestBehavior.opaque,
-                                  onTap: () => isSalonInDemoMode && !isDemoModeActivated()
-                                      ? null
-                                      : (!isSalonInDemoMode &&
-                                              isSubscriptionExpired())
-                                          ? null
-                                          : context
-                                              .read<OpeningHoursCubit>()
-                                              .addPeriod(
-                                                weekDayIndex,
-                                                weekDay.periods.isEmpty
-                                                    ? Period(
-                                                        from: DateTime.now(),
-                                                        to: DateTime.now().add(
-                                                          const Duration(
-                                                              hours: 1),
-                                                        ),
-                                                      )
-                                                    : Period(
-                                                        from: weekDay
-                                                            .periods.last.to
-                                                            .add(
-                                                          const Duration(
-                                                              hours: 1),
-                                                        ),
-                                                        to: weekDay
-                                                            .periods.last.to
-                                                            .add(
-                                                          const Duration(
-                                                              hours: 2),
-                                                        ),
+                                  onTap: () => isFunctionActionAccessible()
+                                      ? context
+                                          .read<OpeningHoursCubit>()
+                                          .addPeriod(
+                                            weekDayIndex,
+                                            weekDay.periods.isEmpty
+                                                ? Period(
+                                                    from: DateTime.now(),
+                                                    to: DateTime.now().add(
+                                                      const Duration(
+                                                        hours: 1,
                                                       ),
-                                              ),
+                                                    ),
+                                                  )
+                                                : Period(
+                                                    from: weekDay
+                                                        .periods.last.to
+                                                        .add(
+                                                      const Duration(
+                                                        hours: 1,
+                                                      ),
+                                                    ),
+                                                    to: weekDay.periods.last.to
+                                                        .add(
+                                                      const Duration(
+                                                        hours: 2,
+                                                      ),
+                                                    ),
+                                                  ),
+                                          )
+                                      : null,
                                   child: RichText(
                                     text: TextSpan(
                                       style: textTheme.titleMedium?.copyWith(
@@ -578,21 +562,20 @@ class OpeningHoursView extends StatelessWidget {
                       isLoading: state.requestStatus.isLoading,
                       text: LocaleKeys.save_changes.tr(),
                       onLoadingText: LocaleKeys.saving_changes.tr(),
-                      onPressed: () async => isSalonInDemoMode && !isDemoModeActivated()
-                          ? null
-                          : (!isSalonInDemoMode && isSubscriptionExpired())
-                              ? null
-                              : context
-                                  .read<OpeningHoursCubit>()
-                                  .submitForm(context: context)
-                                  .then(
-                                    (Either<ApiException?, void> value) =>
-                                        value.fold(
-                                      (ApiException? l) => null,
-                                      (r) => onWeekDaysChanged
-                                          ?.call(state.weekDays),
-                                    ),
-                                  ),
+                      onPressed: () async => isFunctionActionAccessible() &&
+                              !state.requestStatus.isLoading
+                          ? context
+                              .read<OpeningHoursCubit>()
+                              .submitForm(context: context)
+                              .then(
+                                (Either<ApiException?, void> value) =>
+                                    value.fold(
+                                  (ApiException? l) => null,
+                                  (r) =>
+                                      onWeekDaysChanged?.call(state.weekDays),
+                                ),
+                              )
+                          : null,
                     ),
                   ),
                 ),

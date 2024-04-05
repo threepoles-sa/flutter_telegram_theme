@@ -13,7 +13,6 @@ import 'package:salon_template/data/models/product.dart';
 import 'package:salon_template/data/models/purchase.dart';
 import 'package:salon_template/data/models/user.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
-import 'package:salon_template/global.dart';
 import 'package:salon_template/modules/lists/sub_modules/purchases/sub_modules/purchase_details/cubit/purchase_details_cubit.dart';
 import 'package:salon_template/widgets/info_card.dart';
 import 'package:salon_template/widgets/product_card.dart';
@@ -43,9 +42,6 @@ class PurchaseDetailsView extends StatelessWidget {
         EdgeInsets.symmetric(vertical: 8, horizontal: 12);
     const EdgeInsetsGeometry cardPadding = EdgeInsets.symmetric(vertical: 12);
     final String languageCode = context.languageCode;
-
-    bool isSubscriptionExpired() =>
-        !appServices.isSubscriptionActivated(context: context);
 
     return Container(
       decoration: kLinearGradientDecoration,

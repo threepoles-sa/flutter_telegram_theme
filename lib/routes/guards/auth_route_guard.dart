@@ -12,7 +12,7 @@ class AuthRouteGuard extends AutoRouteGuard {
     final AppServices appServices = GetIt.I<AppServices>();
     final Salon? salon = appServices.salon;
     final AuthSettings? authSettings = appServices.authSettings;
-    final bool isSalonSuspended = salon?.status?.isSuspended ?? false;
+    final bool isSalonSuspended = salon?.status.isSuspended ?? false;
 
     if (authSettings?.activeUserId == null &&
         authSettings?.activeSalonId != null &&

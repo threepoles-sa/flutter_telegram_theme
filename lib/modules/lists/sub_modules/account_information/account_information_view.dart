@@ -20,6 +20,7 @@ import 'package:salon_template/data/extensions/color_x.dart';
 import 'package:salon_template/data/extensions/form_validator.dart';
 import 'package:salon_template/data/extensions/string_extension.dart';
 import 'package:salon_template/data/models/app_services.dart';
+import 'package:salon_template/data/models/app_settings_enumerate.dart';
 import 'package:salon_template/data/models/place_geometry.dart';
 import 'package:salon_template/data/models/request_status.dart';
 import 'package:salon_template/data/models/salon.dart';
@@ -81,13 +82,17 @@ class AccountInformationView extends StatelessWidget {
     final GlobalKey<FormState> formKey = GlobalKey<FormState>();
     final AppServices appServices = GetIt.I.get<AppServices>();
 
-    bool isSubscriptionExpired() =>
-        !appServices.isSubscriptionActivated(context: context);
     final SalonRepository salonRepository = SalonRepository(
       apiBaseHelper: apiHelper,
       userId: user.id,
       salonId: salon.id,
     );
+
+    bool isFunctionNotAccessible() => !appServices.isFunctionAccessible(
+          context: context,
+          showSheet: true,
+          action: FunctionAction.other,
+        );
 
     return Container(
       decoration: kLinearGradientDecoration,
@@ -152,9 +157,6 @@ class AccountInformationView extends StatelessWidget {
                                 ) =>
                                     GestureDetector(
                                   onTap: () async {
-                                    if (isSubscriptionExpired()) {
-                                      return;
-                                    }
                                     try {
                                       // Pick a single file
                                       FilePickerResult? result =
@@ -210,7 +212,9 @@ class AccountInformationView extends StatelessWidget {
                                         bottom: 0,
                                         right: 0,
                                         child: Container(
-                                          padding: const EdgeInsets.all(4),
+                                          padding: const EdgeInsets.all(
+                                            4,
+                                          ),
                                           decoration: const BoxDecoration(
                                             color: kPrimaryColor,
                                             shape: BoxShape.circle,
@@ -320,7 +324,9 @@ class AccountInformationView extends StatelessWidget {
                                       if (phoneFocusNode.hasPrimaryFocus) {
                                         context
                                             .read<AccountInformationCubit>()
-                                            .updateCurrentFocusNode('phone');
+                                            .updateCurrentFocusNode(
+                                              'phone',
+                                            );
                                       }
                                     },
                                     labelWidget: Row(
@@ -343,8 +349,12 @@ class AccountInformationView extends StatelessWidget {
                                       ],
                                     ),
                                     prefixWidget: Padding(
-                                      padding:
-                                          const EdgeInsets.fromLTRB(0, 8, 8, 8),
+                                      padding: const EdgeInsets.fromLTRB(
+                                        0,
+                                        8,
+                                        8,
+                                        8,
+                                      ),
                                       child: IntrinsicHeight(
                                         child: Row(
                                           mainAxisSize: MainAxisSize.min,
@@ -399,7 +409,9 @@ class AccountInformationView extends StatelessWidget {
                                     ),
                                     onChanged: (String value) => context
                                         .read<AccountInformationCubit>()
-                                        .validatePhoneNumber('966$value'),
+                                        .validatePhoneNumber(
+                                          '966$value',
+                                        ),
                                     validator: (String? value) =>
                                         FormValidator.phoneNumber(
                                       value,
@@ -435,8 +447,9 @@ class AccountInformationView extends StatelessWidget {
                                     errorTextDirection:
                                         isRtl ? TextDirection.rtl : null,
                                     prefixWidget: const Padding(
-                                      padding:
-                                          EdgeInsetsDirectional.only(end: 12.0),
+                                      padding: EdgeInsetsDirectional.only(
+                                        end: 12.0,
+                                      ),
                                       child: Icon(
                                         Icons.email_outlined,
                                         color: kBlackColor,
@@ -483,7 +496,7 @@ class AccountInformationView extends StatelessWidget {
                                   ) =>
                                       GestureDetector(
                                     onTap: () async {
-                                      if (isSubscriptionExpired()) {
+                                      if (isFunctionNotAccessible()) {
                                         return;
                                       }
 
@@ -500,8 +513,9 @@ class AccountInformationView extends StatelessWidget {
                                         PlacePickerRoute(
                                           initialPosition:
                                               placeGeometry.getLatLng,
-                                          onPlacePicked:
-                                              (Map<String, dynamic> result) {
+                                          onPlacePicked: (
+                                            Map<String, dynamic> result,
+                                          ) {
                                             context
                                                 .read<AccountInformationCubit>()
                                                 .addressChanged(
@@ -872,9 +886,11 @@ class AccountInformationView extends StatelessWidget {
                                     height: state.user.hasPassword ? 300 : 370,
                                     widget: Center(
                                       child: StatefulBuilder(
-                                        builder:
-                                            (BuildContext context, setState) =>
-                                                Column(
+                                        builder: (
+                                          BuildContext context,
+                                          setState,
+                                        ) =>
+                                            Column(
                                           children: <Widget>[
                                             // 7.1- Old password
                                             if (!state.user.hasPassword)
@@ -1302,8 +1318,9 @@ class AccountInformationView extends StatelessWidget {
                                                                   .deleteSalon(),
                                                         ),
                                                       );
-                                                      Navigator.of(context)
-                                                          .maybePop();
+                                                      Navigator.of(
+                                                        context,
+                                                      ).maybePop();
                                                     },
                                                     child: Text(
                                                       LocaleKeys.delete_account
@@ -1311,7 +1328,9 @@ class AccountInformationView extends StatelessWidget {
                                                     ),
                                                   ),
                                                 ),
-                                                const SizedBox(width: 15),
+                                                const SizedBox(
+                                                  width: 15,
+                                                ),
 
                                                 // Close button
                                                 Expanded(
@@ -1319,8 +1338,9 @@ class AccountInformationView extends StatelessWidget {
                                                     style:
                                                         kElevatedOutlinedButtonTheme,
                                                     onPressed: () =>
-                                                        Navigator.of(context)
-                                                            .pop(),
+                                                        Navigator.of(
+                                                      context,
+                                                    ).pop(),
                                                     child: Text(
                                                       LocaleKeys.cancel.tr(),
                                                     ),
@@ -1367,7 +1387,7 @@ class AccountInformationView extends StatelessWidget {
                             isEnabled: state.requestStatus.isReady,
                             onLoadingText: LocaleKeys.saving_changes.tr(),
                             onPressed: () async {
-                              if (isSubscriptionExpired()) {
+                              if (isFunctionNotAccessible()) {
                                 return;
                               }
                               if (formKey.currentState!.validate()) {

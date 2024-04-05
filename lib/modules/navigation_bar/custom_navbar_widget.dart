@@ -59,15 +59,11 @@ class CustomSalonNavBarWidget extends StatelessWidget {
       mainAxisAlignment: MainAxisAlignment.spaceEvenly,
       animationDuration: const Duration(milliseconds: 200),
       onActionItemSelected: () {
-        if (salon.isInDemoMode &&
-            !appServices.isDemoActionAccessible(
-              context: context,
-              showSheet: true,
-              action: DemoAction.addReservation,
-            )) {
-          return null;
-        } else if (!salon.isInDemoMode &&
-            !appServices.isSubscriptionActivated(context: context)) {
+        if (!appServices.isFunctionAccessible(
+          action: FunctionAction.addReservation,
+          showSheet: true,
+          context: context,
+        )) {
           return null;
         }
         _updateIndex(0);

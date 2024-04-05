@@ -203,30 +203,31 @@ class Purchase {
   factory Purchase.fromMap(Map<String, dynamic> map) {
     logger.i('Purchase.fromMap: $map');
     return Purchase(
-        id: map['id'],
-        salonId: map['salonId'],
-        creatorId: map['creatorId'],
-        beneficiariesIds: List<String>.from(map['forWhoId']),
-        sourceInvoiceId: map['sourceInvoiceId'] as String?,
-        products: map['products'] != null
-            ? List<Product>.from(
-                map['products'].map((dynamic x) => Product.fromJson(x)))
-            : <Product>[],
-        supplier:
-            map['supplier'] != null ? Supplier.fromJson(map['supplier']) : null,
-        totalPriceCredit: map['totalPriceCredit'] ?.toDouble() ?? 0,
-        totalPriceCash: map['totalPriceCash'] ?.toDouble() ?? 0,
-        totalPrice: map['totalPrice'] ?.toDouble() ?? 0,
-        actualPrice: map['actualPrice'] ?.toDouble() ?? 0,
-        discount: map['discount'] ?.toDouble() ?? 0,
-        paymentMethod: PaymentMethod.fromString(map['paymentMethod']),
-        createdAt: DateTime.tryParse(map['createdAt']) ?? DateTime.now(),
-        boughtAt: DateTime.tryParse(map['boughtAt']) ?? DateTime.now(),
-        causeCancel: map['causeCancel'] as String?,
-        category: map['category'] as String?,
-        // categoryEn: map['categoryEn'] as String?,
-        status: ElementStatus.fromString(map['status']),
-      );
+      id: map['id'],
+      salonId: map['salonId'],
+      creatorId: map['creatorId'],
+      beneficiariesIds: List<String>.from(map['forWhoId']),
+      sourceInvoiceId: map['sourceInvoiceId'] as String?,
+      products: map['products'] != null
+          ? List<Product>.from(
+              map['products'].map((x) => Product.fromJson(x)),
+            )
+          : <Product>[],
+      supplier:
+          map['supplier'] != null ? Supplier.fromJson(map['supplier']) : null,
+      totalPriceCredit: map['totalPriceCredit']?.toDouble() ?? 0,
+      totalPriceCash: map['totalPriceCash']?.toDouble() ?? 0,
+      totalPrice: map['totalPrice']?.toDouble() ?? 0,
+      actualPrice: map['actualPrice']?.toDouble() ?? 0,
+      discount: map['discount']?.toDouble() ?? 0,
+      paymentMethod: PaymentMethod.fromString(map['paymentMethod']),
+      createdAt: DateTime.tryParse(map['createdAt']) ?? DateTime.now(),
+      boughtAt: DateTime.tryParse(map['boughtAt']) ?? DateTime.now(),
+      causeCancel: map['causeCancel'] as String?,
+      category: map['category'] as String?,
+      // categoryEn: map['categoryEn'] as String?,
+      status: ElementStatus.fromString(map['status']),
+    );
   }
 
 //</editor-fold>

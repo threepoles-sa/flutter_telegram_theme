@@ -71,7 +71,8 @@ final class CacheBase {
   /// Retrieves a list of string from the cache using the specified [key]. Returns an empty list if the key is not found.
   /// [key] is the key to get the list.
   /// Returns a list of string.
-  List<String> getStringList(String key) => _prefs?.getStringList(key) ?? <String>[];
+  List<String> getStringList(String key) =>
+      _prefs?.getStringList(key) ?? <String>[];
 
   /// Clear all key.
   /// Expect quick_login_settings.

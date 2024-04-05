@@ -285,7 +285,8 @@ class NewContractView extends StatelessWidget {
                             specialistId: specialistId,
                           )
                           .then(
-                            (Either<String, List<Contract>> value) => value.fold(
+                            (Either<String, List<Contract>> value) =>
+                                value.fold(
                               (String message) {
                                 context.showErrorSnackBar(message: message);
                               },

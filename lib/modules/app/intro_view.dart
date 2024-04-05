@@ -251,7 +251,7 @@ class _IntroViewState extends State<IntroView> {
         );
 
         // Register the setup helper if the user is a salon owner, and the setup is not completed.
-        if (!(appServices.isDemoActionAccessible() ?? false) &&
+        if ((appServices.isFunctionAccessible()) &&
             (appServices.user?.role.isAdmin ?? false) &&
             (((salon?.specialists.length ?? 1) <= 1) ||
                 (salon?.weekDays.isEmpty ?? true) ||
@@ -285,10 +285,7 @@ class _IntroViewState extends State<IntroView> {
         context.appRouter.replace(
           NavigationBarRoute(
             onInit: () {
-              final bool isDemoModeActivated =
-                  appServices?.isDemoActionAccessible(showSheet: false) ??
-                      false;
-              if (isDemoModeActivated) {
+              if (appServices?.salon?.status.isDemo ?? false) {
                 final TextTheme textTheme = context.textTheme;
 
                 CustomBottomSheet.show(

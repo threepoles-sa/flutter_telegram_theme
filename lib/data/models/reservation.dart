@@ -5,7 +5,6 @@ import 'package:salon_template/data/models/app_settings_enumerate.dart';
 import 'package:salon_template/data/models/client.dart';
 import 'package:salon_template/data/models/service.dart';
 import 'package:salon_template/data/models/services_package.dart';
-import 'package:salon_template/global.dart';
 
 class Reservation extends Equatable {
   /// Unique id of the reservation in the database.
