@@ -21,7 +21,6 @@ Product _$ProductFromJson(Map<String, dynamic> json) {
 /// @nodoc
 mixin _$Product {
   String get name => throw _privateConstructorUsedError;
-  String get description => throw _privateConstructorUsedError;
   double get cost => throw _privateConstructorUsedError;
   double get totalCost => throw _privateConstructorUsedError;
   int get quantity => throw _privateConstructorUsedError;
@@ -39,7 +38,6 @@ abstract class $ProductCopyWith<$Res> {
   @useResult
   $Res call(
       {String name,
-      String description,
       double cost,
       double totalCost,
       int quantity,
@@ -60,7 +58,6 @@ class _$ProductCopyWithImpl<$Res, $Val extends Product>
   @override
   $Res call({
     Object? name = null,
-    Object? description = null,
     Object? cost = null,
     Object? totalCost = null,
     Object? quantity = null,
@@ -70,10 +67,6 @@ class _$ProductCopyWithImpl<$Res, $Val extends Product>
       name: null == name
           ? _value.name
           : name // ignore: cast_nullable_to_non_nullable
-              as String,
-      description: null == description
-          ? _value.description
-          : description // ignore: cast_nullable_to_non_nullable
               as String,
       cost: null == cost
           ? _value.cost
@@ -104,7 +97,6 @@ abstract class _$$ProductImplCopyWith<$Res> implements $ProductCopyWith<$Res> {
   @useResult
   $Res call(
       {String name,
-      String description,
       double cost,
       double totalCost,
       int quantity,
@@ -123,7 +115,6 @@ class __$$ProductImplCopyWithImpl<$Res>
   @override
   $Res call({
     Object? name = null,
-    Object? description = null,
     Object? cost = null,
     Object? totalCost = null,
     Object? quantity = null,
@@ -133,10 +124,6 @@ class __$$ProductImplCopyWithImpl<$Res>
       name: null == name
           ? _value.name
           : name // ignore: cast_nullable_to_non_nullable
-              as String,
-      description: null == description
-          ? _value.description
-          : description // ignore: cast_nullable_to_non_nullable
               as String,
       cost: null == cost
           ? _value.cost
@@ -163,7 +150,6 @@ class __$$ProductImplCopyWithImpl<$Res>
 class _$ProductImpl extends _Product {
   const _$ProductImpl(
       {required this.name,
-      required this.description,
       required this.cost,
       required this.totalCost,
       required this.quantity,
@@ -176,8 +162,6 @@ class _$ProductImpl extends _Product {
   @override
   final String name;
   @override
-  final String description;
-  @override
   final double cost;
   @override
   final double totalCost;
@@ -188,7 +172,7 @@ class _$ProductImpl extends _Product {
 
   @override
   String toString() {
-    return 'Product(name: $name, description: $description, cost: $cost, totalCost: $totalCost, quantity: $quantity, category: $category)';
+    return 'Product(name: $name, cost: $cost, totalCost: $totalCost, quantity: $quantity, category: $category)';
   }
 
   @override
@@ -197,8 +181,6 @@ class _$ProductImpl extends _Product {
         (other.runtimeType == runtimeType &&
             other is _$ProductImpl &&
             (identical(other.name, name) || other.name == name) &&
-            (identical(other.description, description) ||
-                other.description == description) &&
             (identical(other.cost, cost) || other.cost == cost) &&
             (identical(other.totalCost, totalCost) ||
                 other.totalCost == totalCost) &&
@@ -210,8 +192,8 @@ class _$ProductImpl extends _Product {
 
   @JsonKey(ignore: true)
   @override
-  int get hashCode => Object.hash(
-      runtimeType, name, description, cost, totalCost, quantity, category);
+  int get hashCode =>
+      Object.hash(runtimeType, name, cost, totalCost, quantity, category);
 
   @JsonKey(ignore: true)
   @override
@@ -230,7 +212,6 @@ class _$ProductImpl extends _Product {
 abstract class _Product extends Product {
   const factory _Product(
       {required final String name,
-      required final String description,
       required final double cost,
       required final double totalCost,
       required final int quantity,
@@ -241,8 +222,6 @@ abstract class _Product extends Product {
 
   @override
   String get name;
-  @override
-  String get description;
   @override
   double get cost;
   @override

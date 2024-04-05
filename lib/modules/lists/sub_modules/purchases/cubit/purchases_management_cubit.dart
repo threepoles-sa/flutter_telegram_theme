@@ -3,6 +3,7 @@ import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:salon_template/data/cache/app_settings_cache.dart';
 import 'package:salon_template/data/extensions/purchase_invoice_list_x.dart';
+import 'package:salon_template/data/extensions/string_extension.dart';
 import 'package:salon_template/data/models/dummy_data.dart';
 import 'package:salon_template/data/models/filter_data.dart';
 import 'package:salon_template/data/models/purchase.dart';
@@ -36,11 +37,10 @@ class PurchasesManagementCubit extends Cubit<PurchasesManagementState> {
           ),
         );
 
-  Future<bool> updatePurchases({
+  Future<Either<String, void>> updatePurchases({
     PurchaseDataFilter? filterData,
   }) async {
     try {
-      bool result = true;
       List<Purchase> purchases = <Purchase>[];
       List<User> specialists = <User>[];
 
@@ -62,19 +62,21 @@ class PurchasesManagementCubit extends Cubit<PurchasesManagementState> {
             filterData: filterData ?? state.filterData,
           ),
         );
+        return const Right<String, void>(null);
       } else {
+        String? errorMessage;
         await Future.wait(<Future<Object>>[
           _purchasesRepository
               .getPurchases(filterData: filterData ?? state.filterData)
               .then(
                 (Either<ApiException, List<Purchase>> value) => value.fold(
-                  (ApiException error) => result = false,
+                  (ApiException error) => errorMessage = error.message,
                   (List<Purchase> value) => purchases = value,
                 ),
               ),
           _userRepository.getUsers().then(
                 (Either<ApiException, List<User>> value) => value.fold(
-                  (ApiException error) => result = false,
+                  (ApiException error) => errorMessage = error.message,
                   (List<User> value) => specialists = value,
                 ),
               ),
@@ -88,13 +90,15 @@ class PurchasesManagementCubit extends Cubit<PurchasesManagementState> {
             ),
           ),
         );
-      }
 
-      return result;
+        return errorMessage.isBlank
+            ? const Right<String, void>(null)
+            : Left<String, void>(errorMessage ?? '');
+      }
     } catch (e) {
       logger.e('Error in updatePurchases: $e');
       emit(state.copyWith(requestStatus: RequestStatus.failure));
-      return false;
+      return Left<String, void>(e.toString());
     }
   }
 

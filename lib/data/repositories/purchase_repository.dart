@@ -7,6 +7,7 @@ import 'package:salon_template/data/models/purchase.dart';
 import 'package:salon_template/data/models/purchase_category.dart';
 import 'package:salon_template/data/models/purchase_data_filter.dart';
 import 'package:salon_template/data/models/supplier.dart';
+import 'package:salon_template/global.dart';
 
 class PurchasesRepository extends AbstractRepository {
   final String purchasesEndpoint = Endpoints.purchases;
@@ -28,29 +29,31 @@ class PurchasesRepository extends AbstractRepository {
     Purchase newPurchase = purchase;
     try {
       // Create supplier if not exists.
-      if (newPurchase.supplier != null && newPurchase.supplier?.id == null) {
-        final Supplier supplier =
-            await createSupplier(newPurchase.supplier!).then(
-          (Either<ApiException, Supplier> value) => value.fold(
-            (ApiException error) => throw error,
-            (Supplier value) => value,
-          ),
-        );
-        newPurchase = newPurchase.copyWith(supplier: supplier);
-      }
+      // if (newPurchase.supplier != null && newPurchase.supplier?.id == null) {
+      //   final Supplier supplier =
+      //       await createSupplier(newPurchase.supplier!).then(
+      //     (Either<ApiException, Supplier> value) => value.fold(
+      //       (ApiException error) => throw error,
+      //       (Supplier value) => value,
+      //     ),
+      //   );
+      //   newPurchase = newPurchase.copyWith(supplier: supplier);
+      // }
 
       final Map<String, dynamic> response = await apiBaseHelper
           .post(
         endpoint: purchasesEndpoint,
         body: FormData.fromMap(<String, dynamic>{
-          // 'user_id': newPurchase.creatorId,
+          'user_id': newPurchase.creatorId,
           'date': newPurchase.boughtAt.toServerDateFormat,
           'status': 'done',
+          'name': 'purchase',
 
           /// TODO: Check if the parameter is correct.
-          'payment_method': newPurchase.paymentMethod,
+          'payment_method': newPurchase.paymentMethod.name,
           'CardPaymentTotal': newPurchase.totalPriceCredit,
           'CashPaymentTotal': newPurchase.totalPriceCash,
+          'discount_amount': newPurchase.discount,
           'supplier_id': newPurchase.supplier?.id,
           'invoice_type': newPurchase.category,
         }),
@@ -61,9 +64,9 @@ class PurchasesRepository extends AbstractRepository {
           if (value.data != null) {
             await apiBaseHelper
                 .post(
-                  endpoint: purchasesEndpoint,
+                  endpoint: productEndpoint,
                   body: jsonEncode(<String, dynamic>{
-                    'purchase_id': value.data!['id'],
+                    'purchase': value.data!['data']['id'],
                     'product': newPurchase.products
                         .map(
                           (Product product) => <String, dynamic>{
@@ -111,25 +114,33 @@ class PurchasesRepository extends AbstractRepository {
   }) async {
     try {
       final List<Purchase> purchases = <Purchase>[];
-      final Map<String, dynamic> response = await apiBaseHelper.get(
-        purchasesEndpoint,
-        queryParameters: <String, dynamic>{
-          'user_id': userId,
-        },
-      ).then(
-        (Response<Map<String, dynamic>> value) =>
-            value.data ?? <String, dynamic>{},
-      );
+      final Map<String, dynamic> response = await apiBaseHelper
+          .get(
+            purchasesEndpoint,
+          )
+          .then(
+            (Response<Map<String, dynamic>> value) =>
+                value.data ?? <String, dynamic>{},
+          );
+
+      logger.i('type of data: ${(response['data'] as List<dynamic>).length}');
 
       if (response['data'] != null) {
-        for (final Map<String, dynamic> item in response['data']) {
-          purchases.add(Purchase.fromMap(item));
-        }
+        // for (final Map<String, dynamic> item
+        //     in (response['data'] as List<dynamic>)) {
+        //   logger.i('Purchase item: $item');
+        //   purchases.add(Purchase.fromResponse(item));
+        // }
+        (response['data'] as List<dynamic>).toList().forEach((element) {
+          logger.i('Purchase item: $element');
+          purchases.add(Purchase.fromResponse(element));});
       }
       return Right<ApiException, List<Purchase>>(purchases);
     } on ApiException catch (error) {
+      logger.e('Error: $error');
       return Left<ApiException, List<Purchase>>(error);
     } catch (error) {
+      logger.e('Error: $error');
       return Left<ApiException, List<Purchase>>(
         UnknownException(message: error.toString(), url: purchasesEndpoint),
       );

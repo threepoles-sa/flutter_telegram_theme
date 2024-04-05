@@ -1302,15 +1302,20 @@ class PurchasesManagementView extends StatelessWidget {
                             scrollBehaviorBuilder: (ScrollPhysics? physics) =>
                                 BouncingScrollBehavior(),
                             scrollController: scrollController,
-                            onRefresh: () async {
-                              final bool isSuccess = await context
-                                  .read<PurchasesManagementCubit>()
-                                  .updatePurchases();
-
-                              return isSuccess
-                                  ? IndicatorResult.success
-                                  : IndicatorResult.fail;
-                            },
+                            onRefresh: () async => await context
+                                .read<PurchasesManagementCubit>()
+                                .updatePurchases()
+                                .then(
+                                  (value) => value.fold(
+                                    (message) {
+                                      context.showErrorSnackBar(
+                                        message: message,
+                                      );
+                                      return IndicatorResult.fail;
+                                    },
+                                    (r) => IndicatorResult.success,
+                                  ),
+                                ),
                             header: ClassicHeader(
                               position: IndicatorPosition.locator,
                               showMessage: false,

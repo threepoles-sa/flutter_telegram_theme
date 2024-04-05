@@ -117,9 +117,9 @@ class __$$SupplierImplCopyWithImpl<$Res>
 
 /// @nodoc
 @JsonSerializable()
-class _$SupplierImpl implements _Supplier {
-  const _$SupplierImpl(
-      {required this.name, required this.phoneNumber, this.id});
+class _$SupplierImpl extends _Supplier {
+  const _$SupplierImpl({required this.name, required this.phoneNumber, this.id})
+      : super._();
 
   factory _$SupplierImpl.fromJson(Map<String, dynamic> json) =>
       _$$SupplierImplFromJson(json);
@@ -165,11 +165,12 @@ class _$SupplierImpl implements _Supplier {
   }
 }
 
-abstract class _Supplier implements Supplier {
+abstract class _Supplier extends Supplier {
   const factory _Supplier(
       {required final String name,
       required final String phoneNumber,
       final String? id}) = _$SupplierImpl;
+  const _Supplier._() : super._();
 
   factory _Supplier.fromJson(Map<String, dynamic> json) =
       _$SupplierImpl.fromJson;

@@ -169,7 +169,6 @@ class NewPurchaseView extends StatelessWidget {
                           quantity: quantity ?? 0,
                           totalCost: (price ?? 0) * (quantity ?? 0),
                           category: selectedCategory,
-                          description: '',
                         ),
                   )
               : context.read<NewPurchaseCubit>().updateProduct(
@@ -187,7 +186,6 @@ class NewPurchaseView extends StatelessWidget {
                           quantity: quantity ?? 0,
                           totalCost: (price ?? 0) * (quantity ?? 0),
                           category: selectedCategory,
-                          description: '',
                         ),
                   );
           Navigator.pop(context);

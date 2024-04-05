@@ -6,7 +6,8 @@ import 'package:salon_template/global.dart';
 
 class Purchase {
   final String? id;
-  final String salonId;
+
+  // final String salonId;
   final String creatorId;
   final List<String> beneficiariesIds;
   final String? sourceInvoiceId;
@@ -42,7 +43,7 @@ class Purchase {
 
 //<editor-fold desc="Data Methods">
   const Purchase({
-    required this.salonId,
+    // required this.salonId,
     required this.creatorId,
     // required this.isCreatorSpecialist,
     // required this.isForSpecialist,
@@ -75,7 +76,7 @@ class Purchase {
       (other is Purchase &&
           runtimeType == other.runtimeType &&
           id == other.id &&
-          salonId == other.salonId &&
+          // salonId == other.salonId &&
           creatorId == other.creatorId &&
           // isCreatorSpecialist == other.isCreatorSpecialist &&
           // isForSpecialist == other.isForSpecialist &&
@@ -154,7 +155,7 @@ class Purchase {
   }) =>
       Purchase(
         id: id ?? this.id,
-        salonId: salonId ?? this.salonId,
+        // salonId: salonId ?? this.salonId,
         creatorId: creatorId ?? this.creatorId,
         // isCreatorSpecialist: isCreatorSpecialist ?? this.isCreatorSpecialist,
         // isForSpecialist: isForSpecialist ?? this.isForSpecialist,
@@ -204,7 +205,7 @@ class Purchase {
     logger.i('Purchase.fromMap: $map');
     return Purchase(
       id: map['id'],
-      salonId: map['salonId'],
+      // salonId: map['salonId'],
       creatorId: map['creatorId'],
       beneficiariesIds: List<String>.from(map['forWhoId']),
       sourceInvoiceId: map['sourceInvoiceId'] as String?,
@@ -227,6 +228,57 @@ class Purchase {
       category: map['category'] as String?,
       // categoryEn: map['categoryEn'] as String?,
       status: ElementStatus.fromString(map['status']),
+    );
+  }
+
+  factory Purchase.fromResponse(Map<String, dynamic> map) {
+    final Map<String, dynamic> purchaseAttributes = map['attributes'];
+
+    return Purchase(
+      id: map['id'],
+      creatorId: purchaseAttributes['creator_id'] ?? '',
+      beneficiariesIds:
+          List<String>.from(purchaseAttributes['for_who_id'] ?? []),
+      sourceInvoiceId: purchaseAttributes['source_invoice_id'] ?? '',
+      products: List<Product>.from(
+          purchaseAttributes['products'].map((x) => Product.fromResponse(x))),
+      supplier: purchaseAttributes['supplier'] == null
+          ? null
+          : Supplier.fromResponse(purchaseAttributes['supplier']),
+      // totalPriceCredit: purchaseAttributes['total_price_credit'],
+      // totalPriceCash: purchaseAttributes['total_price_cash'],
+      // totalPrice: purchaseAttributes['total_price'],
+      // actualPrice: purchaseAttributes['actual_price'],
+      // discount: purchaseAttributes['discount'],
+      totalPriceCredit: double.tryParse(
+            purchaseAttributes['CardPaymentTotal']?.toString() ?? '0.0',
+          ) ??
+          0.0,
+      totalPriceCash: double.tryParse(
+            purchaseAttributes['CashPaymentTotal']?.toString() ?? '0.0',
+          ) ??
+          0.0,
+      totalPrice: double.tryParse(
+            purchaseAttributes['amount']?.toString() ?? '0.0',
+          ) ??
+          0.0,
+      actualPrice: double.tryParse(
+            purchaseAttributes['total']?.toString() ?? '0.0',
+          ) ??
+          0.0,
+      discount: double.tryParse(
+            purchaseAttributes['discount_amount']?.toString() ?? '0.0',
+          ) ??
+          0.0,
+      paymentMethod:
+          PaymentMethod.fromString(purchaseAttributes['payment_method']??'cash'),
+      createdAt:
+          DateTime.tryParse(purchaseAttributes['createdAt']) ?? DateTime.now(),
+      boughtAt:
+          DateTime.tryParse(purchaseAttributes['updatedAt']) ?? DateTime.now(),
+      causeCancel: purchaseAttributes['cause_cancel'],
+      category: purchaseAttributes['category'],
+      status: ElementStatus.fromString(purchaseAttributes['status']),
     );
   }
 

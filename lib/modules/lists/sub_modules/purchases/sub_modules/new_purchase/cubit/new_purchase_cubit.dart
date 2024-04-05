@@ -5,6 +5,7 @@ import 'package:get_it/get_it.dart';
 import 'package:salon_template/data/extensions/products_list.dart';
 import 'package:salon_template/data/extensions/user_list.dart';
 import 'package:salon_template/data/models/app_services.dart';
+import 'package:salon_template/data/models/app_settings_enumerate.dart';
 import 'package:salon_template/data/models/dummy_data.dart';
 import 'package:salon_template/data/models/filter_data.dart';
 import 'package:salon_template/data/models/product.dart';
@@ -169,7 +170,6 @@ class NewPurchaseCubit extends Cubit<NewPurchaseState> {
     emit(state.copyWith(requestStatus: RequestStatus.loading));
     final Purchase newPurchase = Purchase(
       creatorId: userId,
-      salonId: salonId,
       boughtAt: state.purchasedDate ?? DateTime.now(),
       createdAt: DateTime.now(),
       supplier: state.selectedSupplier,
@@ -183,6 +183,7 @@ class NewPurchaseCubit extends Cubit<NewPurchaseState> {
       actualPrice: state.cost,
       beneficiariesIds: state.beneficiaries.ids,
       category: state.purchaseCategory ?? '',
+      status: ElementStatus.completed,
     );
 
     if (isDemoMode) {
