@@ -753,7 +753,7 @@ class AccountInformationView extends StatelessWidget {
                                     BuildContext context,
                                     AccountInformationState state,
                                   ) {
-                                    final String commercialRegisterName =
+                                    final String? commercialRegisterName =
                                         state.commercialRegister ??
                                             state.salon?.commercialRegisterUrl
                                                 ?.getFileNameFromUrl;
@@ -812,7 +812,7 @@ class AccountInformationView extends StatelessWidget {
 
                                         // Open file from url
                                         suffixWidget:
-                                            commercialRegisterName.isNotEmpty
+                                            commercialRegisterName.isNotBlank
                                                 ? GestureDetector(
                                                     onTap: () async {
                                                       if (state

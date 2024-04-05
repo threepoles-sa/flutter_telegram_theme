@@ -41,7 +41,8 @@ class AppSettingsView extends StatelessWidget {
     final AppServices appServices = GetIt.I.get<AppServices>();
     final UserPreferences userPreferences = appServices.userPreferences;
     final AppSettings appSettings = appServices.appSettings;
-    final SalonSettings salonSettings = appServices.salonSettings!;
+    final SalonSettings salonSettings =
+        appServices.salonSettings ?? const SalonSettings();
     final AuthSettings? authSettings = appServices.authSettings;
     final Salon salon = appServices.salon!;
     final User user = appServices.user!;
@@ -63,6 +64,12 @@ class AppSettingsView extends StatelessWidget {
         color: kWhiteColor200,
       ),
     );
+
+    bool isFunctionActionAccessible() => appServices.isFunctionAccessible(
+          action: FunctionAction.other,
+          showSheet: true,
+          context: context,
+        );
 
     Widget getSettingItem({
       required Widget trailing,
@@ -643,9 +650,11 @@ class AppSettingsView extends StatelessWidget {
                     alignment: Alignment.bottomCenter,
                     isLoading: state.requestStatus.isLoading,
                     onLoadingText: LocaleKeys.saving_changes.tr(),
-                    onPressed: () async => context
-                        .read<AppSettingsCubit>()
-                        .submit(context: context),
+                    onPressed: () async => isFunctionActionAccessible()
+                        ? context
+                            .read<AppSettingsCubit>()
+                            .submit(context: context)
+                        : null,
                   ),
                 ),
               ),

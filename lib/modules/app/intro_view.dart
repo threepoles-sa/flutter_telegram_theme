@@ -218,6 +218,7 @@ class _IntroViewState extends State<IntroView> {
                       logger.e(
                         'Error occurred while loading salon settings: ${l.message}',
                       );
+                      salonSettings = const SalonSettings();
                       return false;
                     },
                     (SalonSettings r) {
