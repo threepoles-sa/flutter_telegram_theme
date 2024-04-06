@@ -103,6 +103,7 @@ abstract class _$AppRouter extends RootStackRouter {
         routeData: routeData,
         child: NewIncentiveView(
           specialistId: args.specialistId,
+          onIncentiveAdded: args.onIncentiveAdded,
           key: args.key,
         ),
       );
@@ -627,12 +628,14 @@ class NewContractRouteArgs {
 class NewIncentiveRoute extends PageRouteInfo<NewIncentiveRouteArgs> {
   NewIncentiveRoute({
     required String specialistId,
+    dynamic Function(Incentive)? onIncentiveAdded,
     Key? key,
     List<PageRouteInfo>? children,
   }) : super(
           NewIncentiveRoute.name,
           args: NewIncentiveRouteArgs(
             specialistId: specialistId,
+            onIncentiveAdded: onIncentiveAdded,
             key: key,
           ),
           initialChildren: children,
@@ -647,16 +650,19 @@ class NewIncentiveRoute extends PageRouteInfo<NewIncentiveRouteArgs> {
 class NewIncentiveRouteArgs {
   const NewIncentiveRouteArgs({
     required this.specialistId,
+    this.onIncentiveAdded,
     this.key,
   });
 
   final String specialistId;
 
+  final dynamic Function(Incentive)? onIncentiveAdded;
+
   final Key? key;
 
   @override
   String toString() {
-    return 'NewIncentiveRouteArgs{specialistId: $specialistId, key: $key}';
+    return 'NewIncentiveRouteArgs{specialistId: $specialistId, onIncentiveAdded: $onIncentiveAdded, key: $key}';
   }
 }
 

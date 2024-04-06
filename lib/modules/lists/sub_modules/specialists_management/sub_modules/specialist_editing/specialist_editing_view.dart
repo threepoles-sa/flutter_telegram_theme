@@ -667,15 +667,12 @@ class SpecialistEditingView extends StatelessWidget {
                                     image: pickedImage,
                                     specialist: specialist!.copyWith(
                                       name: nameController.text,
-                                      phoneNumber: '0${phoneController.text}',
+                                      phoneNumber: '+966${phoneController.text}',
                                       aveTime: int.tryParse(
                                             serviceTimeController.text,
                                           ) ??
                                           0,
                                       nationality: state.national,
-                                      role: state.isSupervisor
-                                          ? UserRole.supervisor
-                                          : UserRole.specialist,
                                       email: emailController.text,
                                     ),
                                   )

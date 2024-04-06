@@ -285,21 +285,23 @@ class UserRepository extends AbstractRepository {
   ///
   Future<Either<ApiException, User>> updateUser({
     required String userId,
+    required String phoneNumber,
     String? name,
-    String? phoneNumber,
     String? email,
     bool? isActive,
     int? aveTime,
     MultipartFile? userImage,
   }) async {
+    // logger all the data
+    logger.i('userId: $userId\nphoneNumber: $phoneNumber\nname: $name\nemail: $email\nisActive: $isActive\naveTime: $aveTime\nuserImage: $userImage');
     try {
       final Map<String, dynamic> response = await apiBaseHelper
           .put(
             endpoint: '$usersEndpoint/$userId',
             queryParameters: <String, dynamic>{'_method': 'PUT'},
             body: FormData.fromMap(<String, dynamic>{
+              'phone': phoneNumber,
               if (name != null) 'name': name,
-              if (phoneNumber != null) 'phone': phoneNumber,
               if (email != null) 'email': email,
               if (isActive != null) 'status': isActive ? 'active' : 'inactive',
               if (aveTime != null) 'avgTime': aveTime,

@@ -79,6 +79,7 @@ class SpecialistsManagementCubit extends Cubit<SpecialistsManagementState> {
           .updateUser(
             userId: specialists[index].id ?? '',
             isActive: isActive,
+            phoneNumber: specialists[index].phoneNumber ?? '',
           )
           .then(
             (Either<ApiException, void> value) => value.fold(

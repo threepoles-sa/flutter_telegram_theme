@@ -1,4 +1,5 @@
 import 'package:auto_route/annotations.dart';
+import 'package:dartz/dartz.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -10,21 +11,26 @@ import 'package:salon_template/data/base/api_base.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/extensions/date_time_x.dart';
 import 'package:salon_template/data/models/app_services.dart';
+import 'package:salon_template/data/models/incentive.dart';
 import 'package:salon_template/data/models/user.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
+import 'package:salon_template/helper/custom_snack_bar.dart';
 import 'package:salon_template/helper/datetime_helper.dart';
 import 'package:salon_template/modules/lists/sub_modules/specialists_management/sub_modules/new_incentive/cubit/new_incentive_cubit.dart';
 import 'package:salon_template/widgets/borderless_test_field/borderless_text_field.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
 import 'package:salon_template/widgets/small_specialist_card.dart';
+import 'package:shimmer/shimmer.dart';
 
 @RoutePage()
 class NewIncentiveView extends StatelessWidget {
   final String specialistId;
+  final Function(Incentive)? onIncentiveAdded;
 
   const NewIncentiveView({
     required this.specialistId,
+    this.onIncentiveAdded,
     super.key,
   });
 
@@ -47,54 +53,6 @@ class NewIncentiveView extends StatelessWidget {
       fontSize: 16,
     );
 
-    final List<User> allSpecialists = <User>[
-      const User(
-        id: '1',
-        name: 'Ahmed',
-        phoneNumber: '966123456789',
-        email: 'ahmed@gmail.com',
-        nationality: 'EG',
-      ),
-      const User(
-        id: '2',
-        name: 'Mohammed',
-        phoneNumber: '966123456789',
-        nationality: 'SA',
-        isActivated: false,
-      ),
-      const User(
-        id: '3',
-        name: 'Ali',
-        phoneNumber: '966123456789',
-        nationality: 'JA',
-      ),
-      const User(
-        id: '4',
-        name: 'Khalid',
-        phoneNumber: '966123456789',
-      ),
-      const User(
-        id: '5',
-        name: 'Abdullah',
-        phoneNumber: '966123456789',
-      ),
-      const User(
-        id: '6',
-        name: 'Nasser',
-        phoneNumber: '966123456789',
-      ),
-    ];
-
-    // Resort [allSpecialists] list by put [specialistId] at the first index
-    allSpecialists.sort((User a, User b) {
-      if (a.id == specialistId) {
-        return -1;
-      } else if (b.id == specialistId) {
-        return 1;
-      } else {
-        return 0;
-      }
-    });
 
     Future<void> onExchangeDateTap({
       required BuildContext context,
@@ -118,14 +76,24 @@ class NewIncentiveView extends StatelessWidget {
           title: Text(LocaleKeys.new_incentive.tr()),
         ),
         body: BlocProvider<NewIncentiveCubit>(
-          create: (BuildContext context) => NewIncentiveCubit(
-            UserRepository(
-              userId: appServices.user!.id,
-              salonId: appServices.salon!.id,
-              apiBaseHelper: GetIt.I<ApiBaseHelper>(),
-            ),
-            specialistId: specialistId,
-          ),
+          create: (BuildContext context) {
+            final NewIncentiveCubit cubit = NewIncentiveCubit(
+              UserRepository(
+                userId: appServices.user!.id,
+                salonId: appServices.salon!.id,
+                apiBaseHelper: GetIt.I<ApiBaseHelper>(),
+              ),
+              specialistId: specialistId,
+            );
+
+            cubit.onInit(initialSpecialistId: specialistId).then(
+                  (Either<String, void> value) => value.fold(
+                    (String l) => CustomSnackBar.error(context, message: l),
+                    (r) => null,
+                  ),
+                );
+            return cubit;
+          },
           child: Column(
             mainAxisAlignment: MainAxisAlignment.start,
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -165,7 +133,8 @@ class NewIncentiveView extends StatelessWidget {
                           NewIncentiveState current,
                         ) =>
                             previous.selectedSpecialistId !=
-                            current.selectedSpecialistId,
+                                current.selectedSpecialistId ||
+                            previous.allSpecialists != current.allSpecialists,
                         builder: (
                           BuildContext context,
                           NewIncentiveState state,
@@ -175,20 +144,91 @@ class NewIncentiveView extends StatelessWidget {
                           padding: const EdgeInsets.symmetric(
                             horizontal: 18,
                           ),
-                          children: <Widget>[
-                            for (User specialist in allSpecialists)
-                              SmallSpecialistCard(
-                                specialist: specialist,
-                                isSelected: state.selectedSpecialistId.contains(
-                                  specialist.id ?? '0',
-                                ),
-                                onTap: () => context
-                                    .read<NewIncentiveCubit>()
-                                    .onSpecialistSelected(
-                                      specialist.id ?? '0',
+                          children: state.moduleStatus.isLoading
+                              ? List<Widget>.generate(
+                                  6,
+                                  (int index) => Container(
+                                    width: 100,
+                                    height: 110,
+                                    margin: const EdgeInsets.all(8),
+                                    padding: const EdgeInsets.all(16),
+                                    decoration: const ShapeDecoration(
+                                      shape: RoundedRectangleBorder(
+                                        side: BorderSide(
+                                          width: 1,
+                                          color: kWhiteColor200,
+                                        ),
+                                        borderRadius: kDefaultRadius,
+                                      ),
                                     ),
-                              ),
-                          ],
+                                    child: Column(
+                                      mainAxisSize: MainAxisSize.max,
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.center,
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.center,
+                                      children: <Widget>[
+                                        // Image & country flag
+                                        Shimmer.fromColors(
+                                          baseColor: kBlackColor,
+                                          highlightColor: Colors.white,
+                                          child: Container(
+                                            width: 40,
+                                            height: 40,
+                                            decoration: BoxDecoration(
+                                              shape: BoxShape.circle,
+                                              color: Colors.black.withOpacity(
+                                                0.04,
+                                              ),
+                                            ),
+                                          ),
+                                        ),
+
+                                        // Name
+                                        Flexible(
+                                          child: Padding(
+                                            padding: const EdgeInsets.only(top: 6),
+                                            child: Shimmer.fromColors(
+                                              baseColor: kBlackColor,
+                                              highlightColor: Colors.white,
+                                              child: Container(
+                                                width: 80,
+                                                height: 16,
+                                                decoration: BoxDecoration(
+                                                  color: Colors.black.withOpacity(
+                                                    0.04,
+                                                  ),
+                                                  borderRadius:
+                                                      const BorderRadius.all(
+                                                    Radius.circular(
+                                                      6,
+                                                    ),
+                                                  ),
+                                                ),
+                                              ),
+                                            ),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ).toList()
+                              : state.allSpecialists
+                                  .map(
+                                    (User specialist) => SmallSpecialistCard(
+                                      specialist: specialist,
+                                      isSelected:
+                                          state.selectedSpecialistId.contains(
+                                        specialist.id ?? '0',
+                                      ),
+                                      onTap: () => context
+                                          .read<NewIncentiveCubit>()
+                                          .onSpecialistSelected(
+                                            specialist.id ?? '0',
+                                          ),
+                                    ),
+                                  )
+                                  .toList(),
                         ),
                       ),
                     ),

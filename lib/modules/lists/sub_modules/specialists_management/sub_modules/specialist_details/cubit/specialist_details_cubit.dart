@@ -96,29 +96,6 @@ class SpecialistDetailsCubit extends Cubit<SpecialistDetailsState> {
     }
   }
 
-  /// Update user data
-  /// [user] is the user to be updated
-  ///
-  /// Returns [Either<String, void>]
-  ///  - [String] if an error occurred
-  ///  - [void] if the user was updated successfully
-  Future<Either<String, void>> updateUser(User user) async {
-    try {
-      return await _userRepository
-          .updateUser(
-            userId: user.id ?? '',
-          )
-          .then(
-            (Either<ApiException, void> value) => value.fold(
-              (ApiException l) => Left<String, void>(l.message),
-              (r) => Right<String, void>(r),
-            ),
-          );
-    } catch (e) {
-      return Left<String, void>(LocaleKeys.error_happend.tr());
-    }
-  }
-
   Future<void> getContracts() async {
     emit(state.copyWith(requestStatus: RequestStatus.loading));
     try {

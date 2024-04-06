@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:salon_template/data/extensions/list_extension.dart';
 import 'package:salon_template/data/models/incentive.dart';
 import 'package:salon_template/data/models/request_status.dart';
+import 'package:salon_template/data/models/user.dart';
 import 'package:salon_template/data/repositories/error_handler/api_exceptions.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 
@@ -17,9 +18,47 @@ class NewIncentiveCubit extends Cubit<NewIncentiveState> {
     required String specialistId,
   }) : super(
           NewIncentiveState(
+            moduleStatus: RequestStatus.loading,
             selectedSpecialistId: <String>[specialistId],
           ),
         );
+
+  /// This method is called when the cubit is initialized.
+  /// It is used to retrieve users from the repository.
+  ///
+  /// return:
+  /// - String: Error message if the operation fails.
+  /// - void: If the operation is successful.
+  Future<Either<String, void>> onInit({String? initialSpecialistId}) async {
+    try {
+      return await _userRepository.getUsers(onlySpecialists: true).then(
+            (Either<ApiException, List<User>> value) =>
+                value.fold((ApiException e) {
+              emit(state.copyWith(requestStatus: RequestStatus.failure));
+              return Left<String, void>(e.message);
+            }, (List<User> allSpecialists) {
+              allSpecialists.sort(
+                (User a, User b) => a.id == initialSpecialistId
+                    ? -1
+                    : b.id == initialSpecialistId
+                        ? 1
+                        : 0,
+              );
+
+              emit(
+                state.copyWith(
+                  allSpecialists: allSpecialists,
+                  moduleStatus: RequestStatus.success,
+                ),
+              );
+
+              return const Right<String, void>(null);
+            }),
+          );
+    } catch (e) {
+      return Left<String, void>(e.toString());
+    }
+  }
 
   void onSpecialistSelected(String specialistId) {
     final List<String> selectedSpecialistId =

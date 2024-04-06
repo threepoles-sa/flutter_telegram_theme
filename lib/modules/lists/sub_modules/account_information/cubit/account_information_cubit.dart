@@ -203,8 +203,7 @@ class AccountInformationCubit extends Cubit<AccountInformationState> {
   Future<void> updateUser({
     required BuildContext context,
     required String userId,
-    String? name,
-    String? phoneNumber,
+    required String phoneNumber, String? name,
     String? email,
     String? password,
     PlaceGeometry? placeGeometry,

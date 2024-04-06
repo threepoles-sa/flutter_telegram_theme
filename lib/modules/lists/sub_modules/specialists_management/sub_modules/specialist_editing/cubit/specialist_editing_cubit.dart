@@ -143,26 +143,59 @@ class SpecialistEditingCubit extends Cubit<SpecialistEditingState> {
     PlatformFile? image,
   }) async {
     try {
-      return await _userRepository
-          .updateUser(
-            userId: specialist.id ?? '',
-          )
-          .then(
-            (Either<ApiException, User> value) => value.fold(
-              (ApiException l) {
-                emit(state.copyWith(requestStatus: RequestStatus.failure));
-                return Left<ApiException, User>(l);
-              },
-              (User user) async {
-                emit(
-                  state.copyWith(
-                    requestStatus: RequestStatus.success,
-                    specialist: user,
-                  ),
-                );
-                return Right<ApiException, User>(user);
-              },
+      emit(state.copyWith(requestStatus: RequestStatus.loading));
+      Either<ApiException, User>? result;
+
+      await Future.wait(<Future<Object?>>[
+        _userRepository
+            .updateUser(
+              userId: specialist.id ?? '',
+              phoneNumber: specialist.phoneNumber ?? '',
+              email: specialist.email,
+              aveTime: specialist.aveTime,
+              isActive: specialist.isActivated,
+              name: specialist.name,
+              userImage: await image?.createMultipartFile(),
+            )
+            .then(
+              (Either<ApiException, User> value) => value.fold(
+                (ApiException l) {
+                  emit(state.copyWith(requestStatus: RequestStatus.failure));
+                  result = Left<ApiException, User>(l);
+                  return null;
+                },
+                (User user) async {
+                  emit(
+                    state.copyWith(
+                      requestStatus: RequestStatus.success,
+                      specialist: user,
+                    ),
+                  );
+                  result = Right<ApiException, User>(user);
+                  return null;
+                },
+              ),
             ),
+
+        // Upgrade or downgrade the role, if is it changed
+        if (state.isSupervisor != specialist.role.isSupervisor)
+          _userRepository.changeRole(
+            userId: specialist.id ?? '',
+            isUpgrade: state.isSupervisor,
+          ),
+      ]).then(
+        (value) => result?.fold(
+          (l) => emit(
+            state.copyWith(requestStatus: RequestStatus.failure),
+          ),
+          (r) => emit(
+            state.copyWith(requestStatus: RequestStatus.success),
+          ),
+        ),
+      );
+      return result ??
+          Left<ApiException, User>(
+            UnknownException(message: LocaleKeys.error_happend.tr()),
           );
     } catch (e) {
       emit(state.copyWith(requestStatus: RequestStatus.failure));

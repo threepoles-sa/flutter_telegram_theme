@@ -199,8 +199,8 @@ class SpecialistDetailsView extends StatelessWidget {
                                         if (!isFunctionActionAccessible()) {
                                           return;
                                         }
-                                        final User? updatedSpecialist =
-                                            await context.appRouter.push<User?>(
+
+                                        await appRouter.push(
                                           SpecialistEditingRoute(
                                             specialist: context
                                                 .read<SpecialistDetailsCubit>()
@@ -337,96 +337,107 @@ class SpecialistDetailsView extends StatelessWidget {
                             kVerticalSpace,
 
                             // Contract info
-                            InfoCard(
-                              title: Row(
-                                mainAxisAlignment:
-                                    MainAxisAlignment.spaceBetween,
-                                children: <Widget>[
-                                  Text(
-                                    LocaleKeys.contract_details.tr(),
-                                    style: infoTitleStyle,
-                                  ),
+                            BlocBuilder<SpecialistDetailsCubit,
+                                SpecialistDetailsState>(
+                              buildWhen: (
+                                SpecialistDetailsState previous,
+                                SpecialistDetailsState current,
+                              ) =>
+                                  previous.contracts != current.contracts,
+                              builder: (
+                                BuildContext context,
+                                SpecialistDetailsState state,
+                              ) {
+                                final List<Contract> latestContracts =
+                                    state.contracts.getActive();
+                                final Contract? latestSalaryContract =
+                                    latestContracts.salaryContract;
+                                final Contract? latestPercentageContract =
+                                    latestContracts.percentageContract;
 
-                                  // Edit contract button
-                                  GestureDetector(
-                                    behavior: HitTestBehavior.opaque,
-                                    onTap: () async {
-                                      if (!isFunctionActionAccessible()) {
-                                        return;
-                                      }
-                                      await context.appRouter.push<Contract?>(
-                                        NewContractRoute(
-                                          specialistId: specialist.id ?? '',
+                                final bool showSalary =
+                                    latestSalaryContract != null;
+                                final bool showPercentage =
+                                    latestPercentageContract != null;
 
-                                          // Only active contracts
-                                          contractList: context
-                                              .read<SpecialistDetailsCubit>()
-                                              .state
-                                              .contracts
-                                              .getActive(),
+                                return InfoCard(
+                                  title: Row(
+                                    mainAxisAlignment:
+                                        MainAxisAlignment.spaceBetween,
+                                    children: <Widget>[
+                                      Text(
+                                        LocaleKeys.contract_details.tr(),
+                                        style: infoTitleStyle,
+                                      ),
 
-                                          onContractAdded: (Contract contract) {
-                                            context
-                                                .read<SpecialistDetailsCubit>()
-                                                .addContract(contract);
-                                            context.showSuccessSnackBar(
-                                              message: LocaleKeys
-                                                  .updated_successfully
-                                                  .tr(),
-                                            );
-                                          },
-                                        ),
-                                      );
-                                    },
-                                    child: Row(
-                                      children: <Widget>[
-                                        const Icon(
-                                          Icons.edit_outlined,
-                                          color: kDarkWhiteColor400,
-                                        ),
-                                        Padding(
-                                          padding:
-                                              const EdgeInsetsDirectional.only(
-                                            start: 6,
-                                          ),
-                                          child: Text(
-                                            LocaleKeys.edit.tr(),
-                                            style:
-                                                textTheme.bodyLarge?.copyWith(
-                                              color: kDarkWhiteColor400,
+                                      // Edit contract button
+                                      latestContracts.isEmpty
+                                          ? kEmptyWidget
+                                          : GestureDetector(
+                                              behavior: HitTestBehavior.opaque,
+                                              onTap: () async {
+                                                if (!isFunctionActionAccessible()) {
+                                                  return;
+                                                }
+                                                await appRouter.push<Contract?>(
+                                                  NewContractRoute(
+                                                    specialistId:
+                                                        specialist.id ?? '',
+
+                                                    // Only active contracts
+                                                    contractList: context
+                                                        .read<
+                                                            SpecialistDetailsCubit>()
+                                                        .state
+                                                        .contracts
+                                                        .getActive(),
+
+                                                    onContractAdded:
+                                                        (Contract contract) {
+                                                      context
+                                                          .read<
+                                                              SpecialistDetailsCubit>()
+                                                          .addContract(
+                                                            contract,
+                                                          );
+                                                      context
+                                                          .showSuccessSnackBar(
+                                                        message: LocaleKeys
+                                                            .updated_successfully
+                                                            .tr(),
+                                                      );
+                                                    },
+                                                  ),
+                                                );
+                                              },
+                                              child: Row(
+                                                children: <Widget>[
+                                                  const Icon(
+                                                    Icons.edit_outlined,
+                                                    color: kDarkWhiteColor400,
+                                                  ),
+                                                  Padding(
+                                                    padding:
+                                                        const EdgeInsetsDirectional
+                                                            .only(
+                                                      start: 6,
+                                                    ),
+                                                    child: Text(
+                                                      LocaleKeys.edit.tr(),
+                                                      style: textTheme.bodyLarge
+                                                          ?.copyWith(
+                                                        color:
+                                                            kDarkWhiteColor400,
+                                                      ),
+                                                    ),
+                                                  ),
+                                                ],
+                                              ),
                                             ),
-                                          ),
-                                        ),
-                                      ],
-                                    ),
+                                    ],
                                   ),
-                                ],
-                              ),
-                              bodyPadding: EdgeInsets.zero,
-                              body: BlocBuilder<SpecialistDetailsCubit,
-                                  SpecialistDetailsState>(
-                                buildWhen: (
-                                  SpecialistDetailsState previous,
-                                  SpecialistDetailsState current,
-                                ) =>
-                                    previous.contracts != current.contracts,
-                                builder: (
-                                  BuildContext context,
-                                  SpecialistDetailsState state,
-                                ) {
-                                  final List<Contract> latestContracts =
-                                      state.contracts.getActive();
-                                  final Contract? latestSalaryContract =
-                                      latestContracts.salaryContract;
-                                  final Contract? latestPercentageContract =
-                                      latestContracts.percentageContract;
-
-                                  final bool showSalary =
-                                      latestSalaryContract != null;
-                                  final bool showPercentage =
-                                      latestPercentageContract != null;
-
-                                  return Center(
+                                  bodyPadding: EdgeInsets.zero,
+                                  body: Center(
                                     child: state.contracts.isEmpty
                                         ? Column(
                                             children: <Widget>[
@@ -468,10 +479,42 @@ class SpecialistDetailsView extends StatelessWidget {
                                                 child: GestureDetector(
                                                   behavior:
                                                       HitTestBehavior.opaque,
-                                                  onTap: () {
+                                                  onTap: () async {
                                                     if (!isFunctionActionAccessible()) {
                                                       return;
                                                     }
+                                                    await appRouter
+                                                        .push<Contract?>(
+                                                      NewContractRoute(
+                                                        specialistId:
+                                                            specialist.id ?? '',
+
+                                                        // Only active contracts
+                                                        contractList: context
+                                                            .read<
+                                                                SpecialistDetailsCubit>()
+                                                            .state
+                                                            .contracts
+                                                            .getActive(),
+
+                                                        onContractAdded: (
+                                                          Contract contract,
+                                                        ) {
+                                                          context
+                                                              .read<
+                                                                  SpecialistDetailsCubit>()
+                                                              .addContract(
+                                                                contract,
+                                                              );
+                                                          context
+                                                              .showSuccessSnackBar(
+                                                            message: LocaleKeys
+                                                                .updated_successfully
+                                                                .tr(),
+                                                          );
+                                                        },
+                                                      ),
+                                                    );
                                                   },
                                                   child: DottedBorder(
                                                     borderType:
@@ -569,9 +612,9 @@ class SpecialistDetailsView extends StatelessWidget {
                                               ),
                                             ],
                                           ),
-                                  );
-                                },
-                              ),
+                                  ),
+                                );
+                              },
                             ),
                             kVerticalSpace,
 
@@ -858,14 +901,23 @@ class SpecialistDetailsView extends StatelessWidget {
                                       ),
                                       child: GestureDetector(
                                         behavior: HitTestBehavior.opaque,
-                                        onTap: () {
+                                        onTap: () async {
                                           if (!isFunctionActionAccessible()) {
                                             return;
                                           }
-                                          appRouter.push(
+                                          await appRouter.push(
                                             NewIncentiveRoute(
                                               specialistId:
                                                   state.specialist.id ?? '',
+                                              onIncentiveAdded: (
+                                                Incentive incentive,
+                                              ) =>
+                                                  context
+                                                      .read<
+                                                          SpecialistDetailsCubit>()
+                                                      .addIncentive(
+                                                        incentive,
+                                                      ),
                                             ),
                                           );
                                         },
