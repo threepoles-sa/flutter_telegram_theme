@@ -6,13 +6,12 @@ part 'supplier.g.dart';
 
 @freezed
 class Supplier with _$Supplier {
-  const Supplier._();
-
   const factory Supplier({
     required String name,
     required String phoneNumber,
     String? id,
   }) = _Supplier;
+  const Supplier._();
 
   factory Supplier.fromJson(Map<String, dynamic> json) =>
       _$SupplierFromJson(json);

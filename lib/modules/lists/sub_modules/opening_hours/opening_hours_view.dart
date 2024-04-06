@@ -103,7 +103,6 @@ class OpeningHoursView extends StatelessWidget {
                         if (!isFunctionActionAccessible()) {
                           return;
                         }
-                        Map<String, dynamic>? result;
 
                         PlaceGeometry placeGeometry = state.placeGeometry ??
                             PlaceGeometry(

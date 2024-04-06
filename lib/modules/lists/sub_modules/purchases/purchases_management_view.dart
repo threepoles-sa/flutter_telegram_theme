@@ -1,4 +1,5 @@
 import 'package:auto_route/auto_route.dart';
+import 'package:dartz/dartz.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:easy_refresh/easy_refresh.dart';
 import 'package:flutter/material.dart';
@@ -1306,8 +1307,8 @@ class PurchasesManagementView extends StatelessWidget {
                                 .read<PurchasesManagementCubit>()
                                 .updatePurchases()
                                 .then(
-                                  (value) => value.fold(
-                                    (message) {
+                                  (Either<String, void> value) => value.fold(
+                                    (String message) {
                                       context.showErrorSnackBar(
                                         message: message,
                                       );

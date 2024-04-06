@@ -184,11 +184,11 @@ class SpecialistEditingCubit extends Cubit<SpecialistEditingState> {
             isUpgrade: state.isSupervisor,
           ),
       ]).then(
-        (value) => result?.fold(
-          (l) => emit(
+        (List<Object?> value) => result?.fold(
+          (ApiException l) => emit(
             state.copyWith(requestStatus: RequestStatus.failure),
           ),
-          (r) => emit(
+          (User r) => emit(
             state.copyWith(requestStatus: RequestStatus.success),
           ),
         ),

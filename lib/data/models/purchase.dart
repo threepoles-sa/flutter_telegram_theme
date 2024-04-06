@@ -97,7 +97,6 @@ class Purchase {
           boughtAt == other.boughtAt &&
           causeCancel == other.causeCancel &&
           category == other.category &&
-          // && categoryEn == other.categoryEn
           status == other.status);
 
   @override
@@ -238,18 +237,14 @@ class Purchase {
       id: map['id'],
       creatorId: purchaseAttributes['creator_id'] ?? '',
       beneficiariesIds:
-          List<String>.from(purchaseAttributes['for_who_id'] ?? []),
+          List<String>.from(purchaseAttributes['for_who_id'] ?? <String>[]),
       sourceInvoiceId: purchaseAttributes['source_invoice_id'] ?? '',
       products: List<Product>.from(
-          purchaseAttributes['products'].map((x) => Product.fromResponse(x))),
+        purchaseAttributes['products'].map((x) => Product.fromResponse(x)),
+      ),
       supplier: purchaseAttributes['supplier'] == null
           ? null
           : Supplier.fromResponse(purchaseAttributes['supplier']),
-      // totalPriceCredit: purchaseAttributes['total_price_credit'],
-      // totalPriceCash: purchaseAttributes['total_price_cash'],
-      // totalPrice: purchaseAttributes['total_price'],
-      // actualPrice: purchaseAttributes['actual_price'],
-      // discount: purchaseAttributes['discount'],
       totalPriceCredit: double.tryParse(
             purchaseAttributes['CardPaymentTotal']?.toString() ?? '0.0',
           ) ??
@@ -270,8 +265,8 @@ class Purchase {
             purchaseAttributes['discount_amount']?.toString() ?? '0.0',
           ) ??
           0.0,
-      paymentMethod:
-          PaymentMethod.fromString(purchaseAttributes['payment_method']??'cash'),
+      paymentMethod: PaymentMethod.fromString(
+          purchaseAttributes['payment_method'] ?? 'cash'),
       createdAt:
           DateTime.tryParse(purchaseAttributes['createdAt']) ?? DateTime.now(),
       boughtAt:

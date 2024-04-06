@@ -278,8 +278,8 @@ class Reservation extends Equatable {
       //   reservationAttributes['services_package'] ??
       //       const Iterable<String>.empty(),
       // ),
-      services: <Service>[],
-      servicesPackage: <ServicesPackage>[],
+      services: const <Service>[],
+      servicesPackage: const <ServicesPackage>[],
       orderItems: List<ReferenceableOrderItem>.from(
         reservationAttributes['orderItems']?.map(
               (x) => ReferenceableOrderItem.fromResponse(x),

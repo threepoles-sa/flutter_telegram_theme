@@ -22,5 +22,6 @@ class ReservationDetailsCubit extends Cubit<ReservationDetailsState> {
         );
 
   /// Updating current [Reservation] object.
-  void updateReservation(Reservation reservation) => emit(state.copyWith(reservation: reservation));
+  void updateReservation(Reservation reservation) =>
+      emit(state.copyWith(reservation: reservation));
 }

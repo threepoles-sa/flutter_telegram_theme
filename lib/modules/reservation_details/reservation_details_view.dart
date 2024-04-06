@@ -134,7 +134,10 @@ class ReservationDetailsView extends StatelessWidget {
                                 ? context.appRouter.push(
                                     NewReservationRoute(
                                       reservation: state.reservation,
-                                      onReservationCreated: (Reservation reservation) => context.read<ReservationDetailsCubit>().updateReservation(reservation),
+                                      onReservationCreated:
+                                          (Reservation reservation) => context
+                                              .read<ReservationDetailsCubit>()
+                                              .updateReservation(reservation),
                                     ),
                                   )
                                 : null,

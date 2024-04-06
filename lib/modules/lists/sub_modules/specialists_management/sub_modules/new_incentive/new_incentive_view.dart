@@ -53,7 +53,6 @@ class NewIncentiveView extends StatelessWidget {
       fontSize: 16,
     );
 
-
     Future<void> onExchangeDateTap({
       required BuildContext context,
       DateTime? exchangeDate,
@@ -187,7 +186,8 @@ class NewIncentiveView extends StatelessWidget {
                                         // Name
                                         Flexible(
                                           child: Padding(
-                                            padding: const EdgeInsets.only(top: 6),
+                                            padding:
+                                                const EdgeInsets.only(top: 6),
                                             child: Shimmer.fromColors(
                                               baseColor: kBlackColor,
                                               highlightColor: Colors.white,
@@ -195,7 +195,8 @@ class NewIncentiveView extends StatelessWidget {
                                                 width: 80,
                                                 height: 16,
                                                 decoration: BoxDecoration(
-                                                  color: Colors.black.withOpacity(
+                                                  color:
+                                                      Colors.black.withOpacity(
                                                     0.04,
                                                   ),
                                                   borderRadius:

@@ -133,7 +133,8 @@ class PurchasesRepository extends AbstractRepository {
         // }
         (response['data'] as List<dynamic>).toList().forEach((element) {
           logger.i('Purchase item: $element');
-          purchases.add(Purchase.fromResponse(element));});
+          purchases.add(Purchase.fromResponse(element));
+        });
       }
       return Right<ApiException, List<Purchase>>(purchases);
     } on ApiException catch (error) {
