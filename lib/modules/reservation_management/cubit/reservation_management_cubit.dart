@@ -108,34 +108,38 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
                   return false;
                 },
                 (List<Reservation> value) {
+                  final List<Reservation> reservations = <Reservation>[];
                   // Assign services & packages to the reservations.
                   for (final Reservation element in value) {
-                    element.services.addAll(
-                      services.where(
-                        (Service service) => element.orderItems.any(
-                          (ReferenceableOrderItem orderItem) =>
-                              orderItem.serviceId == service.id &&
-                              orderItem.type.isService,
-                        ),
-                      ),
-                    );
-
-                    element.servicesPackage.addAll(
-                      servicesPackages.where(
-                        (ServicesPackage servicesPackage) =>
-                            element.orderItems.any(
-                          (ReferenceableOrderItem orderItem) =>
-                              orderItem.serviceId == servicesPackage.id &&
-                              orderItem.type.isServicePackage,
-                        ),
+                    reservations.add(
+                      element.copyWith(
+                        services: services
+                            .where(
+                              (Service service) => element.orderItems.any(
+                                (ReferenceableOrderItem orderItem) =>
+                                    orderItem.serviceId == service.id &&
+                                    orderItem.type.isService,
+                              ),
+                            )
+                            .toList(),
+                        servicesPackage: servicesPackages
+                            .where(
+                              (ServicesPackage servicesPackage) =>
+                                  element.orderItems.any(
+                                (ReferenceableOrderItem orderItem) =>
+                                    orderItem.serviceId == servicesPackage.id &&
+                                    orderItem.type.isServicePackage,
+                              ),
+                            )
+                            .toList(),
                       ),
                     );
                   }
 
                   emit(
                     state.copyWith(
-                      reservations: value,
-                      dailyReservations: value.groupIntoDays(),
+                      reservations: reservations,
+                      dailyReservations: reservations.groupIntoDays(),
                       allServicesPackages: servicesPackages,
                       allServices: services,
                       specialists: specialists,

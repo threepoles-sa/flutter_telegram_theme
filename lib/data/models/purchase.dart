@@ -266,7 +266,8 @@ class Purchase {
           ) ??
           0.0,
       paymentMethod: PaymentMethod.fromString(
-          purchaseAttributes['payment_method'] ?? 'cash'),
+        purchaseAttributes['payment_method'] ?? 'cash',
+      ),
       createdAt:
           DateTime.tryParse(purchaseAttributes['createdAt']) ?? DateTime.now(),
       boughtAt:

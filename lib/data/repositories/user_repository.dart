@@ -294,7 +294,8 @@ class UserRepository extends AbstractRepository {
   }) async {
     // logger all the data
     logger.i(
-        'userId: $userId\nphoneNumber: $phoneNumber\nname: $name\nemail: $email\nisActive: $isActive\naveTime: $aveTime\nuserImage: $userImage');
+      'userId: $userId\nphoneNumber: $phoneNumber\nname: $name\nemail: $email\nisActive: $isActive\naveTime: $aveTime\nuserImage: $userImage',
+    );
     try {
       final Map<String, dynamic> response = await apiBaseHelper
           .put(
