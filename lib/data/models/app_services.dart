@@ -24,6 +24,7 @@ import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/global.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
+import 'package:salon_template/modules/authentication/otp/otp_view.dart';
 import 'package:salon_template/services/one_signal_service.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -61,7 +62,10 @@ abstract class AppServices {
   /// It will update token in the ApiBaseHelper.
   /// It will also update the user data in the OneSignalService.
   /// it will also update the user data in the cache.
-  Future<void> signIn({required User user});
+  Future<void> signIn({
+    required User user,
+    required VerificationPurpose verificationPurpose,
+  });
 
   /// Signs out the current user.
   /// If [isLogoutPermanently] is true, the user will be logged out permanently, the switch user feature will be disabled. Otherwise, the user will be logged out temporarily.
@@ -143,6 +147,7 @@ class AppServicesImplementation extends AppServices {
   @override
   Future<void> signIn({
     required User user,
+    required VerificationPurpose verificationPurpose,
   }) async {
     // Updating user id in cache object
     appSettingsCache = appSettingsCache.copyWith(userId: user.id ?? '0');
@@ -225,7 +230,12 @@ class AppServicesImplementation extends AppServices {
         activeUserId: this.user?.id,
         activeSalonId: salon?.id,
         loggedUserData: authUserData,
+        isSwitchUserEnable: (authSettings?.isSwitchUserEnable ?? false)
+            ? true
+            : verificationPurpose.isSwitchAccount,
       );
+
+      logger.i('updatedAuthSettings: $updatedAuthSettings');
 
       await updateAuthSettings(updatedAuthSettings);
     }

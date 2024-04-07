@@ -92,8 +92,10 @@ class ListsView extends StatelessWidget {
     final User user = appServices.user!;
     final Salon salon = appServices.salon!;
     final bool isUserSpecialist = user.role.isSpecialist;
-    final bool isUserSupervisor = user.role.isSupervisor;
+    final bool isUserAdmin = user.role.isAdmin;
     final StackRouter appRouter = context.appRouter;
+    final bool isSwitchUserEnable =
+        appServices.authSettings?.isSwitchUserEnable ?? false;
 
     bool isFunctionAccessible() => appServices.isFunctionAccessible(
           context: context,
@@ -165,16 +167,16 @@ class ListsView extends StatelessWidget {
                       child: CircleAvatar(
                         radius: 36,
                         backgroundColor: kWhiteColor200,
-                        backgroundImage: isUserSpecialist
-                            ? user.imgUrl == null
-                                ? kPersonPlaceholder.image
-                                : CachedNetworkImageProvider(
-                                    user.imgUrl ?? '',
-                                  )
-                            : salon.imagePath.isBlank
+                        backgroundImage: isUserAdmin
+                            ? salon.imagePath.isBlank
                                 ? kPersonPlaceholder.image
                                 : CachedNetworkImageProvider(
                                     salon.imagePath ?? '',
+                                  )
+                            : user.imgUrl == null
+                                ? kPersonPlaceholder.image
+                                : CachedNetworkImageProvider(
+                                    user.imgUrl ?? '',
                                   ),
                       ),
                     ),
@@ -187,7 +189,7 @@ class ListsView extends StatelessWidget {
                         vertical: 2,
                       ),
                       child: Text(
-                        isUserSpecialist ? user.name : salon.name,
+                        isUserAdmin ? salon.name : user.name,
                         style: textTheme.headlineSmall?.copyWith(
                           fontWeight: FontWeight.w500,
                         ),
@@ -629,7 +631,7 @@ class ListsView extends StatelessWidget {
                         ),
 
                         // 8.2- Specialists management (only for owner & supervisor)
-                        if (!isUserSpecialist || isUserSupervisor)
+                        if (!isUserSpecialist)
                           getRowItem(
                             onTap: () =>
                                 appRouter.push(SpecialistsManagementRoute()),
@@ -709,10 +711,16 @@ class ListsView extends StatelessWidget {
 
                         // 10.3- Logout
                         getRowItem(
-                          onTap: () async => Future.wait(<Future<void>>[
-                            appRouter.replace(const LoginRoute()),
-                            appServices.signOut(isLogoutPermanently: false),
-                          ]),
+                          onTap: () async => appServices
+                              .signOut(
+                                isLogoutPermanently: !isSwitchUserEnable,
+                              )
+                              .then(
+                                (value) => isSwitchUserEnable
+                                    ? appRouter
+                                        .replace(const SwitchAccountRoute())
+                                    : appRouter.replace(const LoginRoute()),
+                              ),
                           title: LocaleKeys.sign_out.tr(),
                           textStyle: titleStyle.copyWith(color: kRedColor),
                           icon: Icons.logout_outlined,

@@ -9,22 +9,22 @@ part 'auth_settings.g.dart';
 @unfreezed
 class AuthSettings with _$AuthSettings {
   factory AuthSettings({
-    /// The user who logged in to the device.
-    /// key: user id,
-    /// value: is Map<String, dynamic> of user data => {token, lastUpdated}}
-    @Default(<String, UserToken>{}) Map<String, UserToken> loggedUserData,
-
     /// The user who enabled the quick login feature on the device.
     String? quickLoginUserId,
 
     /// The user who active on the device.
     String? activeUserId,
 
-    /// Is switch user feature enabled on the device.
+    /// The salon id of the active user.
     String? activeSalonId,
 
     /// Is switch user feature enabled on the device.
     @Default(false) bool isSwitchUserEnable,
+
+    /// The user who logged in to the device.
+    /// key: user id,
+    /// value: is Map<String, dynamic> of user data => {token, lastUpdated}}
+    @Default(<String, UserToken>{}) Map<String, UserToken> loggedUserData,
   }) = _AuthSettings;
 
   AuthSettings._();
@@ -37,7 +37,6 @@ class AuthSettings with _$AuthSettings {
   bool get isQuickLoginEnable =>
       !quickLoginUserId.isBlank && quickLoginUserId == activeUserId;
 
-  // TODO: Update value to `loggedUserData[activeUserId]`
   /// Returns the user token of the active user.
-  UserToken? get getActiveUser => loggedUserData.values.first;
+  UserToken? get getActiveUser => loggedUserData[activeUserId];
 }

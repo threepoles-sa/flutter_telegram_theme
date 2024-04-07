@@ -32,11 +32,11 @@ class ReservationRepository extends AbstractRepository {
 
   /// Returns a list of reservations for the current user either is a specialist or a user.
   /// - [oldQueryList] is an optional parameter to get the next page of the reservations.
-  /// - [reservationFilter] is an optional parameter to filter the reservations.
+  /// - [filterData] is an optional parameter to filter the reservations.
   ///
   Future<Either<ApiException, QueryList<Reservation>>> getReservation({
     QueryList<Reservation>? oldQueryList,
-    FilterData? reservationFilter,
+    FilterData? filterData,
   }) async {
     try {
       QueryList<Reservation> newQueryList =
@@ -52,11 +52,11 @@ class ReservationRepository extends AbstractRepository {
                 kPerPage,
               ])
               ..addEntries(
-                reservationFilter?.paymentMethods
+                filterData?.paymentMethods
                         .mapIndexed(
                           (int index, PaymentMethod paymentMethod) =>
                               MapEntry<String, dynamic>(
-                            'payment_method[$index]',
+                            'payment[$index]',
                             paymentMethod.name,
                           ),
                         )
@@ -64,7 +64,7 @@ class ReservationRepository extends AbstractRepository {
                     <MapEntry<String, dynamic>>[],
               )
               ..addEntries(
-                reservationFilter?.specialistsIds
+                filterData?.specialistsIds
                         .mapIndexed(
                           (int index, String specialistId) =>
                               MapEntry<String, dynamic>(
@@ -76,7 +76,7 @@ class ReservationRepository extends AbstractRepository {
                     <MapEntry<String, dynamic>>[],
               )
               ..addEntries(
-                reservationFilter?.servicesIds
+                filterData?.servicesIds
                         .mapIndexed(
                           (int index, String serviceId) =>
                               MapEntry<String, dynamic>(
@@ -88,7 +88,7 @@ class ReservationRepository extends AbstractRepository {
                     <MapEntry<String, dynamic>>[],
               )
               ..addEntries(
-                reservationFilter?.servicesPackageIds
+                filterData?.servicesPackageIds
                         .mapIndexed(
                           (int index, String servicePackageId) =>
                               MapEntry<String, dynamic>(
@@ -100,7 +100,7 @@ class ReservationRepository extends AbstractRepository {
                     <MapEntry<String, dynamic>>[],
               )
               ..addEntries(
-                reservationFilter?.statuses
+                filterData?.statuses
                         .mapIndexed(
                           (int index, ElementStatus status) =>
                               MapEntry<String, dynamic>(
@@ -117,15 +117,15 @@ class ReservationRepository extends AbstractRepository {
               )
               ..addEntries(
                 <MapEntry<String, dynamic>>[
-                  if (reservationFilter?.startDate != null)
+                  if (filterData?.startDate != null)
                     MapEntry<String, dynamic>(
                       'start_time',
-                      reservationFilter!.startDate?.toServerDateFormat,
+                      filterData!.startDate?.toServerDateFormat,
                     ),
-                  if (reservationFilter?.endDate != null)
+                  if (filterData?.endDate != null)
                     MapEntry<String, dynamic>(
                       'end_time',
-                      reservationFilter!.endDate?.toServerDateFormat,
+                      filterData!.endDate?.toServerDateFormat,
                     ),
                 ],
               ),

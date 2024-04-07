@@ -49,6 +49,7 @@ import 'package:salon_template/routes/guards/check_data_guard.dart';
 import 'package:salon_template/routes/guards/new_reservation_guard.dart';
 import 'package:salon_template/routes/guards/otp_guard.dart';
 import 'package:salon_template/routes/guards/subscription_guard.dart';
+import 'package:salon_template/routes/guards/switch_account_guard.dart';
 import 'package:salon_template/widgets/place_picker_view.dart';
 
 part 'app_router.gr.dart';
@@ -95,7 +96,7 @@ class AppRouter extends _$AppRouter {
         AutoRoute(
           page: SwitchAccountRoute.page,
           path: '/${DeepLinks.switchAccount}',
-          guards: <AutoRouteGuard>[CheckDataGuard(), AuthRouteGuard()],
+          guards: <AutoRouteGuard>[CheckDataGuard(), SwitchAccountGuard()],
         ),
 
         // **************************

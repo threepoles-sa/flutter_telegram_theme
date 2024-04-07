@@ -61,10 +61,6 @@ class _IntroViewState extends State<IntroView> {
         // Initializing base classes.
         // These classes are used by the Repository class.
         final ApiBaseHelper apiBaseHelper = await ApiBaseHelper.instance();
-        // TODO: Remove this token after finishing the development.
-        // apiBaseHelper.updateToken(
-        //   'eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJodHRwOi8vc2hhcmlrdGVjaC5jb20iLCJpYXQiOjE3MDg4ODkwMzgsImV4cCI6MTcwODk3NTQzOCwibmJmIjoxNzA4ODg5MDM4LCJqdGkiOiJ3Y2tTMGVGVDdVdk9VMXpxIiwic3ViIjoiMSIsInBydiI6IjIzYmQ1Yzg5NDlmNjAwYWRiMzllNzAxYzQwMDg3MmRiN2E1OTc2ZjciLCJ1c2VyIjp7ImlkIjoxLCJuYW1lIjoiUG9zdG1hbiBzYWxvbiJ9fQ.BytwCdhhg_-MOEf1hKPkrXrduUXiICzra1t1UgAF90Q',
-        // );
         final CacheBase cacheBase = await CacheBase.getInstance();
 
         AuthCache authCache = const AuthCache();
@@ -366,129 +362,154 @@ class _IntroViewState extends State<IntroView> {
                   const EdgeInsets itemPadding =
                       EdgeInsets.symmetric(vertical: 8);
 
+                  final GlobalKey<FormState> formKey = GlobalKey<FormState>();
+
                   CustomBottomSheet.show(
                     context,
                     title: LocaleKeys.add_password_to_your_account.tr(),
-                    height: 300,
+                    height: 350,
                     widget: Center(
                       child: StatefulBuilder(
                         builder: (BuildContext context, setState) {
                           final TextTheme textTheme = context.textTheme;
 
-                          return Column(
-                            children: <Widget>[
-                              // - New password
-                              Padding(
-                                padding: itemPadding,
-                                child: BorderlessTextField(
-                                  isTextObscure: !isNewPasswordVisible,
-                                  labelWidget: RichText(
-                                    text: TextSpan(
-                                      text: LocaleKeys.new_password.tr(),
-                                      style: textTheme.bodyMedium?.copyWith(
-                                        color: kDarkWhiteColor400,
-                                      ),
-                                      children: <TextSpan>[
-                                        TextSpan(
-                                          text: ' *',
-                                          style: textTheme.bodyMedium?.copyWith(
-                                            color: kRedColor,
-                                          ),
+                          return Form(
+                            key: formKey,
+                            child: Column(
+                              children: <Widget>[
+                                // - New password
+                                Padding(
+                                  padding: itemPadding,
+                                  child: BorderlessTextField(
+                                    controller: oldPasswordController,
+                                    isTextObscure: !isNewPasswordVisible,
+                                    validator: (String? password) => password ==
+                                                null ||
+                                            password.length < 8 ||
+                                            password.contains(RegExp(r'\s'))
+                                        ? LocaleKeys
+                                            .please_enter_a_password_that_is_not_less_than_6_characters
+                                            .tr()
+                                        : null,
+                                    labelWidget: RichText(
+                                      text: TextSpan(
+                                        text: LocaleKeys.new_password.tr(),
+                                        style: textTheme.bodyMedium?.copyWith(
+                                          color: kDarkWhiteColor400,
                                         ),
-                                      ],
-                                    ),
-                                  ),
-                                  suffixWidget: GestureDetector(
-                                    onTap: () {
-                                      setState(() {
-                                        isNewPasswordVisible =
-                                            !isNewPasswordVisible;
-                                      });
-                                    },
-                                    child: Icon(
-                                      isNewPasswordVisible
-                                          ? Icons.visibility
-                                          : Icons.visibility_off,
-                                      color: kBlackColor,
-                                    ),
-                                  ),
-                                ),
-                              ),
-
-                              // - Confirm password
-                              Padding(
-                                padding: itemPadding,
-                                child: BorderlessTextField(
-                                  isTextObscure: !isConfirmPasswordVisible,
-                                  labelWidget: RichText(
-                                    text: TextSpan(
-                                      text: LocaleKeys.confirm_password.tr(),
-                                      style: textTheme.bodyMedium?.copyWith(
-                                        color: kDarkWhiteColor400,
-                                      ),
-                                      children: <TextSpan>[
-                                        TextSpan(
-                                          text: ' *',
-                                          style: textTheme.bodyMedium?.copyWith(
-                                            color: kRedColor,
+                                        children: <TextSpan>[
+                                          TextSpan(
+                                            text: ' *',
+                                            style: textTheme.bodyMedium?.copyWith(
+                                              color: kRedColor,
+                                            ),
                                           ),
-                                        ),
-                                      ],
+                                        ],
+                                      ),
                                     ),
-                                  ),
-                                  suffixWidget: GestureDetector(
-                                    onTap: () {
-                                      setState(() {
-                                        isConfirmPasswordVisible =
-                                            !isConfirmPasswordVisible;
-                                      });
-                                    },
-                                    child: Icon(
-                                      isConfirmPasswordVisible
-                                          ? Icons.visibility
-                                          : Icons.visibility_off,
-                                      color: kBlackColor,
+                                    suffixWidget: GestureDetector(
+                                      onTap: () {
+                                        setState(() {
+                                          isNewPasswordVisible =
+                                              !isNewPasswordVisible;
+                                        });
+                                      },
+                                      child: Icon(
+                                        isNewPasswordVisible
+                                            ? Icons.visibility
+                                            : Icons.visibility_off,
+                                        color: kBlackColor,
+                                      ),
                                     ),
                                   ),
                                 ),
-                              ),
-                              const Spacer(),
 
-                              // - Save button
-                              Padding(
-                                padding: itemPadding,
-                                child: ElevatedButton(
-                                  child: Text(
-                                    LocaleKeys.confirm_by_otp.tr(),
+                                // - Confirm password
+                                Padding(
+                                  padding: itemPadding,
+                                  child: BorderlessTextField(
+                                    controller: confirmPasswordController,
+                                    isTextObscure: !isConfirmPasswordVisible,
+                                    validator: (String? password) => password ==
+                                                null ||
+                                            password.length < 8 ||
+                                            password.contains(RegExp(r'\s'))
+                                        ? LocaleKeys
+                                            .please_enter_a_password_that_is_not_less_than_6_characters
+                                            .tr()
+                                        : null,
+                                    labelWidget: RichText(
+                                      text: TextSpan(
+                                        text: LocaleKeys.confirm_password.tr(),
+                                        style: textTheme.bodyMedium?.copyWith(
+                                          color: kDarkWhiteColor400,
+                                        ),
+                                        children: <TextSpan>[
+                                          TextSpan(
+                                            text: ' *',
+                                            style: textTheme.bodyMedium?.copyWith(
+                                              color: kRedColor,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                    suffixWidget: GestureDetector(
+                                      onTap: () {
+                                        setState(() {
+                                          isConfirmPasswordVisible =
+                                              !isConfirmPasswordVisible;
+                                        });
+                                      },
+                                      child: Icon(
+                                        isConfirmPasswordVisible
+                                            ? Icons.visibility
+                                            : Icons.visibility_off,
+                                        color: kBlackColor,
+                                      ),
+                                    ),
                                   ),
-                                  onPressed: () {
-                                    // Validate form
-                                    if (newPasswordController.text !=
-                                        confirmPasswordController.text) {
-                                      CustomSnackBar.error(
-                                        context,
-                                        message: LocaleKeys
-                                            .passwords_do_not_match
-                                            .tr(),
-                                      );
-                                    } else if (oldPasswordController
-                                            .text.isEmpty ||
-                                        newPasswordController.text.isEmpty ||
-                                        confirmPasswordController
-                                            .text.isEmpty) {
-                                      CustomSnackBar.error(
-                                        context,
-                                        message: LocaleKeys
-                                            .please_fill_out_the_form
-                                            .tr(),
-                                      );
-                                    } else {
-                                      // Confirm by OTP
-                                    }
-                                  },
                                 ),
-                              ),
-                            ],
+                                const Spacer(),
+
+                                // - Save button
+                                Padding(
+                                  padding: itemPadding,
+                                  child: ElevatedButton(
+                                    child: Text(
+                                      LocaleKeys.confirm_by_otp.tr(),
+                                    ),
+                                    onPressed: () {
+                                      // Validate form
+                                      if (!(formKey.currentState?.validate() ??
+                                          true)) {
+                                      } else if (newPasswordController.text !=
+                                          confirmPasswordController.text) {
+                                        CustomSnackBar.error(
+                                          context,
+                                          message: LocaleKeys
+                                              .passwords_do_not_match
+                                              .tr(),
+                                        );
+                                      } else if (oldPasswordController
+                                              .text.isEmpty ||
+                                          newPasswordController.text.isEmpty ||
+                                          confirmPasswordController
+                                              .text.isEmpty) {
+                                        CustomSnackBar.error(
+                                          context,
+                                          message: LocaleKeys
+                                              .please_fill_out_the_form
+                                              .tr(),
+                                        );
+                                      } else {
+                                        // Confirm by OTP
+                                      }
+                                    },
+                                  ),
+                                ),
+                              ],
+                            ),
                           );
                         },
                       ),

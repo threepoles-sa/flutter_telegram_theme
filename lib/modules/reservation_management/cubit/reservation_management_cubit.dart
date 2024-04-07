@@ -27,6 +27,7 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
   final ServicesRepository _servicesRepository;
   final UserRepository _userRepository;
   final AppSettingsCache _appSettingsCache;
+  final User currentUser;
   final bool isDemoMode;
 
   ReservationManagementCubit(
@@ -35,10 +36,18 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
     this._userRepository,
     this._appSettingsCache, {
     required this.isDemoMode,
+    required this.currentUser,
   }) : super(
-          const ReservationManagementState(
+          ReservationManagementState(
             requestStatus: RequestStatus.loading,
             showSetupSnackBar: true,
+            filterData: FilterData(
+              statuses: const <ElementStatus>[],
+              sortBy: SortBy.oldest,
+              specialistsIds: currentUser.role.isSpecialist
+                  ? <String>[currentUser.id ?? '']
+                  : <String>[],
+            ),
           ),
         );
 
@@ -95,7 +104,7 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
 
         // Retrieve reservations.
         return await _reservationRepository
-            .getReservation(reservationFilter: filterData ?? state.filterData)
+            .getReservation(filterData: filterData ?? state.filterData)
             .then(
               (Either<ApiException, QueryList<Reservation>> value) =>
                   value.fold(
@@ -174,7 +183,7 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
 
       return await _reservationRepository
           .getReservation(
-            reservationFilter: state.filterData,
+            filterData: state.filterData,
             oldQueryList: state.reservations,
           )
           .then(

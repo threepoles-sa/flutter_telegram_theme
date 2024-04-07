@@ -12,6 +12,7 @@ import 'package:salon_template/data/repositories/error_handler/api_exceptions.da
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/global.dart';
 import 'package:salon_template/helper/custom_snack_bar.dart';
+import 'package:salon_template/modules/authentication/otp/otp_view.dart';
 
 part 'otp_state.dart';
 
@@ -35,6 +36,7 @@ class OtpCubit extends Cubit<OtpState> {
     required String otp,
     required UserRole userRole,
     required String phoneNumber,
+    required VerificationPurpose verificationPurpose,
     Future<void> Function()? onSuccess,
   }) async {
     bool isOtpValid = false;
@@ -57,6 +59,7 @@ class OtpCubit extends Cubit<OtpState> {
             }, (Map<String, dynamic> data) async {
               // Updating locale data
               await GetIt.I<AppServices>().signIn(
+                verificationPurpose: verificationPurpose,
                 user: User(
                   id: data['data']['id'] ?? '',
                   phoneNumber: phoneNumber,

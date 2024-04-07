@@ -66,8 +66,10 @@ class OtpView extends StatelessWidget {
           userRole: userRole,
           phoneNumber: phoneNumber,
           onSuccess: onOtpValidated,
+          verificationPurpose: verificationPurpose,
         );
 
+    if (!context.mounted) return;
     if (isValidated) {
       // Navigate to the home page.
       // context.appRouter.replace(NavigationBarRoute());

@@ -124,12 +124,15 @@ class _ReservationManagementViewState extends State<ReservationManagementView> {
               ),
               appServices.appSettingsCache,
               isDemoMode: salon.status.isDemo,
+              currentUser: user,
             );
 
             // Register the cubit with GetIt.
             // It is necessary to register the cubit with GetIt to be able to access it from navigation bar when adding a new reservation.
-            GetIt.I.registerSingleton(cubit);
-            GetIt.I.allReady();
+            if (!GetIt.I.isRegistered<ReservationManagementCubit>()) {
+              GetIt.I.registerSingleton(cubit);
+              GetIt.I.allReady();
+            }
 
             return cubit;
           },

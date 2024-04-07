@@ -13,16 +13,18 @@ class SwitchAccountGuard extends AutoRouteGuard {
     final Salon? salon = appServices.salon;
     final AuthSettings? authSettings = appServices.authSettings;
     final bool isSalonSuspended = salon?.status.isSuspended ?? false;
+    logger.i('isSwitchUserEnable: ${authSettings?.isSwitchUserEnable}');
     logger.i('Active user ID: ${authSettings?.activeUserId}');
     logger.i('Active salon ID: ${authSettings?.activeSalonId}');
 
+    logger.i(
+        'is able to redirect to the switch account page. ${(authSettings?.isQuickLoginEnable ?? false) &&
+        authSettings?.activeSalonId != null}');
+
     if (authSettings?.activeUserId == null &&
-        authSettings?.activeSalonId != null) {
+        authSettings?.activeSalonId != null &&
+        (authSettings?.isSwitchUserEnable ?? false)) {
       logger.i('Switching to the salon account.');
-      resolver.redirect(const SwitchAccountRoute());
-    } else if (salon != null && !isSalonSuspended) {
-      // if we already have a logged in user, we push them to our home page.
-      logger.i('Navigating to the home page.');
       resolver.next(true);
     } else if (isSalonSuspended) {
       // if the salon is suspended, we redirect to the suspended page.

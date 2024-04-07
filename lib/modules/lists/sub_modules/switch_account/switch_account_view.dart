@@ -34,7 +34,6 @@ class SwitchAccountView extends StatelessWidget {
     final AppServices appServices = GetIt.I<AppServices>();
     const SizedBox verticalSpace = SizedBox(height: 10);
     const SizedBox horizontalSpace = SizedBox(width: 6);
-    const EdgeInsets itemPadding = EdgeInsets.symmetric(vertical: 8);
     final AuthSettings? authSettings = appServices.authSettings;
     final BiometricAuthHelper biometricAuthHelper = BiometricAuthHelper();
     final UserRepository userRepository = UserRepository(
@@ -42,6 +41,7 @@ class SwitchAccountView extends StatelessWidget {
       userId: appServices.user?.id,
       salonId: appServices.salon?.id,
     );
+    final User? currentUser = appServices.user;
 
     const SliverGridDelegateWithFixedCrossAxisCount gridSettings =
         SliverGridDelegateWithFixedCrossAxisCount(
@@ -64,9 +64,10 @@ class SwitchAccountView extends StatelessWidget {
             if (appServices.user == null)
               IconButton(
                 icon: const Icon(Icons.logout, color: kRedColor),
-                onPressed: () async {
-                  await appServices.signOut(isLogoutPermanently: true);
-                },
+                onPressed: () async => Future.wait([
+                  appServices.signOut(isLogoutPermanently: true),
+                  appRouter.replace(const LoginRoute()),
+                ]),
               ),
           ],
         ),
@@ -76,7 +77,11 @@ class SwitchAccountView extends StatelessWidget {
             create: (_) {
               final SwitchAccountCubit cubit =
                   SwitchAccountCubit(userRepository);
-              cubit.getUsers().then(
+              cubit
+                  .getUsers(
+                    expectedUserId: currentUser?.id,
+                  )
+                  .then(
                     (String? value) => value != null
                         ? CustomSnackBar.error(
                             context,
@@ -202,19 +207,13 @@ class SwitchAccountView extends StatelessWidget {
                                 if (!context.mounted) {
                                   return;
                                 }
-                                context.appRouter.push(
+                                appRouter.push(
                                   OtpRoute(
                                     userRole: user.role,
                                     verificationPurpose:
                                         VerificationPurpose.switchAccount,
                                     phoneNumber: user.phoneNumber ?? '',
                                     otp: otpCode,
-                                    onOtpValidated: () async {
-                                      await GetIt.I<AppServices>()
-                                          .updateAuthSettings(
-                                        authSettings!.copyWith(),
-                                      );
-                                    },
                                   ),
                                 );
                               }
@@ -322,7 +321,7 @@ class SwitchAccountView extends StatelessWidget {
                                 // User position either is owner, supervisor or specialist
                                 Row(
                                   mainAxisAlignment: MainAxisAlignment.center,
-                                  children: !user.role.isSpecialist
+                                  children: user.role.isAdmin
                                       ? <Widget>[
                                           Image.asset(
                                             AppStrings.ownerIcon,
