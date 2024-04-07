@@ -32,15 +32,12 @@ enum PaymentMethod {
 enum SortBy {
   newest,
   oldest,
-  rating,
   highest,
   lowest;
 
   bool get isNewest => this == SortBy.newest;
 
   bool get isOldest => this == SortBy.oldest;
-
-  bool get isRating => this == SortBy.rating;
 
   bool get isHighest => this == SortBy.highest;
 

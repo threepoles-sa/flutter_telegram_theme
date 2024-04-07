@@ -1,0 +1,81 @@
+final class QueryList<T> {
+  final List<T> data;
+  final int currentPage;
+  final int lastPage;
+
+  bool get isLastPage => currentPage == lastPage;
+
+  bool get isNotLastPage => currentPage < lastPage;
+
+  const QueryList({
+    this.data = const <Never>[],
+    this.currentPage = 0,
+    this.lastPage = 0,
+  });
+
+  /// Create a QueryList from a JSON object
+  ///
+  /// params:
+  ///  - json: a JSON object, JSON contains two values data and meta.
+  ///  - fromJson: a function that converts a JSON object to a model object.
+  ///
+  /// Returns a QueryList object
+  factory QueryList.fromResponse(
+    Map<String, dynamic> json,
+    T Function(dynamic) fromJson,
+  ) {
+    final Map<String, dynamic> pagination = json['meta']['pagination'];
+
+    return QueryList<T>(
+      data: (json['data'] as List<dynamic>).map((e) => fromJson(e)).toList(),
+      currentPage: pagination['currentPage'],
+      lastPage: pagination['totalPages'],
+    );
+  }
+
+  /// Move to the next page.
+  /// Returns QueryList object with old data and new data.
+  ///
+  QueryList<T> nextPage({
+    required Map<String, dynamic> json,
+    required T Function(dynamic) fromJson,
+  }) {
+    final Map<String, dynamic> pagination = json['meta']['pagination'];
+
+    return QueryList<T>(
+      data: data
+        ..addAll(
+          (json['data'] as List<dynamic>).map((e) => fromJson(e)),
+        ),
+      currentPage: pagination['currentPage'],
+      lastPage: pagination['totalPages'],
+    );
+  }
+
+  QueryList<T> copyWith({
+    List<T>? data,
+    int? currentPage,
+    int? lastPage,
+  }) =>
+      QueryList<T>(
+        data: data ?? this.data,
+        currentPage: currentPage ?? this.currentPage,
+        lastPage: lastPage ?? this.lastPage,
+      );
+
+  @override
+  String toString() =>
+      'QueryList{currentPage: $currentPage, lastPage: $lastPage, data: $data}';
+
+  Map<String, dynamic> toMap() => <String, dynamic>{
+        'data': this.data,
+        'currentPage': this.currentPage,
+        'lastPage': this.lastPage,
+      };
+
+  factory QueryList.fromMap(Map<String, dynamic> map) => QueryList<T>(
+        data: map['data'] as List<T>,
+        currentPage: map['currentPage'] as int,
+        lastPage: map['lastPage'] as int,
+      );
+}

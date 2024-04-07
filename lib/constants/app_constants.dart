@@ -566,3 +566,6 @@ const AxisTitles kEmptyAxisTitles = AxisTitles(
     showTitles: false,
   ),
 );
+
+/// Default values for pagination.
+const MapEntry<String, int> kPerPage = MapEntry<String, int>('per_page', 50);

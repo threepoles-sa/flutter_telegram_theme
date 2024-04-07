@@ -1,7 +1,7 @@
 part of 'reservation_management_cubit.dart';
 
 class ReservationManagementState extends Equatable {
-  final List<Reservation> reservations;
+  final QueryList<Reservation> reservations;
   final List<User> specialists;
   final Map<String, List<Reservation>> dailyReservations;
   final RequestStatus requestStatus;
@@ -12,7 +12,7 @@ class ReservationManagementState extends Equatable {
   final bool showSetupSnackBar;
 
   const ReservationManagementState({
-    this.reservations = const <Reservation>[],
+    this.reservations = const QueryList<Reservation>(data: <Reservation>[]),
     this.dailyReservations = const <String, List<Reservation>>{},
     this.allServices = const <Service>[],
     this.allServicesPackages = const <ServicesPackage>[],
@@ -21,12 +21,13 @@ class ReservationManagementState extends Equatable {
     this.specialists = const <User>[],
     this.filterData = const FilterData(
       statuses: <ElementStatus>[],
+      sortBy: SortBy.oldest,
     ),
     this.showSetupSnackBar = false,
   });
 
   ReservationManagementState copyWith({
-    List<Reservation>? reservations,
+    QueryList<Reservation>? reservations,
     Map<String, List<Reservation>>? dailyReservations,
     List<Service>? allServices,
     List<ServicesPackage>? allServicesPackages,

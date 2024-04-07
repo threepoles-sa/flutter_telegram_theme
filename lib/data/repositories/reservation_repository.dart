@@ -1,14 +1,18 @@
 import 'dart:convert';
 
+import 'package:collection/collection.dart';
 import 'package:get_it/get_it.dart';
+import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/extensions/date_time_x.dart';
 import 'package:salon_template/data/extensions/response_x.dart';
 import 'package:salon_template/data/extensions/services_list_x.dart';
 import 'package:salon_template/data/extensions/services_packages_list_x.dart';
 import 'package:salon_template/data/models/abstracts/abstract_repository.dart';
 import 'package:salon_template/data/models/app_services.dart';
+import 'package:salon_template/data/models/app_settings_enumerate.dart';
 import 'package:salon_template/data/models/client.dart';
 import 'package:salon_template/data/models/filter_data.dart';
+import 'package:salon_template/data/models/query_list.dart';
 import 'package:salon_template/data/models/reservation.dart';
 import 'package:salon_template/global.dart';
 
@@ -27,19 +31,104 @@ class ReservationRepository extends AbstractRepository {
   });
 
   /// Returns a list of reservations for the current user either is a specialist or a user.
+  /// - [oldQueryList] is an optional parameter to get the next page of the reservations.
   /// - [reservationFilter] is an optional parameter to filter the reservations.
   ///
-  Future<Either<ApiException, List<Reservation>>> getReservation({
+  Future<Either<ApiException, QueryList<Reservation>>> getReservation({
+    QueryList<Reservation>? oldQueryList,
     FilterData? reservationFilter,
   }) async {
     try {
-      final List<Reservation> reservations = <Reservation>[];
+      QueryList<Reservation> newQueryList =
+          oldQueryList ?? const QueryList<Reservation>(data: <Reservation>[]);
       final Map<String, dynamic> response = await apiBaseHelper
           .get(
-            ordersEndpoint,
-            // queryParameters: <String, dynamic>{
-            //   'salon_id': salonId,
-            // },
+            oldQueryList?.isNotLastPage ?? false
+                ? ordersEndpoint +
+                    Endpoints.getPage(oldQueryList!.currentPage + 1)
+                : ordersEndpoint,
+            queryParameters: <String, dynamic>{}
+              ..addEntries(<MapEntry<String, dynamic>>[
+                kPerPage,
+              ])
+              ..addEntries(
+                reservationFilter?.paymentMethods
+                        .mapIndexed(
+                          (int index, PaymentMethod paymentMethod) =>
+                              MapEntry<String, dynamic>(
+                            'payment_method[$index]',
+                            paymentMethod.name,
+                          ),
+                        )
+                        .toList() ??
+                    <MapEntry<String, dynamic>>[],
+              )
+              ..addEntries(
+                reservationFilter?.specialistsIds
+                        .mapIndexed(
+                          (int index, String specialistId) =>
+                              MapEntry<String, dynamic>(
+                            'specialist[$index]',
+                            specialistId,
+                          ),
+                        )
+                        .toList() ??
+                    <MapEntry<String, dynamic>>[],
+              )
+              ..addEntries(
+                reservationFilter?.servicesIds
+                        .mapIndexed(
+                          (int index, String serviceId) =>
+                              MapEntry<String, dynamic>(
+                            'service_id[$index]',
+                            serviceId,
+                          ),
+                        )
+                        .toList() ??
+                    <MapEntry<String, dynamic>>[],
+              )
+              ..addEntries(
+                reservationFilter?.servicesPackageIds
+                        .mapIndexed(
+                          (int index, String servicePackageId) =>
+                              MapEntry<String, dynamic>(
+                            'service_package_id[$index]',
+                            servicePackageId,
+                          ),
+                        )
+                        .toList() ??
+                    <MapEntry<String, dynamic>>[],
+              )
+              ..addEntries(
+                reservationFilter?.statuses
+                        .mapIndexed(
+                          (int index, ElementStatus status) =>
+                              MapEntry<String, dynamic>(
+                            'status[$index]',
+                            status.isCanceled
+                                ? 'cancelled'
+                                : status.isCompleted
+                                    ? 'paid'
+                                    : 'pending',
+                          ),
+                        )
+                        .toList() ??
+                    <MapEntry<String, dynamic>>[],
+              )
+              ..addEntries(
+                <MapEntry<String, dynamic>>[
+                  if (reservationFilter?.startDate != null)
+                    MapEntry<String, dynamic>(
+                      'start_time',
+                      reservationFilter!.startDate?.toServerDateFormat,
+                    ),
+                  if (reservationFilter?.endDate != null)
+                    MapEntry<String, dynamic>(
+                      'end_time',
+                      reservationFilter!.endDate?.toServerDateFormat,
+                    ),
+                ],
+              ),
           )
           .then(
             (Response<Map<String, dynamic>> value) =>
@@ -47,16 +136,26 @@ class ReservationRepository extends AbstractRepository {
           );
 
       if (response['data'] != null) {
-        for (final Map<String, dynamic> item in response['data']) {
-          reservations.add(Reservation.fromResponse(item));
-        }
+        // for (final Map<String, dynamic> item in response['data']) {
+        //   reservations.add(Reservation.fromResponse(item));
+        // }
+
+        newQueryList = oldQueryList == null
+            ? QueryList<Reservation>.fromResponse(
+                response,
+                (p0) => Reservation.fromResponse(p0),
+              )
+            : oldQueryList.nextPage(
+                json: response,
+                fromJson: (p0) => Reservation.fromResponse(p0),
+              );
       }
-      return Right<ApiException, List<Reservation>>(reservations);
+      return Right<ApiException, QueryList<Reservation>>(newQueryList);
     } on ApiException catch (error) {
-      return Left<ApiException, List<Reservation>>(error);
+      return Left<ApiException, QueryList<Reservation>>(error);
     } catch (error) {
       logger.e('Get reservation error: $error');
-      return Left<ApiException, List<Reservation>>(
+      return Left<ApiException, QueryList<Reservation>>(
         UnknownException(message: error.toString(), url: ordersEndpoint),
       );
     }

@@ -737,5 +737,8 @@
   "demo_mode_explanation": "You will be able to use some of the application features for a limited period. The data that will be created will be temporarily saved for the purpose of experiencing the application.",
   "start_real_mode": "To benefit from all the application features, please contact us to activate the subscription",
   "empty_service_message": "There are no services added yet, you can add services",
-  "getting_opening_hours_from_google_maps": "Getting working hours from Google maps"
+  "getting_opening_hours_from_google_maps": "Getting working hours from Google maps",
+  "no_more_data": "No more data",
+  "loading": "Loading...",
+  "last_updated_at": "Last updated at"
 }

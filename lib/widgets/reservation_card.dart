@@ -112,7 +112,7 @@ class ReservationCard extends StatelessWidget {
                                 const TextSpan(text: '  -  '),
                                 TextSpan(
                                   text:
-                                      reservation.finishTime.formatDateToTime(),
+                                      reservation.startTime.formatDateToTime(),
                                 ),
                               ],
                             ),

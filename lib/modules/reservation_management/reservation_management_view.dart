@@ -173,7 +173,7 @@ class _ReservationManagementViewState extends State<ReservationManagementView> {
                           CustomBottomSheet.show(
                             context,
                             title: LocaleKeys.sort_by.tr(),
-                            height: 350,
+                            height: 400,
                             widget: StatefulBuilder(
                               builder:
                                   (BuildContext statefulContext, setState) =>
@@ -187,6 +187,35 @@ class _ReservationManagementViewState extends State<ReservationManagementView> {
                                     ),
                                   ),
                                   kVerticalSpace,
+
+                                  // Oldest
+                                  GestureDetector(
+                                    behavior: HitTestBehavior.opaque,
+                                    onTap: () {
+                                      sortBy =
+                                          sortBy == null || !sortBy!.isOldest
+                                              ? SortBy.oldest
+                                              : null;
+                                      setState(() {});
+                                    },
+                                    child: ListTile(
+                                      horizontalTitleGap: 0,
+                                      shape: InputBorder.none,
+                                      title: Text(
+                                        LocaleKeys.oldest.tr(),
+                                        style: textTheme.bodyLarge,
+                                      ),
+                                      leading: Checkbox(
+                                        value: sortBy?.isOldest ?? false,
+                                        onChanged: (bool? value) {
+                                          sortBy = (value ?? false)
+                                              ? SortBy.oldest
+                                              : null;
+                                          setState(() {});
+                                        },
+                                      ),
+                                    ),
+                                  ),
 
                                   // Newer
                                   GestureDetector(
@@ -523,6 +552,7 @@ class _ReservationManagementViewState extends State<ReservationManagementView> {
                       FilterBox(
                         title: LocaleKeys.payment_method.tr(),
                         margin: filterBoxMargin,
+                        isEnabled: state.filterData.paymentMethods.isNotEmpty,
                         onTap: () {
                           if (!isFunctionActionAccessible(
                             action: FunctionAction.localAction,
@@ -1566,6 +1596,15 @@ class _ReservationManagementViewState extends State<ReservationManagementView> {
                             ? IndicatorResult.success
                             : IndicatorResult.fail;
                       },
+                      onLoad: () async {
+                        final bool isSuccess = await context
+                            .read<ReservationManagementCubit>()
+                            .loadMoreReservations();
+
+                        return isSuccess
+                            ? IndicatorResult.success
+                            : IndicatorResult.noMore;
+                      },
                       header: ClassicHeader(
                         position: IndicatorPosition.locator,
                         showMessage: false,
@@ -1595,6 +1634,73 @@ class _ReservationManagementViewState extends State<ReservationManagementView> {
                         processingText: LocaleKeys.refreshing.tr(),
                         processedText: LocaleKeys.refreshed_successfully.tr(),
                         failedText: LocaleKeys.failed_refreshed.tr(),
+                        noMoreText: LocaleKeys.no_more_data.tr(),
+                        messageText: LocaleKeys.loading.tr(),
+                      ),
+                      footer: ClassicFooter(
+                        position: IndicatorPosition.locator,
+                        // showMessage: false,
+                        // safeArea: true,
+                        // clamping: true,
+                        // triggerOffset: 60,
+                        // infiniteOffset: null,
+                        messageBuilder: (
+                          BuildContext context,
+                          IndicatorState state,
+                          String? text,
+                          DateTime? lastUpdated,
+                        ) =>
+                            Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: <Widget>[
+                              Text(
+                                text ?? '',
+                                style: textTheme.titleMedium?.copyWith(
+                                  color: kDarkWhiteColor500,
+                                ),
+                              ),
+                              if (lastUpdated != null)
+                                Padding(
+                                  padding: const EdgeInsets.only(bottom: 5.0),
+                                  child: Text(
+                                    '${LocaleKeys.last_updated_at.tr()} ${lastUpdated.formatDateToTime()}',
+                                    style: textTheme.bodyMedium?.copyWith(
+                                      color: kGrayColor500,
+                                    ),
+                                  ),
+                                ),
+                            ],
+                          ),
+                        ),
+                        textBuilder: (
+                          BuildContext context,
+                          IndicatorState state,
+                          String text,
+                        ) =>
+                            Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                          ),
+                          child: Text(
+                            text,
+                            style: textTheme.titleMedium?.copyWith(
+                              color: kDarkWhiteColor500,
+                            ),
+                          ),
+                        ),
+                        dragText: LocaleKeys.pull_to_refresh.tr(),
+                        armedText: LocaleKeys.drop_to_refresh.tr(),
+                        readyText: LocaleKeys.refreshing.tr(),
+                        processingText: LocaleKeys.refreshing.tr(),
+                        processedText: LocaleKeys.refreshed_successfully.tr(),
+                        failedText: LocaleKeys.failed_refreshed.tr(),
+                        noMoreText: LocaleKeys.no_more_data.tr(),
+                        showMessage: false,
                       ),
                       childBuilder: (
                         BuildContext context,
@@ -1876,6 +1982,9 @@ class _ReservationManagementViewState extends State<ReservationManagementView> {
                                         ),
                                       ),
                                     ),
+                                  const FooterLocator.sliver(
+                                    clearExtent: false,
+                                  ),
                                 ],
                         ),
                       ),

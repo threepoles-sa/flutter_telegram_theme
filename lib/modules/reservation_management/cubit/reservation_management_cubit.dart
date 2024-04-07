@@ -7,6 +7,7 @@ import 'package:salon_template/data/models/app_settings_enumerate.dart';
 import 'package:salon_template/data/models/client.dart';
 import 'package:salon_template/data/models/dummy_data.dart';
 import 'package:salon_template/data/models/filter_data.dart';
+import 'package:salon_template/data/models/query_list.dart';
 import 'package:salon_template/data/models/referenceable_order_item.dart';
 import 'package:salon_template/data/models/request_status.dart';
 import 'package:salon_template/data/models/reservation.dart';
@@ -65,8 +66,10 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
             .filterReservation(filterData ?? state.filterData);
         emit(
           state.copyWith(
-            reservations: reservations,
-            dailyReservations: reservations.groupIntoDays(),
+            reservations: QueryList<Reservation>(data: reservations),
+            dailyReservations: reservations.groupIntoDays(
+              state.filterData.sortBy ?? SortBy.oldest,
+            ),
             allServicesPackages: servicesPackages,
             allServices: services,
             specialists: specialists,
@@ -94,7 +97,8 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
         return await _reservationRepository
             .getReservation(reservationFilter: filterData ?? state.filterData)
             .then(
-              (Either<ApiException, List<Reservation>> value) => value.fold(
+              (Either<ApiException, QueryList<Reservation>> value) =>
+                  value.fold(
                 (ApiException error) {
                   emit(
                     state.copyWith(
@@ -107,10 +111,10 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
                   );
                   return false;
                 },
-                (List<Reservation> value) {
+                (QueryList<Reservation> value) {
                   final List<Reservation> reservations = <Reservation>[];
                   // Assign services & packages to the reservations.
-                  for (final Reservation element in value) {
+                  for (final Reservation element in value.data) {
                     reservations.add(
                       element.copyWith(
                         services: services
@@ -138,21 +142,18 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
 
                   emit(
                     state.copyWith(
-                      reservations: reservations,
-                      dailyReservations: reservations.groupIntoDays(),
+                      reservations: value.copyWith(data: reservations),
+                      dailyReservations: reservations.groupIntoDays(
+                        state.filterData.sortBy ?? SortBy.oldest,
+                      ),
                       allServicesPackages: servicesPackages,
                       allServices: services,
                       specialists: specialists,
                       requestStatus: RequestStatus.success,
                       showSetupSnackBar: true,
+                      filterData: filterData ?? state.filterData,
                     ),
                   );
-
-                  // If there an active sort by, resort the reservations.
-                  if (state.filterData.sortBy != null) {
-                    resortReservations(sortBy: state.filterData.sortBy);
-                  }
-
                   return true;
                 },
               ),
@@ -161,6 +162,71 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
     } catch (e) {
       logger.e('Error on updateReservationGroup $e');
       emit(state.copyWith(requestStatus: RequestStatus.failure));
+      return false;
+    }
+  }
+
+  Future<bool> loadMoreReservations() async {
+    try {
+      if (state.reservations.isLastPage) {
+        return false;
+      }
+
+      return await _reservationRepository
+          .getReservation(
+            reservationFilter: state.filterData,
+            oldQueryList: state.reservations,
+          )
+          .then(
+            (Either<ApiException, QueryList<Reservation>> value) => value.fold(
+              (ApiException error) {
+                logger.e('Load more reservations error: $error');
+                return false;
+              },
+              (QueryList<Reservation> value) {
+                final List<Reservation> reservations = <Reservation>[];
+                // Assign services & packages to the reservations.
+                for (final Reservation element in value.data) {
+                  reservations.add(
+                    element.copyWith(
+                      services: state.allServices
+                          .where(
+                            (Service service) => element.orderItems.any(
+                              (ReferenceableOrderItem orderItem) =>
+                                  orderItem.serviceId == service.id &&
+                                  orderItem.type.isService,
+                            ),
+                          )
+                          .toList(),
+                      servicesPackage: state.allServicesPackages
+                          .where(
+                            (ServicesPackage servicesPackage) =>
+                                element.orderItems.any(
+                              (ReferenceableOrderItem orderItem) =>
+                                  orderItem.serviceId == servicesPackage.id &&
+                                  orderItem.type.isServicePackage,
+                            ),
+                          )
+                          .toList(),
+                    ),
+                  );
+                }
+
+                emit(
+                  state.copyWith(
+                    reservations: value.copyWith(data: reservations),
+                    dailyReservations: reservations.groupIntoDays(
+                      state.filterData.sortBy ?? SortBy.oldest,
+                    ),
+                  ),
+                );
+
+                return value.isNotLastPage;
+              },
+            ),
+          );
+    } catch (e) {
+      logger.e('Error on loadMoreReservations $e');
       return false;
     }
   }
@@ -201,52 +267,18 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
           );
 
   /// Resort the reservations.
-  void resortReservations({
-    SortBy? sortBy,
-  }) {
-    final List<Reservation> allReservations = state.reservations.toList();
+  void resortReservations({SortBy? sortBy}) {
+    final List<Reservation> allReservations = state.reservations.data.toList();
     Map<String, List<Reservation>>? updatedDailyReservations;
 
-    switch (sortBy) {
-      case SortBy.newest:
-        allReservations.sort(
-          (Reservation a, Reservation b) => a.startTime.compareTo(b.startTime),
-        );
-        updatedDailyReservations = allReservations.groupIntoDays(doSort: false);
-        break;
-
-      case SortBy.oldest:
-        allReservations.sort(
-          (Reservation a, Reservation b) => b.startTime.compareTo(a.startTime),
-        );
-        updatedDailyReservations = allReservations.groupIntoDays(doSort: false);
-        break;
-
-      case SortBy.highest:
-        allReservations.sort(
-          (Reservation a, Reservation b) =>
-              b.actualPrice.compareTo(a.actualPrice),
-        );
-        updatedDailyReservations = allReservations.groupIntoDays(doSort: false);
-        break;
-
-      case SortBy.lowest:
-        allReservations.sort(
-          (Reservation a, Reservation b) =>
-              a.actualPrice.compareTo(b.actualPrice),
-        );
-        updatedDailyReservations = allReservations.groupIntoDays(doSort: false);
-        break;
-
-      default:
-        updatedDailyReservations = allReservations.groupIntoDays(doSort: true);
-        break;
-    }
+    updatedDailyReservations = allReservations.groupIntoDays(
+      sortBy ?? SortBy.oldest,
+    );
 
     emit(
       state.copyWith(
-        reservations: allReservations,
         dailyReservations: updatedDailyReservations,
+        reservations: state.reservations.copyWith(data: allReservations),
         filterData: state.filterData.copyWith(
           sortBy: sortBy,
           removeSortBy: sortBy == null,
@@ -259,14 +291,14 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
   /// [reservation] is the reservation to be added.
   ///
   void addReservation(Reservation reservation) {
-    final List<Reservation> allReservations = state.reservations.toList();
+    final List<Reservation> allReservations = state.reservations.data.toList();
     allReservations.add(reservation);
 
     emit(
       state.copyWith(
-        reservations: allReservations,
+        reservations: state.reservations.copyWith(data: allReservations),
         dailyReservations: allReservations.groupIntoDays(
-          doSort: state.filterData.sortBy == null,
+          state.filterData.sortBy ?? SortBy.oldest,
         ),
       ),
     );
@@ -276,21 +308,18 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
   /// [reservation] is the reservation to be updated.
   ///
   void updateReservation(Reservation reservation) {
-    final List<Reservation> allReservations = state.reservations.toList();
+    final List<Reservation> allReservations = state.reservations.data.toList();
     final int index = allReservations
         .indexWhere((Reservation element) => element.id == reservation.id);
     allReservations[index] = reservation;
 
     emit(
       state.copyWith(
-        reservations: allReservations,
+        reservations: state.reservations.copyWith(data: allReservations),
         dailyReservations: allReservations.groupIntoDays(
-          doSort: state.filterData.sortBy == null,
+          state.filterData.sortBy ?? SortBy.oldest,
         ),
       ),
     );
   }
-
-  void updateFilterData(FilterData filterData) =>
-      emit(state.copyWith(filterData: filterData));
 }

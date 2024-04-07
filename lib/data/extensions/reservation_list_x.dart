@@ -11,9 +11,7 @@ extension ReservationListX on List<Reservation> {
   /// Key => String of day.
   /// Value => reservation starts in this day.
   ///
-  Map<String, List<Reservation>> groupIntoDays({
-    bool doSort = true,
-  }) {
+  Map<String, List<Reservation>> groupIntoDays(SortBy sortBy) {
     Map<String, List<Reservation>> daysGroups = <String, List<Reservation>>{};
 
     for (int index = 0; index < length; index++) {
@@ -29,19 +27,27 @@ extension ReservationListX on List<Reservation> {
       }
     }
 
-    // Returning map sorted by start date from the earliest to the latest.
-    return doSort
-        ? Map<String, List<Reservation>>.fromEntries(
-            daysGroups.entries.toList()
-              ..sort(
-                (
-                  MapEntry<String, List<Reservation>> reservation1,
-                  MapEntry<String, List<Reservation>> reservation2,
-                ) =>
-                    reservation1.key.compareTo(reservation2.key),
-              ),
-          )
-        : daysGroups;
+    // Sort map values based on the [sortBy] type.
+    daysGroups = daysGroups
+      ..forEach(
+        (String key, List<Reservation> value) => value.sortReservations(sortBy),
+      );
+
+    // Sort map entries based on the [sortBy] type.
+    daysGroups = Map<String, List<Reservation>>.fromEntries(
+      daysGroups.entries.toList()
+        ..sort(
+          (
+            MapEntry<String, List<Reservation>> a,
+            MapEntry<String, List<Reservation>> b,
+          ) =>
+              sortBy.isNewest
+                  ? b.value.first.startTime.compareTo(a.value.first.startTime)
+                  : a.value.first.startTime.compareTo(b.value.first.startTime),
+        ),
+    );
+
+    return daysGroups;
   }
 
   /// Filter list based on payment method.
@@ -193,5 +199,36 @@ extension ReservationListX on List<Reservation> {
     }
 
     return filteredReservations;
+  }
+
+  /// Sort the reservations based on the [SortBy] type.
+  void sortReservations(SortBy sortBy) {
+    switch (sortBy) {
+      case SortBy.newest:
+        sort(
+          (Reservation a, Reservation b) => b.startTime.compareTo(a.startTime),
+        );
+        break;
+      case SortBy.oldest:
+        sort(
+          (Reservation a, Reservation b) => a.startTime.compareTo(b.startTime),
+        );
+        break;
+      case SortBy.highest:
+        sort(
+          (Reservation a, Reservation b) =>
+              b.totalPrice.compareTo(a.totalPrice),
+        );
+        break;
+      case SortBy.lowest:
+        sort(
+          (Reservation a, Reservation b) =>
+              a.totalPrice.compareTo(b.totalPrice),
+        );
+        break;
+
+      default:
+        break;
+    }
   }
 }
