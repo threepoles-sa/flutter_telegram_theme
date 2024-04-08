@@ -14,6 +14,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/base/api_base.dart';
+import 'package:salon_template/data/extensions/abstract_service_x.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/extensions/file_picker_x.dart';
 import 'package:salon_template/data/extensions/form_validator.dart';
@@ -53,7 +54,7 @@ class ServicesPackageEditingView extends StatelessWidget {
     this.onPackageCreated,
     this.onPackageUpdated,
   })  : isNewServicesPackage = servicesPackage == null,
-        oldServices = servicesPackage?.services.getIds;
+        oldServices = servicesPackage?.services.ids;
 
   Future<void> openServicesPicker({
     required BuildContext context,
@@ -762,12 +763,13 @@ class ServicesPackageEditingView extends StatelessWidget {
                             return context
                                 .read<ServicesPackageEditingCubit>()
                                 .updatePackage(
-                                  newServicesIds: oldServices?.getDifference(
-                                    state.services?.getIds ?? <String>[],
+                                  newServicesIds:
+                                      state.services?.ids.getDifference(
+                                    oldServices ?? <String>[],
                                   ),
                                   removedServicesIds:
-                                      state.services?.getIds.getDifference(
-                                    oldServices ?? <String>[],
+                                      oldServices?.getDifference(
+                                    state.services?.ids ?? <String>[],
                                   ),
                                   servicesPackage: servicesPackage!.copyWith(
                                     name: state.name,

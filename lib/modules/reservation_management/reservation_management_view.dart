@@ -1808,16 +1808,16 @@ class _ReservationManagementViewState extends State<ReservationManagementView> {
                                                       action: FunctionAction
                                                           .addReservation,
                                                     )
-                                                            ? appRouter.push<
-                                                                Reservation?>(
+                                                            ? appRouter.push(
                                                                 NewReservationRoute(
-                                                                  onReservationCreated: (
-                                                                    Reservation?
+                                                                  onReservationCreated:
+                                                                      (
+                                                                    Reservation
                                                                         value,
                                                                   ) =>
-                                                                      value == null
-                                                                          ? null
-                                                                          : context.read<ReservationManagementCubit>().addReservation(
+                                                                          context
+                                                                              .read<ReservationManagementCubit>()
+                                                                              .addReservation(
                                                                                 value,
                                                                               ),
                                                                 ),
@@ -1970,6 +1970,15 @@ class _ReservationManagementViewState extends State<ReservationManagementView> {
                                                   services: services,
                                                   servicesPackages:
                                                       servicesPackages,
+                                                  onReservationUpdated: (
+                                                    Reservation value,
+                                                  ) =>
+                                                      context
+                                                          .read<
+                                                              ReservationManagementCubit>()
+                                                          .updateReservation(
+                                                            value,
+                                                          ),
                                                 ),
                                               ),
                                             );

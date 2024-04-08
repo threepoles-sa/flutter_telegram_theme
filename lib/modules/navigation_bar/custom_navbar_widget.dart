@@ -69,9 +69,9 @@ class CustomSalonNavBarWidget extends StatelessWidget {
         _updateIndex(0);
         return appRouter.push(
           NewReservationRoute(
-            onReservationCreated: (Reservation? value) {
+            onReservationCreated: (Reservation value) {
               if (GetIt.I.isRegistered<ReservationManagementCubit>()) {
-                GetIt.I<ReservationManagementCubit>().addReservation(value!);
+                GetIt.I<ReservationManagementCubit>().addReservation(value);
               }
             },
           ),

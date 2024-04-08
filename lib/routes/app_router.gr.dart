@@ -226,6 +226,7 @@ abstract class _$AppRouter extends RootStackRouter {
           createdBy: args.createdBy,
           services: args.services,
           servicesPackages: args.servicesPackages,
+          onReservationUpdated: args.onReservationUpdated,
           key: args.key,
         ),
       );
@@ -1069,6 +1070,7 @@ class ReservationDetailsRoute
     required User createdBy,
     required List<Service> services,
     required List<ServicesPackage> servicesPackages,
+    dynamic Function(Reservation)? onReservationUpdated,
     Key? key,
     List<PageRouteInfo>? children,
   }) : super(
@@ -1079,6 +1081,7 @@ class ReservationDetailsRoute
             createdBy: createdBy,
             services: services,
             servicesPackages: servicesPackages,
+            onReservationUpdated: onReservationUpdated,
             key: key,
           ),
           initialChildren: children,
@@ -1097,6 +1100,7 @@ class ReservationDetailsRouteArgs {
     required this.createdBy,
     required this.services,
     required this.servicesPackages,
+    this.onReservationUpdated,
     this.key,
   });
 
@@ -1110,11 +1114,13 @@ class ReservationDetailsRouteArgs {
 
   final List<ServicesPackage> servicesPackages;
 
+  final dynamic Function(Reservation)? onReservationUpdated;
+
   final Key? key;
 
   @override
   String toString() {
-    return 'ReservationDetailsRouteArgs{reservation: $reservation, specialist: $specialist, createdBy: $createdBy, services: $services, servicesPackages: $servicesPackages, key: $key}';
+    return 'ReservationDetailsRouteArgs{reservation: $reservation, specialist: $specialist, createdBy: $createdBy, services: $services, servicesPackages: $servicesPackages, onReservationUpdated: $onReservationUpdated, key: $key}';
   }
 }
 

@@ -191,7 +191,6 @@ class ServicesRepository extends AbstractRepository {
 
       if (response['data'] != null) {
         for (final Map<String, dynamic> item in response['data']) {
-          logger.i('item: $item');
           services.add(ServicesPackage.fromResponse(item));
         }
       }

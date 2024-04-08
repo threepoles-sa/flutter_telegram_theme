@@ -43,4 +43,6 @@ extension AbstractServiceListX on List<AbstractService> {
       );
     }
   }
+
+  List<String> get ids => map((AbstractService e) => e.id).toList();
 }

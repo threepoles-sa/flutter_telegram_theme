@@ -118,8 +118,8 @@ class __$$ClientImplCopyWithImpl<$Res>
 
 /// @nodoc
 @JsonSerializable()
-class _$ClientImpl implements _Client {
-  _$ClientImpl({this.id, this.name, this.phoneNumber});
+class _$ClientImpl extends _Client {
+  _$ClientImpl({this.id, this.name, this.phoneNumber}) : super._();
 
   factory _$ClientImpl.fromJson(Map<String, dynamic> json) =>
       _$$ClientImplFromJson(json);
@@ -150,9 +150,10 @@ class _$ClientImpl implements _Client {
   }
 }
 
-abstract class _Client implements Client {
+abstract class _Client extends Client {
   factory _Client({String? id, String? name, String? phoneNumber}) =
       _$ClientImpl;
+  _Client._() : super._();
 
   factory _Client.fromJson(Map<String, dynamic> json) = _$ClientImpl.fromJson;
 

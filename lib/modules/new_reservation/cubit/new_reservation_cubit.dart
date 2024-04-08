@@ -5,6 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/extensions/date_time_x.dart';
+import 'package:salon_template/data/extensions/list_extension.dart';
 import 'package:salon_template/data/extensions/user_list.dart';
 import 'package:salon_template/data/models/abstracts/abstract_repository.dart';
 import 'package:salon_template/data/models/app_services.dart';
@@ -144,7 +145,9 @@ class NewReservationCubit extends Cubit<NewReservationState> {
       );
 
   /// Update [state.client] with the given [client].
-  void updateClient(Client client) => validateForm(
+  void updateClient(Client client) {
+    logger.i('Client: $client');
+    validateForm(
         state.copyWith(
           client: Client(
             name: client.name,
@@ -152,6 +155,7 @@ class NewReservationCubit extends Cubit<NewReservationState> {
           ),
         ),
       );
+  }
 
   /// Validate the form.
   void validateForm(NewReservationState? customState) {
@@ -266,11 +270,19 @@ class NewReservationCubit extends Cubit<NewReservationState> {
     emit(state.copyWith(requestStatus: RequestStatus.loading));
     return _reservationRepository
         .updateReservation(
-          reservation: reservation.copyWith(),
+          reservation: reservation,
           // If clint id is null, then create a new client.
           newClient: state.isClintDataEnabled && state.client?.id == null
               ? state.client
               : null,
+          removedServices:
+              state.selectedServices.getDifference(reservation.services),
+          removedServicesPackages: state.selectedServicesPackages
+              .getDifference(reservation.servicesPackage),
+          newServices:
+              state.selectedServices.getDifference(reservation.services),
+          newServicesPackages: state.selectedServicesPackages
+              .getDifference(reservation.servicesPackage),
         )
         .then(
           (Either<ApiException, void> value) => value.fold(

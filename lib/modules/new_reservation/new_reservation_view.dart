@@ -67,7 +67,6 @@ class NewReservationView extends StatelessWidget {
     const EdgeInsetsGeometry widgetPadding =
         EdgeInsets.symmetric(vertical: 12, horizontal: 26);
     final StackRouter appRouter = context.appRouter;
-    final String languageCode = context.languageCode;
     final Size size = context.mediaQuery.size;
     final TextEditingController clientNameController = TextEditingController(
       text: client?.name,
@@ -78,7 +77,6 @@ class NewReservationView extends StatelessWidget {
     );
     final FocusNode clientPhoneFocusNode = FocusNode();
     final AppServices appServices = GetIt.I.get<AppServices>();
-    final SalonSettings? salonSettings = appServices.salonSettings;
     final ApiBaseHelper apiBaseHelper = GetIt.I.get<ApiBaseHelper>();
     final bool isDemoMode = appServices.salon?.status.isDemo ?? false;
 
@@ -963,7 +961,8 @@ class NewReservationView extends StatelessWidget {
                                                 .read<NewReservationCubit>()
                                                 .updateClient(
                                                   state.client?.copyWith(
-                                                        phoneNumber: value,
+                                                        phoneNumber:
+                                                            '+966$value',
                                                       ) ??
                                                       Client(
                                                         name:
@@ -1133,9 +1132,9 @@ class NewReservationView extends StatelessWidget {
                                       status: state.isDone
                                           ? ElementStatus.completed
                                           : ElementStatus.active,
-                                      services: state.selectedServices,
-                                      servicesPackage:
-                                          state.selectedServicesPackages,
+                                      // services: state.selectedServices,
+                                      // servicesPackage:
+                                      //     state.selectedServicesPackages,
                                     )
                                   : Reservation(
                                       id: '0',
@@ -1534,7 +1533,7 @@ class NewReservationView extends StatelessWidget {
                                                       ),
                                                     ),
                                                     onChanged: (String value) {
-                                                      final double creditValue =
+                                                      final double priceValue =
                                                           double.tryParse(
                                                                 value,
                                                               ) ??
@@ -1542,7 +1541,12 @@ class NewReservationView extends StatelessWidget {
 
                                                       setState(
                                                         () {
-                                                          credit = creditValue;
+                                                          selectedPaymentMethod
+                                                                  .isCash
+                                                              ? cash =
+                                                                  priceValue
+                                                              : credit =
+                                                                  priceValue;
                                                         },
                                                       );
                                                     },
@@ -1621,14 +1625,7 @@ class NewReservationView extends StatelessWidget {
                                                               .name,
                                                       totalPriceCash: cash,
                                                       totalPriceCredit: credit,
-                                                      discount: actualPrice -
-                                                          (cash + credit),
                                                       totalPrice: totalPaid,
-                                                      totalTax: totalPaid *
-                                                          (salonSettings?.tax ??
-                                                              1),
-                                                      tax: salonSettings?.tax ??
-                                                          0,
                                                     ),
                                                   )
                                                   .then(
@@ -1652,14 +1649,7 @@ class NewReservationView extends StatelessWidget {
                                                               .name,
                                                       totalPriceCash: cash,
                                                       totalPriceCredit: credit,
-                                                      discount: actualPrice -
-                                                          (cash + credit),
                                                       totalPrice: totalPaid,
-                                                      totalTax: totalPaid *
-                                                          (salonSettings?.tax ??
-                                                              1),
-                                                      tax: salonSettings?.tax ??
-                                                          0,
                                                     ),
                                                   )
                                                   .then(

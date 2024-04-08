@@ -33,6 +33,7 @@ class ReservationDetailsView extends StatelessWidget {
   final User specialist;
   final User createdBy;
   final Client? client;
+  final Function(Reservation reservation)? onReservationUpdated;
 
   ReservationDetailsView({
     required this.reservation,
@@ -40,6 +41,7 @@ class ReservationDetailsView extends StatelessWidget {
     required this.createdBy,
     required this.services,
     required this.servicesPackages,
+    this.onReservationUpdated,
     super.key,
   }) : client = reservation.client;
 
@@ -54,30 +56,6 @@ class ReservationDetailsView extends StatelessWidget {
           showSheet: true,
           context: context,
         );
-
-    // badge variables
-    Color badgeColor = kGreenColor;
-    String badgeString = LocaleKeys.completed.tr();
-
-    // Check the reservation status
-    if (reservation.status.isActive) {
-      // Check if reservation is late
-      if (reservation.isLate()) {
-        badgeColor = kRedColor;
-        badgeString = LocaleKeys.late.tr();
-      } else {
-        // The reservation is active and not late.
-        badgeColor = kPrimaryColorBrighter;
-        badgeString = LocaleKeys.new_word.tr();
-      }
-    } else {
-      // The reservation is not active
-      // Check if the reservation is accepted (is done)
-      if (reservation.status.isCanceled) {
-        badgeColor = kRed300;
-        badgeString = LocaleKeys.cancelled.tr();
-      }
-    }
 
     Widget getServiceCard(AbstractService service) => CustomListTile(
           selectable: false,
@@ -127,17 +105,20 @@ class ReservationDetailsView extends StatelessWidget {
                   BuildContext context,
                   ReservationDetailsState state,
                 ) =>
-                    state.reservation.status.isActive
+                    reservation.status.isActive
                         ? GestureDetector(
                             behavior: HitTestBehavior.opaque,
                             onTap: () => isFunctionActionAccessible()
                                 ? context.appRouter.push(
                                     NewReservationRoute(
-                                      reservation: state.reservation,
+                                      reservation: reservation,
                                       onReservationCreated:
-                                          (Reservation reservation) => context
-                                              .read<ReservationDetailsCubit>()
-                                              .updateReservation(reservation),
+                                          (Reservation reservation) {
+                                        context
+                                            .read<ReservationDetailsCubit>()
+                                            .updateReservation(reservation);
+                                        onReservationUpdated?.call(reservation);
+                                      },
                                     ),
                                   )
                                 : null,
@@ -170,12 +151,36 @@ class ReservationDetailsView extends StatelessWidget {
           ),
           body: BlocBuilder<ReservationDetailsCubit, ReservationDetailsState>(
             builder: (BuildContext context, ReservationDetailsState state) {
-              final bool isCash =
-                  state.reservation.paymentMethod == LocaleKeys.cash;
+              final Reservation reservation = state.reservation;
+              final bool isCash = reservation.paymentMethod == LocaleKeys.cash;
               final bool isCredit =
-                  state.reservation.paymentMethod == LocaleKeys.credit;
+                  reservation.paymentMethod == LocaleKeys.credit;
               final bool isCashCredit =
-                  state.reservation.paymentMethod == LocaleKeys.cash_and_credit;
+                  reservation.paymentMethod == LocaleKeys.cash_and_credit;
+
+              // badge variables
+              Color badgeColor = kGreenColor;
+              String badgeString = LocaleKeys.completed.tr();
+
+              // Check the reservation status
+              if (reservation.status.isActive) {
+                // Check if reservation is late
+                if (reservation.isLate()) {
+                  badgeColor = kRedColor;
+                  badgeString = LocaleKeys.late.tr();
+                } else {
+                  // The reservation is active and not late.
+                  badgeColor = kPrimaryColorBrighter;
+                  badgeString = LocaleKeys.new_word.tr();
+                }
+              } else {
+                // The reservation is not active
+                // Check if the reservation is accepted (is done)
+                if (reservation.status.isCanceled) {
+                  badgeColor = kRed300;
+                  badgeString = LocaleKeys.cancelled.tr();
+                }
+              }
 
               return ListView(
                 padding: const EdgeInsets.fromLTRB(14, 14, 14, 110),
@@ -189,14 +194,14 @@ class ReservationDetailsView extends StatelessWidget {
                         // Reservation number
                         SimpleTableRow(
                           title: LocaleKeys.reservation_number.tr(),
-                          value: '${state.reservation.id}#',
+                          value: '${reservation.id}#',
                         ),
 
                         // Reservation date and time
                         SimpleTableRow(
                           title: LocaleKeys.reservation_date.tr(),
                           value:
-                              '${DateTimeUtilities.getWeekDayNameFromIndex(weekDay: state.reservation.startTime.weekday, languageCode: languageCode)} ${state.reservation.startTime.formatDate()} | ${state.reservation.startTime.formatDateToTime()}',
+                              '${DateTimeUtilities.getWeekDayNameFromIndex(weekDay: reservation.startTime.weekday, languageCode: languageCode)} ${reservation.startTime.formatDate()} | ${reservation.startTime.formatDateToTime()}',
                           isDark: true,
                         ),
 
@@ -204,7 +209,7 @@ class ReservationDetailsView extends StatelessWidget {
                         SimpleTableRow(
                           title: LocaleKeys.created_at.tr(),
                           value:
-                              '${DateTimeUtilities.getWeekDayNameFromIndex(weekDay: state.reservation.startTime.weekday, languageCode: languageCode)} ${state.reservation.timeCreated.formatDate()} | ${state.reservation.timeCreated.formatDateToTime()}',
+                              '${DateTimeUtilities.getWeekDayNameFromIndex(weekDay: reservation.startTime.weekday, languageCode: languageCode)} ${reservation.timeCreated.formatDate()} | ${reservation.timeCreated.formatDateToTime()}',
                         ),
 
                         // Reservation status
@@ -319,10 +324,10 @@ class ReservationDetailsView extends StatelessWidget {
                     title: Text(LocaleKeys.services.tr()),
                     body: Column(
                       children: <Widget>[
-                        ...state.reservation.servicesPackage.map(
+                        ...reservation.servicesPackage.map(
                           (ServicesPackage service) => getServiceCard(service),
                         ),
-                        ...state.reservation.services.map(
+                        ...reservation.services.map(
                           (Service service) => getServiceCard(service),
                         ),
                       ],
@@ -342,40 +347,40 @@ class ReservationDetailsView extends StatelessWidget {
                       children: <Widget>[
                         SimpleTableRow(
                           title: LocaleKeys.payment_method.tr(),
-                          value: state.reservation.paymentMethod.tr(),
+                          value: reservation.paymentMethod.tr(),
                         ),
                         if (isCredit || isCashCredit)
                           SimpleTableRow(
                             title: LocaleKeys.credit.tr(),
                             value:
-                                '${state.reservation.totalPriceCredit.toCurrency} ${LocaleKeys.sar.tr()}',
+                                '${reservation.totalPriceCredit.toCurrency} ${LocaleKeys.sar.tr()}',
                             isDark: true,
                           ),
                         if (isCash || isCashCredit)
                           SimpleTableRow(
                             title: LocaleKeys.cash.tr(),
                             value:
-                                '${state.reservation.totalPriceCash.toCurrency} ${LocaleKeys.sar.tr()}',
+                                '${reservation.totalPriceCash.toCurrency} ${LocaleKeys.sar.tr()}',
                             isDark: !(isCredit || isCashCredit),
                           ),
-                        if (state.reservation.discount > 0)
+                        if (reservation.discount > 0)
                           SimpleTableRow(
                             title: LocaleKeys.actual_price.tr(),
                             value:
-                                '${state.reservation.totalPrice.toCurrency} ${LocaleKeys.sar.tr()}',
+                                '${reservation.actualPrice.toCurrency} ${LocaleKeys.sar.tr()}',
                             isDark: isCashCredit,
                           ),
-                        if (state.reservation.discount > 0)
+                        if (reservation.discount > 0)
                           SimpleTableRow(
                             title: LocaleKeys.discount.tr(),
                             value:
-                                '${state.reservation.discount.toCurrency} ${LocaleKeys.sar.tr()}',
+                                '${reservation.discount.toCurrency} ${LocaleKeys.sar.tr()}',
                             isDark: !isCashCredit,
                           ),
                         SimpleTableRow(
                           title: LocaleKeys.total_amount.tr(),
                           value:
-                              '${state.reservation.totalPrice.toCurrency} ${LocaleKeys.sar.tr()}',
+                              '${reservation.totalPrice.toCurrency} ${LocaleKeys.sar.tr()}',
                           isDark: isCashCredit,
                         ),
                       ],

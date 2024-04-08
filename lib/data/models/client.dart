@@ -12,5 +12,17 @@ class Client with _$Client {
     String? phoneNumber,
   }) = _Client;
 
+  const Client._();
+
   factory Client.fromJson(Map<String, dynamic> json) => _$ClientFromJson(json);
+
+  factory Client.fromResponse(Map<String, dynamic> response) {
+    final Map<String, dynamic> attributes = response['attributes'];
+
+    return Client(
+      id: response['id'],
+      name: attributes['first_name'],
+      phoneNumber: attributes['phone_number'],
+    );
+  }
 }
