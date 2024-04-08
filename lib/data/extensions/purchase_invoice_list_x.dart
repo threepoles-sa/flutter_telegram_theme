@@ -10,9 +10,7 @@ extension PurchasesInvoiceListX on List<Purchase> {
   /// This method responsible to return list separated based on their start time.
   /// Key => String of day
   /// Value => purchase starts in this day
-  Map<String, List<Purchase>> groupIntoDays({
-    bool doSort = true,
-  }) {
+  Map<String, List<Purchase>> groupIntoDays(SortBy sortBy) {
     Map<String, List<Purchase>> daysGroups = <String, List<Purchase>>{};
 
     for (int index = 0; index < length; index++) {
@@ -28,19 +26,27 @@ extension PurchasesInvoiceListX on List<Purchase> {
       }
     }
 
-    // Returning map sorted by start date
-    return doSort
-        ? Map<String, List<Purchase>>.fromEntries(
-            daysGroups.entries.toList()
-              ..sort(
-                (
-                  MapEntry<String, List<Purchase>> purchase1,
-                  MapEntry<String, List<Purchase>> purchase2,
-                ) =>
-                    purchase2.key.compareTo(purchase1.key),
-              ),
-          )
-        : daysGroups;
+    // Sort map values based on the [sortBy] type.
+    daysGroups = daysGroups
+      ..forEach(
+        (String key, List<Purchase> value) => value.sortPurchases(sortBy),
+      );
+
+    // Sort map entries based on the [sortBy] type.
+    daysGroups = Map<String, List<Purchase>>.fromEntries(
+      daysGroups.entries.toList()
+        ..sort(
+          (
+            MapEntry<String, List<Purchase>> a,
+            MapEntry<String, List<Purchase>> b,
+          ) =>
+              sortBy.isNewest
+                  ? b.value.first.createdAt.compareTo(a.value.first.createdAt)
+                  : a.value.first.createdAt.compareTo(b.value.first.createdAt),
+        ),
+    );
+
+    return daysGroups;
   }
 
   /// Filter list based on payment method
@@ -178,4 +184,33 @@ extension PurchasesInvoiceListX on List<Purchase> {
                       filterData.endDate!.add(const Duration(days: 1)),
                     )),
       ).toList();
+
+  /// Sort the purchases based on the [SortBy] type.
+  void sortPurchases(SortBy sortBy) {
+    switch (sortBy) {
+      case SortBy.newest:
+        sort(
+          (Purchase a, Purchase b) => b.createdAt.compareTo(a.createdAt),
+        );
+        break;
+      case SortBy.oldest:
+        sort(
+          (Purchase a, Purchase b) => a.createdAt.compareTo(b.createdAt),
+        );
+        break;
+      case SortBy.highest:
+        sort(
+          (Purchase a, Purchase b) => b.totalPrice.compareTo(a.totalPrice),
+        );
+        break;
+      case SortBy.lowest:
+        sort(
+          (Purchase a, Purchase b) => a.totalPrice.compareTo(b.totalPrice),
+        );
+        break;
+
+      default:
+        break;
+    }
+  }
 }

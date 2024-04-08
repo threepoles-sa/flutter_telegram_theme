@@ -1,11 +1,16 @@
 import 'dart:convert';
 
+import 'package:collection/collection.dart';
+import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/extensions/date_time_x.dart';
 import 'package:salon_template/data/models/abstracts/abstract_repository.dart';
+import 'package:salon_template/data/models/app_settings_enumerate.dart';
+import 'package:salon_template/data/models/filter_data.dart';
 import 'package:salon_template/data/models/product.dart';
 import 'package:salon_template/data/models/purchase.dart';
 import 'package:salon_template/data/models/purchase_category.dart';
 import 'package:salon_template/data/models/purchase_data_filter.dart';
+import 'package:salon_template/data/models/query_list.dart';
 import 'package:salon_template/data/models/supplier.dart';
 import 'package:salon_template/global.dart';
 
@@ -25,20 +30,21 @@ class PurchasesRepository extends AbstractRepository {
   /// - [purchase] is the purchase to be created.
   ///
   /// Returns the id of the purchase created.
-  Future<Either<ApiException, String>> createPurchase(Purchase purchase) async {
+  Future<Either<ApiException, Purchase>> createPurchase(
+      Purchase purchase) async {
     Purchase newPurchase = purchase;
     try {
       // Create supplier if not exists.
-      // if (newPurchase.supplier != null && newPurchase.supplier?.id == null) {
-      //   final Supplier supplier =
-      //       await createSupplier(newPurchase.supplier!).then(
-      //     (Either<ApiException, Supplier> value) => value.fold(
-      //       (ApiException error) => throw error,
-      //       (Supplier value) => value,
-      //     ),
-      //   );
-      //   newPurchase = newPurchase.copyWith(supplier: supplier);
-      // }
+      if (newPurchase.supplier != null && newPurchase.supplier?.id == null) {
+        final Supplier supplier =
+            await createSupplier(newPurchase.supplier!).then(
+          (Either<ApiException, Supplier> value) => value.fold(
+            (ApiException error) => throw error,
+            (Supplier value) => value,
+          ),
+        );
+        newPurchase = newPurchase.copyWith(supplier: supplier);
+      }
 
       final Map<String, dynamic> response = await apiBaseHelper
           .post(
@@ -90,59 +96,119 @@ class PurchasesRepository extends AbstractRepository {
       );
 
       if (response['data'] != null) {
-        return Right<ApiException, String>(response['data']['id']);
+        return Right<ApiException, Purchase>(
+            Purchase.fromResponse(response['data']));
       } else {
-        return Left<ApiException, String>(
+        return Left<ApiException, Purchase>(
           UnknownException(
             message: response['message'],
             url: purchasesEndpoint,
           ),
         );
       }
-    } on ApiException catch (error) {
-      return Left<ApiException, String>(error);
-    } catch (error) {
-      return Left<ApiException, String>(
+    } on ApiException catch (error, stackTrace) {
+      logger.e('createPurchase error', error: error, stackTrace: stackTrace);
+      return Left<ApiException, Purchase>(error);
+    } catch (error, stackTrace) {
+      logger.e('createPurchase error', error: error, stackTrace: stackTrace);
+      return Left<ApiException, Purchase>(
         UnknownException(message: error.toString(), url: purchasesEndpoint),
       );
     }
   }
 
   /// Get all purchases.
-  Future<Either<ApiException, List<Purchase>>> getPurchases({
+  Future<Either<ApiException, QueryList<Purchase>>> getPurchases({
+    QueryList<Purchase>? oldQueryList,
     PurchaseDataFilter? filterData,
   }) async {
     try {
-      final List<Purchase> purchases = <Purchase>[];
+      QueryList<Purchase> newQueryList =
+          oldQueryList ?? const QueryList<Purchase>(data: <Purchase>[]);
+
       final Map<String, dynamic> response = await apiBaseHelper
           .get(
-            purchasesEndpoint,
+            oldQueryList?.isNotLastPage ?? false
+                ? purchasesEndpoint +
+                    Endpoints.getPage(oldQueryList!.currentPage + 1)
+                : purchasesEndpoint,
+            queryParameters: <String, dynamic>{
+              if (filterData?.isDateFilterNotEmpty ?? false)
+                'createAt':
+                    '${(filterData?.startDate ?? DateTime.now()).toServerDateFormatWithoutTime},${(filterData?.endDate?.add(const Duration(days: 1)) ?? DateTime.now()).toServerDateFormatWithoutTime}',
+            }
+              ..addEntries(<MapEntry<String, dynamic>>[
+                kPerPage,
+              ])
+              ..addEntries(
+                filterData?.paymentMethods.mapIndexed(
+                      (int index, PaymentMethod paymentMethod) =>
+                          MapEntry<String, dynamic>(
+                        'payment[$index]',
+                        paymentMethod.name,
+                      ),
+                    ) ??
+                    <MapEntry<String, dynamic>>[],
+              )
+              ..addEntries(
+                filterData?.specialistsIds
+                        .mapIndexed(
+                          (int index, String specialistId) =>
+                              MapEntry<String, dynamic>(
+                            'specialist[$index]',
+                            specialistId,
+                          ),
+                        )
+                        .toList() ??
+                    <MapEntry<String, dynamic>>[],
+              )
+              ..addEntries(
+                filterData?.categories.mapIndexed(
+                      (int index, String category) => MapEntry<String, dynamic>(
+                        'type[$index]',
+                        category,
+                      ),
+                    ) ??
+                    <MapEntry<String, dynamic>>[],
+              )
+              ..addEntries(
+                filterData?.statuses.mapIndexed(
+                      (int index, ElementStatus status) =>
+                          MapEntry<String, dynamic>(
+                        'status[$index]',
+                        status.isCanceled
+                            ? 'cancelled'
+                            : status.isCompleted
+                                ? 'paid'
+                                : 'pending',
+                      ),
+                    ) ??
+                    <MapEntry<String, dynamic>>[],
+              ),
           )
           .then(
             (Response<Map<String, dynamic>> value) =>
                 value.data ?? <String, dynamic>{},
           );
 
-      logger.i('type of data: ${(response['data'] as List<dynamic>).length}');
-
       if (response['data'] != null) {
-        // for (final Map<String, dynamic> item
-        //     in (response['data'] as List<dynamic>)) {
-        //   logger.i('Purchase item: $item');
-        //   purchases.add(Purchase.fromResponse(item));
-        // }
-        (response['data'] as List<dynamic>).toList().forEach((element) {
-          logger.i('Purchase item: $element');
-          purchases.add(Purchase.fromResponse(element));
-        });
+        newQueryList = oldQueryList == null
+            ? QueryList<Purchase>.fromResponse(
+                response,
+                (p0) => Purchase.fromResponse(p0),
+              )
+            : oldQueryList.nextPage(
+                json: response,
+                fromJson: (p0) => Purchase.fromResponse(p0),
+              );
       }
-      return Right<ApiException, List<Purchase>>(purchases);
-    } on ApiException catch (error) {
-      logger.e('Error: $error');
-      return Left<ApiException, List<Purchase>>(error);
-    } catch (error) {
-      logger.e('Error: $error');
-      return Left<ApiException, List<Purchase>>(
+      return Right<ApiException, QueryList<Purchase>>(newQueryList);
+    } on ApiException catch (error, stackTrace) {
+      logger.e('getPurchases error', error: error, stackTrace: stackTrace);
+      return Left<ApiException, QueryList<Purchase>>(error);
+    } catch (error, stackTrace) {
+      logger.e('getPurchases error', error: error, stackTrace: stackTrace);
+      return Left<ApiException, QueryList<Purchase>>(
         UnknownException(message: error.toString(), url: purchasesEndpoint),
       );
     }
@@ -180,9 +246,11 @@ class PurchasesRepository extends AbstractRepository {
           ),
         );
       }
-    } on ApiException catch (error) {
+    } on ApiException catch (error, stackTrace) {
+      logger.e('createSupplier error', error: error, stackTrace: stackTrace);
       return Left<ApiException, Supplier>(error);
-    } catch (error) {
+    } catch (error, stackTrace) {
+      logger.e('createSupplier error', error: error, stackTrace: stackTrace);
       return Left<ApiException, Supplier>(
         UnknownException(message: error.toString(), url: suppliersEndpoint),
       );

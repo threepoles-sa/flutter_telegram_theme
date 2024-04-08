@@ -8,6 +8,7 @@ import 'package:salon_template/data/models/dummy_data.dart';
 import 'package:salon_template/data/models/filter_data.dart';
 import 'package:salon_template/data/models/purchase.dart';
 import 'package:salon_template/data/models/purchase_data_filter.dart';
+import 'package:salon_template/data/models/query_list.dart';
 import 'package:salon_template/data/models/request_status.dart';
 import 'package:salon_template/data/models/user.dart';
 import 'package:salon_template/data/repositories/error_handler/api_exceptions.dart';
@@ -31,8 +32,6 @@ class PurchasesManagementCubit extends Cubit<PurchasesManagementState> {
     required this.isDemoMode,
   }) : super(
           const PurchasesManagementState(
-            purchases: <Purchase>[],
-            dailyPurchases: <String, List<Purchase>>{},
             requestStatus: RequestStatus.loading,
           ),
         );
@@ -41,7 +40,6 @@ class PurchasesManagementCubit extends Cubit<PurchasesManagementState> {
     PurchaseDataFilter? filterData,
   }) async {
     try {
-      List<Purchase> purchases = <Purchase>[];
       List<User> specialists = <User>[];
 
       if (isDemoMode) {
@@ -56,22 +54,26 @@ class PurchasesManagementCubit extends Cubit<PurchasesManagementState> {
         emit(
           state.copyWith(
             requestStatus: RequestStatus.success,
-            purchases: purchases,
-            dailyPurchases: purchases.groupIntoDays(),
+            purchases: QueryList<Purchase>(data: purchases),
+            dailyPurchases: purchases.groupIntoDays(
+              state.filterData.sortBy ?? SortBy.newest,
+            ),
             specialists: specialists,
             filterData: filterData ?? state.filterData,
           ),
         );
         return const Right<String, void>(null);
       } else {
+        QueryList<Purchase> purchases =
+            const QueryList<Purchase>(data: <Purchase>[]);
         String? errorMessage;
         await Future.wait(<Future<Object>>[
           _purchasesRepository
               .getPurchases(filterData: filterData ?? state.filterData)
               .then(
-                (Either<ApiException, List<Purchase>> value) => value.fold(
+                (Either<ApiException, QueryList<Purchase>> value) => value.fold(
                   (ApiException error) => errorMessage = error.message,
-                  (List<Purchase> value) => purchases = value,
+                  (QueryList<Purchase> value) => purchases = value,
                 ),
               ),
           _userRepository.getUsers().then(
@@ -81,86 +83,119 @@ class PurchasesManagementCubit extends Cubit<PurchasesManagementState> {
                 ),
               ),
         ]).then(
-          (List<void> value) => emit(
-            state.copyWith(
-              requestStatus: RequestStatus.success,
-              purchases: purchases,
-              dailyPurchases: purchases.groupIntoDays(),
-              specialists: specialists,
-            ),
-          ),
+          (List<void> value) {
+            emit(
+              state.copyWith(
+                requestStatus: RequestStatus.success,
+                purchases: purchases,
+                dailyPurchases: purchases.data.groupIntoDays(
+                  state.filterData.sortBy ?? SortBy.newest,
+                ),
+                specialists: specialists,
+                filterData: filterData ?? state.filterData,
+              ),
+            );
+          },
         );
 
         return errorMessage.isBlank
             ? const Right<String, void>(null)
             : Left<String, void>(errorMessage ?? '');
       }
-    } catch (e) {
-      logger.e('Error in updatePurchases: $e');
+    } catch (e, s) {
+      logger.e('Error in updatePurchases', error: e, stackTrace: s);
       emit(state.copyWith(requestStatus: RequestStatus.failure));
       return Left<String, void>(e.toString());
     }
   }
 
+  /// Load more purchases.
+  Future<bool> loadMorePurchases() async {
+    try {
+      if (state.purchases.isLastPage) {
+        return false;
+      }
+
+      return await _purchasesRepository
+          .getPurchases(
+            filterData: state.filterData,
+            oldQueryList: state.purchases,
+          )
+          .then(
+            (Either<ApiException, QueryList<Purchase>> value) => value.fold(
+              (ApiException error) {
+                logger.e('Load more purchase error: $error');
+                return false;
+              },
+              (QueryList<Purchase> value) {
+
+                emit(
+                  state.copyWith(
+                    purchases: value,
+                    dailyPurchases: value.data.groupIntoDays(
+                      state.filterData.sortBy ?? SortBy.newest,
+                    ),
+                  ),
+                );
+
+                return value.isNotLastPage;
+              },
+            ),
+          );
+    } catch (e, s) {
+      logger.e('Error on loadMorePurchases $e', error: e, stackTrace: s);
+      return false;
+    }
+  }
+
+
   /// Resort the purchases.
   void resortPurchases({SortBy? sortBy}) {
-    final List<Purchase> allPurchases = state.purchases.toList();
-    Map<String, List<Purchase>>? updatedDailyPurchases;
-
-    switch (sortBy) {
-      case SortBy.newest:
-        allPurchases.sort(
-          (Purchase a, Purchase b) => b.boughtAt.compareTo(a.boughtAt),
-        );
-        updatedDailyPurchases = allPurchases.groupIntoDays(doSort: false);
-        break;
-
-      case SortBy.oldest:
-        allPurchases.sort(
-          (Purchase a, Purchase b) => a.boughtAt.compareTo(b.boughtAt),
-        );
-        updatedDailyPurchases = allPurchases.groupIntoDays(doSort: false);
-        break;
-
-      case SortBy.highest:
-        allPurchases.sort(
-          (Purchase a, Purchase b) => b.totalPrice.compareTo(a.totalPrice),
-        );
-        updatedDailyPurchases = allPurchases.groupIntoDays(doSort: false);
-        break;
-
-      case SortBy.lowest:
-        allPurchases.sort(
-          (Purchase a, Purchase b) => a.totalPrice.compareTo(b.totalPrice),
-        );
-        updatedDailyPurchases = allPurchases.groupIntoDays(doSort: false);
-        break;
-
-      default:
-        updatedDailyPurchases = allPurchases.groupIntoDays(doSort: true);
-        break;
-    }
+    final List<Purchase> purchases = state.purchases.data.toList();
 
     emit(
       state.copyWith(
-        purchases: allPurchases,
-        dailyPurchases: updatedDailyPurchases,
-        filterData: state.filterData
-            .copyWith(sortBy: sortBy, removeSortBy: sortBy == null),
+        dailyPurchases: purchases.groupIntoDays(
+          sortBy ?? SortBy.newest,
+        ),
+        purchases: state.purchases.copyWith(data: purchases),
+        filterData: state.filterData.copyWith(
+          sortBy: sortBy,
+          removeSortBy: sortBy == null,
+        ),
       ),
     );
   }
 
   /// Add new purchase.
   void addNewPurchase(Purchase purchase) {
-    final List<Purchase> purchases = state.purchases.toList();
+    final List<Purchase> purchases = state.purchases.data.toList();
     purchases.add(purchase);
 
     emit(
       state.copyWith(
-        purchases: purchases,
+        purchases: state.purchases.copyWith(data: purchases),
         dailyPurchases: purchases.groupIntoDays(
-          doSort: state.filterData.sortBy == null,
+          state.filterData.sortBy ?? SortBy.newest,
+        ),
+      ),
+    );
+  }
+
+  /// Update purchase.
+  void updatePurchase(Purchase purchase) {
+    final List<Purchase> purchases = state.purchases.data.toList();
+    final int index =
+        purchases.indexWhere((Purchase element) => element.id == purchase.id);
+    if (index != -1) {
+      purchases[index] = purchase;
+    }
+
+    emit(
+      state.copyWith(
+        purchases: state.purchases.copyWith(data: purchases),
+        dailyPurchases: purchases.groupIntoDays(
+          state.filterData.sortBy ?? SortBy.newest,
         ),
       ),
     );

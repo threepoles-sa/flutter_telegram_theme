@@ -18,6 +18,7 @@ import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/models/app_settings_enumerate.dart';
 import 'package:salon_template/data/models/filter_data.dart';
 import 'package:salon_template/data/models/purchase.dart';
+import 'package:salon_template/data/models/purchase_data_filter.dart';
 import 'package:salon_template/data/models/salon.dart';
 import 'package:salon_template/data/models/user.dart';
 import 'package:salon_template/data/repositories/purchase_repository.dart';
@@ -54,6 +55,7 @@ class PurchasesManagementView extends StatelessWidget {
         context.appTheme.elevatedButtonTheme.style;
     final StackRouter appRouter = context.router;
     final EasyRefreshController easyRefreshController = EasyRefreshController();
+    PurchaseDataFilter? localFilterData;
 
     bool isFunctionActionAccessible({
       FunctionAction action = FunctionAction.other,
@@ -128,7 +130,7 @@ class PurchasesManagementView extends StatelessWidget {
                                 CustomBottomSheet.show(
                                   context,
                                   title: LocaleKeys.sort_by.tr(),
-                                  height: 350,
+                                  height: 400,
                                   widget: StatefulBuilder(
                                     builder: (
                                       BuildContext setStateContext,
@@ -146,6 +148,35 @@ class PurchasesManagementView extends StatelessWidget {
                                           ),
                                         ),
                                         kVerticalSpace,
+
+                                        // Oldest
+                                        GestureDetector(
+                                          behavior: HitTestBehavior.opaque,
+                                          onTap: () {
+                                            sortBy = sortBy == null ||
+                                                    !sortBy!.isOldest
+                                                ? SortBy.oldest
+                                                : null;
+                                            setState(() {});
+                                          },
+                                          child: ListTile(
+                                            horizontalTitleGap: 0,
+                                            shape: InputBorder.none,
+                                            title: Text(
+                                              LocaleKeys.oldest.tr(),
+                                              style: textTheme.bodyLarge,
+                                            ),
+                                            leading: Checkbox(
+                                              value: sortBy?.isOldest ?? false,
+                                              onChanged: (bool? value) {
+                                                sortBy = (value ?? false)
+                                                    ? SortBy.oldest
+                                                    : null;
+                                                setState(() {});
+                                              },
+                                            ),
+                                          ),
+                                        ),
 
                                         // Newer
                                         GestureDetector(
@@ -744,23 +775,20 @@ class PurchasesManagementView extends StatelessWidget {
                                               child: ElevatedButton(
                                                 onPressed: () {
                                                   appRouter.maybePop();
-                                                  context
-                                                      .read<
-                                                          PurchasesManagementCubit>()
-                                                      .updatePurchases(
-                                                        filterData: state
-                                                            .filterData
-                                                            .copyWith(
-                                                          startDate: dateRange
-                                                              ?.startDate,
-                                                          endDate: dateRange
-                                                              ?.endDate,
-                                                          isDateFilterFixed:
-                                                              isDateFilterFixed,
-                                                          isAllMonthsSelected:
-                                                              isAllMonthsSelected,
-                                                        ),
-                                                      );
+
+                                                  // First, update the local filter data.
+                                                  localFilterData =
+                                                      state.filterData.copyWith(
+                                                    startDate:
+                                                        dateRange?.startDate,
+                                                    endDate: dateRange?.endDate,
+                                                    isDateFilterFixed:
+                                                        isDateFilterFixed,
+                                                    isAllMonthsSelected:
+                                                        isAllMonthsSelected,
+                                                  );
+
+                                                  // Then, update the purchases list.
                                                   easyRefreshController
                                                       .callRefresh(
                                                     force: true,
@@ -909,17 +937,15 @@ class PurchasesManagementView extends StatelessWidget {
                                               child: ElevatedButton(
                                                 onPressed: () {
                                                   appRouter.maybePop();
-                                                  context
-                                                      .read<
-                                                          PurchasesManagementCubit>()
-                                                      .updatePurchases(
-                                                        filterData: state
-                                                            .filterData
-                                                            .copyWith(
-                                                          categories:
-                                                              selectedCategories,
-                                                        ),
-                                                      );
+
+                                                  // First, update the local filter data.
+                                                  localFilterData =
+                                                      state.filterData.copyWith(
+                                                    categories:
+                                                        selectedCategories,
+                                                  );
+
+                                                  // Then, update the purchases list.
                                                   easyRefreshController
                                                       .callRefresh(
                                                     force: true,
@@ -1055,17 +1081,15 @@ class PurchasesManagementView extends StatelessWidget {
                                               child: ElevatedButton(
                                                 onPressed: () {
                                                   appRouter.maybePop();
-                                                  context
-                                                      .read<
-                                                          PurchasesManagementCubit>()
-                                                      .updatePurchases(
-                                                        filterData: state
-                                                            .filterData
-                                                            .copyWith(
-                                                          specialistsIds:
-                                                              selectedSpecialistsIds,
-                                                        ),
-                                                      );
+
+                                                  // First, update the local filter data.
+                                                  localFilterData =
+                                                      state.filterData.copyWith(
+                                                    specialistsIds:
+                                                        selectedSpecialistsIds,
+                                                  );
+
+                                                  // Then, update the purchases list.
                                                   easyRefreshController
                                                       .callRefresh(
                                                     force: true,
@@ -1214,17 +1238,15 @@ class PurchasesManagementView extends StatelessWidget {
                                               child: ElevatedButton(
                                                 onPressed: () {
                                                   appRouter.maybePop();
-                                                  context
-                                                      .read<
-                                                          PurchasesManagementCubit>()
-                                                      .updatePurchases(
-                                                        filterData: state
-                                                            .filterData
-                                                            .copyWith(
-                                                          paymentMethods:
-                                                              selectedPaymentMethods,
-                                                        ),
-                                                      );
+
+                                                  // First, update the local filter data.
+                                                  localFilterData =
+                                                      state.filterData.copyWith(
+                                                    paymentMethods:
+                                                        selectedPaymentMethods,
+                                                  );
+
+                                                  // Then, update the purchases list.
                                                   easyRefreshController
                                                       .callRefresh(
                                                     force: true,
@@ -1303,15 +1325,17 @@ class PurchasesManagementView extends StatelessWidget {
                             scrollBehaviorBuilder: (ScrollPhysics? physics) =>
                                 BouncingScrollBehavior(),
                             scrollController: scrollController,
-                            onRefresh: () async => await context
+                            onRefresh: () async => context
                                 .read<PurchasesManagementCubit>()
-                                .updatePurchases()
+                                .updatePurchases(filterData: localFilterData)
                                 .then(
                                   (Either<String, void> value) => value.fold(
                                     (String message) {
                                       context.showErrorSnackBar(
                                         message: message,
                                       );
+                                      // Reset the filter data to the previous state.
+                                      localFilterData = state.filterData;
                                       return IndicatorResult.fail;
                                     },
                                     (r) => IndicatorResult.success,
@@ -1369,7 +1393,7 @@ class PurchasesManagementView extends StatelessWidget {
                                 slivers: dailyPurchases.isEmpty
                                     ? <Widget>[
                                         state.requestStatus.isLoading &&
-                                                state.purchases.isEmpty
+                                                state.purchases.data.isEmpty
                                             ? ResponsiveSliverGridList(
                                                 minItemWidth: kMinItemWidthRGL,
                                                 maxItemsPerRow:
@@ -1678,7 +1702,8 @@ class PurchasesManagementView extends StatelessWidget {
                   BuildContext context,
                   PurchasesManagementState state,
                 ) =>
-                    !state.requestStatus.isLoading && state.purchases.isNotEmpty
+                    !state.requestStatus.isLoading &&
+                            state.purchases.data.isNotEmpty
                         ? Padding(
                             padding: const EdgeInsets.all(12),
                             child: ElevatedButton(

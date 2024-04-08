@@ -128,10 +128,6 @@ class ReservationRepository extends AbstractRepository {
           );
 
       if (response['data'] != null) {
-        // for (final Map<String, dynamic> item in response['data']) {
-        //   reservations.add(Reservation.fromResponse(item));
-        // }
-
         newQueryList = oldQueryList == null
             ? QueryList<Reservation>.fromResponse(
                 response,

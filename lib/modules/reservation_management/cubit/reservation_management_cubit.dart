@@ -244,9 +244,11 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
   }
 
   /// Retrieve all salon specialists.
-  Future<List<User>?> getSpecialists() async => _userRepository.getUsers(
-    withoutAdmin: true,
-  ).then(
+  Future<List<User>?> getSpecialists() async => _userRepository
+      .getUsers(
+        withoutAdmin: true,
+      )
+      .then(
         (Either<ApiException, List<User>> value) => value.fold(
           (ApiException error) {
             logger.e('Get specialists error: $error');
@@ -283,15 +285,12 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
   /// Resort the reservations.
   void resortReservations({SortBy? sortBy}) {
     final List<Reservation> allReservations = state.reservations.data.toList();
-    Map<String, List<Reservation>>? updatedDailyReservations;
-
-    updatedDailyReservations = allReservations.groupIntoDays(
-      sortBy ?? SortBy.oldest,
-    );
 
     emit(
       state.copyWith(
-        dailyReservations: updatedDailyReservations,
+        dailyReservations: allReservations.groupIntoDays(
+          sortBy ?? SortBy.oldest,
+        ),
         reservations: state.reservations.copyWith(data: allReservations),
         filterData: state.filterData.copyWith(
           sortBy: sortBy,

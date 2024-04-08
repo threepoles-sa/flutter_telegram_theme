@@ -1,6 +1,6 @@
 import 'package:equatable/equatable.dart';
 
-final class QueryList<T> extends Equatable{
+final class QueryList<T> extends Equatable {
   final List<T> data;
   final int currentPage;
   final int lastPage;
@@ -26,12 +26,12 @@ final class QueryList<T> extends Equatable{
     Map<String, dynamic> json,
     T Function(dynamic) fromJson,
   ) {
-    final Map<String, dynamic> pagination = json['meta']['pagination'];
+    final Map<String, dynamic>? pagination = json['meta']?['pagination'];
 
     return QueryList<T>(
       data: (json['data'] as List<dynamic>).map((e) => fromJson(e)).toList(),
-      currentPage: pagination['currentPage'],
-      lastPage: pagination['totalPages'],
+      currentPage: pagination?['currentPage'] ?? 0,
+      lastPage: pagination?['totalPages'] ?? 0,
     );
   }
 

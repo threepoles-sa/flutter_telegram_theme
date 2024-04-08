@@ -198,15 +198,15 @@ class NewPurchaseCubit extends Cubit<NewPurchaseState> {
       );
     } else {
       return _purchasesRepository.createPurchase(newPurchase).then(
-            (Either<ApiException, String> value) => value.fold(
+            (Either<ApiException, Purchase> value) => value.fold(
               (ApiException error) {
                 emit(state.copyWith(requestStatus: RequestStatus.failure));
                 return Left<ApiException, Purchase>(error);
               },
-              (String value) {
+              (Purchase value) {
                 emit(state.copyWith(requestStatus: RequestStatus.success));
                 return Right<ApiException, Purchase>(
-                  newPurchase.copyWith(id: value),
+                  value,
                 );
               },
             ),

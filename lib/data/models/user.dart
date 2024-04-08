@@ -73,7 +73,7 @@ class User with _$User {
       imgUrl: userAttributes['img'],
       email: userAttributes['email'],
       nationality: userAttributes['nationality'],
-      aveTime: int.tryParse(userAttributes['ave_time'] ?? '0') ?? 0,
+      aveTime: int.tryParse(userAttributes['avgTime'] ?? '0') ?? 0,
       hasPassword: userAttributes['has_password'] ?? false,
     );
   }

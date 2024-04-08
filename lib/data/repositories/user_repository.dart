@@ -328,15 +328,10 @@ class UserRepository extends AbstractRepository {
     int? aveTime,
     MultipartFile? userImage,
   }) async {
-    // logger all the data
-    logger.i(
-      'userId: $userId\nphoneNumber: $phoneNumber\nname: $name\nemail: $email\nisActive: $isActive\naveTime: $aveTime\nuserImage: $userImage',
-    );
     try {
       final Map<String, dynamic> response = await apiBaseHelper
           .put(
             endpoint: '$usersEndpoint/$userId',
-            queryParameters: <String, dynamic>{'_method': 'PUT'},
             body: FormData.fromMap(<String, dynamic>{
               'phone': phoneNumber,
               if (name != null) 'name': name,
@@ -354,7 +349,7 @@ class UserRepository extends AbstractRepository {
           );
 
       if (response['data'] != null) {
-        return Right<ApiException, User>(User.fromResponse(response));
+        return Right<ApiException, User>(User.fromResponse(response['data'] ));
       } else {
         return Left<ApiException, User>(
           UnknownException(
@@ -363,9 +358,11 @@ class UserRepository extends AbstractRepository {
           ),
         );
       }
-    } on ApiException catch (error) {
+    } on ApiException catch (error, stackTrace) {
+      logger.e('Error ApiException', error: error, stackTrace: stackTrace);
       return Left<ApiException, User>(error);
-    } catch (error) {
+    } catch (error, stackTrace) {
+      logger.e('Error', error: error, stackTrace: stackTrace);
       return Left<ApiException, User>(
         UnknownException(
           message: error.toString(),
