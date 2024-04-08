@@ -9,6 +9,7 @@ part 'user_token.g.dart';
 @freezed
 class UserToken with _$UserToken {
   const factory UserToken({
+    required String salonId,
     required String token,
     required bool isAbleToRefresh,
     required DateTime lastUpdated,

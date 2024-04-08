@@ -31,7 +31,7 @@ class NewIncentiveCubit extends Cubit<NewIncentiveState> {
   /// - void: If the operation is successful.
   Future<Either<String, void>> onInit({String? initialSpecialistId}) async {
     try {
-      return await _userRepository.getUsers(onlySpecialists: true).then(
+      return await _userRepository.getUsers(withoutAdmin: true).then(
             (Either<ApiException, List<User>> value) =>
                 value.fold((ApiException e) {
               emit(state.copyWith(requestStatus: RequestStatus.failure));
@@ -43,6 +43,11 @@ class NewIncentiveCubit extends Cubit<NewIncentiveState> {
                     : b.id == initialSpecialistId
                         ? 1
                         : 0,
+              );
+
+              // Remove owner from the list.
+              allSpecialists.removeWhere(
+                (User user) => user.role.isAdmin,
               );
 
               emit(

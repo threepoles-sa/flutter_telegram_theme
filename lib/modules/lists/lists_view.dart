@@ -17,6 +17,7 @@ import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/setup_salon_helper.dart';
 import 'package:salon_template/modules/lists/cubit/lists_cubit.dart';
 import 'package:salon_template/routes/app_router.dart';
+import 'package:salon_template/routes/deep_links.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 @RoutePage()
@@ -711,16 +712,14 @@ class ListsView extends StatelessWidget {
 
                         // 10.3- Logout
                         getRowItem(
-                          onTap: () async => appServices
-                              .signOut(
-                                isLogoutPermanently: !isSwitchUserEnable,
-                              )
-                              .then(
-                                (value) => isSwitchUserEnable
-                                    ? appRouter
-                                        .replace(const SwitchAccountRoute())
-                                    : appRouter.replace(const LoginRoute()),
-                              ),
+                          onTap: () async => Future.wait(<Future<void>>[
+                            isSwitchUserEnable
+                                ? appRouter.replaceNamed('/${DeepLinks.switchAccount}')
+                                : appRouter.replace(const LoginRoute()),
+                            appServices.signOut(
+                              isLogoutPermanently: !isSwitchUserEnable,
+                            ),
+                          ]),
                           title: LocaleKeys.sign_out.tr(),
                           textStyle: titleStyle.copyWith(color: kRedColor),
                           icon: Icons.logout_outlined,

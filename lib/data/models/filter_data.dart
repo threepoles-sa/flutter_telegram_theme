@@ -58,6 +58,8 @@ class FilterData extends Equatable {
   final bool isSortAscending;
   final List<ElementStatus> statuses;
 
+  bool get isDateFilterNotEmpty => startDate != null && endDate != null;
+
   const FilterData({
     this.name = '',
     this.paymentMethods = const <PaymentMethod>[],

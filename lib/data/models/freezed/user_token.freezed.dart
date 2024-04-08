@@ -20,6 +20,7 @@ UserToken _$UserTokenFromJson(Map<String, dynamic> json) {
 
 /// @nodoc
 mixin _$UserToken {
+  String get salonId => throw _privateConstructorUsedError;
   String get token => throw _privateConstructorUsedError;
   bool get isAbleToRefresh => throw _privateConstructorUsedError;
   DateTime get lastUpdated => throw _privateConstructorUsedError;
@@ -35,7 +36,11 @@ abstract class $UserTokenCopyWith<$Res> {
   factory $UserTokenCopyWith(UserToken value, $Res Function(UserToken) then) =
       _$UserTokenCopyWithImpl<$Res, UserToken>;
   @useResult
-  $Res call({String token, bool isAbleToRefresh, DateTime lastUpdated});
+  $Res call(
+      {String salonId,
+      String token,
+      bool isAbleToRefresh,
+      DateTime lastUpdated});
 }
 
 /// @nodoc
@@ -51,11 +56,16 @@ class _$UserTokenCopyWithImpl<$Res, $Val extends UserToken>
   @pragma('vm:prefer-inline')
   @override
   $Res call({
+    Object? salonId = null,
     Object? token = null,
     Object? isAbleToRefresh = null,
     Object? lastUpdated = null,
   }) {
     return _then(_value.copyWith(
+      salonId: null == salonId
+          ? _value.salonId
+          : salonId // ignore: cast_nullable_to_non_nullable
+              as String,
       token: null == token
           ? _value.token
           : token // ignore: cast_nullable_to_non_nullable
@@ -80,7 +90,11 @@ abstract class _$$UserTokenImplCopyWith<$Res>
       __$$UserTokenImplCopyWithImpl<$Res>;
   @override
   @useResult
-  $Res call({String token, bool isAbleToRefresh, DateTime lastUpdated});
+  $Res call(
+      {String salonId,
+      String token,
+      bool isAbleToRefresh,
+      DateTime lastUpdated});
 }
 
 /// @nodoc
@@ -94,11 +108,16 @@ class __$$UserTokenImplCopyWithImpl<$Res>
   @pragma('vm:prefer-inline')
   @override
   $Res call({
+    Object? salonId = null,
     Object? token = null,
     Object? isAbleToRefresh = null,
     Object? lastUpdated = null,
   }) {
     return _then(_$UserTokenImpl(
+      salonId: null == salonId
+          ? _value.salonId
+          : salonId // ignore: cast_nullable_to_non_nullable
+              as String,
       token: null == token
           ? _value.token
           : token // ignore: cast_nullable_to_non_nullable
@@ -119,7 +138,8 @@ class __$$UserTokenImplCopyWithImpl<$Res>
 @JsonSerializable()
 class _$UserTokenImpl extends _UserToken {
   const _$UserTokenImpl(
-      {required this.token,
+      {required this.salonId,
+      required this.token,
       required this.isAbleToRefresh,
       required this.lastUpdated})
       : super._();
@@ -127,6 +147,8 @@ class _$UserTokenImpl extends _UserToken {
   factory _$UserTokenImpl.fromJson(Map<String, dynamic> json) =>
       _$$UserTokenImplFromJson(json);
 
+  @override
+  final String salonId;
   @override
   final String token;
   @override
@@ -136,7 +158,7 @@ class _$UserTokenImpl extends _UserToken {
 
   @override
   String toString() {
-    return 'UserToken(token: $token, isAbleToRefresh: $isAbleToRefresh, lastUpdated: $lastUpdated)';
+    return 'UserToken(salonId: $salonId, token: $token, isAbleToRefresh: $isAbleToRefresh, lastUpdated: $lastUpdated)';
   }
 
   @override
@@ -144,6 +166,7 @@ class _$UserTokenImpl extends _UserToken {
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is _$UserTokenImpl &&
+            (identical(other.salonId, salonId) || other.salonId == salonId) &&
             (identical(other.token, token) || other.token == token) &&
             (identical(other.isAbleToRefresh, isAbleToRefresh) ||
                 other.isAbleToRefresh == isAbleToRefresh) &&
@@ -154,7 +177,7 @@ class _$UserTokenImpl extends _UserToken {
   @JsonKey(ignore: true)
   @override
   int get hashCode =>
-      Object.hash(runtimeType, token, isAbleToRefresh, lastUpdated);
+      Object.hash(runtimeType, salonId, token, isAbleToRefresh, lastUpdated);
 
   @JsonKey(ignore: true)
   @override
@@ -172,7 +195,8 @@ class _$UserTokenImpl extends _UserToken {
 
 abstract class _UserToken extends UserToken {
   const factory _UserToken(
-      {required final String token,
+      {required final String salonId,
+      required final String token,
       required final bool isAbleToRefresh,
       required final DateTime lastUpdated}) = _$UserTokenImpl;
   const _UserToken._() : super._();
@@ -180,6 +204,8 @@ abstract class _UserToken extends UserToken {
   factory _UserToken.fromJson(Map<String, dynamic> json) =
       _$UserTokenImpl.fromJson;
 
+  @override
+  String get salonId;
   @override
   String get token;
   @override

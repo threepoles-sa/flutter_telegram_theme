@@ -40,7 +40,6 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
   }) : super(
           ReservationManagementState(
             requestStatus: RequestStatus.loading,
-            showSetupSnackBar: true,
             filterData: FilterData(
               statuses: const <ElementStatus>[],
               sortBy: SortBy.oldest,
@@ -83,7 +82,6 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
             allServices: services,
             specialists: specialists,
             requestStatus: RequestStatus.success,
-            showSetupSnackBar: false,
             filterData: filterData ?? state.filterData,
           ),
         );
@@ -103,7 +101,7 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
         ]);
 
         // Retrieve reservations.
-        return await _reservationRepository
+        final bool result = await _reservationRepository
             .getReservation(filterData: filterData ?? state.filterData)
             .then(
               (Either<ApiException, QueryList<Reservation>> value) =>
@@ -115,16 +113,15 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
                       allServices: services,
                       specialists: specialists,
                       requestStatus: RequestStatus.failure,
-                      showSetupSnackBar: true,
                     ),
                   );
                   return false;
                 },
                 (QueryList<Reservation> value) {
-                  final List<Reservation> reservations = <Reservation>[];
+                  final List<Reservation> newReservationList = <Reservation>[];
                   // Assign services & packages to the reservations.
                   for (final Reservation element in value.data) {
-                    reservations.add(
+                    newReservationList.add(
                       element.copyWith(
                         services: services
                             .where(
@@ -149,17 +146,21 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
                     );
                   }
 
+                  final QueryList<Reservation> newQueryList =
+                      value.copyWith(data: newReservationList);
+                  final Map<String, List<Reservation>> newDailyReservations =
+                      newReservationList.toList().groupIntoDays(
+                            state.filterData.sortBy ?? SortBy.oldest,
+                          );
+
                   emit(
                     state.copyWith(
-                      reservations: value.copyWith(data: reservations),
-                      dailyReservations: reservations.groupIntoDays(
-                        state.filterData.sortBy ?? SortBy.oldest,
-                      ),
+                      reservations: newQueryList,
+                      dailyReservations: newDailyReservations,
                       allServicesPackages: servicesPackages,
                       allServices: services,
                       specialists: specialists,
                       requestStatus: RequestStatus.success,
-                      showSetupSnackBar: true,
                       filterData: filterData ?? state.filterData,
                     ),
                   );
@@ -167,9 +168,11 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
                 },
               ),
             );
+
+        return result;
       }
-    } catch (e) {
-      logger.e('Error on updateReservationGroup $e');
+    } catch (e, s) {
+      logger.e('Error on updateReservationGroup $e', error: e, stackTrace: s);
       emit(state.copyWith(requestStatus: RequestStatus.failure));
       return false;
     }
@@ -234,14 +237,16 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
               },
             ),
           );
-    } catch (e) {
-      logger.e('Error on loadMoreReservations $e');
+    } catch (e, s) {
+      logger.e('Error on loadMoreReservations $e', error: e, stackTrace: s);
       return false;
     }
   }
 
   /// Retrieve all salon specialists.
-  Future<List<User>?> getSpecialists() async => _userRepository.getUsers().then(
+  Future<List<User>?> getSpecialists() async => _userRepository.getUsers(
+    withoutAdmin: true,
+  ).then(
         (Either<ApiException, List<User>> value) => value.fold(
           (ApiException error) {
             logger.e('Get specialists error: $error');
@@ -331,4 +336,9 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
       ),
     );
   }
+
+  /// Update filter data.
+  /// [filterData] is the filter data to be updated.
+  void updateFilterData(FilterData filterData) =>
+      emit(state.copyWith(filterData: filterData));
 }

@@ -32,10 +32,10 @@ mixin _$AuthSettings {
   /// The user who active on the device.
   set activeUserId(String? value) => throw _privateConstructorUsedError;
 
-  /// Is switch user feature enabled on the device.
+  /// The salon id of the active user.
   String? get activeSalonId => throw _privateConstructorUsedError;
 
-  /// Is switch user feature enabled on the device.
+  /// The salon id of the active user.
   set activeSalonId(String? value) => throw _privateConstructorUsedError;
 
   /// Is switch user feature enabled on the device.
@@ -200,7 +200,7 @@ class _$AuthSettingsImpl extends _AuthSettings {
   @override
   String? activeUserId;
 
-  /// Is switch user feature enabled on the device.
+  /// The salon id of the active user.
   @override
   String? activeSalonId;
 
@@ -263,10 +263,10 @@ abstract class _AuthSettings extends AuthSettings {
   set activeUserId(String? value);
   @override
 
-  /// Is switch user feature enabled on the device.
+  /// The salon id of the active user.
   String? get activeSalonId;
 
-  /// Is switch user feature enabled on the device.
+  /// The salon id of the active user.
   set activeSalonId(String? value);
   @override
 

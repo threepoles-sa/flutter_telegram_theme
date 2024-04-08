@@ -41,7 +41,6 @@ class _LoginViewState extends State<LoginView> {
   final AppServices appServices = GetIt.I<AppServices>();
   late final AuthSettings? authSettings = appServices.authSettings;
   final BiometricAuthHelper biometricAuthHelper = BiometricAuthHelper();
-  final FocusNode _focusNode = FocusNode();
 
   void validatePhoneNumber(BuildContext context, String value) {
     phoneNumber = '+966$value';
@@ -55,7 +54,6 @@ class _LoginViewState extends State<LoginView> {
     final Size size = context.mediaQuery.size;
     final StackRouter appRouter = context.appRouter;
     Locale currentLocale = context.locale;
-    const EdgeInsets itemPadding = EdgeInsets.symmetric(vertical: 8);
 
     return Scaffold(
       resizeToAvoidBottomInset: false,

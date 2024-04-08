@@ -208,6 +208,7 @@ class AppServicesImplementation extends AppServices {
         activeSalonId: salon?.id,
         loggedUserData: <String, UserToken>{
           this.user?.id ?? '1': UserToken(
+            salonId: salon?.id ?? '',
             token: this.user?.token ?? user.token ?? '',
             isAbleToRefresh: true,
             lastUpdated: DateTime.now(),
@@ -221,6 +222,7 @@ class AppServicesImplementation extends AppServices {
       final Map<String, UserToken> authUserData =
           Map<String, UserToken>.from(authSettings!.loggedUserData);
       authUserData[user.id ?? '1'] = UserToken(
+        salonId: salon?.id ?? '',
         token: this.user?.token ?? user.token ?? '',
         isAbleToRefresh: true,
         lastUpdated: DateTime.now(),
@@ -512,6 +514,7 @@ class AppServicesImplementation extends AppServices {
       final Map<String, UserToken> authUserData =
           Map<String, UserToken>.from(authSettings!.loggedUserData);
       authUserData[user?.id ?? '1'] = UserToken(
+        salonId: salon?.id ?? '',
         token: token,
         isAbleToRefresh: true,
         lastUpdated: DateTime.now(),
@@ -527,6 +530,7 @@ class AppServicesImplementation extends AppServices {
       final Map<String, UserToken> authUserData =
           Map<String, UserToken>.from(authSettings!.loggedUserData);
       authUserData[user?.id ?? '1'] = UserToken(
+        salonId: salon?.id ?? '',
         token: user?.token ?? '',
         isAbleToRefresh: false,
         lastUpdated: DateTime.now(),

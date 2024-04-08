@@ -149,6 +149,8 @@ class _IntroViewState extends State<IntroView> {
                                       authSettings!.loggedUserData,
                                     );
                                     authUserData[user?.id ?? '1'] = UserToken(
+                                      salonId:
+                                          authSettings?.activeSalonId ?? '',
                                       token: user?.token ?? '',
                                       isAbleToRefresh: false,
                                       lastUpdated: DateTime.now(),
@@ -400,7 +402,8 @@ class _IntroViewState extends State<IntroView> {
                                         children: <TextSpan>[
                                           TextSpan(
                                             text: ' *',
-                                            style: textTheme.bodyMedium?.copyWith(
+                                            style:
+                                                textTheme.bodyMedium?.copyWith(
                                               color: kRedColor,
                                             ),
                                           ),
@@ -447,7 +450,8 @@ class _IntroViewState extends State<IntroView> {
                                         children: <TextSpan>[
                                           TextSpan(
                                             text: ' *',
-                                            style: textTheme.bodyMedium?.copyWith(
+                                            style:
+                                                textTheme.bodyMedium?.copyWith(
                                               color: kRedColor,
                                             ),
                                           ),
@@ -528,8 +532,8 @@ class _IntroViewState extends State<IntroView> {
           ),
         );
       }
-    } catch (e) {
-      logger.e('Error occurred while loading data: $e');
+    } catch (e, s) {
+      logger.e('Error occurred while loading data', error: e, stackTrace: s);
     }
   }
 

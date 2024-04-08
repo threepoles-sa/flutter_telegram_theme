@@ -1,4 +1,6 @@
-final class QueryList<T> {
+import 'package:equatable/equatable.dart';
+
+final class QueryList<T> extends Equatable{
   final List<T> data;
   final int currentPage;
   final int lastPage;
@@ -78,4 +80,7 @@ final class QueryList<T> {
         currentPage: map['currentPage'] as int,
         lastPage: map['lastPage'] as int,
       );
+
+  @override
+  List<Object> get props => <Object>[data, currentPage, lastPage];
 }

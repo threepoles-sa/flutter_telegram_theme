@@ -27,6 +27,7 @@ import 'package:salon_template/data/repositories/reservation_repository.dart';
 import 'package:salon_template/data/repositories/services_repository.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
+import 'package:salon_template/global.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
 import 'package:salon_template/helper/setup_salon_helper.dart';
 import 'package:salon_template/modules/new_reservation/widgets/service_list_tile.dart';
@@ -86,6 +87,7 @@ class _ReservationManagementViewState extends State<ReservationManagementView> {
         context.appTheme.elevatedButtonTheme.style;
     final ScrollController scrollController = ScrollController();
     final EasyRefreshController easyRefreshController = EasyRefreshController();
+    FilterData? localFilterData;
 
     bool isFunctionActionAccessible({
       FunctionAction action = FunctionAction.other,
@@ -141,14 +143,6 @@ class _ReservationManagementViewState extends State<ReservationManagementView> {
               // Filter
               BlocBuilder<ReservationManagementCubit,
                   ReservationManagementState>(
-                buildWhen: (
-                  ReservationManagementState previous,
-                  ReservationManagementState current,
-                ) =>
-                    previous.filterData != current.filterData ||
-                    previous.specialists != current.specialists ||
-                    previous.allServices != current.allServices ||
-                    previous.allServicesPackages != current.allServicesPackages,
                 builder:
                     (BuildContext context, ReservationManagementState state) =>
                         SizedBox(
@@ -498,15 +492,13 @@ class _ReservationManagementViewState extends State<ReservationManagementView> {
                                           ),
                                           onPressed: () {
                                             appRouter.maybePop();
-                                            context
-                                                .read<
-                                                    ReservationManagementCubit>()
-                                                .updateReservationGroup(
-                                                  filterData:
-                                                      state.filterData.copyWith(
-                                                    statuses: reservationStatus,
-                                                  ),
-                                                );
+                                            // First, update the local filter data.
+                                            localFilterData =
+                                                state.filterData.copyWith(
+                                              statuses: reservationStatus,
+                                            );
+
+                                            // Then, call the refresh method, and pass the local filter data to updateReservationGroup
                                             easyRefreshController.callRefresh(
                                               force: true,
                                               scrollController:
@@ -641,16 +633,14 @@ class _ReservationManagementViewState extends State<ReservationManagementView> {
                                         child: ElevatedButton(
                                           onPressed: () {
                                             appRouter.maybePop();
-                                            context
-                                                .read<
-                                                    ReservationManagementCubit>()
-                                                .updateReservationGroup(
-                                                  filterData:
-                                                      state.filterData.copyWith(
-                                                    paymentMethods:
-                                                        selectedPaymentMethods,
-                                                  ),
-                                                );
+                                            // First, update the local filter data.
+                                            localFilterData =
+                                                state.filterData.copyWith(
+                                              paymentMethods:
+                                                  selectedPaymentMethods,
+                                            );
+
+                                            // Then, call the refresh method, and pass the local filter data to updateReservationGroup
                                             easyRefreshController.callRefresh(
                                               force: true,
                                               scrollController:
@@ -1108,21 +1098,19 @@ class _ReservationManagementViewState extends State<ReservationManagementView> {
                                           ),
                                           onPressed: () async {
                                             appRouter.maybePop();
-                                            context
-                                                .read<
-                                                    ReservationManagementCubit>()
-                                                .updateReservationGroup(
-                                                  filterData:
-                                                      state.filterData.copyWith(
-                                                    startDate:
-                                                        dateRange?.startDate,
-                                                    endDate: dateRange?.endDate,
-                                                    isDateFilterFixed:
-                                                        isDateFilterFixed,
-                                                    isAllMonthsSelected:
-                                                        isAllMonthsSelected,
-                                                  ),
-                                                );
+
+                                            // First, update the local filter data.
+                                            localFilterData =
+                                                state.filterData.copyWith(
+                                              startDate: dateRange?.startDate,
+                                              endDate: dateRange?.endDate,
+                                              isDateFilterFixed:
+                                                  isDateFilterFixed,
+                                              isAllMonthsSelected:
+                                                  isAllMonthsSelected,
+                                            );
+
+                                            // Then, call the refresh method, and pass the local filter data to updateReservationGroup
                                             easyRefreshController.callRefresh(
                                               force: true,
                                               scrollController:
@@ -1276,16 +1264,15 @@ class _ReservationManagementViewState extends State<ReservationManagementView> {
                                             ),
                                             onPressed: () async {
                                               appRouter.maybePop();
-                                              context
-                                                  .read<
-                                                      ReservationManagementCubit>()
-                                                  .updateReservationGroup(
-                                                    filterData: state.filterData
-                                                        .copyWith(
-                                                      specialistsIds:
-                                                          selectedSpecialistsIds,
-                                                    ),
-                                                  );
+
+                                              // First, update the local filter data.
+                                              localFilterData =
+                                                  state.filterData.copyWith(
+                                                specialistsIds:
+                                                    selectedSpecialistsIds,
+                                              );
+
+                                              // Then, call the refresh method, and pass the local filter data to updateReservationGroup
                                               easyRefreshController.callRefresh(
                                                 force: true,
                                                 scrollController:
@@ -1520,17 +1507,15 @@ class _ReservationManagementViewState extends State<ReservationManagementView> {
                                         ),
                                         onPressed: () {
                                           appRouter.maybePop();
-                                          context
-                                              .read<
-                                                  ReservationManagementCubit>()
-                                              .updateReservationGroup(
-                                                filterData:
-                                                    state.filterData.copyWith(
-                                                  servicesIds: selectedService,
-                                                  servicesPackageIds:
-                                                      selectedServicesPackages,
-                                                ),
-                                              );
+                                          // First, update the local filter data.
+                                          localFilterData =
+                                              state.filterData.copyWith(
+                                            servicesIds: selectedService,
+                                            servicesPackageIds:
+                                                selectedServicesPackages,
+                                          );
+
+                                          // Then, call the refresh method, and pass the local filter data to updateReservationGroup
                                           easyRefreshController.callRefresh(
                                             force: true,
                                             scrollController: scrollController,
@@ -1593,11 +1578,18 @@ class _ReservationManagementViewState extends State<ReservationManagementView> {
                       onRefresh: () async {
                         final bool isSuccess = await context
                             .read<ReservationManagementCubit>()
-                            .updateReservationGroup();
+                            .updateReservationGroup(
+                              filterData: localFilterData,
+                            );
 
-                        return isSuccess
-                            ? IndicatorResult.success
-                            : IndicatorResult.fail;
+                        if (isSuccess) {
+                          return IndicatorResult.success;
+                        } else {
+                          // Reset filter data from localFilterData to the state's filter data
+                          localFilterData = state.filterData;
+
+                          return IndicatorResult.fail;
+                        }
                       },
                       onLoad: () async {
                         final bool isSuccess = await context

@@ -64,7 +64,7 @@ class SwitchAccountView extends StatelessWidget {
             if (appServices.user == null)
               IconButton(
                 icon: const Icon(Icons.logout, color: kRedColor),
-                onPressed: () async => Future.wait([
+                onPressed: () async => Future.wait(<Future<Object?>>[
                   appServices.signOut(isLogoutPermanently: true),
                   appRouter.replace(const LoginRoute()),
                 ]),

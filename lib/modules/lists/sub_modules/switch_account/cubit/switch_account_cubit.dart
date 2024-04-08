@@ -30,16 +30,19 @@ class SwitchAccountCubit extends Cubit<SwitchAccountState> {
     String? expectedUserId,
   }) async {
     try {
-      return await _userRepository.getUsers().then(
+      return await _userRepository.getUsers(forSwitchAccount: true).then(
             (Either<ApiException, List<User>> value) =>
                 value.fold((ApiException l) {
               emit(state.copyWith(moduleStatus: RequestStatus.failure));
               return l.message;
             }, (List<User> result) {
               final List<User> users = result;
+
               if (expectedUserId != null) {
                 users.removeWhere((User user) => user.id == expectedUserId);
               }
+
+
               emit(
                 state.copyWith(
                   users: users,

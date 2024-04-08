@@ -20,7 +20,6 @@ class ReservationRepository extends AbstractRepository {
   final String ordersEndpoint = Endpoints.orders;
   final String ordersAttach = '${Endpoints.orders}/attach';
   final String ordersDetach = '${Endpoints.orders}/detach';
-  final String ordersAccept = '${Endpoints.orders}/accept';
   final String ordersCancel = '${Endpoints.orders}/cancel';
   final String ordersConfirm = '${Endpoints.orders}/confirm';
 
@@ -47,7 +46,11 @@ class ReservationRepository extends AbstractRepository {
                 ? ordersEndpoint +
                     Endpoints.getPage(oldQueryList!.currentPage + 1)
                 : ordersEndpoint,
-            queryParameters: <String, dynamic>{}
+            queryParameters: <String, dynamic>{
+              if (filterData?.isDateFilterNotEmpty ?? false)
+                'createAt':
+                    '${(filterData?.startDate ?? DateTime.now()).toServerDateFormatWithoutTime},${(filterData?.endDate?.add(const Duration(days: 1)) ?? DateTime.now()).toServerDateFormatWithoutTime}',
+            }
               ..addEntries(<MapEntry<String, dynamic>>[
                 kPerPage,
               ])
@@ -114,20 +117,6 @@ class ReservationRepository extends AbstractRepository {
                         )
                         .toList() ??
                     <MapEntry<String, dynamic>>[],
-              )
-              ..addEntries(
-                <MapEntry<String, dynamic>>[
-                  if (filterData?.startDate != null)
-                    MapEntry<String, dynamic>(
-                      'start_time',
-                      filterData!.startDate?.toServerDateFormat,
-                    ),
-                  if (filterData?.endDate != null)
-                    MapEntry<String, dynamic>(
-                      'end_time',
-                      filterData!.endDate?.toServerDateFormat,
-                    ),
-                ],
               ),
           )
           .then(
@@ -151,10 +140,19 @@ class ReservationRepository extends AbstractRepository {
               );
       }
       return Right<ApiException, QueryList<Reservation>>(newQueryList);
-    } on ApiException catch (error) {
+    } on ApiException catch (error, stackTrace) {
+      logger.e(
+        'Get reservation error: $error',
+        error: error,
+        stackTrace: stackTrace,
+      );
       return Left<ApiException, QueryList<Reservation>>(error);
-    } catch (error) {
-      logger.e('Get reservation error: $error');
+    } catch (error, stackTrace) {
+      logger.e(
+        'Get reservation error: $error',
+        error: error,
+        stackTrace: stackTrace,
+      );
       return Left<ApiException, QueryList<Reservation>>(
         UnknownException(message: error.toString(), url: ordersEndpoint),
       );
@@ -190,6 +188,7 @@ class ReservationRepository extends AbstractRepository {
         body: FormData.fromMap(
           reservation.status.isCompleted
               ? <String, dynamic>{
+                  // 'status': reservation.status.name,
                   'created_by_id': reservation.createdBy,
                   'user_id': reservation.specialistId,
                   'customer_id': newClient?.id,
@@ -200,16 +199,15 @@ class ReservationRepository extends AbstractRepository {
                   'end_time': reservation.finishTime.toServerDateFormat,
                   'CardPaymentTotal': reservation.totalPriceCredit,
                   'CashPaymentTotal': reservation.totalPriceCash,
-                  'status': reservation.status.name,
                 }
               : <String, dynamic>{
+                  // 'status': reservation.status.name,
                   'created_by_id': reservation.createdBy,
                   'user_id': reservation.specialistId,
                   'customer_id': newClient?.id,
                   'payment_method': reservation.paymentMethod,
                   'start_time': reservation.startTime.toServerDateFormat,
                   'end_time': reservation.finishTime.toServerDateFormat,
-                  'status': reservation.status.name,
                 },
         ),
       )
@@ -277,6 +275,7 @@ class ReservationRepository extends AbstractRepository {
             endpoint: '$ordersEndpoint/${reservation.id}',
             queryParameters: <String, dynamic>{'_method': 'PUT'},
             body: FormData.fromMap(<String, dynamic>{
+              // 'status': reservation.status.name,
               'user_id': reservation.specialistId,
               if (newClientId != null) 'customer_id': newClientId,
               'total': reservation.actualPrice,
@@ -286,7 +285,6 @@ class ReservationRepository extends AbstractRepository {
               'end_time': reservation.finishTime.toServerDateFormat,
               'CardPaymentTotal': reservation.totalPriceCredit,
               'CashPaymentTotal': reservation.totalPriceCash,
-              'status': reservation.status.name,
             }),
           )
           .then(

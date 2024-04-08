@@ -1,12 +1,18 @@
+import 'package:collection/collection.dart';
 import 'package:easy_localization/easy_localization.dart';
+import 'package:get_it/get_it.dart';
+import 'package:salon_template/data/base/api_base.dart';
 import 'package:salon_template/data/extensions/response_x.dart';
 import 'package:salon_template/data/extensions/string_extension.dart';
 import 'package:salon_template/data/models/abstracts/abstract_repository.dart';
+import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/models/app_settings_enumerate.dart';
+import 'package:salon_template/data/models/auth_settings.dart';
 import 'package:salon_template/data/models/contract.dart';
 import 'package:salon_template/data/models/incentive.dart';
 import 'package:salon_template/data/models/salon.dart';
 import 'package:salon_template/data/models/user.dart';
+import 'package:salon_template/data/models/user_token.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/global.dart';
 
@@ -187,11 +193,39 @@ class UserRepository extends AbstractRepository {
   }
 
   /// Get all users(Specialists).
+  ///
+  /// params:
+  /// - [forSwitchAccount] is a flag to get the users for switch account, if true & the [AuthSettings.activeToken] is empty, it will put any token from the cache.
+  ///
   Future<Either<ApiException, List<User>>> getUsers({
-    /// Returns only the specialists & supervisors.
-    bool onlySpecialists = true,
+    bool forSwitchAccount = false,
+    bool withoutAdmin = false,
   }) async {
     try {
+      // Check if the token is empty, if empty will get the token from the cache.
+      if (forSwitchAccount) {
+        final AppServices appServices = GetIt.I<AppServices>();
+        if (appServices.authSettings?.getActiveUser?.token.isBlank ?? true) {
+          final Map<String, UserToken>? loggedUsers =
+              appServices.authSettings?.loggedUserData;
+          apiBaseHelper.updateToken(
+            loggedUsers?.entries
+                    .firstWhereOrNull(
+                      (MapEntry<String, UserToken> element) =>
+                          element.value.salonId ==
+                          (appServices.authSettings?.activeSalonId ?? ''),
+                    )
+                    ?.value
+                    .token ??
+                '',
+          );
+          GetIt.I<ApiBaseHelper>().updateToken(
+            appServices.authSettings?.loggedUserData.entries.last.value.token ??
+                '',
+          );
+        }
+      }
+
       final List<User> users = <User>[];
       final Map<String, dynamic> response = await apiBaseHelper
           .get(
@@ -207,15 +241,17 @@ class UserRepository extends AbstractRepository {
           users.add(User.fromResponse(item));
         }
       }
+      if (withoutAdmin) {
+        users.removeWhere((User user) => user.role == UserRole.admin);
+      }
 
-      return Right<ApiException, List<User>>(
-        onlySpecialists
-            ? users.where((User user) => !user.role.isAdmin).toList()
-            : users,
-      );
-    } on ApiException catch (error) {
+      return Right<ApiException, List<User>>(users);
+    } on ApiException catch (error, stackTrace) {
+      logger.e('Error ApiException', error: error, stackTrace: stackTrace);
+
       return Left<ApiException, List<User>>(error);
-    } catch (error) {
+    } catch (error, stackTrace) {
+      logger.e('Error', error: error, stackTrace: stackTrace);
       return Left<ApiException, List<User>>(
         UnknownException(message: error.toString(), url: usersEndpoint),
       );
