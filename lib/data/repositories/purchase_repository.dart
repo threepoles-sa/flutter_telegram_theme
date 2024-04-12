@@ -31,7 +31,8 @@ class PurchasesRepository extends AbstractRepository {
   ///
   /// Returns the id of the purchase created.
   Future<Either<ApiException, Purchase>> createPurchase(
-      Purchase purchase) async {
+    Purchase purchase,
+  ) async {
     Purchase newPurchase = purchase;
     try {
       // Create supplier if not exists.
@@ -51,7 +52,7 @@ class PurchasesRepository extends AbstractRepository {
         endpoint: purchasesEndpoint,
         body: FormData.fromMap(<String, dynamic>{
           'user_id': newPurchase.creatorId,
-          'date': newPurchase.boughtAt.toServerDateFormat,
+          'date': newPurchase.boughtAt.toServerDateTimeFormat,
           'status': 'done',
           'name': 'purchase',
 
@@ -97,7 +98,8 @@ class PurchasesRepository extends AbstractRepository {
 
       if (response['data'] != null) {
         return Right<ApiException, Purchase>(
-            Purchase.fromResponse(response['data']));
+          Purchase.fromResponse(response['data']),
+        );
       } else {
         return Left<ApiException, Purchase>(
           UnknownException(
@@ -135,7 +137,7 @@ class PurchasesRepository extends AbstractRepository {
             queryParameters: <String, dynamic>{
               if (filterData?.isDateFilterNotEmpty ?? false)
                 'createAt':
-                    '${(filterData?.startDate ?? DateTime.now()).toServerDateFormatWithoutTime},${(filterData?.endDate?.add(const Duration(days: 1)) ?? DateTime.now()).toServerDateFormatWithoutTime}',
+                    '${(filterData?.startDate ?? DateTime.now()).toServerDateOnlyFormat},${(filterData?.endDate?.add(const Duration(days: 1)) ?? DateTime.now()).toServerDateOnlyFormat}',
             }
               ..addEntries(<MapEntry<String, dynamic>>[
                 kPerPage,

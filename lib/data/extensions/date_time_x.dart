@@ -1,6 +1,8 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:get_it/get_it.dart';
 import 'package:hijri/hijri_calendar.dart';
+import 'package:salon_template/constants/app_constants.dart';
+import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/utilities/date_time_utils.dart';
@@ -25,6 +27,7 @@ extension DateTimeX on DateTime {
     bool onlyAr = false,
   }) {
     final String timeFormat = GetIt.I<AppServices>().userPreferences.timeFormat;
+    final String formattedTime = DateFormat(timeFormat).format(this);
     return onlyAr
         ? DateFormat(timeFormat)
             .format(this)
@@ -138,10 +141,8 @@ extension DateTimeX on DateTime {
   }
 
   /// Returns day name of the current [DateTime].
-  String getDayName(String? languageCode) {
-    final String dayName = DateFormat('EEEE', languageCode).format(this);
-    return dayName;
-  }
+  String getDayName(String? languageCode) =>
+      DateFormat('EEEE', languageCode).format(this);
 
   /// Format the current [DateTime] to Hijri date format 'yyyy dd MMMM'.
   String getHijriDate(String? languageCode) {
@@ -167,11 +168,11 @@ extension DateTimeX on DateTime {
   /// Server date format.
   /// returns the date in the format of `yyyy-MM-dd HH:mm:ss`.
   /// For example, if the current [DateTime] is `2022-11-29 12:00:00`, the method will return `2022-11-29 12:00:00`.
-  String get toServerDateFormat =>
-      DateFormat('yyyy-MM-dd HH:mm:ss').format(this);
+  String get toServerDateTimeFormat =>
+      DateFormat('yyyy-MM-dd HH:mm:ss', kEnLocale.languageCode).format(this);
 
   /// Returns the date in the format of `yyyy-MM-dd`.
   /// For example, if the current [DateTime] is `2022-11-29 12:00:00`, the method will return `2022-11-29`.
-  String get toServerDateFormatWithoutTime =>
-      DateFormat('yyyy-MM-dd').format(this);
+  String get toServerDateOnlyFormat =>
+      DateFormat('yyyy-MM-dd', kEnLocale.languageCode).format(this);
 }

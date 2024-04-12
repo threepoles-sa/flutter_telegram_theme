@@ -1,3 +1,5 @@
+import 'package:easy_localization/easy_localization.dart';
+
 extension StringExtension on String {
   /// Checks if data is null or blank (empty or only contains whitespace).
   bool get isBlank => _isEmpty(this);

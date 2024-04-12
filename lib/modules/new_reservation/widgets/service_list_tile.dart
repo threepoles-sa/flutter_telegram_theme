@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/extensions/num_x.dart';
+import 'package:salon_template/data/extensions/string_extension.dart';
 import 'package:salon_template/data/models/abstracts/abstract_service.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 
@@ -48,13 +49,13 @@ class ServiceListTile extends StatelessWidget {
                 child: SizedBox(
                   width: 32,
                   height: 32,
-                  child: service.imgUrl == null
+                  child: service.imgUrl.isBlank
                       ? Container(
                           color: kWhiteColor200,
                           child: kServicePlaceholder,
                         )
                       : CachedNetworkImage(
-                          imageUrl: service.imgUrl!,
+                          imageUrl: service.imgUrl??'',
                           fit: BoxFit.cover,
                         ),
                 ),

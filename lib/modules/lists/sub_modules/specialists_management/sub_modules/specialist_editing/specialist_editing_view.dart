@@ -647,212 +647,206 @@ class SpecialistEditingView extends StatelessWidget {
                       SpecialistEditingState>(
                     builder:
                         (BuildContext context, SpecialistEditingState state) =>
-                            PopScope(
-                      canPop: true,
-                      onPopInvoked: (bool value) =>
-                          appRouter.maybePop<User?>(state.specialist),
-                      child: IndicatorButton(
-                        text: isEditing
-                            ? LocaleKeys.update.tr()
-                            : LocaleKeys.confirm_adding.tr(),
-                        alignment: Alignment.bottomCenter,
-                        isLoading: state.requestStatus.isLoading,
-                        onLoadingText: LocaleKeys.confirming.tr(),
-                        onPressed: () async {
-                          if (formKey.currentState!.validate()) {
-                            if (isEditing) {
-                              await context
-                                  .read<SpecialistEditingCubit>()
-                                  .updateSpecialist(
-                                    image: pickedImage,
-                                    specialist: specialist!.copyWith(
-                                      name: nameController.text,
-                                      phoneNumber:
-                                          '+966${phoneController.text}',
-                                      aveTime: int.tryParse(
-                                            serviceTimeController.text,
-                                          ) ??
-                                          0,
-                                      nationality: state.national,
-                                      email: emailController.text,
-                                    ),
-                                  )
-                                  .then((Either<ApiException, User> value) {
+                            IndicatorButton(
+                      text: isEditing
+                          ? LocaleKeys.update.tr()
+                          : LocaleKeys.confirm_adding.tr(),
+                      alignment: Alignment.bottomCenter,
+                      isLoading: state.requestStatus.isLoading,
+                      onLoadingText: LocaleKeys.confirming.tr(),
+                      onPressed: () async {
+                        if (formKey.currentState!.validate()) {
+                          if (isEditing) {
+                            await context
+                                .read<SpecialistEditingCubit>()
+                                .updateSpecialist(
+                                  image: pickedImage,
+                                  specialist: specialist!.copyWith(
+                                    name: nameController.text,
+                                    phoneNumber: '+966${phoneController.text}',
+                                    aveTime: int.tryParse(
+                                          serviceTimeController.text,
+                                        ) ??
+                                        0,
+                                    nationality: state.national,
+                                    email: emailController.text,
+                                  ),
+                                )
+                                .then((Either<ApiException, User> value) {
+                              value.fold(
+                                (ApiException l) => context.showErrorSnackBar(
+                                  message: l.message,
+                                ),
+                                (User r) {
+                                  onSpecialistUpdated?.call(r);
+                                  context.showSuccessSnackBar(
+                                      message:
+                                          LocaleKeys.updated_successfully.tr());
+                                },
+                              );
+                            });
+                          } else {
+                            await context
+                                .read<SpecialistEditingCubit>()
+                                .createSpecialist(
+                                  image: pickedImage,
+                                  specialist: User(
+                                    name: nameController.text,
+                                    phoneNumber: '+966${phoneController.text}',
+                                    aveTime: int.tryParse(
+                                          serviceTimeController.text,
+                                        ) ??
+                                        0,
+                                    nationality: state.national,
+                                    role: state.isSupervisor
+                                        ? UserRole.supervisor
+                                        : UserRole.specialist,
+                                    email: emailController.text,
+                                  ),
+                                )
+                                .then(
+                              (Either<ApiException, User> value) {
                                 value.fold(
                                   (ApiException l) => context.showErrorSnackBar(
                                     message: l.message,
                                   ),
-                                  (User r) => onSpecialistUpdated?.call(r),
-                                );
-                              });
-                            } else {
-                              await context
-                                  .read<SpecialistEditingCubit>()
-                                  .createSpecialist(
-                                    image: pickedImage,
-                                    specialist: User(
-                                      name: nameController.text,
-                                      phoneNumber:
-                                          '+966${phoneController.text}',
-                                      aveTime: int.tryParse(
-                                            serviceTimeController.text,
-                                          ) ??
-                                          0,
-                                      nationality: state.national,
-                                      role: state.isSupervisor
-                                          ? UserRole.supervisor
-                                          : UserRole.specialist,
-                                      email: emailController.text,
-                                    ),
-                                  )
-                                  .then(
-                                (Either<ApiException, User> value) {
-                                  value.fold(
-                                    (ApiException l) =>
-                                        context.showErrorSnackBar(
-                                      message: l.message,
-                                    ),
-                                    (User user) async {
-                                      onSpecialistAdded?.call(user);
-                                      await CustomBottomSheet.show(
-                                        context,
-                                        height: 350,
-                                        widget: Column(
-                                          children: <Widget>[
-                                            const Spacer(),
-                                            // New item asset image
-                                            Image.asset(
-                                              AppStrings.successfulAddingImage,
-                                              height: 130,
-                                              width: 130,
-                                            ),
-                                            kVerticalSpace,
+                                  (User user) async {
+                                    onSpecialistAdded?.call(user);
+                                    await CustomBottomSheet.show(
+                                      context,
+                                      height: 350,
+                                      widget: Column(
+                                        children: <Widget>[
+                                          const Spacer(),
+                                          // New item asset image
+                                          Image.asset(
+                                            AppStrings.successfulAddingImage,
+                                            height: 130,
+                                            width: 130,
+                                          ),
+                                          kVerticalSpace,
 
-                                            // Title
-                                            Text(
+                                          // Title
+                                          Text(
+                                            LocaleKeys
+                                                .congratulations_added_successfully
+                                                .tr(),
+                                            style: textTheme.headlineMedium
+                                                ?.copyWith(
+                                              fontWeight: FontWeight.w500,
+                                            ),
+                                          ),
+
+                                          // Description
+                                          Padding(
+                                            padding: const EdgeInsets.only(
+                                              top: 8.0,
+                                            ),
+                                            child: Text(
                                               LocaleKeys
-                                                  .congratulations_added_successfully
+                                                  .a_new_specialist_has_been_added_you_can_add_contract
                                                   .tr(),
-                                              style: textTheme.headlineMedium
+                                              style: textTheme.titleMedium
                                                   ?.copyWith(
-                                                fontWeight: FontWeight.w500,
+                                                color: kGrayColor500,
+                                                fontWeight: FontWeight.w400,
                                               ),
                                             ),
+                                          ),
+                                          const Spacer(),
 
-                                            // Description
-                                            Padding(
-                                              padding: const EdgeInsets.only(
-                                                top: 8.0,
-                                              ),
-                                              child: Text(
-                                                LocaleKeys
-                                                    .a_new_specialist_has_been_added_you_can_add_contract
-                                                    .tr(),
-                                                style: textTheme.titleMedium
-                                                    ?.copyWith(
-                                                  color: kGrayColor500,
-                                                  fontWeight: FontWeight.w400,
+                                          // Buttons
+                                          Padding(
+                                            padding: const EdgeInsets.only(
+                                              top: 12.0,
+                                            ),
+                                            child: Row(
+                                              mainAxisAlignment:
+                                                  MainAxisAlignment
+                                                      .spaceBetween,
+                                              children: <Widget>[
+                                                // Move to new contract view
+                                                Expanded(
+                                                  child: ElevatedButton(
+                                                    onPressed: () {
+                                                      appRouter.replace(
+                                                        NewContractRoute(
+                                                          specialistId:
+                                                              user.id ?? '',
+                                                        ),
+                                                      );
+                                                    },
+                                                    child: Text(
+                                                      LocaleKeys.adding_contract
+                                                          .tr(),
+                                                    ),
+                                                  ),
                                                 ),
-                                              ),
-                                            ),
-                                            const Spacer(),
+                                                kHorizontalSpace,
 
-                                            // Buttons
-                                            Padding(
-                                              padding: const EdgeInsets.only(
-                                                top: 12.0,
-                                              ),
-                                              child: Row(
-                                                mainAxisAlignment:
-                                                    MainAxisAlignment
-                                                        .spaceBetween,
-                                                children: <Widget>[
-                                                  // Move to new contract view
-                                                  Expanded(
-                                                    child: ElevatedButton(
-                                                      onPressed: () {
-                                                        appRouter.replace(
-                                                          NewContractRoute(
-                                                            specialistId:
-                                                                user.id ?? '',
+                                                // Not now button
+                                                Expanded(
+                                                  child: ElevatedButton(
+                                                    onPressed: () {
+                                                      appRouter
+                                                          .popUntilRouteWithName(
+                                                        SpecialistsManagementRoute
+                                                            .name,
+                                                      );
+                                                    },
+                                                    style: elevatedButtonStyle
+                                                        ?.copyWith(
+                                                      shape:
+                                                          MaterialStateProperty
+                                                              .all(
+                                                        RoundedRectangleBorder(
+                                                          borderRadius:
+                                                              BorderRadius
+                                                                  .circular(
+                                                            kRadius,
                                                           ),
-                                                        );
-                                                      },
-                                                      child: Text(
-                                                        LocaleKeys
-                                                            .adding_contract
-                                                            .tr(),
+                                                          side:
+                                                              const BorderSide(
+                                                            color:
+                                                                kWhiteColor300,
+                                                          ),
+                                                        ),
+                                                      ),
+                                                      backgroundColor:
+                                                          MaterialStateProperty
+                                                              .all(
+                                                        kTransparent,
                                                       ),
                                                     ),
-                                                  ),
-                                                  kHorizontalSpace,
-
-                                                  // Not now button
-                                                  Expanded(
-                                                    child: ElevatedButton(
-                                                      onPressed: () {
-                                                        appRouter
-                                                            .popUntilRouteWithName(
-                                                          SpecialistsManagementRoute
-                                                              .name,
-                                                        );
-                                                      },
+                                                    child: Text(
+                                                      LocaleKeys.not_now.tr(),
                                                       style: elevatedButtonStyle
+                                                          ?.textStyle
+                                                          ?.resolve(
+                                                            MaterialState.values
+                                                                .toSet(),
+                                                          )
                                                           ?.copyWith(
-                                                        shape:
-                                                            MaterialStateProperty
-                                                                .all(
-                                                          RoundedRectangleBorder(
-                                                            borderRadius:
-                                                                BorderRadius
-                                                                    .circular(
-                                                              kRadius,
-                                                            ),
-                                                            side:
-                                                                const BorderSide(
-                                                              color:
-                                                                  kWhiteColor300,
-                                                            ),
+                                                            color:
+                                                                kDarkWhiteColor500,
                                                           ),
-                                                        ),
-                                                        backgroundColor:
-                                                            MaterialStateProperty
-                                                                .all(
-                                                          kTransparent,
-                                                        ),
-                                                      ),
-                                                      child: Text(
-                                                        LocaleKeys.not_now.tr(),
-                                                        style:
-                                                            elevatedButtonStyle
-                                                                ?.textStyle
-                                                                ?.resolve(
-                                                                  MaterialState
-                                                                      .values
-                                                                      .toSet(),
-                                                                )
-                                                                ?.copyWith(
-                                                                  color:
-                                                                      kDarkWhiteColor500,
-                                                                ),
-                                                      ),
                                                     ),
                                                   ),
-                                                ],
-                                              ),
+                                                ),
+                                              ],
                                             ),
-                                            kVerticalSpace,
-                                          ],
-                                        ),
-                                      );
-                                    },
-                                  );
-                                },
-                              );
-                            }
+                                          ),
+                                          kVerticalSpace,
+                                        ],
+                                      ),
+                                    );
+                                  },
+                                );
+                              },
+                            );
                           }
-                        },
-                      ),
+                        }
+                      },
                     ),
                   ),
                 ),

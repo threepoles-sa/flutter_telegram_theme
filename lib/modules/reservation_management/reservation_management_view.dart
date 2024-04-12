@@ -51,8 +51,6 @@ class ReservationManagementView extends StatefulWidget {
 }
 
 class _ReservationManagementViewState extends State<ReservationManagementView> {
-  // bool isInitialized = false;
-
   final AppServices appServices = GetIt.I<AppServices>();
   final ApiBaseHelper apiBaseHelper = GetIt.I<ApiBaseHelper>();
   late final Salon salon = appServices.salon!;
@@ -62,16 +60,18 @@ class _ReservationManagementViewState extends State<ReservationManagementView> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback(
-      (_) => GetIt.I.isRegistered<SetupSalonHelper>()
-          ? GetIt.I.get<SetupSalonHelper>().checkSetup(
-                context: context,
-                isSpecialistsCompleted: ((salon.specialists.length) > 1),
-                isServicesCompleted: salon.services.isNotBlank,
-                isWorkingHoursCompleted: salon.weekDays.isNotEmpty,
-                onCompleteSetup: () =>
-                    AutoTabsRouter.of(context).setActiveIndex(3),
-              )
-          : null,
+      (_) {
+        GetIt.I.isRegistered<SetupSalonHelper>()
+            ? GetIt.I.get<SetupSalonHelper>().checkSetup(
+                  context: context,
+                  isSpecialistsCompleted: ((salon.specialists.length) > 1),
+                  isServicesCompleted: salon.services.isNotBlank,
+                  isWorkingHoursCompleted: salon.weekDays.isNotEmpty,
+                  onCompleteSetup: () =>
+                      AutoTabsRouter.of(context).setActiveIndex(3),
+                )
+            : null;
+      },
     );
   }
 
@@ -85,8 +85,9 @@ class _ReservationManagementViewState extends State<ReservationManagementView> {
     final StackRouter appRouter = context.appRouter;
     final ButtonStyle? elevatedButtonStyle =
         context.appTheme.elevatedButtonTheme.style;
-    final ScrollController scrollController = ScrollController();
     final EasyRefreshController easyRefreshController = EasyRefreshController();
+    final ScrollController scrollController = ScrollController();
+
     FilterData? localFilterData;
 
     bool isFunctionActionAccessible({
@@ -309,6 +310,8 @@ class _ReservationManagementViewState extends State<ReservationManagementView> {
                                         flex: 4,
                                         child: ElevatedButton(
                                           onPressed: () {
+                                            localFilterData = state.filterData
+                                                .copyWith(sortBy: sortBy);
                                             context
                                                 .read<
                                                     ReservationManagementCubit>()
@@ -500,10 +503,8 @@ class _ReservationManagementViewState extends State<ReservationManagementView> {
 
                                             // Then, call the refresh method, and pass the local filter data to updateReservationGroup
                                             easyRefreshController.callRefresh(
-                                              force: true,
                                               scrollController:
                                                   scrollController,
-                                              overOffset: 50,
                                             );
                                           },
                                         ),
@@ -645,7 +646,6 @@ class _ReservationManagementViewState extends State<ReservationManagementView> {
                                               force: true,
                                               scrollController:
                                                   scrollController,
-                                              overOffset: 50,
                                             );
                                           },
                                           child: Text(
@@ -1115,7 +1115,6 @@ class _ReservationManagementViewState extends State<ReservationManagementView> {
                                               force: true,
                                               scrollController:
                                                   scrollController,
-                                              overOffset: 50,
                                             );
                                           },
                                         ),
@@ -1277,7 +1276,6 @@ class _ReservationManagementViewState extends State<ReservationManagementView> {
                                                 force: true,
                                                 scrollController:
                                                     scrollController,
-                                                overOffset: 50,
                                               );
                                             },
                                           ),
@@ -1519,7 +1517,6 @@ class _ReservationManagementViewState extends State<ReservationManagementView> {
                                           easyRefreshController.callRefresh(
                                             force: true,
                                             scrollController: scrollController,
-                                            overOffset: 50,
                                           );
                                         },
                                       ),
@@ -1528,24 +1525,7 @@ class _ReservationManagementViewState extends State<ReservationManagementView> {
                                 );
                               },
                             ),
-                          ).then((value) {
-                            final Map<String, List<Object>>? data = value;
-
-                            if (data != null) {
-                              // context
-                              //     .read<ReservationManagementCubit>()
-                              //     .updateSelectedServices(
-                              //       data['selectedServices']
-                              //           as List<Service>,
-                              //     );
-                              // context
-                              //     .read<ReservationManagementCubit>()
-                              //     .updateSelectedServicesPackages(
-                              //       data['selectedServicesPackages']
-                              //           as List<ServicesPackage>,
-                              //     );
-                            }
-                          });
+                          );
                         },
                       ),
                     ],
@@ -1572,6 +1552,7 @@ class _ReservationManagementViewState extends State<ReservationManagementView> {
                       controller: easyRefreshController,
                       refreshOnStart: true,
                       scrollController: scrollController,
+                      resetAfterRefresh: true,
                       callRefreshOverOffset: 50,
                       scrollBehaviorBuilder: (ScrollPhysics? physics) =>
                           BouncingScrollBehavior(),
@@ -1604,9 +1585,9 @@ class _ReservationManagementViewState extends State<ReservationManagementView> {
                         position: IndicatorPosition.locator,
                         showMessage: false,
                         safeArea: true,
-                        clamping: true,
+                        clamping: false,
                         spacing: 0,
-                        triggerOffset: 50,
+                        triggerOffset: 24,
                         textBuilder: (
                           BuildContext context,
                           IndicatorState state,
@@ -1637,7 +1618,7 @@ class _ReservationManagementViewState extends State<ReservationManagementView> {
                         // showMessage: false,
                         // safeArea: true,
                         // clamping: true,
-                        // triggerOffset: 60,
+                        triggerOffset: 50,
                         // infiniteOffset: null,
                         messageBuilder: (
                           BuildContext context,
@@ -1697,26 +1678,14 @@ class _ReservationManagementViewState extends State<ReservationManagementView> {
                         noMoreText: LocaleKeys.no_more_data.tr(),
                         showMessage: false,
                       ),
-                      childBuilder: (
-                        BuildContext context,
-                        ScrollPhysics physics,
-                      ) =>
-                          NestedScrollView(
+                      childBuilder:
+                          (BuildContext context, ScrollPhysics physics) =>
+                              CustomScrollView(
                         physics: physics,
                         controller: scrollController,
-                        headerSliverBuilder: (
-                          BuildContext context,
-                          bool innerBoxIsScrolled,
-                        ) =>
-                            <Widget>[
-                          const HeaderLocator.sliver(
-                            clearExtent: false,
-                          ),
-                        ],
-                        body: CustomScrollView(
-                          physics: physics,
-                          controller: scrollController,
-                          slivers: dailyReservations.isEmpty
+                        slivers: <Widget>[
+                          const HeaderLocator.sliver(clearExtent: false),
+                          ...dailyReservations.isEmpty
                               ? <Widget>[
                                   state.requestStatus.isLoading
                                       ? ResponsiveSliverGridList(
@@ -1940,7 +1909,8 @@ class _ReservationManagementViewState extends State<ReservationManagementView> {
                                                       element.id ==
                                                       reservation.specialistId,
                                                 ) ??
-                                                state.specialists.first;
+                                                state.specialists.firstOrNull ??
+                                                const User(name: 'null');
                                             final User createdBy = state
                                                     .specialists
                                                     .firstWhereOrNull(
@@ -1948,7 +1918,8 @@ class _ReservationManagementViewState extends State<ReservationManagementView> {
                                                       element.id ==
                                                       reservation.createdBy,
                                                 ) ??
-                                                state.specialists.first;
+                                                state.specialists.firstOrNull ??
+                                                const User(name: 'null');
                                             final List<Service> services =
                                                 reservation.services;
                                             final List<ServicesPackage>
@@ -1986,11 +1957,9 @@ class _ReservationManagementViewState extends State<ReservationManagementView> {
                                         ),
                                       ),
                                     ),
-                                  const FooterLocator.sliver(
-                                    clearExtent: false,
-                                  ),
                                 ],
-                        ),
+                          const FooterLocator.sliver(clearExtent: false),
+                        ],
                       ),
                     );
                   },

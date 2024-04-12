@@ -168,9 +168,18 @@ class NewPurchaseCubit extends Cubit<NewPurchaseState> {
     required String salonId,
   }) async {
     emit(state.copyWith(requestStatus: RequestStatus.loading));
+    final DateTime purchasedDate = state.purchasedDate ?? DateTime.now();
+    final DateTime purchasedTime = state.purchasedTime ?? DateTime.now();
     final Purchase newPurchase = Purchase(
       creatorId: userId,
-      boughtAt: state.purchasedDate ?? DateTime.now(),
+      boughtAt: DateTime(
+        purchasedDate.year,
+        purchasedDate.month,
+        purchasedDate.day,
+        purchasedTime.hour,
+        purchasedTime.minute,
+        purchasedTime.second,
+      ),
       createdAt: DateTime.now(),
       supplier: state.selectedSupplier,
       sourceInvoiceId: state.invoiceNumber,

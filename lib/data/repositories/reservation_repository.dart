@@ -52,7 +52,7 @@ class ReservationRepository extends AbstractRepository {
             queryParameters: <String, dynamic>{
               if (filterData?.isDateFilterNotEmpty ?? false)
                 'createAt':
-                    '${(filterData?.startDate ?? DateTime.now()).toServerDateFormatWithoutTime},${(filterData?.endDate?.add(const Duration(days: 1)) ?? DateTime.now()).toServerDateFormatWithoutTime}',
+                    '${(filterData?.startDate ?? DateTime.now()).toServerDateOnlyFormat},${(filterData?.endDate?.add(const Duration(days: 1)) ?? DateTime.now()).toServerDateOnlyFormat}',
             }
               ..addEntries(<MapEntry<String, dynamic>>[
                 kPerPage,
@@ -194,8 +194,8 @@ class ReservationRepository extends AbstractRepository {
                   'total': reservation.actualPrice,
                   'amount': reservation.totalPrice,
                   'payment_method': reservation.paymentMethod,
-                  'start_time': reservation.startTime.toServerDateFormat,
-                  'end_time': reservation.finishTime.toServerDateFormat,
+                  'start_time': reservation.startTime.toServerDateTimeFormat,
+                  'end_time': reservation.finishTime.toServerDateTimeFormat,
                   'CardPaymentTotal': reservation.totalPriceCredit,
                   'CashPaymentTotal': reservation.totalPriceCash,
                 }
@@ -205,8 +205,8 @@ class ReservationRepository extends AbstractRepository {
                   'user_id': reservation.specialistId,
                   'customer_id': newClient?.id,
                   'payment_method': reservation.paymentMethod,
-                  'start_time': reservation.startTime.toServerDateFormat,
-                  'end_time': reservation.finishTime.toServerDateFormat,
+                  'start_time': reservation.startTime.toServerDateTimeFormat,
+                  'end_time': reservation.finishTime.toServerDateTimeFormat,
                 },
         ),
       )
@@ -311,8 +311,8 @@ class ReservationRepository extends AbstractRepository {
             if (newClientId != null) 'customer_id': newClientId,
             'amount': reservation.totalPrice,
             'payment_method': reservation.paymentMethod,
-            'start_time': reservation.startTime.toServerDateFormat,
-            'end_time': reservation.finishTime.toServerDateFormat,
+            'start_time': reservation.startTime.toServerDateTimeFormat,
+            'end_time': reservation.finishTime.toServerDateTimeFormat,
             'CardPaymentTotal': reservation.totalPriceCredit,
             'CashPaymentTotal': reservation.totalPriceCash,
           },
