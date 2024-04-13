@@ -9,6 +9,7 @@ import 'package:salon_template/data/extensions/date_time_x.dart';
 import 'package:salon_template/data/extensions/num_x.dart';
 import 'package:salon_template/data/extensions/string_extension.dart';
 import 'package:salon_template/data/models/app_services.dart';
+import 'package:salon_template/data/models/filter_data.dart';
 import 'package:salon_template/data/models/product.dart';
 import 'package:salon_template/data/models/purchase.dart';
 import 'package:salon_template/data/models/user.dart';
@@ -23,11 +24,11 @@ class PurchaseDetailsView extends StatelessWidget {
   final Purchase purchase;
   final bool isNewPurchase;
   final User createdBy;
-  final List<User> users;
+  final List<User> beneficiaries;
 
   const PurchaseDetailsView({
     required this.purchase,
-    required this.users,
+    required this.beneficiaries,
     required this.createdBy,
     this.isNewPurchase = false,
     super.key,
@@ -42,6 +43,9 @@ class PurchaseDetailsView extends StatelessWidget {
         EdgeInsets.symmetric(vertical: 8, horizontal: 12);
     const EdgeInsetsGeometry cardPadding = EdgeInsets.symmetric(vertical: 12);
     final String languageCode = context.languageCode;
+    final bool isCash = purchase.paymentMethod.isCash;
+    final bool isCredit = purchase.paymentMethod.isCredit;
+    final bool isCashCredit = purchase.paymentMethod.isCashAndCredit;
 
     return Container(
       decoration: kLinearGradientDecoration,
@@ -88,14 +92,14 @@ class PurchaseDetailsView extends StatelessWidget {
                       Padding(
                         padding: rowPadding,
                         child: Text(
-                          users.first.name,
+                          createdBy.name,
                           style: textTheme.titleMedium,
                         ),
                       ),
                       Padding(
                         padding: rowPadding,
                         child: Text(
-                          users.first.phoneNumber?.formatPhoneNumber ?? '',
+                          createdBy.phoneNumber?.formatPhoneNumber ?? '',
                           style: textTheme.bodyLarge,
                           textDirection: TextDirection.ltr,
                         ),
@@ -157,33 +161,41 @@ class PurchaseDetailsView extends StatelessWidget {
                         title: LocaleKeys.payment_method.tr(),
                         value: purchase.paymentMethod.name.tr(),
                       ),
-                      SimpleTableRow(
-                        title: LocaleKeys.credit.tr(),
-                        value:
-                            '${purchase.totalPriceCredit.toCurrency} ${LocaleKeys.sar.tr()}',
-                        isDark: true,
-                      ),
-                      SimpleTableRow(
-                        title: LocaleKeys.cash.tr(),
-                        value:
-                            '${purchase.totalPriceCash.toCurrency} ${LocaleKeys.sar.tr()}',
-                      ),
-                      SimpleTableRow(
-                        title: LocaleKeys.actual_price.tr(),
-                        value:
-                            '${purchase.actualPrice.toCurrency} ${LocaleKeys.sar.tr()}',
-                        isDark: true,
-                      ),
-                      SimpleTableRow(
-                        title: LocaleKeys.discount.tr(),
-                        value:
-                            '${purchase.discount.toCurrency} ${LocaleKeys.sar.tr()}',
-                      ),
+                      if (isCashCredit || isCredit)
+                        SimpleTableRow(
+                          title: LocaleKeys.credit.tr(),
+                          value:
+                              '${purchase.totalPriceCredit.toCurrency} ${LocaleKeys.sar.tr()}',
+                          isDark: true,
+                        ),
+                      if (isCashCredit || isCash)
+                        SimpleTableRow(
+                          title: LocaleKeys.cash.tr(),
+                          value:
+                              '${purchase.totalPriceCash.toCurrency} ${LocaleKeys.sar.tr()}',
+
+                          // isDark if credit row is not available
+                          isDark: !(isCredit || isCashCredit),
+                        ),
+                      if (purchase.discount > 0) ...<Widget>[
+                        SimpleTableRow(
+                          title: LocaleKeys.actual_price.tr(),
+                          value:
+                              '${purchase.actualPrice.toCurrency} ${LocaleKeys.sar.tr()}',
+                          isDark: isCashCredit,
+                        ),
+                        SimpleTableRow(
+                          title: LocaleKeys.discount.tr(),
+                          value:
+                              '${purchase.discount.toCurrency} ${LocaleKeys.sar.tr()}',
+                          isDark: !isCashCredit,
+                        ),
+                      ],
                       SimpleTableRow(
                         title: LocaleKeys.total.tr(),
                         value:
                             '${purchase.totalPrice.toCurrency} ${LocaleKeys.sar.tr()}',
-                        isDark: true,
+                        isDark: isCashCredit,
                       ),
                     ],
                   ),

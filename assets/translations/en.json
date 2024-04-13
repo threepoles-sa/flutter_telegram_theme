@@ -740,5 +740,6 @@
   "getting_opening_hours_from_google_maps": "Getting working hours from Google maps",
   "no_more_data": "No more data",
   "loading": "Loading...",
-  "last_updated_at": "Last updated at"
+  "last_updated_at": "Last updated at",
+  "new_or_late": "New / Late"
 }

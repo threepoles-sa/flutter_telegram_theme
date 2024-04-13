@@ -363,20 +363,20 @@ class ReservationDetailsView extends StatelessWidget {
                                 '${reservation.totalPriceCash.toCurrency} ${LocaleKeys.sar.tr()}',
                             isDark: !(isCredit || isCashCredit),
                           ),
-                        if (reservation.discount > 0)
+                        if (reservation.discount > 0) ...<Widget>[
                           SimpleTableRow(
                             title: LocaleKeys.actual_price.tr(),
                             value:
                                 '${reservation.actualPrice.toCurrency} ${LocaleKeys.sar.tr()}',
                             isDark: isCashCredit,
                           ),
-                        if (reservation.discount > 0)
                           SimpleTableRow(
                             title: LocaleKeys.discount.tr(),
                             value:
                                 '${reservation.discount.toCurrency} ${LocaleKeys.sar.tr()}',
                             isDark: !isCashCredit,
                           ),
+                        ],
                         SimpleTableRow(
                           title: LocaleKeys.total_amount.tr(),
                           value:

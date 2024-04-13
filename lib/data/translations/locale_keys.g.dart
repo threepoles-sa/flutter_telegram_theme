@@ -743,5 +743,6 @@ abstract class  LocaleKeys {
   static const no_more_data = 'no_more_data';
   static const loading = 'loading';
   static const last_updated_at = 'last_updated_at';
+  static const new_or_late = 'new_or_late';
 
 }

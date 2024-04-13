@@ -176,7 +176,7 @@ abstract class _$AppRouter extends RootStackRouter {
         routeData: routeData,
         child: PurchaseDetailsView(
           purchase: args.purchase,
-          users: args.users,
+          beneficiaries: args.beneficiaries,
           createdBy: args.createdBy,
           isNewPurchase: args.isNewPurchase,
           key: args.key,
@@ -901,7 +901,7 @@ class PlacePickerRouteArgs {
 class PurchaseDetailsRoute extends PageRouteInfo<PurchaseDetailsRouteArgs> {
   PurchaseDetailsRoute({
     required Purchase purchase,
-    required List<User> users,
+    required List<User> beneficiaries,
     required User createdBy,
     bool isNewPurchase = false,
     Key? key,
@@ -910,7 +910,7 @@ class PurchaseDetailsRoute extends PageRouteInfo<PurchaseDetailsRouteArgs> {
           PurchaseDetailsRoute.name,
           args: PurchaseDetailsRouteArgs(
             purchase: purchase,
-            users: users,
+            beneficiaries: beneficiaries,
             createdBy: createdBy,
             isNewPurchase: isNewPurchase,
             key: key,
@@ -927,7 +927,7 @@ class PurchaseDetailsRoute extends PageRouteInfo<PurchaseDetailsRouteArgs> {
 class PurchaseDetailsRouteArgs {
   const PurchaseDetailsRouteArgs({
     required this.purchase,
-    required this.users,
+    required this.beneficiaries,
     required this.createdBy,
     this.isNewPurchase = false,
     this.key,
@@ -935,7 +935,7 @@ class PurchaseDetailsRouteArgs {
 
   final Purchase purchase;
 
-  final List<User> users;
+  final List<User> beneficiaries;
 
   final User createdBy;
 
@@ -945,7 +945,7 @@ class PurchaseDetailsRouteArgs {
 
   @override
   String toString() {
-    return 'PurchaseDetailsRouteArgs{purchase: $purchase, users: $users, createdBy: $createdBy, isNewPurchase: $isNewPurchase, key: $key}';
+    return 'PurchaseDetailsRouteArgs{purchase: $purchase, beneficiaries: $beneficiaries, createdBy: $createdBy, isNewPurchase: $isNewPurchase, key: $key}';
   }
 }
 

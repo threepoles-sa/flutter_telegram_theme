@@ -391,7 +391,7 @@ class _ReservationManagementViewState extends State<ReservationManagementView> {
                                   ),
                                   kVerticalSpace,
 
-                                  // New
+                                  // New or late
                                   GestureDetector(
                                     behavior: HitTestBehavior.opaque,
                                     onTap: () {
@@ -1958,7 +1958,8 @@ class _ReservationManagementViewState extends State<ReservationManagementView> {
                                       ),
                                     ),
                                 ],
-                          const FooterLocator.sliver(clearExtent: false),
+                          if (dailyReservations.isNotEmpty)
+                            const FooterLocator.sliver(clearExtent: false),
                         ],
                       ),
                     );
