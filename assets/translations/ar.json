@@ -209,9 +209,9 @@
   "the_phone_number_not_changed": "لم يتم تغيير رقم الجوال.",
   "your_phone_number_successfully_updated": "تم تحديث رقم هاتفك بنجاح.",
   "this_phone_number_already_registered": "رقم الجوال هذا مسجل بالفعل.",
-  "are_you_sure_to_cancel_appointment": "هل أنت متأكد من إلغاء هذا الموعد؟",
+  "are_you_sure_to_cancel_reservation": "هل أنت متأكد من إلغاء هذا الحجز؟",
   "cancel_appointment": "إلغاء هذا الموعد",
-  "the_appointment_successfully_canceled": "تم إلغاء الموعد بنجاح.",
+  "the_reservation_successfully_canceled": "تم إلغاء الحجز بنجاح.",
   "order_number": "رقم الطلب",
   "enter_otp_code": "أدخل رمز التحقق",
   "validation": "التحقق",
@@ -395,7 +395,7 @@
   "enter_cause_of_cancel": "أدخل سبب الإلغاء",
   "optional": "إختياري",
   "there_are_no_purchase_invoices": "لا توجد فواتير شراء",
-  "cancel_this_invoice": "إلغاء هذه الفاتورة",
+  "cancel_this_invoice": "إلغاء الفاتورة",
   "invoice_canceled_successfully": "تم إلغاء الفاتورة بنجاح",
   "status": "الحالة",
   "cause_of_cancelled": "سبب الإلغاء",
@@ -741,5 +741,6 @@
   "no_more_data": "لا يوجد بيانات أخرى",
   "loading": "جاري التحميل...",
   "last_updated_at": "آخر تحديث في",
-  "new_or_late": "جديد / متأخر"
+  "new_or_late": "جديد / متأخر",
+  "cancel_reservation": "إلغاء الحجز"
 }

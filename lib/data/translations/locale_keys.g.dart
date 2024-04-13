@@ -211,9 +211,9 @@ abstract class  LocaleKeys {
   static const the_phone_number_not_changed = 'the_phone_number_not_changed';
   static const your_phone_number_successfully_updated = 'your_phone_number_successfully_updated';
   static const this_phone_number_already_registered = 'this_phone_number_already_registered';
-  static const are_you_sure_to_cancel_appointment = 'are_you_sure_to_cancel_appointment';
+  static const are_you_sure_to_cancel_reservation = 'are_you_sure_to_cancel_reservation';
   static const cancel_appointment = 'cancel_appointment';
-  static const the_appointment_successfully_canceled = 'the_appointment_successfully_canceled';
+  static const the_reservation_successfully_canceled = 'the_reservation_successfully_canceled';
   static const order_number = 'order_number';
   static const enter_otp_code = 'enter_otp_code';
   static const validation = 'validation';
@@ -744,5 +744,6 @@ abstract class  LocaleKeys {
   static const loading = 'loading';
   static const last_updated_at = 'last_updated_at';
   static const new_or_late = 'new_or_late';
+  static const cancel_reservation = 'cancel_reservation';
 
 }

@@ -12,6 +12,7 @@ import 'package:intl_phone_field/intl_phone_field.dart';
 import 'package:pinput/pinput.dart';
 import 'package:responsive_grid_list/responsive_grid_list.dart';
 import 'package:salon_template/constants/app_strings.dart';
+import 'package:salon_template/data/models/user.dart';
 import 'package:salon_template/helper/price_input_formatter.dart';
 import 'package:salon_template/routes/app_router.dart';
 
@@ -407,6 +408,35 @@ final ButtonStyle kElevatedOutlinedButtonTheme = ButtonStyle(
   ), //text (and icon)
 );
 
+final ButtonStyle kRedElevatedOutlinedButtonTheme = ButtonStyle(
+  shadowColor: MaterialStateProperty.all(kTransparent),
+  minimumSize: MaterialStateProperty.all<Size>(
+    const Size(double.infinity, kButtonHeight),
+  ),
+  shape: MaterialStateProperty.all<RoundedRectangleBorder>(
+    RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(kRadius),
+      side: const BorderSide(color: kRedColor),
+    ),
+  ),
+  backgroundColor: MaterialStateProperty.all<Color>(
+    kWhiteColor,
+  ),
+  textStyle: MaterialStateProperty.all<TextStyle>(
+    const TextStyle(
+      fontFamily: kAppFont,
+      fontSize: 17,
+      fontWeight: FontWeight.w500,
+      color: kRedColor,
+    ),
+  ),
+  // shadowColor: MaterialStateProperty.all(kTransparent),
+  // Text color
+  foregroundColor: MaterialStateProperty.all<Color>(
+    kRedColor,
+  ), //text (and icon)
+);
+
 /// This list for determining the available countries in [IntlPhoneField]
 const List<Country> kCountries = <Country>[
   Country(
@@ -569,3 +599,9 @@ const AxisTitles kEmptyAxisTitles = AxisTitles(
 
 /// Default values for pagination.
 const MapEntry<String, int> kPerPage = MapEntry<String, int>('per_page', 50);
+
+/// Null [User] object.
+const User kNullUser = User(
+  name: 'null',
+  phoneNumber: '+966000000000',
+);

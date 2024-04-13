@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:equatable/equatable.dart';
 import 'package:salon_template/data/models/app_settings_enumerate.dart';
 import 'package:salon_template/data/models/client.dart';
+import 'package:salon_template/data/models/filter_data.dart';
 import 'package:salon_template/data/models/referenceable_order_item.dart';
 import 'package:salon_template/data/models/service.dart';
 import 'package:salon_template/data/models/services_package.dart';
@@ -59,7 +60,7 @@ class Reservation extends Equatable {
   final DateTime timeCreated;
 
   /// The payment method used by the client.
-  final String paymentMethod;
+  final PaymentMethod paymentMethod;
 
   /// The id of the user who created the reservation.
   final String createdBy;
@@ -288,7 +289,9 @@ class Reservation extends Equatable {
       ),
 
       timeCreated: DateTime.parse(reservationAttributes['createdAt']),
-      paymentMethod: reservationAttributes['payment_method'] ?? 'cash',
+      paymentMethod: PaymentMethod.fromString(
+        reservationAttributes['payment_method']?.toString() ?? 'cash',
+      ),
       status: ElementStatus.fromString(reservationAttributes['status']),
       client: reservationAttributes['client'] != null
           ? Client.fromJson(reservationAttributes['client'])
@@ -336,7 +339,7 @@ class Reservation extends Equatable {
     List<Service>? services,
     List<ServicesPackage>? servicesPackage,
     DateTime? timeCreated,
-    String? paymentMethod,
+    PaymentMethod? paymentMethod,
     String? createdBy,
     Client? client,
     ElementStatus? status,

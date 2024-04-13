@@ -179,6 +179,7 @@ abstract class _$AppRouter extends RootStackRouter {
           beneficiaries: args.beneficiaries,
           createdBy: args.createdBy,
           isNewPurchase: args.isNewPurchase,
+          onPurchaseUpdated: args.onPurchaseUpdated,
           key: args.key,
         ),
       );
@@ -904,6 +905,7 @@ class PurchaseDetailsRoute extends PageRouteInfo<PurchaseDetailsRouteArgs> {
     required List<User> beneficiaries,
     required User createdBy,
     bool isNewPurchase = false,
+    void Function(Purchase)? onPurchaseUpdated,
     Key? key,
     List<PageRouteInfo>? children,
   }) : super(
@@ -913,6 +915,7 @@ class PurchaseDetailsRoute extends PageRouteInfo<PurchaseDetailsRouteArgs> {
             beneficiaries: beneficiaries,
             createdBy: createdBy,
             isNewPurchase: isNewPurchase,
+            onPurchaseUpdated: onPurchaseUpdated,
             key: key,
           ),
           initialChildren: children,
@@ -930,6 +933,7 @@ class PurchaseDetailsRouteArgs {
     required this.beneficiaries,
     required this.createdBy,
     this.isNewPurchase = false,
+    this.onPurchaseUpdated,
     this.key,
   });
 
@@ -941,11 +945,13 @@ class PurchaseDetailsRouteArgs {
 
   final bool isNewPurchase;
 
+  final void Function(Purchase)? onPurchaseUpdated;
+
   final Key? key;
 
   @override
   String toString() {
-    return 'PurchaseDetailsRouteArgs{purchase: $purchase, beneficiaries: $beneficiaries, createdBy: $createdBy, isNewPurchase: $isNewPurchase, key: $key}';
+    return 'PurchaseDetailsRouteArgs{purchase: $purchase, beneficiaries: $beneficiaries, createdBy: $createdBy, isNewPurchase: $isNewPurchase, onPurchaseUpdated: $onPurchaseUpdated, key: $key}';
   }
 }
 

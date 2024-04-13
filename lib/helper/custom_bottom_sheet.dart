@@ -22,7 +22,6 @@ class CustomBottomSheet {
   /// - [title] is optional and specifies the title of the bottom sheet.
   /// - [isDismissible] is optional and specifies whether the bottom sheet can be dismissed by tapping outside.
   /// - [onConfirm] is optional and specifies the function to be called when the confirm button is pressed. if null, the confirm button will not be displayed.
-  /// - [isConfirmButtonLoading] is optional and specifies whether the confirm button is loading. if true, the confirm button will be disabled.
   /// - [confirmText] is optional and specifies the text of the confirm button.
   /// - [onCancel] is optional and specifies the function to be called when the cancel button is pressed.
   /// - [cancelText] is optional and specifies the text of the cancel button.
@@ -39,7 +38,6 @@ class CustomBottomSheet {
     String? title,
     bool? isDismissible,
     Function()? onConfirm,
-    bool? isConfirmButtonLoading,
     String? confirmText,
     Function()? onCancel,
     String? cancelText,
@@ -112,10 +110,9 @@ class CustomBottomSheet {
                 if (onConfirm != null)
                   Padding(
                     padding: actionPadding,
-                    child: IndicatorButton(
+                    child: ElevatedButton(
                       onPressed: onConfirm,
-                      text: confirmText ?? LocaleKeys.confirm.tr(),
-                      isLoading: isConfirmButtonLoading ?? false,
+                      child: Text(confirmText ?? LocaleKeys.confirm.tr()),
                     ),
                   ),
               ],

@@ -100,7 +100,7 @@ enum ElementStatus {
         return ElementStatus.inactive;
       case 'completed' || 'paid':
         return ElementStatus.completed;
-      case 'canceled':
+      case 'canceled' || 'cancelled':
         return ElementStatus.canceled;
       case 'deleted':
         return ElementStatus.deleted;

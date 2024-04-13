@@ -1158,7 +1158,7 @@ class NewReservationView extends StatelessWidget {
                                       servicesPackage:
                                           state.selectedServicesPackages,
                                       timeCreated: DateTime.now(),
-                                      paymentMethod: '',
+                                      paymentMethod: PaymentMethod.credit,
                                     );
 
                               if (!state.requestStatus.isLoading) {
@@ -1621,8 +1621,7 @@ class NewReservationView extends StatelessWidget {
                                                     context,
                                                     newReservation.copyWith(
                                                       paymentMethod:
-                                                          selectedPaymentMethod
-                                                              .name,
+                                                          selectedPaymentMethod,
                                                       totalPriceCash: cash,
                                                       totalPriceCredit: credit,
                                                       totalPrice: totalPaid,
@@ -1645,8 +1644,7 @@ class NewReservationView extends StatelessWidget {
                                                     context,
                                                     newReservation.copyWith(
                                                       paymentMethod:
-                                                          selectedPaymentMethod
-                                                              .name,
+                                                          selectedPaymentMethod,
                                                       totalPriceCash: cash,
                                                       totalPriceCredit: credit,
                                                       totalPrice: totalPaid,

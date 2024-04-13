@@ -208,9 +208,9 @@
   "the_phone_number_not_changed": "The phone number not changed.",
   "your_phone_number_successfully_updated": "Your phone number successfully updated.",
   "this_phone_number_already_registered": "This phone number is already registered",
-  "are_you_sure_to_cancel_appointment": "Are you sure to cancel this appointment?",
+  "are_you_sure_to_cancel_reservation": "Are you sure to cancel this reservation?",
   "cancel_appointment": "Cancel appointment",
-  "the_appointment_successfully_canceled": "The appointment was successfully canceled.",
+  "the_appointment_successfully_canceled": "The reservation was successfully canceled.",
   "order_number": "Order number",
   "enter_otp_code": "Enter OTP code",
   "validation": "Validation",
@@ -741,5 +741,6 @@
   "no_more_data": "No more data",
   "loading": "Loading...",
   "last_updated_at": "Last updated at",
-  "new_or_late": "New / Late"
+  "new_or_late": "New / Late",
+  "cancel_reservation": "Cancel reservation"
 }

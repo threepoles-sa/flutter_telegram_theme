@@ -1,10 +1,12 @@
-import 'package:auto_route/annotations.dart';
+import 'package:auto_route/auto_route.dart';
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:dartz/dartz.dart';
 import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
 import 'package:salon_template/constants/app_constants.dart';
+import 'package:salon_template/data/base/api_base.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/extensions/date_time_x.dart';
 import 'package:salon_template/data/extensions/num_x.dart';
@@ -17,11 +19,17 @@ import 'package:salon_template/data/models/reservation.dart';
 import 'package:salon_template/data/models/service.dart';
 import 'package:salon_template/data/models/services_package.dart';
 import 'package:salon_template/data/models/user.dart';
+import 'package:salon_template/data/repositories/error_handler/api_exceptions.dart';
+import 'package:salon_template/data/repositories/reservation_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
+import 'package:salon_template/global.dart';
+import 'package:salon_template/helper/custom_bottom_sheet.dart';
+import 'package:salon_template/helper/custom_snack_bar.dart';
 import 'package:salon_template/modules/reservation_details/cubit/reservation_details_cubit.dart';
 import 'package:salon_template/routes/app_router.dart';
 import 'package:salon_template/utilities/date_time_utils.dart';
 import 'package:salon_template/widgets/CustomListTile.dart';
+import 'package:salon_template/widgets/indicator_button.dart';
 import 'package:salon_template/widgets/info_card.dart';
 import 'package:salon_template/widgets/simple_table_row.dart';
 
@@ -50,6 +58,13 @@ class ReservationDetailsView extends StatelessWidget {
     final TextTheme textTheme = context.textTheme;
     final String languageCode = context.languageCode;
     final AppServices appServices = GetIt.I<AppServices>();
+    final StackRouter appRouter = context.appRouter;
+    final User currentUser = appServices.user ?? kNullUser;
+    final ReservationRepository reservationRepository = ReservationRepository(
+      apiBaseHelper: GetIt.I<ApiBaseHelper>(),
+      userId: appServices.user?.id ?? '',
+      salonId: appServices.salon?.id ?? '',
+    );
 
     bool isFunctionActionAccessible() => appServices.isFunctionAccessible(
           action: FunctionAction.other,
@@ -109,7 +124,7 @@ class ReservationDetailsView extends StatelessWidget {
                         ? GestureDetector(
                             behavior: HitTestBehavior.opaque,
                             onTap: () => isFunctionActionAccessible()
-                                ? context.appRouter.push(
+                                ? appRouter.push(
                                     NewReservationRoute(
                                       reservation: reservation,
                                       onReservationCreated:
@@ -152,11 +167,10 @@ class ReservationDetailsView extends StatelessWidget {
           body: BlocBuilder<ReservationDetailsCubit, ReservationDetailsState>(
             builder: (BuildContext context, ReservationDetailsState state) {
               final Reservation reservation = state.reservation;
-              final bool isCash = reservation.paymentMethod == LocaleKeys.cash;
-              final bool isCredit =
-                  reservation.paymentMethod == LocaleKeys.credit;
+              final bool isCash = reservation.paymentMethod.isCash;
+              final bool isCredit = reservation.paymentMethod.isCredit;
               final bool isCashCredit =
-                  reservation.paymentMethod == LocaleKeys.cash_and_credit;
+                  reservation.paymentMethod.isCashAndCredit;
 
               // badge variables
               Color badgeColor = kGreenColor;
@@ -347,7 +361,7 @@ class ReservationDetailsView extends StatelessWidget {
                       children: <Widget>[
                         SimpleTableRow(
                           title: LocaleKeys.payment_method.tr(),
-                          value: reservation.paymentMethod.tr(),
+                          value: reservation.paymentMethod.name.tr(),
                         ),
                         if (isCredit || isCashCredit)
                           SimpleTableRow(
@@ -386,6 +400,175 @@ class ReservationDetailsView extends StatelessWidget {
                       ],
                     ),
                   ),
+
+                  // Cancel button outline
+                  // Shows only if the reservation is active or completed and the user is admin.
+                  if ((currentUser.role.isAdmin &&
+                          reservation.status.isCompleted) ||
+                      reservation.status.isActive)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 60.0),
+                      child: ElevatedButton(
+                        style: kRedElevatedOutlinedButtonTheme,
+                        onPressed: () {
+                          if (isFunctionActionAccessible()) {
+                            bool isLoading = false;
+                            CustomBottomSheet.show(
+                              context,
+                              height: 350,
+                              title: LocaleKeys.cancel_reservation.tr(),
+                              widget: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: <Widget>[
+                                  // Warning image.
+                                  const Spacer(),
+                                  const Center(
+                                    child: Icon(
+                                      Icons.error_outline,
+                                      size: 80,
+                                      color: kOrangeColor,
+                                    ),
+                                  ),
+                                  const Spacer(),
+
+                                  // Title
+                                  Padding(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 30.0,
+                                    ),
+                                    child: Text(
+                                      LocaleKeys
+                                          .are_you_sure_to_cancel_reservation
+                                          .tr(),
+                                      maxLines: 3,
+                                      style: textTheme.headlineSmall?.copyWith(
+                                        color: kBlackColor,
+                                        fontWeight: FontWeight.w500,
+                                      ),
+                                    ),
+                                  ),
+                                  const Spacer(),
+
+                                  StatefulBuilder(
+                                    builder:
+                                        (BuildContext sheetContext, setState) =>
+                                            Row(
+                                      children: <Widget>[
+                                        Expanded(
+                                          child: IndicatorButton(
+                                            text: LocaleKeys.confirm.tr(),
+                                            onLoadingText:
+                                                LocaleKeys.confirming.tr(),
+                                            isLoading: isLoading,
+                                            onPressed: () async {
+                                              setState(() => isLoading = true);
+
+                                              try {
+                                                await reservationRepository
+                                                    .cancelReservation(
+                                                      reservation.id,
+                                                    )
+                                                    .then(
+                                                      (
+                                                        Either<ApiException,
+                                                                void>
+                                                            value,
+                                                      ) =>
+                                                          value.fold(
+                                                              (ApiException l) {
+                                                        setState(
+                                                          () =>
+                                                              isLoading = false,
+                                                        );
+                                                        CustomSnackBar.error(
+                                                          context,
+                                                          message: l.message,
+                                                        );
+                                                      }, (r) async {
+                                                        final Reservation
+                                                            updatedReservation =
+                                                            reservation
+                                                                .copyWith(
+                                                          status: ElementStatus
+                                                              .canceled,
+                                                        );
+
+                                                        context
+                                                            .read<
+                                                                ReservationDetailsCubit>()
+                                                            .updateReservation(
+                                                              updatedReservation,
+                                                            );
+
+                                                        onReservationUpdated
+                                                            ?.call(
+                                                          updatedReservation,
+                                                        );
+
+                                                        await sheetContext
+                                                            .appRouter
+                                                            .maybePop();
+
+                                                        CustomSnackBar
+                                                            .successful(
+                                                          context,
+                                                          message: LocaleKeys
+                                                              .the_reservation_successfully_canceled
+                                                              .tr(),
+                                                        );
+                                                      }),
+                                                    );
+                                              } catch (e, s) {
+                                                logger.e(
+                                                  'Error while canceling reservation',
+                                                  error: e,
+                                                  stackTrace: s,
+                                                );
+                                              }
+                                            },
+                                          ),
+                                        ),
+                                        kHorizontalSpace,
+                                        Expanded(
+                                          child: ElevatedButton(
+                                            style: kElevatedOutlinedButtonTheme,
+                                            child: Text(
+                                              LocaleKeys.cancel.tr(),
+                                              textAlign: TextAlign.center,
+                                              style:
+                                                  kElevatedOutlinedButtonTheme
+                                                      .textStyle
+                                                      ?.resolve(
+                                                        MaterialState.values
+                                                            .toSet(),
+                                                      )
+                                                      ?.copyWith(
+                                                        color: kBlackColor,
+                                                      ),
+                                            ),
+                                            onPressed: () => sheetContext
+                                                .appRouter
+                                                .maybePop(),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            );
+                          }
+                        },
+                        child: Text(
+                          LocaleKeys.cancel_reservation.tr(),
+                          style: textTheme.titleMedium?.copyWith(
+                            color: kRedColor,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ),
+                    ),
                 ],
               );
             },

@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:collection/collection.dart';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:get_it/get_it.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/extensions/date_time_x.dart';
@@ -17,6 +18,7 @@ import 'package:salon_template/data/models/query_list.dart';
 import 'package:salon_template/data/models/reservation.dart';
 import 'package:salon_template/data/models/service.dart';
 import 'package:salon_template/data/models/services_package.dart';
+import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/global.dart';
 
 class ReservationRepository extends AbstractRepository {
@@ -193,7 +195,7 @@ class ReservationRepository extends AbstractRepository {
                   'customer_id': newClient?.id,
                   'total': reservation.actualPrice,
                   'amount': reservation.totalPrice,
-                  'payment_method': reservation.paymentMethod,
+                  'payment_method': reservation.paymentMethod.name,
                   'start_time': reservation.startTime.toServerDateTimeFormat,
                   'end_time': reservation.finishTime.toServerDateTimeFormat,
                   'CardPaymentTotal': reservation.totalPriceCredit,
@@ -204,7 +206,7 @@ class ReservationRepository extends AbstractRepository {
                   'created_by_id': reservation.createdBy,
                   'user_id': reservation.specialistId,
                   'customer_id': newClient?.id,
-                  'payment_method': reservation.paymentMethod,
+                  'payment_method': reservation.paymentMethod.name,
                   'start_time': reservation.startTime.toServerDateTimeFormat,
                   'end_time': reservation.finishTime.toServerDateTimeFormat,
                 },
@@ -310,7 +312,7 @@ class ReservationRepository extends AbstractRepository {
             'created_by_id': reservation.createdBy,
             if (newClientId != null) 'customer_id': newClientId,
             'amount': reservation.totalPrice,
-            'payment_method': reservation.paymentMethod,
+            'payment_method': reservation.paymentMethod.name,
             'start_time': reservation.startTime.toServerDateTimeFormat,
             'end_time': reservation.finishTime.toServerDateTimeFormat,
             'CardPaymentTotal': reservation.totalPriceCredit,
@@ -320,7 +322,7 @@ class ReservationRepository extends AbstractRepository {
           (Response<Map<String, dynamic>> value) =>
               newReservation = Reservation.fromResponse(value.data?['data']),
         ),
-      ]).then((value) async {
+      ]).then((List<Object> value) async {
         // Confirm reservation if it's completed.
         if (reservation.status.isCompleted) {
           await confirmReservation(reservation.id);
@@ -416,13 +418,17 @@ class ReservationRepository extends AbstractRepository {
     String reservationId,
   ) async {
     try {
-      await apiBaseHelper.put(
-        endpoint: ordersEndpoint,
-        body: <String, dynamic>{
-          'reservation_id': reservationId,
-        },
+      final Response<Map<String, dynamic>> result = await apiBaseHelper.post(
+        endpoint: '$ordersCancel/$reservationId',
       );
-      return const Right<ApiException, void>(null);
+      return result.isSuccessful
+          ? const Right<ApiException, void>(null)
+          : Left<ApiException, void>(
+              UnknownException(
+                message: LocaleKeys.error_happend.tr(),
+                url: '$ordersCancel/$reservationId',
+              ),
+            );
     } on ApiException catch (error) {
       return Left<ApiException, void>(error);
     } catch (error) {
@@ -479,7 +485,8 @@ class ReservationRepository extends AbstractRepository {
       );
 
       if (response['data'] != null) {
-        return Right<ApiException, Client>(Client.fromResponse(response['data']));
+        return Right<ApiException, Client>(
+            Client.fromResponse(response['data']));
       }
 
       return Left<ApiException, Client>(

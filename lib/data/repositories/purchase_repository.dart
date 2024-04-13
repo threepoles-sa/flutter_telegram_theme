@@ -1,8 +1,10 @@
 import 'dart:convert';
 
 import 'package:collection/collection.dart';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/extensions/date_time_x.dart';
+import 'package:salon_template/data/extensions/response_x.dart';
 import 'package:salon_template/data/models/abstracts/abstract_repository.dart';
 import 'package:salon_template/data/models/app_settings_enumerate.dart';
 import 'package:salon_template/data/models/filter_data.dart';
@@ -12,6 +14,7 @@ import 'package:salon_template/data/models/purchase_category.dart';
 import 'package:salon_template/data/models/purchase_data_filter.dart';
 import 'package:salon_template/data/models/query_list.dart';
 import 'package:salon_template/data/models/supplier.dart';
+import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/global.dart';
 
 class PurchasesRepository extends AbstractRepository {
@@ -114,6 +117,40 @@ class PurchasesRepository extends AbstractRepository {
     } catch (error, stackTrace) {
       logger.e('createPurchase error', error: error, stackTrace: stackTrace);
       return Left<ApiException, Purchase>(
+        UnknownException(message: error.toString(), url: purchasesEndpoint),
+      );
+    }
+  }
+
+  /// Cancel purchase.
+  /// - [purchaseId] is the purchase to be canceled.
+  Future<Either<ApiException, void>> cancelPurchase(
+    String purchaseId,
+  ) async {
+    try {
+      final Response<Map<String, dynamic>> response = await apiBaseHelper.put(
+        endpoint: '$purchasesEndpoint/$purchaseId',
+        body: FormData.fromMap(<String, dynamic>{
+          'status': 'cancelled',
+        }),
+      );
+
+      if (response.isSuccessful) {
+        return const Right<ApiException, void>(null);
+      } else {
+        return Left<ApiException, void>(
+          UnknownException(
+            message: LocaleKeys.error_happend.tr(),
+            url: purchasesEndpoint,
+          ),
+        );
+      }
+    } on ApiException catch (error, stackTrace) {
+      logger.e('cancelPurchase error', error: error, stackTrace: stackTrace);
+      return Left<ApiException, void>(error);
+    } catch (error, stackTrace) {
+      logger.e('cancelPurchase error', error: error, stackTrace: stackTrace);
+      return Left<ApiException, void>(
         UnknownException(message: error.toString(), url: purchasesEndpoint),
       );
     }

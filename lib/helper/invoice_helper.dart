@@ -300,8 +300,7 @@ class InvoiceHelper {
                       ],
 
                       // Total cash and credit
-                      if (invoiceData.reservation.paymentMethod ==
-                          PaymentMethod.cash_and_credit.name) ...<pw.Widget>[
+                      if (invoiceData.reservation.paymentMethod.isCashAndCredit) ...<pw.Widget>[
                         pw.Row(
                           mainAxisAlignment: pw.MainAxisAlignment.start,
                           mainAxisSize: pw.MainAxisSize.max,
@@ -936,7 +935,7 @@ class InvoiceHelper {
       case 'tax_percentage':
         return (invoiceData.reservation.tax * 100).toString();
       case 'payment_method':
-        return invoiceData.reservation.paymentMethod;
+        return invoiceData.reservation.paymentMethod.name.tr();
       default:
         return null;
     }

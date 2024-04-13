@@ -59,7 +59,7 @@ extension ReservationListX on List<Reservation> {
         (Reservation reservation) => paymentMethods
             .where(
               (PaymentMethod paymentMethod) =>
-                  paymentMethod.name == reservation.paymentMethod,
+                  paymentMethod == reservation.paymentMethod,
             )
             .isNotEmpty,
       ).toList();
