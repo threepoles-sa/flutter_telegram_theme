@@ -287,8 +287,8 @@ class PurchaseDetailsView extends StatelessWidget {
                   ),
 
                   // Cancel button outline
-                  // Shows only if the user is an admin.
-                  if (currentUser.role.isAdmin && purchase.status.isActive)
+                  // Shows only if the user is not a specialist and the purchase is active.
+                  if (currentUser.role.isNotSpecialist && purchase.status.isCompleted)
                     Padding(
                       padding: const EdgeInsets.only(top: 60.0),
                       child: ElevatedButton(
@@ -405,6 +405,13 @@ class PurchaseDetailsView extends StatelessWidget {
                                                   'Error while canceling reservation',
                                                   error: e,
                                                   stackTrace: s,
+                                                );
+                                                // Show snackbar with error message
+                                                CustomSnackBar.error(
+                                                  context,
+                                                  message: LocaleKeys
+                                                      .error_happend
+                                                      .tr(),
                                                 );
                                               }
                                             },

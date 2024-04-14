@@ -56,7 +56,7 @@ class PurchasesRepository extends AbstractRepository {
         body: FormData.fromMap(<String, dynamic>{
           'user_id': newPurchase.creatorId,
           'date': newPurchase.boughtAt.toServerDateTimeFormat,
-          'status': 'done',
+          'status': newPurchase.status.name,
           'name': 'purchase',
 
           /// TODO: Check if the parameter is correct.
