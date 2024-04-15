@@ -39,4 +39,29 @@ class AuthSettings with _$AuthSettings {
 
   /// Returns the user token of the active user.
   UserToken? get getActiveUser => loggedUserData[activeUserId];
+
+
+  /// Custom copyWith method to copy the object.
+  /// with removing nullable variables
+  AuthSettings customCopyWith({
+    String? quickLoginUserId,
+    String? activeUserId,
+    String? activeSalonId,
+    bool? isSwitchUserEnable,
+    Map<String, UserToken>? loggedUserData,
+    bool removeQuickLoginUserId = false,
+    bool removeActiveUserId = false,
+    bool removeActiveSalonId = false,
+  }) =>
+      AuthSettings(
+        quickLoginUserId: removeQuickLoginUserId
+            ? null
+            : quickLoginUserId ?? this.quickLoginUserId,
+        activeUserId:
+            removeActiveUserId ? null : activeUserId ?? this.activeUserId,
+        activeSalonId:
+            removeActiveSalonId ? null : activeSalonId ?? this.activeSalonId,
+        isSwitchUserEnable: isSwitchUserEnable ?? this.isSwitchUserEnable,
+        loggedUserData: loggedUserData ?? this.loggedUserData,
+      );
 }

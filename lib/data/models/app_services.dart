@@ -250,13 +250,21 @@ class AppServicesImplementation extends AppServices {
   Future<void> signOut({bool isLogoutPermanently = false}) async {
     // Update [authSettings]
     await updateAuthSettings(
-      AuthSettings(
-        quickLoginUserId: authSettings?.quickLoginUserId,
-        loggedUserData: authSettings?.loggedUserData ?? <String, UserToken>{},
-        isSwitchUserEnable:
-            !isLogoutPermanently && (authSettings?.isSwitchUserEnable ?? false),
-        activeSalonId: isLogoutPermanently ? null : authSettings?.activeSalonId,
-      ),
+      authSettings?.customCopyWith(
+            removeActiveUserId: true,
+            removeActiveSalonId: isLogoutPermanently,
+            isSwitchUserEnable: !isLogoutPermanently &&
+                (authSettings?.isSwitchUserEnable ?? false),
+          ) ??
+          AuthSettings(
+            quickLoginUserId: authSettings?.quickLoginUserId,
+            loggedUserData:
+                authSettings?.loggedUserData ?? <String, UserToken>{},
+            isSwitchUserEnable: !isLogoutPermanently &&
+                (authSettings?.isSwitchUserEnable ?? false),
+            activeSalonId:
+                isLogoutPermanently ? null : authSettings?.activeSalonId,
+          ),
     );
 
     // Remove old data

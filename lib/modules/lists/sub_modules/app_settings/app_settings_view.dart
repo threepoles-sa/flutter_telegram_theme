@@ -19,6 +19,7 @@ import 'package:salon_template/data/models/salon_settings.dart';
 import 'package:salon_template/data/models/user.dart';
 import 'package:salon_template/data/models/user_preferences.dart';
 import 'package:salon_template/data/repositories/salon_repository.dart';
+import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/bio_auth.dart';
 import 'package:salon_template/helper/custom_snack_bar.dart';
@@ -51,6 +52,7 @@ class AppSettingsView extends StatelessWidget {
         TextEditingController(text: (salonSettings.tax * 100).toString());
     final String currentLanguage = context.languageCode;
     final BiometricAuthHelper bioAuth = BiometricAuthHelper();
+    final ApiBaseHelper apiBaseHelper = GetIt.I.get<ApiBaseHelper>();
 
     const EdgeInsetsDirectional tooltipPadding =
         EdgeInsetsDirectional.only(start: 6.0);
@@ -109,21 +111,26 @@ class AppSettingsView extends StatelessWidget {
         body: BlocProvider<AppSettingsCubit>(
           create: (BuildContext context) => AppSettingsCubit(
             salonSettings: salonSettings,
-            appSettingsCache: AppSettingsCache(
-              GetIt.I.get<CacheBase>(),
-              userId: user.id,
-            ),
             appSettings: appSettings,
             salon: salon,
             user: user,
             authSettings: authSettings,
+            appSettingsCache: AppSettingsCache(
+              GetIt.I.get<CacheBase>(),
+              userId: user.id,
+            ),
             userPreferences: userPreferences.copyWith(
               language: currentLanguage,
             ),
+            userRepository: UserRepository(
+              userId: user.id,
+              salonId: salon.id,
+              apiBaseHelper: apiBaseHelper,
+            ),
             salonRepository: SalonRepository(
               userId: user.id,
-              apiBaseHelper: GetIt.I.get<ApiBaseHelper>(),
               salonId: salon.id,
+              apiBaseHelper: apiBaseHelper,
             ),
           ),
           child: Column(
@@ -394,7 +401,8 @@ class AppSettingsView extends StatelessWidget {
                               trailing: Switch(
                                 value: state.authSettings.isQuickLoginEnable,
                                 onChanged: (bool newValue) async {
-                                  // If the user never set up the bio, show the dialog.
+                                  // If the quick login is disabled, check if the device supports the bio.
+                                  // If the quick login is enabled, directly update the status to. (no need to check the bio)
                                   if (!state.authSettings.isQuickLoginEnable) {
                                     final bool isDeviceSupported =
                                         await bioAuth.isDeviceSupported;
@@ -443,7 +451,7 @@ class AppSettingsView extends StatelessWidget {
                                     context
                                         .read<AppSettingsCubit>()
                                         .updateQuickLoginStatus(
-                                          newValue,
+                                          false,
                                         );
                                   }
                                 },

@@ -17,10 +17,11 @@ import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/global.dart';
 
 class UserRepository extends AbstractRepository {
-  final String usersEndpoint = Endpoints.users;
-  final String findUser = Endpoints.findUser;
-  final String contractEndpoint = Endpoints.contract;
-  final String incentiveEndpoint = Endpoints.incentive;
+  final String _usersEndpoint = Endpoints.users;
+  final String _findUserEndpoint = Endpoints.findUser;
+  final String _contractEndpoint = Endpoints.contract;
+  final String _incentiveEndpoint = Endpoints.incentive;
+  final String _registerDeviceEndpoint = Endpoints.registerDevice;
 
   UserRepository({
     required super.apiBaseHelper,
@@ -140,6 +141,45 @@ class UserRepository extends AbstractRepository {
     }
   }
 
+  /// Update device id.
+  /// - [deviceId] is the device id to be updated.
+  /// - [isRegister] is a flag to register or unregister the device.
+  ///
+  /// Returns [bool] if the request is successful.
+  Future<Either<ApiException, bool>> updateDeviceId({
+    String? deviceId,
+  }) async {
+    try {
+      final Response<Map<String, dynamic>> response = await apiBaseHelper.post(
+        endpoint: _registerDeviceEndpoint,
+        body: <String, dynamic>{
+          'device_id': deviceId,
+          'action': deviceId == null ? 'unregister' : 'register',
+        },
+      );
+
+      if (response.isSuccessful) {
+        return const Right<ApiException, bool>(true);
+      } else {
+        return Left<ApiException, bool>(
+          UnknownException(
+            message: response.data?['message'] ?? LocaleKeys.error_happend.tr(),
+            url: _registerDeviceEndpoint,
+          ),
+        );
+      }
+    } on ApiException catch (error) {
+      return Left<ApiException, bool>(error);
+    } catch (error) {
+      return Left<ApiException, bool>(
+        UnknownException(
+          message: error.toString(),
+          url: _registerDeviceEndpoint,
+        ),
+      );
+    }
+  }
+
   /// Get current user.
   ///
   /// Returns the current user & salon data.
@@ -177,7 +217,7 @@ class UserRepository extends AbstractRepository {
         return Left<ApiException, Map<String, dynamic>>(
           UnknownException(
             message: 'No user found with id $userId',
-            url: usersEndpoint,
+            url: _usersEndpoint,
           ),
         );
       }
@@ -187,7 +227,7 @@ class UserRepository extends AbstractRepository {
     } catch (error) {
       logger.e('Error: $error');
       return Left<ApiException, Map<String, dynamic>>(
-        UnknownException(message: error.toString(), url: usersEndpoint),
+        UnknownException(message: error.toString(), url: _usersEndpoint),
       );
     }
   }
@@ -229,7 +269,7 @@ class UserRepository extends AbstractRepository {
       final List<User> users = <User>[];
       final Map<String, dynamic> response = await apiBaseHelper
           .get(
-            usersEndpoint,
+            _usersEndpoint,
           )
           .then(
             (Response<Map<String, dynamic>> value) =>
@@ -253,7 +293,7 @@ class UserRepository extends AbstractRepository {
     } catch (error, stackTrace) {
       logger.e('Error', error: error, stackTrace: stackTrace);
       return Left<ApiException, List<User>>(
-        UnknownException(message: error.toString(), url: usersEndpoint),
+        UnknownException(message: error.toString(), url: _usersEndpoint),
       );
     }
   }
@@ -269,7 +309,7 @@ class UserRepository extends AbstractRepository {
     try {
       return await apiBaseHelper
           .post(
-        endpoint: usersEndpoint,
+        endpoint: _usersEndpoint,
         body: FormData.fromMap(<String, dynamic>{
           'name': user.name,
           'phone': user.phoneNumber,
@@ -296,7 +336,7 @@ class UserRepository extends AbstractRepository {
               : Left<ApiException, User>(
                   UnknownException(
                     message: response.data?['message'],
-                    url: usersEndpoint,
+                    url: _usersEndpoint,
                   ),
                 );
         },
@@ -307,7 +347,7 @@ class UserRepository extends AbstractRepository {
     } catch (error) {
       logger.e('Error: $error');
       return Left<ApiException, User>(
-        UnknownException(message: error.toString(), url: usersEndpoint),
+        UnknownException(message: error.toString(), url: _usersEndpoint),
       );
     }
   }
@@ -331,7 +371,7 @@ class UserRepository extends AbstractRepository {
     try {
       final Map<String, dynamic> response = await apiBaseHelper
           .put(
-            endpoint: '$usersEndpoint/$userId',
+            endpoint: '$_usersEndpoint/$userId',
             body: FormData.fromMap(<String, dynamic>{
               'phone': phoneNumber,
               if (name != null) 'name': name,
@@ -349,12 +389,12 @@ class UserRepository extends AbstractRepository {
           );
 
       if (response['data'] != null) {
-        return Right<ApiException, User>(User.fromResponse(response['data'] ));
+        return Right<ApiException, User>(User.fromResponse(response['data']));
       } else {
         return Left<ApiException, User>(
           UnknownException(
             message: 'No user found with id $userId',
-            url: usersEndpoint,
+            url: _usersEndpoint,
           ),
         );
       }
@@ -366,7 +406,7 @@ class UserRepository extends AbstractRepository {
       return Left<ApiException, User>(
         UnknownException(
           message: error.toString(),
-          url: '$usersEndpoint/$userId',
+          url: '$_usersEndpoint/$userId',
         ),
       );
     }
@@ -379,7 +419,7 @@ class UserRepository extends AbstractRepository {
   ) async {
     try {
       await apiBaseHelper.delete(
-        endpoint: usersEndpoint,
+        endpoint: _usersEndpoint,
         body: <String, dynamic>{
           'user_id': userId,
         },
@@ -389,7 +429,7 @@ class UserRepository extends AbstractRepository {
       return Left<ApiException, void>(error);
     } catch (error) {
       return Left<ApiException, void>(
-        UnknownException(message: error.toString(), url: usersEndpoint),
+        UnknownException(message: error.toString(), url: _usersEndpoint),
       );
     }
   }
@@ -401,7 +441,7 @@ class UserRepository extends AbstractRepository {
   ) async {
     try {
       final Map<String, dynamic> response = await apiBaseHelper.get(
-        usersEndpoint,
+        _usersEndpoint,
         queryParameters: <String, dynamic>{
           'user_id': userId,
         },
@@ -418,7 +458,7 @@ class UserRepository extends AbstractRepository {
         return Left<ApiException, User>(
           UnknownException(
             message: 'No user found with id $userId',
-            url: usersEndpoint,
+            url: _usersEndpoint,
           ),
         );
       }
@@ -426,7 +466,7 @@ class UserRepository extends AbstractRepository {
       return Left<ApiException, User>(error);
     } catch (error) {
       return Left<ApiException, User>(
-        UnknownException(message: error.toString(), url: usersEndpoint),
+        UnknownException(message: error.toString(), url: _usersEndpoint),
       );
     }
   }
@@ -441,7 +481,7 @@ class UserRepository extends AbstractRepository {
     try {
       final Map<String, dynamic> response = await apiBaseHelper
           .get(
-            '$findUser/$phoneNumber',
+            '$_findUserEndpoint/$phoneNumber',
           )
           .then(
             (Response<Map<String, dynamic>> value) =>
@@ -466,7 +506,7 @@ class UserRepository extends AbstractRepository {
         return Left<ApiException, User>(
           NotFoundException(
             message: LocaleKeys.there_is_no_user_registered.tr(),
-            url: usersEndpoint,
+            url: _usersEndpoint,
           ),
         );
       }
@@ -475,7 +515,7 @@ class UserRepository extends AbstractRepository {
     } catch (error) {
       logger.e('Error: $error');
       return Left<ApiException, User>(
-        UnknownException(message: error.toString(), url: usersEndpoint),
+        UnknownException(message: error.toString(), url: _usersEndpoint),
       );
     }
   }
@@ -487,7 +527,7 @@ class UserRepository extends AbstractRepository {
   ) async {
     try {
       final Map<String, dynamic> response = await apiBaseHelper.get(
-        usersEndpoint,
+        _usersEndpoint,
         queryParameters: <String, dynamic>{
           'phone_number': phoneNumber,
         },
@@ -505,7 +545,7 @@ class UserRepository extends AbstractRepository {
       return Left<ApiException, bool>(error);
     } catch (error) {
       return Left<ApiException, bool>(
-        UnknownException(message: error.toString(), url: usersEndpoint),
+        UnknownException(message: error.toString(), url: _usersEndpoint),
       );
     }
   }
@@ -519,7 +559,7 @@ class UserRepository extends AbstractRepository {
   }) async {
     try {
       await apiBaseHelper.put(
-        endpoint: usersEndpoint,
+        endpoint: _usersEndpoint,
         body: <String, dynamic>{
           'user_id': userId ?? this.userId,
           'password': password,
@@ -530,7 +570,7 @@ class UserRepository extends AbstractRepository {
       return Left<ApiException, void>(error);
     } catch (error) {
       return Left<ApiException, void>(
-        UnknownException(message: error.toString(), url: usersEndpoint),
+        UnknownException(message: error.toString(), url: _usersEndpoint),
       );
     }
   }
@@ -544,7 +584,7 @@ class UserRepository extends AbstractRepository {
   }) async {
     try {
       await apiBaseHelper.put(
-        endpoint: usersEndpoint,
+        endpoint: _usersEndpoint,
         body: <String, dynamic>{
           'user_id': userId ?? this.userId,
           'is_available': isAvailable,
@@ -555,7 +595,7 @@ class UserRepository extends AbstractRepository {
       return Left<ApiException, void>(error);
     } catch (error) {
       return Left<ApiException, void>(
-        UnknownException(message: error.toString(), url: usersEndpoint),
+        UnknownException(message: error.toString(), url: _usersEndpoint),
       );
     }
   }
@@ -579,7 +619,7 @@ class UserRepository extends AbstractRepository {
       return Left<ApiException, void>(error);
     } catch (error) {
       return Left<ApiException, void>(
-        UnknownException(message: error.toString(), url: usersEndpoint),
+        UnknownException(message: error.toString(), url: _usersEndpoint),
       );
     }
   }
@@ -597,7 +637,7 @@ class UserRepository extends AbstractRepository {
       final List<Contract> contracts = <Contract>[];
       final Map<String, dynamic> response = await apiBaseHelper
           .get(
-            '$contractEndpoint/$userId',
+            '$_contractEndpoint/$userId',
           )
           .then(
             (Response<Map<String, dynamic>> value) =>
@@ -623,7 +663,7 @@ class UserRepository extends AbstractRepository {
       return Left<ApiException, List<Contract>>(error);
     } catch (error) {
       return Left<ApiException, List<Contract>>(
-        UnknownException(message: error.toString(), url: contractEndpoint),
+        UnknownException(message: error.toString(), url: _contractEndpoint),
       );
     }
   }
@@ -635,7 +675,7 @@ class UserRepository extends AbstractRepository {
     try {
       final List<Contract> contracts = <Contract>[];
       final Map<String, dynamic> response = await apiBaseHelper.get(
-        contractEndpoint,
+        _contractEndpoint,
         queryParameters: <String, dynamic>{
           'salon_id': salonId,
         },
@@ -654,7 +694,7 @@ class UserRepository extends AbstractRepository {
       return Left<ApiException, List<Contract>>(error);
     } catch (error) {
       return Left<ApiException, List<Contract>>(
-        UnknownException(message: error.toString(), url: contractEndpoint),
+        UnknownException(message: error.toString(), url: _contractEndpoint),
       );
     }
   }
@@ -667,7 +707,7 @@ class UserRepository extends AbstractRepository {
     try {
       final List<Incentive> incentives = <Incentive>[];
       final Map<String, dynamic> response = await apiBaseHelper.get(
-        incentiveEndpoint,
+        _incentiveEndpoint,
         queryParameters: <String, dynamic>{
           'user_id': userId ?? this.userId,
         },
@@ -686,7 +726,7 @@ class UserRepository extends AbstractRepository {
       return Left<ApiException, List<Incentive>>(error);
     } catch (error) {
       return Left<ApiException, List<Incentive>>(
-        UnknownException(message: error.toString(), url: incentiveEndpoint),
+        UnknownException(message: error.toString(), url: _incentiveEndpoint),
       );
     }
   }
@@ -700,7 +740,7 @@ class UserRepository extends AbstractRepository {
   ) async {
     try {
       final dynamic response = await apiBaseHelper.post(
-        endpoint: incentiveEndpoint,
+        endpoint: _incentiveEndpoint,
         body: FormData.fromMap(
           incentive.isIncentive
               ? <String, dynamic>{
@@ -724,14 +764,14 @@ class UserRepository extends AbstractRepository {
       return Left<ApiException, String>(
         UnknownException(
           message: response['message'],
-          url: incentiveEndpoint,
+          url: _incentiveEndpoint,
         ),
       );
     } on ApiException catch (error) {
       return Left<ApiException, String>(error);
     } catch (error) {
       return Left<ApiException, String>(
-        UnknownException(message: error.toString(), url: incentiveEndpoint),
+        UnknownException(message: error.toString(), url: _incentiveEndpoint),
       );
     }
   }
@@ -746,7 +786,7 @@ class UserRepository extends AbstractRepository {
     try {
       // TODO: Find the right way to send the contract data
       final dynamic response = await apiBaseHelper.post(
-        endpoint: contractEndpoint,
+        endpoint: _contractEndpoint,
         body: FormData.fromMap(<String, dynamic>{
           // 'userId': contract.specialistId,
           // 'type': contract.type,
@@ -761,14 +801,14 @@ class UserRepository extends AbstractRepository {
       return Left<ApiException, List<Contract>>(
         UnknownException(
           message: response['message'],
-          url: contractEndpoint,
+          url: _contractEndpoint,
         ),
       );
     } on ApiException catch (error) {
       return Left<ApiException, List<Contract>>(error);
     } catch (error) {
       return Left<ApiException, List<Contract>>(
-        UnknownException(message: error.toString(), url: contractEndpoint),
+        UnknownException(message: error.toString(), url: _contractEndpoint),
       );
     }
   }
@@ -780,7 +820,7 @@ class UserRepository extends AbstractRepository {
   ) async {
     try {
       await apiBaseHelper.delete(
-        endpoint: contractEndpoint,
+        endpoint: _contractEndpoint,
         body: <String, dynamic>{
           'contract_id': contractId,
         },
@@ -791,7 +831,7 @@ class UserRepository extends AbstractRepository {
       return Left<ApiException, void>(error);
     } catch (error) {
       return Left<ApiException, void>(
-        UnknownException(message: error.toString(), url: contractEndpoint),
+        UnknownException(message: error.toString(), url: _contractEndpoint),
       );
     }
   }
@@ -803,7 +843,7 @@ class UserRepository extends AbstractRepository {
   ) async {
     try {
       await apiBaseHelper.delete(
-        endpoint: '$incentiveEndpoint/$incentiveId',
+        endpoint: '$_incentiveEndpoint/$incentiveId',
       );
 
       return const Right<ApiException, void>(null);
@@ -811,7 +851,7 @@ class UserRepository extends AbstractRepository {
       return Left<ApiException, void>(error);
     } catch (error) {
       return Left<ApiException, void>(
-        UnknownException(message: error.toString(), url: incentiveEndpoint),
+        UnknownException(message: error.toString(), url: _incentiveEndpoint),
       );
     }
   }

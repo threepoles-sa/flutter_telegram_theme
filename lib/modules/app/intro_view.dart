@@ -88,12 +88,12 @@ class _IntroViewState extends State<IntroView> {
         final UserRepository userRepository = UserRepository(
           apiBaseHelper: apiBaseHelper,
           userId: authSettings?.activeUserId ?? '',
-          salonId: '',
+          salonId: authSettings?.activeSalonId ?? '',
         );
         final SalonRepository salonRepository = SalonRepository(
           apiBaseHelper: apiBaseHelper,
           userId: authSettings?.activeUserId ?? '',
-          salonId: '',
+          salonId: authSettings?.activeSalonId ?? '',
         );
 
         User? user;
