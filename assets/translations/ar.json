@@ -742,5 +742,7 @@
   "loading": "جاري التحميل...",
   "last_updated_at": "آخر تحديث في",
   "new_or_late": "جديد / متأخر",
-  "cancel_reservation": "إلغاء الحجز"
+  "cancel_reservation": "إلغاء الحجز",
+  "later": "لاحقاً",
+  "you_dont_have_specialists_in_your_salon": "ليس لديك أخصائيين في صالونك"
 }

@@ -9,8 +9,13 @@ final class AppStrings {
   static const String wednesday = 'Wednesday';
   static const String thursday = 'Thursday';
   static const String saturday = 'Saturday';
+  static const String deviceIdKey = 'device_id';
+  static const String percentage = 'percentage';
+  static const String salary = 'salary';
 
-  // Assets
+  /*
+  * Assets paths
+  * */
   static const String personPlaceholder =
       'assets/images/person_placeholder.png';
   static const String salonPlaceholder = 'assets/images/salon_placeholder.png';
@@ -37,22 +42,28 @@ final class AppStrings {
   static const String successfulAddingImage =
       'assets/images/successful_adding.png';
   static const String fingerprintImage = 'assets/images/fingerprint.png';
-
-  // Salon settings keys
-  static const String disableCustomerInfoInputKey =
-      'disable_customer_info_input';
-  static const String bookWithoutServiceKey = 'book_without_service';
-
   static const String almaraiFontPath =
       'assets/fonts/Almarai/Almarai-Regular.ttf';
   static const String almaraiBoldFontPath =
       'assets/fonts/Almarai/Almarai-Bold.ttf';
   static const String almaraiExtraBoldFontPath =
       'assets/fonts/Almarai/Almarai-ExtraBold.ttf';
-  static const String deviceIdKey = 'device_id';
 
-  static const String percentage = 'percentage';
-  static const String salary = 'salary';
+  /*
+  * Salon settings keys
+  * */
+  static const String disableCustomerInfoInputKey =
+      'disable_customer_info_input';
+  static const String bookWithoutServiceKey = 'book_without_service';
+
+
+  /*
+  * Notifications strings
+  * */
+  static const String reservationIdKey = 'reservation_id';
+  static const String routeKey = 'route';
+
+
 
   static const List<String> productsCategories = <String>[
     'shampoos_and_conditioners',

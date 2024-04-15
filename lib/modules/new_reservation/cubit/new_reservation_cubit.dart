@@ -3,9 +3,12 @@ import 'package:equatable/equatable.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
+import 'package:salon_template/constants/app_strings.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/extensions/date_time_x.dart';
 import 'package:salon_template/data/extensions/list_extension.dart';
+import 'package:salon_template/data/extensions/services_list_x.dart';
+import 'package:salon_template/data/extensions/services_packages_list_x.dart';
 import 'package:salon_template/data/extensions/user_list.dart';
 import 'package:salon_template/data/models/abstracts/abstract_repository.dart';
 import 'package:salon_template/data/models/app_services.dart';
@@ -20,6 +23,8 @@ import 'package:salon_template/data/repositories/services_repository.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/global.dart';
+import 'package:salon_template/routes/deep_links.dart';
+import 'package:salon_template/services/app_notification/app_notification.dart';
 
 part 'new_reservation_state.dart';
 
@@ -28,12 +33,14 @@ class NewReservationCubit extends Cubit<NewReservationState> {
   final ServicesRepository _servicesRepository;
   final UserRepository _userRepository;
   final bool isDemoMode;
+  final String? reservationId;
 
   NewReservationCubit(
     this._reservationRepository,
     this._servicesRepository,
     this._userRepository, {
     required this.isDemoMode,
+    this.reservationId,
     Reservation? reservation,
     Client? client,
     List<Service> availableServices = const <Service>[],
@@ -41,6 +48,7 @@ class NewReservationCubit extends Cubit<NewReservationState> {
     List<User> availableUsers = const <User>[],
   }) : super(
           NewReservationState(
+            reservation: reservation,
             moduleStatus:
                 isDemoMode ? RequestStatus.ready : RequestStatus.loading,
             selectedTime: reservation?.startTime ?? DateTime.now(),
@@ -90,6 +98,32 @@ class NewReservationCubit extends Cubit<NewReservationState> {
             ),
           ),
     ]);
+
+    if (reservationId != null) {
+      await _reservationRepository.getReservation(reservationId ?? '').then(
+            (Either<ApiException, Reservation> value) => value.fold(
+              (ApiException l) =>
+                  logger.e('Get reservation error: ${l.message}'),
+              (Reservation r) {
+                logger.i('Reservation: $r');
+                emit(
+                  state.copyWith(
+                    reservation: r,
+                    selectedTime: r.startTime,
+                    selectedSpecialistId: r.specialistId,
+                    selectedServices:
+                        services.getServicesByOrderItems(r.orderItems),
+                    selectedServicesPackages: servicesPackages
+                        .getServicesPackagesByOrderItems(r.orderItems),
+                    client: r.client,
+                    isClintDataEnabled: r.client != null,
+                    isDone: r.startTime.isPast,
+                  ),
+                );
+              },
+            ),
+          );
+    }
 
     emit(
       state.copyWith(
@@ -148,13 +182,13 @@ class NewReservationCubit extends Cubit<NewReservationState> {
   void updateClient(Client client) {
     logger.i('Client: $client');
     validateForm(
-        state.copyWith(
-          client: Client(
-            name: client.name,
-            phoneNumber: client.phoneNumber,
-          ),
+      state.copyWith(
+        client: Client(
+          name: client.name,
+          phoneNumber: client.phoneNumber,
         ),
-      );
+      ),
+    );
   }
 
   /// Validate the form.
@@ -234,6 +268,48 @@ class NewReservationCubit extends Cubit<NewReservationState> {
                 return null;
               },
               (Reservation r) async {
+                // Create local notification for the reservation.
+                // If the reservation is not active, then create a notification to remind the user to confirm the reservation.
+                if (!r.status.isActive && r.isLate()) {
+                  await AppNotificationsServices.showNotification(
+                    id: r.notificationId,
+                    channelKey: NotificationChannels.reservationChannelKey,
+                    groupKey: NotificationChannels.reservationGroupKey,
+                    notificationLayout: NotificationLayout.Default,
+                    schedule: NotificationCalendar(
+                      timeZone: await AwesomeNotifications()
+                          .getLocalTimeZoneIdentifier(),
+                      repeats: false,
+                      day: reservation.startTime.day,
+                      month: reservation.startTime.month,
+                      year: reservation.startTime.year,
+                      hour: reservation.startTime.hour,
+                      minute: reservation.startTime.minute + 10,
+                      second: reservation.startTime.second,
+                      weekday: reservation.startTime.weekday,
+                    ),
+                    localizations:
+                        ReadyNotificationLocalization.confirmReservation,
+                    payload: <String, String>{
+                      AppStrings.reservationIdKey: r.id,
+                      AppStrings.routeKey:
+                          '${DeepLinks.newReservation}/${r.id}',
+                    },
+                    actionButtons: <NotificationActionButton>[
+                      NotificationActionButton(
+                        key: 'later',
+                        label: LocaleKeys.later.tr(),
+                        actionType: ActionType.DismissAction,
+                      ),
+                      NotificationActionButton(
+                        key: 'confirm',
+                        label: LocaleKeys.confirm.tr(),
+                        actionType: ActionType.Default,
+                      ),
+                    ],
+                  );
+                }
+
                 emit(state.copyWith(requestStatus: RequestStatus.success));
                 context.showSuccessSnackBar(
                   message: LocaleKeys.reservation_added.tr(),
@@ -291,9 +367,20 @@ class NewReservationCubit extends Cubit<NewReservationState> {
               context.showErrorSnackBar(message: l.message);
               return null;
             },
-            (void r) {
+            (void r) async {
+              // Check if the reservation is completed & there is a notification close it.
+              if (reservation.status.isCompleted ||
+                  reservation.status.isCanceled) {
+                await AppNotificationsServices.cancelNotification(
+                  reservation.notificationId,
+                );
+              }
+
               emit(state.copyWith(requestStatus: RequestStatus.success));
               if (reservation.status.isCompleted) {
+                if (!context.mounted) {
+                  return null;
+                }
                 context.showSuccessSnackBar(
                   message: LocaleKeys.reservation_confirmed.tr(),
                 );

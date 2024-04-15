@@ -12,6 +12,9 @@ import 'package:salon_template/services/app_notification/src/app_notification_se
 import 'package:salon_template/services/one_signal_service.dart';
 import 'package:sentry_flutter/sentry_flutter.dart';
 
+// declare your route as a global variable
+AppRouter globalAppRouter = AppRouter();
+
 /// The main entry point of the application.
 /// Initializes the necessary dependencies, sets up the app router,
 /// and initializes Sentry for error tracking.
@@ -19,8 +22,12 @@ import 'package:sentry_flutter/sentry_flutter.dart';
 void main() async {
   WidgetsBinding widgetsBinding = WidgetsFlutterBinding.ensureInitialized();
   FlutterNativeSplash.preserve(widgetsBinding: widgetsBinding);
-  await EasyLocalization.ensureInitialized();
-  await AppNotificationsServices.init();
+  await Future.wait(
+    <Future<void>>[
+      EasyLocalization.ensureInitialized(),
+      AppNotificationsServices.init(),
+    ],
+  );
 
   /* Initializing OneSignal */
   if (!kIsWeb) {
@@ -30,7 +37,7 @@ void main() async {
   // Set up observer for [Bloc] events.
   Bloc.observer = SimpleBlocObserver();
 
-  final AppRouter appRouter = AppRouter();
+  final AppRouter appRouter = globalAppRouter = AppRouter();
 
   void startApp() => runApp(
         DefaultAssetBundle(

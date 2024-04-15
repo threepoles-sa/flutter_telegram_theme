@@ -1,3 +1,4 @@
+import 'package:salon_template/data/models/referenceable_order_item.dart';
 import 'package:salon_template/data/models/services_package.dart';
 
 extension ServicesPackagesX on List<ServicesPackage> {
@@ -59,4 +60,15 @@ extension ServicesPackagesX on List<ServicesPackage> {
   List<ServicesPackage> getByIds(List<String> ids) =>
       where((ServicesPackage servicePackage) => ids.contains(servicePackage.id))
           .toList();
+
+  /// Get list of packages by [ReferenceableOrderItem]s list.
+  List<ServicesPackage> getServicesPackagesByOrderItems(
+    List<ReferenceableOrderItem> orderItems,
+  ) =>
+      where(
+        (ServicesPackage service) => orderItems.any(
+          (ReferenceableOrderItem orderItem) =>
+              orderItem.type.isServicePackage && orderItem.id == service.id,
+        ),
+      ).toList();
 }

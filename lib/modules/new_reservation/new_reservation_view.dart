@@ -23,7 +23,6 @@ import 'package:salon_template/data/models/client.dart';
 import 'package:salon_template/data/models/dummy_data.dart';
 import 'package:salon_template/data/models/filter_data.dart';
 import 'package:salon_template/data/models/reservation.dart';
-import 'package:salon_template/data/models/salon_settings.dart';
 import 'package:salon_template/data/models/service.dart';
 import 'package:salon_template/data/models/services_package.dart';
 import 'package:salon_template/data/models/user.dart';
@@ -47,7 +46,8 @@ import 'package:salon_template/widgets/toggle_option.dart';
 
 @RoutePage()
 class NewReservationView extends StatelessWidget {
-  final Reservation? reservation;
+  final String? reservationId;
+  final Reservation? initReservation;
   final Client? client;
   final bool isEdit;
 
@@ -56,10 +56,11 @@ class NewReservationView extends StatelessWidget {
 
   const NewReservationView({
     super.key,
-    this.reservation,
+    @PathParam('id') this.reservationId,
+    this.initReservation,
     this.client,
     this.onReservationCreated,
-  }) : isEdit = reservation != null;
+  }) : isEdit = initReservation != null || reservationId != null;
 
   @override
   Widget build(BuildContext context) {
@@ -115,8 +116,9 @@ class NewReservationView extends StatelessWidget {
                 userId: appServices.user?.id,
                 apiBaseHelper: apiBaseHelper,
               ),
+              reservationId: reservationId,
               isDemoMode: isDemoMode,
-              reservation: reservation,
+              reservation: initReservation,
               client: client,
               availableServices: isDemoMode ? DummyData.services : <Service>[],
               availableServicesPackages:
@@ -199,108 +201,6 @@ class NewReservationView extends StatelessWidget {
                                             ),
                                           ],
                                         ),
-                                        // Row(
-                                        //   mainAxisSize: MainAxisSize.min,
-                                        //   mainAxisAlignment:
-                                        //       MainAxisAlignment.spaceAround,
-                                        //   children: <Widget>[
-                                        //     // Is done
-                                        //     GestureDetector(
-                                        //       onTap: () => context
-                                        //           .read<
-                                        //               NewReservationCubit>()
-                                        //           .updateReservationStatus(
-                                        //               true),
-                                        //       child: AnimatedContainer(
-                                        //         duration:
-                                        //             kThemeAnimationDuration,
-                                        //         padding: const EdgeInsets
-                                        //             .symmetric(
-                                        //           horizontal: 6,
-                                        //         ),
-                                        //         height: 30,
-                                        //         decoration: BoxDecoration(
-                                        //           borderRadius:
-                                        //               kDefaultRadius,
-                                        //           color: state.isDone
-                                        //               ? Colors.white
-                                        //               : kLighterGrayColor,
-                                        //           boxShadow: state.isDone
-                                        //               ? <BoxShadow>[
-                                        //                   const BoxShadow(
-                                        //                     color:
-                                        //                         kLightGrayColor,
-                                        //                     blurRadius: 4,
-                                        //                     offset: Offset(
-                                        //                         0, 2),
-                                        //                   ),
-                                        //                 ]
-                                        //               : null,
-                                        //         ),
-                                        //         child: Center(
-                                        //           child: Text(
-                                        //             LocaleKeys.completed
-                                        //                 .tr(),
-                                        //             style: textTheme
-                                        //                 .bodyLarge
-                                        //                 ?.copyWith(
-                                        //               fontWeight:
-                                        //                   FontWeight.w500,
-                                        //             ),
-                                        //           ),
-                                        //         ),
-                                        //       ),
-                                        //     ),
-                                        //
-                                        //     // New
-                                        //     GestureDetector(
-                                        //       onTap: () => context
-                                        //           .read<
-                                        //               NewReservationCubit>()
-                                        //           .updateReservationStatus(
-                                        //               false),
-                                        //       child: AnimatedContainer(
-                                        //         duration:
-                                        //             kThemeAnimationDuration,
-                                        //         padding: const EdgeInsets
-                                        //             .symmetric(
-                                        //           horizontal: 6,
-                                        //         ),
-                                        //         height: 30,
-                                        //         decoration: BoxDecoration(
-                                        //           borderRadius:
-                                        //               kDefaultRadius,
-                                        //           color: state.isDone
-                                        //               ? kLighterGrayColor
-                                        //               : Colors.white,
-                                        //           boxShadow: state.isDone
-                                        //               ? null
-                                        //               : <BoxShadow>[
-                                        //                   const BoxShadow(
-                                        //                     color:
-                                        //                         kLightGrayColor,
-                                        //                     blurRadius: 4,
-                                        //                     offset: Offset(
-                                        //                         0, 2),
-                                        //                   ),
-                                        //                 ],
-                                        //         ),
-                                        //         child: Center(
-                                        //           child: Text(
-                                        //             LocaleKeys.new_word
-                                        //                 .tr(),
-                                        //             style: textTheme
-                                        //                 .bodyLarge
-                                        //                 ?.copyWith(
-                                        //               fontWeight:
-                                        //                   FontWeight.w500,
-                                        //             ),
-                                        //           ),
-                                        //         ),
-                                        //       ),
-                                        //     ),
-                                        //   ],
-                                        // ),
                                       ),
                                     ),
                                   ),
@@ -433,27 +333,44 @@ class NewReservationView extends StatelessWidget {
                                   BuildContext context,
                                   NewReservationState state,
                                 ) =>
-                                    ListView(
-                                  scrollDirection: Axis.horizontal,
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 18,
-                                  ),
-                                  children: <Widget>[
-                                    for (User specialist
-                                        in state.availableUsers)
-                                      SmallSpecialistCard(
-                                        specialist: specialist,
-                                        isSelected:
-                                            state.selectedSpecialistId ==
-                                                specialist.id,
-                                        onTap: () => context
-                                            .read<NewReservationCubit>()
-                                            .onSelectSpecialist(
-                                              specialist.id ?? '0',
+                                    state.availableUsers.isEmpty
+                                        ? Center(
+                                            child: Text(
+                                              LocaleKeys
+                                                  .you_dont_have_specialists_in_your_salon
+                                                  .tr(),
+                                              softWrap: true,
+                                              maxLines: 3,
+                                              textAlign: TextAlign.center,
+                                              style: textTheme.titleMedium
+                                                  ?.copyWith(
+                                                color: kGrayColor500,
+                                              ),
                                             ),
-                                      ),
-                                  ],
-                                ),
+                                          )
+                                        : ListView(
+                                            scrollDirection: Axis.horizontal,
+                                            padding: const EdgeInsets.symmetric(
+                                              horizontal: 18,
+                                            ),
+                                            children: state.availableUsers
+                                                .map(
+                                                  (User specialist) =>
+                                                      SmallSpecialistCard(
+                                                    specialist: specialist,
+                                                    isSelected: state
+                                                            .selectedSpecialistId ==
+                                                        specialist.id,
+                                                    onTap: () => context
+                                                        .read<
+                                                            NewReservationCubit>()
+                                                        .onSelectSpecialist(
+                                                          specialist.id ?? '0',
+                                                        ),
+                                                  ),
+                                                )
+                                                .toList(),
+                                          ),
                               ),
                             ),
 
@@ -1122,9 +1039,10 @@ class NewReservationView extends StatelessWidget {
                               final double totalPrice = state
                                       .selectedServices.getTotalPrice +
                                   state.selectedServicesPackages.getTotalPrice;
-                              final Reservation newReservation = reservation !=
+                              final Reservation newReservation = state
+                                          .reservation !=
                                       null
-                                  ? reservation!.copyWith(
+                                  ? state.reservation!.copyWith(
                                       specialistId: state.selectedSpecialistId,
                                       startTime: state.selectedTime,
                                       finishTime: state.selectedTime,

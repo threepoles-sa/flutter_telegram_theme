@@ -3,6 +3,8 @@ import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:salon_template/data/cache/app_settings_cache.dart';
 import 'package:salon_template/data/extensions/reservation_list_x.dart';
+import 'package:salon_template/data/extensions/services_list_x.dart';
+import 'package:salon_template/data/extensions/services_packages_list_x.dart';
 import 'package:salon_template/data/models/app_settings_enumerate.dart';
 import 'package:salon_template/data/models/client.dart';
 import 'package:salon_template/data/models/dummy_data.dart';
@@ -102,7 +104,7 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
 
         // Retrieve reservations.
         final bool result = await _reservationRepository
-            .getReservation(filterData: filterData ?? state.filterData)
+            .getReservations(filterData: filterData ?? state.filterData)
             .then(
               (Either<ApiException, QueryList<Reservation>> value) =>
                   value.fold(
@@ -124,24 +126,11 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
                     newReservationList.add(
                       element.copyWith(
                         services: services
-                            .where(
-                              (Service service) => element.orderItems.any(
-                                (ReferenceableOrderItem orderItem) =>
-                                    orderItem.serviceId == service.id &&
-                                    orderItem.type.isService,
-                              ),
-                            )
-                            .toList(),
-                        servicesPackage: servicesPackages
-                            .where(
-                              (ServicesPackage servicesPackage) =>
-                                  element.orderItems.any(
-                                (ReferenceableOrderItem orderItem) =>
-                                    orderItem.serviceId == servicesPackage.id &&
-                                    orderItem.type.isServicePackage,
-                              ),
-                            )
-                            .toList(),
+                            .getServicesByOrderItems(element.orderItems),
+                        servicesPackage:
+                            servicesPackages.getServicesPackagesByOrderItems(
+                          element.orderItems,
+                        ),
                       ),
                     );
                   }
@@ -185,7 +174,7 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
       }
 
       return await _reservationRepository
-          .getReservation(
+          .getReservations(
             filterData: state.filterData,
             oldQueryList: state.reservations,
           )

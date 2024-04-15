@@ -120,13 +120,16 @@ abstract class _$AppRouter extends RootStackRouter {
       );
     },
     NewReservationRoute.name: (routeData) {
+      final pathParams = routeData.inheritedPathParams;
       final args = routeData.argsAs<NewReservationRouteArgs>(
-          orElse: () => const NewReservationRouteArgs());
+          orElse: () => NewReservationRouteArgs(
+              reservationId: pathParams.optString('id')));
       return AutoRoutePage<dynamic>(
         routeData: routeData,
         child: NewReservationView(
           key: args.key,
-          reservation: args.reservation,
+          reservationId: args.reservationId,
+          initReservation: args.initReservation,
           client: args.client,
           onReservationCreated: args.onReservationCreated,
         ),
@@ -711,7 +714,8 @@ class NewPurchaseRouteArgs {
 class NewReservationRoute extends PageRouteInfo<NewReservationRouteArgs> {
   NewReservationRoute({
     Key? key,
-    Reservation? reservation,
+    String? reservationId,
+    Reservation? initReservation,
     Client? client,
     void Function(Reservation)? onReservationCreated,
     List<PageRouteInfo>? children,
@@ -719,10 +723,12 @@ class NewReservationRoute extends PageRouteInfo<NewReservationRouteArgs> {
           NewReservationRoute.name,
           args: NewReservationRouteArgs(
             key: key,
-            reservation: reservation,
+            reservationId: reservationId,
+            initReservation: initReservation,
             client: client,
             onReservationCreated: onReservationCreated,
           ),
+          rawPathParams: {'id': reservationId},
           initialChildren: children,
         );
 
@@ -735,14 +741,17 @@ class NewReservationRoute extends PageRouteInfo<NewReservationRouteArgs> {
 class NewReservationRouteArgs {
   const NewReservationRouteArgs({
     this.key,
-    this.reservation,
+    this.reservationId,
+    this.initReservation,
     this.client,
     this.onReservationCreated,
   });
 
   final Key? key;
 
-  final Reservation? reservation;
+  final String? reservationId;
+
+  final Reservation? initReservation;
 
   final Client? client;
 
@@ -750,7 +759,7 @@ class NewReservationRouteArgs {
 
   @override
   String toString() {
-    return 'NewReservationRouteArgs{key: $key, reservation: $reservation, client: $client, onReservationCreated: $onReservationCreated}';
+    return 'NewReservationRouteArgs{key: $key, reservationId: $reservationId, initReservation: $initReservation, client: $client, onReservationCreated: $onReservationCreated}';
   }
 }
 

@@ -7,6 +7,7 @@ import 'package:salon_template/data/models/filter_data.dart';
 import 'package:salon_template/data/models/referenceable_order_item.dart';
 import 'package:salon_template/data/models/service.dart';
 import 'package:salon_template/data/models/services_package.dart';
+import 'package:salon_template/utilities/app_functions.dart';
 
 class Reservation extends Equatable {
   /// Unique id of the reservation in the database.
@@ -70,6 +71,8 @@ class Reservation extends Equatable {
   final Client? client;
 
   bool isLate() => startTime.isBefore(DateTime.now());
+
+  int get notificationId => AppFunctions.extractNumbersFromString(id);
 
 //<editor-fold desc="Data Methods">
   const Reservation({

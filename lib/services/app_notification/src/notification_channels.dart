@@ -1,3 +1,6 @@
+import 'package:awesome_notifications/awesome_notifications.dart';
+import 'package:salon_template/constants/app_constants.dart';
+
 final class NotificationChannels {
   NotificationChannels._();
 
@@ -19,4 +22,42 @@ final class NotificationChannels {
       'reservation notifications channels';
   static const String reservationChannelDescription =
       'Reservation notifications channels';
+
+  static final NotificationChannel generalChannel = NotificationChannel(
+    channelGroupKey: generalChannelGroupKey,
+    channelKey: generalChannelKey,
+    channelName: generalChannelName,
+    groupKey: generalGroupKey,
+    channelDescription: generalChannelDescription,
+    defaultColor: kPrimaryColor,
+    ledColor: kWhiteColor,
+    channelShowBadge: true,
+    playSound: true,
+    importance: NotificationImportance.Default,
+  );
+
+  static final NotificationChannel reservationChannel = NotificationChannel(
+    channelGroupKey: reservationChannelGroupKey,
+    channelKey: reservationChannelKey,
+    channelName: reservationChannelName,
+    groupKey: reservationGroupKey,
+    channelDescription: reservationChannelDescription,
+    defaultColor: kPrimaryColor,
+    ledColor: kWhiteColor,
+    channelShowBadge: true,
+    playSound: true,
+    importance: NotificationImportance.High,
+  );
+
+  static final NotificationChannelGroup generalChannelGroup =
+      NotificationChannelGroup(
+    channelGroupKey: generalChannelGroupKey,
+    channelGroupName: generalChannelGroupName,
+  );
+
+  static final NotificationChannelGroup reservationChannelGroup =
+      NotificationChannelGroup(
+    channelGroupKey: reservationChannelGroupKey,
+    channelGroupName: reservationChannelGroupName,
+  );
 }

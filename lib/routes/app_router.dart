@@ -103,6 +103,18 @@ class AppRouter extends _$AppRouter {
         // * App Routes             *
         // **************************
         AutoRoute(
+          restorationId: (RouteMatch route) =>
+              '${route.name}-${route.pathParams.get('id')}',
+          page: NewReservationRoute.page,
+          path: '/${DeepLinks.newReservation}/:id',
+          guards: <AutoRouteGuard>[
+            CheckDataGuard(),
+            AuthRouteGuard(),
+            NewReservationGuard(),
+            SubscriptionGuard(),
+          ],
+        ),
+        AutoRoute(
           page: NavigationBarRoute.page,
           path: DeepLinks.navigationBar,
           guards: <AutoRouteGuard>[
@@ -125,7 +137,7 @@ class AppRouter extends _$AppRouter {
                   restorationId: (RouteMatch route) =>
                       '${route.name}-${route.pathParams.get('id')}',
                   page: NewReservationRoute.page,
-                  path: DeepLinks.newReservation,
+                  path: '${DeepLinks.newReservation}/:id',
                   guards: <AutoRouteGuard>[
                     NewReservationGuard(),
                     SubscriptionGuard(),

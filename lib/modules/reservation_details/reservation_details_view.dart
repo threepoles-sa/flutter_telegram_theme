@@ -126,7 +126,7 @@ class ReservationDetailsView extends StatelessWidget {
                             onTap: () => isFunctionActionAccessible()
                                 ? appRouter.push(
                                     NewReservationRoute(
-                                      reservation: reservation,
+                                      initReservation: reservation,
                                       onReservationCreated:
                                           (Reservation reservation) {
                                         context

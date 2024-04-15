@@ -745,5 +745,7 @@ abstract class  LocaleKeys {
   static const last_updated_at = 'last_updated_at';
   static const new_or_late = 'new_or_late';
   static const cancel_reservation = 'cancel_reservation';
+  static const later = 'later';
+  static const you_dont_have_specialists_in_your_salon = 'you_dont_have_specialists_in_your_salon';
 
 }

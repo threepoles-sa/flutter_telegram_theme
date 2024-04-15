@@ -18,21 +18,22 @@ class NewReservationState extends Equatable {
   final List<ServicesPackage> availableServicesPackages;
 
   final List<User> availableUsers;
+  final Reservation? reservation;
 
-  const NewReservationState({
-    required this.selectedTime,
-    this.moduleStatus = RequestStatus.initial,
-    this.requestStatus = RequestStatus.initial,
-    this.selectedSpecialistId,
-    this.selectedServices = const <Service>[],
-    this.selectedServicesPackages = const <ServicesPackage>[],
-    this.client,
-    this.isDone = true,
-    this.isClintDataEnabled = false,
-    this.availableServices = const <Service>[],
-    this.availableServicesPackages = const <ServicesPackage>[],
-    this.availableUsers = const <User>[],
-  });
+  const NewReservationState(
+      {required this.selectedTime,
+      this.moduleStatus = RequestStatus.initial,
+      this.requestStatus = RequestStatus.initial,
+      this.selectedSpecialistId,
+      this.selectedServices = const <Service>[],
+      this.selectedServicesPackages = const <ServicesPackage>[],
+      this.client,
+      this.isDone = true,
+      this.isClintDataEnabled = false,
+      this.availableServices = const <Service>[],
+      this.availableServicesPackages = const <ServicesPackage>[],
+      this.availableUsers = const <User>[],
+      this.reservation});
 
   NewReservationState copyWith({
     RequestStatus? moduleStatus,
@@ -47,6 +48,7 @@ class NewReservationState extends Equatable {
     List<ServicesPackage>? availableServicesPackages,
     List<User>? availableUsers,
     bool? isClintDataEnabled,
+    Reservation? reservation,
   }) =>
       NewReservationState(
         moduleStatus: moduleStatus ?? this.moduleStatus,
@@ -63,6 +65,7 @@ class NewReservationState extends Equatable {
             availableServicesPackages ?? this.availableServicesPackages,
         availableUsers: availableUsers ?? this.availableUsers,
         isClintDataEnabled: isClintDataEnabled ?? this.isClintDataEnabled,
+        reservation: reservation ?? this.reservation,
       );
 
   @override
@@ -79,5 +82,6 @@ class NewReservationState extends Equatable {
         availableServices,
         availableServicesPackages,
         availableUsers,
+        reservation,
       ];
 }

@@ -18,6 +18,7 @@ import 'package:salon_template/data/extensions/services_packages_list_x.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/models/app_settings_enumerate.dart';
 import 'package:salon_template/data/models/filter_data.dart';
+import 'package:salon_template/data/models/on_initialized.dart';
 import 'package:salon_template/data/models/reservation.dart';
 import 'package:salon_template/data/models/salon.dart';
 import 'package:salon_template/data/models/service.dart';
@@ -27,7 +28,6 @@ import 'package:salon_template/data/repositories/reservation_repository.dart';
 import 'package:salon_template/data/repositories/services_repository.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
-import 'package:salon_template/global.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
 import 'package:salon_template/helper/setup_salon_helper.dart';
 import 'package:salon_template/modules/new_reservation/widgets/service_list_tile.dart';
@@ -73,6 +73,13 @@ class _ReservationManagementViewState extends State<ReservationManagementView> {
             : null;
       },
     );
+
+    if (GetIt.I.isRegistered<OnInitialized>()) {
+      GetIt.I.get<OnInitialized>().call(context: context);
+
+      // Unregister the OnInitialized callback after it is called.
+      GetIt.I.unregister<OnInitialized>();
+    }
   }
 
   @override

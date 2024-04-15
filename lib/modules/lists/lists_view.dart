@@ -11,11 +11,13 @@ import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/extensions/string_extension.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/models/app_settings_enumerate.dart';
+import 'package:salon_template/data/models/on_initialized.dart';
 import 'package:salon_template/data/models/salon.dart';
 import 'package:salon_template/data/models/user.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/setup_salon_helper.dart';
 import 'package:salon_template/modules/lists/cubit/lists_cubit.dart';
+import 'package:salon_template/modules/reservation_management/cubit/reservation_management_cubit.dart';
 import 'package:salon_template/routes/app_router.dart';
 import 'package:salon_template/routes/deep_links.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -712,14 +714,23 @@ class ListsView extends StatelessWidget {
 
                         // 10.3- Logout
                         getRowItem(
-                          onTap: () async => Future.wait(<Future<void>>[
-                            isSwitchUserEnable
-                                ? appRouter.replaceNamed('/${DeepLinks.switchAccount}')
-                                : appRouter.replace(const LoginRoute()),
-                            appServices.signOut(
-                              isLogoutPermanently: !isSwitchUserEnable,
-                            ),
-                          ]),
+                          onTap: () async {
+                            await Future.wait(<Future<void>>[
+                              isSwitchUserEnable
+                                  ? appRouter.replaceNamed(
+                                      '/${DeepLinks.switchAccount}')
+                                  : appRouter.replace(const LoginRoute()),
+                              appServices.signOut(
+                                isLogoutPermanently: !isSwitchUserEnable,
+                              ),
+                            ]);
+
+                            // TODO: Check if [OnInitialized] is rested & [ReservationManagementCubit] is reset
+                            GetIt.I.unregister<ReservationManagementCubit>();
+                            if (GetIt.I.isRegistered<OnInitialized>()) {
+                              GetIt.I.unregister<OnInitialized>();
+                            }
+                          },
                           title: LocaleKeys.sign_out.tr(),
                           textStyle: titleStyle.copyWith(color: kRedColor),
                           icon: Icons.logout_outlined,

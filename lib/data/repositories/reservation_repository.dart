@@ -38,7 +38,7 @@ class ReservationRepository extends AbstractRepository {
   /// - [oldQueryList] is an optional parameter to get the next page of the reservations.
   /// - [filterData] is an optional parameter to filter the reservations.
   ///
-  Future<Either<ApiException, QueryList<Reservation>>> getReservation({
+  Future<Either<ApiException, QueryList<Reservation>>> getReservations({
     QueryList<Reservation>? oldQueryList,
     FilterData? filterData,
   }) async {
@@ -156,6 +156,43 @@ class ReservationRepository extends AbstractRepository {
       );
       return Left<ApiException, QueryList<Reservation>>(
         UnknownException(message: error.toString(), url: ordersEndpoint),
+      );
+    }
+  }
+
+  /// Get reservation by id.
+  /// - [reservationId] is the id of the reservation.
+  Future<Either<ApiException, Reservation>> getReservation(String reservationId) async {
+    try {
+      final Map<String, dynamic> response = await apiBaseHelper
+          .get(
+            '$ordersEndpoint/$reservationId',
+          )
+          .then(
+            (Response<Map<String, dynamic>> value) =>
+                value.data ?? <String, dynamic>{},
+          );
+
+      if (response['data'] != null) {
+        return Right<ApiException, Reservation>(
+          Reservation.fromResponse(response['data']),
+        );
+      }
+
+      return Left<ApiException, Reservation>(
+        NotFoundException(
+          message: 'Reservation not found',
+          url: '$ordersEndpoint/$reservationId',
+        ),
+      );
+    } on ApiException catch (error) {
+      return Left<ApiException, Reservation>(error);
+    } catch (error) {
+      return Left<ApiException, Reservation>(
+        UnknownException(
+          message: error.toString(),
+          url: '$ordersEndpoint/$reservationId',
+        ),
       );
     }
   }

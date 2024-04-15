@@ -1,12 +1,15 @@
 import 'package:awesome_notifications/awesome_notifications.dart';
+import 'package:dartz/dartz.dart';
 import 'package:flutter/material.dart';
+import 'package:salon_template/constants/app_constants.dart';
+import 'package:salon_template/global.dart';
 
 import 'package:salon_template/services/app_notification/src/notification_channels.dart';
 import 'package:salon_template/services/app_notification/src/notification_controller.dart';
 
 class AppNotificationsServices {
   // prevent making instance
-  AppNotificationsServices();
+  AppNotificationsServices._();
 
   // Notification lib
   static final AwesomeNotifications _awesomeNotifications =
@@ -19,7 +22,14 @@ class AppNotificationsServices {
     await _initNotification();
 
     // request permission to show notifications
-    await _awesomeNotifications.requestPermissionToSendNotifications();
+    await _awesomeNotifications.isNotificationAllowed().then((bool isAllowed) {
+      if (!isAllowed) {
+        // This is just a basic example. For real apps, you must show some
+        // friendly dialog box before call the request method.
+        // This is very important to not harm the user experience
+        _awesomeNotifications.requestPermissionToSendNotifications();
+      }
+    });
 
     // list when user click on notifications
     await listenToActionButtons();
@@ -31,6 +41,13 @@ class AppNotificationsServices {
   ///
   static Future<void> setLanguage(String languageCode) async =>
       _awesomeNotifications.setLocalization(languageCode: languageCode);
+
+  /// Cancel notification
+  /// params:
+  /// - [id] is required. Is for id in notification.
+  ///
+  static Future<void> cancelNotification(int id) async =>
+      _awesomeNotifications.cancel(id);
 
   /// when user click on notification or click on button on the notification
   /// Only after at least the action method is set, the notification events are delivered
@@ -51,42 +68,14 @@ class AppNotificationsServices {
         // null mean it will show app icon on the notification (status bar)
         null,
         <NotificationChannel>[
-          NotificationChannel(
-            channelGroupKey: NotificationChannels.generalChannelGroupKey,
-            channelKey: NotificationChannels.generalChannelKey,
-            channelName: NotificationChannels.generalChannelName,
-            groupKey: NotificationChannels.generalGroupKey,
-            channelDescription: NotificationChannels.generalChannelDescription,
-            defaultColor: Colors.green,
-            ledColor: Colors.white,
-            channelShowBadge: true,
-            playSound: true,
-            importance: NotificationImportance.Max,
-          ),
-          NotificationChannel(
-            channelGroupKey: NotificationChannels.reservationChannelGroupKey,
-            channelKey: NotificationChannels.reservationChannelKey,
-            channelName: NotificationChannels.reservationChannelName,
-            groupKey: NotificationChannels.reservationGroupKey,
-            channelDescription:
-                NotificationChannels.reservationChannelDescription,
-            defaultColor: Colors.green,
-            ledColor: Colors.white,
-            channelShowBadge: true,
-            playSound: true,
-            importance: NotificationImportance.Max,
-          ),
+          NotificationChannels.generalChannel,
+          NotificationChannels.reservationChannel,
         ],
         channelGroups: <NotificationChannelGroup>[
-          NotificationChannelGroup(
-            channelGroupKey: NotificationChannels.generalChannelGroupKey,
-            channelGroupName: NotificationChannels.generalChannelGroupName,
-          ),
-          NotificationChannelGroup(
-            channelGroupKey: NotificationChannels.reservationChannelGroupKey,
-            channelGroupName: NotificationChannels.reservationChannelGroupName,
-          ),
+          NotificationChannels.generalChannelGroup,
+          NotificationChannels.reservationChannelGroup,
         ],
+        debug: false,
       );
 
   /// show notification
@@ -101,57 +90,83 @@ class AppNotificationsServices {
   /// - [largeIcon] is optional. Is for large icon in notification.
   /// - [schedule] is optional. Is for schedule in notification.
   ///
-  static Future<void> showNotification({
+  static Future<Either<String, Null>> showNotification({
     required int id,
     required Map<String, NotificationLocalization> localizations,
     String? channelKey,
     String? groupKey,
-    NotificationLayout? notificationLayout,
+    NotificationLayout notificationLayout = NotificationLayout.Default,
     List<NotificationActionButton>? actionButtons,
     Map<String, String>? payload,
     String? largeIcon,
     NotificationSchedule? schedule,
-  }) async =>
-      _awesomeNotifications
-          .isNotificationAllowed()
-          .then((bool isAllowed) async {
-        if (!isAllowed) {
-          await _awesomeNotifications.requestPermissionToSendNotifications();
-        } else {
-          final NotificationLocalization firstLocalization =
-              localizations.values.first;
+    NotificationCategory category = NotificationCategory.Reminder,
+  }) async {
+    try {
+      bool isAllowed = await _awesomeNotifications.isNotificationAllowed();
+      if (!isAllowed) {
+        isAllowed =
+            await _awesomeNotifications.requestPermissionToSendNotifications();
+      }
 
-          await _awesomeNotifications.createNotification(
-            actionButtons: actionButtons,
-            schedule: schedule,
-            localizations: localizations,
-            content: NotificationContent(
-              id: id,
-              title: firstLocalization.title,
-              body: firstLocalization.body,
-              groupKey: groupKey ?? NotificationChannels.generalGroupKey,
-              channelKey: channelKey ?? NotificationChannels.generalChannelKey,
+      if (isAllowed) {
+        final NotificationLocalization firstLocalization =
+            localizations.values.first;
 
-              // Hide/show the time elapsed since notification was displayed
-              showWhen: true,
+        logger.i(
+            'firstLocalization: $firstLocalization\nlocalizations: $localizations\nchannelKey: $channelKey\ngroupKey: $groupKey\nnotificationLayout: $notificationLayout\nactionButtons: $actionButtons\npayload: $payload\nlargeIcon: $largeIcon\nschedule: $schedule');
 
-              // data of the notification (it will be used when user clicks on notification)
-              payload: payload,
+        return _awesomeNotifications
+            .createNotification(
+          actionButtons: actionButtons,
+          schedule: schedule,
+          localizations: localizations,
+          content: NotificationContent(
+            id: id,
+            title: firstLocalization.title,
+            body: firstLocalization.body,
+            actionType: ActionType.Default,
+            groupKey: groupKey ?? NotificationChannels.generalGroupKey,
+            channelKey: channelKey ?? NotificationChannels.generalChannelKey,
 
-              // notification shape (message,media player..etc) For ex => NotificationLayout.Messaging
-              notificationLayout:
-                  notificationLayout ?? NotificationLayout.Default,
+            // When the notification is displayed, the screen will be turned on
+            wakeUpScreen: true,
 
-              // dismiss notification when user clicks on it
-              autoDismissible: true,
+            // Hide/show the time elapsed since notification was displayed
+            showWhen: true,
 
-              // for ex: New message (it will be shown on status bar before notification shows up)
-              // summary: summary,
+            // data of the notification (it will be used when user clicks on notification)
+            payload: payload,
 
-              // image of sender for ex (when someone send you message his image will be shown)
-              largeIcon: largeIcon,
-            ),
-          );
-        }
-      });
+            // notification shape (message,media player..etc) For ex => NotificationLayout.Messaging
+            notificationLayout: notificationLayout,
+
+            // dismiss notification when user clicks on it
+            autoDismissible: true,
+
+            // category of the notification
+            category: category,
+
+            // for ex: New message (it will be shown on status bar before notification shows up)
+            // summary: summary,
+
+            // image of sender for ex (when someone send you message his image will be shown)
+            largeIcon: largeIcon,
+          ),
+        )
+            .then((bool isCreated) {
+          if (isCreated) {
+            return right(null);
+          } else {
+            return left('Failed to create notification');
+          }
+        });
+      } else {
+        return left('Notification is not allowed');
+      }
+    } catch (e, s) {
+      logger.e('showNotification error', error: e, stackTrace: s);
+      return left('Failed to create notification');
+    }
+  }
 }
