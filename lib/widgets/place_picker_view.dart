@@ -239,9 +239,6 @@ class PlacePickerView extends StatelessWidget {
                               pickResult.geometry?.location.lng ?? 0,
                             ).then((List<Placemark> value) => value.first);
 
-                            if (!context.mounted) {
-                              return;
-                            }
                             onPlacePicked?.call(<String, dynamic>{
                               'opening_hours': pickedWeekDays,
                               'placemark':
@@ -260,7 +257,10 @@ class PlacePickerView extends StatelessWidget {
                                 address: pickResult.formattedAddress,
                               ),
                             });
-                            await context.appRouter.maybePop();
+
+                            if (context.mounted) {
+                              await context.appRouter.maybePop();
+                            }
                           },
                           child: SizedBox(
                             width: double.infinity,

@@ -1,4 +1,5 @@
 import 'package:auto_route/auto_route.dart';
+import 'package:dartz/dartz.dart';
 import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:flag/flag_widget.dart';
 import 'package:flutter/cupertino.dart';
@@ -11,6 +12,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:get_it/get_it.dart';
 import 'package:overflow_view/overflow_view.dart';
 import 'package:salon_template/constants/app_constants.dart';
+import 'package:salon_template/constants/app_strings.dart';
 import 'package:salon_template/data/base/api_base.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/extensions/form_validator.dart';
@@ -35,6 +37,8 @@ import 'package:salon_template/helper/numerical_range_formatter.dart';
 import 'package:salon_template/helper/price_input_formatter.dart';
 import 'package:salon_template/modules/new_reservation/cubit/new_reservation_cubit.dart';
 import 'package:salon_template/modules/new_reservation/widgets/service_list_tile.dart';
+import 'package:salon_template/routes/deep_links.dart';
+import 'package:salon_template/services/app_notification/app_notification.dart';
 import 'package:salon_template/widgets/borderless_test_field/borderless_text_field.dart';
 import 'package:salon_template/widgets/clear_widget.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
@@ -452,7 +456,9 @@ class NewReservationView extends StatelessWidget {
                                                           constraints.maxWidth *
                                                               0.45,
                                                     ),
-                                                    onPressed: (int selected) {
+                                                    onPressed: (
+                                                      int selected,
+                                                    ) {
                                                       pageIndex = selected;
                                                       searchQuery =
                                                           selected == 0
@@ -1126,10 +1132,6 @@ class NewReservationView extends StatelessWidget {
                                               child: ListView(
                                                 scrollDirection:
                                                     Axis.horizontal,
-                                                // padding: const EdgeInsets.only(
-                                                //   top: 10,
-                                                //   bottom: 150,
-                                                // ),
                                                 children:
                                                     PaymentMethod.values.map((
                                                   PaymentMethod paymentMethod,
@@ -1536,7 +1538,6 @@ class NewReservationView extends StatelessWidget {
                                               ? context
                                                   .read<NewReservationCubit>()
                                                   .updateReservation(
-                                                    context,
                                                     newReservation.copyWith(
                                                       paymentMethod:
                                                           selectedPaymentMethod,
@@ -1547,19 +1548,41 @@ class NewReservationView extends StatelessWidget {
                                                   )
                                                   .then(
                                                   (
-                                                    Reservation? value,
+                                                    Either<String, Reservation>
+                                                        value,
                                                   ) {
-                                                    if (value != null) {
+                                                    value.fold(
+                                                        (String message) =>
+                                                            context
+                                                                .showErrorSnackBar(
+                                                              message: message,
+                                                            ), (
+                                                      Reservation
+                                                          updatedReservation,
+                                                    ) {
+                                                      context
+                                                          .showSuccessSnackBar(
+                                                        message: updatedReservation
+                                                                .status
+                                                                .isCompleted
+                                                            ? LocaleKeys
+                                                                .reservation_confirmed
+                                                                .tr()
+                                                            : LocaleKeys
+                                                                .reservation_updated
+                                                                .tr(),
+                                                      );
                                                       onReservationCreated
-                                                          ?.call(value);
+                                                          ?.call(
+                                                        updatedReservation,
+                                                      );
                                                       appRouter.maybePop();
-                                                    }
+                                                    });
                                                   },
                                                 )
                                               : context
                                                   .read<NewReservationCubit>()
                                                   .createReservation(
-                                                    context,
                                                     newReservation.copyWith(
                                                       paymentMethod:
                                                           selectedPaymentMethod,
@@ -1568,15 +1591,35 @@ class NewReservationView extends StatelessWidget {
                                                       totalPrice: totalPaid,
                                                     ),
                                                   )
-                                                  .then(
-                                                  (Reservation? value) {
-                                                    if (value != null) {
-                                                      onReservationCreated
-                                                          ?.call(value);
-                                                      appRouter.maybePop();
-                                                    }
-                                                  },
-                                                )
+                                                  .then((
+                                                  Either<String, Reservation>
+                                                      value,
+                                                ) {
+                                                  value.fold(
+                                                      (String message) =>
+                                                          context
+                                                              .showErrorSnackBar(
+                                                            message: message,
+                                                          ), (
+                                                    Reservation reservation,
+                                                  ) {
+                                                    context.showSuccessSnackBar(
+                                                      message: reservation
+                                                              .status
+                                                              .isCompleted
+                                                          ? LocaleKeys
+                                                              .reservation_confirmed
+                                                              .tr()
+                                                          : LocaleKeys
+                                                              .reservation_updated
+                                                              .tr(),
+                                                    );
+                                                    onReservationCreated?.call(
+                                                      reservation,
+                                                    );
+                                                    appRouter.maybePop();
+                                                  });
+                                                })
                                           : null;
                                     },
                                   );
@@ -1585,27 +1628,65 @@ class NewReservationView extends StatelessWidget {
                                       ? context
                                           .read<NewReservationCubit>()
                                           .updateReservation(
-                                            context,
                                             newReservation,
                                           )
-                                          .then((Reservation? value) {
-                                          if (value != null) {
-                                            onReservationCreated?.call(value);
-                                            appRouter.maybePop();
-                                          }
-                                        })
+                                          .then(
+                                          (
+                                            Either<String, Reservation> value,
+                                          ) {
+                                            value.fold(
+                                                (String message) =>
+                                                    context.showErrorSnackBar(
+                                                      message: message,
+                                                    ), (
+                                              Reservation updatedReservation,
+                                            ) {
+                                              context.showSuccessSnackBar(
+                                                message: updatedReservation
+                                                        .status.isCompleted
+                                                    ? LocaleKeys
+                                                        .reservation_confirmed
+                                                        .tr()
+                                                    : LocaleKeys
+                                                        .reservation_updated
+                                                        .tr(),
+                                              );
+                                              onReservationCreated
+                                                  ?.call(updatedReservation);
+                                              appRouter.maybePop();
+                                            });
+                                          },
+                                        )
                                       : context
                                           .read<NewReservationCubit>()
                                           .createReservation(
-                                            context,
                                             newReservation,
                                           )
-                                          .then((Reservation? value) {
-                                          if (value != null) {
-                                            onReservationCreated?.call(value);
-                                            appRouter.maybePop();
-                                          }
-                                        });
+                                          .then(
+                                            (
+                                              Either<String, Reservation> value,
+                                            ) =>
+                                                value.fold(
+                                                    (String message) => context
+                                                            .showErrorSnackBar(
+                                                          message: message,
+                                                        ),
+                                                    (Reservation reservation) {
+                                              context.showSuccessSnackBar(
+                                                message: reservation
+                                                        .status.isCompleted
+                                                    ? LocaleKeys
+                                                        .reservation_confirmed
+                                                        .tr()
+                                                    : LocaleKeys
+                                                        .reservation_updated
+                                                        .tr(),
+                                              );
+                                              onReservationCreated
+                                                  ?.call(reservation);
+                                              appRouter.maybePop();
+                                            }),
+                                          );
                                 }
                               }
                             },

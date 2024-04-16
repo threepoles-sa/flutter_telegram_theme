@@ -165,10 +165,6 @@ class AuthHelper {
         onSubmitForm: onSubmitForm,
       );
     } else {
-      // Login via OTP
-      if (!context.mounted) {
-        return;
-      }
       await onMoveToOTP.call();
     }
   }
@@ -289,10 +285,9 @@ class AuthHelper {
                           await appRouter.maybePop();
 
                           // Close the keyboard
-                          if (!context.mounted) {
-                            return;
+                          if (context.mounted) {
+                            FocusScope.of(context).unfocus();
                           }
-                          FocusScope.of(context).unfocus();
 
                           await onMoveToOTP.call();
                         },

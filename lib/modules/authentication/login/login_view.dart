@@ -294,16 +294,19 @@ class _LoginViewState extends State<LoginView> {
                                   );
                                 } else {
                                   // If the user has a password, navigate to the password screen.
-                                  if (!context.mounted) {
-                                    return;
+                                  if (context.mounted) {
+                                    await context
+                                        .read<LoginCubit>()
+                                        .submitViaPassword(
+                                          context: context,
+                                          password: password,
+                                        );
                                   }
-                                  await context
-                                      .read<LoginCubit>()
-                                      .submitViaPassword(
-                                        context: context,
-                                        password: password,
-                                      );
-                                  context.read<LoginCubit>().endLoginProcess();
+                                  if (context.mounted) {
+                                    context
+                                        .read<LoginCubit>()
+                                        .endLoginProcess();
+                                  }
                                 }
                               },
                             );

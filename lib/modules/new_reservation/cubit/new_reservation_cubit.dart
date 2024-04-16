@@ -228,8 +228,10 @@ class NewReservationCubit extends Cubit<NewReservationState> {
     );
   }
 
-  Future<Reservation?> createReservation(
-    BuildContext context,
+  /// Create a new reservation.
+  /// Return the created reservation if the request is successful.
+  /// Return String if the request is failed.
+  Future<Either<String, Reservation>> createReservation(
     Reservation reservation,
   ) async {
     Reservation newReservation = reservation.copyWith(
@@ -243,13 +245,8 @@ class NewReservationCubit extends Cubit<NewReservationState> {
           .appSettingsCache
           .addReservation(newReservation)
           .then((bool value) {
-        context.showSuccessSnackBar(
-          message: newReservation.status.isActive
-              ? LocaleKeys.reservation_added.tr()
-              : LocaleKeys.reservation_confirmed.tr(),
-        );
         emit(state.copyWith(requestStatus: RequestStatus.success));
-        return newReservation;
+        return Right<String, Reservation>(newReservation);
       });
     } else {
       return _reservationRepository
@@ -264,83 +261,23 @@ class NewReservationCubit extends Cubit<NewReservationState> {
             (Either<ApiException, Reservation> value) => value.fold(
               (ApiException l) {
                 emit(state.copyWith(requestStatus: RequestStatus.failure));
-                context.showErrorSnackBar(message: l.message);
-                return null;
+                return Left<String, Reservation>(l.message);
               },
               (Reservation r) async {
-                // Create local notification for the reservation.
-                // If the reservation is not active, then create a notification to remind the user to confirm the reservation.
-                if (!r.status.isActive && r.isLate()) {
-                  await AppNotificationsServices.showNotification(
-                    id: r.notificationId,
-                    channelKey: NotificationChannels.reservationChannelKey,
-                    groupKey: NotificationChannels.reservationGroupKey,
-                    notificationLayout: NotificationLayout.Default,
-                    schedule: NotificationCalendar(
-                      timeZone: await AwesomeNotifications()
-                          .getLocalTimeZoneIdentifier(),
-                      repeats: false,
-                      day: reservation.startTime.day,
-                      month: reservation.startTime.month,
-                      year: reservation.startTime.year,
-                      hour: reservation.startTime.hour,
-                      minute: reservation.startTime.minute + 10,
-                      second: reservation.startTime.second,
-                      weekday: reservation.startTime.weekday,
-                    ),
-                    localizations:
-                        ReadyNotificationLocalization.confirmReservation,
-                    payload: <String, String>{
-                      AppStrings.reservationIdKey: r.id,
-                      AppStrings.routeKey:
-                          '${DeepLinks.newReservation}/${r.id}',
-                    },
-                    actionButtons: <NotificationActionButton>[
-                      NotificationActionButton(
-                        key: 'later',
-                        label: LocaleKeys.later.tr(),
-                        actionType: ActionType.DismissAction,
-                      ),
-                      NotificationActionButton(
-                        key: 'confirm',
-                        label: LocaleKeys.confirm.tr(),
-                        actionType: ActionType.Default,
-                      ),
-                    ],
-                  );
-                }
-
+                await _createLocalNotification(r);
                 emit(state.copyWith(requestStatus: RequestStatus.success));
-                context.showSuccessSnackBar(
-                  message: LocaleKeys.reservation_added.tr(),
-                );
-                return r;
+
+                return Right<String, Reservation>(r);
               },
             ),
           );
-      //     .then((Reservation? value) async {
-      //   // If the reservation is created successfully & the status is completed, then send confirm request to the server.
-      //   if (newReservation.status.isCompleted) {
-      //     await _reservationRepository.confirmReservation(value!.id).then(
-      //           (Either<ApiException, void> value) => value.fold(
-      //             (ApiException l) {
-      //               context.showErrorSnackBar(message: l.message);
-      //             },
-      //             (void r) {
-      //               context.showSuccessSnackBar(
-      //                 message: LocaleKeys.reservation_confirmed.tr(),
-      //               );
-      //             },
-      //           ),
-      //         );
-      //   }
-      //   return value;
-      // });
     }
   }
 
-  Future<Reservation?> updateReservation(
-    BuildContext context,
+  /// Update the reservation.
+  /// Return the updated reservation if the request is successful.
+  /// Return String if the request is failed.
+  Future<Either<String, Reservation>> updateReservation(
     Reservation reservation,
   ) async {
     emit(state.copyWith(requestStatus: RequestStatus.loading));
@@ -364,8 +301,7 @@ class NewReservationCubit extends Cubit<NewReservationState> {
           (Either<ApiException, void> value) => value.fold(
             (ApiException l) {
               emit(state.copyWith(requestStatus: RequestStatus.failure));
-              context.showErrorSnackBar(message: l.message);
-              return null;
+              return Left<String, Reservation>(l.message);
             },
             (void r) async {
               // Check if the reservation is completed & there is a notification close it.
@@ -374,24 +310,57 @@ class NewReservationCubit extends Cubit<NewReservationState> {
                 await AppNotificationsServices.cancelNotification(
                   reservation.notificationId,
                 );
+              } else {
+                // It will update or create a new notification for the reservation.
+                await _createLocalNotification(reservation);
               }
 
               emit(state.copyWith(requestStatus: RequestStatus.success));
-              if (reservation.status.isCompleted) {
-                if (!context.mounted) {
-                  return null;
-                }
-                context.showSuccessSnackBar(
-                  message: LocaleKeys.reservation_confirmed.tr(),
-                );
-              } else {
-                context.showSuccessSnackBar(
-                  message: LocaleKeys.updated.tr(),
-                );
-              }
-              return reservation;
+              return Right<String, Reservation>(reservation);
             },
           ),
         );
+  }
+
+  // Create local notification for the reservation.
+  // If the reservation is not active and the reservation is not late
+  // then create a notification to remind the user to confirm the reservation.
+  Future<void> _createLocalNotification(Reservation reservation) async {
+    if (!reservation.status.isActive && !reservation.isLate()) {
+      await AppNotificationsServices.showNotification(
+        id: reservation.notificationId,
+        channelKey: NotificationChannels.reservationChannelKey,
+        groupKey: NotificationChannels.reservationGroupKey,
+        notificationLayout: NotificationLayout.Default,
+        schedule: NotificationCalendar(
+          timeZone: await AwesomeNotifications().getLocalTimeZoneIdentifier(),
+          repeats: false,
+          day: reservation.startTime.day,
+          month: reservation.startTime.month,
+          year: reservation.startTime.year,
+          hour: reservation.startTime.hour,
+          minute: reservation.startTime.minute + 5,
+          second: reservation.startTime.second,
+          weekday: reservation.startTime.weekday,
+        ),
+        localizations: ReadyNotificationLocalization.confirmReservation,
+        payload: <String, String>{
+          AppStrings.reservationIdKey: reservation.id,
+          AppStrings.routeKey: '${DeepLinks.newReservation}/${reservation.id}',
+        },
+        actionButtons: <NotificationActionButton>[
+          NotificationActionButton(
+            key: 'later',
+            label: LocaleKeys.later.tr(),
+            actionType: ActionType.DismissAction,
+          ),
+          NotificationActionButton(
+            key: 'confirm',
+            label: LocaleKeys.confirm.tr(),
+            actionType: ActionType.Default,
+          ),
+        ],
+      );
+    }
   }
 }
