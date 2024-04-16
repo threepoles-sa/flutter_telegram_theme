@@ -131,11 +131,12 @@ class ReservationRepository extends AbstractRepository {
         newQueryList = oldQueryList == null
             ? QueryList<Reservation>.fromResponse(
                 response,
-                (p0) => Reservation.fromResponse(p0),
+                (Map<String, dynamic> p0) => Reservation.fromResponse(p0),
               )
             : oldQueryList.nextPage(
                 json: response,
-                fromJson: (p0) => Reservation.fromResponse(p0),
+                fromJson: (Map<String, dynamic> p0) =>
+                    Reservation.fromResponse(p0),
               );
       }
       return Right<ApiException, QueryList<Reservation>>(newQueryList);
@@ -161,7 +162,8 @@ class ReservationRepository extends AbstractRepository {
   /// Get reservation by id.
   /// - [reservationId] is the id of the reservation.
   Future<Either<ApiException, Reservation>> getReservation(
-      String reservationId) async {
+    String reservationId,
+  ) async {
     try {
       final Map<String, dynamic> response = await apiBaseHelper
           .get(

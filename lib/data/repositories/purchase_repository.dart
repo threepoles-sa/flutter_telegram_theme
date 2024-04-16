@@ -234,11 +234,11 @@ class PurchasesRepository extends AbstractRepository {
         newQueryList = oldQueryList == null
             ? QueryList<Purchase>.fromResponse(
                 response,
-                (p0) => Purchase.fromResponse(p0),
+                (Map<String, dynamic> p0) => Purchase.fromResponse(p0),
               )
             : oldQueryList.nextPage(
                 json: response,
-                fromJson: (p0) => Purchase.fromResponse(p0),
+                fromJson: (Map<String, dynamic> p0) => Purchase.fromResponse(p0),
               );
       }
       return Right<ApiException, QueryList<Purchase>>(newQueryList);
