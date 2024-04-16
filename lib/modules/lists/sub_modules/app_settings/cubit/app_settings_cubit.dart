@@ -5,8 +5,6 @@ import 'package:equatable/equatable.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
-import 'package:salon_template/data/base/cache_base.dart';
-import 'package:salon_template/data/cache/app_settings_cache.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/models/app_settings.dart';
@@ -29,8 +27,6 @@ import 'package:salon_template/helper/language_helper.dart';
 part 'app_settings_state.dart';
 
 class AppSettingsCubit extends Cubit<AppSettingsState> {
-  final AppSettingsCache _appSettingsCache =
-      AppSettingsCache(GetIt.I.get<CacheBase>());
   final SalonRepository _salonRepository;
   final UserRepository _userRepository;
 
@@ -40,7 +36,6 @@ class AppSettingsCubit extends Cubit<AppSettingsState> {
     required SalonSettings salonSettings,
     required UserPreferences userPreferences,
     required User user,
-    required AppSettingsCache appSettingsCache,
     required SalonRepository salonRepository,
     required UserRepository userRepository,
     AuthSettings? authSettings,
@@ -236,20 +231,21 @@ class AppSettingsCubit extends Cubit<AppSettingsState> {
               )
               .then(
                 (Either<ApiException, bool> value) => value.fold(
-                    (ApiException l) => l.message,
-                    (bool r) async => GetIt.I<AppServices>()
-                            .updateAuthSettings(state.authSettings)
-                            .then(
-                          (value) => null,
-                          onError: (error, stackTrace) {
-                            logger.e(
-                              'Error while updating auth settings.',
-                              error: error,
-                              stackTrace: stackTrace,
-                            );
-                            return LocaleKeys.error_happend.tr();
-                          },
-                        )),
+                  (ApiException l) => l.message,
+                  (bool r) async => GetIt.I<AppServices>()
+                      .updateAuthSettings(state.authSettings)
+                      .then(
+                    (value) => null,
+                    onError: (error, stackTrace) {
+                      logger.e(
+                        'Error while updating auth settings.',
+                        error: error,
+                        stackTrace: stackTrace,
+                      );
+                      return LocaleKeys.error_happend.tr();
+                    },
+                  ),
+                ),
               ),
         ],
 
@@ -270,7 +266,7 @@ class AppSettingsCubit extends Cubit<AppSettingsState> {
                 ),
               ),
       ]).then(
-        (value) {
+        (List<String?> value) {
           if (value.any((String? element) => element != null)) {
             emit(state.copyWith(requestStatus: RequestStatus.failure));
             CustomSnackBar.error(

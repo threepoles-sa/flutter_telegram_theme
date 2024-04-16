@@ -721,8 +721,7 @@ class ReservationConfirmView extends StatelessWidget {
                                       .createReservation(
                                         context,
                                         reservation.copyWith(
-                                          paymentMethod:
-                                              selectedPaymentMethod,
+                                          paymentMethod: selectedPaymentMethod,
                                           totalPriceCash: cash,
                                           totalPriceCredit: credit,
                                           discount:

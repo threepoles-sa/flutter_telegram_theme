@@ -12,7 +12,6 @@ import 'package:salon_template/data/extensions/string_extension.dart';
 import 'package:salon_template/data/models/abstracts/abstract_repository.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/models/app_settings_enumerate.dart';
-import 'package:salon_template/data/models/filter_data.dart';
 import 'package:salon_template/data/models/product.dart';
 import 'package:salon_template/data/models/purchase.dart';
 import 'package:salon_template/data/models/user.dart';
@@ -288,7 +287,8 @@ class PurchaseDetailsView extends StatelessWidget {
 
                   // Cancel button outline
                   // Shows only if the user is not a specialist and the purchase is active.
-                  if (currentUser.role.isNotSpecialist && purchase.status.isCompleted)
+                  if (currentUser.role.isNotSpecialist &&
+                      purchase.status.isCompleted)
                     Padding(
                       padding: const EdgeInsets.only(top: 60.0),
                       child: ElevatedButton(

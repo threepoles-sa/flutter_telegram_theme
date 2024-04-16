@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
-import 'package:salon_template/widgets/indicator_button.dart';
 import 'package:salon_template/widgets/sheet_header.dart';
 
 /// A custom bottom sheet widget that can be shown as a modal bottom sheet.

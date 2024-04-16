@@ -718,7 +718,8 @@ class ListsView extends StatelessWidget {
                             await Future.wait(<Future<void>>[
                               isSwitchUserEnable
                                   ? appRouter.replaceNamed(
-                                      '/${DeepLinks.switchAccount}')
+                                      '/${DeepLinks.switchAccount}',
+                                    )
                                   : appRouter.replace(const LoginRoute()),
                               appServices.signOut(
                                 isLogoutPermanently: !isSwitchUserEnable,

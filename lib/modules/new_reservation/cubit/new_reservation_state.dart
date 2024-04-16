@@ -20,20 +20,21 @@ class NewReservationState extends Equatable {
   final List<User> availableUsers;
   final Reservation? reservation;
 
-  const NewReservationState(
-      {required this.selectedTime,
-      this.moduleStatus = RequestStatus.initial,
-      this.requestStatus = RequestStatus.initial,
-      this.selectedSpecialistId,
-      this.selectedServices = const <Service>[],
-      this.selectedServicesPackages = const <ServicesPackage>[],
-      this.client,
-      this.isDone = true,
-      this.isClintDataEnabled = false,
-      this.availableServices = const <Service>[],
-      this.availableServicesPackages = const <ServicesPackage>[],
-      this.availableUsers = const <User>[],
-      this.reservation});
+  const NewReservationState({
+    required this.selectedTime,
+    this.moduleStatus = RequestStatus.initial,
+    this.requestStatus = RequestStatus.initial,
+    this.selectedSpecialistId,
+    this.selectedServices = const <Service>[],
+    this.selectedServicesPackages = const <ServicesPackage>[],
+    this.client,
+    this.isDone = true,
+    this.isClintDataEnabled = false,
+    this.availableServices = const <Service>[],
+    this.availableServicesPackages = const <ServicesPackage>[],
+    this.availableUsers = const <User>[],
+    this.reservation,
+  });
 
   NewReservationState copyWith({
     RequestStatus? moduleStatus,

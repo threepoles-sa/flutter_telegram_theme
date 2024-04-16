@@ -4,11 +4,9 @@ import 'package:collection/collection.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:get_it/get_it.dart';
 import 'package:salon_template/constants/app_constants.dart';
+import 'package:salon_template/data/extensions/abstract_service_x.dart';
 import 'package:salon_template/data/extensions/date_time_x.dart';
 import 'package:salon_template/data/extensions/response_x.dart';
-import 'package:salon_template/data/extensions/services_list_x.dart';
-import 'package:salon_template/data/extensions/services_packages_list_x.dart';
-import 'package:salon_template/data/extensions/abstract_service_x.dart';
 import 'package:salon_template/data/models/abstracts/abstract_repository.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/models/app_settings_enumerate.dart';
@@ -162,7 +160,8 @@ class ReservationRepository extends AbstractRepository {
 
   /// Get reservation by id.
   /// - [reservationId] is the id of the reservation.
-  Future<Either<ApiException, Reservation>> getReservation(String reservationId) async {
+  Future<Either<ApiException, Reservation>> getReservation(
+      String reservationId) async {
     try {
       final Map<String, dynamic> response = await apiBaseHelper
           .get(
@@ -523,7 +522,8 @@ class ReservationRepository extends AbstractRepository {
 
       if (response['data'] != null) {
         return Right<ApiException, Client>(
-            Client.fromResponse(response['data']));
+          Client.fromResponse(response['data']),
+        );
       }
 
       return Left<ApiException, Client>(

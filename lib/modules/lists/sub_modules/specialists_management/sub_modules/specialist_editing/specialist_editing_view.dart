@@ -680,8 +680,9 @@ class SpecialistEditingView extends StatelessWidget {
                                 (User r) {
                                   onSpecialistUpdated?.call(r);
                                   context.showSuccessSnackBar(
-                                      message:
-                                          LocaleKeys.updated_successfully.tr());
+                                    message:
+                                        LocaleKeys.updated_successfully.tr(),
+                                  );
                                 },
                               );
                             });

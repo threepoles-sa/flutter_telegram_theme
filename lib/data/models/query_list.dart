@@ -24,7 +24,7 @@ final class QueryList<T> extends Equatable {
   /// Returns a QueryList object
   factory QueryList.fromResponse(
     Map<String, dynamic> json,
-    T Function(dynamic) fromJson,
+    T Function() fromJson,
   ) {
     final Map<String, dynamic>? pagination = json['meta']?['pagination'];
 
@@ -40,7 +40,7 @@ final class QueryList<T> extends Equatable {
   ///
   QueryList<T> nextPage({
     required Map<String, dynamic> json,
-    required T Function(dynamic) fromJson,
+    required T Function() fromJson,
   }) {
     final Map<String, dynamic> pagination = json['meta']['pagination'];
 

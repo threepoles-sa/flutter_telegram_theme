@@ -1,7 +1,5 @@
 import 'package:awesome_notifications/awesome_notifications.dart';
 import 'package:dartz/dartz.dart';
-import 'package:flutter/material.dart';
-import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/global.dart';
 
 import 'package:salon_template/services/app_notification/src/notification_channels.dart';
@@ -114,7 +112,8 @@ class AppNotificationsServices {
             localizations.values.first;
 
         logger.i(
-            'firstLocalization: $firstLocalization\nlocalizations: $localizations\nchannelKey: $channelKey\ngroupKey: $groupKey\nnotificationLayout: $notificationLayout\nactionButtons: $actionButtons\npayload: $payload\nlargeIcon: $largeIcon\nschedule: $schedule');
+          'firstLocalization: $firstLocalization\nlocalizations: $localizations\nchannelKey: $channelKey\ngroupKey: $groupKey\nnotificationLayout: $notificationLayout\nactionButtons: $actionButtons\npayload: $payload\nlargeIcon: $largeIcon\nschedule: $schedule',
+        );
 
         return _awesomeNotifications
             .createNotification(

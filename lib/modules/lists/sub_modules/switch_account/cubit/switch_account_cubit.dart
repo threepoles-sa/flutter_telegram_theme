@@ -42,7 +42,6 @@ class SwitchAccountCubit extends Cubit<SwitchAccountState> {
                 users.removeWhere((User user) => user.id == expectedUserId);
               }
 
-
               emit(
                 state.copyWith(
                   users: users,

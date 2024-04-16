@@ -128,7 +128,6 @@ class PurchasesManagementCubit extends Cubit<PurchasesManagementState> {
                 return false;
               },
               (QueryList<Purchase> value) {
-
                 emit(
                   state.copyWith(
                     purchases: value,
@@ -147,7 +146,6 @@ class PurchasesManagementCubit extends Cubit<PurchasesManagementState> {
       return false;
     }
   }
-
 
   /// Resort the purchases.
   void resortPurchases({SortBy? sortBy}) {

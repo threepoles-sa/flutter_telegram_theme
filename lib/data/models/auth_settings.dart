@@ -40,7 +40,6 @@ class AuthSettings with _$AuthSettings {
   /// Returns the user token of the active user.
   UserToken? get getActiveUser => loggedUserData[activeUserId];
 
-
   /// Custom copyWith method to copy the object.
   /// with removing nullable variables
   AuthSettings customCopyWith({

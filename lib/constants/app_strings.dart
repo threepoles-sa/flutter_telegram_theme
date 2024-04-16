@@ -56,14 +56,11 @@ final class AppStrings {
       'disable_customer_info_input';
   static const String bookWithoutServiceKey = 'book_without_service';
 
-
   /*
   * Notifications strings
   * */
   static const String reservationIdKey = 'reservation_id';
   static const String routeKey = 'route';
-
-
 
   static const List<String> productsCategories = <String>[
     'shampoos_and_conditioners',

@@ -16,7 +16,6 @@ import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/constants/app_strings.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/extensions/num_x.dart';
-import 'package:salon_template/data/models/filter_data.dart';
 import 'package:salon_template/data/models/invoice_data.dart';
 
 import 'package:salon_template/data/models/service.dart';
@@ -300,7 +299,8 @@ class InvoiceHelper {
                       ],
 
                       // Total cash and credit
-                      if (invoiceData.reservation.paymentMethod.isCashAndCredit) ...<pw.Widget>[
+                      if (invoiceData.reservation.paymentMethod
+                          .isCashAndCredit) ...<pw.Widget>[
                         pw.Row(
                           mainAxisAlignment: pw.MainAxisAlignment.start,
                           mainAxisSize: pw.MainAxisSize.max,

@@ -5,7 +5,6 @@ import 'dart:async';
 import 'package:geocoding/geocoding.dart';
 import 'package:intl_phone_field/countries.dart';
 import 'package:intl_phone_field/phone_number.dart';
-import 'package:salon_template/global.dart';
 
 /// A class containing various utility functions for the app.
 class AppFunctions {
@@ -61,7 +60,8 @@ class AppFunctions {
     RegExp regExp = RegExp(r'\d+'); // Match one or more digits
     Iterable<Match> matches = regExp.allMatches(input);
 
-    String concatenatedNumbers = matches.map((match) => match.group(0)).join();
+    String concatenatedNumbers =
+        matches.map((Match match) => match.group(0)).join();
     return BigInt.tryParse(concatenatedNumbers)?.toInt() ?? 0;
   }
 }

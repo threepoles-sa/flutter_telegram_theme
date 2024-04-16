@@ -55,7 +55,7 @@ class ServiceListTile extends StatelessWidget {
                           child: kServicePlaceholder,
                         )
                       : CachedNetworkImage(
-                          imageUrl: service.imgUrl??'',
+                          imageUrl: service.imgUrl ?? '',
                           fit: BoxFit.cover,
                         ),
                 ),
