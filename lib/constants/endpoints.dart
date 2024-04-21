@@ -33,6 +33,7 @@ final class Endpoints {
   static const String me = '$authentication/me';
   static const String refreshToken = '$authentication/refresh';
   static const String findUser = '$authentication/find';
+  static const String checkPassword = '$authentication/checkPassword';
   static const String settings = '/Settings';
 
   static String getPage(int page) => '?page=$page';

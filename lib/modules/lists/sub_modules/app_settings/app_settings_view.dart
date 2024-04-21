@@ -355,284 +355,296 @@ class AppSettingsView extends StatelessWidget {
                             previous.authSettings != next.authSettings ||
                             previous.userPreferences != next.userPreferences,
                         builder:
-                            (BuildContext context, AppSettingsState state) =>
-                                Column(
-                          children: <Widget>[
-                            // 2.2 Enable account switch
-                            // ListTile(
-                            //   title: Text(
-                            //     LocaleKeys.enable_account_switch.tr(),
-                            //     style: textTheme.bodyLarge,
-                            //   ),
-                            //   trailing: Switch(
-                            //     value: state.user.canSwitch,
-                            //     onChanged: (bool value) => context
-                            //         .read<AppSettingsCubit>()
-                            //         .updateSwitchStatus(value),
-                            //   ),
-                            // ),
+                            (BuildContext context, AppSettingsState state) {
+                          final bool isQuickLoginEnabled =
+                              state.authSettings.isQuickLoginEnabled(
+                            user.phoneNumber ?? '',
+                            user.role.isAdmin,
+                          );
+                          return Column(
+                            children: <Widget>[
+                              // 2.2 Enable account switch
+                              // ListTile(
+                              //   title: Text(
+                              //     LocaleKeys.enable_account_switch.tr(),
+                              //     style: textTheme.bodyLarge,
+                              //   ),
+                              //   trailing: Switch(
+                              //     value: state.user.canSwitch,
+                              //     onChanged: (bool value) => context
+                              //         .read<AppSettingsCubit>()
+                              //         .updateSwitchStatus(value),
+                              //   ),
+                              // ),
 
-                            // 2.3 Enable quick login (only if the quick login isn't enabled yet || the user is the owner of the bio)
-                            getSettingItem(
-                              titleWidget: Row(
-                                children: <Widget>[
-                                  Text(
-                                    LocaleKeys.enable_quick_login.tr(),
-                                    style: textTheme.bodyLarge,
-                                  ),
-
-                                  // Tooltip
-                                  Padding(
-                                    padding: tooltipPadding,
-                                    child: CustomTooltip(
-                                      message: LocaleKeys
-                                          .you_can_sign_in_with_your_bio_either_in_switch_account_or_quick_login
-                                          .tr(),
+                              // 2.3 Enable quick login (only if the quick login isn't enabled yet || the user is the owner of the bio)
+                              getSettingItem(
+                                titleWidget: Row(
+                                  children: <Widget>[
+                                    Text(
+                                      LocaleKeys.enable_quick_login.tr(),
+                                      style: textTheme.bodyLarge,
                                     ),
-                                  ),
-                                ],
-                              ),
-                              trailing: Switch(
-                                value: state.authSettings.isQuickLoginEnable,
-                                onChanged: (bool newValue) async {
-                                  // If the quick login is disabled, check if the device supports the bio.
-                                  // If the quick login is enabled, directly update the status to. (no need to check the bio)
-                                  if (!state.authSettings.isQuickLoginEnable) {
-                                    final bool isDeviceSupported =
-                                        await bioAuth.isDeviceSupported;
 
-                                    if (isDeviceSupported) {
-                                      await bioAuth
-                                          .isQuickLoginAuthEnabled()
-                                          .then(
-                                        (bool value) {
-                                          if (value) {
-                                            context
-                                                .read<AppSettingsCubit>()
-                                                .updateQuickLoginStatus(
-                                                  newValue,
-                                                );
-                                          } else {
-                                            context.showWarningSnackBar(
-                                              message: LocaleKeys
-                                                  .the_auth_process_was_not_completed
-                                                  .tr(),
-                                            );
-                                          }
-                                        },
-                                      );
-                                    } else {
-                                      if (!context.mounted) return;
-
-                                      // If the device doesn't support the bio, show the snackbar.
-                                      CustomSnackBar.warning(
-                                        context,
+                                    // Tooltip
+                                    Padding(
+                                      padding: tooltipPadding,
+                                      child: CustomTooltip(
                                         message: LocaleKeys
-                                            .your_device_not_enabled_locking_security
+                                            .you_can_sign_in_with_your_bio_either_in_switch_account_or_quick_login
                                             .tr(),
-                                        actionText: LocaleKeys.enable.tr(),
-                                        onPressed: () {
-                                          os_settings.AppSettings
-                                              .openAppSettings(
-                                            type: os_settings.AppSettingsType
-                                                .lockAndPassword,
-                                          );
-                                        },
-                                      );
-                                    }
-                                  } else {
-                                    // Directly update the status.
-                                    context
-                                        .read<AppSettingsCubit>()
-                                        .updateQuickLoginStatus(
-                                          false,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                                trailing: Switch(
+                                  value: isQuickLoginEnabled,
+                                  onChanged: (bool newValue) async {
+                                    // If the quick login is disabled, check if the device supports the bio.
+                                    // If the quick login is enabled, directly update the status to. (no need to check the bio)
+                                    if (!isQuickLoginEnabled) {
+                                      final bool isDeviceSupported =
+                                          await bioAuth.isDeviceSupported;
+
+                                      if (isDeviceSupported) {
+                                        await bioAuth
+                                            .isQuickLoginAuthEnabled()
+                                            .then(
+                                          (bool value) {
+                                            if (value) {
+                                              context
+                                                  .read<AppSettingsCubit>()
+                                                  .updateQuickLoginStatus(
+                                                    newValue,
+                                                  );
+                                            } else {
+                                              context.showWarningSnackBar(
+                                                message: LocaleKeys
+                                                    .the_auth_process_was_not_completed
+                                                    .tr(),
+                                              );
+                                            }
+                                          },
                                         );
-                                  }
-                                },
-                              ),
-                            ),
+                                      } else {
+                                        if (!context.mounted) {
+                                          return;
+                                        }
 
-                            // 2.4 Language toggle
-                            getSettingItem(
-                              titleWidget: Text(
-                                LocaleKeys.app_language.tr(),
-                                style: textTheme.bodyLarge,
-                              ),
-                              trailing: ToggleButtons(
-                                constraints: toggleButtonConstraints,
-                                onPressed: (int index) {
-                                  context
-                                      .read<AppSettingsCubit>()
-                                      .updateLanguage(
-                                        index == 0 ? 'ar' : 'en',
-                                      );
-                                },
-                                isSelected: <bool>[
-                                  state.userPreferences.language == 'ar',
-                                  state.userPreferences.language == 'en',
-                                ],
-                                children: <Widget>[
-                                  ToggleOption(
-                                    title: 'العربية',
-                                    minWidth: 100.0,
-                                    isSelected:
-                                        state.userPreferences.language == 'ar',
-                                  ),
-                                  ToggleOption(
-                                    title: 'English',
-                                    minWidth: 100.0,
-                                    isSelected:
-                                        state.userPreferences.language == 'en',
-                                  ),
-                                ],
-                              ),
-                            ),
-
-                            // 2.5 Font size
-                            // Padding(
-                            //   padding: rowPadding,
-                            //   child: getSettingItem(
-                            //     title: Text(
-                            //       LocaleKeys.font_size.tr(),
-                            //       style: textTheme.bodyLarge,
-                            //     ),
-                            //     trailing: ToggleButtons(                                constraints: toggleButtonConstraints,
-
-                            //       splashColor: kTransparent,
-                            //       highlightColor: kTransparent,
-                            //       hoverColor: kTransparent,
-                            //       focusColor: kTransparent,
-                            //       onPressed: (int index) {
-                            //         context
-                            //             .read<AppSettingsCubit>()
-                            //             .updateFontSize(
-                            //               index == 0 ? 0 : 4,
-                            //             );
-                            //       },
-                            //       isSelected: <bool>[
-                            //         state.userPreferences.extraFontSize == 0,
-                            //         state.userPreferences.extraFontSize == 4,
-                            //       ],
-                            //       children: <Widget>[
-                            //         ToggleOption(
-                            //           title: LocaleKeys.regular.tr(),
-                            //           minWidth: 100.0,
-                            //           isSelected:
-                            //               state.userPreferences.extraFontSize ==
-                            //                   0,
-                            //         ),
-                            //         ToggleOption(
-                            //           title: LocaleKeys.large.tr(),
-                            //           minWidth: 100.0,
-                            //           isSelected:
-                            //               state.userPreferences.extraFontSize ==
-                            //                   4,
-                            //         ),
-                            //       ],
-                            //     ),
-                            //   ),
-                            // ),
-
-                            // 2.6 Time format
-                            getSettingItem(
-                              titleWidget: Text(
-                                LocaleKeys.time_format.tr(),
-                                style: textTheme.bodyLarge,
-                              ),
-                              trailing: ToggleButtons(
-                                constraints: toggleButtonConstraints,
-                                onPressed: (int index) {
-                                  context
-                                      .read<AppSettingsCubit>()
-                                      .updateTimeFormat(
-                                        index == 0 ? 'h:mm a' : 'HH:mm',
-                                      );
-                                },
-                                isSelected: <bool>[
-                                  state.userPreferences.timeFormat == 'h:mm a',
-                                  state.userPreferences.timeFormat == 'HH:mm',
-                                ],
-                                children: <Widget>[
-                                  ToggleOption(
-                                    title: LocaleKeys.h_12.tr(),
-                                    minWidth: 100.0,
-                                    isSelected:
-                                        state.userPreferences.timeFormat ==
-                                            'h:mm a',
-                                  ),
-                                  ToggleOption(
-                                    title: LocaleKeys.h_24.tr(),
-                                    minWidth: 100.0,
-                                    isSelected:
-                                        state.userPreferences.timeFormat ==
-                                            'HH:mm',
-                                  ),
-                                ],
-                              ),
-                            ),
-
-                            // 2.7 Date format dropdown
-                            getSettingItem(
-                              titleWidget: Text(
-                                LocaleKeys.date_format.tr(),
-                                style: textTheme.bodyLarge,
-                              ),
-                              trailing: SizedBox(
-                                width: 200,
-                                child: Material(
-                                  child: DropdownButtonFormField<String>(
-                                    isExpanded: true,
-                                    value: state.userPreferences.dateFormat,
-                                    style: textTheme.bodyLarge
-                                        ?.copyWith(color: kWhiteColor200),
-                                    icon: const Icon(
-                                      Icons.expand_more_outlined,
-                                      color: kBlackColor,
-                                    ),
-                                    decoration:
-                                        kTimeTextFieldDecoration.copyWith(
-                                      fillColor: kInputBackgroundColor,
-                                      prefixIcon: const Icon(
-                                        Icons.calendar_today_outlined,
-                                        color: kBlackColor,
-                                      ),
-                                      labelStyle: textTheme.bodyLarge?.copyWith(
-                                        color: kDarkWhiteColor400,
-                                      ),
-                                      disabledBorder: dropDownDecoration,
-                                      focusedBorder: dropDownDecoration,
-                                      border: dropDownDecoration,
-                                      enabledBorder: dropDownDecoration,
-                                    ),
-                                    onChanged: (String? newValue) {
+                                        // If the device doesn't support the bio, show the snackbar.
+                                        CustomSnackBar.warning(
+                                          context,
+                                          message: LocaleKeys
+                                              .your_device_not_enabled_locking_security
+                                              .tr(),
+                                          actionText: LocaleKeys.enable.tr(),
+                                          onPressed: () {
+                                            os_settings.AppSettings
+                                                .openAppSettings(
+                                              type: os_settings.AppSettingsType
+                                                  .lockAndPassword,
+                                            );
+                                          },
+                                        );
+                                      }
+                                    } else {
+                                      // Directly update the status.
                                       context
                                           .read<AppSettingsCubit>()
-                                          .updateDateFormat(newValue!);
-                                    },
-                                    items: kAvailableDateTimeFormats
-                                        .map<DropdownMenuItem<String>>(
-                                          (String value) =>
-                                              DropdownMenuItem<String>(
-                                            value: value,
-                                            child: Text(
-                                              DateFormat(
-                                                value,
-                                                kEnLocale.languageCode,
-                                              ).format(DateTime.now()),
-                                              style:
-                                                  textTheme.bodyLarge?.copyWith(
-                                                color: kDarkWhiteColor400,
+                                          .updateQuickLoginStatus(
+                                            false,
+                                          );
+                                    }
+                                  },
+                                ),
+                              ),
+
+                              // 2.4 Language toggle
+                              getSettingItem(
+                                titleWidget: Text(
+                                  LocaleKeys.app_language.tr(),
+                                  style: textTheme.bodyLarge,
+                                ),
+                                trailing: ToggleButtons(
+                                  constraints: toggleButtonConstraints,
+                                  onPressed: (int index) {
+                                    context
+                                        .read<AppSettingsCubit>()
+                                        .updateLanguage(
+                                          index == 0 ? 'ar' : 'en',
+                                        );
+                                  },
+                                  isSelected: <bool>[
+                                    state.userPreferences.language == 'ar',
+                                    state.userPreferences.language == 'en',
+                                  ],
+                                  children: <Widget>[
+                                    ToggleOption(
+                                      title: 'العربية',
+                                      minWidth: 100.0,
+                                      isSelected:
+                                          state.userPreferences.language ==
+                                              'ar',
+                                    ),
+                                    ToggleOption(
+                                      title: 'English',
+                                      minWidth: 100.0,
+                                      isSelected:
+                                          state.userPreferences.language ==
+                                              'en',
+                                    ),
+                                  ],
+                                ),
+                              ),
+
+                              // 2.5 Font size
+                              // Padding(
+                              //   padding: rowPadding,
+                              //   child: getSettingItem(
+                              //     title: Text(
+                              //       LocaleKeys.font_size.tr(),
+                              //       style: textTheme.bodyLarge,
+                              //     ),
+                              //     trailing: ToggleButtons(                                constraints: toggleButtonConstraints,
+
+                              //       splashColor: kTransparent,
+                              //       highlightColor: kTransparent,
+                              //       hoverColor: kTransparent,
+                              //       focusColor: kTransparent,
+                              //       onPressed: (int index) {
+                              //         context
+                              //             .read<AppSettingsCubit>()
+                              //             .updateFontSize(
+                              //               index == 0 ? 0 : 4,
+                              //             );
+                              //       },
+                              //       isSelected: <bool>[
+                              //         state.userPreferences.extraFontSize == 0,
+                              //         state.userPreferences.extraFontSize == 4,
+                              //       ],
+                              //       children: <Widget>[
+                              //         ToggleOption(
+                              //           title: LocaleKeys.regular.tr(),
+                              //           minWidth: 100.0,
+                              //           isSelected:
+                              //               state.userPreferences.extraFontSize ==
+                              //                   0,
+                              //         ),
+                              //         ToggleOption(
+                              //           title: LocaleKeys.large.tr(),
+                              //           minWidth: 100.0,
+                              //           isSelected:
+                              //               state.userPreferences.extraFontSize ==
+                              //                   4,
+                              //         ),
+                              //       ],
+                              //     ),
+                              //   ),
+                              // ),
+
+                              // 2.6 Time format
+                              getSettingItem(
+                                titleWidget: Text(
+                                  LocaleKeys.time_format.tr(),
+                                  style: textTheme.bodyLarge,
+                                ),
+                                trailing: ToggleButtons(
+                                  constraints: toggleButtonConstraints,
+                                  onPressed: (int index) {
+                                    context
+                                        .read<AppSettingsCubit>()
+                                        .updateTimeFormat(
+                                          index == 0 ? 'h:mm a' : 'HH:mm',
+                                        );
+                                  },
+                                  isSelected: <bool>[
+                                    state.userPreferences.timeFormat ==
+                                        'h:mm a',
+                                    state.userPreferences.timeFormat == 'HH:mm',
+                                  ],
+                                  children: <Widget>[
+                                    ToggleOption(
+                                      title: LocaleKeys.h_12.tr(),
+                                      minWidth: 100.0,
+                                      isSelected:
+                                          state.userPreferences.timeFormat ==
+                                              'h:mm a',
+                                    ),
+                                    ToggleOption(
+                                      title: LocaleKeys.h_24.tr(),
+                                      minWidth: 100.0,
+                                      isSelected:
+                                          state.userPreferences.timeFormat ==
+                                              'HH:mm',
+                                    ),
+                                  ],
+                                ),
+                              ),
+
+                              // 2.7 Date format dropdown
+                              getSettingItem(
+                                titleWidget: Text(
+                                  LocaleKeys.date_format.tr(),
+                                  style: textTheme.bodyLarge,
+                                ),
+                                trailing: SizedBox(
+                                  width: 200,
+                                  child: Material(
+                                    child: DropdownButtonFormField<String>(
+                                      isExpanded: true,
+                                      value: state.userPreferences.dateFormat,
+                                      style: textTheme.bodyLarge
+                                          ?.copyWith(color: kWhiteColor200),
+                                      icon: const Icon(
+                                        Icons.expand_more_outlined,
+                                        color: kBlackColor,
+                                      ),
+                                      decoration:
+                                          kTimeTextFieldDecoration.copyWith(
+                                        fillColor: kInputBackgroundColor,
+                                        prefixIcon: const Icon(
+                                          Icons.calendar_today_outlined,
+                                          color: kBlackColor,
+                                        ),
+                                        labelStyle:
+                                            textTheme.bodyLarge?.copyWith(
+                                          color: kDarkWhiteColor400,
+                                        ),
+                                        disabledBorder: dropDownDecoration,
+                                        focusedBorder: dropDownDecoration,
+                                        border: dropDownDecoration,
+                                        enabledBorder: dropDownDecoration,
+                                      ),
+                                      onChanged: (String? newValue) {
+                                        context
+                                            .read<AppSettingsCubit>()
+                                            .updateDateFormat(newValue!);
+                                      },
+                                      items: kAvailableDateTimeFormats
+                                          .map<DropdownMenuItem<String>>(
+                                            (String value) =>
+                                                DropdownMenuItem<String>(
+                                              value: value,
+                                              child: Text(
+                                                DateFormat(
+                                                  value,
+                                                  kEnLocale.languageCode,
+                                                ).format(DateTime.now()),
+                                                style: textTheme.bodyLarge
+                                                    ?.copyWith(
+                                                  color: kDarkWhiteColor400,
+                                                ),
                                               ),
                                             ),
-                                          ),
-                                        )
-                                        .toList(),
+                                          )
+                                          .toList(),
+                                    ),
                                   ),
                                 ),
                               ),
-                            ),
-                          ],
-                        ),
+                            ],
+                          );
+                        },
                       ),
                     ),
                   ],

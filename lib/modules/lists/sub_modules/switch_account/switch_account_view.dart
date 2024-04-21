@@ -194,7 +194,9 @@ class SwitchAccountView extends StatelessWidget {
                           behavior: HitTestBehavior.opaque,
                           onTap: () async => AuthHelper.startAuthProcess(
                             context: context,
-                            user: user,
+                            phoneNumber: user.phoneNumber ?? '',
+                            isUserOwner: user.role.isAdmin,
+                            isPasswordExist: user.hasPassword,
                             onMoveToOTP: () async {
                               final String? otpCode = await context
                                   .read<SwitchAccountCubit>()
@@ -273,8 +275,12 @@ class SwitchAccountView extends StatelessWidget {
                                     ),
 
                                     // Is quick login user?
-                                    if (authSettings?.quickLoginUserId ==
-                                        user.id)
+                                    if (authSettings?.isQuickLoginEnabled(
+                                          user.phoneNumber ??
+                                              AppStrings.nullValue,
+                                          user.role.isAdmin,
+                                        ) ??
+                                        false)
                                       Positioned(
                                         top: 0,
                                         right: 0,

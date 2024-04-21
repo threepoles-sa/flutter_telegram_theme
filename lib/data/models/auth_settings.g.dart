@@ -8,12 +8,13 @@ part of 'auth_settings.dart';
 
 _$AuthSettingsImpl _$$AuthSettingsImplFromJson(Map<String, dynamic> json) =>
     _$AuthSettingsImpl(
-      quickLoginUserId: json['quickLoginUserId'] as String?,
+      quickLoginUserPhoneNumber: json['quickLoginUserPhoneNumber'] as String?,
+      isQuickLoginOwner: json['isQuickLoginOwner'] as bool? ?? false,
       activeUserId: json['activeUserId'] as String?,
       activeSalonId: json['activeSalonId'] as String?,
       isSwitchUserEnable: json['isSwitchUserEnable'] as bool? ?? false,
       loggedUserData: (json['loggedUserData'] as Map<String, dynamic>?)?.map(
-            (k, e) =>
+            (String k, e) =>
                 MapEntry(k, UserToken.fromJson(e as Map<String, dynamic>)),
           ) ??
           const <String, UserToken>{},
@@ -21,7 +22,8 @@ _$AuthSettingsImpl _$$AuthSettingsImplFromJson(Map<String, dynamic> json) =>
 
 Map<String, dynamic> _$$AuthSettingsImplToJson(_$AuthSettingsImpl instance) =>
     <String, dynamic>{
-      'quickLoginUserId': instance.quickLoginUserId,
+      'quickLoginUserPhoneNumber': instance.quickLoginUserPhoneNumber,
+      'isQuickLoginOwner': instance.isQuickLoginOwner,
       'activeUserId': instance.activeUserId,
       'activeSalonId': instance.activeSalonId,
       'isSwitchUserEnable': instance.isSwitchUserEnable,

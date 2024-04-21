@@ -22,6 +22,7 @@ class UserRepository extends AbstractRepository {
   final String _contractEndpoint = Endpoints.contract;
   final String _incentiveEndpoint = Endpoints.incentive;
   final String _registerDeviceEndpoint = Endpoints.registerDevice;
+  final String _checkPasswordEndpoint = Endpoints.checkPassword;
 
   UserRepository({
     required super.apiBaseHelper,
@@ -471,58 +472,101 @@ class UserRepository extends AbstractRepository {
     }
   }
 
-  /// Get user by phone number.
-  /// - [phoneNumber] is the phone number of the user to be fetched.
-  /// - [userRole] is the role of the user to be fetched.
-  Future<Either<ApiException, User>> getUserByPhoneNumber({
+  /// Check if the user has a password.
+  /// - [phoneNumber] is the phone number of the user.
+  /// - [userRole] is the role of the user.
+  ///
+  /// Returns [bool] if the user has a password.
+  Future<Either<ApiException, bool>> isHasPassword({
     required String phoneNumber,
     required UserRole userRole,
   }) async {
     try {
-      final Map<String, dynamic> response = await apiBaseHelper
-          .get(
-            '$_findUserEndpoint/$phoneNumber',
-          )
-          .then(
-            (Response<Map<String, dynamic>> value) =>
-                value.data ?? <String, dynamic>{},
-          );
+      final Map<String, dynamic> response = await apiBaseHelper.post(
+        endpoint: _checkPasswordEndpoint,
+        body: <String, dynamic>{
+          'username': phoneNumber,
+          'type': userRole.value,
+        },
+      ).then(
+        (Response<Map<String, dynamic>> value) =>
+            value.data ?? <String, dynamic>{},
+      );
 
-      logger.i('Data: ${response['data']}');
-
-      if (response['data'] != null) {
-        // final Map<String, dynamic>? user =
-        //     (response['data'] as List<dynamic>).firstWhereOrNull(
-        //           (element) => element['attributes']['phone'] == phoneNumber,
-        //         ) ??
-        //         <String, dynamic>{};
-        //
-        // final Map<String, dynamic>? userAttributes = user?['attributes'];
-        // User? userObj;
-
-        // if (userAttributes != null) {
-        return Right<ApiException, User>(User.fromResponse(response['data']));
+      if (response.isNotEmpty) {
+        return Right<ApiException, bool>(response['has_password'] ?? false);
       } else {
-        return Left<ApiException, User>(
+        return Left<ApiException, bool>(
           NotFoundException(
             message: LocaleKeys.there_is_no_user_registered.tr(),
-            url: _usersEndpoint,
+            url: _checkPasswordEndpoint,
           ),
         );
       }
     } on ApiException catch (error) {
-      return Left<ApiException, User>(error);
-    } catch (error, stackTrace) {
-      logger.e(
-        'Error on getUserByPhoneNumber',
-        error: error,
-        stackTrace: stackTrace,
-      );
-      return Left<ApiException, User>(
-        UnknownException(message: error.toString(), url: _usersEndpoint),
+      return Left<ApiException, bool>(error);
+    } catch (error) {
+      return Left<ApiException, bool>(
+        UnknownException(
+          message: error.toString(),
+          url: _checkPasswordEndpoint,
+        ),
       );
     }
   }
+
+  /// Get user by phone number.
+  /// - [phoneNumber] is the phone number of the user to be fetched.
+  /// - [userRole] is the role of the user to be fetched.
+  // Future<Either<ApiException, User>> getUserByPhoneNumber({
+  //   required String phoneNumber,
+  //   required UserRole userRole,
+  // }) async {
+  //   try {
+  //     final Map<String, dynamic> response = await apiBaseHelper
+  //         .get(
+  //           '$_findUserEndpoint/$phoneNumber',
+  //         )
+  //         .then(
+  //           (Response<Map<String, dynamic>> value) =>
+  //               value.data ?? <String, dynamic>{},
+  //         );
+  //
+  //     logger.i('Data: ${response['data']}');
+  //
+  //     if (response['data'] != null) {
+  //       // final Map<String, dynamic>? user =
+  //       //     (response['data'] as List<dynamic>).firstWhereOrNull(
+  //       //           (element) => element['attributes']['phone'] == phoneNumber,
+  //       //         ) ??
+  //       //         <String, dynamic>{};
+  //       //
+  //       // final Map<String, dynamic>? userAttributes = user?['attributes'];
+  //       // User? userObj;
+  //
+  //       // if (userAttributes != null) {
+  //       return Right<ApiException, User>(User.fromResponse(response['data']));
+  //     } else {
+  //       return Left<ApiException, User>(
+  //         NotFoundException(
+  //           message: LocaleKeys.there_is_no_user_registered.tr(),
+  //           url: _usersEndpoint,
+  //         ),
+  //       );
+  //     }
+  //   } on ApiException catch (error) {
+  //     return Left<ApiException, User>(error);
+  //   } catch (error, stackTrace) {
+  //     logger.e(
+  //       'Error on getUserByPhoneNumber',
+  //       error: error,
+  //       stackTrace: stackTrace,
+  //     );
+  //     return Left<ApiException, User>(
+  //       UnknownException(message: error.toString(), url: _usersEndpoint),
+  //     );
+  //   }
+  // }
 
   /// Check if user is exist.
   /// - [phoneNumber] is the phone number of the user.

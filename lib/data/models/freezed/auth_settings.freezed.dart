@@ -20,11 +20,18 @@ AuthSettings _$AuthSettingsFromJson(Map<String, dynamic> json) {
 
 /// @nodoc
 mixin _$AuthSettings {
-  /// The user who enabled the quick login feature on the device.
-  String? get quickLoginUserId => throw _privateConstructorUsedError;
+  /// The phone number of the user who enabled the quick login feature.
+  String? get quickLoginUserPhoneNumber => throw _privateConstructorUsedError;
 
-  /// The user who enabled the quick login feature on the device.
-  set quickLoginUserId(String? value) => throw _privateConstructorUsedError;
+  /// The phone number of the user who enabled the quick login feature.
+  set quickLoginUserPhoneNumber(String? value) =>
+      throw _privateConstructorUsedError;
+
+  /// Is the user who enabled the quick login feature is the owner of the salon?
+  bool get isQuickLoginOwner => throw _privateConstructorUsedError;
+
+  /// Is the user who enabled the quick login feature is the owner of the salon?
+  set isQuickLoginOwner(bool value) => throw _privateConstructorUsedError;
 
   /// The user who active on the device.
   String? get activeUserId => throw _privateConstructorUsedError;
@@ -69,7 +76,8 @@ abstract class $AuthSettingsCopyWith<$Res> {
       _$AuthSettingsCopyWithImpl<$Res, AuthSettings>;
   @useResult
   $Res call(
-      {String? quickLoginUserId,
+      {String? quickLoginUserPhoneNumber,
+      bool isQuickLoginOwner,
       String? activeUserId,
       String? activeSalonId,
       bool isSwitchUserEnable,
@@ -89,17 +97,22 @@ class _$AuthSettingsCopyWithImpl<$Res, $Val extends AuthSettings>
   @pragma('vm:prefer-inline')
   @override
   $Res call({
-    Object? quickLoginUserId = freezed,
+    Object? quickLoginUserPhoneNumber = freezed,
+    Object? isQuickLoginOwner = null,
     Object? activeUserId = freezed,
     Object? activeSalonId = freezed,
     Object? isSwitchUserEnable = null,
     Object? loggedUserData = null,
   }) {
     return _then(_value.copyWith(
-      quickLoginUserId: freezed == quickLoginUserId
-          ? _value.quickLoginUserId
-          : quickLoginUserId // ignore: cast_nullable_to_non_nullable
+      quickLoginUserPhoneNumber: freezed == quickLoginUserPhoneNumber
+          ? _value.quickLoginUserPhoneNumber
+          : quickLoginUserPhoneNumber // ignore: cast_nullable_to_non_nullable
               as String?,
+      isQuickLoginOwner: null == isQuickLoginOwner
+          ? _value.isQuickLoginOwner
+          : isQuickLoginOwner // ignore: cast_nullable_to_non_nullable
+              as bool,
       activeUserId: freezed == activeUserId
           ? _value.activeUserId
           : activeUserId // ignore: cast_nullable_to_non_nullable
@@ -129,7 +142,8 @@ abstract class _$$AuthSettingsImplCopyWith<$Res>
   @override
   @useResult
   $Res call(
-      {String? quickLoginUserId,
+      {String? quickLoginUserPhoneNumber,
+      bool isQuickLoginOwner,
       String? activeUserId,
       String? activeSalonId,
       bool isSwitchUserEnable,
@@ -147,17 +161,22 @@ class __$$AuthSettingsImplCopyWithImpl<$Res>
   @pragma('vm:prefer-inline')
   @override
   $Res call({
-    Object? quickLoginUserId = freezed,
+    Object? quickLoginUserPhoneNumber = freezed,
+    Object? isQuickLoginOwner = null,
     Object? activeUserId = freezed,
     Object? activeSalonId = freezed,
     Object? isSwitchUserEnable = null,
     Object? loggedUserData = null,
   }) {
     return _then(_$AuthSettingsImpl(
-      quickLoginUserId: freezed == quickLoginUserId
-          ? _value.quickLoginUserId
-          : quickLoginUserId // ignore: cast_nullable_to_non_nullable
+      quickLoginUserPhoneNumber: freezed == quickLoginUserPhoneNumber
+          ? _value.quickLoginUserPhoneNumber
+          : quickLoginUserPhoneNumber // ignore: cast_nullable_to_non_nullable
               as String?,
+      isQuickLoginOwner: null == isQuickLoginOwner
+          ? _value.isQuickLoginOwner
+          : isQuickLoginOwner // ignore: cast_nullable_to_non_nullable
+              as bool,
       activeUserId: freezed == activeUserId
           ? _value.activeUserId
           : activeUserId // ignore: cast_nullable_to_non_nullable
@@ -182,7 +201,8 @@ class __$$AuthSettingsImplCopyWithImpl<$Res>
 @JsonSerializable()
 class _$AuthSettingsImpl extends _AuthSettings {
   _$AuthSettingsImpl(
-      {this.quickLoginUserId,
+      {this.quickLoginUserPhoneNumber,
+      this.isQuickLoginOwner = false,
       this.activeUserId,
       this.activeSalonId,
       this.isSwitchUserEnable = false,
@@ -192,9 +212,14 @@ class _$AuthSettingsImpl extends _AuthSettings {
   factory _$AuthSettingsImpl.fromJson(Map<String, dynamic> json) =>
       _$$AuthSettingsImplFromJson(json);
 
-  /// The user who enabled the quick login feature on the device.
+  /// The phone number of the user who enabled the quick login feature.
   @override
-  String? quickLoginUserId;
+  String? quickLoginUserPhoneNumber;
+
+  /// Is the user who enabled the quick login feature is the owner of the salon?
+  @override
+  @JsonKey()
+  bool isQuickLoginOwner;
 
   /// The user who active on the device.
   @override
@@ -218,7 +243,7 @@ class _$AuthSettingsImpl extends _AuthSettings {
 
   @override
   String toString() {
-    return 'AuthSettings(quickLoginUserId: $quickLoginUserId, activeUserId: $activeUserId, activeSalonId: $activeSalonId, isSwitchUserEnable: $isSwitchUserEnable, loggedUserData: $loggedUserData)';
+    return 'AuthSettings(quickLoginUserPhoneNumber: $quickLoginUserPhoneNumber, isQuickLoginOwner: $isQuickLoginOwner, activeUserId: $activeUserId, activeSalonId: $activeSalonId, isSwitchUserEnable: $isSwitchUserEnable, loggedUserData: $loggedUserData)';
   }
 
   @JsonKey(ignore: true)
@@ -237,7 +262,8 @@ class _$AuthSettingsImpl extends _AuthSettings {
 
 abstract class _AuthSettings extends AuthSettings {
   factory _AuthSettings(
-      {String? quickLoginUserId,
+      {String? quickLoginUserPhoneNumber,
+      bool isQuickLoginOwner,
       String? activeUserId,
       String? activeSalonId,
       bool isSwitchUserEnable,
@@ -249,11 +275,18 @@ abstract class _AuthSettings extends AuthSettings {
 
   @override
 
-  /// The user who enabled the quick login feature on the device.
-  String? get quickLoginUserId;
+  /// The phone number of the user who enabled the quick login feature.
+  String? get quickLoginUserPhoneNumber;
 
-  /// The user who enabled the quick login feature on the device.
-  set quickLoginUserId(String? value);
+  /// The phone number of the user who enabled the quick login feature.
+  set quickLoginUserPhoneNumber(String? value);
+  @override
+
+  /// Is the user who enabled the quick login feature is the owner of the salon?
+  bool get isQuickLoginOwner;
+
+  /// Is the user who enabled the quick login feature is the owner of the salon?
+  set isQuickLoginOwner(bool value);
   @override
 
   /// The user who active on the device.

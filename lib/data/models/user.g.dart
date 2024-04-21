@@ -12,7 +12,6 @@ _$UserImpl _$$UserImplFromJson(Map<String, dynamic> json) => _$UserImpl(
       email: json['email'] as String?,
       hasPassword: json['hasPassword'] as bool? ?? false,
       isActivated: json['isActivated'] as bool? ?? true,
-      canQuickLogin: json['canQuickLogin'] as bool? ?? true,
       role: $enumDecodeNullable(_$UserRoleEnumMap, json['role']) ??
           UserRole.specialist,
       birthday: json['birthday'] as String?,
@@ -30,7 +29,6 @@ Map<String, dynamic> _$$UserImplToJson(_$UserImpl instance) =>
       'email': instance.email,
       'hasPassword': instance.hasPassword,
       'isActivated': instance.isActivated,
-      'canQuickLogin': instance.canQuickLogin,
       'role': _$UserRoleEnumMap[instance.role]!,
       'birthday': instance.birthday,
       'phoneNumber': instance.phoneNumber,

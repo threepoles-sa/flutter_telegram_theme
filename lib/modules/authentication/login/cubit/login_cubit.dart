@@ -20,25 +20,25 @@ class LoginCubit extends Cubit<LoginState> {
   })  : _userRepository = userRepository,
         super(const LoginState.empty());
 
-  /// Get user id from server.
-  Future<User?> fetchUserData(BuildContext context) async {
+  /// Check if the user has password.
+  /// return true if the user has password, otherwise return false.
+  Future<Either<String, bool>> checkUserPassword() async {
     startLoginProcess();
     return _userRepository
-        .getUserByPhoneNumber(
+        .isHasPassword(
           phoneNumber: state.phoneNumber,
           userRole: state.userRole,
         )
         .then(
-          (Either<ApiException, User> value) => value.fold(
+          (Either<ApiException, bool> value) => value.fold(
             (ApiException l) {
-              CustomSnackBar.error(
-                context,
-                message: l.message,
-              );
               emit(state.copyWith(loginStatus: RequestStatus.failure));
-              return null;
+              return Left<String, bool>(l.message);
             },
-            (User user) => user,
+            (bool hasPassword) {
+              emit(state.copyWith(loginStatus: RequestStatus.success));
+              return Right<String, bool>(hasPassword);
+            },
           ),
         );
   }

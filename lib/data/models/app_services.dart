@@ -257,7 +257,8 @@ class AppServicesImplementation extends AppServices {
                 (authSettings?.isSwitchUserEnable ?? false),
           ) ??
           AuthSettings(
-            quickLoginUserId: authSettings?.quickLoginUserId,
+            quickLoginUserPhoneNumber: authSettings?.quickLoginUserPhoneNumber,
+            isQuickLoginOwner: authSettings?.isQuickLoginOwner ?? false,
             loggedUserData:
                 authSettings?.loggedUserData ?? <String, UserToken>{},
             isSwitchUserEnable: !isLogoutPermanently &&

@@ -12,6 +12,7 @@ final class AppStrings {
   static const String deviceIdKey = 'device_id';
   static const String percentage = 'percentage';
   static const String salary = 'salary';
+  static const String nullValue = 'null';
 
   /*
   * Assets paths

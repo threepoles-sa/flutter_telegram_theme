@@ -6,6 +6,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
+import 'package:salon_template/data/extensions/string_extension.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/models/app_settings.dart';
 import 'package:salon_template/data/models/app_settings_enumerate.dart';
@@ -50,7 +51,7 @@ class AppSettingsCubit extends Cubit<AppSettingsState> {
             salonSettings: salonSettings,
             authSettings: authSettings ??
                 AuthSettings(
-                  quickLoginUserId: user.id,
+                  quickLoginUserPhoneNumber: user.id,
                   activeUserId: user.id,
                   loggedUserData: <String, UserToken>{
                     // user.id: UserToken(
@@ -120,7 +121,8 @@ class AppSettingsCubit extends Cubit<AppSettingsState> {
     emit(
       state.copyWith(
         authSettings: oldAuthSettings.customCopyWith(
-          quickLoginUserId: state.user.id,
+          quickLoginUserPhoneNumber: state.user.phoneNumber,
+          isQuickLoginOwner: state.user.role.isAdmin,
           removeQuickLoginUserId: !status,
         ),
       ),
@@ -225,7 +227,7 @@ class AppSettingsCubit extends Cubit<AppSettingsState> {
           // If the quick login feature is disabled, then remove the device id, and unregister the device from the server.
           _userRepository
               .updateDeviceId(
-                deviceId: state.authSettings.quickLoginUserId == null
+                deviceId: state.authSettings.quickLoginUserPhoneNumber.isBlank
                     ? null
                     : appServices.deviceId,
               )

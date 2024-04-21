@@ -6,7 +6,6 @@ import 'package:salon_template/constants/app_strings.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/models/auth_settings.dart';
 import 'package:salon_template/data/models/request_status.dart';
-import 'package:salon_template/data/models/user.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/bio_auth.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
@@ -19,7 +18,9 @@ class AuthHelper {
 
   static Future<void> startAuthProcess({
     required BuildContext context,
-    required User user,
+    required String phoneNumber,
+    required bool isUserOwner,
+    required bool isPasswordExist,
 
     /// This function will be called if the user wants to login using the OTP.
     required Future<void> Function() onMoveToOTP,
@@ -35,7 +36,7 @@ class AuthHelper {
     final BiometricAuthHelper biometricAuthHelper = BiometricAuthHelper();
     final StackRouter appRouter = context.router;
 
-    if (user.id == authSettings?.quickLoginUserId) {
+    if (authSettings?.isQuickLoginEnabled(phoneNumber, isUserOwner) ?? false) {
       await CustomBottomSheet.show(
         context,
         height: 350,
@@ -113,7 +114,7 @@ class AuthHelper {
                   Expanded(
                     // Use password button (if the password is exist)
                     // or send verification code button (if the password is not exist)
-                    child: user.hasPassword
+                    child: isPasswordExist
                         ? ElevatedButton(
                             style: kElevatedOutlinedButtonTheme,
                             onPressed: () async {
@@ -158,7 +159,7 @@ class AuthHelper {
           ),
         ),
       );
-    } else if (user.hasPassword) {
+    } else if (isPasswordExist) {
       await openPasswordSheet(
         context: context,
         onMoveToOTP: onMoveToOTP,

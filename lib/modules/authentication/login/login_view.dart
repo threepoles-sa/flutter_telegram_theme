@@ -1,5 +1,6 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:country_picker/country_picker.dart' as country_picker;
+import 'package:dartz/dartz.dart' hide State;
 import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:flag/flag_widget.dart';
 import 'package:flutter/material.dart';
@@ -247,18 +248,27 @@ class _LoginViewState extends State<LoginView> {
                           context.read<LoginCubit>().startLoginProcess();
 
                           // Fetch user info from the server.
-                          final User? userData = await context
+                          bool? isUserHasPassword;
+                          await context
                               .read<LoginCubit>()
-                              .fetchUserData(context);
+                              .checkUserPassword()
+                              .then(
+                                (Either<String, bool> value) => value.fold(
+                                  (String l) =>
+                                      CustomSnackBar.error(context, message: l),
+                                  (bool r) => isUserHasPassword = r,
+                                ),
+                              );
 
-                          if (userData != null) {
+                          if (isUserHasPassword != null) {
                             if (!context.mounted) {
                               return;
                             }
                             await AuthHelper.startAuthProcess(
                               context: context,
-                              // user: userData,
-                              user: userData,
+                              phoneNumber: phoneNumber,
+                              isPasswordExist: isUserHasPassword ?? false,
+                              isUserOwner: state.userRole.isAdmin,
                               authSettings: authSettings,
                               onMoveToOTP: () async {
                                 final String? otpCode = await context

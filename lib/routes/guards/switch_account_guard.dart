@@ -17,10 +17,6 @@ class SwitchAccountGuard extends AutoRouteGuard {
     logger.i('Active user ID: ${authSettings?.activeUserId}');
     logger.i('Active salon ID: ${authSettings?.activeSalonId}');
 
-    logger.i(
-      'is able to redirect to the switch account page. ${(authSettings?.isQuickLoginEnable ?? false) && authSettings?.activeSalonId != null}',
-    );
-
     if (authSettings?.activeUserId == null &&
         authSettings?.activeSalonId != null &&
         (authSettings?.isSwitchUserEnable ?? false)) {
