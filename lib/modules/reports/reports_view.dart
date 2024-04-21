@@ -419,7 +419,7 @@ class _ReportsViewState extends State<ReportsView>
                                                       TitleMeta meta,
                                                     ) =>
                                                         Text(
-                                                      DateTimeUtilities
+                                                      DateTimeUtils
                                                               .getMonthNameFromIndex(
                                                             month:
                                                                 value.round(),
@@ -800,7 +800,7 @@ class _ReportsViewState extends State<ReportsView>
                                                       TitleMeta meta,
                                                     ) =>
                                                         Text(
-                                                      DateTimeUtilities
+                                                      DateTimeUtils
                                                               .getWeekDayNameFromIndex(
                                                             weekDay:
                                                                 value.round(),

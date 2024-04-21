@@ -16,7 +16,7 @@ extension PurchasesInvoiceListX on List<Purchase> {
     for (int index = 0; index < length; index++) {
       final Purchase currentPurchase = this[(length - 1) - index];
       final String currentDay =
-          DateTimeUtilities.formatDate(currentPurchase.boughtAt);
+          DateTimeUtils.formatDate(currentPurchase.boughtAt);
 
       // Insert purchase to their start time
       if (daysGroups.containsKey(currentDay)) {

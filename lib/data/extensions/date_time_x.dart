@@ -50,7 +50,7 @@ extension DateTimeX on DateTime {
     final DateTime firstValue = DateTime(
       2022,
       11,
-      DateTimeUtilities.isLateNight(hour: hour) ? 30 : 29,
+      DateTimeUtils.isLateNight(hour: hour) ? 30 : 29,
       hour,
       minute,
       second,
@@ -58,7 +58,7 @@ extension DateTimeX on DateTime {
     final DateTime secondValue = DateTime(
       2022,
       11,
-      DateTimeUtilities.isLateNight(hour: dateTime.hour) ? 30 : 29,
+      DateTimeUtils.isLateNight(hour: dateTime.hour) ? 30 : 29,
       dateTime.hour,
       dateTime.minute,
       dateTime.second,
@@ -89,7 +89,7 @@ extension DateTimeX on DateTime {
     final DateTime firstValue = DateTime(
       2022,
       11,
-      DateTimeUtilities.isLateNight(hour: hour) ? 30 : 29,
+      DateTimeUtils.isLateNight(hour: hour) ? 30 : 29,
       hour,
       minute,
       second,
@@ -97,7 +97,7 @@ extension DateTimeX on DateTime {
     final DateTime secondValue = DateTime(
       2022,
       11,
-      DateTimeUtilities.isLateNight(hour: dateTime.hour) ? 30 : 29,
+      DateTimeUtils.isLateNight(hour: dateTime.hour) ? 30 : 29,
       dateTime.hour,
       dateTime.minute,
       dateTime.second,
@@ -122,7 +122,7 @@ extension DateTimeX on DateTime {
     final DateTime firstValue = DateTime(
       2022,
       11,
-      DateTimeUtilities.isLateNight(hour: hour) ? 30 : 29,
+      DateTimeUtils.isLateNight(hour: hour) ? 30 : 29,
       hour,
       minute - ignoreMinutes,
       second,
@@ -130,7 +130,7 @@ extension DateTimeX on DateTime {
     final DateTime secondValue = DateTime(
       2022,
       11,
-      DateTimeUtilities.isLateNight(hour: dateTime.hour) ? 30 : 29,
+      DateTimeUtils.isLateNight(hour: dateTime.hour) ? 30 : 29,
       dateTime.hour,
       dateTime.minute,
       dateTime.second,
@@ -165,10 +165,9 @@ extension DateTimeX on DateTime {
   String get toHoursMinutes => DateFormat('HH:mm').format(this);
 
   /// Server date format.
-  /// returns the date in the format of `yyyy-MM-dd HH:mm:ss`.
-  /// For example, if the current [DateTime] is `2022-11-29 12:00:00`, the method will return `2022-11-29 12:00:00`.
-  String get toServerDateTimeFormat =>
-      DateFormat('yyyy-MM-dd HH:mm:ss', kEnLocale.languageCode).format(this);
+  /// It will convert the current [DateTime] to UTC and return it in the format of `yyyy-MM-ddTHH:mm:ss.SSSZ`.
+  /// For example, if the current [DateTime] is `2022-11-29 12:00:00`, the method will return `2022-11-29T09:00:00.000Z`.
+  String get toServerDateTimeFormat => toUtc().toIso8601String();
 
   /// Returns the date in the format of `yyyy-MM-dd`.
   /// For example, if the current [DateTime] is `2022-11-29 12:00:00`, the method will return `2022-11-29`.

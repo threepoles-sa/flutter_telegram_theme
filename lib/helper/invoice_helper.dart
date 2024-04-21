@@ -203,11 +203,11 @@ class InvoiceHelper {
               pw.Row(
                 children: <pw.Widget>[
                   pw.Text(
-                    ' - ${DateTimeUtilities.formatDate(invoiceData.reservation.finishTime)}',
+                    ' - ${DateTimeUtils.formatDate(invoiceData.reservation.finishTime)}',
                     style: textStyle,
                   ),
                   pw.Text(
-                    '${DateTimeUtilities.formatDateToTime(date: invoiceData.reservation.finishTime, onlyAr: true)} ',
+                    '${DateTimeUtils.formatDateToTime(date: invoiceData.reservation.finishTime, onlyAr: true)} ',
                     style: textStyle,
                   ),
                 ],
@@ -908,15 +908,15 @@ class InvoiceHelper {
       case 'specialist_name':
         return invoiceData.user.name;
       case 'finish_date':
-        return DateTimeUtilities.formatDate(invoiceData.reservation.finishTime);
+        return DateTimeUtils.formatDate(invoiceData.reservation.finishTime);
       case 'finish_time':
-        return DateTimeUtilities.formatDateToTime(
+        return DateTimeUtils.formatDateToTime(
           date: invoiceData.reservation.finishTime,
           onlyAr: true,
         );
 
       case 'finish_date_and_time':
-        return DateTimeUtilities.formatDateWithTime(
+        return DateTimeUtils.formatDateWithTime(
           date: invoiceData.reservation.finishTime,
           onlyAr: true,
         );

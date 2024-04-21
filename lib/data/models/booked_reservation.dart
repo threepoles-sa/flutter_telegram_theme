@@ -41,9 +41,9 @@ class BookedReservation extends Equatable {
 
   Map<String, dynamic> toJson() => <String, dynamic>{
         'reservation_id': reservationId,
-        'date': DateTimeUtilities.dateTimeAsIs(date),
-        'start_time': DateTimeUtilities.dateTimeAsIs(startTime),
-        'finish_time': DateTimeUtilities.dateTimeAsIs(finishTime),
+        'date': DateTimeUtils.dateTimeAsIs(date),
+        'start_time': DateTimeUtils.dateTimeAsIs(startTime),
+        'finish_time': DateTimeUtils.dateTimeAsIs(finishTime),
         'specialist_id': specialistId,
       };
 

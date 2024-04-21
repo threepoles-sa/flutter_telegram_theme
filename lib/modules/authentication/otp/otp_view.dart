@@ -262,7 +262,7 @@ class OtpView extends StatelessWidget {
                               ),
                             )
                           : Text(
-                              '${LocaleKeys.resend_otp.tr()} ${DateTimeUtilities.formatIntToTime(
+                              '${LocaleKeys.resend_otp.tr()} ${DateTimeUtils.formatIntToTime(
                                 state.counterSec,
                               )}',
                               style: textTheme.bodyLarge,

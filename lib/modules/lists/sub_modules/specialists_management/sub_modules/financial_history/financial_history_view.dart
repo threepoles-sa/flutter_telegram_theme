@@ -398,7 +398,7 @@ class FinancialHistoryView extends StatelessWidget {
                                                 int index,
                                               ) {
                                                 final String month =
-                                                    DateTimeUtilities
+                                                    DateTimeUtils
                                                         .months[index];
                                                 final bool isCurrentMonth =
                                                     DateTime.now().month ==

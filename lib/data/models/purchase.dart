@@ -3,6 +3,7 @@ import 'package:salon_template/data/models/filter_data.dart';
 import 'package:salon_template/data/models/product.dart';
 import 'package:salon_template/data/models/supplier.dart';
 import 'package:salon_template/global.dart';
+import 'package:salon_template/utilities/date_time_utils.dart';
 
 class Purchase {
   final String? id;
@@ -268,10 +269,12 @@ class Purchase {
       paymentMethod: PaymentMethod.fromString(
         purchaseAttributes['payment_method'] ?? 'cash',
       ),
-      createdAt:
-          DateTime.tryParse(purchaseAttributes['createdAt']) ?? DateTime.now(),
-      boughtAt:
-          DateTime.tryParse(purchaseAttributes['updatedAt']) ?? DateTime.now(),
+      createdAt: DateTimeUtils.fromServerDateTimeFormat(
+        purchaseAttributes['createdAt'],
+      ),
+      boughtAt: DateTimeUtils.fromServerDateTimeFormat(
+        purchaseAttributes['updatedAt'],
+      ),
       causeCancel: purchaseAttributes['cause_cancel'],
       category: purchaseAttributes['category'],
       status: ElementStatus.fromString(purchaseAttributes['status']),

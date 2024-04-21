@@ -123,10 +123,10 @@ class PlacePickerView extends StatelessWidget {
                 );
                 openPeriods.add(
                   Period(
-                    from: DateTimeUtilities.parseGoogleMapsPeriod(
+                    from: DateTimeUtils.parseGoogleMapsPeriod(
                       element.open?.time ?? '0600',
                     ),
-                    to: DateTimeUtilities.parseGoogleMapsPeriod(
+                    to: DateTimeUtils.parseGoogleMapsPeriod(
                       element.close?.time ?? '0600',
                     ),
                   ),

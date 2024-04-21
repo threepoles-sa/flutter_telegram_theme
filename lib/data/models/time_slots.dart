@@ -59,7 +59,7 @@ class TimeSlots {
      *  */
 
     while (closeTime.getDifferenceInMinutes(startTime) > interval) {
-      result.add(DateTimeUtilities.formatDateToHoursMinutes(startTime));
+      result.add(DateTimeUtils.formatDateToHoursMinutes(startTime));
       startTime = startTime.add(Duration(minutes: interval));
       finishTime = finishTime!.add(Duration(minutes: interval));
     }
@@ -93,7 +93,7 @@ class TimeSlots {
          * case 1 : starting and finishing before reservation
          * */
         if (isFinishBeforeStart) {
-          result.add(DateTimeUtilities.formatDateToHoursMinutes(startTime));
+          result.add(DateTimeUtils.formatDateToHoursMinutes(startTime));
           startTime = startTime.add(Duration(minutes: interval));
           finishTime = finishTime!.add(Duration(minutes: interval));
           return true;
@@ -112,7 +112,7 @@ class TimeSlots {
                   ignoreMinutes: ignoreMinutes,
                 )) {
           result.add(
-            DateTimeUtilities.formatDateToHoursMinutes(
+            DateTimeUtils.formatDateToHoursMinutes(
               reservation.finishTime!,
             ),
           );

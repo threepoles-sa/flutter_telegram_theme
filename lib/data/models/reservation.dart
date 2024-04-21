@@ -8,6 +8,7 @@ import 'package:salon_template/data/models/referenceable_order_item.dart';
 import 'package:salon_template/data/models/service.dart';
 import 'package:salon_template/data/models/services_package.dart';
 import 'package:salon_template/utilities/app_functions.dart';
+import 'package:salon_template/utilities/date_time_utils.dart';
 
 class Reservation extends Equatable {
   /// Unique id of the reservation in the database.
@@ -273,8 +274,12 @@ class Reservation extends Equatable {
             reservationAttributes['tax']?.toString() ?? '0.0',
           ) ??
           0.0,
-      startTime: DateTime.parse(reservationAttributes['start_time']),
-      finishTime: DateTime.parse(reservationAttributes['end_time']),
+      startTime: DateTimeUtils.fromServerDateTimeFormat(
+        reservationAttributes['start_time'],
+      ),
+      finishTime: DateTimeUtils.fromServerDateTimeFormat(
+        reservationAttributes['end_time'],
+      ),
       // services: List<Service>.from(
       //   reservationAttributes['services'] ?? const Iterable<String>.empty(),
       // ),
@@ -291,7 +296,9 @@ class Reservation extends Equatable {
             const Iterable<ReferenceableOrderItem>.empty(),
       ),
 
-      timeCreated: DateTime.parse(reservationAttributes['createdAt']),
+      timeCreated: DateTimeUtils.fromServerDateTimeFormat(
+        reservationAttributes['createdAt'],
+      ),
       paymentMethod: PaymentMethod.fromString(
         reservationAttributes['payment_method']?.toString() ?? 'cash',
       ),

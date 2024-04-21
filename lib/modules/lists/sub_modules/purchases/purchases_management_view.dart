@@ -567,7 +567,7 @@ class PurchasesManagementView extends StatelessWidget {
                                                       int index,
                                                     ) {
                                                       final String month =
-                                                          DateTimeUtilities
+                                                          DateTimeUtils
                                                               .months[index];
                                                       final bool
                                                           isCurrentMonth =

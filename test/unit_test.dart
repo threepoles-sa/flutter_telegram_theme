@@ -4,7 +4,49 @@
 // writing unit tests, visit
 // https://flutter.dev/docs/cookbook/testing/unit/introduction
 
+import 'package:flutter_test/flutter_test.dart';
+import 'package:salon_template/data/extensions/date_time_x.dart';
+import 'package:salon_template/utilities/date_time_utils.dart';
 
 void main() {
+  group('DateTime Extensions', () {
+    test('toServerDateTimeFormat should return UTC date in ISO 8601 format',
+        () {
+      final DateTime dateTime = DateTime(2022, 12, 31, 13, 45, 30);
+      const String expectedOutput = '2022-12-31T10:45:30.000Z';
 
+      final String result = dateTime.toServerDateTimeFormat;
+
+      expect(result, expectedOutput);
+    });
+
+    test('toServerDateTimeFormat should handle leap year', () {
+      final DateTime dateTime = DateTime(2024, 2, 29, 13, 45, 30);
+      const String expectedOutput = '2024-02-29T10:45:30.000Z';
+
+      final String result = dateTime.toServerDateTimeFormat;
+
+      expect(result, expectedOutput);
+    });
+
+    test('toServerDateTimeFormat should handle time at midnight', () {
+      final DateTime dateTime = DateTime(2022, 12, 31, 0, 0, 0);
+      const String expectedOutput = '2022-12-30T21:00:00.000Z';
+
+      final String result = dateTime.toServerDateTimeFormat;
+
+      expect(result, expectedOutput);
+    });
+
+    // Parsing date time from server
+    test('fromServerDateTimeFormat should return UTC date in ISO 8601 format',
+        () {
+      const String dateTimeString = '2022-12-31T10:45:30.000Z';
+      final DateTime expectedOutput = DateTime(2022, 12, 31, 13, 45, 30);
+
+      final DateTime result = DateTimeUtils.fromServerDateTimeFormat(dateTimeString);
+
+      expect(result, expectedOutput);
+    });
+  });
 }

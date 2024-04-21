@@ -25,8 +25,8 @@ class ReservationPeriod extends Equatable {
       ReservationPeriod.fromMapLocal(data);
 
   Map<String, DateTime> toMap() => <String, DateTime>{
-        'from': DateTimeUtilities.dateTimeAsIs(from),
-        'to': DateTimeUtilities.dateTimeAsIs(to),
+        'from': DateTimeUtils.dateTimeAsIs(from),
+        'to': DateTimeUtils.dateTimeAsIs(to),
       };
 
   /// Converts DateTime to strings

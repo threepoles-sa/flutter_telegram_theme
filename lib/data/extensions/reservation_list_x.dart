@@ -17,7 +17,7 @@ extension ReservationListX on List<Reservation> {
     for (int index = 0; index < length; index++) {
       final Reservation currentReservation = this[(length - 1) - index];
       final String currentDay =
-          DateTimeUtilities.formatDate(currentReservation.startTime);
+          DateTimeUtils.formatDate(currentReservation.startTime);
 
       // Insert reservation to their start time
       if (daysGroups.containsKey(currentDay)) {

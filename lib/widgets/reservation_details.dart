@@ -42,12 +42,12 @@ class ReservationDetails extends StatelessWidget {
           ),
           verticalSpace,
           Text(
-            '${LocaleKeys.start_date.tr()}: ${DateTimeUtilities.formatDate(reservation.startTime)}',
+            '${LocaleKeys.start_date.tr()}: ${DateTimeUtils.formatDate(reservation.startTime)}',
             style: textBodyStyle,
           ),
           verticalSpace,
           Text(
-            '${LocaleKeys.start_time.tr()}: ${DateTimeUtilities.formatDateToTime(
+            '${LocaleKeys.start_time.tr()}: ${DateTimeUtils.formatDateToTime(
               date: reservation.startTime,
             )}',
             style: textBodyStyle,

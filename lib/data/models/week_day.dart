@@ -64,12 +64,12 @@ class WeekDay extends Equatable {
     required List<dynamic> periods,
   }) =>
       WeekDay(
-        index: DateTimeUtilities.weekDays.indexOf(dayName),
+        index: DateTimeUtils.weekDays.indexOf(dayName),
         name: dayName,
         isOpen: true,
         periods: periods
             .map(
-              (e) => DateTimeUtilities.getPeriodFromString(e.toString()),
+              (e) => DateTimeUtils.getPeriodFromString(e.toString()),
             )
             .toList(),
       );

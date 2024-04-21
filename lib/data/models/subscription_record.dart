@@ -1,4 +1,5 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:salon_template/utilities/date_time_utils.dart';
 
 part 'freezed/subscription_record.freezed.dart';
 
@@ -25,8 +26,10 @@ class SubscriptionRecord with _$SubscriptionRecord {
   factory SubscriptionRecord.fromResponse(Map<String, dynamic> response) =>
       SubscriptionRecord(
         id: response['id'].toString(),
-        startDate: DateTime.tryParse(response['start_date']) ?? DateTime.now(),
-        endDate: DateTime.tryParse(response['end_date']) ?? DateTime.now(),
+        startDate:
+            DateTimeUtils.fromServerDateTimeFormat(response['start_date']),
+        endDate:
+            DateTimeUtils.fromServerDateTimeFormat(response['end_date']),
         isActive: (response['status'] ?? 'active') == 'active',
         subscriptionType: response['subscription_type'],
         duration: response['subscription_duration'],

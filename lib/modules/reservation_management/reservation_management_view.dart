@@ -911,7 +911,7 @@ class _ReservationManagementViewState extends State<ReservationManagementView> {
                                                 int index,
                                               ) {
                                                 final String month =
-                                                    DateTimeUtilities
+                                                    DateTimeUtils
                                                         .months[index];
                                                 final bool isCurrentMonth =
                                                     DateTime.now().month ==

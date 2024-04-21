@@ -8,8 +8,8 @@ import 'package:salon_template/data/models/user_preferences.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 
 /// Class for handling date and time related operations
-final class DateTimeUtilities {
-  DateTimeUtilities._();
+final class DateTimeUtils {
+  DateTimeUtils._();
 
   static const UserPreferences userPreferences = UserPreferences();
   static DateFormat timeFormat = DateFormat(userPreferences.timeFormat);
@@ -212,6 +212,14 @@ final class DateTimeUtilities {
             ? arMonths.values.toList()[monthIndex]
             : enMonths.values.toList()[monthIndex];
   }
+
+  /// Parsing date time from server.
+  /// It converts the given date time string to a [DateTime] object, then converts it to local time.
+  ///
+  /// - [dateTimeString] the date time string to parse
+  ///
+  static DateTime fromServerDateTimeFormat(String dateTimeString) =>
+      DateTime.tryParse(dateTimeString)?.toLocal() ?? DateTime.now().toLocal();
 
   static final Map<String, String> arMonths = <String, String>{
     'January': 'يناير',
