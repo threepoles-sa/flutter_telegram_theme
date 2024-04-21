@@ -291,7 +291,9 @@ class ApiBaseHelper {
       return response;
     } on DioException catch (error, stackTrace) {
       logger.e(
-        'Endpoint: $endpoint\nData: $data\nError: $error',
+        'Endpoint: $endpoint\nData: $data\n',
+        error: error,
+        stackTrace: stackTrace,
       );
 
       // If the error is a unauthorized exception, try to refresh the token.
@@ -514,7 +516,10 @@ class ApiBaseHelper {
   /// Get the error message from the response.
   /// - [dioException] is the DioException that was thrown.
   String getErrorMessage(DioException dioException) =>
-      dioException.response?.data['message'].toString() ?? _defaultErrorMessage;
+      dioException.response?.data is String?
+          ? dioException.response?.data
+          : dioException.response?.data?['message']?.toString() ??
+              _defaultErrorMessage;
 
   /// Close the Dio client
   void close() {

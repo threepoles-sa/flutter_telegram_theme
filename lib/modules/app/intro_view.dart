@@ -106,10 +106,26 @@ class _IntroViewState extends State<IntroView> {
             final Either<ApiException, String> refreshedToken =
                 await userRepository.refreshToken();
             refreshedToken.fold(
-              (ApiException l) {
+              (ApiException l) async {
                 logger.e(
                   'Error occurred while refreshing the token: ${l.message}',
                 );
+
+                // Close old token
+                // Updating auth settings
+                if (authSettings != null) {
+                  authSettings
+                          ?.loggedUserData[authSettings?.activeUserId ?? ''] =
+                      activeToken.copyWith(
+                    isAbleToRefresh: false,
+                    lastUpdated: DateTime.now(),
+                  );
+
+                  authSettings =
+                      authSettings?.copyWith(isSwitchUserEnable: false);
+                  await authCache
+                      .putAuthSettings(authSettings ?? AuthSettings());
+                }
               },
               (String r) async {
                 logger.i('Token refreshed successfully: $r');

@@ -512,8 +512,12 @@ class UserRepository extends AbstractRepository {
       }
     } on ApiException catch (error) {
       return Left<ApiException, User>(error);
-    } catch (error) {
-      logger.e('Error: $error');
+    } catch (error, stackTrace) {
+      logger.e(
+        'Error on getUserByPhoneNumber',
+        error: error,
+        stackTrace: stackTrace,
+      );
       return Left<ApiException, User>(
         UnknownException(message: error.toString(), url: _usersEndpoint),
       );
