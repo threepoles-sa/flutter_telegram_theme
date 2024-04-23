@@ -188,19 +188,14 @@ class SetupSalonView extends StatelessWidget {
                         children: <Widget>[
                           // Specialists management
                           getRowItem(
-                            onTap: () async => appRouter
-                                .push<bool?>(
-                                  SpecialistsManagementRoute(isSetup: true),
-                                )
-                                .then(
-                                  (bool? value) => value != null && value
-                                      ? context
-                                          .read<SetupSalonCubit>()
-                                          .changeSpecialistDone(
-                                            value,
-                                          )
-                                      : null,
-                                ),
+                            onTap: () async => appRouter.push(
+                              SpecialistsManagementRoute(
+                                isSetup: true,
+                                onSpecialistAdded: () => context
+                                    .read<SetupSalonCubit>()
+                                    .changeSpecialistDone(true),
+                              ),
+                            ),
                             title: LocaleKeys.specialists.tr(),
                             textStyle: titleStyle,
                             isDone: state.isSpecialistDone,
