@@ -599,7 +599,7 @@ class RegisterView extends StatelessWidget {
                               ),
                             ),
 
-                            // Open file from url
+                            // Open file
                             suffixWidget: Padding(
                               padding: const EdgeInsetsDirectional.only(end: 6),
                               child: commercialRegister != null

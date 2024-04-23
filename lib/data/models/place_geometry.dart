@@ -49,8 +49,6 @@ class PlaceGeometry with _$PlaceGeometry {
   factory PlaceGeometry.fromString(String placeGeometry) {
     final List<String> placeGeometryList = placeGeometry.split(',');
     if (placeGeometryList.length != 6) {
-      logger.e('PlaceGeometry.fromString: placeGeometryList.length != 6\n'
-          'placeGeometry: $placeGeometry');
       return PlaceGeometry(
         geohash: '',
         latitude: 0.0,

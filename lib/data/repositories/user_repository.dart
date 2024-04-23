@@ -324,12 +324,19 @@ class UserRepository extends AbstractRepository {
           .then(
         (Response<Map<String, dynamic>> response) async {
           logger.i('Response: ${response.data}');
-          final User newUser =
+          User newUser =
               User.fromResponse(response.data?['data'] ?? <String, dynamic>{});
 
           // Change upgrade user role if the created user is a supervisor.
           if (user.role.isSupervisor) {
-            await changeRole(userId: newUser.id ?? '', isUpgrade: true);
+            await changeRole(userId: newUser.id ?? '', isUpgrade: true)
+                .then((Either<ApiException, void> value) {
+              value.fold(
+                (ApiException l) =>
+                    logger.e('Error on changing user role ${l.message}'),
+                (r) => newUser = newUser.copyWith(role: UserRole.supervisor),
+              );
+            });
           }
 
           return response.isSuccessful
