@@ -34,37 +34,37 @@ class OpeningHoursCubit extends Cubit<OpeningHoursState> {
                 : <WeekDay>[
                     const WeekDay(
                       index: 0,
-                      name: 'sunday',
+                      name: LocaleKeys.sunday,
                       periods: <Period>[],
                     ),
                     const WeekDay(
                       index: 1,
-                      name: 'monday',
+                      name: LocaleKeys.monday,
                       periods: <Period>[],
                     ),
                     const WeekDay(
                       index: 2,
-                      name: 'tuesday',
+                      name: LocaleKeys.thursday,
                       periods: <Period>[],
                     ),
                     const WeekDay(
                       index: 3,
-                      name: 'wednesday',
+                      name: LocaleKeys.wednesday,
                       periods: <Period>[],
                     ),
                     const WeekDay(
                       index: 4,
-                      name: 'thursday',
+                      name: LocaleKeys.tuesday,
                       periods: <Period>[],
                     ),
                     const WeekDay(
                       index: 5,
-                      name: 'friday',
+                      name: LocaleKeys.friday,
                       periods: <Period>[],
                     ),
                     const WeekDay(
                       index: 6,
-                      name: 'saturday',
+                      name: LocaleKeys.saturday,
                       periods: <Period>[],
                     ),
                   ],

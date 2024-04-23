@@ -35,40 +35,40 @@ class PlacePickerView extends StatelessWidget {
     final String currentLanguageCode = context.languageCode;
     final bool isCurrentLocaleAr = currentLanguageCode == 'ar';
     List<WeekDay> pickedWeekDays = <WeekDay>[
-      WeekDay(
+      const WeekDay(
         index: 0,
-        name: LocaleKeys.sunday.tr(),
-        periods: const <Period>[],
+        name: LocaleKeys.sunday,
+        periods: <Period>[],
       ),
-      WeekDay(
+      const WeekDay(
         index: 1,
-        name: LocaleKeys.monday.tr(),
-        periods: const <Period>[],
+        name: LocaleKeys.monday,
+        periods: <Period>[],
       ),
-      WeekDay(
+      const WeekDay(
         index: 2,
-        name: LocaleKeys.thursday.tr(),
-        periods: const <Period>[],
+        name: LocaleKeys.thursday,
+        periods: <Period>[],
       ),
-      WeekDay(
+      const WeekDay(
         index: 3,
-        name: LocaleKeys.wednesday.tr(),
-        periods: const <Period>[],
+        name: LocaleKeys.wednesday,
+        periods: <Period>[],
       ),
-      WeekDay(
+      const WeekDay(
         index: 4,
-        name: LocaleKeys.tuesday.tr(),
-        periods: const <Period>[],
+        name: LocaleKeys.tuesday,
+        periods: <Period>[],
       ),
-      WeekDay(
+      const WeekDay(
         index: 5,
-        name: LocaleKeys.friday.tr(),
-        periods: const <Period>[],
+        name: LocaleKeys.friday,
+        periods: <Period>[],
       ),
-      WeekDay(
+      const WeekDay(
         index: 6,
-        name: LocaleKeys.saturday.tr(),
-        periods: const <Period>[],
+        name: LocaleKeys.saturday,
+        periods: <Period>[],
       ),
     ];
     PickResult? pickedResult;
