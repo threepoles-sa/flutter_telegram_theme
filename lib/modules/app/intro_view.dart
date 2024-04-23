@@ -266,12 +266,11 @@ class _IntroViewState extends State<IntroView> {
         );
 
         // Register the setup helper if the user is a salon owner, and the setup is not completed.
-        if ((appServices.isFunctionAccessible()) &&
+        if ((salon?.status.isActive ?? false) &&
             (appServices.user?.role.isAdmin ?? false) &&
             (((salon?.specialists.length ?? 1) <= 1) ||
                 (salon?.weekDays.isEmpty ?? true) ||
                 (salon?.services.isEmpty ?? true))) {
-          logger.i('Registering SetupSalonHelper...');
           GetIt.I.registerSingleton<SetupSalonHelper>(
             SetupSalonHelperImpl(),
           );
