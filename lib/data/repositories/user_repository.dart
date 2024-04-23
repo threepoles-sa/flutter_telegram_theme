@@ -18,7 +18,6 @@ import 'package:salon_template/global.dart';
 
 class UserRepository extends AbstractRepository {
   final String _usersEndpoint = Endpoints.users;
-  final String _findUserEndpoint = Endpoints.findUser;
   final String _contractEndpoint = Endpoints.contract;
   final String _incentiveEndpoint = Endpoints.incentive;
   final String _registerDeviceEndpoint = Endpoints.registerDevice;

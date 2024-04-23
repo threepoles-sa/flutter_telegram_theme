@@ -1053,9 +1053,9 @@ class NewReservationView extends StatelessWidget {
                                       status: state.isDone
                                           ? ElementStatus.completed
                                           : ElementStatus.active,
-                                      // services: state.selectedServices,
-                                      // servicesPackage:
-                                      //     state.selectedServicesPackages,
+                                      services: state.selectedServices,
+                                      servicesPackage:
+                                          state.selectedServicesPackages,
                                     )
                                   : Reservation(
                                       id: '0',

@@ -62,8 +62,8 @@ class ReservationDetailsView extends StatelessWidget {
     final User currentUser = appServices.user ?? kNullUser;
     final ReservationRepository reservationRepository = ReservationRepository(
       apiBaseHelper: GetIt.I<ApiBaseHelper>(),
-      userId: appServices.user?.id ?? '',
       salonId: appServices.salon?.id ?? '',
+      userId: currentUser.id,
     );
 
     bool isFunctionActionAccessible() => appServices.isFunctionAccessible(

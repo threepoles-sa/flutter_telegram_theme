@@ -133,6 +133,7 @@ class ServicesRepository extends AbstractRepository {
   /// - [includesDeleted] is the flag to get all services includes deleted services.
   Future<Either<ApiException, List<Service>>> getAllServices({
     bool includesDeleted = false,
+    bool onlyActive = false,
   }) async {
     try {
       final List<Service> services = <Service>[];
@@ -158,6 +159,11 @@ class ServicesRepository extends AbstractRepository {
       // Sort the services based on the order count or the order.
       services.customSort(GetIt.I<AppServices>().userPreferences);
 
+      // Remove the inactive services.
+      if (onlyActive) {
+        services.removeWhere((Service element) => !element.isActive);
+      }
+
       return Right<ApiException, List<Service>>(services);
     } on ApiException catch (error) {
       return Left<ApiException, List<Service>>(error);
@@ -173,6 +179,7 @@ class ServicesRepository extends AbstractRepository {
   /// - [includesDeleted] is the flag to get all services packages includes deleted services packages.
   Future<Either<ApiException, List<ServicesPackage>>> getAllServicesPackages({
     bool includesDeleted = false,
+    bool onlyActive = false,
   }) async {
     try {
       final List<ServicesPackage> services = <ServicesPackage>[];
@@ -198,11 +205,25 @@ class ServicesRepository extends AbstractRepository {
       // Sort the services packages based on the order count or the order.
       services.customSort(GetIt.I<AppServices>().userPreferences);
 
+      // Remove the inactive services packages.
+      if (onlyActive) {
+        services.removeWhere((ServicesPackage element) => !element.isActive);
+      }
+
       return Right<ApiException, List<ServicesPackage>>(services);
-    } on ApiException catch (error) {
+    } on ApiException catch (error, stackTrace) {
+      logger.e(
+        'Error while getting services packages',
+        error: error,
+        stackTrace: stackTrace,
+      );
       return Left<ApiException, List<ServicesPackage>>(error);
-    } catch (error) {
-      logger.e('error: $error');
+    } catch (error, stackTrace) {
+      logger.e(
+        'Error while getting services packages',
+        error: error,
+        stackTrace: stackTrace,
+      );
       return Left<ApiException, List<ServicesPackage>>(
         UnknownException(
           message: error.toString(),
@@ -250,9 +271,19 @@ class ServicesRepository extends AbstractRepository {
           ),
         );
       }
-    } on ApiException catch (error) {
+    } on ApiException catch (error, stackTrace) {
+      logger.e(
+        'Error while updating service',
+        error: error,
+        stackTrace: stackTrace,
+      );
       return Left<ApiException, Service>(error);
-    } catch (error) {
+    } catch (error, stackTrace) {
+      logger.e(
+        'Error while updating service',
+        error: error,
+        stackTrace: stackTrace,
+      );
       return Left<ApiException, Service>(
         UnknownException(
           message: error.toString(),
@@ -332,9 +363,19 @@ class ServicesRepository extends AbstractRepository {
           ),
         );
       }
-    } on ApiException catch (error) {
+    } on ApiException catch (error, stackTrace) {
+      logger.e(
+        'Error while updating services package',
+        error: error,
+        stackTrace: stackTrace,
+      );
       return Left<ApiException, ServicesPackage>(error);
-    } catch (error) {
+    } catch (error, stackTrace) {
+      logger.e(
+        'Error while updating services package',
+        error: error,
+        stackTrace: stackTrace,
+      );
       return Left<ApiException, ServicesPackage>(
         UnknownException(
           message: error.toString(),
@@ -368,9 +409,19 @@ class ServicesRepository extends AbstractRepository {
           ),
         );
       }
-    } on ApiException catch (error) {
+    } on ApiException catch (error, stackTrace) {
+      logger.e(
+        'Error while deleting service',
+        error: error,
+        stackTrace: stackTrace,
+      );
       return Left<ApiException, void>(error);
-    } catch (error) {
+    } catch (error, stackTrace) {
+      logger.e(
+        'Error while deleting service',
+        error: error,
+        stackTrace: stackTrace,
+      );
       return Left<ApiException, void>(
         UnknownException(
           message: error.toString(),
@@ -439,9 +490,19 @@ class ServicesRepository extends AbstractRepository {
         }
       }
       return Right<ApiException, List<ServiceType>>(serviceTypes);
-    } on ApiException catch (error) {
+    } on ApiException catch (error, stackTrace) {
+      logger.e(
+        'Error while getting service types',
+        error: error,
+        stackTrace: stackTrace,
+      );
       return Left<ApiException, List<ServiceType>>(error);
-    } catch (error) {
+    } catch (error, stackTrace) {
+      logger.e(
+        'Error while getting service types',
+        error: error,
+        stackTrace: stackTrace,
+      );
       return Left<ApiException, List<ServiceType>>(
         UnknownException(
           message: error.toString(),
@@ -482,9 +543,19 @@ class ServicesRepository extends AbstractRepository {
           ),
         );
       }
-    } on ApiException catch (error) {
+    } on ApiException catch (error, stackTrace) {
+      logger.e(
+        'Error while adding services to package',
+        error: error,
+        stackTrace: stackTrace,
+      );
       return Left<ApiException, void>(error);
-    } catch (error) {
+    } catch (error, stackTrace) {
+      logger.e(
+        'Error while adding services to package',
+        error: error,
+        stackTrace: stackTrace,
+      );
       return Left<ApiException, void>(
         UnknownException(
           message: error.toString(),
@@ -525,9 +596,19 @@ class ServicesRepository extends AbstractRepository {
           ),
         );
       }
-    } on ApiException catch (error) {
+    } on ApiException catch (error, stackTrace) {
+      logger.e(
+        'Error while removing services from package',
+        error: error,
+        stackTrace: stackTrace,
+      );
       return Left<ApiException, void>(error);
-    } catch (error) {
+    } catch (error, stackTrace) {
+      logger.e(
+        'Error while removing services from package',
+        error: error,
+        stackTrace: stackTrace,
+      );
       return Left<ApiException, void>(
         UnknownException(
           message: error.toString(),

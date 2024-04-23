@@ -173,4 +173,9 @@ extension DateTimeX on DateTime {
   /// For example, if the current [DateTime] is `2022-11-29 12:00:00`, the method will return `2022-11-29`.
   String get toServerDateOnlyFormat =>
       DateFormat('yyyy-MM-dd', kEnLocale.languageCode).format(this);
+
+  /// Returns the date in the format of `yyyy-MM-dd HH:mm:ss`.
+  /// For example, if the current [DateTime] is `2022-11-29 12:00:00`, the method will return `2022-11-29 12:00:00`.
+  String get toServerDateTimeOnlyFormat =>
+      DateFormat('yyyy-MM-dd HH:mm:ss', kEnLocale.languageCode).format(this);
 }

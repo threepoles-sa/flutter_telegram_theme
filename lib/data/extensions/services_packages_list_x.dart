@@ -68,7 +68,7 @@ extension ServicesPackagesX on List<ServicesPackage> {
       where(
         (ServicesPackage service) => orderItems.any(
           (ReferenceableOrderItem orderItem) =>
-              orderItem.type.isServicePackage && orderItem.id == service.id,
+              orderItem.type.isServicePackage && orderItem.serviceId == service.id,
         ),
       ).toList();
 }

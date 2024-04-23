@@ -74,13 +74,13 @@ class NewReservationCubit extends Cubit<NewReservationState> {
 
     // Retrieve all the services, packages and specialists
     await Future.wait(<Future<void>>[
-      _servicesRepository.getAllServices().then(
+      _servicesRepository.getAllServices(onlyActive: true).then(
             (Either<ApiException, List<Service>> value) => value.fold(
               (ApiException l) => logger.e('Get services error: ${l.message}'),
               (List<Service> r) => services.addAll(r),
             ),
           ),
-      _servicesRepository.getAllServicesPackages().then(
+      _servicesRepository.getAllServicesPackages(onlyActive: true).then(
             (Either<ApiException, List<ServicesPackage>> value) => value.fold(
               (ApiException l) =>
                   logger.e('Get services packages error: ${l.message}'),
@@ -265,7 +265,12 @@ class NewReservationCubit extends Cubit<NewReservationState> {
                 await _createLocalNotification(r);
                 emit(state.copyWith(requestStatus: RequestStatus.success));
 
-                return Right<String, Reservation>(r);
+                return Right<String, Reservation>(
+                  r.copyWith(
+                    services: state.selectedServices,
+                    servicesPackage: state.selectedServicesPackages,
+                  ),
+                );
               },
             ),
           );
@@ -314,7 +319,12 @@ class NewReservationCubit extends Cubit<NewReservationState> {
               }
 
               emit(state.copyWith(requestStatus: RequestStatus.success));
-              return Right<String, Reservation>(reservation);
+              return Right<String, Reservation>(
+                reservation.copyWith(
+                  services: state.selectedServices,
+                  servicesPackage: state.selectedServicesPackages,
+                ),
+              );
             },
           ),
         );
@@ -324,7 +334,7 @@ class NewReservationCubit extends Cubit<NewReservationState> {
   // If the reservation is not active and the reservation is not late
   // then create a notification to remind the user to confirm the reservation.
   Future<void> _createLocalNotification(Reservation reservation) async {
-    if (!reservation.status.isActive && !reservation.isLate()) {
+    if (reservation.status.isActive && !reservation.isLate()) {
       await AppNotificationsServices.showNotification(
         id: reservation.notificationId,
         channelKey: NotificationChannels.reservationChannelKey,

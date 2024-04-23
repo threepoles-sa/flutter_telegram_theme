@@ -911,8 +911,7 @@ class _ReservationManagementViewState extends State<ReservationManagementView> {
                                                 int index,
                                               ) {
                                                 final String month =
-                                                    DateTimeUtils
-                                                        .months[index];
+                                                    DateTimeUtils.months[index];
                                                 final bool isCurrentMonth =
                                                     DateTime.now().month ==
                                                         index + 1;
@@ -1917,7 +1916,7 @@ class _ReservationManagementViewState extends State<ReservationManagementView> {
                                                       reservation.specialistId,
                                                 ) ??
                                                 state.specialists.firstOrNull ??
-                                                const User(name: 'null');
+                                                kNullUser;
                                             final User createdBy = state
                                                     .specialists
                                                     .firstWhereOrNull(
@@ -1926,7 +1925,7 @@ class _ReservationManagementViewState extends State<ReservationManagementView> {
                                                       reservation.createdBy,
                                                 ) ??
                                                 state.specialists.firstOrNull ??
-                                                const User(name: 'null');
+                                                kNullUser;
                                             final List<Service> services =
                                                 reservation.services;
                                             final List<ServicesPackage>

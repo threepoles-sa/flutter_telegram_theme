@@ -92,7 +92,7 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
       } else {
         // Retrieve base data.
         await Future.wait(<Future<void>>[
-          getSpecialists()
+          getUsers()
               .then((List<User>? value) => specialists = value ?? <User>[]),
           getServices()
               .then((List<Service>? value) => services = value ?? <Service>[]),
@@ -133,6 +133,7 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
                         ),
                       ),
                     );
+                    logger.i('Reservation: ${element.orderItems}');
                   }
 
                   final QueryList<Reservation> newQueryList =
@@ -233,11 +234,7 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
   }
 
   /// Retrieve all salon specialists.
-  Future<List<User>?> getSpecialists() async => _userRepository
-      .getUsers(
-        withoutAdmin: true,
-      )
-      .then(
+  Future<List<User>?> getUsers() async => _userRepository.getUsers().then(
         (Either<ApiException, List<User>> value) => value.fold(
           (ApiException error) {
             logger.e('Get specialists error: $error');

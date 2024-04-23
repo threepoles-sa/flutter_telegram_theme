@@ -234,8 +234,9 @@ class ReservationRepository extends AbstractRepository {
                   'total': reservation.actualPrice,
                   'amount': reservation.totalPrice,
                   'payment_method': reservation.paymentMethod.name,
-                  'start_time': reservation.startTime.toServerDateTimeFormat,
-                  'end_time': reservation.finishTime.toServerDateTimeFormat,
+                  'start_time':
+                      reservation.startTime.toServerDateTimeOnlyFormat,
+                  'end_time': reservation.finishTime.toServerDateTimeOnlyFormat,
                   'CardPaymentTotal': reservation.totalPriceCredit,
                   'CashPaymentTotal': reservation.totalPriceCash,
                 }
@@ -245,8 +246,9 @@ class ReservationRepository extends AbstractRepository {
                   'user_id': reservation.specialistId,
                   'customer_id': newClient?.id,
                   'payment_method': reservation.paymentMethod.name,
-                  'start_time': reservation.startTime.toServerDateTimeFormat,
-                  'end_time': reservation.finishTime.toServerDateTimeFormat,
+                  'start_time':
+                      reservation.startTime.toServerDateTimeOnlyFormat,
+                  'end_time': reservation.finishTime.toServerDateTimeOnlyFormat,
                 },
         ),
       )
@@ -351,8 +353,8 @@ class ReservationRepository extends AbstractRepository {
             if (newClientId != null) 'customer_id': newClientId,
             'amount': reservation.totalPrice,
             'payment_method': reservation.paymentMethod.name,
-            'start_time': reservation.startTime.toServerDateTimeFormat,
-            'end_time': reservation.finishTime.toServerDateTimeFormat,
+            'start_time': reservation.startTime.toServerDateTimeOnlyFormat,
+            'end_time': reservation.finishTime.toServerDateTimeOnlyFormat,
             'CardPaymentTotal': reservation.totalPriceCredit,
             'CashPaymentTotal': reservation.totalPriceCash,
           },
@@ -514,13 +516,18 @@ class ReservationRepository extends AbstractRepository {
   /// Returns new instance of the client with the id.
   Future<Either<ApiException, Client>> createClient(Client client) async {
     try {
-      final dynamic response = await apiBaseHelper.post(
-        endpoint: Endpoints.customers,
-        body: FormData.fromMap(<String, dynamic>{
-          'first_name': client.name,
-          'phone_number': client.phoneNumber,
-        }),
-      );
+      final Map<String, dynamic> response = await apiBaseHelper
+          .post(
+            endpoint: Endpoints.customers,
+            body: FormData.fromMap(<String, dynamic>{
+              'first_name': client.name,
+              'phone_number': client.phoneNumber,
+            }),
+          )
+          .then(
+            (Response<Map<String, dynamic>> value) =>
+                value.data ?? <String, dynamic>{},
+          );
 
       if (response['data'] != null) {
         return Right<ApiException, Client>(

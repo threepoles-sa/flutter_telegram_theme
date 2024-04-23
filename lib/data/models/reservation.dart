@@ -242,7 +242,7 @@ class Reservation extends Equatable {
     return Reservation(
       id: map['id'].toString(),
       specialistId: reservationAttributes['user_id'].toString(),
-      createdBy: reservationAttributes['created_by']?.toString() ??
+      createdBy: reservationAttributes['created_by_id']?.toString() ??
           reservationAttributes['user_id']?.toString() ??
           '',
       closingCause: reservationAttributes['closing_cause'] ?? '',

@@ -69,7 +69,7 @@ extension ServicesListX on List<Service> {
       where(
         (Service service) => orderItems.any(
           (ReferenceableOrderItem orderItem) =>
-              orderItem.type.isService && orderItem.id == service.id,
+              orderItem.type.isService && orderItem.serviceId == service.id,
         ),
       ).toList();
 }
