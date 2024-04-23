@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:get_it/get_it.dart';
 import 'package:salon_template/data/extensions/abstract_service_x.dart';
+import 'package:salon_template/data/extensions/list_extension.dart';
 import 'package:salon_template/data/models/abstracts/abstract_repository.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/models/service.dart';
@@ -308,9 +309,8 @@ class ServicesRepository extends AbstractRepository {
   }) async {
     try {
       final Map<String, dynamic> response = await apiBaseHelper
-          .post(
+          .put(
             endpoint: '$packagesEndpoint/$servicesPackageId',
-            queryParameters: <String, dynamic>{'_method': 'PUT'},
             body: FormData.fromMap(<String, dynamic>{
               if (name != null) 'name': name,
               if (price != null) 'price': price,
@@ -326,9 +326,9 @@ class ServicesRepository extends AbstractRepository {
       if (response['data'] != null) {
         // After updating the package, add the new services to the package.
         // If there are new services to be added.
-        if (newServicesIds != null) {
+        if (newServicesIds.isNotBlank) {
           await addServicesToPackage(
-            servicesIds: newServicesIds,
+            servicesIds: newServicesIds ?? <String>[],
             servicesPackageId: servicesPackageId,
           ).then(
             (Either<ApiException, void> value) => value.fold(
@@ -340,9 +340,9 @@ class ServicesRepository extends AbstractRepository {
 
         // After updating the package, remove the services from the package.
         // If there are services to be removed.
-        if (removedServicesIds != null) {
+        if (removedServicesIds.isNotBlank) {
           await removeServicesFromPackage(
-            servicesIds: removedServicesIds,
+            servicesIds: removedServicesIds ?? <String>[],
             servicesPackageId: servicesPackageId,
           ).then(
             (Either<ApiException, void> value) => value.fold(

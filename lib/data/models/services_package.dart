@@ -9,6 +9,12 @@ class ServicesPackage extends AbstractService with EquatableMixin {
   /// The list of [Service]s that this [ServicesPackage] contains.
   final List<Service> services;
 
+  /// Actual price of the [ServicesPackage] is total of all [Service]s prices.
+  final double actualPrice;
+
+  /// Discount amount of the [ServicesPackage] is the difference between [price] and [actualPrice].
+  final double discountAmount;
+
   // final List<String> servicesIds;
 
   ServicesPackage({
@@ -39,6 +45,8 @@ class ServicesPackage extends AbstractService with EquatableMixin {
     /// The order of the [ServicesPackage] in the list of salon's services.
     super.order = -1, // -1 means unordered
     super.imgUrl,
+    this.actualPrice = 0.0,
+    this.discountAmount = 0.0,
   });
 
   ServicesPackage copyWith({
@@ -114,15 +122,15 @@ class ServicesPackage extends AbstractService with EquatableMixin {
   factory ServicesPackage.fromJson(String source) =>
       ServicesPackage.fromMap(jsonDecode(source));
 
-  factory ServicesPackage.fromResponse(
-    Map<String, dynamic> map,
-  ) {
+  factory ServicesPackage.fromResponse(Map<String, dynamic> map) {
     final Map<String, dynamic> attributes = map['attributes'];
 
     return ServicesPackage(
       id: map['id'] ?? '',
       name: attributes['name'] ?? '',
       price: double.tryParse(attributes['price'].toString()) ?? 0.0,
+      actualPrice: double.tryParse(attributes['total_price'].toString()) ?? 0.0,
+      discountAmount: double.tryParse(attributes['Discount_amount'].toString()) ?? 0.0,
       isActive: attributes['status'] == 'active',
       deleted: attributes['deleted_at'] == null,
       orderCount: attributes['order_count'] ?? 0,

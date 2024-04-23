@@ -631,8 +631,7 @@ class _ServicesManagementViewState extends State<ServicesManagementView>
                                                                 return;
                                                               }
                                                               if (!isUserSpecialist) {
-                                                                appRouter.push<
-                                                                    ServicesPackage>(
+                                                                appRouter.push(
                                                                   ServicesPackageEditingRoute(
                                                                     availableServices:
                                                                         state
@@ -707,7 +706,7 @@ class _ServicesManagementViewState extends State<ServicesManagementView>
                         return ElevatedButton(
                           onPressed: () async => isFunctionActionAccessible()
                               ? isServicesTab
-                                  ? appRouter.push<Service?>(
+                                  ? appRouter.push(
                                       ServiceEditingRoute(
                                         onServiceCreated: (Service? service) {
                                           if (service != null) {
@@ -719,8 +718,8 @@ class _ServicesManagementViewState extends State<ServicesManagementView>
                                           }
                                         },
                                       ),
-                                    ).then((Service? value) {})
-                                  : appRouter.push<ServicesPackage?>(
+                                    )
+                                  : appRouter.push(
                                       ServicesPackageEditingRoute(
                                         availableServices:
                                             state.selectedServices,

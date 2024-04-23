@@ -20,6 +20,7 @@ import 'package:salon_template/data/extensions/file_picker_x.dart';
 import 'package:salon_template/data/extensions/form_validator.dart';
 import 'package:salon_template/data/extensions/list_extension.dart';
 import 'package:salon_template/data/extensions/services_list_x.dart';
+import 'package:salon_template/data/extensions/string_extension.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/models/salon.dart';
 import 'package:salon_template/data/models/service.dart';
@@ -268,11 +269,12 @@ class ServicesPackageEditingView extends StatelessWidget {
                                     radius: 40,
                                     backgroundColor: kWhiteColor200,
                                     backgroundImage: serviceImage == null
-                                        ? servicesPackage?.imgUrl != null
+                                        ? servicesPackage?.imgUrl.isNotBlank ??
+                                                false
                                             ? CachedNetworkImageProvider(
                                                 servicesPackage!.imgUrl!,
                                               )
-                                            : null
+                                            : kServicePlaceholder.image
                                         : kIsWeb
                                             ? MemoryImage(
                                                 serviceImage!.bytes!,

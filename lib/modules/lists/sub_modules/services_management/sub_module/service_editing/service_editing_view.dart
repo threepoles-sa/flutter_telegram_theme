@@ -374,14 +374,16 @@ class ServiceEditingView extends StatelessWidget {
                                     message: l,
                                   );
                                 },
-                                (Service r) {
+                                (Service r) async {
                                   onServiceCreated?.call(r);
-                                  context.appRouter.maybePop();
-                                  context.showSuccessSnackBar(
-                                    message: LocaleKeys
-                                        .service_created_successfully
-                                        .tr(),
-                                  );
+                                  await context.appRouter.maybePop();
+                                  if (context.mounted) {
+                                    context.showSuccessSnackBar(
+                                      message: LocaleKeys
+                                          .service_created_successfully
+                                          .tr(),
+                                    );
+                                  }
                                 },
                               );
                             });
@@ -398,14 +400,16 @@ class ServiceEditingView extends StatelessWidget {
                                         message: l,
                                       );
                                     },
-                                    (Service r) {
+                                    (Service r) async {
                                       onServiceUpdated?.call(r);
-                                      context.appRouter.maybePop();
-                                      context.showSuccessSnackBar(
-                                        message: LocaleKeys
-                                            .successfully_confirmed
-                                            .tr(),
-                                      );
+                                      await context.appRouter.maybePop();
+                                      if (context.mounted) {
+                                        context.showSuccessSnackBar(
+                                          message: LocaleKeys
+                                              .successfully_confirmed
+                                              .tr(),
+                                        );
+                                      }
                                     },
                                   ),
                                 );
