@@ -130,7 +130,6 @@ abstract class _$AppRouter extends RootStackRouter {
           key: args.key,
           reservationId: args.reservationId,
           initReservation: args.initReservation,
-          client: args.client,
           onReservationCreated: args.onReservationCreated,
         ),
       );
@@ -716,7 +715,6 @@ class NewReservationRoute extends PageRouteInfo<NewReservationRouteArgs> {
     Key? key,
     String? reservationId,
     Reservation? initReservation,
-    Client? client,
     void Function(Reservation)? onReservationCreated,
     List<PageRouteInfo>? children,
   }) : super(
@@ -725,7 +723,6 @@ class NewReservationRoute extends PageRouteInfo<NewReservationRouteArgs> {
             key: key,
             reservationId: reservationId,
             initReservation: initReservation,
-            client: client,
             onReservationCreated: onReservationCreated,
           ),
           rawPathParams: {'id': reservationId},
@@ -743,7 +740,6 @@ class NewReservationRouteArgs {
     this.key,
     this.reservationId,
     this.initReservation,
-    this.client,
     this.onReservationCreated,
   });
 
@@ -753,13 +749,11 @@ class NewReservationRouteArgs {
 
   final Reservation? initReservation;
 
-  final Client? client;
-
   final void Function(Reservation)? onReservationCreated;
 
   @override
   String toString() {
-    return 'NewReservationRouteArgs{key: $key, reservationId: $reservationId, initReservation: $initReservation, client: $client, onReservationCreated: $onReservationCreated}';
+    return 'NewReservationRouteArgs{key: $key, reservationId: $reservationId, initReservation: $initReservation, onReservationCreated: $onReservationCreated}';
   }
 }
 

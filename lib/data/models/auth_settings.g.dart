@@ -14,7 +14,7 @@ _$AuthSettingsImpl _$$AuthSettingsImplFromJson(Map<String, dynamic> json) =>
       activeSalonId: json['activeSalonId'] as String?,
       isSwitchUserEnable: json['isSwitchUserEnable'] as bool? ?? false,
       loggedUserData: (json['loggedUserData'] as Map<String, dynamic>?)?.map(
-            (String k, e) =>
+            (k, e) =>
                 MapEntry(k, UserToken.fromJson(e as Map<String, dynamic>)),
           ) ??
           const <String, UserToken>{},

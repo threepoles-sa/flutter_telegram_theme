@@ -49,7 +49,6 @@ import 'package:salon_template/widgets/toggle_option.dart';
 class NewReservationView extends StatelessWidget {
   final String? reservationId;
   final Reservation? initReservation;
-  final Client? client;
   final bool isEdit;
 
   /// On reservation created or updated.
@@ -59,7 +58,6 @@ class NewReservationView extends StatelessWidget {
     super.key,
     @PathParam('id') this.reservationId,
     this.initReservation,
-    this.client,
     this.onReservationCreated,
   }) : isEdit = initReservation != null || reservationId != null;
 
@@ -71,11 +69,11 @@ class NewReservationView extends StatelessWidget {
     final StackRouter appRouter = context.appRouter;
     final Size size = context.mediaQuery.size;
     final TextEditingController clientNameController = TextEditingController(
-      text: client?.name,
+      text: initReservation?.client?.name,
     );
     final TextEditingController clientPhoneController = TextEditingController(
       // Without the country code '966'
-      text: client?.phoneNumber?.substring(3),
+      text: initReservation?.client?.phoneNumber?.substring(4),
     );
     final FocusNode clientPhoneFocusNode = FocusNode();
     final AppServices appServices = GetIt.I.get<AppServices>();
@@ -120,7 +118,7 @@ class NewReservationView extends StatelessWidget {
               reservationId: reservationId,
               isDemoMode: isDemoMode,
               reservation: initReservation,
-              client: client,
+              client: initReservation?.client,
               availableServices: isDemoMode ? DummyData.services : <Service>[],
               availableServicesPackages:
                   isDemoMode ? DummyData.servicesPackages : <ServicesPackage>[],

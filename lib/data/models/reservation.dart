@@ -7,6 +7,7 @@ import 'package:salon_template/data/models/filter_data.dart';
 import 'package:salon_template/data/models/referenceable_order_item.dart';
 import 'package:salon_template/data/models/service.dart';
 import 'package:salon_template/data/models/services_package.dart';
+import 'package:salon_template/global.dart';
 import 'package:salon_template/utilities/app_functions.dart';
 import 'package:salon_template/utilities/date_time_utils.dart';
 
@@ -227,18 +228,6 @@ class Reservation extends Equatable {
 
   factory Reservation.fromResponse(Map<String, dynamic> map) {
     final Map<String, dynamic> reservationAttributes = map['attributes'];
-    // final double actualPrice  = double.tryParse(
-    //       reservationAttributes['total']?.toString() ?? '0.0',
-    //     ) ??
-    //     0.0;
-    // final double totalPrice = double.tryParse(
-    //       reservationAttributes['actual_price']?.toString() ?? '0.0',
-    //     ) ??
-    //     0.0;
-    // final double discount = double.tryParse(
-    //       reservationAttributes['discount_amount']?.toString() ?? '0.0',
-    //     ) ??
-    //     0.0;
     return Reservation(
       id: map['id'].toString(),
       specialistId: reservationAttributes['user_id'].toString(),
@@ -303,8 +292,8 @@ class Reservation extends Equatable {
         reservationAttributes['payment_method']?.toString() ?? 'cash',
       ),
       status: ElementStatus.fromString(reservationAttributes['status']),
-      client: reservationAttributes['client'] != null
-          ? Client.fromJson(reservationAttributes['client'])
+      client: reservationAttributes['customer_id'] != null
+          ? Client.fromResponse(reservationAttributes['customer_id'])
           : null,
     );
   }

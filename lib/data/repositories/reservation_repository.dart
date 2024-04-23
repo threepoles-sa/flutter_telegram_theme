@@ -609,7 +609,7 @@ class ReservationRepository extends AbstractRepository {
       );
 
       if (response['data'] != null) {
-        return Right<ApiException, Client>(Client.fromJson(response));
+        return Right<ApiException, Client>(Client.fromResponse(response));
       } else {
         return Left<ApiException, Client>(
           NotFoundException(
