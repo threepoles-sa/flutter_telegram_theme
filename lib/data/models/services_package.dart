@@ -130,7 +130,8 @@ class ServicesPackage extends AbstractService with EquatableMixin {
       name: attributes['name'] ?? '',
       price: double.tryParse(attributes['price'].toString()) ?? 0.0,
       actualPrice: double.tryParse(attributes['total_price'].toString()) ?? 0.0,
-      discountAmount: double.tryParse(attributes['Discount_amount'].toString()) ?? 0.0,
+      discountAmount:
+          double.tryParse(attributes['Discount_amount'].toString()) ?? 0.0,
       isActive: attributes['status'] == 'active',
       deleted: attributes['deleted_at'] == null,
       orderCount: attributes['order_count'] ?? 0,

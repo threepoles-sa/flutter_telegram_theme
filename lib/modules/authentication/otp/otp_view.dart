@@ -69,7 +69,9 @@ class OtpView extends StatelessWidget {
           verificationPurpose: verificationPurpose,
         );
 
-    if (!context.mounted) return;
+    if (!context.mounted) {
+      return;
+    }
     if (isValidated) {
       // Navigate to the home page.
       // context.appRouter.replace(NavigationBarRoute());
@@ -77,13 +79,14 @@ class OtpView extends StatelessWidget {
         case VerificationPurpose.login:
         case VerificationPurpose.register:
         case VerificationPurpose.switchAccount:
-          context.appRouter.replace(NavigationBarRoute());
+          await context.appRouter.replace(NavigationBarRoute());
           break;
         case VerificationPurpose.updatePassword:
-          context.appRouter.replace(NavigationBarRoute());
+          await context.appRouter.replace(NavigationBarRoute());
           break;
         case VerificationPurpose.deleteAccount:
-          context.appRouter.replace(const LoginRoute());
+          await context.appRouter.replace(const LoginRoute());
+
           break;
       }
     } else {

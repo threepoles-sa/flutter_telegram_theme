@@ -16,9 +16,18 @@ import 'package:salon_template/routes/app_router.dart';
 /// The user will be able to setup the specialists, services, and working hours.
 ///
 /// If the setup is not completed will return false, otherwise will return true.
-@RoutePage<bool?>()
+@RoutePage()
 class SetupSalonView extends StatelessWidget {
-  final Function()? onSetupCompleted;
+  /// Callback to be called when the setup is completed.
+  /// The parameters are:
+  /// - [isSpecialistDone]: If the specialists setup is done.
+  /// - [isServicesDone]: If the services setup is done.
+  /// - [isOpeningHoursDone]: If the working hours setup is done.
+  final Function(
+    bool isSpecialistDone,
+    bool isServicesDone,
+    bool isOpeningHoursDone,
+  )? onSetupCompleted;
 
   const SetupSalonView({this.onSetupCompleted, super.key});
 
@@ -203,7 +212,7 @@ class SetupSalonView extends StatelessWidget {
 
                           // Services management
                           getRowItem(
-                            onTap: () async => appRouter.push<bool?>(
+                            onTap: () async => appRouter.push(
                               ServicesManagementRoute(
                                 onServicesChanged: () => context
                                     .read<SetupSalonCubit>()
@@ -217,7 +226,7 @@ class SetupSalonView extends StatelessWidget {
 
                           // Opening hours
                           getRowItem(
-                            onTap: () async => appRouter.push<bool?>(
+                            onTap: () async => appRouter.push(
                               OpeningHoursRoute(
                                 onWeekDaysChanged: (List<WeekDay> weekDays) =>
                                     context

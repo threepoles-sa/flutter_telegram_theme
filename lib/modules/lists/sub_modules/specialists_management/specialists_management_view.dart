@@ -334,32 +334,20 @@ class SpecialistsManagementView extends StatelessWidget {
                                                               : null,
                                                     )
                                                   : null,
-                                              onPress: () => appRouter
-                                                  .push<User?>(
-                                                    SpecialistDetailsRoute(
-                                                      specialist: specialist,
-                                                      onSpecialistUpdated: (
-                                                        User specialist,
-                                                      ) =>
-                                                          context
-                                                              .read<
-                                                                  SpecialistsManagementCubit>()
-                                                              .updateSpecialist(
-                                                                specialist,
-                                                              ),
-                                                    ),
-                                                  )
-                                                  .then(
-                                                    (User? value) => value ==
-                                                            null
-                                                        ? null
-                                                        : context
-                                                            .read<
-                                                                SpecialistsManagementCubit>()
-                                                            .updateSpecialist(
-                                                              value,
-                                                            ),
-                                                  ),
+                                              onPress: () => appRouter.push(
+                                                SpecialistDetailsRoute(
+                                                  specialist: specialist,
+                                                  onSpecialistUpdated: (
+                                                    User specialist,
+                                                  ) =>
+                                                      context
+                                                          .read<
+                                                              SpecialistsManagementCubit>()
+                                                          .updateSpecialist(
+                                                            specialist,
+                                                          ),
+                                                ),
+                                              ),
                                             );
                                           }),
                                         ),

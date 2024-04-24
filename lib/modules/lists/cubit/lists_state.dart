@@ -22,7 +22,6 @@ class ListsState extends Equatable {
   ListsState copyWith({
     Salon? salon,
     User? user,
-    bool? isSalonSetupDone,
     bool? isSpecialistsCompleted,
     bool? isServicesCompleted,
     bool? isWorkingHoursCompleted,

@@ -12,6 +12,7 @@ import 'package:salon_template/data/models/request_status.dart';
 import 'package:salon_template/data/models/user.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
+import 'package:salon_template/global.dart';
 import 'package:salon_template/helper/setup_salon_helper.dart';
 
 part 'specialist_editing_state.dart';
@@ -150,11 +151,20 @@ class SpecialistEditingCubit extends Cubit<SpecialistEditingState> {
         _userRepository
             .updateUser(
               userId: specialist.id ?? '',
-              phoneNumber: specialist.phoneNumber ?? '',
-              email: specialist.email,
-              aveTime: specialist.aveTime,
+              phoneNumber:
+                  state.specialist?.phoneNumber != specialist.phoneNumber
+                      ? specialist.phoneNumber
+                      : null,
+              email: state.specialist?.email != specialist.email
+                  ? specialist.email
+                  : null,
+              aveTime: state.specialist?.aveTime != specialist.aveTime
+                  ? specialist.aveTime
+                  : null,
+              name: specialist.name != state.specialist?.name
+                  ? specialist.name
+                  : null,
               isActive: specialist.isActivated,
-              name: specialist.name,
               userImage: await image?.createMultipartFile(),
             )
             .then(

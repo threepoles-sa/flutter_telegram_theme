@@ -91,7 +91,7 @@ abstract class _$AppRouter extends RootStackRouter {
         routeData: routeData,
         child: NewContractView(
           specialistId: args.specialistId,
-          contractList: args.contractList,
+          latestContract: args.latestContract,
           key: args.key,
           onContractAdded: args.onContractAdded,
         ),
@@ -300,7 +300,11 @@ abstract class _$AppRouter extends RootStackRouter {
         routeData: routeData,
         child: SpecialistDetailsView(
           specialist: args.specialist,
+          userContracts: args.userContracts,
+          userIncentives: args.userIncentives,
           onSpecialistUpdated: args.onSpecialistUpdated,
+          onContractAdded: args.onContractAdded,
+          onIncentiveAdded: args.onIncentiveAdded,
           key: args.key,
         ),
       );
@@ -584,7 +588,7 @@ class NavigationBarRouteArgs {
 class NewContractRoute extends PageRouteInfo<NewContractRouteArgs> {
   NewContractRoute({
     required String specialistId,
-    List<Contract>? contractList,
+    Contract? latestContract,
     Key? key,
     void Function(Contract)? onContractAdded,
     List<PageRouteInfo>? children,
@@ -592,7 +596,7 @@ class NewContractRoute extends PageRouteInfo<NewContractRouteArgs> {
           NewContractRoute.name,
           args: NewContractRouteArgs(
             specialistId: specialistId,
-            contractList: contractList,
+            latestContract: latestContract,
             key: key,
             onContractAdded: onContractAdded,
           ),
@@ -608,14 +612,14 @@ class NewContractRoute extends PageRouteInfo<NewContractRouteArgs> {
 class NewContractRouteArgs {
   const NewContractRouteArgs({
     required this.specialistId,
-    this.contractList,
+    this.latestContract,
     this.key,
     this.onContractAdded,
   });
 
   final String specialistId;
 
-  final List<Contract>? contractList;
+  final Contract? latestContract;
 
   final Key? key;
 
@@ -623,7 +627,7 @@ class NewContractRouteArgs {
 
   @override
   String toString() {
-    return 'NewContractRouteArgs{specialistId: $specialistId, contractList: $contractList, key: $key, onContractAdded: $onContractAdded}';
+    return 'NewContractRouteArgs{specialistId: $specialistId, latestContract: $latestContract, key: $key, onContractAdded: $onContractAdded}';
   }
 }
 
@@ -1353,14 +1357,22 @@ class SetupSalonRouteArgs {
 class SpecialistDetailsRoute extends PageRouteInfo<SpecialistDetailsRouteArgs> {
   SpecialistDetailsRoute({
     required User specialist,
+    List<Contract>? userContracts,
+    List<Incentive>? userIncentives,
     dynamic Function(User)? onSpecialistUpdated,
+    dynamic Function(Contract)? onContractAdded,
+    dynamic Function(Incentive)? onIncentiveAdded,
     Key? key,
     List<PageRouteInfo>? children,
   }) : super(
           SpecialistDetailsRoute.name,
           args: SpecialistDetailsRouteArgs(
             specialist: specialist,
+            userContracts: userContracts,
+            userIncentives: userIncentives,
             onSpecialistUpdated: onSpecialistUpdated,
+            onContractAdded: onContractAdded,
+            onIncentiveAdded: onIncentiveAdded,
             key: key,
           ),
           initialChildren: children,
@@ -1375,19 +1387,31 @@ class SpecialistDetailsRoute extends PageRouteInfo<SpecialistDetailsRouteArgs> {
 class SpecialistDetailsRouteArgs {
   const SpecialistDetailsRouteArgs({
     required this.specialist,
+    this.userContracts,
+    this.userIncentives,
     this.onSpecialistUpdated,
+    this.onContractAdded,
+    this.onIncentiveAdded,
     this.key,
   });
 
   final User specialist;
 
+  final List<Contract>? userContracts;
+
+  final List<Incentive>? userIncentives;
+
   final dynamic Function(User)? onSpecialistUpdated;
+
+  final dynamic Function(Contract)? onContractAdded;
+
+  final dynamic Function(Incentive)? onIncentiveAdded;
 
   final Key? key;
 
   @override
   String toString() {
-    return 'SpecialistDetailsRouteArgs{specialist: $specialist, onSpecialistUpdated: $onSpecialistUpdated, key: $key}';
+    return 'SpecialistDetailsRouteArgs{specialist: $specialist, userContracts: $userContracts, userIncentives: $userIncentives, onSpecialistUpdated: $onSpecialistUpdated, onContractAdded: $onContractAdded, onIncentiveAdded: $onIncentiveAdded, key: $key}';
   }
 }
 

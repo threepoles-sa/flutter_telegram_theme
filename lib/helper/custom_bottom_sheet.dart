@@ -2,8 +2,12 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 
 import 'package:salon_template/constants/app_constants.dart';
+import 'package:salon_template/constants/app_strings.dart';
+import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/widgets/sheet_header.dart';
+import 'package:url_launcher/url_launcher.dart';
+import 'package:url_launcher/url_launcher_string.dart';
 
 /// A custom bottom sheet widget that can be shown as a modal bottom sheet.
 ///
@@ -152,4 +156,77 @@ class CustomBottomSheet {
         routeSettings: settings,
         builder: (BuildContext context) => widget,
       );
+
+  /// Shows subscription bottom sheet.
+  static Future<dynamic> showSubscriptionBottomSheet(
+    BuildContext context, {
+    required Widget widget,
+    bool isDismissible = true,
+    RouteSettings? settings,
+    Color? backgroundColor,
+    bool isScrollControlled = true,
+  }) {
+    final TextTheme textTheme = context.textTheme;
+    return show(
+      context,
+      height: 380,
+      confirmText: LocaleKeys.contact_us.tr(),
+      onConfirm: () {
+        launchUrl(
+          Uri.parse(AppStrings.whatsappContactUrl),
+          mode: LaunchMode.externalApplication,
+        );
+        Navigator.of(context).pop();
+      },
+      widget: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 34.0),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            // Warning image.
+            const Spacer(),
+            const Center(
+              child: Icon(
+                Icons.error_outline,
+                size: 80,
+                color: kOrangeColor,
+              ),
+            ),
+            const Spacer(),
+
+            // Title
+            Text(
+              LocaleKeys.you_are_in_demo_mode.tr(),
+              maxLines: 3,
+              style: textTheme.headlineSmall?.copyWith(
+                color: kBlackColor,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+            kVerticalSpace,
+
+            // Description
+            Text(
+              LocaleKeys.demo_mode_explanation.tr(),
+              maxLines: 3,
+              style: textTheme.bodyLarge?.copyWith(
+                color: kDarkWhiteColor500,
+              ),
+            ),
+
+            // Contact us
+            Text(
+              LocaleKeys.start_real_mode.tr(),
+              maxLines: 3,
+              style: textTheme.bodyLarge?.copyWith(
+                color: kDarkWhiteColor500,
+              ),
+            ),
+            const Spacer(),
+          ],
+        ),
+      ),
+    );
+  }
 }

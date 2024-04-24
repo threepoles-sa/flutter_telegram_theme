@@ -35,18 +35,25 @@ import 'package:salon_template/widgets/simple_table_row.dart';
 @RoutePage()
 class SpecialistDetailsView extends StatelessWidget {
   final User specialist;
+  final List<Contract>? userContracts;
+  final List<Incentive>? userIncentives;
   final Function(User)? onSpecialistUpdated;
+  final Function(Contract)? onContractAdded;
+  final Function(Incentive)? onIncentiveAdded;
 
   const SpecialistDetailsView({
     required this.specialist,
+    this.userContracts,
+    this.userIncentives,
     this.onSpecialistUpdated,
+    this.onContractAdded,
+    this.onIncentiveAdded,
     super.key,
   });
 
   @override
   Widget build(BuildContext context) {
     final TextTheme textTheme = context.textTheme;
-    final String languageCode = context.languageCode;
     final StackRouter appRouter = context.appRouter;
     final TextStyle? infoTitleStyle = textTheme.titleLarge?.copyWith(
       fontWeight: FontWeight.w500,
@@ -343,22 +350,19 @@ class SpecialistDetailsView extends StatelessWidget {
                                 SpecialistDetailsState previous,
                                 SpecialistDetailsState current,
                               ) =>
-                                  previous.contracts != current.contracts,
+                                  previous.contracts != current.contracts ||
+                                  previous.moduleStatus != current.moduleStatus,
                               builder: (
                                 BuildContext context,
                                 SpecialistDetailsState state,
                               ) {
-                                final List<Contract> latestContracts =
-                                    state.contracts.getActive();
-                                final Contract? latestSalaryContract =
-                                    latestContracts.salaryContract;
-                                final Contract? latestPercentageContract =
-                                    latestContracts.percentageContract;
+                                final Contract? latestContract =
+                                    state.contracts.getActive;
 
                                 final bool showSalary =
-                                    latestSalaryContract != null;
+                                    !(latestContract?.isPercentageOnly ?? true);
                                 final bool showPercentage =
-                                    latestPercentageContract != null;
+                                    !(latestContract?.isSalaryOnly ?? true);
 
                                 return InfoCard(
                                   title: Row(
@@ -371,7 +375,7 @@ class SpecialistDetailsView extends StatelessWidget {
                                       ),
 
                                       // Edit contract button
-                                      latestContracts.isEmpty
+                                      latestContract == null
                                           ? kEmptyWidget
                                           : GestureDetector(
                                               behavior: HitTestBehavior.opaque,
@@ -385,12 +389,12 @@ class SpecialistDetailsView extends StatelessWidget {
                                                         specialist.id ?? '',
 
                                                     // Only active contracts
-                                                    contractList: context
+                                                    latestContract: context
                                                         .read<
                                                             SpecialistDetailsCubit>()
                                                         .state
                                                         .contracts
-                                                        .getActive(),
+                                                        .getActive,
 
                                                     onContractAdded:
                                                         (Contract contract) {
@@ -490,12 +494,12 @@ class SpecialistDetailsView extends StatelessWidget {
                                                             specialist.id ?? '',
 
                                                         // Only active contracts
-                                                        contractList: context
+                                                        latestContract: context
                                                             .read<
                                                                 SpecialistDetailsCubit>()
                                                             .state
                                                             .contracts
-                                                            .getActive(),
+                                                            .getActive,
 
                                                         onContractAdded: (
                                                           Contract contract,
@@ -585,7 +589,7 @@ class SpecialistDetailsView extends StatelessWidget {
                                                 SimpleTableRow(
                                                   title: LocaleKeys.salary.tr(),
                                                   value:
-                                                      '${latestSalaryContract.amount.toCurrency} ${LocaleKeys.sar.tr()}',
+                                                      '${latestContract?.salary.toCurrency} ${LocaleKeys.sar.tr()}',
                                                   isDark: true,
                                                 ),
 
@@ -597,7 +601,7 @@ class SpecialistDetailsView extends StatelessWidget {
                                                       .percentage_only
                                                       .tr(),
                                                   value:
-                                                      '${(latestPercentageContract.amount) * 100}%',
+                                                      '${(latestContract?.percentage ?? 0) * 100}%',
                                                   isDark: !showSalary,
                                                 ),
 
@@ -606,7 +610,7 @@ class SpecialistDetailsView extends StatelessWidget {
                                                 title:
                                                     LocaleKeys.created_at.tr(),
                                                 value:
-                                                    '${latestContracts.first.createdTime.formatDateToTime()} | ${latestContracts.first.createdTime.formatDate()}',
+                                                    '${latestContract?.createdTime.formatDateToTime()} | ${latestContract?.createdTime.formatDate()}',
                                                 isDark: showPercentage &&
                                                     showSalary,
                                               ),
@@ -631,7 +635,8 @@ class SpecialistDetailsView extends StatelessWidget {
                                   SpecialistDetailsState previous,
                                   SpecialistDetailsState current,
                                 ) =>
-                                    previous.incentives != current.incentives,
+                                    previous.incentives != current.incentives||
+                                    previous.moduleStatus != current.moduleStatus,
                                 builder: (
                                   BuildContext context,
                                   SpecialistDetailsState state,
@@ -1045,9 +1050,6 @@ class SpecialistDetailsView extends StatelessWidget {
                                                         .contracts
                                                         .getPrevious(contract);
 
-                                                logger.i(
-                                                  'previousContract: $previousContract',
-                                                );
                                                 logger.i('contract: $contract');
 
                                                 return InfoCard(
@@ -1121,28 +1123,28 @@ class SpecialistDetailsView extends StatelessWidget {
                                                                           ),
                                                                         ),
                                                                       ),
-                                                                      if (previousContract
-                                                                          .isSalaryOnly)
-                                                                        Padding(
-                                                                          padding:
-                                                                              contractTextPadding,
-                                                                          child:
-                                                                              Text(
-                                                                            '${previousContract.amount.toCurrency} ${LocaleKeys.sar.tr()}',
-                                                                            style:
-                                                                                textTheme.titleSmall?.copyWith(
-                                                                              fontWeight: FontWeight.w400,
-                                                                            ),
-                                                                          ),
-                                                                        ),
-                                                                      if (previousContract
+                                                                      if (!previousContract
                                                                           .isPercentageOnly)
                                                                         Padding(
                                                                           padding:
                                                                               contractTextPadding,
                                                                           child:
                                                                               Text(
-                                                                            '${previousContract.amount * 100}%',
+                                                                            '${previousContract.salary.toCurrency} ${LocaleKeys.sar.tr()}',
+                                                                            style:
+                                                                                textTheme.titleSmall?.copyWith(
+                                                                              fontWeight: FontWeight.w400,
+                                                                            ),
+                                                                          ),
+                                                                        ),
+                                                                      if (!previousContract
+                                                                          .isSalaryOnly)
+                                                                        Padding(
+                                                                          padding:
+                                                                              contractTextPadding,
+                                                                          child:
+                                                                              Text(
+                                                                            '${previousContract.percentage * 100}%',
                                                                             style:
                                                                                 textTheme.titleSmall?.copyWith(
                                                                               fontWeight: FontWeight.w400,
@@ -1190,13 +1192,13 @@ class SpecialistDetailsView extends StatelessWidget {
                                                                 ),
                                                               ),
                                                             ),
-                                                            if (contract
-                                                                .isSalaryOnly)
+                                                            if (!contract
+                                                                .isPercentageOnly)
                                                               Padding(
                                                                 padding:
                                                                     contractTextPadding,
                                                                 child: Text(
-                                                                  '${contract.amount.toCurrency} ${LocaleKeys.sar.tr()}',
+                                                                  '${contract.salary.toCurrency} ${LocaleKeys.sar.tr()}',
                                                                   style: textTheme
                                                                       .titleSmall
                                                                       ?.copyWith(
@@ -1206,13 +1208,13 @@ class SpecialistDetailsView extends StatelessWidget {
                                                                   ),
                                                                 ),
                                                               ),
-                                                            if (contract
-                                                                .isPercentageOnly)
+                                                            if (!contract
+                                                                .isSalaryOnly)
                                                               Padding(
                                                                 padding:
                                                                     contractTextPadding,
                                                                 child: Text(
-                                                                  '${contract.amount * 100}%',
+                                                                  '${contract.percentage * 100}%',
                                                                   style: textTheme
                                                                       .titleSmall
                                                                       ?.copyWith(

@@ -133,31 +133,33 @@ final class DummyData {
   static List<Contract> contracts = <Contract>[
     Contract(
       specialistId: '1',
-      amount: 1000,
+      salary: 1000,
       type: ContractType.salary_only,
       isActive: false,
       createdTime: DateTime(2021, 1, 1),
     ),
     Contract(
       specialistId: '1',
-      amount: 0.1,
+      percentage: 0.1,
       type: ContractType.percentage_only,
       isActive: false,
       createdTime: DateTime(2022, 1, 1),
     ),
     Contract(
       specialistId: '1',
-      amount: 0.2,
+      percentage: 0.2,
+      salary: 4000,
       type: ContractType.salary_percentage_of_income,
-      isActive: true,
+      isActive: false,
       createdTime: DateTime(2023, 1, 1),
     ),
     Contract(
       specialistId: '1',
-      amount: 1000,
+      percentage: 0.3,
+      salary: 5000,
       type: ContractType.salary_percentage_of_income,
       isActive: true,
-      createdTime: DateTime(2023, 1, 1),
+      createdTime: DateTime(2024, 1, 1),
     ),
   ];
 

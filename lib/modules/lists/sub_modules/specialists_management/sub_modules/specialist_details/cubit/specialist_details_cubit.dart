@@ -20,9 +20,7 @@ class SpecialistDetailsCubit extends Cubit<SpecialistDetailsState> {
     required User specialist,
     required this.isDemoMode,
   }) : super(
-          SpecialistDetailsState(
-            specialist: specialist,
-          ),
+          SpecialistDetailsState(specialist: specialist),
         ) {
     initData();
   }

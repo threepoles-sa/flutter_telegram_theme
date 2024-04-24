@@ -14,6 +14,7 @@ import 'package:salon_template/data/models/app_settings_enumerate.dart';
 import 'package:salon_template/data/models/on_initialized.dart';
 import 'package:salon_template/data/models/salon.dart';
 import 'package:salon_template/data/models/user.dart';
+import 'package:salon_template/data/models/week_day.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/setup_salon_helper.dart';
 import 'package:salon_template/modules/lists/cubit/lists_cubit.dart';
@@ -99,28 +100,13 @@ class ListsView extends StatelessWidget {
     final StackRouter appRouter = context.appRouter;
     final bool isSwitchUserEnable =
         appServices.authSettings?.isSwitchUserEnable ?? false;
+    final bool isDemoMode = salon.status.isDemo;
 
     bool isFunctionAccessible() => appServices.isFunctionAccessible(
           context: context,
           showSheet: true,
           action: FunctionAction.other,
         );
-
-    // Check setup status
-    if (GetIt.I.isRegistered<SetupSalonHelper>()) {
-      final SetupSalonHelper setupSalonHelper = GetIt.I.get<SetupSalonHelper>();
-      // If there a setup is not completed, move to SetupSalonView
-      if (setupSalonHelper.startSpecialistSetup ||
-          setupSalonHelper.startServicesSetup ||
-          setupSalonHelper.startOpeningHoursSetup) {
-        context.appRouter.push(
-          SetupSalonRoute(
-            onSetupCompleted: () =>
-                context.read<ListsCubit>().updateSalon(appServices.salon!),
-          ),
-        );
-      }
-    }
 
     return Container(
       decoration: kLinearGradientDecoration,
@@ -142,6 +128,29 @@ class ListsView extends StatelessWidget {
             builder: (BuildContext context, ListsState state) {
               final User user = state.user;
               final Salon salon = state.salon;
+
+              // Check setup status
+              if (GetIt.I.isRegistered<SetupSalonHelper>()) {
+                final SetupSalonHelper setupSalonHelper =
+                    GetIt.I.get<SetupSalonHelper>();
+                // If there a setup is not completed, move to SetupSalonView
+                if (setupSalonHelper.startSpecialistSetup ||
+                    setupSalonHelper.startServicesSetup ||
+                    setupSalonHelper.startOpeningHoursSetup) {
+                  context.appRouter.push(
+                    SetupSalonRoute(
+                      onSetupCompleted: (
+                        bool isSpecialistDone,
+                        bool isServicesDone,
+                        bool isOpeningHoursDone,
+                      ) =>
+                          context
+                              .read<ListsCubit>()
+                              .updateSalon(appServices.salon!),
+                    ),
+                  );
+                }
+              }
 
               return ListView(
                 padding: const EdgeInsets.only(bottom: 60),
@@ -218,7 +227,7 @@ class ListsView extends StatelessWidget {
                   ),
 
                   // Demo mode card
-                  salon.status.isDemo
+                  isDemoMode
                       ? Container(
                           margin: const EdgeInsets.all(20),
                           padding: const EdgeInsets.all(16),
@@ -269,14 +278,9 @@ class ListsView extends StatelessWidget {
                               // Completing data button
                               GestureDetector(
                                 behavior: HitTestBehavior.opaque,
-                                onTap: () => appRouter.push(
-                                  SetupSalonRoute(
-                                    onSetupCompleted: () {
-                                      context.read<ListsCubit>().updateSalon(
-                                            appServices.salon!,
-                                          );
-                                    },
-                                  ),
+                                onTap: () async => launchUrl(
+                                  Uri.parse(AppStrings.whatsappContactUrl),
+                                  mode: LaunchMode.externalApplication,
                                 ),
                                 child: RichText(
                                   text: TextSpan(
@@ -399,7 +403,21 @@ class ListsView extends StatelessWidget {
                                                       HitTestBehavior.opaque,
                                                   onTap: () => appRouter.push(
                                                     SetupSalonRoute(
-                                                      onSetupCompleted: () {
+                                                      onSetupCompleted: (
+                                                        bool isSpecialistDone,
+                                                        bool isServicesDone,
+                                                        bool isOpeningHoursDone,
+                                                      ) {
+                                                        context
+                                                            .read<ListsCubit>()
+                                                            .updateSetupStatus(
+                                                              isSpecialistsCompleted:
+                                                                  isSpecialistDone,
+                                                              isServicesCompleted:
+                                                                  isServicesDone,
+                                                              isWorkingHoursCompleted:
+                                                                  isOpeningHoursDone,
+                                                            );
                                                         context
                                                             .read<ListsCubit>()
                                                             .updateSalon(
@@ -636,8 +654,19 @@ class ListsView extends StatelessWidget {
                         // 8.2- Specialists management (only for owner & supervisor)
                         if (!isUserSpecialist)
                           getRowItem(
-                            onTap: () =>
-                                appRouter.push(SpecialistsManagementRoute()),
+                            onTap: () => appRouter.push(
+                              SpecialistsManagementRoute(
+                                onSpecialistAdded: () {
+                                  if (!state.isSalonSetupDone) {
+                                    context
+                                        .read<ListsCubit>()
+                                        .updateSetupStatus(
+                                          isSpecialistsCompleted: true,
+                                        );
+                                  }
+                                },
+                              ),
+                            ),
                             title: LocaleKeys.specialists.tr(),
                             textStyle: titleStyle,
                             icon: Icons.person_add_alt_1_outlined,
@@ -645,8 +674,17 @@ class ListsView extends StatelessWidget {
 
                         // 8.3- Services management
                         getRowItem(
-                          onTap: () =>
-                              appRouter.push(ServicesManagementRoute()),
+                          onTap: () => appRouter.push(
+                            ServicesManagementRoute(
+                              onServicesChanged: () {
+                                if (!state.isSalonSetupDone) {
+                                  context.read<ListsCubit>().updateSetupStatus(
+                                        isServicesCompleted: true,
+                                      );
+                                }
+                              },
+                            ),
+                          ),
                           title: LocaleKeys.services_and_packages.tr(),
                           textStyle: titleStyle,
                           icon: Icons.playlist_add,
@@ -654,7 +692,17 @@ class ListsView extends StatelessWidget {
 
                         // 8.4- Opening hours
                         getRowItem(
-                          onTap: () => appRouter.push(OpeningHoursRoute()),
+                          onTap: () => appRouter.push(
+                            OpeningHoursRoute(
+                              onWeekDaysChanged: (List<WeekDay> weekDays) {
+                                if (!state.isSalonSetupDone) {
+                                  context.read<ListsCubit>().updateSetupStatus(
+                                        isWorkingHoursCompleted: true,
+                                      );
+                                }
+                              },
+                            ),
+                          ),
                           title: LocaleKeys.opening_hours.tr(),
                           textStyle: titleStyle,
                           icon: Icons.access_time_outlined,

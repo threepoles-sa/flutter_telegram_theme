@@ -25,7 +25,17 @@ class ListsCubit extends Cubit<ListsState> {
   /// Update salon
   void updateSalon(Salon salon) => emit(state.copyWith(salon: salon));
 
-  /// Update salon setup status
-  void updateSalonSetupStatus(bool isSalonSetupDone) =>
-      emit(state.copyWith(isSalonSetupDone: isSalonSetupDone));
+  /// Update setup statuses for specialists, services and working hours
+  void updateSetupStatus({
+    bool? isSpecialistsCompleted,
+    bool? isServicesCompleted,
+    bool? isWorkingHoursCompleted,
+  }) =>
+      emit(
+        state.copyWith(
+          isSpecialistsCompleted: isSpecialistsCompleted,
+          isServicesCompleted: isServicesCompleted,
+          isWorkingHoursCompleted: isWorkingHoursCompleted,
+        ),
+      );
 }

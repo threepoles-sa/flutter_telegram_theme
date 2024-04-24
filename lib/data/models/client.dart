@@ -17,8 +17,8 @@ class Client with _$Client {
   factory Client.fromJson(Map<String, dynamic> json) => _$ClientFromJson(json);
 
   factory Client.fromResponse(Map<String, dynamic> response) => Client(
-      id: response['id'].toString(),
-      name: response['first_name'],
-      phoneNumber: response['phone_number'],
-    );
+        id: response['id'].toString(),
+        name: response['first_name'],
+        phoneNumber: response['phone_number'],
+      );
 }

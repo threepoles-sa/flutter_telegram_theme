@@ -898,12 +898,14 @@ class AccountInformationView extends StatelessWidget {
                                                                       },
                                                                       child:
                                                                           Container(
-                                                                        padding: const EdgeInsets
-                                                                            .all(
-                                                                            2),
-                                                                        margin: const EdgeInsets
-                                                                            .all(
-                                                                            8),
+                                                                        padding:
+                                                                            const EdgeInsets.all(
+                                                                          2,
+                                                                        ),
+                                                                        margin:
+                                                                            const EdgeInsets.all(
+                                                                          8,
+                                                                        ),
                                                                         decoration:
                                                                             const BoxDecoration(
                                                                           shape:

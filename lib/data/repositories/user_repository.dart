@@ -2,6 +2,7 @@ import 'package:collection/collection.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:get_it/get_it.dart';
 import 'package:salon_template/data/base/api_base.dart';
+import 'package:salon_template/data/extensions/raw_contracts_list_x.dart';
 import 'package:salon_template/data/extensions/response_x.dart';
 import 'package:salon_template/data/extensions/string_extension.dart';
 import 'package:salon_template/data/models/abstracts/abstract_repository.dart';
@@ -10,6 +11,7 @@ import 'package:salon_template/data/models/app_settings_enumerate.dart';
 import 'package:salon_template/data/models/auth_settings.dart';
 import 'package:salon_template/data/models/contract.dart';
 import 'package:salon_template/data/models/incentive.dart';
+import 'package:salon_template/data/models/raw_contract.dart';
 import 'package:salon_template/data/models/salon.dart';
 import 'package:salon_template/data/models/user.dart';
 import 'package:salon_template/data/models/user_token.dart';
@@ -367,7 +369,7 @@ class UserRepository extends AbstractRepository {
   ///
   Future<Either<ApiException, User>> updateUser({
     required String userId,
-    required String phoneNumber,
+    String? phoneNumber,
     String? name,
     String? email,
     bool? isActive,
@@ -380,9 +382,9 @@ class UserRepository extends AbstractRepository {
             endpoint: '$_usersEndpoint/$userId',
             queryParameters: <String, dynamic>{'_method': 'PUT'},
             body: FormData.fromMap(<String, dynamic>{
-              'phone': phoneNumber,
-              if (name != null) 'name': name,
-              if (email != null) 'email': email,
+              if (phoneNumber.isNotBlank) 'phone': phoneNumber,
+              if (name.isNotBlank) 'name': name,
+              if (email.isNotBlank) 'email': email,
               if (isActive != null) 'status': isActive ? 'active' : 'inactive',
               if (aveTime != null) 'avgTime': aveTime,
 
@@ -688,34 +690,27 @@ class UserRepository extends AbstractRepository {
     required String userId,
   }) async {
     try {
-      final List<Contract> contracts = <Contract>[];
-      final Map<String, dynamic> response = await apiBaseHelper
-          .get(
-            '$_contractEndpoint/$userId',
-          )
-          .then(
-            (Response<Map<String, dynamic>> value) =>
-                value.data ?? <String, dynamic>{},
-          );
+      final List<RawContract> rawContracts = <RawContract>[];
+
+      final Map<String, dynamic> response =
+          await apiBaseHelper.get(_contractEndpoint).then(
+                (Response<Map<String, dynamic>> value) =>
+                    value.data ?? <String, dynamic>{},
+              );
 
       if (response['data'] != null) {
         for (final Map<String, dynamic> item in response['data']) {
-          contracts.add(
-            Contract(
-              id: item['id'].toString(),
-              specialistId: item['user_id'].toString(),
-              createdTime: DateTime.parse(item['created_at']),
-              amount: double.tryParse(item['amount']) ?? 0,
-              type: item['type'],
-              isActive: item['status'] == 'active',
-            ),
+          rawContracts.add(
+            RawContract.fromResponse(item),
           );
         }
       }
-      return Right<ApiException, List<Contract>>(contracts);
-    } on ApiException catch (error) {
+      return Right<ApiException, List<Contract>>(rawContracts.toContracts);
+    } on ApiException catch (error, stackTrace) {
+      logger.e('Error ApiException', error: error, stackTrace: stackTrace);
       return Left<ApiException, List<Contract>>(error);
-    } catch (error) {
+    } catch (error, stackTrace) {
+      logger.e('Error while get contracts', error: error, stackTrace: stackTrace);
       return Left<ApiException, List<Contract>>(
         UnknownException(message: error.toString(), url: _contractEndpoint),
       );
@@ -835,17 +830,15 @@ class UserRepository extends AbstractRepository {
   ///
   /// Returns the id of the contract.
   Future<Either<ApiException, List<Contract>>> createContract(
-    List<Contract> contract,
+    Contract contract,
   ) async {
     try {
-      // TODO: Find the right way to send the contract data
       final dynamic response = await apiBaseHelper.post(
         endpoint: _contractEndpoint,
         body: FormData.fromMap(<String, dynamic>{
-          // 'userId': contract.specialistId,
-          // 'type': contract.type,
-          // 'amount':
-          //     contract.isPercentageOnly ? contract.percentage : contract.salary,
+          'user_id': contract.specialistId,
+          'salary_amount': contract.salary,
+          'percentage_amount': contract.percentage,
         }),
       );
 

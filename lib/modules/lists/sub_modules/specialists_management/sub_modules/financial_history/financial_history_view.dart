@@ -398,8 +398,7 @@ class FinancialHistoryView extends StatelessWidget {
                                                 int index,
                                               ) {
                                                 final String month =
-                                                    DateTimeUtils
-                                                        .months[index];
+                                                    DateTimeUtils.months[index];
                                                 final bool isCurrentMonth =
                                                     DateTime.now().month ==
                                                         index + 1;
@@ -732,7 +731,7 @@ class FinancialHistoryView extends StatelessWidget {
                                                 Padding(
                                                   padding: contractTextPadding,
                                                   child: Text(
-                                                    '${previousContract.amount.toCurrency} ${LocaleKeys.sar.tr()}',
+                                                    '${previousContract.salary.toCurrency} ${LocaleKeys.sar.tr()}',
                                                     style: textTheme.titleSmall
                                                         ?.copyWith(
                                                       fontWeight:
@@ -745,7 +744,7 @@ class FinancialHistoryView extends StatelessWidget {
                                                 Padding(
                                                   padding: contractTextPadding,
                                                   child: Text(
-                                                    '${previousContract.amount * 100}%',
+                                                    '${previousContract.percentage * 100}%',
                                                     style: textTheme.titleSmall
                                                         ?.copyWith(
                                                       fontWeight:
@@ -789,7 +788,7 @@ class FinancialHistoryView extends StatelessWidget {
                                           Padding(
                                             padding: contractTextPadding,
                                             child: Text(
-                                              '${contract.amount.toCurrency} ${LocaleKeys.sar.tr()}',
+                                              '${contract.salary.toCurrency} ${LocaleKeys.sar.tr()}',
                                               style: textTheme.titleSmall
                                                   ?.copyWith(
                                                 fontWeight: FontWeight.w400,
@@ -800,7 +799,7 @@ class FinancialHistoryView extends StatelessWidget {
                                           Padding(
                                             padding: contractTextPadding,
                                             child: Text(
-                                              '${contract.amount * 100}%',
+                                              '${contract.percentage * 100}%',
                                               style: textTheme.titleSmall
                                                   ?.copyWith(
                                                 fontWeight: FontWeight.w400,

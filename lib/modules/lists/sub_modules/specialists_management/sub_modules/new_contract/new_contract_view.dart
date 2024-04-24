@@ -22,20 +22,16 @@ import 'package:salon_template/widgets/toggle_option.dart';
 @RoutePage<Contract?>()
 class NewContractView extends StatelessWidget {
   final String specialistId;
-  final List<Contract>? contractList;
+  final Contract? latestContract;
   final bool isEditing;
-  final Contract? salaryContract;
-  final Contract? percentageContract;
   final void Function(Contract)? onContractAdded;
 
-  NewContractView({
+  const NewContractView({
     required this.specialistId,
-    this.contractList,
+    this.latestContract,
     super.key,
     this.onContractAdded,
-  })  : isEditing = contractList.isBlank,
-        salaryContract = (contractList ?? <Contract>[]).salaryContract,
-        percentageContract = (contractList ?? <Contract>[]).percentageContract;
+  }) : isEditing = latestContract == null;
 
   @override
   Widget build(BuildContext context) {
@@ -43,12 +39,12 @@ class NewContractView extends StatelessWidget {
     final Size size = MediaQuery.of(context).size;
     final double width = size.width;
     final TextEditingController salaryController = TextEditingController(
-      text: salaryContract?.amount.toString() ?? '',
+      text: latestContract?.salary.toString(),
     );
     final TextEditingController percentageController = TextEditingController(
-      text: percentageContract?.amount == null
+      text: latestContract?.percentage == null
           ? null
-          : (percentageContract!.amount * 100).toString(),
+          : (latestContract!.percentage * 100).toString(),
     );
     final AppServices appServices = GetIt.I<AppServices>();
 
@@ -69,7 +65,7 @@ class NewContractView extends StatelessWidget {
               salonId: appServices.salon?.id,
               apiBaseHelper: GetIt.I<ApiBaseHelper>(),
             ),
-            contracts: contractList,
+            currentContract: latestContract,
           ),
           child: Padding(
             padding: kScaffoldPadding,

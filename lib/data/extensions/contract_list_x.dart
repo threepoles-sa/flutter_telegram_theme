@@ -34,8 +34,8 @@ extension ContractListX on List<Contract> {
   }
 
   /// Get active [Contract] from the list.
-  List<Contract> getActive() =>
-      where((Contract contract) => contract.isActive).toList();
+  Contract? get getActive =>
+      firstWhereOrNull((Contract contract) => contract.isActive);
 
   /// Is contains a contract type of salary & percentage of income.
   // bool get isContainsSalaryAndPercentage =>
