@@ -143,7 +143,6 @@ class UserRepository extends AbstractRepository {
 
   /// Update device id.
   /// - [deviceId] is the device id to be updated.
-  /// - [isRegister] is a flag to register or unregister the device.
   ///
   /// Returns [bool] if the request is successful.
   Future<Either<ApiException, bool>> updateDeviceId({
@@ -377,8 +376,9 @@ class UserRepository extends AbstractRepository {
   }) async {
     try {
       final Map<String, dynamic> response = await apiBaseHelper
-          .put(
+          .post(
             endpoint: '$_usersEndpoint/$userId',
+            queryParameters: <String, dynamic>{'_method': 'PUT'},
             body: FormData.fromMap(<String, dynamic>{
               'phone': phoneNumber,
               if (name != null) 'name': name,

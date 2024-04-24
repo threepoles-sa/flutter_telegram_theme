@@ -71,8 +71,6 @@ class SalonRepository extends AbstractRepository {
         }),
       );
 
-      logger.e('Register: $response');
-
       if (response.isSuccessful) {
         logger.i('All: $response');
         return const Right<ApiException, bool>(true);

@@ -286,7 +286,7 @@ abstract class _$AppRouter extends RootStackRouter {
     SetupSalonRoute.name: (routeData) {
       final args = routeData.argsAs<SetupSalonRouteArgs>(
           orElse: () => const SetupSalonRouteArgs());
-      return AutoRoutePage<bool?>(
+      return AutoRoutePage<dynamic>(
         routeData: routeData,
         child: SetupSalonView(
           onSetupCompleted: args.onSetupCompleted,
@@ -1306,7 +1306,11 @@ class ServicesPackageEditingRouteArgs {
 /// [SetupSalonView]
 class SetupSalonRoute extends PageRouteInfo<SetupSalonRouteArgs> {
   SetupSalonRoute({
-    dynamic Function()? onSetupCompleted,
+    dynamic Function(
+      bool,
+      bool,
+      bool,
+    )? onSetupCompleted,
     Key? key,
     List<PageRouteInfo>? children,
   }) : super(
@@ -1330,7 +1334,11 @@ class SetupSalonRouteArgs {
     this.key,
   });
 
-  final dynamic Function()? onSetupCompleted;
+  final dynamic Function(
+    bool,
+    bool,
+    bool,
+  )? onSetupCompleted;
 
   final Key? key;
 

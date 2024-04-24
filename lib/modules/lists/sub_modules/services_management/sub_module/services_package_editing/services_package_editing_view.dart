@@ -39,7 +39,6 @@ import 'package:salon_template/widgets/indicator_button.dart';
 @RoutePage()
 class ServicesPackageEditingView extends StatelessWidget {
   final ServicesPackage? servicesPackage;
-  bool isNewServicesPackage;
   final List<Service> availableServices;
 
   /// Old package's services' ids.
@@ -54,8 +53,7 @@ class ServicesPackageEditingView extends StatelessWidget {
     this.servicesPackage,
     this.onPackageCreated,
     this.onPackageUpdated,
-  })  : isNewServicesPackage = servicesPackage == null,
-        oldServices = servicesPackage?.services.ids;
+  }) : oldServices = servicesPackage?.services.ids;
 
   Future<void> openServicesPicker({
     required BuildContext context,
@@ -164,6 +162,7 @@ class ServicesPackageEditingView extends StatelessWidget {
     final AppServices appServices = GetIt.I<AppServices>();
     final User user = appServices.user!;
     final Salon salon = appServices.salon!;
+    bool isNewServicesPackage = servicesPackage == null;
 
     final TextTheme textTheme = context.textTheme;
     PlatformFile? serviceImage;
@@ -754,9 +753,8 @@ class ServicesPackageEditingView extends StatelessWidget {
                                       );
                                     },
                                     (ServicesPackage r) {
-                                      isNewServicesPackage = false;
                                       showSuccessfulSnackBar();
-
+                                      isNewServicesPackage = false;
                                       onPackageCreated?.call(r);
                                     },
                                   ),

@@ -583,8 +583,7 @@ class _ServicesManagementViewState extends State<ServicesManagementView>
                                                                   titleConstraints,
                                                               child: Text(
                                                                 servicePackage
-                                                                    .name
-                                                                    .tr(),
+                                                                    .name,
                                                                 textAlign:
                                                                     TextAlign
                                                                         .start,

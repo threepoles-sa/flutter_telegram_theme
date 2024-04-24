@@ -84,7 +84,7 @@ class ServicesRepository extends AbstractRepository {
             body: FormData.fromMap(<String, dynamic>{
               'salon_id': salonId,
               'name': servicePackage.name,
-              'price': servicePackage.price,
+              'packages_price': servicePackage.price,
               'status': 'active',
               'desc': 'desc',
               if (image != null) 'image': image,
@@ -250,7 +250,7 @@ class ServicesRepository extends AbstractRepository {
             queryParameters: <String, dynamic>{'_method': 'PUT'},
             body: FormData.fromMap(<String, dynamic>{
               if (name != null) 'name': name,
-              if (price != null) 'price': price,
+              if (price != null) 'packages_price': price,
               if (isActive != null) 'status': isActive ? 'active' : 'inactive',
               if (image != null) 'image': image,
             }),
