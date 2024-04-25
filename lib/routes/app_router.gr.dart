@@ -39,8 +39,8 @@ abstract class _$AppRouter extends RootStackRouter {
         routeData: routeData,
         child: FinancialHistoryView(
           specialistId: args.specialistId,
-          allContracts: args.allContracts,
-          allIncentives: args.allIncentives,
+          initQueryContracts: args.initQueryContracts,
+          initQueryIncentives: args.initQueryIncentives,
           key: args.key,
         ),
       );
@@ -423,16 +423,16 @@ class AppSettingsRoute extends PageRouteInfo<void> {
 class FinancialHistoryRoute extends PageRouteInfo<FinancialHistoryRouteArgs> {
   FinancialHistoryRoute({
     required String specialistId,
-    List<Contract> allContracts = const <Contract>[],
-    List<Incentive> allIncentives = const <Incentive>[],
+    QueryList<Contract>? initQueryContracts,
+    QueryList<Incentive>? initQueryIncentives,
     Key? key,
     List<PageRouteInfo>? children,
   }) : super(
           FinancialHistoryRoute.name,
           args: FinancialHistoryRouteArgs(
             specialistId: specialistId,
-            allContracts: allContracts,
-            allIncentives: allIncentives,
+            initQueryContracts: initQueryContracts,
+            initQueryIncentives: initQueryIncentives,
             key: key,
           ),
           initialChildren: children,
@@ -447,22 +447,22 @@ class FinancialHistoryRoute extends PageRouteInfo<FinancialHistoryRouteArgs> {
 class FinancialHistoryRouteArgs {
   const FinancialHistoryRouteArgs({
     required this.specialistId,
-    this.allContracts = const <Contract>[],
-    this.allIncentives = const <Incentive>[],
+    this.initQueryContracts,
+    this.initQueryIncentives,
     this.key,
   });
 
   final String specialistId;
 
-  final List<Contract> allContracts;
+  final QueryList<Contract>? initQueryContracts;
 
-  final List<Incentive> allIncentives;
+  final QueryList<Incentive>? initQueryIncentives;
 
   final Key? key;
 
   @override
   String toString() {
-    return 'FinancialHistoryRouteArgs{specialistId: $specialistId, allContracts: $allContracts, allIncentives: $allIncentives, key: $key}';
+    return 'FinancialHistoryRouteArgs{specialistId: $specialistId, initQueryContracts: $initQueryContracts, initQueryIncentives: $initQueryIncentives, key: $key}';
   }
 }
 

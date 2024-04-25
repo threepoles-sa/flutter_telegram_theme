@@ -26,7 +26,6 @@ extension DateTimeX on DateTime {
     bool onlyAr = false,
   }) {
     final String timeFormat = GetIt.I<AppServices>().userPreferences.timeFormat;
-    final String formattedTime = DateFormat(timeFormat).format(this);
     return onlyAr
         ? DateFormat(timeFormat)
             .format(this)

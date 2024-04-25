@@ -2,6 +2,7 @@ import 'package:collection/collection.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:get_it/get_it.dart';
 import 'package:salon_template/data/base/api_base.dart';
+import 'package:salon_template/data/extensions/date_time_x.dart';
 import 'package:salon_template/data/extensions/raw_contracts_list_x.dart';
 import 'package:salon_template/data/extensions/response_x.dart';
 import 'package:salon_template/data/extensions/string_extension.dart';
@@ -10,13 +11,16 @@ import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/models/app_settings_enumerate.dart';
 import 'package:salon_template/data/models/auth_settings.dart';
 import 'package:salon_template/data/models/contract.dart';
+import 'package:salon_template/data/models/filter_data.dart';
 import 'package:salon_template/data/models/incentive.dart';
+import 'package:salon_template/data/models/query_list.dart';
 import 'package:salon_template/data/models/raw_contract.dart';
 import 'package:salon_template/data/models/salon.dart';
 import 'package:salon_template/data/models/user.dart';
 import 'package:salon_template/data/models/user_token.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/global.dart';
+import 'package:syncfusion_flutter_datepicker/datepicker.dart';
 
 class UserRepository extends AbstractRepository {
   final String _usersEndpoint = Endpoints.users;
@@ -686,17 +690,32 @@ class UserRepository extends AbstractRepository {
 
   /// Get all contracts of the user.
   /// - [userId] is the id of the user to be fetched. If null, the current user id will be used.
-  Future<Either<ApiException, List<Contract>>> getUserContracts({
+  Future<Either<ApiException, QueryList<Contract>>> getUserContracts({
     required String userId,
+    QueryList<Contract>? oldQueryList,
+    PickerDateRange? pickedDateRange,
   }) async {
     try {
       final List<RawContract> rawContracts = <RawContract>[];
+      QueryList<Contract> newQueryList =
+          oldQueryList ?? const QueryList<Contract>();
 
-      final Map<String, dynamic> response =
-          await apiBaseHelper.get(_contractEndpoint).then(
-                (Response<Map<String, dynamic>> value) =>
-                    value.data ?? <String, dynamic>{},
-              );
+      final Map<String, dynamic> response = await apiBaseHelper.get(
+        oldQueryList?.isNotLastPage ?? false
+            ? _contractEndpoint +
+                Endpoints.getPage(oldQueryList!.currentPage + 1)
+            : _contractEndpoint,
+        queryParameters: <String, dynamic>{
+          'specialist[0]': userId,
+          if (pickedDateRange?.startDate != null &&
+              pickedDateRange?.endDate != null)
+            'createAt':
+                '${pickedDateRange?.startDate?.toServerDateOnlyFormat},${pickedDateRange?.endDate?.toServerDateOnlyFormat}',
+        },
+      ).then(
+        (Response<Map<String, dynamic>> value) =>
+            value.data ?? <String, dynamic>{},
+      );
 
       if (response['data'] != null) {
         for (final Map<String, dynamic> item in response['data']) {
@@ -704,45 +723,31 @@ class UserRepository extends AbstractRepository {
             RawContract.fromResponse(item),
           );
         }
+
+        final Map<String, dynamic> pagination = response['meta']['pagination'];
+
+        newQueryList = oldQueryList == null
+            ? QueryList<Contract>(
+                data: rawContracts.toContracts,
+                currentPage: pagination['currentPage'],
+                lastPage: pagination['totalPages'],
+              )
+            : oldQueryList.nextPage(
+                json: response,
+                newData: rawContracts.toContracts,
+              );
       }
-      return Right<ApiException, List<Contract>>(rawContracts.toContracts);
+      return Right<ApiException, QueryList<Contract>>(newQueryList);
     } on ApiException catch (error, stackTrace) {
       logger.e('Error ApiException', error: error, stackTrace: stackTrace);
-      return Left<ApiException, List<Contract>>(error);
+      return Left<ApiException, QueryList<Contract>>(error);
     } catch (error, stackTrace) {
-      logger.e('Error while get contracts', error: error, stackTrace: stackTrace);
-      return Left<ApiException, List<Contract>>(
-        UnknownException(message: error.toString(), url: _contractEndpoint),
+      logger.e(
+        'Error while get contracts',
+        error: error,
+        stackTrace: stackTrace,
       );
-    }
-  }
-
-  /// Get all contracts.
-  ///
-  /// Returns a list of [Contract], for all users.
-  Future<Either<ApiException, List<Contract>>> getContracts() async {
-    try {
-      final List<Contract> contracts = <Contract>[];
-      final Map<String, dynamic> response = await apiBaseHelper.get(
-        _contractEndpoint,
-        queryParameters: <String, dynamic>{
-          'salon_id': salonId,
-        },
-      ).then(
-        (Response<Map<String, dynamic>> value) =>
-            value.data ?? <String, dynamic>{},
-      );
-
-      if (response['data'] != null) {
-        for (final Map<String, dynamic> item in response['data']) {
-          contracts.add(Contract.fromMap(item));
-        }
-      }
-      return Right<ApiException, List<Contract>>(contracts);
-    } on ApiException catch (error) {
-      return Left<ApiException, List<Contract>>(error);
-    } catch (error) {
-      return Left<ApiException, List<Contract>>(
+      return Left<ApiException, QueryList<Contract>>(
         UnknownException(message: error.toString(), url: _contractEndpoint),
       );
     }
@@ -750,15 +755,23 @@ class UserRepository extends AbstractRepository {
 
   /// Get all incentives of the user.
   /// - [userId] is the id of the user to be fetched. If null, the current user id will be used.
-  Future<Either<ApiException, List<Incentive>>> getIncentives({
-    String? userId,
+  Future<Either<ApiException, QueryList<Incentive>>> getIncentives({
+    required String userId,
+    QueryList<Incentive>? oldQueryList,
+    PickerDateRange? pickedDateRange,
   }) async {
     try {
-      final List<Incentive> incentives = <Incentive>[];
+      QueryList<Incentive> newQueryList =
+          oldQueryList ?? const QueryList<Incentive>();
+
       final Map<String, dynamic> response = await apiBaseHelper.get(
         _incentiveEndpoint,
         queryParameters: <String, dynamic>{
-          'user_id': userId ?? this.userId,
+          'specialist[0]': userId,
+          if (pickedDateRange?.startDate != null &&
+              pickedDateRange?.endDate != null)
+            'createAt':
+                '${pickedDateRange?.startDate?.toServerDateOnlyFormat},${pickedDateRange?.endDate?.toServerDateOnlyFormat}',
         },
       ).then(
         (Response<Map<String, dynamic>> value) =>
@@ -766,15 +779,24 @@ class UserRepository extends AbstractRepository {
       );
 
       if (response['data'] != null) {
-        for (final Map<String, dynamic> item in response['data']) {
-          incentives.add(Incentive.fromJson(item));
-        }
+        newQueryList = oldQueryList == null
+            ? QueryList<Incentive>.fromResponse(
+                response,
+                (Map<String, dynamic> p0) => Incentive.fromResponse(p0),
+              )
+            : oldQueryList.nextPage(
+                json: response,
+                fromJson: (Map<String, dynamic> p0) =>
+                    Incentive.fromResponse(p0),
+              );
       }
-      return Right<ApiException, List<Incentive>>(incentives);
-    } on ApiException catch (error) {
-      return Left<ApiException, List<Incentive>>(error);
-    } catch (error) {
-      return Left<ApiException, List<Incentive>>(
+      return Right<ApiException, QueryList<Incentive>>(newQueryList);
+    } on ApiException catch (error, stackTrace) {
+      logger.e('Error ApiException', error: error, stackTrace: stackTrace);
+      return Left<ApiException, QueryList<Incentive>>(error);
+    } catch (error, stackTrace) {
+      logger.e('Error', error: error, stackTrace: stackTrace);
+      return Left<ApiException, QueryList<Incentive>>(
         UnknownException(message: error.toString(), url: _incentiveEndpoint),
       );
     }
@@ -784,42 +806,50 @@ class UserRepository extends AbstractRepository {
   /// - [incentive] is the incentives to be created.
   ///
   /// Returns the id of the incentive.
-  Future<Either<ApiException, String>> createIncentive(
+  Future<Either<ApiException, Incentive>> createIncentive(
     Incentive incentive,
   ) async {
     try {
-      final dynamic response = await apiBaseHelper.post(
-        endpoint: _incentiveEndpoint,
-        body: FormData.fromMap(
-          incentive.isIncentive
-              ? <String, dynamic>{
-                  'user_id': incentive.specialistId,
-                  'bouns_amount': incentive.amount,
-                  'bouns_date': incentive.exchangeDate,
-                  'bouns_reason': incentive.note,
-                }
-              : <String, dynamic>{
-                  'user_id': incentive.specialistId,
-                  'discount_amount': incentive.amount,
-                  'discount_date': incentive.exchangeDate,
-                  'discount_reason': incentive.note,
-                },
-        ),
-      );
+      final Map<String, dynamic> response = await apiBaseHelper
+          .post(
+            endpoint: _incentiveEndpoint,
+            body: FormData.fromMap(
+              incentive.isIncentive
+                  ? <String, dynamic>{
+                      'user_id': incentive.specialistId,
+                      'bouns_amount': incentive.amount,
+                      'bouns_date': incentive.exchangeDate,
+                      if (incentive.note.isNotBlank)
+                        'bouns_reason': incentive.note,
+                    }
+                  : <String, dynamic>{
+                      'user_id': incentive.specialistId,
+                      'discount_amount': incentive.amount,
+                      'discount_date': incentive.exchangeDate,
+                      if (incentive.note.isNotBlank)
+                        'discount_reason': incentive.note,
+                    },
+            ),
+          )
+          .then((Response<Map<String, dynamic>> value) =>
+              value.data ?? <String, dynamic>{});
 
       if (response['data'] != null) {
-        return Right<ApiException, String>(response['data']['id']);
+        return Right<ApiException, Incentive>(
+            Incentive.fromResponse(response['data']));
       }
-      return Left<ApiException, String>(
+      return Left<ApiException, Incentive>(
         UnknownException(
           message: response['message'],
           url: _incentiveEndpoint,
         ),
       );
-    } on ApiException catch (error) {
-      return Left<ApiException, String>(error);
-    } catch (error) {
-      return Left<ApiException, String>(
+    } on ApiException catch (error, stackTrace) {
+      logger.e('Error ApiException', error: error, stackTrace: stackTrace);
+      return Left<ApiException, Incentive>(error);
+    } catch (error, stackTrace) {
+      logger.e('Error', error: error, stackTrace: stackTrace);
+      return Left<ApiException, Incentive>(
         UnknownException(message: error.toString(), url: _incentiveEndpoint),
       );
     }

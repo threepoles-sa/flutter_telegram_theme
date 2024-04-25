@@ -350,14 +350,17 @@ class SpecialistDetailsView extends StatelessWidget {
                                 SpecialistDetailsState previous,
                                 SpecialistDetailsState current,
                               ) =>
-                                  previous.contracts != current.contracts ||
+                                  previous.queryContracts !=
+                                      current.queryContracts ||
                                   previous.moduleStatus != current.moduleStatus,
                               builder: (
                                 BuildContext context,
                                 SpecialistDetailsState state,
                               ) {
                                 final Contract? latestContract =
-                                    state.contracts.getActive;
+                                    state.queryContracts.data.getActive;
+                                final List<Contract> contracts =
+                                    state.queryContracts.data.toList();
 
                                 final bool showSalary =
                                     !(latestContract?.isPercentageOnly ?? true);
@@ -388,14 +391,9 @@ class SpecialistDetailsView extends StatelessWidget {
                                                     specialistId:
                                                         specialist.id ?? '',
 
-                                                    // Only active contracts
-                                                    latestContract: context
-                                                        .read<
-                                                            SpecialistDetailsCubit>()
-                                                        .state
-                                                        .contracts
-                                                        .getActive,
-
+                                                    // Only active contract
+                                                    latestContract:
+                                                        latestContract,
                                                     onContractAdded:
                                                         (Contract contract) {
                                                       context
@@ -442,7 +440,7 @@ class SpecialistDetailsView extends StatelessWidget {
                                   ),
                                   bodyPadding: EdgeInsets.zero,
                                   body: Center(
-                                    child: state.contracts.isEmpty
+                                    child: contracts.isEmpty
                                         ? Column(
                                             children: <Widget>[
                                               // Contract asset image
@@ -494,12 +492,8 @@ class SpecialistDetailsView extends StatelessWidget {
                                                             specialist.id ?? '',
 
                                                         // Only active contracts
-                                                        latestContract: context
-                                                            .read<
-                                                                SpecialistDetailsCubit>()
-                                                            .state
-                                                            .contracts
-                                                            .getActive,
+                                                        latestContract:
+                                                            latestContract,
 
                                                         onContractAdded: (
                                                           Contract contract,
@@ -577,8 +571,7 @@ class SpecialistDetailsView extends StatelessWidget {
                                               SimpleTableRow(
                                                 title: LocaleKeys.contract_type
                                                     .tr(),
-                                                value: state.contracts.last.type
-                                                        ?.name
+                                                value: contracts.last.type?.name
                                                         .tr() ??
                                                     LocaleKeys.not_exist.tr(),
                                               ),
@@ -635,342 +628,351 @@ class SpecialistDetailsView extends StatelessWidget {
                                   SpecialistDetailsState previous,
                                   SpecialistDetailsState current,
                                 ) =>
-                                    previous.incentives != current.incentives||
-                                    previous.moduleStatus != current.moduleStatus,
+                                    previous.queryIncentives !=
+                                        current.queryIncentives ||
+                                    previous.moduleStatus !=
+                                        current.moduleStatus,
                                 builder: (
                                   BuildContext context,
                                   SpecialistDetailsState state,
-                                ) =>
-                                    Column(
-                                  children: <Widget>[
-                                    if (state.incentives.isEmpty) ...<Widget>[
-                                      // Incentive asset image
-                                      Padding(
-                                        padding: const EdgeInsets.symmetric(
-                                          vertical: 16.0,
-                                        ),
-                                        child: Image.asset(
-                                          AppStrings.contractChangesImage,
-                                          height: 100,
-                                          width: 100,
-                                        ),
-                                      ),
-
-                                      // No incentives & deductions history
-                                      Text(
-                                        LocaleKeys
-                                            .no_incentives_or_deductions_until_now
-                                            .tr(),
-                                        style: emptyListTextStyle,
-                                        textAlign: TextAlign.center,
-                                      ),
-
-                                      // No incentives & deductions history description
-                                      Text(
-                                        LocaleKeys
-                                            .no_incentives_or_discounts_have_been_added_yet
-                                            .tr(),
-                                        style: emptyListDescriptionTextStyle,
-                                        textAlign: TextAlign.center,
-                                      ),
-                                      kVerticalSpace,
-                                    ] else
-                                      ...state.incentives.map(
-                                        (Incentive incentive) => CustomListTile(
-                                          selectable: false,
-                                          padding: const EdgeInsets.only(
-                                            bottom: 14,
+                                ) {
+                                  final List<Incentive> incentives =
+                                      state.queryIncentives.data.toList();
+                                  return Column(
+                                    children: <Widget>[
+                                      if (incentives.isEmpty) ...<Widget>[
+                                        // Incentive asset image
+                                        Padding(
+                                          padding: const EdgeInsets.symmetric(
+                                            vertical: 16.0,
                                           ),
-                                          title: Text(
-                                            incentive.isIncentive
-                                                ? LocaleKeys.incentive.tr()
-                                                : LocaleKeys.deduction.tr(),
-                                            style: infoTitleStyle,
+                                          child: Image.asset(
+                                            AppStrings.contractChangesImage,
+                                            height: 100,
+                                            width: 100,
                                           ),
-                                          subTitle1: RichText(
-                                            text: TextSpan(
-                                              style:
-                                                  textTheme.bodyLarge?.copyWith(
-                                                color: Colors.black,
+                                        ),
+
+                                        // No incentives & deductions history
+                                        Text(
+                                          LocaleKeys
+                                              .no_incentives_or_deductions_until_now
+                                              .tr(),
+                                          style: emptyListTextStyle,
+                                          textAlign: TextAlign.center,
+                                        ),
+
+                                        // No incentives & deductions history description
+                                        Text(
+                                          LocaleKeys
+                                              .no_incentives_or_discounts_have_been_added_yet
+                                              .tr(),
+                                          style: emptyListDescriptionTextStyle,
+                                          textAlign: TextAlign.center,
+                                        ),
+                                        kVerticalSpace,
+                                      ] else
+                                        ...incentives.map(
+                                          (Incentive incentive) =>
+                                              CustomListTile(
+                                            selectable: false,
+                                            padding: const EdgeInsets.only(
+                                              bottom: 14,
+                                            ),
+                                            title: Text(
+                                              incentive.isIncentive
+                                                  ? LocaleKeys.incentive.tr()
+                                                  : LocaleKeys.deduction.tr(),
+                                              style: infoTitleStyle,
+                                            ),
+                                            subTitle1: RichText(
+                                              text: TextSpan(
+                                                style: textTheme.bodyLarge
+                                                    ?.copyWith(
+                                                  color: Colors.black,
+                                                ),
+                                                children: <TextSpan>[
+                                                  TextSpan(
+                                                    text:
+                                                        '${LocaleKeys.the_amount.tr()}: ',
+                                                    style: textTheme.bodyLarge
+                                                        ?.copyWith(
+                                                      color: kDarkWhiteColor400,
+                                                      fontWeight:
+                                                          FontWeight.w400,
+                                                    ),
+                                                  ),
+                                                  TextSpan(
+                                                    text:
+                                                        '${incentive.amount.toCurrency} ${LocaleKeys.sar.tr()}',
+                                                    style: textTheme.bodyLarge
+                                                        ?.copyWith(
+                                                      color: kDarkWhiteColor500,
+                                                      fontWeight:
+                                                          FontWeight.w400,
+                                                    ),
+                                                  ),
+
+                                                  // space
+                                                  const TextSpan(
+                                                    text: '     ',
+                                                    style: TextStyle(
+                                                      color: kWhiteColor300,
+                                                      fontWeight:
+                                                          FontWeight.bold,
+                                                    ),
+                                                  ),
+
+                                                  // Service time
+                                                  TextSpan(
+                                                    text:
+                                                        '${LocaleKeys.exchange_date.tr()}: ',
+                                                    style: textTheme.bodyLarge
+                                                        ?.copyWith(
+                                                      color: kDarkWhiteColor400,
+                                                      fontWeight:
+                                                          FontWeight.w400,
+                                                    ),
+                                                  ),
+                                                  TextSpan(
+                                                    text: incentive.exchangeDate
+                                                        .formatDate(),
+                                                    style: textTheme.bodyLarge
+                                                        ?.copyWith(
+                                                      color: kDarkWhiteColor500,
+                                                      fontWeight:
+                                                          FontWeight.w400,
+                                                    ),
+                                                  ),
+                                                ],
                                               ),
-                                              children: <TextSpan>[
-                                                TextSpan(
-                                                  text:
-                                                      '${LocaleKeys.the_amount.tr()}: ',
-                                                  style: textTheme.bodyLarge
-                                                      ?.copyWith(
-                                                    color: kDarkWhiteColor400,
-                                                    fontWeight: FontWeight.w400,
-                                                  ),
-                                                ),
-                                                TextSpan(
-                                                  text:
-                                                      '${incentive.amount.toCurrency} ${LocaleKeys.sar.tr()}',
-                                                  style: textTheme.bodyLarge
-                                                      ?.copyWith(
-                                                    color: kDarkWhiteColor500,
-                                                    fontWeight: FontWeight.w400,
-                                                  ),
-                                                ),
+                                            ),
+                                            trailing: GestureDetector(
+                                              behavior: HitTestBehavior.opaque,
+                                              onTap: () {
+                                                if (!isFunctionActionAccessible()) {
+                                                  return;
+                                                }
+                                                bool isLoading = false;
 
-                                                // space
-                                                const TextSpan(
-                                                  text: '     ',
-                                                  style: TextStyle(
-                                                    color: kWhiteColor300,
-                                                    fontWeight: FontWeight.bold,
-                                                  ),
-                                                ),
+                                                /// Show confirmation bottom sheet before send request to API.
+                                                /// Return true if the user confirm the action, otherwise return false.
+                                                CustomBottomSheet.show(
+                                                  context,
+                                                  height: 350,
+                                                  widget: Column(
+                                                    children: <Widget>[
+                                                      const Spacer(),
+                                                      // Remove asset image
+                                                      Image.asset(
+                                                        AppStrings
+                                                            .emptyBoxImage,
+                                                        height: 130,
+                                                        width: 130,
+                                                      ),
+                                                      kVerticalSpace,
 
-                                                // Service time
-                                                TextSpan(
-                                                  text:
-                                                      '${LocaleKeys.exchange_date.tr()}: ',
-                                                  style: textTheme.bodyLarge
-                                                      ?.copyWith(
-                                                    color: kDarkWhiteColor400,
-                                                    fontWeight: FontWeight.w400,
+                                                      // Title
+                                                      Text(
+                                                        LocaleKeys
+                                                            .are_you_sure_to_delete
+                                                            .tr(),
+                                                        style: textTheme
+                                                            .headlineMedium
+                                                            ?.copyWith(
+                                                          fontWeight:
+                                                              FontWeight.w500,
+                                                        ),
+                                                      ),
+
+                                                      // Description
+                                                      // Padding(
+                                                      //   padding: const EdgeInsets.only(top: 12.0),
+                                                      //   child: Text(
+                                                      //     LocaleKeys.are_you_sure_description.tr(),
+                                                      //     style: textTheme.headlineSmall,
+                                                      //   ),
+                                                      // ),
+                                                      const Spacer(),
+
+                                                      // Buttons
+                                                      Padding(
+                                                        padding:
+                                                            const EdgeInsets
+                                                                .only(
+                                                          top: 12.0,
+                                                        ),
+                                                        child: Row(
+                                                          mainAxisAlignment:
+                                                              MainAxisAlignment
+                                                                  .spaceBetween,
+                                                          children: <Widget>[
+                                                            // Confirm button
+                                                            Expanded(
+                                                              child:
+                                                                  IndicatorButton(
+                                                                onPressed: () async => context
+                                                                    .read<
+                                                                        SpecialistDetailsCubit>()
+                                                                    .removeIncentive(
+                                                                      incentive,
+                                                                    ),
+                                                                isLoading:
+                                                                    isLoading,
+                                                                onLoadingText:
+                                                                    LocaleKeys
+                                                                        .deleting
+                                                                        .tr(),
+                                                                text: LocaleKeys
+                                                                    .yes_delete
+                                                                    .tr(),
+                                                              ),
+                                                            ),
+                                                            kHorizontalSpace,
+
+                                                            // Undo button
+                                                            Expanded(
+                                                              child:
+                                                                  ElevatedButton(
+                                                                onPressed: () =>
+                                                                    Navigator
+                                                                        .of(
+                                                                  context,
+                                                                ).pop(
+                                                                  false,
+                                                                ),
+                                                                style: elevatedButtonStyle
+                                                                    ?.copyWith(
+                                                                  shape:
+                                                                      MaterialStateProperty
+                                                                          .all(
+                                                                    RoundedRectangleBorder(
+                                                                      borderRadius:
+                                                                          BorderRadius
+                                                                              .circular(
+                                                                        kRadius,
+                                                                      ),
+                                                                      side:
+                                                                          const BorderSide(
+                                                                        color:
+                                                                            kWhiteColor300,
+                                                                      ),
+                                                                    ),
+                                                                  ),
+                                                                  backgroundColor:
+                                                                      MaterialStateProperty
+                                                                          .all(
+                                                                    kTransparent,
+                                                                  ),
+                                                                ),
+                                                                child: Text(
+                                                                  LocaleKeys
+                                                                      .undo
+                                                                      .tr(),
+                                                                  style: elevatedButtonStyle
+                                                                      ?.textStyle
+                                                                      ?.resolve(
+                                                                        MaterialState
+                                                                            .values
+                                                                            .toSet(),
+                                                                      )
+                                                                      ?.copyWith(
+                                                                        color:
+                                                                            kDarkWhiteColor500,
+                                                                      ),
+                                                                ),
+                                                              ),
+                                                            ),
+                                                          ],
+                                                        ),
+                                                      ),
+                                                      kVerticalSpace,
+                                                    ],
                                                   ),
-                                                ),
-                                                TextSpan(
-                                                  text: incentive.exchangeDate
-                                                      .formatDate(),
-                                                  style: textTheme.bodyLarge
-                                                      ?.copyWith(
-                                                    color: kDarkWhiteColor500,
-                                                    fontWeight: FontWeight.w400,
-                                                  ),
-                                                ),
-                                              ],
+                                                );
+                                              },
+                                              child: const Icon(
+                                                Icons.delete_outline,
+                                                color: kRedColor,
+                                              ),
                                             ),
                                           ),
-                                          trailing: GestureDetector(
-                                            behavior: HitTestBehavior.opaque,
-                                            onTap: () {
-                                              if (!isFunctionActionAccessible()) {
-                                                return;
-                                              }
-                                              bool isLoading = false;
+                                        ),
 
-                                              /// Show confirmation bottom sheet before send request to API.
-                                              /// Return true if the user confirm the action, otherwise return false.
-                                              CustomBottomSheet.show(
-                                                context,
-                                                height: 350,
-                                                widget: Column(
-                                                  children: <Widget>[
-                                                    const Spacer(),
-                                                    // Remove asset image
-                                                    Image.asset(
-                                                      AppStrings.emptyBoxImage,
-                                                      height: 130,
-                                                      width: 130,
+                                      // Add incentive or deduction button
+                                      Padding(
+                                        padding: const EdgeInsets.only(
+                                          top: 14,
+                                        ),
+                                        child: GestureDetector(
+                                          behavior: HitTestBehavior.opaque,
+                                          onTap: () async {
+                                            if (!isFunctionActionAccessible()) {
+                                              return;
+                                            }
+                                            await appRouter.push(
+                                              NewIncentiveRoute(
+                                                specialistId:
+                                                    state.specialist.id ?? '',
+                                                onIncentiveAdded: (
+                                                  Incentive incentive,
+                                                ) =>
+                                                    context
+                                                        .read<
+                                                            SpecialistDetailsCubit>()
+                                                        .addIncentive(
+                                                          incentive,
+                                                        ),
+                                              ),
+                                            );
+                                          },
+                                          child: DottedBorder(
+                                            borderType: BorderType.RRect,
+                                            radius: const Radius.circular(
+                                              kRadius,
+                                            ),
+                                            dashPattern: const <double>[
+                                              8,
+                                              10,
+                                            ],
+                                            color: kPrimaryColor,
+                                            child: SizedBox(
+                                              width: double.maxFinite,
+                                              height: 60,
+                                              child: Row(
+                                                mainAxisAlignment:
+                                                    MainAxisAlignment.center,
+                                                children: <Widget>[
+                                                  const Icon(
+                                                    Icons.add,
+                                                    color: kPrimaryColor,
+                                                  ),
+                                                  Padding(
+                                                    padding:
+                                                        const EdgeInsetsDirectional
+                                                            .only(
+                                                      start: 12,
                                                     ),
-                                                    kVerticalSpace,
-
-                                                    // Title
-                                                    Text(
+                                                    child: Text(
                                                       LocaleKeys
-                                                          .are_you_sure_to_delete
+                                                          .add_incentive_or_deduction
                                                           .tr(),
                                                       style: textTheme
-                                                          .headlineMedium
+                                                          .titleLarge
                                                           ?.copyWith(
-                                                        fontWeight:
-                                                            FontWeight.w500,
+                                                        color: kPrimaryColor,
                                                       ),
                                                     ),
-
-                                                    // Description
-                                                    // Padding(
-                                                    //   padding: const EdgeInsets.only(top: 12.0),
-                                                    //   child: Text(
-                                                    //     LocaleKeys.are_you_sure_description.tr(),
-                                                    //     style: textTheme.headlineSmall,
-                                                    //   ),
-                                                    // ),
-                                                    const Spacer(),
-
-                                                    // Buttons
-                                                    Padding(
-                                                      padding:
-                                                          const EdgeInsets.only(
-                                                        top: 12.0,
-                                                      ),
-                                                      child: Row(
-                                                        mainAxisAlignment:
-                                                            MainAxisAlignment
-                                                                .spaceBetween,
-                                                        children: <Widget>[
-                                                          // Confirm button
-                                                          Expanded(
-                                                            child:
-                                                                IndicatorButton(
-                                                              onPressed: () async => context
-                                                                  .read<
-                                                                      SpecialistDetailsCubit>()
-                                                                  .removeIncentive(
-                                                                    incentive,
-                                                                  ),
-                                                              isLoading:
-                                                                  isLoading,
-                                                              // onLoadingText: LocaleKeys.deleting.tr(),
-                                                              // style:
-                                                              //     elevatedButtonStyle
-                                                              //         ?.copyWith(
-                                                              //   backgroundColor:
-                                                              //       MaterialStateProperty
-                                                              //           .all(
-                                                              //     kRedColor,
-                                                              //   ),
-                                                              // ),
-                                                              text: LocaleKeys
-                                                                  .yes_delete
-                                                                  .tr(),
-                                                            ),
-                                                          ),
-                                                          kHorizontalSpace,
-
-                                                          // Undo button
-                                                          Expanded(
-                                                            child:
-                                                                ElevatedButton(
-                                                              onPressed: () =>
-                                                                  Navigator.of(
-                                                                context,
-                                                              ).pop(
-                                                                false,
-                                                              ),
-                                                              style:
-                                                                  elevatedButtonStyle
-                                                                      ?.copyWith(
-                                                                shape:
-                                                                    MaterialStateProperty
-                                                                        .all(
-                                                                  RoundedRectangleBorder(
-                                                                    borderRadius:
-                                                                        BorderRadius
-                                                                            .circular(
-                                                                      kRadius,
-                                                                    ),
-                                                                    side:
-                                                                        const BorderSide(
-                                                                      color:
-                                                                          kWhiteColor300,
-                                                                    ),
-                                                                  ),
-                                                                ),
-                                                                backgroundColor:
-                                                                    MaterialStateProperty
-                                                                        .all(
-                                                                  kTransparent,
-                                                                ),
-                                                              ),
-                                                              child: Text(
-                                                                LocaleKeys.undo
-                                                                    .tr(),
-                                                                style: elevatedButtonStyle
-                                                                    ?.textStyle
-                                                                    ?.resolve(
-                                                                      MaterialState
-                                                                          .values
-                                                                          .toSet(),
-                                                                    )
-                                                                    ?.copyWith(
-                                                                      color:
-                                                                          kDarkWhiteColor500,
-                                                                    ),
-                                                              ),
-                                                            ),
-                                                          ),
-                                                        ],
-                                                      ),
-                                                    ),
-                                                    kVerticalSpace,
-                                                  ],
-                                                ),
-                                              );
-                                            },
-                                            child: const Icon(
-                                              Icons.delete_outline,
-                                              color: kRedColor,
+                                                  ),
+                                                ],
+                                              ),
                                             ),
                                           ),
                                         ),
                                       ),
-
-                                    // Add incentive or deduction button
-                                    Padding(
-                                      padding: const EdgeInsets.only(
-                                        top: 14,
-                                      ),
-                                      child: GestureDetector(
-                                        behavior: HitTestBehavior.opaque,
-                                        onTap: () async {
-                                          if (!isFunctionActionAccessible()) {
-                                            return;
-                                          }
-                                          await appRouter.push(
-                                            NewIncentiveRoute(
-                                              specialistId:
-                                                  state.specialist.id ?? '',
-                                              onIncentiveAdded: (
-                                                Incentive incentive,
-                                              ) =>
-                                                  context
-                                                      .read<
-                                                          SpecialistDetailsCubit>()
-                                                      .addIncentive(
-                                                        incentive,
-                                                      ),
-                                            ),
-                                          );
-                                        },
-                                        child: DottedBorder(
-                                          borderType: BorderType.RRect,
-                                          radius: const Radius.circular(
-                                            kRadius,
-                                          ),
-                                          dashPattern: const <double>[
-                                            8,
-                                            10,
-                                          ],
-                                          color: kPrimaryColor,
-                                          child: SizedBox(
-                                            width: double.maxFinite,
-                                            height: 60,
-                                            child: Row(
-                                              mainAxisAlignment:
-                                                  MainAxisAlignment.center,
-                                              children: <Widget>[
-                                                const Icon(
-                                                  Icons.add,
-                                                  color: kPrimaryColor,
-                                                ),
-                                                Padding(
-                                                  padding:
-                                                      const EdgeInsetsDirectional
-                                                          .only(
-                                                    start: 12,
-                                                  ),
-                                                  child: Text(
-                                                    LocaleKeys
-                                                        .add_incentive_or_deduction
-                                                        .tr(),
-                                                    style: textTheme.titleLarge
-                                                        ?.copyWith(
-                                                      color: kPrimaryColor,
-                                                    ),
-                                                  ),
-                                                ),
-                                              ],
-                                            ),
-                                          ),
-                                        ),
-                                      ),
-                                    ),
-                                  ],
-                                ),
+                                    ],
+                                  );
+                                },
                               ),
                             ),
                             kVerticalSpace,
@@ -988,300 +990,295 @@ class SpecialistDetailsView extends StatelessWidget {
                                   SpecialistDetailsState previous,
                                   SpecialistDetailsState current,
                                 ) =>
-                                    previous.contracts != current.contracts,
+                                    previous.queryContracts !=
+                                    current.queryContracts || previous.queryIncentives !=
+                                    current.queryIncentives,
                                 builder: (
                                   BuildContext context,
                                   SpecialistDetailsState state,
-                                ) =>
-                                    state.contracts.isEmpty
-                                        ? Column(
-                                            crossAxisAlignment:
-                                                CrossAxisAlignment.center,
-                                            mainAxisAlignment:
-                                                MainAxisAlignment.center,
-                                            children: <Widget>[
-                                              // Contract asset image
-                                              Padding(
-                                                padding: const EdgeInsets.only(
-                                                  top: 22.0,
-                                                  bottom: 16.0,
+                                ) {
+                                  final List<Contract> contracts =
+                                      state.queryContracts.data.toList();
+                                  return contracts.isEmpty
+                                      ? Column(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.center,
+                                          mainAxisAlignment:
+                                              MainAxisAlignment.center,
+                                          children: <Widget>[
+                                            // Contract asset image
+                                            Padding(
+                                              padding: const EdgeInsets.only(
+                                                top: 22.0,
+                                                bottom: 16.0,
+                                              ),
+                                              child: Image.asset(
+                                                AppStrings.contractChangesImage,
+                                                height: 100,
+                                                width: 100,
+                                              ),
+                                            ),
+
+                                            // No contract changes history
+                                            Text(
+                                              LocaleKeys.no_changes_until_now
+                                                  .tr(),
+                                              style: emptyListTextStyle,
+                                              textAlign: TextAlign.center,
+                                            ),
+
+                                            // No contract changes history description
+                                            Text(
+                                              LocaleKeys
+                                                  .no_changes_have_been_made_yet
+                                                  .tr(),
+                                              style:
+                                                  emptyListDescriptionTextStyle,
+                                              textAlign: TextAlign.center,
+                                            ),
+                                            kVerticalSpace,
+                                          ],
+                                        )
+                                      : Column(
+                                          children: <Widget>[
+                                            ...List<Widget>.generate(
+                                                contracts.length, (int index) {
+                                              final Contract contract =
+                                                  contracts[contracts.length -
+                                                      index -
+                                                      1];
+                                              final Contract? previousContract =
+                                                  contracts
+                                                      .getPrevious(contract);
+
+                                              return InfoCard(
+                                                titleBackgroundColor:
+                                                    kPrimaryColor50,
+                                                margin: EdgeInsets.fromLTRB(
+                                                  16,
+                                                  contracts.last == contract
+                                                      ? 16
+                                                      : 0,
+                                                  16,
+                                                  16,
                                                 ),
-                                                child: Image.asset(
-                                                  AppStrings
-                                                      .contractChangesImage,
-                                                  height: 100,
-                                                  width: 100,
+                                                title: Row(
+                                                  mainAxisAlignment:
+                                                      MainAxisAlignment
+                                                          .spaceBetween,
+                                                  children: <Widget>[
+                                                    // Created date & time
+                                                    Text(
+                                                      '${contract.createdTime.formatDate()} | ${contract.createdTime.formatDateToTime()}',
+                                                    ),
+
+                                                    // Contract type
+                                                    Text(
+                                                      contract.type?.name
+                                                              .tr() ??
+                                                          '',
+                                                    ),
+                                                  ],
                                                 ),
-                                              ),
-
-                                              // No contract changes history
-                                              Text(
-                                                LocaleKeys.no_changes_until_now
-                                                    .tr(),
-                                                style: emptyListTextStyle,
-                                                textAlign: TextAlign.center,
-                                              ),
-
-                                              // No contract changes history description
-                                              Text(
-                                                LocaleKeys
-                                                    .no_changes_have_been_made_yet
-                                                    .tr(),
-                                                style:
-                                                    emptyListDescriptionTextStyle,
-                                                textAlign: TextAlign.center,
-                                              ),
-                                              kVerticalSpace,
-                                            ],
-                                          )
-                                        : Column(
-                                            children: <Widget>[
-                                              ...List<Widget>.generate(
-                                                  state.contracts.length,
-                                                  (int index) {
-                                                final Contract contract =
-                                                    state.contracts[
-                                                        state.contracts.length -
-                                                            index -
-                                                            1];
-                                                // TODO: handle previous contract
-                                                final Contract?
-                                                    previousContract = state
-                                                        .contracts
-                                                        .getPrevious(contract);
-
-                                                logger.i('contract: $contract');
-
-                                                return InfoCard(
-                                                  titleBackgroundColor:
-                                                      kPrimaryColor50,
-                                                  margin: EdgeInsets.fromLTRB(
-                                                    16,
-                                                    state.contracts.last ==
-                                                            contract
-                                                        ? 16
-                                                        : 0,
-                                                    16,
-                                                    16,
-                                                  ),
-                                                  title: Row(
-                                                    mainAxisAlignment:
-                                                        MainAxisAlignment
-                                                            .spaceBetween,
-                                                    children: <Widget>[
-                                                      // Created date & time
-                                                      Text(
-                                                        '${contract.createdTime.formatDate()} | ${contract.createdTime.formatDateToTime()}',
-                                                      ),
-
-                                                      // Contract type
-                                                      Text(
-                                                        contract.type?.name
-                                                                .tr() ??
-                                                            '',
-                                                      ),
-                                                    ],
-                                                  ),
-                                                  body: Row(
-                                                    mainAxisAlignment:
-                                                        MainAxisAlignment.start,
-                                                    children: <Widget>[
-                                                      // Before
-                                                      Expanded(
-                                                        flex: 2,
-                                                        child:
-                                                            previousContract ==
-                                                                    null
-                                                                ? Text(
+                                                body: Row(
+                                                  mainAxisAlignment:
+                                                      MainAxisAlignment.start,
+                                                  children: <Widget>[
+                                                    // Before
+                                                    Expanded(
+                                                      flex: 2,
+                                                      child: previousContract ==
+                                                              null
+                                                          ? Text(
+                                                              LocaleKeys
+                                                                  .no_previous_contract_changes
+                                                                  .tr(),
+                                                              style: textTheme
+                                                                  .titleSmall,
+                                                              maxLines: 3,
+                                                            )
+                                                          : Column(
+                                                              crossAxisAlignment:
+                                                                  CrossAxisAlignment
+                                                                      .start,
+                                                              children: <Widget>[
+                                                                Padding(
+                                                                  padding:
+                                                                      contractTextPadding,
+                                                                  child: Text(
                                                                     LocaleKeys
-                                                                        .no_previous_contract_changes
+                                                                        .before_change
                                                                         .tr(),
                                                                     style: textTheme
-                                                                        .titleSmall,
-                                                                    maxLines: 3,
-                                                                  )
-                                                                : Column(
-                                                                    crossAxisAlignment:
-                                                                        CrossAxisAlignment
-                                                                            .start,
-                                                                    children: <Widget>[
-                                                                      Padding(
-                                                                        padding:
-                                                                            contractTextPadding,
-                                                                        child:
-                                                                            Text(
-                                                                          LocaleKeys
-                                                                              .before_change
-                                                                              .tr(),
-                                                                          style: textTheme
-                                                                              .bodyLarge
-                                                                              ?.copyWith(
-                                                                            color:
-                                                                                kDarkWhiteColor400,
-                                                                            fontWeight:
-                                                                                FontWeight.w400,
-                                                                          ),
-                                                                        ),
-                                                                      ),
-                                                                      if (!previousContract
-                                                                          .isPercentageOnly)
-                                                                        Padding(
-                                                                          padding:
-                                                                              contractTextPadding,
-                                                                          child:
-                                                                              Text(
-                                                                            '${previousContract.salary.toCurrency} ${LocaleKeys.sar.tr()}',
-                                                                            style:
-                                                                                textTheme.titleSmall?.copyWith(
-                                                                              fontWeight: FontWeight.w400,
-                                                                            ),
-                                                                          ),
-                                                                        ),
-                                                                      if (!previousContract
-                                                                          .isSalaryOnly)
-                                                                        Padding(
-                                                                          padding:
-                                                                              contractTextPadding,
-                                                                          child:
-                                                                              Text(
-                                                                            '${previousContract.percentage * 100}%',
-                                                                            style:
-                                                                                textTheme.titleSmall?.copyWith(
-                                                                              fontWeight: FontWeight.w400,
-                                                                            ),
-                                                                          ),
-                                                                        ),
-                                                                    ],
+                                                                        .bodyLarge
+                                                                        ?.copyWith(
+                                                                      color:
+                                                                          kDarkWhiteColor400,
+                                                                      fontWeight:
+                                                                          FontWeight
+                                                                              .w400,
+                                                                    ),
                                                                   ),
-                                                      ),
+                                                                ),
+                                                                if (!previousContract
+                                                                    .isPercentageOnly)
+                                                                  Padding(
+                                                                    padding:
+                                                                        contractTextPadding,
+                                                                    child: Text(
+                                                                      '${previousContract.salary.toCurrency} ${LocaleKeys.sar.tr()}',
+                                                                      style: textTheme
+                                                                          .titleSmall
+                                                                          ?.copyWith(
+                                                                        fontWeight:
+                                                                            FontWeight.w400,
+                                                                      ),
+                                                                    ),
+                                                                  ),
+                                                                if (!previousContract
+                                                                    .isSalaryOnly)
+                                                                  Padding(
+                                                                    padding:
+                                                                        contractTextPadding,
+                                                                    child: Text(
+                                                                      '${previousContract.percentage * 100}%',
+                                                                      style: textTheme
+                                                                          .titleSmall
+                                                                          ?.copyWith(
+                                                                        fontWeight:
+                                                                            FontWeight.w400,
+                                                                      ),
+                                                                    ),
+                                                                  ),
+                                                              ],
+                                                            ),
+                                                    ),
 
-                                                      // Arrow image
-                                                      Expanded(
-                                                        flex: 2,
-                                                        child: Image.asset(
-                                                          AppStrings
-                                                              .doubleArrowImage,
-                                                          height: 24,
-                                                          width: 24,
-                                                        ),
+                                                    // Arrow image
+                                                    Expanded(
+                                                      flex: 2,
+                                                      child: Image.asset(
+                                                        AppStrings
+                                                            .doubleArrowImage,
+                                                        height: 24,
+                                                        width: 24,
                                                       ),
+                                                    ),
 
-                                                      // After
-                                                      Expanded(
-                                                        flex: 3,
-                                                        child: Column(
-                                                          crossAxisAlignment:
-                                                              CrossAxisAlignment
-                                                                  .start,
-                                                          children: <Widget>[
+                                                    // After
+                                                    Expanded(
+                                                      flex: 3,
+                                                      child: Column(
+                                                        crossAxisAlignment:
+                                                            CrossAxisAlignment
+                                                                .start,
+                                                        children: <Widget>[
+                                                          Padding(
+                                                            padding:
+                                                                contractTextPadding,
+                                                            child: Text(
+                                                              LocaleKeys
+                                                                  .after_change
+                                                                  .tr(),
+                                                              style: textTheme
+                                                                  .bodyLarge
+                                                                  ?.copyWith(
+                                                                color:
+                                                                    kDarkWhiteColor400,
+                                                                fontWeight:
+                                                                    FontWeight
+                                                                        .w400,
+                                                              ),
+                                                            ),
+                                                          ),
+                                                          if (!contract
+                                                              .isPercentageOnly)
                                                             Padding(
                                                               padding:
                                                                   contractTextPadding,
                                                               child: Text(
-                                                                LocaleKeys
-                                                                    .after_change
-                                                                    .tr(),
+                                                                '${contract.salary.toCurrency} ${LocaleKeys.sar.tr()}',
                                                                 style: textTheme
-                                                                    .bodyLarge
+                                                                    .titleSmall
                                                                     ?.copyWith(
-                                                                  color:
-                                                                      kDarkWhiteColor400,
                                                                   fontWeight:
                                                                       FontWeight
                                                                           .w400,
                                                                 ),
                                                               ),
                                                             ),
-                                                            if (!contract
-                                                                .isPercentageOnly)
-                                                              Padding(
-                                                                padding:
-                                                                    contractTextPadding,
-                                                                child: Text(
-                                                                  '${contract.salary.toCurrency} ${LocaleKeys.sar.tr()}',
-                                                                  style: textTheme
-                                                                      .titleSmall
-                                                                      ?.copyWith(
-                                                                    fontWeight:
-                                                                        FontWeight
-                                                                            .w400,
-                                                                  ),
+                                                          if (!contract
+                                                              .isSalaryOnly)
+                                                            Padding(
+                                                              padding:
+                                                                  contractTextPadding,
+                                                              child: Text(
+                                                                '${contract.percentage * 100}%',
+                                                                style: textTheme
+                                                                    .titleSmall
+                                                                    ?.copyWith(
+                                                                  fontWeight:
+                                                                      FontWeight
+                                                                          .w400,
                                                                 ),
                                                               ),
-                                                            if (!contract
-                                                                .isSalaryOnly)
-                                                              Padding(
-                                                                padding:
-                                                                    contractTextPadding,
-                                                                child: Text(
-                                                                  '${contract.percentage * 100}%',
-                                                                  style: textTheme
-                                                                      .titleSmall
-                                                                      ?.copyWith(
-                                                                    fontWeight:
-                                                                        FontWeight
-                                                                            .w400,
-                                                                  ),
-                                                                ),
-                                                              ),
-                                                          ],
-                                                        ),
-                                                      ),
-                                                    ],
-                                                  ),
-                                                );
-                                              }),
-
-                                              // Show more button
-                                              GestureDetector(
-                                                behavior:
-                                                    HitTestBehavior.opaque,
-                                                onTap: () {
-                                                  if (!isFunctionActionAccessible()) {
-                                                    return;
-                                                  }
-                                                  appRouter.push(
-                                                    FinancialHistoryRoute(
-                                                      specialistId:
-                                                          specialist.id ?? '',
-                                                      allContracts:
-                                                          state.contracts,
-                                                      allIncentives:
-                                                          state.incentives,
-                                                    ),
-                                                  );
-                                                },
-                                                child: Row(
-                                                  mainAxisSize:
-                                                      MainAxisSize.min,
-                                                  mainAxisAlignment:
-                                                      MainAxisAlignment.center,
-                                                  children: <Widget>[
-                                                    const Padding(
-                                                      padding:
-                                                          EdgeInsetsDirectional
-                                                              .only(end: 6),
-                                                      child: Icon(
-                                                        Icons.add,
-                                                        color: kPrimaryColor,
-                                                      ),
-                                                    ),
-                                                    Text(
-                                                      LocaleKeys.show_more.tr(),
-                                                      style: textTheme
-                                                          .titleLarge
-                                                          ?.copyWith(
-                                                        color: kPrimaryColor,
-                                                        fontWeight:
-                                                            FontWeight.w400,
+                                                            ),
+                                                        ],
                                                       ),
                                                     ),
                                                   ],
                                                 ),
+                                              );
+                                            }),
+
+                                            // Show more button
+                                            GestureDetector(
+                                              behavior: HitTestBehavior.opaque,
+                                              onTap: () {
+                                                if (!isFunctionActionAccessible()) {
+                                                  return;
+                                                }
+                                                appRouter.push(
+                                                  FinancialHistoryRoute(
+                                                    specialistId:
+                                                        specialist.id ?? '',
+                                                    initQueryContracts:
+                                                        state.queryContracts,
+                                                    initQueryIncentives:
+                                                        state.queryIncentives,
+                                                  ),
+                                                );
+                                              },
+                                              child: Row(
+                                                mainAxisSize: MainAxisSize.min,
+                                                mainAxisAlignment:
+                                                    MainAxisAlignment.center,
+                                                children: <Widget>[
+                                                  const Padding(
+                                                    padding:
+                                                        EdgeInsetsDirectional
+                                                            .only(end: 6),
+                                                    child: Icon(
+                                                      Icons.add,
+                                                      color: kPrimaryColor,
+                                                    ),
+                                                  ),
+                                                  Text(
+                                                    LocaleKeys.show_more.tr(),
+                                                    style: textTheme.titleLarge
+                                                        ?.copyWith(
+                                                      color: kPrimaryColor,
+                                                      fontWeight:
+                                                          FontWeight.w400,
+                                                    ),
+                                                  ),
+                                                ],
                                               ),
-                                              kVerticalSpace,
-                                            ],
-                                          ),
+                                            ),
+                                            kVerticalSpace,
+                                          ],
+                                        );
+                                },
                               ),
                             ),
                           ],

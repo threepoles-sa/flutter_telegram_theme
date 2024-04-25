@@ -172,14 +172,16 @@ final class DummyData {
       createdTime: DateTime(2020, 1, 1),
       amount: 500,
       note: 'مكافأة',
+      isIncentive: true,
     ),
     Incentive(
       id: '1',
       specialistId: '1',
       exchangeDate: DateTime.now().add(const Duration(days: 2)),
       createdTime: DateTime.now(),
-      amount: 1000,
-      note: 'مكافأة',
+      amount: 200,
+      isIncentive: false,
+      note: 'غياب',
     ),
   ];
 

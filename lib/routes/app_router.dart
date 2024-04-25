@@ -4,6 +4,7 @@ import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:salon_template/data/models/contract.dart';
 import 'package:salon_template/data/models/incentive.dart';
 import 'package:salon_template/data/models/purchase.dart';
+import 'package:salon_template/data/models/query_list.dart';
 import 'package:salon_template/data/models/reservation.dart';
 import 'package:salon_template/data/models/salon.dart';
 import 'package:salon_template/data/models/service.dart';

@@ -10,11 +10,13 @@ import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/base/api_base.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/extensions/date_time_x.dart';
+import 'package:salon_template/data/extensions/string_extension.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/models/incentive.dart';
 import 'package:salon_template/data/models/user.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
+import 'package:salon_template/global.dart';
 import 'package:salon_template/helper/custom_snack_bar.dart';
 import 'package:salon_template/helper/datetime_helper.dart';
 import 'package:salon_template/modules/lists/sub_modules/specialists_management/sub_modules/new_incentive/cubit/new_incentive_cubit.dart';
@@ -40,6 +42,7 @@ class NewIncentiveView extends StatelessWidget {
     final AppServices appServices = GetIt.I<AppServices>();
     final TextEditingController typeController =
         TextEditingController(text: LocaleKeys.incentive.tr());
+    final GlobalKey<FormState> formKey = GlobalKey<FormState>();
     final TextEditingController valueController = TextEditingController();
     final TextEditingController dateController = TextEditingController();
     final TextEditingController descriptionController = TextEditingController();
@@ -63,7 +66,9 @@ class NewIncentiveView extends StatelessWidget {
         initialDate: exchangeDate,
       );
       if (date != null) {
-        context.read<NewIncentiveCubit>().setExchangeDate(date);
+        if (context.mounted) {
+          context.read<NewIncentiveCubit>().setExchangeDate(date);
+        }
         dateController.text = date.formatDate();
       }
     }
@@ -238,191 +243,215 @@ class NewIncentiveView extends StatelessWidget {
 
                     Padding(
                       padding: kScaffoldPadding,
-                      child: Column(
-                        children: <Widget>[
-                          BlocBuilder<NewIncentiveCubit, NewIncentiveState>(
-                            buildWhen: (
-                              NewIncentiveState previous,
-                              NewIncentiveState current,
-                            ) =>
-                                previous.isIncentive != current.isIncentive,
-                            builder: (
-                              BuildContext context,
-                              NewIncentiveState state,
-                            ) =>
-                                MiraiDropDownMenu<String>(
-                              key: UniqueKey(),
-                              itemBackgroundColor: kWhiteColor,
-                              selectedItemBackgroundColor: kWhiteColor,
-                              animationDuration: kThemeAnimationDuration,
-                              mode: MiraiPopupMenuMode.dropDownMenu,
-                              showSelectedItemBackgroundColor: false,
-                              listThumbVisibility: false,
-                              valueNotifier: ValueNotifier<String>(
-                                state.isIncentive
-                                    ? LocaleKeys.incentive.tr()
-                                    : LocaleKeys.deduction.tr(),
-                              ),
-                              children: <String>[
-                                LocaleKeys.incentive.tr(),
-                                LocaleKeys.deduction.tr(),
-                              ],
-                              itemWidgetBuilder: (
-                                int index,
-                                String? item, {
-                                bool isItemSelected = false,
-                              }) =>
-                                  Row(
-                                mainAxisAlignment: MainAxisAlignment.start,
-                                children: <Widget>[
-                                  Text(
-                                    item ?? '',
-                                    style: textTheme.titleMedium!.copyWith(
-                                      color: isItemSelected
-                                          ? kPrimaryColor
-                                          : kDarkWhiteColor500,
-                                    ),
-                                  ),
+                      child: Form(
+                        key: formKey,
+                        child: Column(
+                          children: <Widget>[
+                            BlocBuilder<NewIncentiveCubit, NewIncentiveState>(
+                              buildWhen: (
+                                NewIncentiveState previous,
+                                NewIncentiveState current,
+                              ) =>
+                                  previous.isIncentive != current.isIncentive,
+                              builder: (
+                                BuildContext context,
+                                NewIncentiveState state,
+                              ) =>
+                                  MiraiDropDownMenu<String>(
+                                key: UniqueKey(),
+                                itemBackgroundColor: kWhiteColor,
+                                selectedItemBackgroundColor: kWhiteColor,
+                                animationDuration: kThemeAnimationDuration,
+                                mode: MiraiPopupMenuMode.dropDownMenu,
+                                showSelectedItemBackgroundColor: false,
+                                listThumbVisibility: false,
+                                valueNotifier: ValueNotifier<String>(
+                                  state.isIncentive
+                                      ? LocaleKeys.incentive.tr()
+                                      : LocaleKeys.deduction.tr(),
+                                ),
+                                children: <String>[
+                                  LocaleKeys.incentive.tr(),
+                                  LocaleKeys.deduction.tr(),
                                 ],
-                              ),
-                              onChanged: (String? value) {
-                                context
-                                    .read<NewIncentiveCubit>()
-                                    .changeIncentiveType(
-                                      value == LocaleKeys.incentive.tr(),
-                                    );
-                                typeController.text = value ?? '';
+                                itemWidgetBuilder: (
+                                  int index,
+                                  String? item, {
+                                  bool isItemSelected = false,
+                                }) =>
+                                    Row(
+                                  mainAxisAlignment: MainAxisAlignment.start,
+                                  children: <Widget>[
+                                    Text(
+                                      item ?? '',
+                                      style: textTheme.titleMedium!.copyWith(
+                                        color: isItemSelected
+                                            ? kPrimaryColor
+                                            : kDarkWhiteColor500,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                                onChanged: (String? value) {
+                                  context
+                                      .read<NewIncentiveCubit>()
+                                      .changeIncentiveType(
+                                        value == LocaleKeys.incentive.tr(),
+                                      );
+                                  typeController.text = value ?? '';
 
-                                // Focus next field
-                                FocusScope.of(context)
-                                    .requestFocus(valueFocusNode);
-                              },
-                              child: BorderlessTextField(
-                                key: GlobalKey(),
-                                controller: typeController,
-                                enabled: false,
-                                suffixWidget: const Icon(
-                                  Icons.expand_more_outlined,
-                                  color: kDarkWhiteColor500,
+                                  // Focus next field
+                                  FocusScope.of(context)
+                                      .requestFocus(valueFocusNode);
+                                },
+                                child: BorderlessTextField(
+                                  key: GlobalKey(),
+                                  controller: typeController,
+                                  enabled: false,
+                                  suffixWidget: const Icon(
+                                    Icons.expand_more_outlined,
+                                    color: kDarkWhiteColor500,
+                                  ),
+                                  validator: (String? value) {
+                                    if (value.isBlank) {
+                                      return LocaleKeys.select_request_type
+                                          .tr();
+                                    }
+                                    return null;
+                                  },
                                 ),
                               ),
                             ),
-                          ),
-                          verticalSpace,
+                            verticalSpace,
 
-                          // Value
-                          BlocBuilder<NewIncentiveCubit, NewIncentiveState>(
-                            buildWhen: (
-                              NewIncentiveState previous,
-                              NewIncentiveState current,
-                            ) =>
-                                previous.incentiveValue !=
-                                current.incentiveValue,
-                            builder: (
-                              BuildContext context,
-                              NewIncentiveState state,
-                            ) =>
-                                BorderlessTextField(
-                              controller: valueController,
-                              focusNode: valueFocusNode,
-                              keyboardType: TextInputType.number,
-                              textInputAction: TextInputAction.next,
-                              inputFormatters: <TextInputFormatter>[
-                                FilteringTextInputFormatter.digitsOnly,
-                              ],
-                              onEditingComplete: () {
-                                onExchangeDateTap(
-                                  context: context,
-                                  exchangeDate: state.exchangeDate,
-                                );
-                                FocusScope.of(context).unfocus();
-                              },
-                              labelWidget: RichText(
-                                text: TextSpan(
-                                  style: textFiledLabelStyle,
-                                  text: LocaleKeys.cost.tr(),
-                                  children: const <TextSpan>[kMandatoryField],
+                            // Value
+                            BlocBuilder<NewIncentiveCubit, NewIncentiveState>(
+                              buildWhen: (
+                                NewIncentiveState previous,
+                                NewIncentiveState current,
+                              ) =>
+                                  previous.incentiveValue !=
+                                  current.incentiveValue,
+                              builder: (
+                                BuildContext context,
+                                NewIncentiveState state,
+                              ) =>
+                                  BorderlessTextField(
+                                controller: valueController,
+                                focusNode: valueFocusNode,
+                                keyboardType: TextInputType.number,
+                                textInputAction: TextInputAction.next,
+                                inputFormatters: <TextInputFormatter>[
+                                  FilteringTextInputFormatter.digitsOnly,
+                                ],
+                                onEditingComplete: () {
+                                  onExchangeDateTap(
+                                    context: context,
+                                    exchangeDate: state.exchangeDate,
+                                  );
+                                  FocusScope.of(context).unfocus();
+                                },
+                                labelWidget: RichText(
+                                  text: TextSpan(
+                                    style: textFiledLabelStyle,
+                                    text: LocaleKeys.the_amount.tr(),
+                                    children: const <TextSpan>[kMandatoryField],
+                                  ),
                                 ),
-                              ),
-                              suffixWidget: Text(
-                                LocaleKeys.sar.tr(),
-                                style: textTheme.titleMedium?.copyWith(
-                                  color: kDarkWhiteColor400,
+                                suffixWidget: Text(
+                                  LocaleKeys.sar.tr(),
+                                  style: textTheme.titleMedium?.copyWith(
+                                    color: kDarkWhiteColor400,
+                                  ),
                                 ),
-                              ),
-                              onChanged: (String value) {
-                                context
+                                onChanged: (String value) => context
                                     .read<NewIncentiveCubit>()
                                     .setIncentiveValue(
-                                      double.parse(value),
-                                    );
-                              },
+                                      double.tryParse(value) ?? 0,
+                                    ),
+                                validator: (String? value) {
+                                  if (value.isBlank) {
+                                    return LocaleKeys.enter_the_amount.tr();
+                                  }
+                                  return null;
+                                },
+                              ),
                             ),
-                          ),
-                          verticalSpace,
+                            verticalSpace,
 
-                          // Exchange date
-                          BlocBuilder<NewIncentiveCubit, NewIncentiveState>(
-                            buildWhen: (
-                              NewIncentiveState previous,
-                              NewIncentiveState current,
-                            ) =>
-                                previous.exchangeDate != current.exchangeDate,
-                            builder: (
-                              BuildContext context,
-                              NewIncentiveState state,
-                            ) =>
-                                BorderlessTextField(
-                              controller: dateController,
-                              enabled: false,
-                              textInputAction: TextInputAction.next,
-                              labelWidget: RichText(
-                                text: TextSpan(
-                                  text: LocaleKeys.exchange_date.tr(),
-                                  style: textFiledLabelStyle,
-                                  children: const <TextSpan>[kMandatoryField],
+                            // Exchange date
+                            BlocBuilder<NewIncentiveCubit, NewIncentiveState>(
+                              buildWhen: (
+                                NewIncentiveState previous,
+                                NewIncentiveState current,
+                              ) =>
+                                  previous.exchangeDate != current.exchangeDate,
+                              builder: (
+                                BuildContext context,
+                                NewIncentiveState state,
+                              ) =>
+                                  BorderlessTextField(
+                                controller: dateController,
+                                enabled: false,
+                                textInputAction: TextInputAction.next,
+                                labelWidget: RichText(
+                                  text: TextSpan(
+                                    text: LocaleKeys.exchange_date.tr(),
+                                    style: textFiledLabelStyle,
+                                    children: const <TextSpan>[
+                                      kMandatoryField,
+                                    ],
+                                  ),
                                 ),
+                                suffixWidget: const Icon(
+                                  Icons.calendar_today_outlined,
+                                  color: kBlackColor,
+                                ),
+                                onTap: () async => onExchangeDateTap(
+                                  context: context,
+                                  exchangeDate: state.exchangeDate,
+                                ),
+                                onEditingComplete: () =>
+                                    FocusScope.of(context).requestFocus(
+                                  descriptionFocusNode,
+                                ),
+                                validator: (String? value) {
+                                  if (value.isBlank) {
+                                    return LocaleKeys.select_exchange_date.tr();
+                                  }
+                                  return null;
+                                },
                               ),
-                              suffixWidget: const Icon(
-                                Icons.calendar_today_outlined,
-                                color: kBlackColor,
-                              ),
-                              onTap: () async => onExchangeDateTap(
-                                context: context,
-                                exchangeDate: state.exchangeDate,
-                              ),
-                              onEditingComplete: () => FocusScope.of(context)
-                                  .requestFocus(descriptionFocusNode),
                             ),
-                          ),
-                          verticalSpace,
+                            verticalSpace,
 
-                          // Description
-                          BlocBuilder<NewIncentiveCubit, NewIncentiveState>(
-                            buildWhen: (
-                              NewIncentiveState previous,
-                              NewIncentiveState current,
-                            ) =>
-                                previous.description != current.description,
-                            builder: (
-                              BuildContext context,
-                              NewIncentiveState state,
-                            ) =>
-                                BorderlessTextField(
-                              controller: descriptionController,
-                              maxLines: 4,
-                              keyboardType: TextInputType.multiline,
-                              labelWidget: Text(
-                                LocaleKeys.note.tr(),
+                            // Description
+                            BlocBuilder<NewIncentiveCubit, NewIncentiveState>(
+                              buildWhen: (
+                                NewIncentiveState previous,
+                                NewIncentiveState current,
+                              ) =>
+                                  previous.description != current.description,
+                              builder: (
+                                BuildContext context,
+                                NewIncentiveState state,
+                              ) =>
+                                  BorderlessTextField(
+                                controller: descriptionController,
+                                maxLines: 4,
+                                keyboardType: TextInputType.multiline,
+                                labelWidget: Text(
+                                  LocaleKeys.note.tr(),
+                                ),
+                                onChanged: (String value) {
+                                  context
+                                      .read<NewIncentiveCubit>()
+                                      .setDescription(value);
+                                },
                               ),
-                              onChanged: (String value) {
-                                context
-                                    .read<NewIncentiveCubit>()
-                                    .setDescription(value);
-                              },
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
                     ),
                   ],
@@ -437,14 +466,38 @@ class NewIncentiveView extends StatelessWidget {
                       IndicatorButton(
                     onPressed: () {
                       // Validate form
-                      if (typeController.text.isEmpty ||
-                          valueController.text.isEmpty ||
-                          dateController.text.isEmpty) {
+                      bool isThereError = false;
+                      if (state.selectedSpecialistId.isEmpty) {
                         context.showErrorSnackBar(
-                          message: LocaleKeys.please_fill_out_the_form.tr(),
+                          message:
+                              LocaleKeys.you_have_to_select_specialist.tr(),
                         );
+                        isThereError = true;
+                      }
+                      if (!(formKey.currentState?.validate() ?? true)) {
+                        isThereError = true;
+                      }
+                      if (isThereError) {
                         return;
                       }
+
+                      context.read<NewIncentiveCubit>().saveIncentive().then(
+                            (Either<String, List<Incentive>> value) =>
+                                value.fold(
+                              (String l) =>
+                                  context.showErrorSnackBar(message: l),
+                              (List<Incentive> incentives) {
+                                onIncentiveAdded?.call(incentives.first);
+                                context.showSuccessSnackBar(
+                                  message: state.isIncentive
+                                      ? LocaleKeys.incentive_added_successfully
+                                          .tr()
+                                      : LocaleKeys.deduction_added_successfully
+                                          .tr(),
+                                );
+                              },
+                            ),
+                          );
                     },
                     isLoading: state.requestStatus.isLoading,
                     text: LocaleKeys.confirm_adding.tr(),

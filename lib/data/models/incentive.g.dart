@@ -12,6 +12,7 @@ _$IncentiveImpl _$$IncentiveImplFromJson(Map<String, dynamic> json) =>
       amount: (json['amount'] as num).toDouble(),
       createdTime: DateTime.parse(json['createdTime'] as String),
       exchangeDate: DateTime.parse(json['exchangeDate'] as String),
+      isIncentive: json['isIncentive'] as bool,
       id: json['id'] as String?,
       note: json['note'] as String?,
       cancelledDate: json['cancelledDate'] == null
@@ -26,6 +27,7 @@ Map<String, dynamic> _$$IncentiveImplToJson(_$IncentiveImpl instance) =>
       'amount': instance.amount,
       'createdTime': instance.createdTime.toIso8601String(),
       'exchangeDate': instance.exchangeDate.toIso8601String(),
+      'isIncentive': instance.isIncentive,
       'id': instance.id,
       'note': instance.note,
       'cancelledDate': instance.cancelledDate?.toIso8601String(),

@@ -4,11 +4,10 @@ class FinancialHistoryState extends Equatable {
   final RequestStatus requestStatus;
   final bool isContractShown;
   final PickerDateRange? dateRange;
-
-  final List<Contract> allContracts;
-  final List<Contract> filteredContracts;
-  final List<Incentive> allIncentives;
-  final List<Incentive> filteredIncentives;
+  // final List<Contract> allContracts;
+  // final List<Incentive> allIncentives;
+  final QueryList<Contract> queryContracts;
+  final QueryList<Incentive> queryIncentives;
   final bool isDateFilterFixed;
   final bool isAllMonthsSelected;
 
@@ -16,10 +15,10 @@ class FinancialHistoryState extends Equatable {
     this.requestStatus = RequestStatus.initial,
     this.isContractShown = true,
     this.dateRange,
-    this.allContracts = const <Contract>[],
-    this.filteredContracts = const <Contract>[],
-    this.allIncentives = const <Incentive>[],
-    this.filteredIncentives = const <Incentive>[],
+    // this.allContracts = const <Contract>[],
+    // this.allIncentives = const <Incentive>[],
+    this.queryContracts = const QueryList<Contract>(data: <Contract>[]),
+    this.queryIncentives = const QueryList<Incentive>(data: <Incentive>[]),
     this.isDateFilterFixed = false,
     this.isAllMonthsSelected = false,
   });
@@ -28,10 +27,10 @@ class FinancialHistoryState extends Equatable {
     RequestStatus? requestStatus,
     bool? isContractShown,
     PickerDateRange? dateRange,
-    List<Contract>? allContracts,
-    List<Contract>? filteredContracts,
-    List<Incentive>? allIncentives,
-    List<Incentive>? filteredIncentives,
+    // List<Contract>? allContracts,
+    // List<Incentive>? allIncentives,
+    QueryList<Contract>? queryContracts,
+    QueryList<Incentive>? queryIncentives,
     bool? isDateFilterFixed,
     bool? isAllMonthsSelected,
   }) =>
@@ -39,10 +38,10 @@ class FinancialHistoryState extends Equatable {
         requestStatus: requestStatus ?? this.requestStatus,
         isContractShown: isContractShown ?? this.isContractShown,
         dateRange: dateRange ?? this.dateRange,
-        allContracts: allContracts ?? this.allContracts,
-        filteredContracts: filteredContracts ?? this.filteredContracts,
-        allIncentives: allIncentives ?? this.allIncentives,
-        filteredIncentives: filteredIncentives ?? this.filteredIncentives,
+        // allContracts: allContracts ?? this.allContracts,
+        // allIncentives: allIncentives ?? this.allIncentives,
+        queryContracts: queryContracts ?? this.queryContracts,
+        queryIncentives: queryIncentives ?? this.queryIncentives,
         isDateFilterFixed: isDateFilterFixed ?? this.isDateFilterFixed,
         isAllMonthsSelected: isAllMonthsSelected ?? this.isAllMonthsSelected,
       );
@@ -52,10 +51,10 @@ class FinancialHistoryState extends Equatable {
         requestStatus,
         isContractShown,
         dateRange,
-        allContracts,
-        filteredContracts,
-        allIncentives,
-        filteredIncentives,
+        // allContracts,
+        // allIncentives,
+        queryContracts,
+        queryIncentives,
         isDateFilterFixed,
         isAllMonthsSelected,
       ];

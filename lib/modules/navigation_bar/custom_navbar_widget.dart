@@ -44,8 +44,8 @@ class CustomSalonNavBarWidget extends StatelessWidget {
     final bool isRtl = context.isRtl;
 
     final AppServices appServices = GetIt.I<AppServices>();
-    final User user = appServices.user!;
-    final Salon salon = appServices.salon!;
+    final User user = appServices.user ?? kNullUser;
+    final Salon salon = appServices.salon ?? kNullSalon;
 
     return CustomAnimatedBottomBar(
       containerHeight: 64,
@@ -136,8 +136,7 @@ class CustomSalonNavBarWidget extends StatelessWidget {
           icon: Stack(
             children: <Widget>[
               (!user.role.isAdmin && user.imgUrl.isBlank) ||
-                      (user.role.isAdmin &&
-                          (appServices.salon?.imagePath.isBlank ?? false))
+                      (user.role.isAdmin && salon.imagePath.isBlank)
                   ? const Icon(
                       Icons.person,
                     )
@@ -146,7 +145,7 @@ class CustomSalonNavBarWidget extends StatelessWidget {
                       backgroundColor: kWhiteColor100,
                       backgroundImage: CachedNetworkImageProvider(
                         user.role.isAdmin
-                            ? appServices.salon?.imagePath ?? ''
+                            ? salon.imagePath ?? ''
                             : user.imgUrl ?? '',
                       ),
                     ),

@@ -163,7 +163,7 @@ class PurchasesRepository extends AbstractRepository {
   }) async {
     try {
       QueryList<Purchase> newQueryList =
-          oldQueryList ?? const QueryList<Purchase>(data: <Purchase>[]);
+          oldQueryList ?? const QueryList<Purchase>();
 
       final Map<String, dynamic> response = await apiBaseHelper
           .get(

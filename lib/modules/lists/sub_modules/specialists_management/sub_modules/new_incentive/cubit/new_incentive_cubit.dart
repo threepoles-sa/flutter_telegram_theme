@@ -1,4 +1,5 @@
 import 'package:dartz/dartz.dart';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:salon_template/data/extensions/list_extension.dart';
@@ -7,6 +8,7 @@ import 'package:salon_template/data/models/request_status.dart';
 import 'package:salon_template/data/models/user.dart';
 import 'package:salon_template/data/repositories/error_handler/api_exceptions.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
+import 'package:salon_template/data/translations/locale_keys.g.dart';
 
 part 'new_incentive_state.dart';
 
@@ -85,46 +87,51 @@ class NewIncentiveCubit extends Cubit<NewIncentiveState> {
   void setDescription(String description) =>
       emit(state.copyWith(description: description));
 
-  Future<void> saveIncentive(String specialistId) async {
+  /// This method is called when the user clicks the save button.
+  /// It is used to save the incentive in the repository.
+  Future<Either<String, List<Incentive>>> saveIncentive() async {
     emit(state.copyWith(requestStatus: RequestStatus.loading));
     try {
-      final List<Incentive> newIncentive = <Incentive>[];
-      final Iterable<Future<Either<ApiException, String>>> futures =
+      final List<Incentive> newIncentives = <Incentive>[];
+      final Iterable<Future<Either<ApiException, Incentive>>> futures =
           state.selectedSpecialistId.map(
         (String id) => _userRepository.createIncentive(
           Incentive(
-            specialistId: specialistId,
+            specialistId: id,
             amount: state.incentiveValue,
             createdTime: DateTime.now(),
             exchangeDate: state.exchangeDate!,
             note: state.description,
+            isIncentive: state.isIncentive,
           ),
         ),
       );
 
+      String? errorMessage;
       await Future.wait(futures)
-          .then((List<Either<ApiException, String>> result) {
-        for (final Either<ApiException, String> element in result) {
+          .then((List<Either<ApiException, Incentive>> result) {
+        for (final Either<ApiException, Incentive> element in result) {
           element.fold(
-            (ApiException e) =>
-                emit(state.copyWith(requestStatus: RequestStatus.failure)),
-            (String id) => newIncentive.add(
-              Incentive(
-                id: id,
-                specialistId: specialistId,
-                amount: state.incentiveValue,
-                createdTime: DateTime.now(),
-                exchangeDate: state.exchangeDate!,
-                note: state.description,
-              ),
-            ),
+            (ApiException e) {
+              emit(state.copyWith(requestStatus: RequestStatus.failure));
+              errorMessage = e.message;
+            },
+            (Incentive newIncentive) {
+              newIncentives.add(newIncentive);
+            },
           );
         }
       });
 
       emit(state.copyWith(requestStatus: RequestStatus.success));
+      return errorMessage == null
+          ? Right<String, List<Incentive>>(newIncentives)
+          : Left<String, List<Incentive>>(
+              errorMessage ?? LocaleKeys.error_happend.tr(),
+            );
     } catch (e) {
       emit(state.copyWith(requestStatus: RequestStatus.failure));
+      return Left<String, List<Incentive>>(LocaleKeys.error_happend.tr());
     }
   }
 }

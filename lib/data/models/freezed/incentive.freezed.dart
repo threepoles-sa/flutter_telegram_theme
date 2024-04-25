@@ -24,6 +24,7 @@ mixin _$Incentive {
   double get amount => throw _privateConstructorUsedError;
   DateTime get createdTime => throw _privateConstructorUsedError;
   DateTime get exchangeDate => throw _privateConstructorUsedError;
+  bool get isIncentive => throw _privateConstructorUsedError;
   String? get id => throw _privateConstructorUsedError;
   String? get note => throw _privateConstructorUsedError;
   DateTime? get cancelledDate => throw _privateConstructorUsedError;
@@ -45,6 +46,7 @@ abstract class $IncentiveCopyWith<$Res> {
       double amount,
       DateTime createdTime,
       DateTime exchangeDate,
+      bool isIncentive,
       String? id,
       String? note,
       DateTime? cancelledDate,
@@ -68,6 +70,7 @@ class _$IncentiveCopyWithImpl<$Res, $Val extends Incentive>
     Object? amount = null,
     Object? createdTime = null,
     Object? exchangeDate = null,
+    Object? isIncentive = null,
     Object? id = freezed,
     Object? note = freezed,
     Object? cancelledDate = freezed,
@@ -90,6 +93,10 @@ class _$IncentiveCopyWithImpl<$Res, $Val extends Incentive>
           ? _value.exchangeDate
           : exchangeDate // ignore: cast_nullable_to_non_nullable
               as DateTime,
+      isIncentive: null == isIncentive
+          ? _value.isIncentive
+          : isIncentive // ignore: cast_nullable_to_non_nullable
+              as bool,
       id: freezed == id
           ? _value.id
           : id // ignore: cast_nullable_to_non_nullable
@@ -123,6 +130,7 @@ abstract class _$$IncentiveImplCopyWith<$Res>
       double amount,
       DateTime createdTime,
       DateTime exchangeDate,
+      bool isIncentive,
       String? id,
       String? note,
       DateTime? cancelledDate,
@@ -144,6 +152,7 @@ class __$$IncentiveImplCopyWithImpl<$Res>
     Object? amount = null,
     Object? createdTime = null,
     Object? exchangeDate = null,
+    Object? isIncentive = null,
     Object? id = freezed,
     Object? note = freezed,
     Object? cancelledDate = freezed,
@@ -166,6 +175,10 @@ class __$$IncentiveImplCopyWithImpl<$Res>
           ? _value.exchangeDate
           : exchangeDate // ignore: cast_nullable_to_non_nullable
               as DateTime,
+      isIncentive: null == isIncentive
+          ? _value.isIncentive
+          : isIncentive // ignore: cast_nullable_to_non_nullable
+              as bool,
       id: freezed == id
           ? _value.id
           : id // ignore: cast_nullable_to_non_nullable
@@ -194,6 +207,7 @@ class _$IncentiveImpl extends _Incentive {
       required this.amount,
       required this.createdTime,
       required this.exchangeDate,
+      required this.isIncentive,
       this.id,
       this.note,
       this.cancelledDate,
@@ -212,6 +226,8 @@ class _$IncentiveImpl extends _Incentive {
   @override
   final DateTime exchangeDate;
   @override
+  final bool isIncentive;
+  @override
   final String? id;
   @override
   final String? note;
@@ -223,7 +239,7 @@ class _$IncentiveImpl extends _Incentive {
 
   @override
   String toString() {
-    return 'Incentive(specialistId: $specialistId, amount: $amount, createdTime: $createdTime, exchangeDate: $exchangeDate, id: $id, note: $note, cancelledDate: $cancelledDate, isCancelled: $isCancelled)';
+    return 'Incentive(specialistId: $specialistId, amount: $amount, createdTime: $createdTime, exchangeDate: $exchangeDate, isIncentive: $isIncentive, id: $id, note: $note, cancelledDate: $cancelledDate, isCancelled: $isCancelled)';
   }
 
   @JsonKey(ignore: true)
@@ -246,6 +262,7 @@ abstract class _Incentive extends Incentive {
       required final double amount,
       required final DateTime createdTime,
       required final DateTime exchangeDate,
+      required final bool isIncentive,
       final String? id,
       final String? note,
       final DateTime? cancelledDate,
@@ -263,6 +280,8 @@ abstract class _Incentive extends Incentive {
   DateTime get createdTime;
   @override
   DateTime get exchangeDate;
+  @override
+  bool get isIncentive;
   @override
   String? get id;
   @override

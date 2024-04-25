@@ -40,14 +40,18 @@ final class QueryList<T> extends Equatable {
   ///
   QueryList<T> nextPage({
     required Map<String, dynamic> json,
-    required T Function(Map<String, dynamic>) fromJson,
+    T Function(Map<String, dynamic>)? fromJson,
+    List<T>? newData,
   }) {
+    // Add assertion to check if fromJson is null and newData is null then throw an error.
+    assert(fromJson != null || newData != null, 'fromJson or newData is required');
+
     final Map<String, dynamic> pagination = json['meta']['pagination'];
 
     return QueryList<T>(
       data: data
         ..addAll(
-          (json['data'] as List<dynamic>).map((e) => fromJson(e)),
+          newData ?? (json['data'] as List<dynamic>).map((e) => fromJson!(e)),
         ),
       currentPage: pagination['currentPage'],
       lastPage: pagination['totalPages'],
