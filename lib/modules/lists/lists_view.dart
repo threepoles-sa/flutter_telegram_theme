@@ -122,9 +122,6 @@ class ListsView extends StatelessWidget {
             salon: salon,
           ),
           child: BlocBuilder<ListsCubit, ListsState>(
-            buildWhen: (ListsState previous, ListsState current) =>
-                previous.salon != current.salon ||
-                previous.user != current.user,
             builder: (BuildContext context, ListsState state) {
               final User user = state.user;
               final Salon salon = state.salon;
@@ -143,10 +140,16 @@ class ListsView extends StatelessWidget {
                         bool isSpecialistDone,
                         bool isServicesDone,
                         bool isOpeningHoursDone,
-                      ) =>
-                          context
-                              .read<ListsCubit>()
-                              .updateSalon(appServices.salon!),
+                      ) {
+                        context.read<ListsCubit>().updateSetupStatus(
+                              isSpecialistsCompleted: isSpecialistDone,
+                              isServicesCompleted: isServicesDone,
+                              isWorkingHoursCompleted: isOpeningHoursDone,
+                            );
+                        context
+                            .read<ListsCubit>()
+                            .updateSalon(appServices.salon!);
+                      },
                     ),
                   );
                 }
