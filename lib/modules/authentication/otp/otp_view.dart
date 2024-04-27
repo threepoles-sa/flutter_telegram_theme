@@ -79,13 +79,19 @@ class OtpView extends StatelessWidget {
         case VerificationPurpose.login:
         case VerificationPurpose.register:
         case VerificationPurpose.switchAccount:
-          await context.appRouter.replace(NavigationBarRoute());
+          await context.appRouter.pushAndPopUntil(
+            NavigationBarRoute(),
+            predicate: (Route<dynamic> route) => false,
+          );
           break;
         case VerificationPurpose.updatePassword:
-          await context.appRouter.replace(NavigationBarRoute());
+          context.appRouter.popUntilRouteWithName(AccountInformationRoute.name);
           break;
         case VerificationPurpose.deleteAccount:
-          await context.appRouter.replace(const LoginRoute());
+          await context.appRouter.pushAndPopUntil(
+            const LoginRoute(),
+            predicate: (Route<dynamic> route) => false,
+          );
 
           break;
       }
