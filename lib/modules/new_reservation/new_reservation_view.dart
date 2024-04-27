@@ -32,6 +32,7 @@ import 'package:salon_template/data/repositories/services_repository.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
+import 'package:salon_template/helper/custom_snack_bar.dart';
 import 'package:salon_template/helper/numerical_range_formatter.dart';
 import 'package:salon_template/helper/price_input_formatter.dart';
 import 'package:salon_template/modules/new_reservation/cubit/new_reservation_cubit.dart';
@@ -125,7 +126,20 @@ class NewReservationView extends StatelessWidget {
               availableUsers:
                   isDemoMode ? DummyData.usersWithoutAdmin : <User>[],
             );
-            cubit.insertSalonData();
+            cubit.insertSalonData().then(
+                  (Either<String, Reservation?> value) => value.fold(
+                      (String l) => CustomSnackBar.error(context, message: l),
+                      (Reservation? r) {
+                    if (r != null) {
+                      // Set client data, if is it exist
+                      if (r.client != null) {
+                        clientNameController.text = r.client?.name ?? '';
+                        clientPhoneController.text =
+                            r.client?.phoneNumber ?? '';
+                      }
+                    }
+                  }),
+                );
             return cubit;
           },
           child: BlocBuilder<NewReservationCubit, NewReservationState>(
@@ -1105,6 +1119,18 @@ class NewReservationView extends StatelessWidget {
                                   double credit = actualPrice;
                                   bool isSubmitReady = false;
 
+                                  void changePaymentMethod(
+                                    PaymentMethod paymentMethod,
+                                  ) {
+                                    // Reset all data
+                                    cashController.clear();
+                                    creditController.clear();
+                                    cash = 0;
+                                    credit = 0;
+
+                                    selectedPaymentMethod = paymentMethod;
+                                  }
+
                                   await CustomBottomSheet.show(
                                     context,
                                     title: LocaleKeys.payment_method.tr(),
@@ -1138,16 +1164,11 @@ class NewReservationView extends StatelessWidget {
                                                   return GestureDetector(
                                                     behavior:
                                                         HitTestBehavior.opaque,
-                                                    onTap: () => setState(() {
-                                                      // Reset all data
-                                                      cashController.clear();
-                                                      creditController.clear();
-                                                      cash = 0;
-                                                      credit = 0;
-
-                                                      selectedPaymentMethod =
-                                                          paymentMethod;
-                                                    }),
+                                                    onTap: () => setState(
+                                                      () => changePaymentMethod(
+                                                        paymentMethod,
+                                                      ),
+                                                    ),
                                                     child: Container(
                                                       margin:
                                                           const EdgeInsetsDirectional
@@ -1187,8 +1208,9 @@ class NewReservationView extends StatelessWidget {
                                                                     ? null
                                                                     : setState(
                                                                         () {
-                                                                        selectedPaymentMethod =
-                                                                            paymentMethod;
+                                                                        changePaymentMethod(
+                                                                          paymentMethod,
+                                                                        );
                                                                       }),
                                                           ),
 

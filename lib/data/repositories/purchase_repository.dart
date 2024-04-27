@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:collection/collection.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:salon_template/constants/app_constants.dart';
+import 'package:salon_template/constants/app_strings.dart';
 import 'package:salon_template/data/extensions/date_time_x.dart';
 import 'package:salon_template/data/extensions/response_x.dart';
 import 'package:salon_template/data/models/abstracts/abstract_repository.dart';
@@ -167,11 +168,10 @@ class PurchasesRepository extends AbstractRepository {
 
       final Map<String, dynamic> response = await apiBaseHelper
           .get(
-            oldQueryList?.isNotLastPage ?? false
-                ? purchasesEndpoint +
-                    Endpoints.getPage(oldQueryList!.currentPage + 1)
-                : purchasesEndpoint,
+            purchasesEndpoint,
             queryParameters: <String, dynamic>{
+              if (oldQueryList?.isNotLastPage ?? false)
+                AppStrings.page: (oldQueryList?.currentPage ?? 0) + 1,
               if (filterData?.isDateFilterNotEmpty ?? false)
                 'createAt':
                     '${(filterData?.startDate ?? DateTime.now()).toServerDateOnlyFormat},${(filterData?.endDate?.add(const Duration(days: 1)) ?? DateTime.now()).toServerDateOnlyFormat}',

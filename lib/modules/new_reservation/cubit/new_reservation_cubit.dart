@@ -11,6 +11,7 @@ import 'package:salon_template/data/extensions/user_list.dart';
 import 'package:salon_template/data/models/abstracts/abstract_repository.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/models/client.dart';
+import 'package:salon_template/data/models/referenceable_order_item.dart';
 import 'package:salon_template/data/models/request_status.dart';
 import 'package:salon_template/data/models/reservation.dart';
 import 'package:salon_template/data/models/service.dart';
@@ -64,13 +65,14 @@ class NewReservationCubit extends Cubit<NewReservationState> {
         );
 
   // Update services and packages and specialists
-  Future<void> insertSalonData() async {
+  Future<Either<String, Reservation?>> insertSalonData() async {
     if (isDemoMode) {
-      return;
+      return const Right<String, Reservation?>(null);
     }
     final List<Service> services = <Service>[];
     final List<ServicesPackage> servicesPackages = <ServicesPackage>[];
     final List<User> specialists = <User>[];
+    Reservation? fetchedReservation;
 
     // Retrieve all the services, packages and specialists
     await Future.wait(<Future<void>>[
@@ -98,39 +100,46 @@ class NewReservationCubit extends Cubit<NewReservationState> {
     ]);
 
     if (reservationId != null) {
-      await _reservationRepository.getReservation(reservationId ?? '').then(
-            (Either<ApiException, Reservation> value) => value.fold(
-              (ApiException l) =>
-                  logger.e('Get reservation error: ${l.message}'),
-              (Reservation r) {
-                logger.i('Reservation: $r');
-                emit(
-                  state.copyWith(
-                    reservation: r,
-                    selectedTime: r.startTime,
-                    selectedSpecialistId: r.specialistId,
-                    selectedServices:
-                        services.getServicesByOrderItems(r.orderItems),
-                    selectedServicesPackages: servicesPackages
-                        .getServicesPackagesByOrderItems(r.orderItems),
-                    client: r.client,
-                    isClintDataEnabled: r.client != null,
-                    isDone: r.startTime.isPast,
-                  ),
-                );
-              },
+      await Future.wait(<Future<void>>[
+        _reservationRepository.getReservation(reservationId ?? '').then(
+              (Either<ApiException, Reservation> value) => value.fold(
+                (ApiException l) =>
+                    logger.e('Get reservation error: ${l.message}'),
+                (Reservation r) => fetchedReservation = r,
+              ),
             ),
-          );
+      ]);
     }
 
     emit(
-      state.copyWith(
-        moduleStatus: RequestStatus.ready,
-        availableServices: services,
-        availableServicesPackages: servicesPackages,
-        availableUsers: specialists,
-      ),
+      reservationId == null && fetchedReservation != null
+          ? state.copyWith(
+              moduleStatus: RequestStatus.ready,
+              availableServices: services,
+              availableServicesPackages: servicesPackages,
+              availableUsers: specialists,
+            )
+          : state.copyWith(
+              moduleStatus: RequestStatus.ready,
+              availableServices: services,
+              availableServicesPackages: servicesPackages,
+              availableUsers: specialists,
+              reservation: fetchedReservation,
+              selectedTime: fetchedReservation?.startTime,
+              selectedSpecialistId: fetchedReservation?.specialistId,
+              selectedServices: services.getServicesByOrderItems(
+                fetchedReservation?.orderItems ?? <ReferenceableOrderItem>[],
+              ),
+              selectedServicesPackages:
+                  servicesPackages.getServicesPackagesByOrderItems(
+                fetchedReservation?.orderItems ?? <ReferenceableOrderItem>[],
+              ),
+              client: fetchedReservation?.client,
+              isClintDataEnabled: fetchedReservation?.client != null,
+              isDone: fetchedReservation?.startTime.isPast,
+            ),
     );
+    return Right<String, Reservation?>(fetchedReservation);
   }
 
   void updateReservationStatus(bool isDone) => validateForm(
@@ -301,26 +310,25 @@ class NewReservationCubit extends Cubit<NewReservationState> {
               .getDifference(reservation.servicesPackage),
         )
         .then(
-          (Either<ApiException, void> value) => value.fold(
+          (Either<ApiException, Reservation> value) => value.fold(
             (ApiException l) {
               emit(state.copyWith(requestStatus: RequestStatus.failure));
               return Left<String, Reservation>(l.message);
             },
-            (void r) async {
+            (Reservation r) async {
               // Check if the reservation is completed & there is a notification close it.
-              if (reservation.status.isCompleted ||
-                  reservation.status.isCanceled) {
+              if (r.status.isCompleted || r.status.isCanceled) {
                 await AppNotificationsServices.cancelNotification(
-                  reservation.notificationId,
+                  r.notificationId,
                 );
               } else {
                 // It will update or create a new notification for the reservation.
-                await _createLocalNotification(reservation);
+                await _createLocalNotification(r);
               }
 
               emit(state.copyWith(requestStatus: RequestStatus.success));
               return Right<String, Reservation>(
-                reservation.copyWith(
+                r.copyWith(
                   services: state.selectedServices,
                   servicesPackage: state.selectedServicesPackages,
                 ),

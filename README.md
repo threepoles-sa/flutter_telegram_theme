@@ -4,7 +4,7 @@
 
 To run this application, you'll need to set the following environment variables:
 
-- `API_KEY`: The base URL for API endpoints.
+- `API_URL`: The base URL for API endpoints.
 - `SENTRY_URL`: The sentry URL for error reporting.
 - `ONE_SIGNAL_KEY`: The OneSignal key for push notifications
 - `GOOGLE_MAPS_API_KEY_ANDROID`: The Google Maps API key for Android

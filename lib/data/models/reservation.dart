@@ -268,13 +268,6 @@ class Reservation extends Equatable {
       finishTime: DateTimeUtils.fromServerDateTimeFormat(
         reservationAttributes['end_time'],
       ),
-      // services: List<Service>.from(
-      //   reservationAttributes['services'] ?? const Iterable<String>.empty(),
-      // ),
-      // servicesPackage: List<ServicesPackage>.from(
-      //   reservationAttributes['services_package'] ??
-      //       const Iterable<String>.empty(),
-      // ),
       services: const <Service>[],
       servicesPackage: const <ServicesPackage>[],
       orderItems: List<ReferenceableOrderItem>.from(

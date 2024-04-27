@@ -35,6 +35,4 @@ final class Endpoints {
   static const String findUser = '$authentication/find';
   static const String checkPassword = '$authentication/checkPassword';
   static const String settings = '/Settings';
-
-  static String getPage(int page) => '?page=$page';
 }

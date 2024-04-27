@@ -133,7 +133,6 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
                         ),
                       ),
                     );
-                    logger.i('Reservation: ${element.orderItems}');
                   }
 
                   final QueryList<Reservation> newQueryList =

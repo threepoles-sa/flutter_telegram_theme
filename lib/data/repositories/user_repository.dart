@@ -1,6 +1,7 @@
 import 'package:collection/collection.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:get_it/get_it.dart';
+import 'package:salon_template/constants/app_strings.dart';
 import 'package:salon_template/data/base/api_base.dart';
 import 'package:salon_template/data/extensions/date_time_x.dart';
 import 'package:salon_template/data/extensions/raw_contracts_list_x.dart';
@@ -700,11 +701,10 @@ class UserRepository extends AbstractRepository {
           oldQueryList ?? const QueryList<Contract>();
 
       final Map<String, dynamic> response = await apiBaseHelper.get(
-        oldQueryList?.isNotLastPage ?? false
-            ? _contractEndpoint +
-                Endpoints.getPage(oldQueryList!.currentPage + 1)
-            : _contractEndpoint,
+        _contractEndpoint,
         queryParameters: <String, dynamic>{
+          if (oldQueryList?.isNotLastPage ?? false)
+            AppStrings.page: (oldQueryList?.currentPage ?? 0) + 1,
           'specialist[0]': userId,
           if (pickedDateRange?.startDate != null &&
               pickedDateRange?.endDate != null)

@@ -13,6 +13,8 @@ final class AppStrings {
   static const String percentage = 'percentage';
   static const String salary = 'salary';
   static const String nullValue = 'null';
+  static const String perPage = 'per_page';
+  static const String page = 'page';
 
   /*
   * Assets paths
