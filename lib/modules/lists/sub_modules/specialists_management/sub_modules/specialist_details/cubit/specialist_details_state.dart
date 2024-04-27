@@ -9,7 +9,6 @@ class SpecialistDetailsState extends Equatable {
   final QueryList<Contract> queryContracts;
   final QueryList<Incentive> queryIncentives;
 
-
   const SpecialistDetailsState({
     required this.specialist,
     this.moduleStatus = RequestStatus.initial,

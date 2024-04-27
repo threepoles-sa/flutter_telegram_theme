@@ -1,3 +1,5 @@
+import 'package:country_picker/country_picker.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 part 'freezed/user.freezed.dart';
@@ -56,6 +58,8 @@ class User with _$User {
     String? token,
   }) = _User;
 
+  const User._();
+
   factory User.fromJson(Map<String, Object?> json) => _$UserFromJson(json);
 
   factory User.fromResponse(Map<String, dynamic> map) {
@@ -87,5 +91,10 @@ class User with _$User {
         nationality: map['nationality'],
         aveTime: int.tryParse(map['ave_time'] ?? '0') ?? 0,
         hasPassword: map['has_password'] ?? false,
+      );
+
+  String? getNationality(BuildContext context) =>
+      Country.tryParse(nationality ?? 'null')?.getTranslatedName(
+        context,
       );
 }

@@ -11,7 +11,6 @@ import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/models/app_settings_enumerate.dart';
 import 'package:salon_template/data/models/auth_settings.dart';
 import 'package:salon_template/data/models/contract.dart';
-import 'package:salon_template/data/models/filter_data.dart';
 import 'package:salon_template/data/models/incentive.dart';
 import 'package:salon_template/data/models/query_list.dart';
 import 'package:salon_template/data/models/raw_contract.dart';
@@ -831,12 +830,15 @@ class UserRepository extends AbstractRepository {
                     },
             ),
           )
-          .then((Response<Map<String, dynamic>> value) =>
-              value.data ?? <String, dynamic>{});
+          .then(
+            (Response<Map<String, dynamic>> value) =>
+                value.data ?? <String, dynamic>{},
+          );
 
       if (response['data'] != null) {
         return Right<ApiException, Incentive>(
-            Incentive.fromResponse(response['data']));
+          Incentive.fromResponse(response['data']),
+        );
       }
       return Left<ApiException, Incentive>(
         UnknownException(

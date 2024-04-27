@@ -44,7 +44,8 @@ final class QueryList<T> extends Equatable {
     List<T>? newData,
   }) {
     // Add assertion to check if fromJson is null and newData is null then throw an error.
-    assert(fromJson != null || newData != null, 'fromJson or newData is required');
+    assert(
+        fromJson != null || newData != null, 'fromJson or newData is required');
 
     final Map<String, dynamic> pagination = json['meta']['pagination'];
 

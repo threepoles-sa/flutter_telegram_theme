@@ -23,7 +23,6 @@ import 'package:salon_template/data/models/user.dart';
 import 'package:salon_template/data/repositories/error_handler/api_exceptions.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
-import 'package:salon_template/global.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
 import 'package:salon_template/modules/lists/sub_modules/specialists_management/sub_modules/specialist_details/cubit/specialist_details_cubit.dart';
 import 'package:salon_template/routes/app_router.dart';
@@ -302,7 +301,10 @@ class SpecialistDetailsView extends StatelessWidget {
                                           ),
                                         ),
                                         TextSpan(
-                                          text: state.specialist.nationality,
+                                          text: state.specialist
+                                                  .getNationality(context) ??
+                                              state.specialist.nationality ??
+                                              '',
                                           style: textTheme.bodyLarge?.copyWith(
                                             color: kDarkWhiteColor500,
                                             fontWeight: FontWeight.w400,
@@ -991,8 +993,9 @@ class SpecialistDetailsView extends StatelessWidget {
                                   SpecialistDetailsState current,
                                 ) =>
                                     previous.queryContracts !=
-                                    current.queryContracts || previous.queryIncentives !=
-                                    current.queryIncentives,
+                                        current.queryContracts ||
+                                    previous.queryIncentives !=
+                                        current.queryIncentives,
                                 builder: (
                                   BuildContext context,
                                   SpecialistDetailsState state,

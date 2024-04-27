@@ -59,7 +59,7 @@ class SpecialistEditingView extends StatelessWidget {
     final TextEditingController phoneController =
         TextEditingController(text: specialist?.phoneNumber?.substring(4, 13));
     final TextEditingController nationalityController =
-        TextEditingController(text: specialist?.nationality);
+        TextEditingController(text: specialist?.getNationality(context));
     final TextEditingController serviceTimeController = TextEditingController(
       text: specialist?.aveTime.toString(),
     );

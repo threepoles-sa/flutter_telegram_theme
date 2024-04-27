@@ -131,7 +131,8 @@ class FinancialHistoryView extends StatelessWidget {
                 ) =>
                     previous.isContractShown != current.isContractShown ||
                     previous.dateRange != current.dateRange,
-                builder: (BuildContext context, FinancialHistoryState state) => Row(
+                builder: (BuildContext context, FinancialHistoryState state) =>
+                    Row(
                   children: <Widget>[
                     getFilterTab(
                       title: state.isContractShown

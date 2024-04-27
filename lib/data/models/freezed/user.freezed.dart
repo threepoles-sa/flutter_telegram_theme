@@ -241,7 +241,7 @@ class __$$UserImplCopyWithImpl<$Res>
 
 /// @nodoc
 @JsonSerializable()
-class _$UserImpl implements _User {
+class _$UserImpl extends _User {
   const _$UserImpl(
       {required this.name,
       this.id,
@@ -254,7 +254,8 @@ class _$UserImpl implements _User {
       this.aveTime = 0,
       this.nationality,
       this.imgUrl,
-      this.token});
+      this.token})
+      : super._();
 
   factory _$UserImpl.fromJson(Map<String, dynamic> json) =>
       _$$UserImplFromJson(json);
@@ -352,7 +353,7 @@ class _$UserImpl implements _User {
   }
 }
 
-abstract class _User implements User {
+abstract class _User extends User {
   const factory _User(
       {required final String name,
       final String? id,
@@ -366,6 +367,7 @@ abstract class _User implements User {
       final String? nationality,
       final String? imgUrl,
       final String? token}) = _$UserImpl;
+  const _User._() : super._();
 
   factory _User.fromJson(Map<String, dynamic> json) = _$UserImpl.fromJson;
 

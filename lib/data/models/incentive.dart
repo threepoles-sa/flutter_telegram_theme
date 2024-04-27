@@ -22,7 +22,6 @@ class Incentive with _$Incentive {
 
   const Incentive._();
 
-
   factory Incentive.fromJson(Map<String, Object?> json) =>
       _$IncentiveFromJson(json);
 
@@ -31,13 +30,14 @@ class Incentive with _$Incentive {
     final bool isIncentive = incentiveAttributes['bouns_amount'] != null;
 
     final double amount = double.tryParse(
-            (incentiveAttributes['bouns_amount'] ??
-                    incentiveAttributes['discount_amount'])
-                .toString()) ??
+          (incentiveAttributes['bouns_amount'] ??
+                  incentiveAttributes['discount_amount'])
+              .toString(),
+        ) ??
         0;
     final DateTime exchangeDate = DateTime.parse(
-        incentiveAttributes['bouns_date'] ??
-            incentiveAttributes['discount_date']);
+      incentiveAttributes['bouns_date'] ?? incentiveAttributes['discount_date'],
+    );
     final String? reason = incentiveAttributes['bouns_reason'] ??
         incentiveAttributes['discount_reason'];
 
@@ -47,10 +47,10 @@ class Incentive with _$Incentive {
       isIncentive: isIncentive,
       amount: amount,
       note: reason,
-      createdTime:
-          DateTime.tryParse(incentiveAttributes['createdAt']??'') ?? DateTime.now(),
+      createdTime: DateTime.tryParse(incentiveAttributes['createdAt'] ?? '') ??
+          DateTime.now(),
       exchangeDate: exchangeDate,
-      isCancelled: incentiveAttributes['isCancelled']??false,
+      isCancelled: incentiveAttributes['isCancelled'] ?? false,
       cancelledDate: incentiveAttributes['cancelledDate'] != null
           ? DateTime.parse(incentiveAttributes['cancelledDate'])
           : null,
