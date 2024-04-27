@@ -8,13 +8,13 @@ import 'package:salon_template/utilities/date_time_utils.dart';
 
 extension DateTimeX on DateTime {
   /// Returns time formatted via the user's preferred time format.
-  String formatTime({String? languageCode}) => DateFormat(
+  String formatTime({String languageCode = 'en'}) => DateFormat(
         GetIt.I<AppServices>().userPreferences.timeFormat,
         languageCode,
       ).format(this);
 
   /// Returns date formatted via the user's preferred date format.
-  String formatDate({String? languageCode}) => DateFormat(
+  String formatDate({String languageCode = 'en'}) => DateFormat(
         GetIt.I<AppServices>().userPreferences.dateFormat,
         languageCode,
       ).format(this);
@@ -24,14 +24,15 @@ extension DateTimeX on DateTime {
   /// If [onlyAr] is `false`, the returned string will return value based on current locale.
   String formatDateToTime({
     bool onlyAr = false,
+    String languageCode = 'en',
   }) {
     final String timeFormat = GetIt.I<AppServices>().userPreferences.timeFormat;
     return onlyAr
-        ? DateFormat(timeFormat)
+        ? DateFormat(timeFormat, languageCode)
             .format(this)
             .replaceFirst('AM', 'ص')
             .replaceFirst('PM', 'م')
-        : DateFormat(timeFormat)
+        : DateFormat(timeFormat, languageCode)
             .format(this)
             .replaceFirst('AM', LocaleKeys.am.tr())
             .replaceFirst('PM', LocaleKeys.pm.tr());
