@@ -1,3 +1,4 @@
+import 'package:equatable/equatable.dart';
 import 'package:salon_template/data/models/app_settings_enumerate.dart';
 import 'package:salon_template/data/models/filter_data.dart';
 import 'package:salon_template/data/models/product.dart';
@@ -5,7 +6,7 @@ import 'package:salon_template/data/models/supplier.dart';
 import 'package:salon_template/global.dart';
 import 'package:salon_template/utilities/date_time_utils.dart';
 
-class Purchase {
+class Purchase extends Equatable {
   final String? id;
 
   // final String salonId;
@@ -70,63 +71,6 @@ class Purchase {
     // this.categoryEn,
     this.status = ElementStatus.active,
   });
-
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      (other is Purchase &&
-          runtimeType == other.runtimeType &&
-          id == other.id &&
-          // salonId == other.salonId &&
-          creatorId == other.creatorId &&
-          // isCreatorSpecialist == other.isCreatorSpecialist &&
-          // isForSpecialist == other.isForSpecialist &&
-          beneficiariesIds == other.beneficiariesIds &&
-          sourceInvoiceId == other.sourceInvoiceId &&
-          products == other.products &&
-          supplier == other.supplier &&
-          totalPriceCredit == other.totalPriceCredit &&
-          totalPriceCash == other.totalPriceCash &&
-          totalPrice == other.totalPrice &&
-          actualPrice == other.actualPrice &&
-          discount == other.discount &&
-          // totalTax == other.totalTax &&
-          // tax == other.tax &&
-          paymentMethod == other.paymentMethod &&
-          // localInvoiceId == other.localInvoiceId &&
-          createdAt == other.createdAt &&
-          boughtAt == other.boughtAt &&
-          causeCancel == other.causeCancel &&
-          category == other.category &&
-          status == other.status);
-
-  @override
-  int get hashCode =>
-      id.hashCode ^
-      salonId.hashCode ^
-      creatorId.hashCode ^
-      // isCreatorSpecialist.hashCode ^
-      // isForSpecialist.hashCode ^
-      beneficiariesIds.hashCode ^
-      sourceInvoiceId.hashCode ^
-      products.hashCode ^
-      supplier.hashCode ^
-      totalPriceCredit.hashCode ^
-      totalPriceCash.hashCode ^
-      totalPrice.hashCode ^
-      actualPrice.hashCode ^
-      discount.hashCode ^
-      // totalTax.hashCode ^
-      // tax.hashCode ^
-      paymentMethod.hashCode ^
-      // localInvoiceId.hashCode ^
-      createdAt.hashCode ^
-      boughtAt.hashCode ^
-      causeCancel.hashCode ^
-      category.hashCode ^
-      status.hashCode
-      // ^ categoryEn.hashCode
-      ;
 
   Purchase copyWith({
     String? id,
@@ -244,7 +188,12 @@ class Purchase {
         purchaseAttributes['products'].map((x) => Product.fromResponse(x)),
       ),
       supplier: purchaseAttributes['supplier'] == null
-          ? null
+          ? purchaseAttributes['supplier_id'] == null
+              ? null
+              : Supplier(
+                  id: purchaseAttributes['supplier_id'].toString(),
+                  name: '',
+                  phoneNumber: '',)
           : Supplier.fromResponse(purchaseAttributes['supplier']),
       totalPriceCredit: double.tryParse(
             purchaseAttributes['CardPaymentTotal']?.toString() ?? '0.0',
@@ -273,13 +222,32 @@ class Purchase {
         purchaseAttributes['createdAt'],
       ),
       boughtAt: DateTimeUtils.fromServerDateTimeFormat(
-        purchaseAttributes['updatedAt'],
+        purchaseAttributes['date'],
       ),
       causeCancel: purchaseAttributes['cause_cancel'],
-      category: purchaseAttributes['category'],
+      category: purchaseAttributes['invoice_type'],
       status: ElementStatus.fromString(purchaseAttributes['status']),
     );
   }
 
-//</editor-fold>
+  @override
+  List<Object?> get props => <Object?>[
+        id,
+        creatorId,
+        beneficiariesIds,
+        sourceInvoiceId,
+        products,
+        supplier,
+        totalPriceCredit,
+        totalPriceCash,
+        totalPrice,
+        actualPrice,
+        discount,
+        paymentMethod,
+        createdAt,
+        boughtAt,
+        causeCancel,
+        category,
+        status,
+      ];
 }

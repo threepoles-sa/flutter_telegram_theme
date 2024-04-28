@@ -11,14 +11,18 @@ class Supplier with _$Supplier {
     required String phoneNumber,
     String? id,
   }) = _Supplier;
+
   const Supplier._();
 
   factory Supplier.fromJson(Map<String, dynamic> json) =>
       _$SupplierFromJson(json);
 
-  factory Supplier.fromResponse(Map<String, dynamic> map) => Supplier(
-        name: map['name'].toString(),
-        phoneNumber: map['phone_number'].toString(),
-        id: map['id'].toString(),
-      );
+  factory Supplier.fromResponse(Map<String, dynamic> map) {
+    final Map<String, dynamic> attributes = map['attributes'];
+    return Supplier(
+      id: map['id'].toString(),
+      name: attributes['suppliers_name'].toString(),
+      phoneNumber: attributes['phone_numbers'].toString(),
+    );
+  }
 }

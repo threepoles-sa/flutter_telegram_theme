@@ -16,6 +16,7 @@ import 'package:salon_template/data/models/user.dart';
 import 'package:salon_template/data/repositories/error_handler/api_exceptions.dart';
 import 'package:salon_template/data/repositories/purchase_repository.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
+import 'package:salon_template/global.dart';
 
 part 'new_purchase_state.dart';
 
@@ -38,7 +39,7 @@ class NewPurchaseCubit extends Cubit<NewPurchaseState> {
         );
 
   /// Retrieve the list of suppliers & users
-  Future<bool> initModule() {
+  Future<bool> initModule() async {
     if (isDemoMode) {
       emit(
         state.copyWith(
@@ -49,26 +50,37 @@ class NewPurchaseCubit extends Cubit<NewPurchaseState> {
       );
       return Future<bool>.value(true);
     } else {
-      return Future.wait(<Future<Either<ApiException, List<Object>>>>[
-        _purchasesRepository.getSuppliers(),
-        _userRepository.getUsers(),
-      ]).then((List<dynamic> value) {
-        final List<Supplier> suppliers = value[0] as List<Supplier>;
-        final List<User> users = value[1] as List<User>;
+      try {
+        return Future.wait(<Future<Either<ApiException, List<Object>>>>[
+          _purchasesRepository.getSuppliers(),
+          _userRepository.getUsers(),
+        ]).then((List<dynamic> value) {
+          final List<Supplier>? suppliers =
+              (value[0] as Either<ApiException, List<Supplier>>).fold(
+            (ApiException error) => null,
+            (List<Supplier> value) => value,
+          );
+          final List<User>? users =
+              (value[1] as Either<ApiException, List<User>>).fold(
+            (ApiException error) => null,
+            (List<User> value) => value,
+          );
 
-        emit(
-          state.copyWith(
-            moduleStatus: RequestStatus.success,
-            suppliers: suppliers,
-            users: users,
-          ),
-        );
+          emit(
+            state.copyWith(
+              moduleStatus: RequestStatus.success,
+              suppliers: suppliers,
+              users: users,
+            ),
+          );
 
-        return true;
-      }).catchError((Object error) {
+          return true;
+        });
+      } catch (e) {
+        logger.e(e);
         emit(state.copyWith(moduleStatus: RequestStatus.failure));
         return false;
-      });
+      }
     }
   }
 

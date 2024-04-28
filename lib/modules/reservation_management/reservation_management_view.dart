@@ -1621,11 +1621,7 @@ class _ReservationManagementViewState extends State<ReservationManagementView> {
                       ),
                       footer: ClassicFooter(
                         position: IndicatorPosition.locator,
-                        // showMessage: false,
-                        // safeArea: true,
-                        // clamping: true,
                         triggerOffset: 50,
-                        // infiniteOffset: null,
                         messageBuilder: (
                           BuildContext context,
                           IndicatorState state,

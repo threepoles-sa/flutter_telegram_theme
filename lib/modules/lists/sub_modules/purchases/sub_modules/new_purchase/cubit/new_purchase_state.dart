@@ -106,5 +106,6 @@ class NewPurchaseState extends Equatable {
         cash,
         paymentMethod,
         isSupplierPhoneNumberValid,
+
       ];
 }

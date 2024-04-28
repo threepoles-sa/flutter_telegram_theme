@@ -2,6 +2,7 @@ part of 'purchases_management_cubit.dart';
 
 class PurchasesManagementState extends Equatable {
   final List<User> specialists;
+  final List<Supplier> suppliers;
   final PurchaseDataFilter filterData;
   final QueryList<Purchase> purchases;
   final Map<String, List<Purchase>> dailyPurchases;
@@ -13,6 +14,7 @@ class PurchasesManagementState extends Equatable {
     this.dailyPurchases = const <String, List<Purchase>>{},
     this.filterData = const PurchaseDataFilter(sortBy: SortBy.newest),
     this.specialists = const <User>[],
+    this.suppliers = const <Supplier>[],
   });
 
   PurchasesManagementState copyWith({
@@ -21,6 +23,7 @@ class PurchasesManagementState extends Equatable {
     RequestStatus? requestStatus,
     PurchaseDataFilter? filterData,
     List<User>? specialists,
+    List<Supplier>? suppliers,
   }) =>
       PurchasesManagementState(
         purchases: purchases ?? this.purchases,
@@ -28,6 +31,7 @@ class PurchasesManagementState extends Equatable {
         requestStatus: requestStatus ?? this.requestStatus,
         filterData: filterData ?? this.filterData,
         specialists: specialists ?? this.specialists,
+        suppliers: suppliers ?? this.suppliers,
       );
 
   @override
@@ -37,5 +41,6 @@ class PurchasesManagementState extends Equatable {
         requestStatus,
         filterData,
         specialists,
+        suppliers,
       ];
 }

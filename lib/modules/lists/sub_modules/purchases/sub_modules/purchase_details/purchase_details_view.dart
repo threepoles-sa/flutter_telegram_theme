@@ -1,4 +1,5 @@
 import 'package:auto_route/auto_route.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -14,6 +15,7 @@ import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/models/app_settings_enumerate.dart';
 import 'package:salon_template/data/models/product.dart';
 import 'package:salon_template/data/models/purchase.dart';
+import 'package:salon_template/data/models/salon.dart';
 import 'package:salon_template/data/models/user.dart';
 import 'package:salon_template/data/repositories/purchase_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
@@ -25,6 +27,7 @@ import 'package:salon_template/widgets/indicator_button.dart';
 import 'package:salon_template/widgets/info_card.dart';
 import 'package:salon_template/widgets/product_card.dart';
 import 'package:salon_template/widgets/simple_table_row.dart';
+import 'package:url_launcher/url_launcher_string.dart';
 
 @RoutePage()
 class PurchaseDetailsView extends StatelessWidget {
@@ -48,6 +51,7 @@ class PurchaseDetailsView extends StatelessWidget {
     final TextTheme textTheme = context.textTheme;
     final AppServices appServices = GetIt.I.get<AppServices>();
     final User currentUser = appServices.user ?? kNullUser;
+    final Salon salon = appServices.salon ?? kNullSalon;
     const EdgeInsetsGeometry rowPadding =
         EdgeInsets.symmetric(vertical: 8, horizontal: 12);
     const EdgeInsetsGeometry cardPadding = EdgeInsets.symmetric(vertical: 12);
@@ -93,7 +97,7 @@ class PurchaseDetailsView extends StatelessWidget {
               }
 
               return ListView(
-                padding: const EdgeInsets.fromLTRB(16, 20, 16, 160),
+                padding: const EdgeInsets.fromLTRB(16, 20, 16, 80),
                 children: <Widget>[
                   // 1. User details
                   InfoCard(
@@ -121,23 +125,53 @@ class PurchaseDetailsView extends StatelessWidget {
                         // ),
                       ],
                     ),
-                    body: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                    body: Row(
                       children: <Widget>[
-                        Padding(
-                          padding: rowPadding,
-                          child: Text(
-                            createdBy.name,
-                            style: textTheme.titleMedium,
+                        // User image
+                        Container(
+                          margin: const EdgeInsets.only(right: 16),
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            border: Border.all(
+                              color: kWhiteColor,
+                              width: 2,
+                            ),
+                          ),
+                          child: CircleAvatar(
+                            radius: 34,
+                            backgroundColor: kWhiteColor200,
+                            backgroundImage: createdBy.role.isAdmin
+                                ? salon.imagePath.isBlank
+                                    ? kPersonPlaceholder.image
+                                    : CachedNetworkImageProvider(
+                                        salon.imagePath ?? '',
+                                      )
+                                : currentUser.imgUrl == null
+                                    ? kPersonPlaceholder.image
+                                    : CachedNetworkImageProvider(
+                                        currentUser.imgUrl ?? '',
+                                      ),
                           ),
                         ),
-                        Padding(
-                          padding: rowPadding,
-                          child: Text(
-                            createdBy.phoneNumber?.formatPhoneNumber ?? '',
-                            style: textTheme.bodyLarge,
-                            textDirection: TextDirection.ltr,
-                          ),
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: <Widget>[
+                            Padding(
+                              padding: rowPadding,
+                              child: Text(
+                                createdBy.name,
+                                style: textTheme.titleMedium,
+                              ),
+                            ),
+                            Padding(
+                              padding: rowPadding,
+                              child: Text(
+                                createdBy.phoneNumber?.formatPhoneNumber ?? '',
+                                style: textTheme.bodyLarge,
+                                textDirection: TextDirection.ltr,
+                              ),
+                            ),
+                          ],
                         ),
                       ],
                     ),
@@ -188,6 +222,36 @@ class PurchaseDetailsView extends StatelessWidget {
                                 ),
                               ),
                             ],
+                          ),
+                          isDark: true,
+                        ),
+                        SimpleTableRow(
+                          title: LocaleKeys.supplier_name.tr(),
+                          value: purchase.supplier?.name ?? '',
+                        ),
+                        SimpleTableRow(
+                          title: LocaleKeys.supplier_phone_number.tr(),
+                          valueWidget: InkWell(
+                            child: Text(
+                              purchase.supplier?.phoneNumber
+                                      .formatPhoneNumber ??
+                                  '',
+                              textDirection: TextDirection.ltr,
+                              style: const TextStyle(
+                                decoration: TextDecoration.underline,
+                              ),
+                            ),
+                            onTap: () async {
+                              String phoneNumber =
+                                  purchase.supplier?.phoneNumber ?? '';
+                              if (phoneNumber.isNotEmpty) {
+                                String url = 'tel:$phoneNumber';
+                                if (await canLaunchUrlString(url)) {
+                                  await launchUrlString(url);
+                                } else {
+                                }
+                              }
+                            },
                           ),
                           isDark: true,
                         ),

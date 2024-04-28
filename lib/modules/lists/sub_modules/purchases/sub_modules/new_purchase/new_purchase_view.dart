@@ -747,193 +747,232 @@ class NewPurchaseView extends StatelessWidget {
                                                       ?.phoneNumber ||
                                               previous.isSupplierPhoneNumberValid !=
                                                   current
-                                                      .isSupplierPhoneNumberValid,
+                                                      .isSupplierPhoneNumberValid ||
+                                              previous.suppliers !=
+                                                  current.suppliers,
                                           builder: (
                                             BuildContext context,
                                             NewPurchaseState state,
-                                          ) =>
-                                              CustomAutoCompleteTextField<
-                                                  Supplier?>(
-                                            autoCompleteFieldKey:
-                                                autoCompleteFieldKey,
-                                            isValid: state
-                                                .isSupplierPhoneNumberValid,
-                                            errorText: LocaleKeys
-                                                .add_supplier_phone_number
-                                                .tr(),
-                                            controller: supplierPhoneController,
-                                            errorTextDirection: isRtl
-                                                ? TextDirection.rtl
-                                                : null,
-                                            suggestions: state.suppliers,
-                                            textChanged: (String value) {
-                                              context
-                                                  .read<NewPurchaseCubit>()
-                                                  .setSupplierPhoneNumber(
-                                                    '+966$value',
-                                                  );
-                                            },
-                                            focusNode: supplierPhoneFocusNode,
-                                            textInputAction:
-                                                TextInputAction.next,
-                                            keyboardType: TextInputType.phone,
-                                            inputFormatters:
-                                                kPhoneNumberFormatter,
-                                            itemSorter: (
-                                              Supplier? a,
-                                              Supplier? b,
-                                            ) =>
-                                                a?.name == b?.name
-                                                    ? 0
-                                                    : (a?.name.length ?? 0) >
-                                                            (b?.name.length ??
-                                                                0)
-                                                        ? -1
-                                                        : 1,
-                                            itemSubmitted: (
-                                              Supplier? value,
-                                            ) {
-                                              supplierPhoneController.text =
-                                                  value?.phoneNumber
-                                                          .substring(5, 14) ??
-                                                      '';
-                                              supplierNameController.text =
-                                                  value?.name ?? '';
-
-                                              context
-                                                  .read<NewPurchaseCubit>()
-                                                  .setSupplierPhoneNumber(
-                                                    value?.phoneNumber,
-                                                  );
-
-                                              context
-                                                  .read<NewPurchaseCubit>()
-                                                  .setSupplierName(
-                                                    value?.name,
-                                                  );
-
-                                              invoiceNumberFocusNode
-                                                  .requestFocus();
-
-                                              return value;
-                                            },
-                                            itemFilter: (
-                                              Supplier? suggestion,
-                                              String input,
-                                            ) {
-                                              final String namePattern =
-                                                  (suggestion?.name ?? '')
-                                                      .toLowerCase();
-                                              final String phoneNumberPattern =
-                                                  (suggestion?.phoneNumber ??
-                                                          '')
-                                                      .toLowerCase();
-                                              input = input.toLowerCase();
-
-                                              return namePattern
-                                                      .contains(input) ||
-                                                  phoneNumberPattern
-                                                      .contains(input);
-                                            },
-                                            itemBuilder: (
-                                              BuildContext context,
-                                              Supplier? suggestion,
-                                            ) =>
-                                                Directionality(
-                                              textDirection: TextDirection.ltr,
-                                              child: Padding(
-                                                padding:
-                                                    const EdgeInsets.symmetric(
-                                                  vertical: 12,
-                                                  horizontal: 18,
-                                                ),
-                                                child: Text(
-                                                  '${suggestion?.name ?? ''} ${(suggestion?.phoneNumber.isNotEmpty ?? false) ? '| ${suggestion?.phoneNumber.formatPhoneNumber}' : null}',
-                                                  style: textTheme.bodyLarge,
-                                                ),
-                                              ),
-                                            ),
-                                            labelWidget: RichText(
-                                              text: TextSpan(
-                                                text: LocaleKeys
-                                                    .supplier_phone_number
-                                                    .tr(),
-                                                style: fieldLabelTextStyle,
-                                                children: const <InlineSpan>[
-                                                  kMandatoryField,
-                                                ],
-                                              ),
-                                            ),
-                                            prefixWidget: Padding(
-                                              padding:
-                                                  const EdgeInsets.fromLTRB(
-                                                0,
-                                                8,
-                                                8,
-                                                8,
-                                              ),
-                                              child: IntrinsicHeight(
-                                                child: Row(
-                                                  mainAxisSize:
-                                                      MainAxisSize.min,
-                                                  children: <Widget>[
-                                                    const Padding(
-                                                      padding: EdgeInsets.only(
-                                                        left: 6.0,
+                                          ) {
+                                            if (autoCompleteFieldKey
+                                                    .currentState
+                                                    ?.suggestions !=
+                                                state.suppliers) {
+                                              autoCompleteFieldKey.currentState
+                                                  ?.updateSuggestions(
+                                                state.suppliers,
+                                              );
+                                            }
+                                            return CustomAutoCompleteTextField<
+                                                Supplier?>(
+                                              autoCompleteFieldKey:
+                                                  autoCompleteFieldKey,
+                                              isValid: state
+                                                  .isSupplierPhoneNumberValid,
+                                              maxLength: 9,
+                                              errorText: LocaleKeys
+                                                  .add_supplier_phone_number
+                                                  .tr(),
+                                              controller:
+                                                  supplierPhoneController,
+                                              errorTextDirection: isRtl
+                                                  ? TextDirection.rtl
+                                                  : null,
+                                              suggestions: state.suppliers,
+                                              textChanged: (String value) =>
+                                                  context
+                                                      .read<NewPurchaseCubit>()
+                                                      .setSupplierPhoneNumber(
+                                                        '+966$value',
                                                       ),
-                                                      child: Flag.fromString(
-                                                        'SA',
-                                                        height: 16,
-                                                        width: 24,
-                                                        fit: BoxFit.fill,
-                                                      ),
-                                                    ),
-                                                    Padding(
-                                                      padding: const EdgeInsets
-                                                          .symmetric(
-                                                        horizontal: 8.0,
-                                                      ),
-                                                      child: Text(
-                                                        '+966',
-                                                        style: textTheme
-                                                            .labelLarge
-                                                            ?.copyWith(
-                                                          color: kBlackColor,
+                                              focusNode: supplierPhoneFocusNode,
+                                              textInputAction:
+                                                  TextInputAction.next,
+                                              keyboardType: TextInputType.phone,
+                                              inputFormatters:
+                                                  kPhoneNumberFormatter,
+                                              itemSorter: (
+                                                Supplier? a,
+                                                Supplier? b,
+                                              ) =>
+                                                  a?.name == b?.name
+                                                      ? 0
+                                                      : (a?.name.length ?? 0) >
+                                                              (b?.name.length ??
+                                                                  0)
+                                                          ? -1
+                                                          : 1,
+                                              itemSubmitted: (
+                                                Supplier? value,
+                                              ) {
+                                                supplierPhoneController.text =
+                                                    value?.phoneNumber
+                                                            .substring(4) ??
+                                                        '';
+                                                supplierNameController.text =
+                                                    value?.name ?? '';
+
+                                                context
+                                                    .read<NewPurchaseCubit>()
+                                                    .setSupplier(value);
+
+                                                invoiceNumberFocusNode
+                                                    .requestFocus();
+
+                                                return value;
+                                              },
+                                              itemFilter: (
+                                                Supplier? suggestion,
+                                                String input,
+                                              ) {
+                                                final String namePattern =
+                                                    (suggestion?.name ?? '')
+                                                        .toLowerCase();
+                                                final String
+                                                    phoneNumberPattern =
+                                                    (suggestion?.phoneNumber ??
+                                                            '')
+                                                        .toLowerCase();
+                                                input = input.toLowerCase();
+
+                                                logger.i(
+                                                    'Supplier suggestion: $suggestion');
+
+                                                return namePattern
+                                                        .contains(input) ||
+                                                    phoneNumberPattern
+                                                        .contains(input);
+                                              },
+                                              itemBuilder: (
+                                                BuildContext context,
+                                                Supplier? suggestion,
+                                              ) =>
+                                                  Directionality(
+                                                textDirection:
+                                                    TextDirection.ltr,
+                                                child: Padding(
+                                                  padding: const EdgeInsets
+                                                      .symmetric(
+                                                    vertical: 12,
+                                                    horizontal: 18,
+                                                  ),
+                                                  child: RichText(
+                                                    textDirection:
+                                                        TextDirection.ltr,
+                                                    textAlign: TextAlign.left,
+                                                    text: TextSpan(
+                                                      style:
+                                                          textTheme.bodyLarge,
+                                                      children: <TextSpan>[
+                                                        TextSpan(
+                                                          text: suggestion
+                                                                  ?.phoneNumber
+                                                                  .formatPhoneNumber ??
+                                                              '',
                                                         ),
-                                                      ),
+                                                        TextSpan(
+                                                          text: (suggestion
+                                                                      ?.phoneNumber
+                                                                      .isNotBlank ??
+                                                                  false)
+                                                              ? ' | '
+                                                              : '',
+                                                        ),
+                                                        TextSpan(
+                                                          text: suggestion
+                                                                  ?.name ??
+                                                              '',
+                                                        ),
+                                                      ],
                                                     ),
-                                                    const VerticalDivider(
-                                                      width: 3,
-                                                      endIndent: 0,
-                                                      indent: 8,
-                                                      color: kBlackColor,
-                                                    ),
+                                                  ),
+                                                ),
+                                              ),
+                                              labelWidget: RichText(
+                                                text: TextSpan(
+                                                  text: LocaleKeys
+                                                      .supplier_phone_number
+                                                      .tr(),
+                                                  style: fieldLabelTextStyle,
+                                                  children: const <InlineSpan>[
+                                                    kMandatoryField,
                                                   ],
                                                 ),
                                               ),
-                                            ),
-                                            suffixWidget: (state
-                                                        .selectedSupplier
-                                                        ?.phoneNumber)
-                                                    .isBlank
-                                                ? null
-                                                : IconButton(
-                                                    onPressed: () {
-                                                      context
-                                                          .read<
-                                                              NewPurchaseCubit>()
-                                                          .setSupplierPhoneNumber(
-                                                            null,
-                                                          );
-                                                      supplierPhoneController
-                                                          .clear();
-                                                    },
-                                                    icon: const Icon(
-                                                      Icons.close,
-                                                      color: kDarkWhiteColor400,
-                                                    ),
+                                              prefixWidget: Padding(
+                                                padding:
+                                                    const EdgeInsets.fromLTRB(
+                                                  0,
+                                                  8,
+                                                  8,
+                                                  8,
+                                                ),
+                                                child: IntrinsicHeight(
+                                                  child: Row(
+                                                    mainAxisSize:
+                                                        MainAxisSize.min,
+                                                    children: <Widget>[
+                                                      const Padding(
+                                                        padding:
+                                                            EdgeInsets.only(
+                                                          left: 6.0,
+                                                        ),
+                                                        child: Flag.fromString(
+                                                          'SA',
+                                                          height: 16,
+                                                          width: 24,
+                                                          fit: BoxFit.fill,
+                                                        ),
+                                                      ),
+                                                      Padding(
+                                                        padding:
+                                                            const EdgeInsets
+                                                                .symmetric(
+                                                          horizontal: 8.0,
+                                                        ),
+                                                        child: Text(
+                                                          '+966',
+                                                          style: textTheme
+                                                              .labelLarge
+                                                              ?.copyWith(
+                                                            color: kBlackColor,
+                                                          ),
+                                                        ),
+                                                      ),
+                                                      const VerticalDivider(
+                                                        width: 3,
+                                                        endIndent: 0,
+                                                        indent: 8,
+                                                        color: kBlackColor,
+                                                      ),
+                                                    ],
                                                   ),
-                                          ),
+                                                ),
+                                              ),
+                                              suffixWidget: (state
+                                                          .selectedSupplier
+                                                          ?.phoneNumber)
+                                                      .isBlank
+                                                  ? null
+                                                  : IconButton(
+                                                      onPressed: () {
+                                                        context
+                                                            .read<
+                                                                NewPurchaseCubit>()
+                                                            .setSupplierPhoneNumber(
+                                                              null,
+                                                            );
+                                                        supplierPhoneController
+                                                            .clear();
+                                                      },
+                                                      icon: const Icon(
+                                                        Icons.close,
+                                                        color:
+                                                            kDarkWhiteColor400,
+                                                      ),
+                                                    ),
+                                            );
+                                          },
                                         ),
                                       ),
                                     ),
