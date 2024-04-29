@@ -1068,6 +1068,7 @@ class PurchasesManagementView extends StatelessWidget {
                       FilterBox(
                         title: LocaleKeys.payment_method.tr(),
                         margin: filterBoxMargin,
+                        isEnabled: state.filterData.paymentMethods.isNotEmpty,
                         onTap: () {
                           if (!isFunctionActionAccessible(
                             action: FunctionAction.localAction,
