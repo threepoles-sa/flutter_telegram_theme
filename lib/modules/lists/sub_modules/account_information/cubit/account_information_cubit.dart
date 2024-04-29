@@ -18,16 +18,21 @@ import 'package:salon_template/data/repositories/error_handler/api_exceptions.da
 import 'package:salon_template/data/repositories/salon_repository.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
+import 'package:salon_template/global.dart';
 
 part 'account_information_state.dart';
 
 class AccountInformationCubit extends Cubit<AccountInformationState> {
   final SalonRepository _salonRepository;
   final UserRepository _userRepository;
+  final String _salonId;
+  final String _userId;
 
   AccountInformationCubit(
     this._salonRepository,
-    this._userRepository, {
+    this._userRepository,
+    this._salonId,
+    this._userId, {
     required User user,
     Salon? salon,
   }) : super(
@@ -149,9 +154,7 @@ class AccountInformationCubit extends Cubit<AccountInformationState> {
       ? null
       : emit(state.copyWith(requestStatus: RequestStatus.ready));
 
-  Future<void> updateSalonInformation({
-    required BuildContext context,
-    required String salonId,
+  Future<Either<String, Salon>> updateSalonInformation({
     String? salonName,
     String? phoneNumber,
     String? email,
@@ -162,9 +165,9 @@ class AccountInformationCubit extends Cubit<AccountInformationState> {
     emit(state.copyWith(requestStatus: RequestStatus.loading));
 
     try {
-      await _salonRepository
+      return await _salonRepository
           .updateSalon(
-            salonId: salonId,
+            salonId: _salonId,
             name: salonName,
             phoneNumber: phoneNumber,
             email: email,
@@ -175,8 +178,8 @@ class AccountInformationCubit extends Cubit<AccountInformationState> {
           .then(
             (Either<ApiException, Salon> value) => value.fold(
               (ApiException l) {
-                context.showErrorSnackBar(message: l.message);
                 emit(state.copyWith(requestStatus: RequestStatus.failure));
+                return Left<String, Salon>(l.message);
               },
               (Salon r) {
                 emit(
@@ -185,47 +188,44 @@ class AccountInformationCubit extends Cubit<AccountInformationState> {
                     salon: r,
                   ),
                 );
-                context.showSuccessSnackBar(
-                  message: LocaleKeys.updated_successfully.tr(),
-                );
 
                 // Updating local data
                 GetIt.I<AppServices>().salon = r;
+                return Right<String, Salon>(r);
               },
             ),
           );
     } catch (e) {
       emit(state.copyWith(requestStatus: RequestStatus.failure));
+      return Left<String, Salon>(e.toString());
     }
   }
 
   /// Update user data
-  Future<void> updateUser({
-    required BuildContext context,
-    required String userId,
-    required String phoneNumber,
+  Future<Either<String, User>> updateUser({
+    String? phoneNumber,
     String? name,
     String? email,
     String? password,
-    PlaceGeometry? placeGeometry,
     PlatformFile? image,
   }) async {
     emit(state.copyWith(requestStatus: RequestStatus.loading));
 
     try {
-      await _userRepository
+      return await _userRepository
           .updateUser(
+            userId: _userId,
             name: name,
-            userId: userId,
             phoneNumber: phoneNumber,
             email: email,
+            password: password,
             userImage: await image?.createMultipartFile(),
           )
           .then(
             (Either<ApiException, User> value) => value.fold(
               (ApiException l) {
-                context.showErrorSnackBar(message: l.message);
                 emit(state.copyWith(requestStatus: RequestStatus.failure));
+                return Left<String, User>(l.message);
               },
               (User r) {
                 emit(
@@ -234,17 +234,18 @@ class AccountInformationCubit extends Cubit<AccountInformationState> {
                     user: r,
                   ),
                 );
-                context.showSuccessSnackBar(
-                  message: LocaleKeys.updated_successfully.tr(),
-                );
 
                 // Updating local data
                 GetIt.I<AppServices>().user = r;
+                return Right<String, User>(r);
               },
             ),
           );
-    } catch (e) {
+    } catch (e, s) {
+      logger.e('Error while updating user', error: e, stackTrace: s);
       emit(state.copyWith(requestStatus: RequestStatus.failure));
+
+      return Left<String, User>(LocaleKeys.error_happend.tr());
     }
   }
 }

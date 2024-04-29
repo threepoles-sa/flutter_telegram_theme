@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:auto_route/auto_route.dart';
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:dartz/dartz.dart';
 import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:file_picker/file_picker.dart';
 import 'package:flag/flag_widget.dart';
@@ -24,6 +25,7 @@ import 'package:salon_template/data/models/place_geometry.dart';
 import 'package:salon_template/data/models/request_status.dart';
 import 'package:salon_template/data/models/salon.dart';
 import 'package:salon_template/data/models/user.dart';
+import 'package:salon_template/data/repositories/error_handler/api_exceptions.dart';
 import 'package:salon_template/data/repositories/salon_repository.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
@@ -55,7 +57,7 @@ class AccountInformationView extends StatelessWidget {
     required this.user,
     this.onFinished,
     super.key,
-  }) : isUserSpecialist = user.role.isSpecialist;
+  }) : isUserSpecialist = !user.role.isAdmin;
 
   @override
   Widget build(BuildContext context) {
@@ -88,7 +90,11 @@ class AccountInformationView extends StatelessWidget {
       userId: user.id,
       salonId: salon.id,
     );
-
+    final UserRepository userRepository = UserRepository(
+      apiBaseHelper: apiHelper,
+      userId: user.id,
+      salonId: salon.id,
+    );
     bool isFunctionNotAccessible() => !appServices.isFunctionAccessible(
           context: context,
           showSheet: true,
@@ -104,11 +110,9 @@ class AccountInformationView extends StatelessWidget {
         body: BlocProvider<AccountInformationCubit>(
           create: (BuildContext context) => AccountInformationCubit(
             salonRepository,
-            UserRepository(
-              apiBaseHelper: apiHelper,
-              userId: user.id,
-              salonId: salon.id,
-            ),
+            userRepository,
+            salon.id ?? '',
+            user.id ?? '',
             user: user,
             salon: user.role.isSpecialist ? null : salon,
           ),
@@ -953,14 +957,13 @@ class AccountInformationView extends StatelessWidget {
                                       GlobalKey<FormState>();
 
                                   // Old password key
-                                  final GlobalKey<FormState> oldPasswordKey =
-                                      GlobalKey<FormState>();
+                                  // final GlobalKey<FormState> oldPasswordKey =
+                                  //     GlobalKey<FormState>();
 
-                                  RequestStatus requestStatus =
-                                      RequestStatus.initial;
-                                  final TextEditingController
-                                      oldPasswordController =
-                                      TextEditingController();
+                                  bool isLoading = false;
+                                  // final TextEditingController
+                                  //     oldPasswordController =
+                                  //     TextEditingController();
                                   final TextEditingController
                                       newPasswordController =
                                       TextEditingController();
@@ -968,7 +971,7 @@ class AccountInformationView extends StatelessWidget {
                                       confirmPasswordController =
                                       TextEditingController();
 
-                                  bool isOldPasswordVisible = false;
+                                  // bool isOldPasswordVisible = false;
                                   bool isNewPasswordVisible = false;
                                   bool isConfirmPasswordVisible = false;
 
@@ -980,82 +983,82 @@ class AccountInformationView extends StatelessWidget {
                                   CustomBottomSheet.show(
                                     context,
                                     title: LocaleKeys.change_password.tr(),
-                                    height: state.user.hasPassword ? 400 : 300,
+                                    height: 350,
                                     widget: Center(
                                       child: StatefulBuilder(
                                         builder: (
-                                          BuildContext context,
+                                          BuildContext sheetContext,
                                           setState,
                                         ) =>
                                             Column(
                                           children: <Widget>[
                                             // 7.1- Old password
-                                            if (state.user.hasPassword)
-                                              Padding(
-                                                padding: itemPadding,
-                                                child: Form(
-                                                  key: oldPasswordKey,
-                                                  child: BorderlessTextField(
-                                                    controller:
-                                                        oldPasswordController,
-                                                    isTextObscure:
-                                                        !isOldPasswordVisible,
-                                                    textInputAction:
-                                                        TextInputAction.next,
-                                                    onEditingComplete: () =>
-                                                        newPasswordFocusNode
-                                                            .requestFocus(),
-                                                    labelWidget: RichText(
-                                                      text: TextSpan(
-                                                        text: LocaleKeys
-                                                            .old_password
-                                                            .tr(),
-                                                        style: textTheme
-                                                            .bodyMedium
-                                                            ?.copyWith(
-                                                          color:
-                                                              kDarkWhiteColor400,
-                                                        ),
-                                                        children: <TextSpan>[
-                                                          TextSpan(
-                                                            text: ' *',
-                                                            style: textTheme
-                                                                .bodyMedium
-                                                                ?.copyWith(
-                                                              color: kRedColor,
-                                                            ),
-                                                          ),
-                                                        ],
-                                                      ),
-                                                    ),
-                                                    suffixWidget:
-                                                        GestureDetector(
-                                                      onTap: () {
-                                                        setState(() {
-                                                          isOldPasswordVisible =
-                                                              !isOldPasswordVisible;
-                                                        });
-                                                      },
-                                                      child: Icon(
-                                                        isOldPasswordVisible
-                                                            ? Icons.visibility
-                                                            : Icons
-                                                                .visibility_off,
-                                                        color: kBlackColor,
-                                                      ),
-                                                    ),
-                                                    validator: (
-                                                      String? value,
-                                                    ) =>
-                                                        FormValidator.password(
-                                                      value,
-                                                      LocaleKeys
-                                                          .please_enter_account_password
-                                                          .tr(),
-                                                    ),
-                                                  ),
-                                                ),
-                                              ),
+                                            // if (state.user.hasPassword)
+                                            //   Padding(
+                                            //     padding: itemPadding,
+                                            //     child: Form(
+                                            //       key: oldPasswordKey,
+                                            //       child: BorderlessTextField(
+                                            //         controller:
+                                            //             oldPasswordController,
+                                            //         isTextObscure:
+                                            //             !isOldPasswordVisible,
+                                            //         textInputAction:
+                                            //             TextInputAction.next,
+                                            //         onEditingComplete: () =>
+                                            //             newPasswordFocusNode
+                                            //                 .requestFocus(),
+                                            //         labelWidget: RichText(
+                                            //           text: TextSpan(
+                                            //             text: LocaleKeys
+                                            //                 .old_password
+                                            //                 .tr(),
+                                            //             style: textTheme
+                                            //                 .bodyMedium
+                                            //                 ?.copyWith(
+                                            //               color:
+                                            //                   kDarkWhiteColor400,
+                                            //             ),
+                                            //             children: <TextSpan>[
+                                            //               TextSpan(
+                                            //                 text: ' *',
+                                            //                 style: textTheme
+                                            //                     .bodyMedium
+                                            //                     ?.copyWith(
+                                            //                   color: kRedColor,
+                                            //                 ),
+                                            //               ),
+                                            //             ],
+                                            //           ),
+                                            //         ),
+                                            //         suffixWidget:
+                                            //             GestureDetector(
+                                            //           onTap: () {
+                                            //             setState(() {
+                                            //               isOldPasswordVisible =
+                                            //                   !isOldPasswordVisible;
+                                            //             });
+                                            //           },
+                                            //           child: Icon(
+                                            //             isOldPasswordVisible
+                                            //                 ? Icons.visibility
+                                            //                 : Icons
+                                            //                     .visibility_off,
+                                            //             color: kBlackColor,
+                                            //           ),
+                                            //         ),
+                                            //         validator: (
+                                            //           String? value,
+                                            //         ) =>
+                                            //             FormValidator.password(
+                                            //           value,
+                                            //           LocaleKeys
+                                            //               .please_enter_account_password
+                                            //               .tr(),
+                                            //         ),
+                                            //       ),
+                                            //     ),
+                                            //   ),
 
                                             // 7.2- New password
                                             // 7.3- Confirm password
@@ -1197,48 +1200,136 @@ class AccountInformationView extends StatelessWidget {
                                             ),
                                             const Spacer(),
 
-                                            // 7.4- Save button
+                                            // 7.4- Save password button
                                             Padding(
                                               padding: itemPadding,
                                               child: Row(
                                                 children: <Widget>[
-                                                  if (state.user
-                                                      .hasPassword) ...<Widget>[
-                                                    Expanded(
-                                                      child: IndicatorButton(
-                                                        text: LocaleKeys.confirm
-                                                            .tr(),
-                                                        onLoadingText:
-                                                            LocaleKeys
-                                                                .saving_changes
-                                                                .tr(),
-                                                        isLoading: requestStatus
-                                                            .isLoading,
-                                                        onPressed: () {
-                                                          // Validate form
-                                                          if (oldPasswordKey
-                                                                  .currentState!
-                                                                  .validate() &&
-                                                              formKey
-                                                                  .currentState!
-                                                                  .validate()) {
-                                                            // Change password by old password
-                                                          }
-                                                        },
-                                                      ),
-                                                    ),
-                                                    kHorizontalSpace,
-                                                  ],
+                                                  Expanded(
+                                                    child: IndicatorButton(
+                                                      isLoading: isLoading,
+                                                      text: LocaleKeys
+                                                          .confirm_by_otp
+                                                          .tr(),
+                                                      onLoadingText: LocaleKeys
+                                                          .confirming
+                                                          .tr(),
+                                                      onPressed: () async {
+                                                        // Validate form
+                                                        if (formKey.currentState
+                                                                ?.validate() ??
+                                                            false) {
+                                                          String? error;
+                                                          setState(
+                                                            () => isLoading =
+                                                                true,
+                                                          );
+                                                          // Move to OTP screen
+                                                          await userRepository
+                                                              .sendOtp(
+                                                                phoneNumber:
+                                                                    user.phoneNumber ??
+                                                                        '',
+                                                                userRole:
+                                                                    user.role,
+                                                              )
+                                                              .then(
+                                                                (
+                                                                  Either<ApiException,
+                                                                          String>
+                                                                      value,
+                                                                ) =>
+                                                                    value.fold(
+                                                                  (
+                                                                    ApiException
+                                                                        l,
+                                                                  ) =>
+                                                                      CustomSnackBar
+                                                                          .error(
+                                                                    context,
+                                                                    message: l
+                                                                        .message,
+                                                                  ),
+                                                                  (
+                                                                    String otp,
+                                                                  ) async {
+                                                                    // Close the bottom sheet
+                                                                    setState(
+                                                                      () => isLoading =
+                                                                          false,
+                                                                    );
 
-                                                  // Confirm by OTP
+                                                                    // Move to OTP screen
+                                                                    await appRouter
+                                                                        .push(
+                                                                      OtpRoute(
+                                                                        phoneNumber:
+                                                                            user.phoneNumber ??
+                                                                                '',
+                                                                        userRole:
+                                                                            user.role,
+                                                                        otp:
+                                                                            otp,
+                                                                        verificationPurpose:
+                                                                            VerificationPurpose.updatePassword,
+                                                                        onOtpValidated: () async => context
+                                                                            .read<AccountInformationCubit>()
+                                                                            .updateUser(
+                                                                              password: newPasswordController.text,
+                                                                            )
+                                                                            .then(
+                                                                              (
+                                                                                Either<String, User> value,
+                                                                              ) =>
+                                                                                  value.fold(
+                                                                                (String l) => error = l,
+                                                                                (User r) => null,
+                                                                              ),
+                                                                            ),
+                                                                      ),
+                                                                    )
+                                                                        .then(
+                                                                            (value) async {
+                                                                      if (error !=
+                                                                          null) {
+                                                                        CustomSnackBar
+                                                                            .error(
+                                                                          context,
+                                                                          message:
+                                                                              error,
+                                                                        );
+                                                                      } else {
+                                                                        await Navigator
+                                                                            .of(
+                                                                          sheetContext,
+                                                                        ).maybePop();
+                                                                        if (context
+                                                                            .mounted) {
+                                                                          CustomSnackBar
+                                                                              .successful(
+                                                                            context,
+                                                                            message:
+                                                                                LocaleKeys.updated_successfully.tr(),
+                                                                          );
+                                                                        }
+                                                                      }
+                                                                    });
+                                                                  },
+                                                                ),
+                                                              );
+                                                        }
+                                                      },
+                                                    ),
+                                                  ),
+                                                  kHorizontalSpace,
+
+                                                  // Cancel button
                                                   Expanded(
                                                     child: ElevatedButton(
                                                       style:
                                                           kElevatedOutlinedButtonTheme,
                                                       child: Text(
-                                                        LocaleKeys
-                                                            .confirm_by_otp
-                                                            .tr(),
+                                                        LocaleKeys.cancel.tr(),
                                                         textAlign:
                                                             TextAlign.center,
                                                         style:
@@ -1254,13 +1345,10 @@ class AccountInformationView extends StatelessWidget {
                                                                       kBlackColor,
                                                                 ),
                                                       ),
-                                                      onPressed: () {
-                                                        // Confirm by OTP
-                                                        // Validate form
-                                                        if (formKey
-                                                            .currentState!
-                                                            .validate()) {}
-                                                      },
+                                                      onPressed: () =>
+                                                          Navigator.of(
+                                                        sheetContext,
+                                                      ).maybePop(),
                                                     ),
                                                   ),
                                                 ],
@@ -1488,25 +1576,64 @@ class AccountInformationView extends StatelessWidget {
                                 return;
                               }
                               if (formKey.currentState!.validate()) {
+                                final String phoneNumber =
+                                    '+966${phoneController.text}';
                                 if (isUserSpecialist) {
                                   // Update user data
-                                } else {
-                                  // Update salon data
                                   await context
                                       .read<AccountInformationCubit>()
-                                      .updateSalonInformation(
-                                        context: context,
-                                        salonId: salon.id ?? '',
-                                        placeGeometry: state.placeGeometry ==
-                                                salon.placeGeometry
-                                            ? null
-                                            : state.placeGeometry,
-                                        salonName: nameController.text,
-                                        phoneNumber: phoneController.text,
+                                      .updateUser(
+                                        name: nameController.text,
+                                        phoneNumber: phoneNumber,
                                         email: emailController.text,
-                                        salonLogo: pickedImage,
-                                        commercialRegister: commercialRegister,
+                                        password: null,
+                                        image: pickedImage,
                                       );
+                                } else {
+                                  // Update salon data & Owner data
+                                  await Future.wait(<Future<void>>[
+                                    context
+                                        .read<AccountInformationCubit>()
+                                        .updateSalonInformation(
+                                          placeGeometry: state.placeGeometry ==
+                                                  salon.placeGeometry
+                                              ? null
+                                              : state.placeGeometry,
+                                          salonName: nameController.text,
+                                          phoneNumber: phoneNumber,
+                                          email: emailController.text,
+                                          salonLogo: pickedImage,
+                                          commercialRegister:
+                                              commercialRegister,
+                                        )
+                                        .then(
+                                          (
+                                            Either<String, Salon> value,
+                                          ) =>
+                                              value.fold(
+                                            (String l) => CustomSnackBar.error(
+                                              context,
+                                              message: l,
+                                            ),
+                                            (Salon r) =>
+                                                CustomSnackBar.successful(
+                                              context,
+                                              message: LocaleKeys
+                                                  .updated_successfully
+                                                  .tr(),
+                                            ),
+                                          ),
+                                        ),
+                                    context
+                                        .read<AccountInformationCubit>()
+                                        .updateUser(
+                                          name: nameController.text,
+                                          phoneNumber: phoneNumber,
+                                          email: emailController.text,
+                                          password: null,
+                                          image: pickedImage,
+                                        ),
+                                  ]);
                                 }
                               }
                             },

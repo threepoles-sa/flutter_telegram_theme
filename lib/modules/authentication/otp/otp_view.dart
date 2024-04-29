@@ -11,6 +11,7 @@ import 'package:salon_template/data/extensions/string_extension.dart';
 import 'package:salon_template/data/models/user.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
+import 'package:salon_template/global.dart';
 import 'package:salon_template/helper/custom_snack_bar.dart';
 import 'package:salon_template/modules/authentication/otp/cubit/otp_cubit.dart';
 import 'package:salon_template/routes/app_router.dart';
@@ -84,10 +85,13 @@ class OtpView extends StatelessWidget {
           );
           break;
         case VerificationPurpose.updatePassword:
-          appRouter.popUntil(
-            (Route<dynamic> route) =>
-                route.settings.name == AccountInformationRoute.name ||
-                route.settings.name == NavigationBarRoute.name,
+          await appRouter.maybePop(
+            // (Route<dynamic> route) {
+            //   logger.i(
+            //       'Route name: ${route.settings.name}\nAccountInformationRoute: ${AccountInformationRoute.name}\nNavigationBarRoute: ${NavigationBarRoute.name}');
+            //   return route.settings.name == AccountInformationRoute.name ||
+            //       route.settings.name == NavigationBarRoute.name;
+            // },
           );
           break;
         case VerificationPurpose.deleteAccount:
