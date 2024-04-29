@@ -46,34 +46,6 @@ class RegisterView extends StatelessWidget {
 
   RegisterView({super.key});
 
-  Future<void> _loadCommercialRegister(BuildContext context) async {
-    try {
-      // Pick a single file
-      FilePickerResult? result = await FilePicker.platform.pickFiles(
-        type: FileType.custom,
-        allowedExtensions: <String>['pdf', 'jpg', 'png'],
-      );
-      final PlatformFile? pickedFile = result?.files.first;
-
-      // Update picked file type
-      if (pickedFile?.extension == 'pdf') {
-        isPickedRegisterPhoto = false;
-      } else {
-        isPickedRegisterPhoto = true;
-      }
-
-      if (pickedFile != null) {
-        commercialRegister = pickedFile;
-        context.read<RegisterCubit>().commercialRegisterChanged(
-              pickedFile.name,
-            );
-      }
-    } catch (e) {
-      logger.e(e);
-      CustomSnackBar.error(context, message: LocaleKeys.error_happend.tr());
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     final ThemeData appTheme = context.appTheme;
