@@ -276,7 +276,6 @@ class Reservation extends Equatable {
             ) ??
             const Iterable<ReferenceableOrderItem>.empty(),
       ),
-
       timeCreated: DateTimeUtils.fromServerDateTimeFormat(
         reservationAttributes['createdAt'],
       ),

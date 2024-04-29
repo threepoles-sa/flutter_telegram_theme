@@ -248,8 +248,7 @@ class PurchaseDetailsView extends StatelessWidget {
                                 String url = 'tel:$phoneNumber';
                                 if (await canLaunchUrlString(url)) {
                                   await launchUrlString(url);
-                                } else {
-                                }
+                                } else {}
                               }
                             },
                           ),

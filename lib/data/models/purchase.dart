@@ -193,7 +193,8 @@ class Purchase extends Equatable {
               : Supplier(
                   id: purchaseAttributes['supplier_id'].toString(),
                   name: '',
-                  phoneNumber: '',)
+                  phoneNumber: '',
+                )
           : Supplier.fromResponse(purchaseAttributes['supplier']),
       totalPriceCredit: double.tryParse(
             purchaseAttributes['CardPaymentTotal']?.toString() ?? '0.0',

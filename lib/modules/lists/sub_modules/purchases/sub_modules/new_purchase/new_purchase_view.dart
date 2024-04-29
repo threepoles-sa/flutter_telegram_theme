@@ -836,7 +836,8 @@ class NewPurchaseView extends StatelessWidget {
                                                 input = input.toLowerCase();
 
                                                 logger.i(
-                                                    'Supplier suggestion: $suggestion');
+                                                  'Supplier suggestion: $suggestion',
+                                                );
 
                                                 return namePattern
                                                         .contains(input) ||

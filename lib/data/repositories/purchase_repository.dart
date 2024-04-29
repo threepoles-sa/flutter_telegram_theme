@@ -84,29 +84,30 @@ class PurchasesRepository extends AbstractRepository {
           if (value.data != null) {
             await apiBaseHelper
                 .post(
-                  endpoint: productEndpoint,
-                  body: jsonEncode(<String, dynamic>{
-                    'purchase': value.data!['data']['id'],
-                    'product': purchase.products
-                        .map(
-                          (Product product) => <String, dynamic>{
-                            'product_name': product.name,
-                            'product_type': product.category,
-                            'quantity': product.quantity,
-                            'price': product.cost,
-                          },
-                        )
-                        .toList(),
-                  }),
-                )
+              endpoint: productEndpoint,
+              body: jsonEncode(<String, dynamic>{
+                'purchase': value.data!['data']['id'],
+                'product': purchase.products
+                    .map(
+                      (Product product) => <String, dynamic>{
+                        'product_name': product.name,
+                        'product_type': product.category,
+                        'quantity': product.quantity,
+                        'price': product.cost,
+                      },
+                    )
+                    .toList(),
+              }),
+            )
                 .then(
-                  (Response<Map<String, dynamic>> value) {
-                     value.data ?? <String, dynamic>{};
-                     newPurchase = Purchase.fromResponse(value.data!['data']).copyWith(
-                      supplier: newPurchase.supplier,
-                    );
-                  },
+              (Response<Map<String, dynamic>> value) {
+                value.data ?? <String, dynamic>{};
+                newPurchase =
+                    Purchase.fromResponse(value.data!['data']).copyWith(
+                  supplier: newPurchase.supplier,
                 );
+              },
+            );
           }
 
           // // Update new purchase with the id of the purchase created.
