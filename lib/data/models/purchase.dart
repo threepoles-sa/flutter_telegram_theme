@@ -126,7 +126,6 @@ class Purchase extends Equatable {
 
   Map<String, dynamic> toMap() => <String, dynamic>{
         'id': id,
-        'salonId': salonId,
         'creatorId': creatorId,
         'forWhoId': beneficiariesIds,
         'sourceInvoiceId': sourceInvoiceId,

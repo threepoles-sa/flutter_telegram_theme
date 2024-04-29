@@ -19,6 +19,7 @@ import 'package:salon_template/data/models/app_settings_enumerate.dart';
 import 'package:salon_template/data/models/salon.dart';
 import 'package:salon_template/data/models/service.dart';
 import 'package:salon_template/data/models/services_package.dart';
+import 'package:salon_template/data/models/user.dart';
 import 'package:salon_template/data/models/user_preferences.dart';
 import 'package:salon_template/data/repositories/services_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
@@ -98,7 +99,9 @@ class _ServicesManagementViewState extends State<ServicesManagementView>
     final StackRouter appRouter = context.appRouter;
     final AppServices appServices = GetIt.I<AppServices>();
     final UserPreferences userPreferences = appServices.userPreferences;
-    final Salon salon = appServices.salon!;
+    final Salon salon = appServices.salon ?? kNullSalon;
+    final User user = appServices.user ?? kNullUser;
+    final bool isUserSpecialist = !user.role.isAdmin;
     const EdgeInsets cardPadding =
         EdgeInsets.symmetric(vertical: 8, horizontal: 12);
     const EdgeInsetsGeometry horizontalPadding =

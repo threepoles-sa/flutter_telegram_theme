@@ -85,6 +85,7 @@ class PurchasesManagementView extends StatelessWidget {
               userId: user.id ?? '0',
             ),
             appServices.appSettingsCache,
+            user,
             isDemoMode: salon.status.isDemo,
           ),
           child: Column(
@@ -931,6 +932,7 @@ class PurchasesManagementView extends StatelessWidget {
                       ),
 
                       // Specialist
+                      if(user.role.isNotSpecialist)
                       FilterBox(
                         title: LocaleKeys.specialist.tr(),
                         isEnabled: state.filterData.specialistsIds.isNotEmpty,

@@ -5,6 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:salon_template/data/cache/app_settings_cache.dart';
 import 'package:salon_template/data/extensions/purchase_invoice_list_x.dart';
 import 'package:salon_template/data/extensions/string_extension.dart';
+import 'package:salon_template/data/models/app_settings_enumerate.dart';
 import 'package:salon_template/data/models/dummy_data.dart';
 import 'package:salon_template/data/models/filter_data.dart';
 import 'package:salon_template/data/models/purchase.dart';
@@ -24,17 +25,26 @@ class PurchasesManagementCubit extends Cubit<PurchasesManagementState> {
   final PurchasesRepository _purchasesRepository;
   final UserRepository _userRepository;
   final AppSettingsCache _appSettingsCache;
+  final User currentUser;
 
   final bool isDemoMode;
 
   PurchasesManagementCubit(
     this._purchasesRepository,
     this._userRepository,
-    this._appSettingsCache, {
+    this._appSettingsCache,
+    this.currentUser, {
     required this.isDemoMode,
   }) : super(
-          const PurchasesManagementState(
+          PurchasesManagementState(
             requestStatus: RequestStatus.loading,
+            filterData: PurchaseDataFilter(
+              statuses: const <ElementStatus>[],
+              sortBy: SortBy.oldest,
+              specialistsIds: currentUser.role.isSpecialist
+                  ? <String>[currentUser.id ?? '']
+                  : <String>[],
+            ),
           ),
         );
 

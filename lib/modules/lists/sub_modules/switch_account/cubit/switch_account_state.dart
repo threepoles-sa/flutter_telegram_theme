@@ -32,7 +32,6 @@ class SwitchAccountState extends Equatable {
         users,
         moduleStatus,
         requestStatus,
-        isUserSpecialist,
         phoneNumber,
       ];
 }
