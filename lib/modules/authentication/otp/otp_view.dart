@@ -85,7 +85,9 @@ class OtpView extends StatelessWidget {
           break;
         case VerificationPurpose.updatePassword:
           appRouter.popUntil(
-            (Route<dynamic> route) => route.settings.name == AccountInformationRoute.name || route.settings.name == NavigationBarRoute.name,
+            (Route<dynamic> route) =>
+                route.settings.name == AccountInformationRoute.name ||
+                route.settings.name == NavigationBarRoute.name,
           );
           break;
         case VerificationPurpose.deleteAccount:

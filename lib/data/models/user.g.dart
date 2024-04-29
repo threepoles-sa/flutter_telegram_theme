@@ -16,7 +16,7 @@ _$UserImpl _$$UserImplFromJson(Map<String, dynamic> json) => _$UserImpl(
           UserRole.specialist,
       birthday: json['birthday'] as String?,
       phoneNumber: json['phoneNumber'] as String?,
-      aveTime: json['aveTime'] as int? ?? 0,
+      aveTime: (json['aveTime'] as num?)?.toInt() ?? 0,
       nationality: json['nationality'] as String?,
       imgUrl: json['imgUrl'] as String?,
       token: json['token'] as String?,

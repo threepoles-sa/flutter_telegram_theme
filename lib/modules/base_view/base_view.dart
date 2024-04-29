@@ -1,0 +1,77 @@
+import 'package:auto_route/auto_route.dart';
+import 'package:easy_localization/easy_localization.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:salon_template/constants/app_constants.dart';
+import 'package:salon_template/data/extensions/build_context_x.dart';
+import 'package:salon_template/data/translations/locale_keys.g.dart';
+import 'package:salon_template/helper/custom_bottom_sheet.dart';
+
+@RoutePage()
+class BaseView extends StatelessWidget {
+  const BaseView({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final ThemeData appTheme = context.appTheme;
+    final TextTheme textTheme = appTheme.textTheme;
+    final StackRouter appRouter = context.appRouter;
+
+    return PopScope(
+      canPop: false,
+      onPopInvoked: (bool value) {
+        CustomBottomSheet.show(
+          context,
+          title: LocaleKeys.exit_app.tr(),
+          height: 200,
+          widget: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              Text(
+                LocaleKeys.do_want_really_exit.tr(),
+                style: textTheme.titleLarge,
+                maxLines: 3,
+              ),
+              const Spacer(),
+              Flexible(
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                  children: <Widget>[
+                    Expanded(
+                      child: ElevatedButton(
+                        style: appTheme.elevatedButtonTheme.style?.copyWith(
+                          backgroundColor: MaterialStateProperty.all<Color>(
+                            kRedColor,
+                          ),
+                          foregroundColor: MaterialStateProperty.all<Color>(
+                            kWhiteColor,
+                          ),
+                        ),
+                        onPressed: () {
+                          appRouter.maybePop();
+
+                          SystemChannels.platform
+                              .invokeMethod('SystemNavigator.pop');
+                        },
+                        child: Text(LocaleKeys.yes_exit.tr()),
+                      ),
+                    ),
+                    kHorizontalSpace,
+                    Expanded(
+                      child: ElevatedButton(
+                        style: kElevatedOutlinedButtonTheme,
+                        onPressed: () => appRouter.maybePop(),
+                        child: Text(LocaleKeys.back.tr()),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+      child: const AutoRouter(),
+    );
+  }
+}

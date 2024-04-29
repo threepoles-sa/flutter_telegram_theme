@@ -42,7 +42,7 @@ class _NavigationBarViewState extends State<NavigationBarView> {
             final int index = tabsRouter.activeIndex;
 
             return PopScope(
-              canPop: false,
+              canPop: true,
               onPopInvoked: (bool value) =>
                   context.read<NavigationCubit>().onPop(
                         context: context,

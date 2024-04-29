@@ -18,10 +18,10 @@ _$FinancialReportImpl _$$FinancialReportImplFromJson(
       netIncome: (json['netIncome'] as num?)?.toDouble() ?? 0,
       totalIncentives: (json['totalIncentives'] as num?)?.toDouble() ?? 0,
       totalDeductions: (json['totalDeductions'] as num?)?.toDouble() ?? 0,
-      totalReservations: json['totalReservations'] as int? ?? 0,
-      totalServices: json['totalServices'] as int? ?? 0,
+      totalReservations: (json['totalReservations'] as num?)?.toInt() ?? 0,
+      totalServices: (json['totalServices'] as num?)?.toInt() ?? 0,
       higherMonths: (json['higherMonths'] as List<dynamic>?)
-              ?.map((e) => e as int)
+              ?.map((e) => (e as num).toInt())
               .toList() ??
           const <int>[0],
       purchasesMap: (json['purchasesMap'] as Map<String, dynamic>?)?.map(

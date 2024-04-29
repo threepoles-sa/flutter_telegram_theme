@@ -10,7 +10,7 @@ _$SubscriptionTypeImpl _$$SubscriptionTypeImplFromJson(
         Map<String, dynamic> json) =>
     _$SubscriptionTypeImpl(
       id: json['id'] as String,
-      duration: json['duration'] as int,
+      duration: (json['duration'] as num).toInt(),
       isActive: json['isActive'] as bool,
       startDate: DateTime.parse(json['startDate'] as String),
       endDate: DateTime.parse(json['endDate'] as String),

@@ -33,6 +33,12 @@ abstract class _$AppRouter extends RootStackRouter {
         child: const AppSettingsView(),
       );
     },
+    BaseRoute.name: (routeData) {
+      return AutoRoutePage<dynamic>(
+        routeData: routeData,
+        child: const BaseView(),
+      );
+    },
     FinancialHistoryRoute.name: (routeData) {
       final args = routeData.argsAs<FinancialHistoryRouteArgs>();
       return AutoRoutePage<dynamic>(
@@ -414,6 +420,20 @@ class AppSettingsRoute extends PageRouteInfo<void> {
         );
 
   static const String name = 'AppSettingsRoute';
+
+  static const PageInfo<void> page = PageInfo<void>(name);
+}
+
+/// generated route for
+/// [BaseView]
+class BaseRoute extends PageRouteInfo<void> {
+  const BaseRoute({List<PageRouteInfo>? children})
+      : super(
+          BaseRoute.name,
+          initialChildren: children,
+        );
+
+  static const String name = 'BaseRoute';
 
   static const PageInfo<void> page = PageInfo<void>(name);
 }

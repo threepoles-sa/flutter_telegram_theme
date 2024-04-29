@@ -11,7 +11,7 @@ _$SubscriptionDiscountImpl _$$SubscriptionDiscountImplFromJson(
     _$SubscriptionDiscountImpl(
       discountCode: json['discountCode'] as String,
       type: json['type'] as String,
-      freeDays: json['freeDays'] as int?,
+      freeDays: (json['freeDays'] as num?)?.toInt(),
       createdAt: DateTime.parse(json['createdAt'] as String),
       startDate: DateTime.parse(json['startDate'] as String),
       endDate: DateTime.parse(json['endDate'] as String),

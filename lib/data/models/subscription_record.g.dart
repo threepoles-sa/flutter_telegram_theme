@@ -14,7 +14,7 @@ _$SubscriptionRecordImpl _$$SubscriptionRecordImplFromJson(
       endDate: DateTime.parse(json['endDate'] as String),
       isActive: json['isActive'] as bool,
       subscriptionType: json['subscriptionType'] as String? ?? '',
-      duration: json['duration'] as int? ?? 0,
+      duration: (json['duration'] as num?)?.toInt() ?? 0,
     );
 
 Map<String, dynamic> _$$SubscriptionRecordImplToJson(

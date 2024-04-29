@@ -409,8 +409,9 @@ class _IntroViewState extends State<IntroView> {
                                     controller: newPasswordController,
                                     isTextObscure: !isNewPasswordVisible,
                                     textInputAction: TextInputAction.next,
-                                    onEditingComplete: () => FocusScope.of(context)
-                                          .requestFocus(confirmPasswordFocusNode),
+                                    onEditingComplete: () =>
+                                        FocusScope.of(context).requestFocus(
+                                            confirmPasswordFocusNode),
                                     validator: (String? password) => password ==
                                                 null ||
                                             password.length < 8 ||

@@ -14,7 +14,8 @@ final class DeepLinks {
   // **************************
   // * Navigation modules     *
   // **************************
-  static const String navigationBar = '/navigation_bar';
+  static const String baseRoute = '/baseRoute';
+  static const String navigationBar = 'navigation_bar';
   static const String reservationManagement = 'reservation_management';
   static const String newReservation = 'new_reservation';
   static const String reservationConfirm = 'reservation_confirm';

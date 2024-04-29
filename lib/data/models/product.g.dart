@@ -11,7 +11,7 @@ _$ProductImpl _$$ProductImplFromJson(Map<String, dynamic> json) =>
       name: json['name'] as String,
       cost: (json['cost'] as num).toDouble(),
       totalCost: (json['totalCost'] as num).toDouble(),
-      quantity: json['quantity'] as int,
+      quantity: (json['quantity'] as num).toInt(),
       category: json['category'] as String?,
     );
 
