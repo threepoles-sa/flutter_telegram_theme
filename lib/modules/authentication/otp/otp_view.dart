@@ -61,6 +61,7 @@ class OtpView extends StatelessWidget {
   });
 
   Future<void> _submitForm(BuildContext context) async {
+    final StackRouter appRouter = context.appRouter;
     final bool isValidated = await context.read<OtpCubit>().validateOtp(
           otp: otpController.text,
           userRole: userRole,
@@ -73,22 +74,22 @@ class OtpView extends StatelessWidget {
       return;
     }
     if (isValidated) {
-      // Navigate to the home page.
-      // context.appRouter.replace(NavigationBarRoute());
       switch (verificationPurpose) {
         case VerificationPurpose.login:
         case VerificationPurpose.register:
         case VerificationPurpose.switchAccount:
-          await context.appRouter.pushAndPopUntil(
+          await appRouter.pushAndPopUntil(
             NavigationBarRoute(),
             predicate: (Route<dynamic> route) => false,
           );
           break;
         case VerificationPurpose.updatePassword:
-          context.appRouter.popUntilRouteWithName(AccountInformationRoute.name);
+          appRouter.popUntil(
+            (Route<dynamic> route) => route.settings.name == AccountInformationRoute.name || route.settings.name == NavigationBarRoute.name,
+          );
           break;
         case VerificationPurpose.deleteAccount:
-          await context.appRouter.pushAndPopUntil(
+          await appRouter.pushAndPopUntil(
             const LoginRoute(),
             predicate: (Route<dynamic> route) => false,
           );

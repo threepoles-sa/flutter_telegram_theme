@@ -237,6 +237,7 @@ class SwitchAccountView extends StatelessWidget {
                                     .read<SwitchAccountCubit>()
                                     .submitViaPassword(
                                       context: context,
+                                      user: user,
                                       password: password,
                                     );
                               }

@@ -990,7 +990,7 @@ class AccountInformationView extends StatelessWidget {
                                             Column(
                                           children: <Widget>[
                                             // 7.1- Old password
-                                            if (!state.user.hasPassword)
+                                            if (state.user.hasPassword)
                                               Padding(
                                                 padding: itemPadding,
                                                 child: Form(

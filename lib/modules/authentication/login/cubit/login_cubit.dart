@@ -3,12 +3,17 @@ import 'package:equatable/equatable.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:get_it/get_it.dart';
+import 'package:salon_template/data/extensions/build_context_x.dart';
+import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/models/request_status.dart';
 import 'package:salon_template/data/models/user.dart';
 import 'package:salon_template/data/repositories/error_handler/api_exceptions.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/global.dart';
 import 'package:salon_template/helper/custom_snack_bar.dart';
+import 'package:salon_template/modules/authentication/otp/otp_view.dart';
+import 'package:salon_template/routes/app_router.dart';
 
 part 'login_state.dart';
 
@@ -54,7 +59,7 @@ class LoginCubit extends Cubit<LoginState> {
 
       // Login user.
       await _userRepository
-          .login(
+          .sendOtp(
             userRole: state.userRole,
             phoneNumber: state.phoneNumber,
           )
@@ -116,23 +121,42 @@ class LoginCubit extends Cubit<LoginState> {
     required String password,
   }) async {
     emit(state.copyWith(loginStatus: RequestStatus.loading));
-    // await _userRepository
-    //     .loginViaPassword(
-    //       phoneNumber: state.phoneNumber,
-    //       password: password,
-    //     )
-    //     .then(
-    //       (Either<ApiException, User> value) => value.fold((ApiException l) {
-    //         CustomSnackBar.error(
-    //           context,
-    //           message: l.message,
-    //         );
-    //         emit(state.copyWith(loginStatus: RequestStatus.failure));
-    //       }, (User user) {
-    //         GetIt.I<AppServices>().user = user;
-    //         emit(state.copyWith(loginStatus: RequestStatus.success));
-    //       }),
-    //     );
+    await _userRepository
+        .login(
+          phoneNumber: state.phoneNumber,
+          userRole: state.userRole,
+          verifyVia: VerifyVia.password,
+          verifyValue: password,
+        )
+        .then(
+          (Either<ApiException, Map<String, dynamic>> value) =>
+              value.fold((ApiException l) {
+            CustomSnackBar.error(
+              context,
+              message: l.message,
+            );
+            emit(state.copyWith(loginStatus: RequestStatus.failure));
+          }, (Map<String, dynamic> data) async {
+            await GetIt.I<AppServices>()
+                .signIn(
+              user: User(
+                id: data['data']['id'] ?? '',
+                phoneNumber: state.phoneNumber,
+                role: state.userRole,
+                name: '',
+                token: data['data']['attributes']['jwt'] ?? '',
+              ),
+              verificationPurpose: VerificationPurpose.login,
+            )
+                .then((value) async {
+              await context.appRouter.pushAndPopUntil(
+                NavigationBarRoute(),
+                predicate: (Route<dynamic> route) => false,
+              );
+            });
+            emit(state.copyWith(loginStatus: RequestStatus.success));
+          }),
+        );
   }
 
   void endLoginProcess() =>

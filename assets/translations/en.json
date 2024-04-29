@@ -750,5 +750,6 @@
   "select_request_type": "Select request type",
   "enter_the_amount": "Enter the amount",
   "no_contract_changes_until_now": "No contract changes until now",
-  "no_contract_changes_until_now_description": "No changes have been made to the contract until now, you can add changes"
+  "no_contract_changes_until_now_description": "No changes have been made to the contract until now, you can add changes",
+  "password_updated_successfully": "Password updated successfully"
 }

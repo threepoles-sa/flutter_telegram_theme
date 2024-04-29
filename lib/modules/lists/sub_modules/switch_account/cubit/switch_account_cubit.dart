@@ -3,6 +3,9 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:get_it/get_it.dart';
+import 'package:salon_template/data/extensions/build_context_x.dart';
+import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/models/request_status.dart';
 import 'package:salon_template/data/models/user.dart';
 import 'package:salon_template/data/repositories/error_handler/api_exceptions.dart';
@@ -10,6 +13,8 @@ import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/global.dart';
 import 'package:salon_template/helper/custom_snack_bar.dart';
+import 'package:salon_template/modules/authentication/otp/otp_view.dart';
+import 'package:salon_template/routes/app_router.dart';
 
 part 'switch_account_state.dart';
 
@@ -75,7 +80,7 @@ class SwitchAccountCubit extends Cubit<SwitchAccountState> {
 
       // Login user.
       await _userRepository
-          .login(
+          .sendOtp(
             userRole: user.role,
             phoneNumber: user.phoneNumber ?? '',
           )
@@ -130,25 +135,46 @@ class SwitchAccountCubit extends Cubit<SwitchAccountState> {
 
   Future<void> submitViaPassword({
     required BuildContext context,
+    required User user,
     required String password,
   }) async {
     emit(state.copyWith(requestStatus: RequestStatus.loading));
-    // await _userRepository
-    //     .loginViaPassword(
-    //       phoneNumber: state.phoneNumber,
-    //       password: password,
-    //     )
-    //     .then(
-    //       (Either<ApiException, User> value) => value.fold((ApiException l) {
-    //         CustomSnackBar.error(
-    //           context,
-    //           message: l.message,
-    //         );
-    //         emit(state.copyWith(requestStatus: RequestStatus.failure));
-    //       }, (User user) {
-    //         GetIt.I<AppServices>().user = user;
-    //         emit(state.copyWith(requestStatus: RequestStatus.success));
-    //       }),
-    //     );
+    await _userRepository
+        .login(
+          phoneNumber: user.phoneNumber ?? '',
+          userRole: user.role,
+          verifyVia: VerifyVia.password,
+          verifyValue: password,
+        )
+        .then(
+          (Either<ApiException, Map<String, dynamic>> value) =>
+              value.fold((ApiException l) {
+            CustomSnackBar.error(
+              context,
+              message: l.message,
+            );
+            emit(state.copyWith(requestStatus: RequestStatus.failure));
+          }, (Map<String, dynamic> data) async {
+            await GetIt.I<AppServices>()
+                .signIn(
+              user: User(
+                id: data['data']['id'] ?? '',
+                phoneNumber: state.phoneNumber,
+                role: user.role,
+                name: '',
+                token: data['data']['attributes']['jwt'] ?? '',
+              ),
+              verificationPurpose: VerificationPurpose.switchAccount,
+            )
+                .then((value) async {
+              emit(state.copyWith(requestStatus: RequestStatus.success));
+
+              await context.appRouter.pushAndPopUntil(
+                NavigationBarRoute(),
+                predicate: (Route<dynamic> route) => false,
+              );
+            });
+          }),
+        );
   }
 }

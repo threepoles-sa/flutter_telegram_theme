@@ -168,7 +168,7 @@ class RegisterCubit extends Cubit<RegisterState> {
               logger.i('Salon registered successfully');
               // Send OTP to the user
               await _userRepository
-                  .login(
+                  .sendOtp(
                     userRole: UserRole.admin,
                     phoneNumber: state.phoneNumber ?? '',
                   )

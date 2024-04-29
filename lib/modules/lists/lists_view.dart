@@ -766,16 +766,17 @@ class ListsView extends StatelessWidget {
                         // 10.3- Logout
                         getRowItem(
                           onTap: () async {
-                            await Future.wait(<Future<void>>[
-                              isSwitchUserEnable
-                                  ? appRouter.replaceNamed(
-                                      '/${DeepLinks.switchAccount}',
-                                    )
-                                  : appRouter.replace(const LoginRoute()),
-                              appServices.signOut(
-                                isLogoutPermanently: !isSwitchUserEnable,
-                              ),
-                            ]);
+                            await appServices
+                                .signOut(
+                                  isLogoutPermanently: !isSwitchUserEnable,
+                                )
+                                .then(
+                                  (value) async => isSwitchUserEnable
+                                      ? await appRouter
+                                          .replace(const SwitchAccountRoute())
+                                      : await appRouter
+                                          .replace(const LoginRoute()),
+                                );
 
                             // TODO: Check if [OnInitialized] is rested & [ReservationManagementCubit] is reset
                             GetIt.I.unregister<ReservationManagementCubit>();

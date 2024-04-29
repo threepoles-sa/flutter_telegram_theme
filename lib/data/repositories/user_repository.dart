@@ -22,6 +22,18 @@ import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/global.dart';
 import 'package:syncfusion_flutter_datepicker/datepicker.dart';
 
+enum VerifyVia {
+  phone,
+  password,
+  device;
+
+  bool get isViaPhone => this == VerifyVia.phone;
+
+  bool get isViaPassword => this == VerifyVia.password;
+
+  bool get isViaDevice => this == VerifyVia.device;
+}
+
 class UserRepository extends AbstractRepository {
   final String _usersEndpoint = Endpoints.users;
   final String _contractEndpoint = Endpoints.contract;
@@ -62,10 +74,11 @@ class UserRepository extends AbstractRepository {
   ///
   /// params:
   /// - [phoneNumber] is the phone number of the user. with the country code, e.g. +966123456789
+  /// - [userRole] is the role of the user.
   ///
   /// returns:
   /// String containing the OTP code.
-  Future<Either<ApiException, String>> login({
+  Future<Either<ApiException, String>> sendOtp({
     required String phoneNumber,
     required UserRole userRole,
   }) async {
@@ -102,18 +115,71 @@ class UserRepository extends AbstractRepository {
     }
   }
 
+  /// Login user. This method is used to send OTP to the user.
+  ///
+  /// params:
+  /// - [phoneNumber] is the phone number of the user. with the country code, e.g. +966123456789
+  /// - [userRole] is the role of the user.
+  /// - [verifyVia] is the verification method.
+  /// - [verifyValue] is the value to be verified.
+  ///
+  /// returns:
+  /// String containing the OTP code.
+  Future<Either<ApiException, Map<String, dynamic>>> login({
+    required String phoneNumber,
+    required UserRole userRole,
+    required VerifyVia verifyVia,
+    String? verifyValue,
+  }) async {
+    const String sendOtpEndpoint = Endpoints.sendOtp;
+    try {
+      final Response<Map<String, dynamic>> response = await apiBaseHelper.post(
+        endpoint: sendOtpEndpoint,
+        body: <String, dynamic>{
+          'username': phoneNumber,
+          'type': userRole.isAdmin ? userRole.value : UserRole.specialist.value,
+          (verifyVia.isViaPhone
+              ? 'code'
+              : (verifyVia.isViaPassword ? 'password' : 'device')): verifyValue,
+        },
+      );
+
+      final Map<String, dynamic> data = (response.data ?? <String, dynamic>{});
+
+      if (data['data'] != null) {
+        return Right<ApiException, Map<String, dynamic>>(data);
+      } else {
+        return Left<ApiException, Map<String, dynamic>>(
+          UnknownException(
+            message: response.statusMessage ?? LocaleKeys.error_happend.tr(),
+            url: sendOtpEndpoint,
+          ),
+        );
+      }
+    } on ApiException catch (error) {
+      return Left<ApiException, Map<String, dynamic>>(error);
+    } catch (error) {
+      return Left<ApiException, Map<String, dynamic>>(
+        UnknownException(message: error.toString(), url: sendOtpEndpoint),
+      );
+    }
+  }
+
   /// Verify user.
   ///
   /// params:
   /// - [phoneNumber] is the phone number of the user.
-  /// - [otp] is the OTP sent to the user.
+  /// - [verifyValue] is the OTP sent to the user.
+  /// - [userRole] is the role of the user.
+  /// - [verifyVia] is the verification method.
   ///
   /// returns:
   /// Map<String, dynamic> containing the user data & token.
   Future<Either<ApiException, Map<String, dynamic>>> verify({
     required String phoneNumber,
     required UserRole userRole,
-    required String otp,
+    required String verifyValue,
+    required VerifyVia verifyVia,
   }) async {
     const String verifyEndpoint = Endpoints.verifyOtp;
     try {
@@ -122,7 +188,10 @@ class UserRepository extends AbstractRepository {
         body: <String, dynamic>{
           'username': phoneNumber,
           'type': userRole.isAdmin ? userRole.value : UserRole.specialist.value,
-          'code': otp,
+          'via': verifyVia.name,
+          (verifyVia.isViaPhone
+              ? 'code'
+              : (verifyVia.isViaPassword ? 'password' : 'device')): verifyValue,
         },
       );
 
@@ -376,6 +445,7 @@ class UserRepository extends AbstractRepository {
     String? phoneNumber,
     String? name,
     String? email,
+    String? password,
     bool? isActive,
     int? aveTime,
     MultipartFile? userImage,
@@ -391,6 +461,7 @@ class UserRepository extends AbstractRepository {
               if (email.isNotBlank) 'email': email,
               if (isActive != null) 'status': isActive ? 'active' : 'inactive',
               if (aveTime != null) 'avgTime': aveTime,
+              if (password != null) 'password': password,
 
               // Files
               if (userImage != null) 'image': userImage,

@@ -49,8 +49,9 @@ class OtpCubit extends Cubit<OtpState> {
       await _userRepository
           .verify(
             phoneNumber: phoneNumber,
-            otp: otp,
+            verifyValue: otp,
             userRole: userRole,
+            verifyVia: VerifyVia.phone,
           )
           .then(
             (Either<ApiException, Map<String, dynamic>> value) =>
@@ -89,7 +90,7 @@ class OtpCubit extends Cubit<OtpState> {
   }) async {
     try {
       await _userRepository
-          .login(
+          .sendOtp(
         userRole: userRole,
         phoneNumber: phoneNumber,
       )

@@ -26,8 +26,10 @@ import 'package:salon_template/global.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
 import 'package:salon_template/helper/custom_snack_bar.dart';
 import 'package:salon_template/helper/setup_salon_helper.dart';
+import 'package:salon_template/modules/authentication/otp/otp_view.dart';
 import 'package:salon_template/routes/app_router.dart';
 import 'package:salon_template/widgets/borderless_test_field/borderless_text_field.dart';
+import 'package:salon_template/widgets/indicator_button.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 @RoutePage()
@@ -366,13 +368,17 @@ class _IntroViewState extends State<IntroView> {
               } else {
                 // Show password sheet if the user not have a password.
                 if (!(appServices?.user?.hasPassword ?? true) &&
-                    !appSettings.isPasswordSheetShown) {
-                  final TextEditingController oldPasswordController =
-                      TextEditingController();
+                    appSettings.isPasswordSheetShown) {
                   final TextEditingController newPasswordController =
                       TextEditingController();
                   final TextEditingController confirmPasswordController =
                       TextEditingController();
+                  final User user = appServices?.user ?? kNullUser;
+                  final UserRepository userRepository = UserRepository(
+                    apiBaseHelper: GetIt.I<ApiBaseHelper>(),
+                    userId: user.id ?? '',
+                    salonId: appServices?.salon?.id ?? '',
+                  );
 
                   bool isNewPasswordVisible = false;
                   bool isConfirmPasswordVisible = false;
@@ -380,6 +386,8 @@ class _IntroViewState extends State<IntroView> {
                       EdgeInsets.symmetric(vertical: 8);
 
                   final GlobalKey<FormState> formKey = GlobalKey<FormState>();
+                  bool isLoading = false;
+                  final FocusNode confirmPasswordFocusNode = FocusNode();
 
                   CustomBottomSheet.show(
                     context,
@@ -398,8 +406,11 @@ class _IntroViewState extends State<IntroView> {
                                 Padding(
                                   padding: itemPadding,
                                   child: BorderlessTextField(
-                                    controller: oldPasswordController,
+                                    controller: newPasswordController,
                                     isTextObscure: !isNewPasswordVisible,
+                                    textInputAction: TextInputAction.next,
+                                    onEditingComplete: () => FocusScope.of(context)
+                                          .requestFocus(confirmPasswordFocusNode),
                                     validator: (String? password) => password ==
                                                 null ||
                                             password.length < 8 ||
@@ -448,14 +459,17 @@ class _IntroViewState extends State<IntroView> {
                                   child: BorderlessTextField(
                                     controller: confirmPasswordController,
                                     isTextObscure: !isConfirmPasswordVisible,
-                                    validator: (String? password) => password ==
-                                                null ||
-                                            password.length < 8 ||
-                                            password.contains(RegExp(r'\s'))
-                                        ? LocaleKeys
-                                            .please_enter_a_password_that_is_not_less_than_6_characters
-                                            .tr()
-                                        : null,
+                                    focusNode: confirmPasswordFocusNode,
+                                    validator: (String? password) => password !=
+                                            newPasswordController.text
+                                        ? LocaleKeys.passwords_do_not_match.tr()
+                                        : password == null ||
+                                                password.length < 8 ||
+                                                password.contains(RegExp(r'\s'))
+                                            ? LocaleKeys
+                                                .please_enter_a_password_that_is_not_less_than_6_characters
+                                                .tr()
+                                            : null,
                                     labelWidget: RichText(
                                       text: TextSpan(
                                         text: LocaleKeys.confirm_password.tr(),
@@ -494,35 +508,87 @@ class _IntroViewState extends State<IntroView> {
                                 // - Save button
                                 Padding(
                                   padding: itemPadding,
-                                  child: ElevatedButton(
-                                    child: Text(
-                                      LocaleKeys.confirm_by_otp.tr(),
-                                    ),
-                                    onPressed: () {
+                                  child: IndicatorButton(
+                                    text: LocaleKeys.confirm_by_otp.tr(),
+                                    onLoadingText: LocaleKeys.confirming.tr(),
+                                    isLoading: isLoading,
+                                    onPressed: () async {
                                       // Validate form
-                                      if (!(formKey.currentState?.validate() ??
-                                          true)) {
-                                      } else if (newPasswordController.text !=
-                                          confirmPasswordController.text) {
-                                        CustomSnackBar.error(
-                                          context,
-                                          message: LocaleKeys
-                                              .passwords_do_not_match
-                                              .tr(),
-                                        );
-                                      } else if (oldPasswordController
-                                              .text.isEmpty ||
-                                          newPasswordController.text.isEmpty ||
-                                          confirmPasswordController
-                                              .text.isEmpty) {
-                                        CustomSnackBar.error(
-                                          context,
-                                          message: LocaleKeys
-                                              .please_fill_out_the_form
-                                              .tr(),
-                                        );
-                                      } else {
+                                      if (formKey.currentState?.validate() ??
+                                          false) {
+                                        // Start loading
+                                        setState(() => isLoading = true);
+
                                         // Confirm by OTP
+                                        await userRepository
+                                            .sendOtp(
+                                          phoneNumber: user.phoneNumber ?? '',
+                                          userRole: user.role,
+                                        )
+                                            .then((
+                                          Either<ApiException, String> value,
+                                        ) {
+                                          value.fold(
+                                            (ApiException l) {
+                                              CustomSnackBar.error(
+                                                context,
+                                                message: l.message,
+                                              );
+                                            },
+                                            (String otp) async =>
+                                                context.appRouter.push(
+                                              OtpRoute(
+                                                phoneNumber:
+                                                    user.phoneNumber ?? '',
+                                                otp: otp,
+                                                userRole: user.role,
+                                                verificationPurpose:
+                                                    VerificationPurpose
+                                                        .updatePassword,
+                                                onOtpValidated: () async {
+                                                  // Update password
+                                                  await userRepository
+                                                      .updateUser(
+                                                    userId: user.id ?? '',
+                                                    password:
+                                                        newPasswordController
+                                                            .text,
+                                                  )
+                                                      .then(
+                                                    (
+                                                      Either<ApiException, User>
+                                                          value,
+                                                    ) {
+                                                      value.fold(
+                                                        (ApiException l) {
+                                                          CustomSnackBar.error(
+                                                            context,
+                                                            message: l.message,
+                                                          );
+                                                        },
+                                                        (User r) {
+                                                          CustomSnackBar
+                                                              .successful(
+                                                            context,
+                                                            message: LocaleKeys
+                                                                .password_updated_successfully
+                                                                .tr(),
+                                                          );
+                                                          Navigator.of(
+                                                            context,
+                                                          ).pop();
+                                                        },
+                                                      );
+                                                    },
+                                                  );
+                                                  setState(
+                                                    () => isLoading = true,
+                                                  );
+                                                },
+                                              ),
+                                            ),
+                                          );
+                                        });
                                       }
                                     },
                                   ),

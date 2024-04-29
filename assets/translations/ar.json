@@ -750,5 +750,6 @@
   "select_request_type": "حدد نوع الطلب",
   "enter_the_amount": "أدخل المبلغ",
   "no_contract_changes_until_now": "لا توجد تغييرات في العقد حتى الآن",
-  "no_contract_changes_until_now_description": "لا توجد تغييرات في العقد حتى الآن، يمكنك إضافة تغييرات جديدة"
+  "no_contract_changes_until_now_description": "لا توجد تغييرات في العقد حتى الآن، يمكنك إضافة تغييرات جديدة",
+  "password_updated_successfully": "تم تحديث كلمة المرور بنجاح"
 }

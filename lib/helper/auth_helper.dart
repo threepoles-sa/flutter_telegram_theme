@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/constants/app_strings.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
+import 'package:salon_template/data/extensions/string_extension.dart';
 import 'package:salon_template/data/models/auth_settings.dart';
 import 'package:salon_template/data/models/request_status.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
@@ -184,6 +185,7 @@ class AuthHelper {
     // Open the password bottom sheet
     RequestStatus requestStatus = RequestStatus.initial;
     final TextEditingController passwordController = TextEditingController();
+    final GlobalKey<FormState> formKey = GlobalKey<FormState>();
 
     bool isPasswordVisible = false;
 
@@ -200,104 +202,118 @@ class AuthHelper {
             BuildContext _,
             setState,
           ) =>
-              Column(
-            children: <Widget>[
-              const Spacer(),
+              Form(
+            key: formKey,
+            child: Column(
+              children: <Widget>[
+                const Spacer(),
 
-              // Password
-              Padding(
-                padding: itemPadding,
-                child: BorderlessTextField(
-                  autofocus: true,
-                  isTextObscure: !isPasswordVisible,
-                  labelWidget: RichText(
-                    text: TextSpan(
-                      text: LocaleKeys.password.tr(),
-                      style: textTheme.bodyMedium?.copyWith(
-                        color: kDarkWhiteColor400,
-                      ),
-                      children: <TextSpan>[
-                        TextSpan(
-                          text: ' *',
-                          style: textTheme.bodyMedium?.copyWith(
-                            color: kRedColor,
+                // Password
+                Padding(
+                  padding: itemPadding,
+                  child: BorderlessTextField(
+                    autofocus: true,
+                    isTextObscure: !isPasswordVisible,
+                    controller: passwordController,
+                    labelWidget: RichText(
+                      text: TextSpan(
+                        text: LocaleKeys.password.tr(),
+                        style: textTheme.bodyMedium?.copyWith(
+                          color: kDarkWhiteColor400,
+                        ),
+                        children: <TextSpan>[
+                          TextSpan(
+                            text: ' *',
+                            style: textTheme.bodyMedium?.copyWith(
+                              color: kRedColor,
+                            ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
-                  ),
-                  suffixWidget: GestureDetector(
-                    onTap: () {
-                      setState(() {
-                        isPasswordVisible = !isPasswordVisible;
-                      });
+                    suffixWidget: GestureDetector(
+                      onTap: () {
+                        setState(() {
+                          isPasswordVisible = !isPasswordVisible;
+                        });
+                      },
+                      child: Icon(
+                        isPasswordVisible
+                            ? Icons.visibility
+                            : Icons.visibility_off,
+                        color: kBlackColor,
+                      ),
+                    ),
+                    validator: (String? value) {
+                      if (value.isBlank) {
+                        return LocaleKeys.please_enter_account_password.tr();
+                      }
+                      return null;
                     },
-                    child: Icon(
-                      isPasswordVisible
-                          ? Icons.visibility
-                          : Icons.visibility_off,
-                      color: kBlackColor,
-                    ),
                   ),
                 ),
-              ),
-              const Spacer(),
+                const Spacer(),
 
-              // Confirm button
-              Padding(
-                padding: itemPadding,
-                child: Row(
-                  children: <Widget>[
-                    Expanded(
-                      child: IndicatorButton(
-                        text: LocaleKeys.confirm.tr(),
-                        onLoadingText: LocaleKeys.saving_changes.tr(),
-                        isLoading: requestStatus.isLoading,
-                        onPressed: () async {
-                          // Validate form
-                          if (passwordController.text.isEmpty) {
-                            CustomSnackBar.error(
-                              context,
-                              message:
-                                  LocaleKeys.please_enter_account_password.tr(),
-                            );
-                          } else {
-                            // Verify password and switch account
-                            // TODO: Send the user's password to the server to verify the user's identity.
-                            await onSubmitForm.call(
-                              passwordController.text,
-                            );
-                          }
-                        },
-                      ),
-                    ),
-                    kHorizontalSpace,
+                // Confirm button
+                Padding(
+                  padding: itemPadding,
+                  child: Row(
+                    children: <Widget>[
+                      Expanded(
+                        child: IndicatorButton(
+                          text: LocaleKeys.confirm.tr(),
+                          onLoadingText: LocaleKeys.confirming.tr(),
+                          isLoading: requestStatus.isLoading,
+                          onPressed: () async {
+                            // Validate form
+                            if (formKey.currentState?.validate() ?? false) {
+                              // Verify password and switch account
+                              // TODO: Send the user's password to the server to verify the user's identity.
+                              // Start loading
+                              setState(() {
+                                requestStatus = RequestStatus.loading;
+                              });
 
-                    // Confirm by OTP
-                    Expanded(
-                      child: ElevatedButton(
-                        style: kElevatedOutlinedButtonTheme,
-                        child: Text(
-                          LocaleKeys.confirm_by_otp.tr(),
-                          textAlign: TextAlign.center,
+                              await onSubmitForm.call(
+                                passwordController.text,
+                              );
+
+                              // Stop loading
+                              setState(() {
+                                requestStatus = RequestStatus.success;
+                              });
+                            }
+                          },
                         ),
-                        onPressed: () async {
-                          // Close the bottom sheet
-                          await appRouter.maybePop();
-
-                          // Close the keyboard
-                          if (context.mounted) {
-                            FocusScope.of(context).unfocus();
-                          }
-
-                          await onMoveToOTP.call();
-                        },
                       ),
-                    ),
-                  ],
+                      kHorizontalSpace,
+
+                      // Confirm by OTP
+                      Expanded(
+                        child: ElevatedButton(
+                          style: kElevatedOutlinedButtonTheme,
+                          child: Text(
+                            LocaleKeys.confirm_by_otp.tr(),
+                            textAlign: TextAlign.center,
+                          ),
+                          onPressed: () async {
+                            // Close the bottom sheet
+                            await appRouter.maybePop();
+
+                            // Close the keyboard
+                            if (context.mounted) {
+                              FocusScope.of(context).unfocus();
+                            }
+
+                            await onMoveToOTP.call();
+                          },
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
