@@ -47,6 +47,7 @@ abstract class _$AppRouter extends RootStackRouter {
           specialistId: args.specialistId,
           initQueryContracts: args.initQueryContracts,
           initQueryIncentives: args.initQueryIncentives,
+          onIncentiveUpdated: args.onIncentiveUpdated,
           key: args.key,
         ),
       );
@@ -445,6 +446,7 @@ class FinancialHistoryRoute extends PageRouteInfo<FinancialHistoryRouteArgs> {
     required String specialistId,
     QueryList<Contract>? initQueryContracts,
     QueryList<Incentive>? initQueryIncentives,
+    dynamic Function(Incentive)? onIncentiveUpdated,
     Key? key,
     List<PageRouteInfo>? children,
   }) : super(
@@ -453,6 +455,7 @@ class FinancialHistoryRoute extends PageRouteInfo<FinancialHistoryRouteArgs> {
             specialistId: specialistId,
             initQueryContracts: initQueryContracts,
             initQueryIncentives: initQueryIncentives,
+            onIncentiveUpdated: onIncentiveUpdated,
             key: key,
           ),
           initialChildren: children,
@@ -469,6 +472,7 @@ class FinancialHistoryRouteArgs {
     required this.specialistId,
     this.initQueryContracts,
     this.initQueryIncentives,
+    this.onIncentiveUpdated,
     this.key,
   });
 
@@ -478,11 +482,13 @@ class FinancialHistoryRouteArgs {
 
   final QueryList<Incentive>? initQueryIncentives;
 
+  final dynamic Function(Incentive)? onIncentiveUpdated;
+
   final Key? key;
 
   @override
   String toString() {
-    return 'FinancialHistoryRouteArgs{specialistId: $specialistId, initQueryContracts: $initQueryContracts, initQueryIncentives: $initQueryIncentives, key: $key}';
+    return 'FinancialHistoryRouteArgs{specialistId: $specialistId, initQueryContracts: $initQueryContracts, initQueryIncentives: $initQueryIncentives, onIncentiveUpdated: $onIncentiveUpdated, key: $key}';
   }
 }
 

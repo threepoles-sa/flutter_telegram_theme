@@ -1,4 +1,5 @@
 import 'package:auto_route/auto_route.dart';
+import 'package:dartz/dartz.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:easy_refresh/easy_refresh.dart';
 import 'package:flutter/material.dart';
@@ -17,13 +18,17 @@ import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/models/contract.dart';
 import 'package:salon_template/data/models/incentive.dart';
 import 'package:salon_template/data/models/query_list.dart';
+import 'package:salon_template/data/models/user.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
+import 'package:salon_template/helper/custom_snack_bar.dart';
 import 'package:salon_template/modules/lists/sub_modules/specialists_management/sub_modules/financial_history/cubit/financial_history_cubit.dart';
 import 'package:salon_template/utilities/date_time_utils.dart';
 import 'package:salon_template/widgets/CustomListTile.dart';
 import 'package:salon_template/widgets/borderless_test_field/borderless_text_field.dart';
+import 'package:salon_template/widgets/incentive_card.dart';
+import 'package:salon_template/widgets/indicator_button.dart';
 import 'package:salon_template/widgets/info_card.dart';
 import 'package:salon_template/widgets/toggle_option.dart';
 import 'package:syncfusion_flutter_datepicker/datepicker.dart';
@@ -33,11 +38,13 @@ class FinancialHistoryView extends StatelessWidget {
   final String specialistId;
   QueryList<Contract>? initQueryContracts;
   QueryList<Incentive>? initQueryIncentives;
+  final Function(Incentive incentive)? onIncentiveUpdated;
 
   FinancialHistoryView({
     required this.specialistId,
     this.initQueryContracts,
     this.initQueryIncentives,
+    this.onIncentiveUpdated,
     super.key,
   });
 
@@ -45,6 +52,7 @@ class FinancialHistoryView extends StatelessWidget {
   Widget build(BuildContext context) {
     final TextTheme textTheme = context.textTheme;
     final AppServices appServices = GetIt.I<AppServices>();
+    final User currentUser = appServices.user ?? kNullUser;
     final PageController pageController = PageController();
     final StackRouter appRouter = context.appRouter;
     PickerDateRange? localDateRange;
@@ -113,7 +121,7 @@ class FinancialHistoryView extends StatelessWidget {
         body: BlocProvider<FinancialHistoryCubit>(
           create: (BuildContext context) => FinancialHistoryCubit(
             UserRepository(
-              userId: appServices.user!.id,
+              userId: currentUser.id,
               salonId: appServices.salon!.id,
               apiBaseHelper: GetIt.I<ApiBaseHelper>(),
             ),
@@ -1313,240 +1321,153 @@ class FinancialHistoryView extends StatelessWidget {
                                             final Incentive incentive =
                                                 incentives[index];
 
-                                            return CustomListTile(
-                                              selectable: false,
+                                            return IncentiveCard(
+                                              incentive: incentive,
                                               padding:
                                                   const EdgeInsets.symmetric(
                                                 vertical: 12,
                                               ),
-                                              title: Text(
-                                                incentive.isIncentive
-                                                    ? LocaleKeys.incentive.tr()
-                                                    : LocaleKeys.deduction.tr(),
-                                                style: infoTitleStyle,
-                                              ),
-                                              subTitle1: RichText(
-                                                text: TextSpan(
-                                                  style: textTheme.bodyLarge
-                                                      ?.copyWith(
-                                                    color: Colors.black,
-                                                  ),
-                                                  children: <TextSpan>[
-                                                    TextSpan(
-                                                      text:
-                                                          '${LocaleKeys.the_amount.tr()}: ',
-                                                      style: textTheme.bodyLarge
-                                                          ?.copyWith(
-                                                        color:
-                                                            kDarkWhiteColor400,
-                                                        fontWeight:
-                                                            FontWeight.w400,
-                                                      ),
-                                                    ),
-                                                    TextSpan(
-                                                      text:
-                                                          '${incentive.amount.toCurrency} ${LocaleKeys.sar.tr()}',
-                                                      style: textTheme.bodyLarge
-                                                          ?.copyWith(
-                                                        color:
-                                                            kDarkWhiteColor500,
-                                                        fontWeight:
-                                                            FontWeight.w400,
-                                                      ),
-                                                    ),
-
-                                                    // space
-                                                    const TextSpan(
-                                                      text: '     ',
-                                                      style: TextStyle(
-                                                        color: kWhiteColor300,
-                                                        fontWeight:
-                                                            FontWeight.bold,
-                                                      ),
-                                                    ),
-
-                                                    // Service time
-                                                    TextSpan(
-                                                      text:
-                                                          '${LocaleKeys.exchange_date.tr()}: ',
-                                                      style: textTheme.bodyLarge
-                                                          ?.copyWith(
-                                                        color:
-                                                            kDarkWhiteColor400,
-                                                        fontWeight:
-                                                            FontWeight.w400,
-                                                      ),
-                                                    ),
-                                                    TextSpan(
-                                                      text: incentive
-                                                          .exchangeDate
-                                                          .formatDate(),
-                                                      style: textTheme.bodyLarge
-                                                          ?.copyWith(
-                                                        color:
-                                                            kDarkWhiteColor500,
-                                                        fontWeight:
-                                                            FontWeight.w400,
-                                                      ),
-                                                    ),
-                                                  ],
-                                                ),
-                                              ),
-                                              trailing: GestureDetector(
-                                                onTap: () {
-                                                  /// Show confirmation bottom sheet before send request to API.
-                                                  /// Return true if the user confirm the action, otherwise return false.
-                                                  CustomBottomSheet.show(
-                                                    context,
-                                                    height: 350,
-                                                    widget: Column(
-                                                      children: <Widget>[
-                                                        const Spacer(),
-                                                        // Remove asset image
-                                                        Image.asset(
-                                                          AppStrings
-                                                              .emptyBoxImage,
-                                                          height: 130,
-                                                          width: 130,
-                                                        ),
-                                                        kVerticalSpace,
-
-                                                        // Title
-                                                        Text(
-                                                          LocaleKeys
-                                                              .are_you_sure_to_delete
-                                                              .tr(),
-                                                          style: textTheme
-                                                              .headlineMedium
-                                                              ?.copyWith(
-                                                            fontWeight:
-                                                                FontWeight.w500,
-                                                          ),
-                                                        ),
-
-                                                        // Description
-                                                        // Padding(
-                                                        //   padding: const EdgeInsets.only(top: 12.0),
-                                                        //   child: Text(
-                                                        //     LocaleKeys.are_you_sure_description.tr(),
-                                                        //     style: textTheme.headlineSmall,
-                                                        //   ),
-                                                        // ),
-                                                        const Spacer(),
-
-                                                        // Buttons
-                                                        Padding(
-                                                          padding:
-                                                              const EdgeInsets
-                                                                  .only(
-                                                            top: 12.0,
-                                                          ),
-                                                          child: Row(
-                                                            mainAxisAlignment:
-                                                                MainAxisAlignment
-                                                                    .spaceBetween,
-                                                            children: <Widget>[
-                                                              // Confirm button
-                                                              Expanded(
-                                                                child:
-                                                                    ElevatedButton(
-                                                                  onPressed: () =>
-                                                                      Navigator
-                                                                          .of(
-                                                                    context,
-                                                                  ).pop(
-                                                                    true,
-                                                                  ),
-                                                                  style: elevatedButtonStyle
-                                                                      ?.copyWith(
-                                                                    backgroundColor:
-                                                                        MaterialStateProperty
-                                                                            .all(
-                                                                      kRedColor,
+                                              trailing:
+                                                  currentUser.role.isAdmin &&
+                                                          !incentive.isCancelled
+                                                      ? GestureDetector(
+                                                          onTap: () {
+                                                            /// Show confirmation bottom sheet before send request to API.
+                                                            /// Return true if the user confirm the action, otherwise return false.
+                                                            bool isLoading =
+                                                                false;
+                                                            CustomBottomSheet
+                                                                .show(
+                                                              context,
+                                                              height: 350,
+                                                              widget:
+                                                                  StatefulBuilder(
+                                                                builder: (
+                                                                  BuildContext
+                                                                      sheetContext,
+                                                                  setState,
+                                                                ) =>
+                                                                    Column(
+                                                                  children: <Widget>[
+                                                                    const Spacer(),
+                                                                    // Remove asset image
+                                                                    Image.asset(
+                                                                      AppStrings
+                                                                          .emptyBoxImage,
+                                                                      height:
+                                                                          130,
+                                                                      width:
+                                                                          130,
                                                                     ),
-                                                                  ),
-                                                                  child: Text(
-                                                                    LocaleKeys
-                                                                        .yes_delete
-                                                                        .tr(),
-                                                                  ),
-                                                                ),
-                                                              ),
-                                                              kHorizontalSpace,
+                                                                    kVerticalSpace,
 
-                                                              // Undo button
-                                                              Expanded(
-                                                                child:
-                                                                    ElevatedButton(
-                                                                  onPressed: () =>
-                                                                      Navigator
-                                                                          .of(
-                                                                    context,
-                                                                  ).pop(
-                                                                    false,
-                                                                  ),
-                                                                  style: elevatedButtonStyle
-                                                                      ?.copyWith(
-                                                                    shape:
-                                                                        MaterialStateProperty
-                                                                            .all(
-                                                                      RoundedRectangleBorder(
-                                                                        borderRadius:
-                                                                            BorderRadius.circular(
-                                                                          kRadius,
-                                                                        ),
-                                                                        side:
-                                                                            const BorderSide(
-                                                                          color:
-                                                                              kWhiteColor300,
-                                                                        ),
+                                                                    // Title
+                                                                    Text(
+                                                                      LocaleKeys
+                                                                          .are_you_sure_to_delete
+                                                                          .tr(),
+                                                                      style: textTheme
+                                                                          .headlineMedium
+                                                                          ?.copyWith(
+                                                                        fontWeight:
+                                                                            FontWeight.w500,
                                                                       ),
                                                                     ),
-                                                                    backgroundColor:
-                                                                        MaterialStateProperty
-                                                                            .all(
-                                                                      kTransparent,
+
+                                                                    const Spacer(),
+
+                                                                    // Buttons
+                                                                    Padding(
+                                                                      padding:
+                                                                          const EdgeInsets
+                                                                              .only(
+                                                                        top:
+                                                                            12.0,
+                                                                      ),
+                                                                      child:
+                                                                          Row(
+                                                                        mainAxisAlignment:
+                                                                            MainAxisAlignment.spaceBetween,
+                                                                        children: <Widget>[
+                                                                          // Confirm button
+                                                                          Expanded(
+                                                                            child:
+                                                                                IndicatorButton(
+                                                                              isLoading: isLoading,
+                                                                              text: LocaleKeys.yes_delete.tr(),
+                                                                              onLoadingText: LocaleKeys.deleting.tr(),
+                                                                              bgColor: kRedColor,
+                                                                              onPressed: () {
+                                                                                setState(
+                                                                                  () => isLoading = true,
+                                                                                );
+                                                                                context.read<FinancialHistoryCubit>().cancelIncentive(incentive).then((
+                                                                                  Either<String, Incentive> value,
+                                                                                ) {
+                                                                                  setState(() => isLoading = false);
+                                                                                  return value.fold((String l) {
+                                                                                    CustomSnackBar.error(context, message: l);
+                                                                                  }, (r) {
+                                                                                    CustomSnackBar.successful(context, message: LocaleKeys.successfully_confirmed.tr());
+                                                                                    onIncentiveUpdated?.call(r);
+                                                                                    Navigator.of(sheetContext).pop();
+                                                                                  });
+                                                                                });
+                                                                              },
+                                                                            ),
+                                                                          ),
+                                                                          kHorizontalSpace,
+
+                                                                          // Undo button
+                                                                          Expanded(
+                                                                            child:
+                                                                                ElevatedButton(
+                                                                              onPressed: () => Navigator.of(
+                                                                                sheetContext,
+                                                                              ).pop(),
+                                                                              style: elevatedButtonStyle?.copyWith(
+                                                                                shape: MaterialStateProperty.all(
+                                                                                  RoundedRectangleBorder(
+                                                                                    borderRadius: BorderRadius.circular(
+                                                                                      kRadius,
+                                                                                    ),
+                                                                                    side: const BorderSide(
+                                                                                      color: kWhiteColor300,
+                                                                                    ),
+                                                                                  ),
+                                                                                ),
+                                                                                backgroundColor: MaterialStateProperty.all(
+                                                                                  kTransparent,
+                                                                                ),
+                                                                              ),
+                                                                              child: Text(
+                                                                                LocaleKeys.undo.tr(),
+                                                                                style: elevatedButtonStyle?.textStyle
+                                                                                    ?.resolve(
+                                                                                      MaterialState.values.toSet(),
+                                                                                    )
+                                                                                    ?.copyWith(
+                                                                                      color: kDarkWhiteColor500,
+                                                                                    ),
+                                                                              ),
+                                                                            ),
+                                                                          ),
+                                                                        ],
+                                                                      ),
                                                                     ),
-                                                                  ),
-                                                                  child: Text(
-                                                                    LocaleKeys
-                                                                        .undo
-                                                                        .tr(),
-                                                                    style: elevatedButtonStyle
-                                                                        ?.textStyle
-                                                                        ?.resolve(
-                                                                          MaterialState
-                                                                              .values
-                                                                              .toSet(),
-                                                                        )
-                                                                        ?.copyWith(
-                                                                          color:
-                                                                              kDarkWhiteColor500,
-                                                                        ),
-                                                                  ),
+                                                                    kVerticalSpace,
+                                                                  ],
                                                                 ),
                                                               ),
-                                                            ],
+                                                            );
+                                                          },
+                                                          child: const Icon(
+                                                            Icons
+                                                                .delete_outline,
+                                                            color: kRedColor,
                                                           ),
-                                                        ),
-                                                        kVerticalSpace,
-                                                      ],
-                                                    ),
-                                                  ).then((value) {
-                                                    // if (value == true) {
-                                                    //   context
-                                                    //       .read<FinancialHistoryCubit>()
-                                                    //       .removeIncentive(
-                                                    //         incentive,
-                                                    //       );
-                                                    // }
-                                                  });
-                                                },
-                                                child: const Icon(
-                                                  Icons.delete_outline,
-                                                  color: kRedColor,
-                                                ),
-                                              ),
+                                                        )
+                                                      : null,
                                             );
                                           },
                                         ),

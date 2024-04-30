@@ -27,8 +27,7 @@ mixin _$Incentive {
   bool get isIncentive => throw _privateConstructorUsedError;
   String? get id => throw _privateConstructorUsedError;
   String? get note => throw _privateConstructorUsedError;
-  DateTime? get cancelledDate => throw _privateConstructorUsedError;
-  bool get isCancelled => throw _privateConstructorUsedError;
+  DateTime? get deletedAt => throw _privateConstructorUsedError;
 
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
   @JsonKey(ignore: true)
@@ -49,8 +48,7 @@ abstract class $IncentiveCopyWith<$Res> {
       bool isIncentive,
       String? id,
       String? note,
-      DateTime? cancelledDate,
-      bool isCancelled});
+      DateTime? deletedAt});
 }
 
 /// @nodoc
@@ -73,8 +71,7 @@ class _$IncentiveCopyWithImpl<$Res, $Val extends Incentive>
     Object? isIncentive = null,
     Object? id = freezed,
     Object? note = freezed,
-    Object? cancelledDate = freezed,
-    Object? isCancelled = null,
+    Object? deletedAt = freezed,
   }) {
     return _then(_value.copyWith(
       specialistId: null == specialistId
@@ -105,14 +102,10 @@ class _$IncentiveCopyWithImpl<$Res, $Val extends Incentive>
           ? _value.note
           : note // ignore: cast_nullable_to_non_nullable
               as String?,
-      cancelledDate: freezed == cancelledDate
-          ? _value.cancelledDate
-          : cancelledDate // ignore: cast_nullable_to_non_nullable
+      deletedAt: freezed == deletedAt
+          ? _value.deletedAt
+          : deletedAt // ignore: cast_nullable_to_non_nullable
               as DateTime?,
-      isCancelled: null == isCancelled
-          ? _value.isCancelled
-          : isCancelled // ignore: cast_nullable_to_non_nullable
-              as bool,
     ) as $Val);
   }
 }
@@ -133,8 +126,7 @@ abstract class _$$IncentiveImplCopyWith<$Res>
       bool isIncentive,
       String? id,
       String? note,
-      DateTime? cancelledDate,
-      bool isCancelled});
+      DateTime? deletedAt});
 }
 
 /// @nodoc
@@ -155,8 +147,7 @@ class __$$IncentiveImplCopyWithImpl<$Res>
     Object? isIncentive = null,
     Object? id = freezed,
     Object? note = freezed,
-    Object? cancelledDate = freezed,
-    Object? isCancelled = null,
+    Object? deletedAt = freezed,
   }) {
     return _then(_$IncentiveImpl(
       specialistId: null == specialistId
@@ -187,14 +178,10 @@ class __$$IncentiveImplCopyWithImpl<$Res>
           ? _value.note
           : note // ignore: cast_nullable_to_non_nullable
               as String?,
-      cancelledDate: freezed == cancelledDate
-          ? _value.cancelledDate
-          : cancelledDate // ignore: cast_nullable_to_non_nullable
+      deletedAt: freezed == deletedAt
+          ? _value.deletedAt
+          : deletedAt // ignore: cast_nullable_to_non_nullable
               as DateTime?,
-      isCancelled: null == isCancelled
-          ? _value.isCancelled
-          : isCancelled // ignore: cast_nullable_to_non_nullable
-              as bool,
     ));
   }
 }
@@ -210,8 +197,7 @@ class _$IncentiveImpl extends _Incentive {
       required this.isIncentive,
       this.id,
       this.note,
-      this.cancelledDate,
-      this.isCancelled = false})
+      this.deletedAt})
       : super._();
 
   factory _$IncentiveImpl.fromJson(Map<String, dynamic> json) =>
@@ -232,14 +218,11 @@ class _$IncentiveImpl extends _Incentive {
   @override
   final String? note;
   @override
-  final DateTime? cancelledDate;
-  @override
-  @JsonKey()
-  final bool isCancelled;
+  final DateTime? deletedAt;
 
   @override
   String toString() {
-    return 'Incentive(specialistId: $specialistId, amount: $amount, createdTime: $createdTime, exchangeDate: $exchangeDate, isIncentive: $isIncentive, id: $id, note: $note, cancelledDate: $cancelledDate, isCancelled: $isCancelled)';
+    return 'Incentive(specialistId: $specialistId, amount: $amount, createdTime: $createdTime, exchangeDate: $exchangeDate, isIncentive: $isIncentive, id: $id, note: $note, deletedAt: $deletedAt)';
   }
 
   @JsonKey(ignore: true)
@@ -265,8 +248,7 @@ abstract class _Incentive extends Incentive {
       required final bool isIncentive,
       final String? id,
       final String? note,
-      final DateTime? cancelledDate,
-      final bool isCancelled}) = _$IncentiveImpl;
+      final DateTime? deletedAt}) = _$IncentiveImpl;
   const _Incentive._() : super._();
 
   factory _Incentive.fromJson(Map<String, dynamic> json) =
@@ -287,9 +269,7 @@ abstract class _Incentive extends Incentive {
   @override
   String? get note;
   @override
-  DateTime? get cancelledDate;
-  @override
-  bool get isCancelled;
+  DateTime? get deletedAt;
   @override
   @JsonKey(ignore: true)
   _$$IncentiveImplCopyWith<_$IncentiveImpl> get copyWith =>

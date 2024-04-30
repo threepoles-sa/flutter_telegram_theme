@@ -1,6 +1,7 @@
 // Create incentive model with unfreezed
 
 import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:salon_template/utilities/date_time_utils.dart';
 
 part 'freezed/incentive.freezed.dart';
 
@@ -16,11 +17,12 @@ class Incentive with _$Incentive {
     required final bool isIncentive,
     final String? id,
     final String? note,
-    final DateTime? cancelledDate,
-    @Default(false) final bool isCancelled,
+    final DateTime? deletedAt,
   }) = _Incentive;
 
   const Incentive._();
+
+  bool get isCancelled => deletedAt != null;
 
   factory Incentive.fromJson(Map<String, Object?> json) =>
       _$IncentiveFromJson(json);
@@ -47,12 +49,14 @@ class Incentive with _$Incentive {
       isIncentive: isIncentive,
       amount: amount,
       note: reason,
-      createdTime: DateTime.tryParse(incentiveAttributes['createdAt'] ?? '') ??
-          DateTime.now(),
+      createdTime: DateTimeUtils.fromServerDateTimeFormat(
+        incentiveAttributes['createdAt'] ?? '',
+      ),
       exchangeDate: exchangeDate,
-      isCancelled: incentiveAttributes['isCancelled'] ?? false,
-      cancelledDate: incentiveAttributes['cancelledDate'] != null
-          ? DateTime.parse(incentiveAttributes['cancelledDate'])
+      deletedAt: incentiveAttributes['deleted_at'] != null
+          ? DateTimeUtils.fromServerDateTimeFormat(
+              incentiveAttributes['deleted_at'],
+            )
           : null,
     );
   }

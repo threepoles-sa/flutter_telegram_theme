@@ -284,12 +284,10 @@ class NewContractView extends StatelessWidget {
                                 context.showErrorSnackBar(message: message);
                               },
                               (Contract newContract) async {
-                                if (onContractAdded != null) {
-                                  onContractAdded!(newContract);
-                                }
                                 if (context.mounted) {
                                   await context.appRouter.maybePop();
                                 }
+                                onContractAdded?.call(newContract);
                               },
                             ),
                           );

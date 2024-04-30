@@ -1,4 +1,5 @@
 import 'package:dartz/dartz.dart';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:salon_template/data/models/contract.dart';
@@ -7,6 +8,7 @@ import 'package:salon_template/data/models/query_list.dart';
 import 'package:salon_template/data/models/request_status.dart';
 import 'package:salon_template/data/repositories/error_handler/api_exceptions.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
+import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/global.dart';
 import 'package:syncfusion_flutter_datepicker/datepicker.dart';
 
@@ -147,6 +149,35 @@ class FinancialHistoryCubit extends Cubit<FinancialHistoryState> {
     } catch (e, s) {
       logger.e('Error on loadMoreIncentives $e', error: e, stackTrace: s);
       return false;
+    }
+  }
+
+  Future<Either<String, Incentive>> cancelIncentive(Incentive incentive) async {
+    try {
+      return await _userRepository.cancelIncentive(incentive.id ?? '').then(
+            (Either<ApiException, void> value) => value.fold(
+              (ApiException l) => Left<String, Incentive>(l.message),
+              (r) {
+                final Incentive updatedIncentive =
+                    incentive.copyWith(deletedAt: DateTime.now());
+                final List<Incentive> incentives =
+                    state.queryIncentives.data.toList();
+                final int index = incentives
+                    .indexWhere((Incentive e) => e.id == incentive.id);
+                incentives[index] = updatedIncentive;
+
+                emit(
+                  state.copyWith(
+                    queryIncentives:
+                        state.queryIncentives.copyWith(data: incentives),
+                  ),
+                );
+                return Right<String, Incentive>(updatedIncentive);
+              },
+            ),
+          );
+    } catch (e) {
+      return Left<String, Incentive>(LocaleKeys.error_happend.tr());
     }
   }
 }

@@ -18,6 +18,7 @@ class IndicatorButton extends StatelessWidget {
 
   final bool disableProgressIndicator;
   final double maxWidth;
+  final Color bgColor;
 
   IndicatorButton({
     required this.onPressed,
@@ -29,6 +30,7 @@ class IndicatorButton extends StatelessWidget {
     this.buttonRadius = kBorderRadius,
     this.onLoadingText = '',
     this.maxWidth = double.maxFinite,
+    this.bgColor = kLightGreenColor,
   }) : disableProgressIndicator = onLoadingText.isNotEmpty;
 
   @override
@@ -68,11 +70,11 @@ class IndicatorButton extends StatelessWidget {
               style: textStyle,
             ),
           },
-          stateColors: const <ButtonState, Color>{
-            ButtonState.idle: kLightGreenColor,
-            ButtonState.loading: kLightGreenColor,
+          stateColors: <ButtonState, Color>{
+            ButtonState.idle: bgColor,
+            ButtonState.loading: bgColor,
             ButtonState.fail: kWhiteColor100,
-            ButtonState.success: kLightGreenColor,
+            ButtonState.success: bgColor,
           },
           maxWidth: isLoading && !disableProgressIndicator ? 50 : maxWidth,
           minWidth: 50,

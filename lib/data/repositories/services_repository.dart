@@ -250,7 +250,7 @@ class ServicesRepository extends AbstractRepository {
             queryParameters: <String, dynamic>{'_method': 'PUT'},
             body: FormData.fromMap(<String, dynamic>{
               if (name != null) 'name': name,
-              if (price != null) 'packages_price': price,
+              if (price != null) 'price': price,
               if (isActive != null) 'status': isActive ? 'active' : 'inactive',
               if (image != null) 'image': image,
             }),
@@ -308,20 +308,19 @@ class ServicesRepository extends AbstractRepository {
     MultipartFile? image,
   }) async {
     try {
-      final Map<String, dynamic> response = await apiBaseHelper
-          .put(
-            endpoint: '$packagesEndpoint/$servicesPackageId',
-            body: FormData.fromMap(<String, dynamic>{
-              if (name != null) 'name': name,
-              if (price != null) 'price': price,
-              if (isActive != null) 'status': isActive ? 'active' : 'inactive',
-              if (image != null) 'image': image,
-            }),
-          )
-          .then(
-            (Response<Map<String, dynamic>> value) =>
-                value.data ?? <String, dynamic>{},
-          );
+      final Map<String, dynamic> response = await apiBaseHelper.post(
+        queryParameters: <String, dynamic>{'_method': 'PUT'},
+        endpoint: '$packagesEndpoint/$servicesPackageId',
+        body: FormData.fromMap(<String, dynamic>{
+          if (name != null) 'name': name,
+          if (price != null) 'packages_price': price,
+          if (isActive != null) 'status': isActive ? 'active' : 'inactive',
+          if (image != null) 'image': image,
+        }),
+      ).then(
+        (Response<Map<String, dynamic>> value) =>
+            value.data ?? <String, dynamic>{},
+      );
 
       if (response['data'] != null) {
         // After updating the package, add the new services to the package.

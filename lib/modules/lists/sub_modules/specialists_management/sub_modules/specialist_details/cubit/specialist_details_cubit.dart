@@ -78,29 +78,35 @@ class SpecialistDetailsCubit extends Cubit<SpecialistDetailsState> {
         );
   }
 
-  Future<Either<String, void>> removeIncentive(Incentive incentive) async {
+  Future<Either<String, Incentive>> cancelIncentive(Incentive incentive) async {
     try {
       return await _userRepository.cancelIncentive(incentive.id ?? '').then(
             (Either<ApiException, void> value) => value.fold(
-              (ApiException l) => Left<String, void>(l.message),
+              (ApiException l) => Left<String, Incentive>(l.message),
               (r) {
-                final List<Incentive> incentives =
-                    state.queryIncentives.data.toList();
-                incentives.remove(incentive);
-                emit(
-                  state.copyWith(
-                    queryIncentives:
-                        state.queryIncentives.copyWith(data: incentives),
-                  ),
+                updateIncentive(incentive);
+                return Right<String, Incentive>(
+                  incentive.copyWith(deletedAt: DateTime.now()),
                 );
-                return Right<String, void>(r);
               },
             ),
           );
     } catch (e) {
       emit(state.copyWith(moduleStatus: RequestStatus.failure));
-      return Left<String, void>(LocaleKeys.error_happend.tr());
+      return Left<String, Incentive>(LocaleKeys.error_happend.tr());
     }
+  }
+
+  void updateIncentive(Incentive incentive) {
+    final List<Incentive> incentives = state.queryIncentives.data.toList();
+    final int index =
+        incentives.indexWhere((Incentive e) => e.id == incentive.id);
+    incentives[index] = incentive;
+    emit(
+      state.copyWith(
+        queryIncentives: state.queryIncentives.copyWith(data: incentives),
+      ),
+    );
   }
 
   Future<void> getContracts() async {
@@ -160,7 +166,7 @@ class SpecialistDetailsCubit extends Cubit<SpecialistDetailsState> {
   /// Add new contract in the first index of the list
   void addContract(Contract contract) {
     final List<Contract> contracts = state.queryContracts.data.toList();
-    contracts.add(contract);
+    contracts.insert(0, contract);
     emit(
       state.copyWith(
         queryContracts: state.queryContracts.copyWith(data: contracts),
