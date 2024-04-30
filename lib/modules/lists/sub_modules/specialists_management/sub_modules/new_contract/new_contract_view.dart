@@ -17,7 +17,7 @@ import 'package:salon_template/widgets/borderless_test_field/borderless_text_fie
 import 'package:salon_template/widgets/indicator_button.dart';
 import 'package:salon_template/widgets/toggle_option.dart';
 
-@RoutePage<Contract?>()
+@RoutePage()
 class NewContractView extends StatelessWidget {
   final String specialistId;
   final Contract? latestContract;
@@ -279,16 +279,17 @@ class NewContractView extends StatelessWidget {
                             specialistId: specialistId,
                           )
                           .then(
-                            (Either<String, List<Contract>> value) =>
-                                value.fold(
+                            (Either<String, Contract> value) => value.fold(
                               (String message) {
                                 context.showErrorSnackBar(message: message);
                               },
-                              (List<Contract> newContracts) {
+                              (Contract newContract) async {
                                 if (onContractAdded != null) {
-                                  onContractAdded!(newContracts.first);
+                                  onContractAdded!(newContract);
                                 }
-                                Navigator.of(context).pop(newContracts.first);
+                                if (context.mounted) {
+                                  await context.appRouter.maybePop();
+                                }
                               },
                             ),
                           );

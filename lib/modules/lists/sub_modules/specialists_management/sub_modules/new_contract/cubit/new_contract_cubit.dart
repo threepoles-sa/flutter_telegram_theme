@@ -32,7 +32,7 @@ class NewContractCubit extends Cubit<NewContractState> {
   void setPercentage(double percentage) =>
       emit(state.copyWith(percentage: percentage));
 
-  Future<Either<String, List<Contract>>> confirm({
+  Future<Either<String, Contract>> confirm({
     required String specialistId,
   }) async {
     emit(state.copyWith(requestStatus: RequestStatus.loading));
@@ -41,7 +41,7 @@ class NewContractCubit extends Cubit<NewContractState> {
           .createContract(
             Contract(
               specialistId: specialistId,
-              type: ContractType.salary_only,
+              type: state.contractType,
               salary: state.contractType.isPercentageOnly ? 0 : state.salary,
               percentage:
                   state.contractType.isSalaryOnly ? 0 : state.percentage,
@@ -49,14 +49,14 @@ class NewContractCubit extends Cubit<NewContractState> {
             ),
           )
           .then(
-            (Either<ApiException, List<Contract>> result) => result.fold(
+            (Either<ApiException, Contract> result) => result.fold(
               (ApiException e) {
                 emit(state.copyWith(requestStatus: RequestStatus.failure));
                 return left(e.message);
               },
-              (List<Contract> newContracts) async {
+              (Contract newContract) async {
                 emit(state.copyWith(requestStatus: RequestStatus.success));
-                return right(newContracts);
+                return right(newContract);
               },
             ),
           );

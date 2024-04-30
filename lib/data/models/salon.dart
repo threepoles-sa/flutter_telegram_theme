@@ -33,7 +33,7 @@ enum SalonStatus {
         return SalonStatus.suspended;
       case 'subscription_expired':
         return SalonStatus.subscriptionExpired;
-      case 'demo':
+      case 'demo' || 'new':
         return SalonStatus.demo;
       default:
         return SalonStatus.active;

@@ -93,7 +93,7 @@ abstract class _$AppRouter extends RootStackRouter {
     },
     NewContractRoute.name: (routeData) {
       final args = routeData.argsAs<NewContractRouteArgs>();
-      return AutoRoutePage<Contract?>(
+      return AutoRoutePage<dynamic>(
         routeData: routeData,
         child: NewContractView(
           specialistId: args.specialistId,

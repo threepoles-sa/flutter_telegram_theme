@@ -573,9 +573,8 @@ class SpecialistDetailsView extends StatelessWidget {
                                               SimpleTableRow(
                                                 title: LocaleKeys.contract_type
                                                     .tr(),
-                                                value: contracts.last.type?.name
-                                                        .tr() ??
-                                                    LocaleKeys.not_exist.tr(),
+                                                value: latestContract?.type.name
+                                                    .tr(),
                                               ),
 
                                               // Salary. Shows if the type of contract is
@@ -1077,9 +1076,7 @@ class SpecialistDetailsView extends StatelessWidget {
 
                                                     // Contract type
                                                     Text(
-                                                      contract.type?.name
-                                                              .tr() ??
-                                                          '',
+                                                      contract.type.name.tr(),
                                                     ),
                                                   ],
                                                 ),

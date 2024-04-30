@@ -1,4 +1,5 @@
 import 'package:salon_template/data/models/contract.dart';
+import 'package:salon_template/utilities/date_time_utils.dart';
 
 class RawContract {
   final String? id;
@@ -72,8 +73,8 @@ class RawContract {
     return RawContract(
       id: map['id'].toString(),
       specialistId: contractAttributes['user_id'].toString(),
-      createdTime: DateTime.parse(contractAttributes['created_at'] as String),
-      type: ContractType.fromString(contractAttributes['type'] as String),
+      createdTime: DateTimeUtils.fromServerDateTimeFormat(contractAttributes['created_at'].toString()),
+      type: ContractType.fromString(contractAttributes['type'].toString()),
       amount: double.tryParse(contractAttributes['amount'].toString()) ?? 0.0,
       isActive: contractAttributes['status'] == 'active',
     );

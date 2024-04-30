@@ -160,7 +160,7 @@ class SpecialistDetailsCubit extends Cubit<SpecialistDetailsState> {
   /// Add new contract in the first index of the list
   void addContract(Contract contract) {
     final List<Contract> contracts = state.queryContracts.data.toList();
-    contracts.insert(0, contract);
+    contracts.add(contract);
     emit(
       state.copyWith(
         queryContracts: state.queryContracts.copyWith(data: contracts),

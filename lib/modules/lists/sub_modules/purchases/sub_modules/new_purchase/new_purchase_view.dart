@@ -807,7 +807,7 @@ class NewPurchaseView extends StatelessWidget {
                                               ) {
                                                 supplierPhoneController.text =
                                                     value?.phoneNumber
-                                                            .substring(4) ??
+                                                            .substring(5) ??
                                                         '';
                                                 supplierNameController.text =
                                                     value?.name ?? '';

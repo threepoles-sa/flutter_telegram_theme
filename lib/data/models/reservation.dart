@@ -165,8 +165,7 @@ class Reservation extends Equatable {
         'tax': tax,
         'services': services,
         'services_package': servicesPackage,
-        'payment_method': paymentMethod,
-        // 'date': DateTimeUtilities.dateTimeAsIs(date).toString(),
+        'payment_method': paymentMethod.name,
         'created_by': createdBy.toString(),
         'start_time': startTime.toString(),
         'finish_time': finishTime.toString(),
@@ -217,7 +216,8 @@ class Reservation extends Equatable {
                     const Iterable<ServicesPackage>.empty(),
               )
             : const <ServicesPackage>[],
-        paymentMethod: map['payment_method'] ?? 'cash',
+        paymentMethod:
+            PaymentMethod.fromString(map['payment_method'] ?? 'cash'),
         createdBy: map['created_by'],
         status: ElementStatus.fromString(map['status']),
         client: map['client'] == null ? null : Client.fromJson(map['client']),

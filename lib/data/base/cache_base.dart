@@ -65,7 +65,7 @@ final class CacheBase {
   /// Save list of string to cache.
   /// [key] is the key to save the list.
   /// [list] is the list of string to save.
-  Future<void> putStringList(String key, List<String> list) async =>
+  Future<bool?> putStringList(String key, List<String> list) async =>
       await _prefs?.setStringList(key, list);
 
   /// Retrieves a list of string from the cache using the specified [key]. Returns an empty list if the key is not found.

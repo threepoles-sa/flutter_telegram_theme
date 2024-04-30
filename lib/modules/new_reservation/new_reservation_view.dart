@@ -1561,6 +1561,9 @@ class NewReservationView extends StatelessWidget {
                                                       totalPriceCash: cash,
                                                       totalPriceCredit: credit,
                                                       totalPrice: totalPaid,
+                                                      actualPrice: actualPrice,
+                                                      discount: actualPrice -
+                                                          (cash + credit),
                                                     ),
                                                   )
                                                   .then(
@@ -1606,6 +1609,9 @@ class NewReservationView extends StatelessWidget {
                                                       totalPriceCash: cash,
                                                       totalPriceCredit: credit,
                                                       totalPrice: totalPaid,
+                                                      actualPrice: actualPrice,
+                                                      discount: actualPrice -
+                                                          (cash + credit),
                                                     ),
                                                   )
                                                   .then((
@@ -1644,9 +1650,7 @@ class NewReservationView extends StatelessWidget {
                                   isEdit
                                       ? context
                                           .read<NewReservationCubit>()
-                                          .updateReservation(
-                                            newReservation,
-                                          )
+                                          .updateReservation(newReservation)
                                           .then(
                                           (
                                             Either<String, Reservation> value,
@@ -1676,9 +1680,7 @@ class NewReservationView extends StatelessWidget {
                                         )
                                       : context
                                           .read<NewReservationCubit>()
-                                          .createReservation(
-                                            newReservation,
-                                          )
+                                          .createReservation(newReservation)
                                           .then(
                                             (
                                               Either<String, Reservation> value,

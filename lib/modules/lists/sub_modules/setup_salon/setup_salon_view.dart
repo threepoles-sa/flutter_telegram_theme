@@ -200,9 +200,16 @@ class SetupSalonView extends StatelessWidget {
                             onTap: () async => appRouter.push(
                               SpecialistsManagementRoute(
                                 isSetup: true,
-                                onSpecialistAdded: () => context
-                                    .read<SetupSalonCubit>()
-                                    .changeSpecialistDone(true),
+                                onSpecialistAdded: () {
+                                  context
+                                      .read<SetupSalonCubit>()
+                                      .changeSpecialistDone(true);
+                                  onSetupCompleted?.call(
+                                    true,
+                                    state.isServicesDone,
+                                    state.isWorkingHoursDone,
+                                  );
+                                },
                               ),
                             ),
                             title: LocaleKeys.specialists.tr(),
@@ -214,9 +221,16 @@ class SetupSalonView extends StatelessWidget {
                           getRowItem(
                             onTap: () async => appRouter.push(
                               ServicesManagementRoute(
-                                onServicesChanged: () => context
-                                    .read<SetupSalonCubit>()
-                                    .changeServicesDone(true),
+                                onServicesChanged: () {
+                                  context
+                                      .read<SetupSalonCubit>()
+                                      .changeServicesDone(true);
+                                  onSetupCompleted?.call(
+                                    state.isSpecialistDone,
+                                    true,
+                                    state.isWorkingHoursDone,
+                                  );
+                                },
                               ),
                             ),
                             title: LocaleKeys.services_and_packages.tr(),
@@ -228,10 +242,17 @@ class SetupSalonView extends StatelessWidget {
                           getRowItem(
                             onTap: () async => appRouter.push(
                               OpeningHoursRoute(
-                                onWeekDaysChanged: (List<WeekDay> weekDays) =>
-                                    context
-                                        .read<SetupSalonCubit>()
-                                        .changeWorkingHoursDone(true),
+                                onWeekDaysChanged: (List<WeekDay> weekDays) {
+                                  context
+                                      .read<SetupSalonCubit>()
+                                      .changeWorkingHoursDone(true);
+
+                                  onSetupCompleted?.call(
+                                    state.isSpecialistDone,
+                                    state.isServicesDone,
+                                    true,
+                                  );
+                                },
                               ),
                             ),
                             title: LocaleKeys.opening_hours.tr(),

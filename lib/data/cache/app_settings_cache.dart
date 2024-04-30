@@ -69,7 +69,7 @@ class AppSettingsCache {
 
   /// Saving list of reservation
   ///
-  Future<void> putReservationList(List<Reservation> reservationList) async =>
+  Future<bool?> putReservationList(List<Reservation> reservationList) async =>
       _cacheBase.putStringList(
         AppStrings.reservationList(_userId),
         reservationList
@@ -99,15 +99,15 @@ class AppSettingsCache {
       reservationList.add(reservation);
       await putReservationList(reservationList);
       return true;
-    } catch (e) {
-      logger.e('Error adding reservation: $e');
+    } catch (e, s) {
+      logger.e('Error adding reservation: ', error: e, stackTrace: s);
       return false;
     }
   }
 
   /// Saving list of purchases
   /// [purchasesList] is the list of purchases to be saved.
-  Future<void> putPurchasesList(List<Purchase> purchasesList) async =>
+  Future<bool?> putPurchasesList(List<Purchase> purchasesList) async =>
       _cacheBase.putStringList(
         AppStrings.purchasesList(_userId),
         purchasesList.map((Purchase item) => jsonEncode(item.toMap())).toList(),

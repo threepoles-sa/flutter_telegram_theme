@@ -3,6 +3,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:get_it/get_it.dart';
 import 'package:salon_template/constants/app_strings.dart';
 import 'package:salon_template/data/base/api_base.dart';
+import 'package:salon_template/data/extensions/contract_list_x.dart';
 import 'package:salon_template/data/extensions/date_time_x.dart';
 import 'package:salon_template/data/extensions/raw_contracts_list_x.dart';
 import 'package:salon_template/data/extensions/response_x.dart';
@@ -58,9 +59,11 @@ class UserRepository extends AbstractRepository {
       return Right<ApiException, String>(
         response.data?['data']['attributes']['jwt'],
       );
-    } on ApiException catch (error) {
+    } on ApiException catch (error, stackTrace) {
+      logger.e('Error ApiException', error: error, stackTrace: stackTrace);
       return Left<ApiException, String>(error);
-    } catch (error) {
+    } catch (error, stackTrace) {
+      logger.e('Error', error: error, stackTrace: stackTrace);
       return Left<ApiException, String>(
         UnknownException(
           message: error.toString(),
@@ -932,32 +935,55 @@ class UserRepository extends AbstractRepository {
   /// - [contract] is the contract to be created.
   ///
   /// Returns the id of the contract.
-  Future<Either<ApiException, List<Contract>>> createContract(
+  Future<Either<ApiException, Contract>> createContract(
     Contract contract,
   ) async {
     try {
-      final dynamic response = await apiBaseHelper.post(
+      final Response<Map<String, dynamic>> response = await apiBaseHelper.post(
         endpoint: _contractEndpoint,
         body: FormData.fromMap(<String, dynamic>{
           'user_id': contract.specialistId,
-          'salary_amount': contract.salary,
-          'percentage_amount': contract.percentage,
+          if (!contract.type.isPercentageOnly) 'salary_amount': contract.salary,
+          if (!contract.type.isSalaryOnly)
+            'percentage_amount': contract.percentage,
         }),
       );
 
-      if (response['data'] != null) {
-        return Right<ApiException, List<Contract>>(response['data']['id']);
+      if (response.data?['data'] != null) {
+        // Send get contract request to get the new contracts.
+        Contract? newContract;
+        await getUserContracts(userId: contract.specialistId)
+            .then((Either<ApiException, QueryList<Contract>> value) {
+          value.fold(
+            (ApiException l) =>
+                logger.e('Error on getting contracts ${l.message}'),
+            (QueryList<Contract> r) {
+              newContract = r.data.getActive;
+            },
+          );
+        });
+
+        return newContract != null
+            ? Right<ApiException, Contract>(newContract!)
+            : Left<ApiException, Contract>(
+                UnknownException(
+                  message: LocaleKeys.error_happend.tr(),
+                  url: _contractEndpoint,
+                ),
+              );
       }
-      return Left<ApiException, List<Contract>>(
+      return Left<ApiException, Contract>(
         UnknownException(
-          message: response['message'],
+          message: LocaleKeys.error_happend.tr(),
           url: _contractEndpoint,
         ),
       );
-    } on ApiException catch (error) {
-      return Left<ApiException, List<Contract>>(error);
-    } catch (error) {
-      return Left<ApiException, List<Contract>>(
+    } on ApiException catch (error, stackTrace) {
+      logger.e('Error ApiException', error: error, stackTrace: stackTrace);
+      return Left<ApiException, Contract>(error);
+    } catch (error, stackTrace) {
+      logger.e('Error', error: error, stackTrace: stackTrace);
+      return Left<ApiException, Contract>(
         UnknownException(message: error.toString(), url: _contractEndpoint),
       );
     }
