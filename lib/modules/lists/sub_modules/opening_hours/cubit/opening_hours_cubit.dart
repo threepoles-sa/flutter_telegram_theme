@@ -245,7 +245,7 @@ class OpeningHoursCubit extends Cubit<OpeningHoursState> {
                 message: l.message,
               );
               return Left<ApiException?, void>(l);
-            }, (r) {
+            }, (r) async {
               // Update local data
               GetIt.I<AppServices>().salon =
                   GetIt.I<AppServices>().salon!.copyWith(
@@ -267,6 +267,18 @@ class OpeningHoursCubit extends Cubit<OpeningHoursState> {
                 context,
                 message: LocaleKeys.changes_saved.tr(),
               );
+
+              // Update setup data
+              if (GetIt.I.isRegistered<SetupSalonHelper>()) {
+                GetIt.I<SetupSalonHelper>()
+                    .updateOpeningHoursSetupStatus(false);
+
+                // Update local data
+                await GetIt.I<AppServices>().updateWorkingHoursSetupStatus(
+                  isWorkingHoursCompleted: true,
+                  permanently: true,
+                );
+              }
 
               return Right<ApiException?, void>(r);
             }),

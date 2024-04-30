@@ -9,6 +9,7 @@ import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/models/salon.dart';
 import 'package:salon_template/data/models/week_day.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
+import 'package:salon_template/helper/setup_salon_helper.dart';
 import 'package:salon_template/modules/lists/sub_modules/setup_salon/cubit/setup_salon_cubit.dart';
 import 'package:salon_template/routes/app_router.dart';
 
@@ -102,13 +103,17 @@ class SetupSalonView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final AppServices appServices = GetIt.I<AppServices>();
-    final Salon salon = appServices.salon!;
     final StackRouter appRouter = context.appRouter;
     final ThemeData appTheme = context.appTheme;
     final TextTheme textTheme = appTheme.textTheme;
     const EdgeInsetsGeometry scaffoldPadding = kScaffoldPadding;
     final TextStyle titleStyle =
         textTheme.titleMedium!.copyWith(fontWeight: FontWeight.w400);
+    SetupSalonHelper? setupSalonHelper;
+
+    if (GetIt.I.isRegistered<SetupSalonHelper>()) {
+      setupSalonHelper = GetIt.I.get<SetupSalonHelper>();
+    }
 
     return Container(
       decoration: kLinearGradientDecoration,
@@ -120,9 +125,10 @@ class SetupSalonView extends StatelessWidget {
         ),
         body: BlocProvider<SetupSalonCubit>(
           create: (BuildContext context) => SetupSalonCubit(
-            isSpecialistDone: (salon.specialists.length) > 1,
-            isServicesDone: salon.services.isNotEmpty,
-            isWorkingHoursDone: salon.weekDays.isNotEmpty,
+            isSpecialistDone: !(setupSalonHelper?.startSpecialistSetup ?? true),
+            isServicesDone: !(setupSalonHelper?.startServicesSetup ?? true),
+            isWorkingHoursDone:
+                !(setupSalonHelper?.startOpeningHoursSetup ?? true),
           ),
           child: BlocBuilder<SetupSalonCubit, SetupSalonState>(
             builder: (BuildContext context, SetupSalonState state) {

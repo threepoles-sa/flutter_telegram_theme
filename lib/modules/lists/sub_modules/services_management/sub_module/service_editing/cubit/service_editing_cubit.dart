@@ -63,7 +63,7 @@ class ServiceEditingCubit extends Cubit<ServiceEditingState> {
             if (GetIt.I.isRegistered<SetupSalonHelper>()) {
               GetIt.I<SetupSalonHelper>().updateServicesSetupStatus(false);
 
-// Update local data
+              // Update local data
               await GetIt.I<AppServices>().updateServicesSetupStatus(
                 isServicesCompleted: true,
                 permanently: true,
