@@ -230,7 +230,7 @@ class UserRepository extends AbstractRepository {
       final Response<Map<String, dynamic>> response = await apiBaseHelper.post(
         endpoint: _registerDeviceEndpoint,
         body: <String, dynamic>{
-          'device_id': deviceId,
+          'device': deviceId,
           'action': deviceId == null ? 'unregister' : 'register',
         },
       );

@@ -13,6 +13,7 @@ import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/global.dart';
 import 'package:salon_template/helper/custom_snack_bar.dart';
+import 'package:salon_template/helper/device_helper.dart';
 import 'package:salon_template/modules/authentication/otp/otp_view.dart';
 import 'package:salon_template/routes/app_router.dart';
 
@@ -133,18 +134,22 @@ class SwitchAccountCubit extends Cubit<SwitchAccountState> {
     }
   }
 
-  Future<void> submitViaPassword({
+  Future<void> login({
     required BuildContext context,
     required User user,
     required String password,
+    required bool isViaQuickLogin,
   }) async {
     emit(state.copyWith(requestStatus: RequestStatus.loading));
     await _userRepository
         .login(
           phoneNumber: user.phoneNumber ?? '',
           userRole: user.role,
-          verifyVia: VerifyVia.password,
-          verifyValue: password,
+          verifyVia: isViaQuickLogin ? VerifyVia.device : VerifyVia.password,
+          verifyValue: isViaQuickLogin
+              ? await DeviceHelper.getDeviceId
+                  .then((String? value) => value ?? '')
+              : password,
         )
         .then(
           (Either<ApiException, Map<String, dynamic>> value) =>
@@ -157,6 +162,7 @@ class SwitchAccountCubit extends Cubit<SwitchAccountState> {
           }, (Map<String, dynamic> data) async {
             await GetIt.I<AppServices>()
                 .signIn(
+              context: context,
               user: User(
                 id: data['data']['id'] ?? '',
                 phoneNumber: state.phoneNumber,

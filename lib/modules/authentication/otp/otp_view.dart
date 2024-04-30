@@ -63,6 +63,7 @@ class OtpView extends StatelessWidget {
   Future<void> _submitForm(BuildContext context) async {
     final StackRouter appRouter = context.appRouter;
     final bool isValidated = await context.read<OtpCubit>().validateOtp(
+          context: context,
           otp: otpController.text,
           userRole: userRole,
           phoneNumber: phoneNumber,
@@ -85,13 +86,13 @@ class OtpView extends StatelessWidget {
           break;
         case VerificationPurpose.updatePassword:
           await appRouter.maybePop(
-            // (Route<dynamic> route) {
-            //   logger.i(
-            //       'Route name: ${route.settings.name}\nAccountInformationRoute: ${AccountInformationRoute.name}\nNavigationBarRoute: ${NavigationBarRoute.name}');
-            //   return route.settings.name == AccountInformationRoute.name ||
-            //       route.settings.name == NavigationBarRoute.name;
-            // },
-          );
+              // (Route<dynamic> route) {
+              //   logger.i(
+              //       'Route name: ${route.settings.name}\nAccountInformationRoute: ${AccountInformationRoute.name}\nNavigationBarRoute: ${NavigationBarRoute.name}');
+              //   return route.settings.name == AccountInformationRoute.name ||
+              //       route.settings.name == NavigationBarRoute.name;
+              // },
+              );
           break;
         case VerificationPurpose.deleteAccount:
           await appRouter.pushAndPopUntil(

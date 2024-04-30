@@ -12,6 +12,7 @@ import 'package:salon_template/data/repositories/error_handler/api_exceptions.da
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/global.dart';
 import 'package:salon_template/helper/custom_snack_bar.dart';
+import 'package:salon_template/helper/device_helper.dart';
 import 'package:salon_template/modules/authentication/otp/otp_view.dart';
 import 'package:salon_template/routes/app_router.dart';
 
@@ -116,17 +117,21 @@ class LoginCubit extends Cubit<LoginState> {
   void startLoginProcess() =>
       emit(state.copyWith(loginStatus: RequestStatus.loading));
 
-  Future<void> submitViaPassword({
+  Future<void> login({
     required BuildContext context,
     required String password,
+    required bool isViaQuickLogin,
   }) async {
     emit(state.copyWith(loginStatus: RequestStatus.loading));
     await _userRepository
         .login(
           phoneNumber: state.phoneNumber,
           userRole: state.userRole,
-          verifyVia: VerifyVia.password,
-          verifyValue: password,
+          verifyVia: isViaQuickLogin ? VerifyVia.device : VerifyVia.password,
+          verifyValue: isViaQuickLogin
+              ? await DeviceHelper.getDeviceId
+                  .then((String? value) => value ?? '')
+              : password,
         )
         .then(
           (Either<ApiException, Map<String, dynamic>> value) =>
@@ -147,6 +152,7 @@ class LoginCubit extends Cubit<LoginState> {
                 token: data['data']['attributes']['jwt'] ?? '',
               ),
               verificationPurpose: VerificationPurpose.login,
+              context: context,
             )
                 .then((value) async {
               await context.appRouter.pushAndPopUntil(

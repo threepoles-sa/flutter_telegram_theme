@@ -37,6 +37,7 @@ class OtpCubit extends Cubit<OtpState> {
     required UserRole userRole,
     required String phoneNumber,
     required VerificationPurpose verificationPurpose,
+    required BuildContext context,
     Future<void> Function()? onSuccess,
   }) async {
     bool isOtpValid = false;
@@ -61,6 +62,7 @@ class OtpCubit extends Cubit<OtpState> {
               // Updating locale data
               await GetIt.I<AppServices>().signIn(
                 verificationPurpose: verificationPurpose,
+                context: context,
                 user: User(
                   id: data['data']['id'] ?? '',
                   phoneNumber: phoneNumber,

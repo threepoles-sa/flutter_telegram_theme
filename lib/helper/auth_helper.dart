@@ -8,6 +8,7 @@ import 'package:salon_template/data/extensions/string_extension.dart';
 import 'package:salon_template/data/models/auth_settings.dart';
 import 'package:salon_template/data/models/request_status.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
+import 'package:salon_template/global.dart';
 import 'package:salon_template/helper/bio_auth.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
 import 'package:salon_template/helper/custom_snack_bar.dart';
@@ -30,14 +31,18 @@ class AuthHelper {
     ///
     /// param:
     /// - [String?] password: The entered password.
-    required Future<void> Function(String?) onSubmitForm,
+    required Future<void> Function(String? password, bool isViaQuickLogin)
+        onSubmitForm,
     AuthSettings? authSettings,
   }) async {
     final TextTheme textTheme = context.textTheme;
     final BiometricAuthHelper biometricAuthHelper = BiometricAuthHelper();
     final StackRouter appRouter = context.router;
 
+    logger.i('isQuickLoginEnabled: ${authSettings?.isQuickLoginEnabled(phoneNumber, isUserOwner)}');
+
     if (authSettings?.isQuickLoginEnabled(phoneNumber, isUserOwner) ?? false) {
+      bool isQuickLoginLoading = false;
       await CustomBottomSheet.show(
         context,
         height: 350,
@@ -79,20 +84,19 @@ class AuthHelper {
                 children: <Widget>[
                   // Use fingerprint button
                   Expanded(
-                    child: ElevatedButton(
+                    child: IndicatorButton(
+                      text: LocaleKeys.using_fingerprint.tr(),
+                      onLoadingText: LocaleKeys.logging_in.tr(),
+                      isLoading: isQuickLoginLoading,
                       onPressed: () async {
                         final bool isAuthorized =
                             await biometricAuthHelper.isAuthorizedToLogin();
                         if (isAuthorized) {
-                          // TODO: Send the user's fingerprint to the server to verify the user's identity.
-
                           // Close the bottom sheet
                           await appRouter.maybePop();
 
                           // Login via fingerprint
-                          await onSubmitForm.call(
-                            null,
-                          );
+                          await onSubmitForm.call(null, true);
                         } else {
                           if (!context.mounted) {
                             return;
@@ -105,9 +109,6 @@ class AuthHelper {
                           );
                         }
                       },
-                      child: Text(
-                        LocaleKeys.using_fingerprint.tr(),
-                      ),
                     ),
                   ),
                   kHorizontalSpace,
@@ -176,7 +177,8 @@ class AuthHelper {
     required Future<void> Function() onMoveToOTP,
 
     /// This function will be called after the user successfully logged in using the quick login feature or the password.
-    required Future<void> Function(String?) onSubmitForm,
+    required Future<void> Function(String? password, bool isViaQuickLogin)
+        onSubmitForm,
   }) async {
     final TextTheme textTheme = context.textTheme;
     final StackRouter appRouter = context.router;
@@ -276,6 +278,7 @@ class AuthHelper {
 
                               await onSubmitForm.call(
                                 passwordController.text,
+                                false,
                               );
 
                               // Stop loading

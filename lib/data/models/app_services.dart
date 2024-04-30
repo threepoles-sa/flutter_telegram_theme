@@ -24,6 +24,7 @@ import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/global.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
+import 'package:salon_template/helper/language_helper.dart';
 import 'package:salon_template/modules/authentication/otp/otp_view.dart';
 import 'package:salon_template/services/one_signal_service.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -38,12 +39,12 @@ abstract class AppServices {
   AuthSettings? authSettings;
   String? deviceId;
   late AppSettingsCache appSettingsCache;
+  UserPreferences userPreferences = const UserPreferences();
   AppSettings appSettings = const AppSettings(
     isSpecialistsCompleted: true,
     isServicesCompleted: true,
     isWorkingHoursCompleted: true,
   );
-  UserPreferences userPreferences = const UserPreferences();
 
   /// Updates the application settings with the provided new settings.
   /// This method also updates the settings in the cache.
@@ -65,6 +66,7 @@ abstract class AppServices {
   Future<void> signIn({
     required User user,
     required VerificationPurpose verificationPurpose,
+    required BuildContext context,
   });
 
   /// Signs out the current user.
@@ -148,13 +150,23 @@ class AppServicesImplementation extends AppServices {
   Future<void> signIn({
     required User user,
     required VerificationPurpose verificationPurpose,
+    required BuildContext context,
   }) async {
     // Updating user id in cache object
     appSettingsCache = appSettingsCache.copyWith(userId: user.id ?? '0');
 
     // Get user preferences
     userPreferences = appSettingsCache.getUserPreferences(userId: user.id);
+    appSettings = appSettingsCache.getAppSettings(userId: user.id);
 
+    // Update language if the current language is different from the user language
+    if (userPreferences.language != context.locale.languageCode) {
+      await LanguageHelper.updateLanguage(
+        context: context,
+        languageCode: userPreferences.language,
+        updateWithCache: false,
+      );
+    }
     // Updating token in ApiBaseHelper
     GetIt.I<ApiBaseHelper>().updateToken(user.token ?? '');
 

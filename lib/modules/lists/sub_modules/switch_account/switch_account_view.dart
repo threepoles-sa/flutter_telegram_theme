@@ -197,6 +197,7 @@ class SwitchAccountView extends StatelessWidget {
                             phoneNumber: user.phoneNumber ?? '',
                             isUserOwner: user.role.isAdmin,
                             isPasswordExist: user.hasPassword,
+                            authSettings: authSettings,
                             onMoveToOTP: () async {
                               final String? otpCode = await context
                                   .read<SwitchAccountCubit>()
@@ -220,27 +221,18 @@ class SwitchAccountView extends StatelessWidget {
                                 );
                               }
                             },
-                            onSubmitForm: (String? password) async {
-                              if (password == null) {
-                                CustomSnackBar.error(
-                                  context,
-                                  message: LocaleKeys
-                                      .please_enter_a_password_that_is_not_less_than_6_characters
-                                      .tr(),
-                                );
-                              } else {
-                                // If the user has a password, navigate to the password screen.
-                                if (!context.mounted) {
-                                  return;
-                                }
-                                await context
-                                    .read<SwitchAccountCubit>()
-                                    .submitViaPassword(
-                                      context: context,
-                                      user: user,
-                                      password: password,
-                                    );
+                            onSubmitForm:
+                                (String? password, bool isViaQuickLogin) async {
+                              // If the user has a password, navigate to the password screen.
+                              if (!context.mounted) {
+                                return;
                               }
+                              await context.read<SwitchAccountCubit>().login(
+                                    context: context,
+                                    user: user,
+                                    password: password ?? '',
+                                    isViaQuickLogin: isViaQuickLogin,
+                                  );
                             },
                           ),
                           child: Container(

@@ -294,29 +294,20 @@ class _LoginViewState extends State<LoginView> {
                                 }
                                 context.read<LoginCubit>().endLoginProcess();
                               },
-                              onSubmitForm: (String? password) async {
-                                if (password == null) {
-                                  CustomSnackBar.error(
-                                    context,
-                                    message: LocaleKeys
-                                        .please_enter_a_password_that_is_not_less_than_6_characters
-                                        .tr(),
-                                  );
-                                } else {
-                                  // If the user has a password, navigate to the password screen.
-                                  if (context.mounted) {
-                                    await context
-                                        .read<LoginCubit>()
-                                        .submitViaPassword(
-                                          context: context,
-                                          password: password,
-                                        );
-                                  }
-                                  if (context.mounted) {
-                                    context
-                                        .read<LoginCubit>()
-                                        .endLoginProcess();
-                                  }
+                              onSubmitForm: (
+                                String? password,
+                                bool isViaQuickLogin,
+                              ) async {
+                                // If the user has a password, navigate to the password screen.
+                                if (context.mounted) {
+                                  await context.read<LoginCubit>().login(
+                                        context: context,
+                                        password: password ?? '',
+                                        isViaQuickLogin: isViaQuickLogin,
+                                      );
+                                }
+                                if (context.mounted) {
+                                  context.read<LoginCubit>().endLoginProcess();
                                 }
                               },
                             );
