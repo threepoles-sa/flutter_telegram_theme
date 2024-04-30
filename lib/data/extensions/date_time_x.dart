@@ -1,6 +1,7 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:get_it/get_it.dart';
 import 'package:hijri/hijri_calendar.dart';
+import 'package:intl/intl.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
@@ -164,18 +165,13 @@ extension DateTimeX on DateTime {
   /// For example, if the current [DateTime] is `12:00 PM`, the method will return `12:00`.
   String get toHoursMinutes => DateFormat('HH:mm').format(this);
 
-  /// Server date format.
-  /// It will convert the current [DateTime] to UTC and return it in the format of `yyyy-MM-ddTHH:mm:ss.SSSZ`.
-  /// For example, if the current [DateTime] is `2022-11-29 12:00:00`, the method will return `2022-11-29T09:00:00.000Z`.
-  String get toServerDateTimeFormat => toUtc().toIso8601String();
-
   /// Returns the date in the format of `yyyy-MM-dd`.
   /// For example, if the current [DateTime] is `2022-11-29 12:00:00`, the method will return `2022-11-29`.
   String get toServerDateOnlyFormat =>
-      DateFormat('yyyy-MM-dd', kEnLocale.languageCode).format(this);
+      DateFormat('yyyy-MM-dd', kEnLocale.languageCode).format(toUtc());
 
   /// Returns the date in the format of `yyyy-MM-dd HH:mm:ss`.
   /// For example, if the current [DateTime] is `2022-11-29 12:00:00`, the method will return `2022-11-29 12:00:00`.
   String get toServerDateTimeOnlyFormat =>
-      DateFormat('yyyy-MM-dd HH:mm:ss', kEnLocale.languageCode).format(this);
+      DateFormat('yyyy-MM-dd HH:mm:ss', kEnLocale.languageCode).format(toUtc());
 }

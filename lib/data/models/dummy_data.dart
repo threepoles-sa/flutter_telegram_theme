@@ -120,12 +120,12 @@ final class DummyData {
     Supplier(
       id: '0',
       name: 'مستلزمات الصالون',
-      phoneNumber: ' +966511111111',
+      phoneNumber: '+966511111111',
     ),
     Supplier(
       id: '1',
       name: 'مستلزمات الشعر',
-      phoneNumber: ' +966522222222',
+      phoneNumber: '+966522222222',
     ),
   ];
 

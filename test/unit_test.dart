@@ -10,30 +10,30 @@ import 'package:salon_template/utilities/date_time_utils.dart';
 
 void main() {
   group('DateTime Extensions', () {
-    test('toServerDateTimeFormat should return UTC date in ISO 8601 format',
+    test('toServerDateTimeOnlyFormat should return UTC date in ISO 8601 format',
         () {
       final DateTime dateTime = DateTime(2022, 12, 31, 13, 45, 30);
       const String expectedOutput = '2022-12-31T10:45:30.000Z';
 
-      final String result = dateTime.toServerDateTimeFormat;
+      final String result = dateTime.toServerDateTimeOnlyFormat;
 
       expect(result, expectedOutput);
     });
 
-    test('toServerDateTimeFormat should handle leap year', () {
+    test('toServerDateTimeOnlyFormat should handle leap year', () {
       final DateTime dateTime = DateTime(2024, 2, 29, 13, 45, 30);
       const String expectedOutput = '2024-02-29T10:45:30.000Z';
 
-      final String result = dateTime.toServerDateTimeFormat;
+      final String result = dateTime.toServerDateTimeOnlyFormat;
 
       expect(result, expectedOutput);
     });
 
-    test('toServerDateTimeFormat should handle time at midnight', () {
+    test('toServerDateTimeOnlyFormat should handle time at midnight', () {
       final DateTime dateTime = DateTime(2022, 12, 31, 0, 0, 0);
       const String expectedOutput = '2022-12-30T21:00:00.000Z';
 
-      final String result = dateTime.toServerDateTimeFormat;
+      final String result = dateTime.toServerDateTimeOnlyFormat;
 
       expect(result, expectedOutput);
     });
@@ -44,7 +44,7 @@ void main() {
       const String dateTimeString = '2022-12-31T10:45:30.000Z';
       final DateTime expectedOutput = DateTime(2022, 12, 31, 13, 45, 30);
 
-      final DateTime result = DateTimeUtils.fromServerDateTimeFormat(dateTimeString);
+      final DateTime result = DateTimeUtils.parseServerDateTime(dateTimeString);
 
       expect(result, expectedOutput);
     });

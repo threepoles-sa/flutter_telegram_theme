@@ -1030,7 +1030,9 @@ class NewReservationView extends StatelessWidget {
                               IndicatorButton(
                             text: LocaleKeys.confirm.tr(),
                             isLoading: state.requestStatus.isLoading,
-                            onLoadingText: LocaleKeys.saving_changes.tr(),
+                            onLoadingText: isEdit
+                                ? LocaleKeys.saving_changes.tr()
+                                : LocaleKeys.confirming.tr(),
                             onPressed: () async {
                               if (!isFunctionActionAccessible()) {
                                 return;

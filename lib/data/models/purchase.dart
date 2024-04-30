@@ -218,10 +218,10 @@ class Purchase extends Equatable {
       paymentMethod: PaymentMethod.fromString(
         purchaseAttributes['payment_method'] ?? 'cash',
       ),
-      createdAt: DateTimeUtils.fromServerDateTimeFormat(
+      createdAt: DateTimeUtils.parseServerDateTime(
         purchaseAttributes['createdAt'],
       ),
-      boughtAt: DateTimeUtils.fromServerDateTimeFormat(
+      boughtAt: DateTimeUtils.parseServerDateTime(
         purchaseAttributes['date'],
       ),
       causeCancel: purchaseAttributes['cause_cancel'],

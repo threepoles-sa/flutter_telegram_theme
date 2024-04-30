@@ -7,6 +7,7 @@ import 'package:salon_template/data/models/filter_data.dart';
 import 'package:salon_template/data/models/referenceable_order_item.dart';
 import 'package:salon_template/data/models/service.dart';
 import 'package:salon_template/data/models/services_package.dart';
+import 'package:salon_template/global.dart';
 import 'package:salon_template/utilities/app_functions.dart';
 import 'package:salon_template/utilities/date_time_utils.dart';
 
@@ -227,6 +228,7 @@ class Reservation extends Equatable {
 
   factory Reservation.fromResponse(Map<String, dynamic> map) {
     final Map<String, dynamic> reservationAttributes = map['attributes'];
+
     return Reservation(
       id: map['id'].toString(),
       specialistId: reservationAttributes['user_id'].toString(),
@@ -262,10 +264,10 @@ class Reservation extends Equatable {
             reservationAttributes['tax']?.toString() ?? '0.0',
           ) ??
           0.0,
-      startTime: DateTimeUtils.fromServerDateTimeFormat(
+      startTime: DateTimeUtils.parseServerDateTime(
         reservationAttributes['start_time'],
       ),
-      finishTime: DateTimeUtils.fromServerDateTimeFormat(
+      finishTime: DateTimeUtils.parseServerDateTime(
         reservationAttributes['end_time'],
       ),
       services: const <Service>[],
@@ -276,7 +278,7 @@ class Reservation extends Equatable {
             ) ??
             const Iterable<ReferenceableOrderItem>.empty(),
       ),
-      timeCreated: DateTimeUtils.fromServerDateTimeFormat(
+      timeCreated: DateTimeUtils.parseServerDateTime(
         reservationAttributes['createdAt'],
       ),
       paymentMethod: PaymentMethod.fromString(

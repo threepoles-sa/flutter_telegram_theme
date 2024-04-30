@@ -49,12 +49,12 @@ class Incentive with _$Incentive {
       isIncentive: isIncentive,
       amount: amount,
       note: reason,
-      createdTime: DateTimeUtils.fromServerDateTimeFormat(
+      createdTime: DateTimeUtils.parseServerDateTime(
         incentiveAttributes['createdAt'] ?? '',
       ),
       exchangeDate: exchangeDate,
       deletedAt: incentiveAttributes['deleted_at'] != null
-          ? DateTimeUtils.fromServerDateTimeFormat(
+          ? DateTimeUtils.parseServerDateTime(
               incentiveAttributes['deleted_at'],
             )
           : null,

@@ -27,8 +27,8 @@ class SubscriptionRecord with _$SubscriptionRecord {
       SubscriptionRecord(
         id: response['id'].toString(),
         startDate:
-            DateTimeUtils.fromServerDateTimeFormat(response['start_date']),
-        endDate: DateTimeUtils.fromServerDateTimeFormat(response['end_date']),
+            DateTimeUtils.parseServerDateTime(response['start_date']),
+        endDate: DateTimeUtils.parseServerDateTime(response['end_date']),
         isActive: (response['status'] ?? 'active') == 'active',
         subscriptionType: response['subscription_type'],
         duration: response['subscription_duration'],

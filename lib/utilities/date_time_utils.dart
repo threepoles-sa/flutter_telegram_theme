@@ -6,6 +6,7 @@ import 'package:salon_template/data/models/period.dart';
 import 'package:salon_template/data/models/reservation_period.dart';
 import 'package:salon_template/data/models/user_preferences.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
+import 'package:salon_template/global.dart';
 
 /// Class for handling date and time related operations
 final class DateTimeUtils {
@@ -218,8 +219,8 @@ final class DateTimeUtils {
   ///
   /// - [dateTimeString] the date time string to parse
   ///
-  static DateTime fromServerDateTimeFormat(String dateTimeString) =>
-      DateTime.tryParse(dateTimeString)?.toLocal() ?? DateTime.now().toLocal();
+  static DateTime parseServerDateTime(String dateTimeString) =>
+      DateTime.tryParse('$dateTimeString.000000Z')?.toLocal() ?? DateTime.now();
 
   static final Map<String, String> arMonths = <String, String>{
     'January': 'يناير',

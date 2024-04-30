@@ -86,7 +86,7 @@ class ReservationRepository extends AbstractRepository {
                         .mapIndexed(
                           (int index, String serviceId) =>
                               MapEntry<String, dynamic>(
-                            'service_id[$index]',
+                            'service[$index]',
                             serviceId,
                           ),
                         )
@@ -98,7 +98,7 @@ class ReservationRepository extends AbstractRepository {
                         .mapIndexed(
                           (int index, String servicePackageId) =>
                               MapEntry<String, dynamic>(
-                            'service_package_id[$index]',
+                            'package[$index]',
                             servicePackageId,
                           ),
                         )
@@ -209,10 +209,6 @@ class ReservationRepository extends AbstractRepository {
   }) async {
     Client? newClient;
     Reservation? newReservation;
-    // logger.i('Create reservation: $reservation');
-    // return Left<ApiException, Reservation>(
-    //   UnknownException(message: 'Error', url: ordersEndpoint),
-    // );
 
     try {
       // First check if the client exists. if there is no client with the same phone number, create a new client.
@@ -288,7 +284,15 @@ class ReservationRepository extends AbstractRepository {
                 ),
               ),
             ),
-        ]);
+        ]).then((List<Object?> value) async {
+          // Retrieve the reservation again to get the updated data.
+          await getReservation(newReservation?.id.toString() ?? '').then(
+            (Either<ApiException, Reservation> value) => value.fold(
+              (ApiException l) => null,
+              (Reservation r) => newReservation = r,
+            ),
+          );
+        });
       }
 
       return Right<ApiException, Reservation>(newReservation!);
