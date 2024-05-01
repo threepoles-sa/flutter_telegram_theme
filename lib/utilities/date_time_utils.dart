@@ -165,8 +165,14 @@ final class DateTimeUtils {
           .replaceFirst('AM', LocaleKeys.am.tr())
           .replaceFirst('PM', LocaleKeys.pm.tr());
 
-  static DateTime parseGoogleMapsPeriod(String value) => DateFormat('hh/mm')
-      .parse('${value[0]}${value[1]}/${value[2]}${value[3]}');
+  /// Formats DateTime to time string with AM/PM translated based on the given locale with date.
+  /// param:
+  /// - [value] the value of the time HHmm, example: 2200
+  static DateTime parseGoogleMapsPeriod(String value) =>
+      DateTime.now().copyWith(
+        hour: int.parse(value.substring(0, 2)),
+        minute: int.parse(value.substring(2)),
+      );
 
   /// Returns seconds from the given seconds as an [int]
   /// - [seconds] the seconds to convert
