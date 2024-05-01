@@ -151,7 +151,7 @@ class CustomSalonNavBarWidget extends StatelessWidget {
                     ),
 
               // Tag for owner or supervisor
-              if (user.role.isAdmin || user.role.isSupervisor)
+              if (user.role.isNotSpecialist)
                 Positioned(
                   // right: -10,
                   // width: 30,
@@ -166,7 +166,7 @@ class CustomSalonNavBarWidget extends StatelessWidget {
                     ),
                     child: Center(
                       child: Image.asset(
-                        !user.role.isSpecialist
+                        user.role.isAdmin
                             ? AppStrings.ownerIcon
                             : AppStrings.supervisorIcon,
                         height: 10,

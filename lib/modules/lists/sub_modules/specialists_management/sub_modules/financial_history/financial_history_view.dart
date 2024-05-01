@@ -57,6 +57,8 @@ class FinancialHistoryView extends StatelessWidget {
     final StackRouter appRouter = context.appRouter;
     PickerDateRange? localDateRange;
     final EasyRefreshController easyRefreshController = EasyRefreshController();
+    final EasyRefreshController incentivesRefreshController =
+        EasyRefreshController();
     final ScrollController scrollController = ScrollController();
     final ButtonStyle? elevatedButtonStyle =
         context.appTheme.elevatedButtonTheme.style;
@@ -126,8 +128,16 @@ class FinancialHistoryView extends StatelessWidget {
               apiBaseHelper: GetIt.I<ApiBaseHelper>(),
             ),
             specialistId,
-            initialContracts: initQueryContracts,
-            initialIncentives: initQueryIncentives,
+            initialContracts: QueryList<Contract>(
+              data: initQueryContracts?.data.toList() ?? const <Contract>[],
+              currentPage: initQueryContracts?.currentPage ?? 0,
+              lastPage: initQueryContracts?.lastPage ?? 0,
+            ),
+            initialIncentives: QueryList<Incentive>(
+              data: initQueryIncentives?.data.toList() ?? const <Incentive>[],
+              currentPage: initQueryIncentives?.currentPage ?? 0,
+              lastPage: initQueryIncentives?.lastPage ?? 0,
+            ),
           ),
           child: Column(
             children: <Widget>[
@@ -138,7 +148,10 @@ class FinancialHistoryView extends StatelessWidget {
                   FinancialHistoryState current,
                 ) =>
                     previous.isContractShown != current.isContractShown ||
-                    previous.dateRange != current.dateRange,
+                    previous.dateRange != current.dateRange ||
+                    previous.isAllMonthsSelected !=
+                        current.isAllMonthsSelected ||
+                    previous.isDateFilterFixed != current.isDateFilterFixed,
                 builder: (BuildContext context, FinancialHistoryState state) =>
                     Row(
                   children: <Widget>[
@@ -226,6 +239,7 @@ class FinancialHistoryView extends StatelessWidget {
                       onPressed: () {
                         bool isDateFilterFixed = state.isDateFilterFixed;
                         bool isAllMonthsSelected = state.isAllMonthsSelected;
+
                         final TextEditingController selectedYear =
                             TextEditingController(
                           text: (state.dateRange?.startDate ?? DateTime.now())
@@ -679,7 +693,8 @@ class FinancialHistoryView extends StatelessWidget {
                     FinancialHistoryState current,
                   ) =>
                       previous.queryContracts != current.queryContracts ||
-                      previous.queryIncentives != current.queryIncentives,
+                      previous.queryIncentives != current.queryIncentives ||
+                      previous.requestStatus != current.requestStatus,
                   builder: (BuildContext context, FinancialHistoryState state) {
                     final List<Contract> contracts = state.queryContracts.data;
                     final List<Incentive> incentives =
@@ -1087,7 +1102,7 @@ class FinancialHistoryView extends StatelessWidget {
                                         ),
                                       ),
                                     ],
-                              if (state.requestStatus.isLoading)
+                              if (contracts.isNotEmpty)
                                 const FooterLocator.sliver(clearExtent: false),
                             ],
                           ),
@@ -1095,7 +1110,8 @@ class FinancialHistoryView extends StatelessWidget {
 
                         // Incentives
                         EasyRefresh.builder(
-                          controller: easyRefreshController,
+                          canLoadAfterNoMore: false,
+                          controller: incentivesRefreshController,
                           refreshOnStart: false,
                           scrollController: scrollController,
                           resetAfterRefresh: true,
@@ -1323,10 +1339,7 @@ class FinancialHistoryView extends StatelessWidget {
 
                                             return IncentiveCard(
                                               incentive: incentive,
-                                              padding:
-                                                  const EdgeInsets.symmetric(
-                                                vertical: 12,
-                                              ),
+                                              padding: EdgeInsets.zero,
                                               trailing:
                                                   currentUser.role.isAdmin &&
                                                           !incentive.isCancelled

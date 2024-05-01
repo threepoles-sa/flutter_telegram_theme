@@ -27,9 +27,6 @@ class FinancialHistoryCubit extends Cubit<FinancialHistoryState> {
           FinancialHistoryState(
             queryContracts: initialContracts ?? const QueryList<Contract>(),
             queryIncentives: initialIncentives ?? const QueryList<Incentive>(),
-
-            // allContracts: initialContracts?.data ?? const <Contract>[],
-            // allIncentives: initialIncentives?.data ?? const <Incentive>[],
           ),
         );
 
@@ -137,9 +134,7 @@ class FinancialHistoryCubit extends Cubit<FinancialHistoryState> {
               },
               (QueryList<Incentive> value) {
                 emit(
-                  state.copyWith(
-                    queryIncentives: value,
-                  ),
+                  state.copyWith(queryIncentives: value),
                 );
 
                 return value.isNotLastPage;

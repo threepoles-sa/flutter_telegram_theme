@@ -26,6 +26,7 @@ final class AppStrings {
       'assets/images/salon_black_placeholder.png';
   static const String servicePlaceholder =
       'assets/images/service_placeholder.png';
+  static const String calenderImage = 'assets/images/calender.png';
   static const String onlineShop = 'assets/images/online_shop.png';
   static const String offlineShop = 'assets/images/offline_shop.png';
   static const String crown = 'assets/images/crown.png';

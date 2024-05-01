@@ -840,6 +840,8 @@ class UserRepository extends AbstractRepository {
       final Map<String, dynamic> response = await apiBaseHelper.get(
         _incentiveEndpoint,
         queryParameters: <String, dynamic>{
+          if (oldQueryList?.isNotLastPage ?? false)
+            AppStrings.page: (oldQueryList?.currentPage ?? 0) + 1,
           'specialist[0]': userId,
           if (pickedDateRange?.startDate != null &&
               pickedDateRange?.endDate != null)

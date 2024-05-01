@@ -932,139 +932,141 @@ class PurchasesManagementView extends StatelessWidget {
                       ),
 
                       // Specialist
-                      if(user.role.isNotSpecialist)
-                      FilterBox(
-                        title: LocaleKeys.specialist.tr(),
-                        isEnabled: state.filterData.specialistsIds.isNotEmpty,
-                        margin: filterBoxMargin,
-                        onTap: () {
-                          if (!isFunctionActionAccessible(
-                            action: FunctionAction.localAction,
-                          )) {
-                            return;
-                          }
-                          List<String> selectedSpecialistsIds =
-                              state.filterData.specialistsIds.toList();
+                      if (user.role.isNotSpecialist)
+                        FilterBox(
+                          title: LocaleKeys.specialist.tr(),
+                          isEnabled: state.filterData.specialistsIds.isNotEmpty,
+                          margin: filterBoxMargin,
+                          onTap: () {
+                            if (!isFunctionActionAccessible(
+                              action: FunctionAction.localAction,
+                            )) {
+                              return;
+                            }
+                            List<String> selectedSpecialistsIds =
+                                state.filterData.specialistsIds.toList();
 
-                          CustomBottomSheet.show(
-                            context,
-                            title: LocaleKeys.specialist.tr(),
-                            height: 500,
-                            widget: StatefulBuilder(
-                              builder: (
-                                BuildContext setStateContext,
-                                setState,
-                              ) =>
-                                  Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: <Widget>[
-                                  // Specialists list
-                                  Expanded(
-                                    child: ListView.builder(
-                                      itemCount: state.specialists.length,
-                                      itemBuilder: (
-                                        BuildContext context,
-                                        int i,
-                                      ) {
-                                        final User specialist =
-                                            state.specialists[i];
-                                        final bool isSelected =
-                                            selectedSpecialistsIds.contains(
-                                          specialist.id,
-                                        );
-                                        return ListTile(
-                                          shape: InputBorder.none,
-                                          horizontalTitleGap: 0,
-                                          onTap: () {
-                                            selectedSpecialistsIds.onSelect(
-                                              specialist.id ?? 'a',
-                                            );
-                                            setState(() {});
-                                          },
-                                          title: Text(
-                                            specialist.name,
-                                            style: textTheme.bodyLarge,
-                                          ),
-                                          leading: Checkbox(
-                                            value: isSelected,
-                                            onChanged: (bool? value) {
-                                              if (value != null) {
-                                                selectedSpecialistsIds.onSelect(
-                                                  specialist.id ?? 'a',
-                                                );
-                                                setState(() {});
-                                              }
+                            CustomBottomSheet.show(
+                              context,
+                              title: LocaleKeys.specialist.tr(),
+                              height: 500,
+                              widget: StatefulBuilder(
+                                builder: (
+                                  BuildContext setStateContext,
+                                  setState,
+                                ) =>
+                                    Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: <Widget>[
+                                    // Specialists list
+                                    Expanded(
+                                      child: ListView.builder(
+                                        itemCount: state.specialists.length,
+                                        itemBuilder: (
+                                          BuildContext context,
+                                          int i,
+                                        ) {
+                                          final User specialist =
+                                              state.specialists[i];
+                                          final bool isSelected =
+                                              selectedSpecialistsIds.contains(
+                                            specialist.id,
+                                          );
+                                          return ListTile(
+                                            shape: InputBorder.none,
+                                            horizontalTitleGap: 0,
+                                            onTap: () {
+                                              selectedSpecialistsIds.onSelect(
+                                                specialist.id ?? 'a',
+                                              );
+                                              setState(() {});
                                             },
-                                          ),
-                                        );
-                                      },
+                                            title: Text(
+                                              specialist.name,
+                                              style: textTheme.bodyLarge,
+                                            ),
+                                            leading: Checkbox(
+                                              value: isSelected,
+                                              onChanged: (bool? value) {
+                                                if (value != null) {
+                                                  selectedSpecialistsIds
+                                                      .onSelect(
+                                                    specialist.id ?? 'a',
+                                                  );
+                                                  setState(() {});
+                                                }
+                                              },
+                                            ),
+                                          );
+                                        },
+                                      ),
                                     ),
-                                  ),
 
-                                  // Buttons
-                                  Row(
-                                    children: <Widget>[
-                                      // Apply button
-                                      Expanded(
-                                        flex: 4,
-                                        child: ElevatedButton(
-                                          onPressed: () {
-                                            appRouter.maybePop();
+                                    // Buttons
+                                    Row(
+                                      children: <Widget>[
+                                        // Apply button
+                                        Expanded(
+                                          flex: 4,
+                                          child: ElevatedButton(
+                                            onPressed: () {
+                                              appRouter.maybePop();
 
-                                            // First, update the local filter data.
-                                            localFilterData =
-                                                state.filterData.copyWith(
-                                              specialistsIds:
-                                                  selectedSpecialistsIds,
-                                            );
+                                              // First, update the local filter data.
+                                              localFilterData =
+                                                  state.filterData.copyWith(
+                                                specialistsIds:
+                                                    selectedSpecialistsIds,
+                                              );
 
-                                            // Then, update the purchases list.
-                                            easyRefreshController.callRefresh(
-                                              force: true,
-                                              scrollController:
-                                                  scrollController,
-                                              overOffset: 50,
-                                            );
-                                          },
-                                          child: Text(
-                                            LocaleKeys.show_results.tr(),
+                                              // Then, update the purchases list.
+                                              easyRefreshController.callRefresh(
+                                                force: true,
+                                                scrollController:
+                                                    scrollController,
+                                                overOffset: 50,
+                                              );
+                                            },
+                                            child: Text(
+                                              LocaleKeys.show_results.tr(),
+                                            ),
                                           ),
                                         ),
-                                      ),
-                                      kHorizontalSpace,
+                                        kHorizontalSpace,
 
-                                      // Reset button
-                                      Expanded(
-                                        flex: 2,
-                                        child: ElevatedButton(
-                                          onPressed: () {
-                                            setState(() {
-                                              selectedSpecialistsIds = state
-                                                  .filterData.specialistsIds;
-                                            });
-                                          },
-                                          style: kElevatedOutlinedButtonTheme,
-                                          child: Text(
-                                            LocaleKeys.reset.tr(),
-                                            style: elevatedButtonStyle
-                                                ?.textStyle
-                                                ?.resolve(
-                                                  MaterialState.values.toSet(),
-                                                )
-                                                ?.copyWith(
-                                                  color: kDarkWhiteColor500,
-                                                ),
+                                        // Reset button
+                                        Expanded(
+                                          flex: 2,
+                                          child: ElevatedButton(
+                                            onPressed: () {
+                                              setState(() {
+                                                selectedSpecialistsIds = state
+                                                    .filterData.specialistsIds;
+                                              });
+                                            },
+                                            style: kElevatedOutlinedButtonTheme,
+                                            child: Text(
+                                              LocaleKeys.reset.tr(),
+                                              style: elevatedButtonStyle
+                                                  ?.textStyle
+                                                  ?.resolve(
+                                                    MaterialState.values
+                                                        .toSet(),
+                                                  )
+                                                  ?.copyWith(
+                                                    color: kDarkWhiteColor500,
+                                                  ),
+                                            ),
                                           ),
                                         ),
-                                      ),
-                                    ],
-                                  ),
-                                ],
+                                      ],
+                                    ),
+                                  ],
+                                ),
                               ),
-                            ),
-                          );
-                        },
-                      ),
+                            );
+                          },
+                        ),
 
                       // Payment method
                       FilterBox(
@@ -1407,7 +1409,7 @@ class PurchasesManagementView extends StatelessWidget {
                                                     10.0,
                                                   ),
                                                   child: Image.asset(
-                                                    'assets/images/calender.png',
+                                                    AppStrings.calenderImage,
                                                     width: 130,
                                                   ),
                                                 ),
