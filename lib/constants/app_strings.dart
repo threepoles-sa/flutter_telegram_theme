@@ -67,6 +67,7 @@ final class AppStrings {
   static const String routeKey = 'route';
 
   static const List<String> productsCategories = <String>[
+    'service',
     'shampoos_and_conditioners',
     'styling_products',
     'hair_color_products',
@@ -154,6 +155,7 @@ final class AppStrings {
     'rent',
     'salon_supplies',
     'maintenance',
+    'other_k',
   ];
 
   /*

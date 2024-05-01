@@ -1258,7 +1258,7 @@ class NewReservationView extends StatelessWidget {
                                                     title: LocaleKeys.discount
                                                         .tr(),
                                                     value:
-                                                        '${actualPrice - (credit + cash)} ${LocaleKeys.sar.tr()}',
+                                                        '${actualPrice - (cash + credit == 0 ? actualPrice : (cash + credit))} ${LocaleKeys.sar.tr()}',
                                                   ),
 
                                                   // Total amount

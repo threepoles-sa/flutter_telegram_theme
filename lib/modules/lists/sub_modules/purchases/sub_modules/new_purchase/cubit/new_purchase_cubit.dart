@@ -35,6 +35,8 @@ class NewPurchaseCubit extends Cubit<NewPurchaseState> {
             activeIndex: 0,
             moduleStatus: RequestStatus.loading,
             beneficiaries: <User>[beneficiary],
+            purchasedTime: DateTime.now(),
+            purchasedDate: DateTime.now(),
           ),
         );
 
