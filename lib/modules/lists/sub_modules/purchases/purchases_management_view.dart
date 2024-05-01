@@ -1647,10 +1647,10 @@ class PurchasesManagementView extends StatelessWidget {
                                       ),
                                     ),
                                 ],
-                          // if (dailyPurchases.isNotEmpty)
-                          const FooterLocator.sliver(
-                            clearExtent: false,
-                          ),
+                          if (dailyPurchases.isNotEmpty)
+                            const FooterLocator.sliver(
+                              clearExtent: false,
+                            ),
                         ],
                       ),
                     );
