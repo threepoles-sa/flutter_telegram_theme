@@ -39,7 +39,8 @@ class AuthHelper {
     final BiometricAuthHelper biometricAuthHelper = BiometricAuthHelper();
     final StackRouter appRouter = context.router;
 
-    logger.i('isQuickLoginEnabled: ${authSettings?.isQuickLoginEnabled(phoneNumber, isUserOwner)}');
+    logger.i(
+        'isQuickLoginEnabled: ${authSettings?.isQuickLoginEnabled(phoneNumber, isUserOwner)}');
 
     if (authSettings?.isQuickLoginEnabled(phoneNumber, isUserOwner) ?? false) {
       bool isQuickLoginLoading = false;
@@ -282,9 +283,11 @@ class AuthHelper {
                               );
 
                               // Stop loading
-                              setState(() {
-                                requestStatus = RequestStatus.success;
-                              });
+                              if (_.mounted) {
+                                setState(() {
+                                  requestStatus = RequestStatus.success;
+                                });
+                              }
                             }
                           },
                         ),

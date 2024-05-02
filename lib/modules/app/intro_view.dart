@@ -302,69 +302,10 @@ class _IntroViewState extends State<IntroView> {
           NavigationBarRoute(
             onInit: () {
               if (appServices?.salon?.status.isDemo ?? false) {
-                final TextTheme textTheme = context.textTheme;
-
-                CustomBottomSheet.show(
-                  context,
-                  height: 380,
-                  confirmText: LocaleKeys.contact_us.tr(),
-                  onConfirm: () {
-                    launchUrl(
-                      Uri.parse(AppStrings.whatsappContactUrl),
-                      mode: LaunchMode.externalApplication,
-                    );
-                    Navigator.of(context).pop();
-                  },
-                  widget: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 34.0),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: <Widget>[
-                        // Warning image.
-                        const Spacer(),
-                        const Center(
-                          child: Icon(
-                            Icons.error_outline,
-                            size: 80,
-                            color: kOrangeColor,
-                          ),
-                        ),
-                        const Spacer(),
-
-                        // Title
-                        Text(
-                          LocaleKeys.you_are_in_demo_mode.tr(),
-                          maxLines: 3,
-                          style: textTheme.headlineSmall?.copyWith(
-                            color: kBlackColor,
-                            fontWeight: FontWeight.w500,
-                          ),
-                        ),
-                        kVerticalSpace,
-
-                        // Description
-                        Text(
-                          LocaleKeys.demo_mode_explanation.tr(),
-                          maxLines: 3,
-                          style: textTheme.bodyLarge?.copyWith(
-                            color: kDarkWhiteColor500,
-                          ),
-                        ),
-
-                        // Contact us
-                        Text(
-                          LocaleKeys.start_real_mode.tr(),
-                          maxLines: 3,
-                          style: textTheme.bodyLarge?.copyWith(
-                            color: kDarkWhiteColor500,
-                          ),
-                        ),
-                        const Spacer(),
-                      ],
-                    ),
-                  ),
-                );
+                CustomBottomSheet.showDemoBottomSheet(context);
+              } else if (appServices?.salon?.status.isSubscriptionExpired ??
+                  false) {
+                CustomBottomSheet.showSubscriptionBottomSheet(context);
               } else {
                 // Show password sheet if the user not have a password.
                 if (!(appServices?.user?.hasPassword ?? true) &&

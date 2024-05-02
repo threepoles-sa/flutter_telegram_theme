@@ -14,10 +14,12 @@ import 'package:overflow_view/overflow_view.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/base/api_base.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
+import 'package:salon_template/data/extensions/date_time_x.dart';
 import 'package:salon_template/data/extensions/form_validator.dart';
 import 'package:salon_template/data/extensions/list_extension.dart';
 import 'package:salon_template/data/extensions/services_list_x.dart';
 import 'package:salon_template/data/extensions/services_packages_list_x.dart';
+import 'package:salon_template/data/extensions/string_extension.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/models/app_settings_enumerate.dart';
 import 'package:salon_template/data/models/client.dart';
@@ -33,6 +35,7 @@ import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
 import 'package:salon_template/helper/custom_snack_bar.dart';
+import 'package:salon_template/helper/datetime_helper.dart';
 import 'package:salon_template/helper/numerical_range_formatter.dart';
 import 'package:salon_template/helper/price_input_formatter.dart';
 import 'package:salon_template/modules/new_reservation/cubit/new_reservation_cubit.dart';
@@ -215,6 +218,85 @@ class NewReservationView extends StatelessWidget {
                                           ],
                                         ),
                                       ),
+                                    ),
+                                  ),
+                                  // Reservation date
+                                  Padding(
+                                    padding: widgetPadding,
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: <Widget>[
+                                        BlocBuilder<NewReservationCubit,
+                                            NewReservationState>(
+                                          builder: (
+                                            BuildContext context,
+                                            NewReservationState state,
+                                          ) {
+                                            final DateTime startDate =
+                                                state.selectedTime;
+                                            return BorderlessTextField(
+                                              enabled: false,
+                                              initialValue:
+                                                  startDate.formatDate(),
+                                              onTap: () async {
+                                                final DateTime? pickedDate =
+                                                    await DateTimeHelper
+                                                        .datePicker(
+                                                  context: context,
+                                                  title: LocaleKeys
+                                                      .reservation_date
+                                                      .tr(),
+                                                  initialDate: startDate,
+                                                  maxDate: DateTime.now(),
+                                                );
+
+                                                if (pickedDate != null &&
+                                                    context.mounted) {
+                                                  context
+                                                      .read<
+                                                          NewReservationCubit>()
+                                                      .updateSelectedTime(
+                                                        DateTime(
+                                                          pickedDate.year,
+                                                          pickedDate.month,
+                                                          pickedDate.day,
+                                                          startDate.hour,
+                                                          startDate.minute,
+                                                        ),
+                                                      );
+                                                }
+                                              },
+                                              labelWidget: RichText(
+                                                text: TextSpan(
+                                                  text: LocaleKeys
+                                                      .reservation_date
+                                                      .tr(),
+                                                  style: textTheme.titleSmall
+                                                      ?.copyWith(
+                                                    color: kWhiteColor300,
+                                                  ),
+                                                  children: const <InlineSpan>[
+                                                    kMandatoryField,
+                                                  ],
+                                                ),
+                                              ),
+                                              suffixWidget: const Icon(
+                                                Icons.calendar_today_rounded,
+                                                color: kBlackColor,
+                                              ),
+                                              validator: (
+                                                String? value,
+                                              ) =>
+                                                  value.isBlank
+                                                      ? LocaleKeys
+                                                          .add_purchase_date
+                                                          .tr()
+                                                      : null,
+                                            );
+                                          },
+                                        ),
+                                      ],
                                     ),
                                   ),
 

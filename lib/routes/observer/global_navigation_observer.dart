@@ -5,14 +5,15 @@ import 'package:salon_template/helper/snack_bar/app_snack_bar.dart';
 
 class GlobalNavigationObserver extends AutoRouterObserver {
   /// Close snackbar if it is open.
-  void _closeSnackBar() => SnackbarController.isSnackbarBeingShown
-      ? SnackbarController.closeCurrentSnackbar()
+  Future<void> _closeSnackBar() async => SnackbarController.isSnackbarBeingShown
+      ? await SnackbarController.closeCurrentSnackbar()
       : null;
 
   @override
-  void didPush(Route<dynamic> route, Route<dynamic>? previousRoute) {
+  Future<void> didPush(
+      Route<dynamic> route, Route<dynamic>? previousRoute) async {
     logger.d('didPush\nRoute: $route\nPrevious Route: $previousRoute');
-    _closeSnackBar();
+    await _closeSnackBar();
   }
 
   @override
@@ -28,9 +29,9 @@ class GlobalNavigationObserver extends AutoRouterObserver {
       );
 
   @override
-  void didReplace({Route<dynamic>? newRoute, Route<dynamic>? oldRoute}) {
+  Future<void> didReplace({Route<dynamic>? newRoute, Route<dynamic>? oldRoute}) async {
     logger.d('didReplace\nNew Route: $newRoute\nOld Route: $oldRoute');
-    _closeSnackBar();
+    await _closeSnackBar();
   }
 
   @override
@@ -38,16 +39,17 @@ class GlobalNavigationObserver extends AutoRouterObserver {
       logger.d('didRemove\nRoute: $route\nPrevious Route: $previousRoute');
 
   @override
-  void didPop(Route<dynamic> route, Route<dynamic>? previousRoute) {
+  Future<void> didPop(
+      Route<dynamic> route, Route<dynamic>? previousRoute) async {
     logger.d('didPop\nRoute: $route\nPrevious Route: $previousRoute');
-    _closeSnackBar();
+    await _closeSnackBar();
   }
 
   @override
-  void didChangeTabRoute(TabPageRoute route, TabPageRoute previousRoute) {
+  Future<void> didChangeTabRoute(TabPageRoute route, TabPageRoute previousRoute) async {
     logger
         .d('didChangeTabRoute\nRoute: $route\nPrevious Route: $previousRoute');
-    _closeSnackBar();
+    await _closeSnackBar();
   }
 
   @override

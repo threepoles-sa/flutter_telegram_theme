@@ -43,7 +43,6 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
           ReservationManagementState(
             requestStatus: RequestStatus.loading,
             filterData: FilterData(
-              statuses: const <ElementStatus>[],
               sortBy: SortBy.oldest,
               specialistsIds: currentUser.role.isSpecialist
                   ? <String>[currentUser.id ?? '']

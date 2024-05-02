@@ -183,7 +183,6 @@ class RegisterCubit extends Cubit<RegisterState> {
                         context.showErrorSnackBar(message: l.message);
                       },
                       (String otp) {
-                        // TODO: Delete this line after API integration
                         CustomSnackBar.show(context: context, message: otp);
 
                         context.appRouter.push(
@@ -192,6 +191,9 @@ class RegisterCubit extends Cubit<RegisterState> {
                             verificationPurpose: VerificationPurpose.register,
                             phoneNumber: state.phoneNumber ?? '',
                             otp: otp,
+                            onOtpValidated: () async {
+
+                            },
                           ),
                         );
                       },

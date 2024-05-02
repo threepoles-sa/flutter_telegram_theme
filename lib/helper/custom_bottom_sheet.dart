@@ -157,25 +157,18 @@ class CustomBottomSheet {
       );
 
   /// Shows subscription bottom sheet.
-  static Future<dynamic> showSubscriptionBottomSheet(
-    BuildContext context, {
-    required Widget widget,
-    bool isDismissible = true,
-    RouteSettings? settings,
-    Color? backgroundColor,
-    bool isScrollControlled = true,
-  }) {
+  static Future<dynamic> showDemoBottomSheet(BuildContext context) {
     final TextTheme textTheme = context.textTheme;
     return show(
       context,
       height: 380,
       confirmText: LocaleKeys.contact_us.tr(),
       onConfirm: () {
+        Navigator.of(context).pop();
         launchUrl(
           Uri.parse(AppStrings.whatsappContactUrl),
           mode: LaunchMode.externalApplication,
         );
-        Navigator.of(context).pop();
       },
       widget: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 34.0),
@@ -227,5 +220,62 @@ class CustomBottomSheet {
         ),
       ),
     );
+  }
+
+  /// Shows subscription bottom sheet.
+  static Future<dynamic> showSubscriptionBottomSheet(BuildContext context) {
+    final TextTheme textTheme = context.textTheme;
+    return show(
+      context,
+      height: 350,
+      confirmText: LocaleKeys.contact_us.tr(),
+      onConfirm: () {
+        Navigator.of(context).pop();
+        launchUrl(
+          Uri.parse(AppStrings.whatsappContactUrl),
+          mode: LaunchMode.externalApplication,
+        );
+      },
+      widget: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 34.0),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            // Warning image.
+            const Spacer(),
+            const Center(
+              child: Icon(
+                Icons.error_outline,
+                size: 80,
+                color: kOrangeColor,
+              ),
+            ),
+            const Spacer(),
+
+            // Title
+            Text(
+              LocaleKeys.the_subscription_has_been_expired.tr(),
+              maxLines: 3,
+              style: textTheme.headlineSmall?.copyWith(
+                color: kBlackColor,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+
+            // Description
+            Text(
+              LocaleKeys.please_contact_us_to_renew_your_subscription.tr(),
+              maxLines: 3,
+              style: textTheme.bodyLarge?.copyWith(
+                color: kDarkWhiteColor500,
+              ),
+            ),
+            const Spacer(),
+          ],
+        ),
+      ),
+    );
+    ;
   }
 }

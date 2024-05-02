@@ -8,9 +8,12 @@ import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/base/api_base.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/extensions/string_extension.dart';
+import 'package:salon_template/data/models/app_services.dart';
+import 'package:salon_template/data/models/salon.dart';
 import 'package:salon_template/data/models/user.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
+import 'package:salon_template/helper/custom_bottom_sheet.dart';
 import 'package:salon_template/helper/custom_snack_bar.dart';
 import 'package:salon_template/modules/authentication/otp/cubit/otp_cubit.dart';
 import 'package:salon_template/routes/app_router.dart';
@@ -80,7 +83,16 @@ class OtpView extends StatelessWidget {
         case VerificationPurpose.register:
         case VerificationPurpose.switchAccount:
           await appRouter.pushAndPopUntil(
-            NavigationBarRoute(),
+            NavigationBarRoute(
+              onInit: () {
+                final Salon salon = GetIt.I<AppServices>().salon ?? kNullSalon;
+                if (salon.status.isDemo) {
+                  CustomBottomSheet.showDemoBottomSheet(context);
+                } else if (salon.status.isSubscriptionExpired) {
+                  CustomBottomSheet.showSubscriptionBottomSheet(context);
+                }
+              },
+            ),
             predicate: (Route<dynamic> route) => false,
           );
           break;

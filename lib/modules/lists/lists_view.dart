@@ -20,6 +20,7 @@ import 'package:salon_template/helper/setup_salon_helper.dart';
 import 'package:salon_template/modules/lists/cubit/lists_cubit.dart';
 import 'package:salon_template/modules/reservation_management/cubit/reservation_management_cubit.dart';
 import 'package:salon_template/routes/app_router.dart';
+import 'package:salon_template/routes/deep_links.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 @RoutePage()
@@ -772,7 +773,7 @@ class ListsView extends StatelessWidget {
                                 .then(
                                   (value) async => isSwitchUserEnable
                                       ? await appRouter
-                                          .replace(const SwitchAccountRoute())
+                                          .replaceNamed('/${DeepLinks.switchAccount}')
                                       : await appRouter
                                           .replace(const LoginRoute()),
                                 );

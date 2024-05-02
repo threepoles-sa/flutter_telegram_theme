@@ -4,13 +4,16 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
+import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/models/request_status.dart';
+import 'package:salon_template/data/models/salon.dart';
 import 'package:salon_template/data/models/user.dart';
 import 'package:salon_template/data/repositories/error_handler/api_exceptions.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/global.dart';
+import 'package:salon_template/helper/custom_bottom_sheet.dart';
 import 'package:salon_template/helper/custom_snack_bar.dart';
 import 'package:salon_template/helper/device_helper.dart';
 import 'package:salon_template/modules/authentication/otp/otp_view.dart';
@@ -155,12 +158,22 @@ class LoginCubit extends Cubit<LoginState> {
               context: context,
             )
                 .then((value) async {
+              emit(state.copyWith(loginStatus: RequestStatus.success));
               await context.appRouter.pushAndPopUntil(
-                NavigationBarRoute(),
+                NavigationBarRoute(
+                  onInit: () {
+                    final Salon salon =
+                        GetIt.I<AppServices>().salon ?? kNullSalon;
+                    if (salon.status.isDemo) {
+                      CustomBottomSheet.showDemoBottomSheet(context);
+                    } else if (salon.status.isSubscriptionExpired) {
+                      CustomBottomSheet.showSubscriptionBottomSheet(context);
+                    }
+                  },
+                ),
                 predicate: (Route<dynamic> route) => false,
               );
             });
-            emit(state.copyWith(loginStatus: RequestStatus.success));
           }),
         );
   }

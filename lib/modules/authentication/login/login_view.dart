@@ -306,9 +306,6 @@ class _LoginViewState extends State<LoginView> {
                                         isViaQuickLogin: isViaQuickLogin,
                                       );
                                 }
-                                if (context.mounted) {
-                                  context.read<LoginCubit>().endLoginProcess();
-                                }
                               },
                             );
                           } else {
@@ -369,7 +366,7 @@ class _LoginViewState extends State<LoginView> {
                     style: textTheme.bodyMedium,
                   ),
                   GestureDetector(
-                    onTap: () => appRouter.push(RegisterRoute()),
+                    onTap: () async => appRouter.push(RegisterRoute()),
                     child: Text(
                       LocaleKeys.create_new_account.tr(),
                       style: textTheme.bodyMedium?.copyWith(
