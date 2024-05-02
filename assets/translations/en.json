@@ -97,6 +97,7 @@
   "sar": "SAR",
   "completed": "Completed",
   "cancelled": "Cancelled",
+  "canceled": "Cancelled",
   "there_are_no_active_orders": "There are no active orders",
   "there_are_no_accepted_orders": "There are no accepted orders",
   "by_clicking_on_create_a_new_account_you_agree_to": "By clicking on Create a new account, you agree to",

@@ -25,7 +25,6 @@ import 'package:salon_template/helper/custom_bottom_sheet.dart';
 import 'package:salon_template/helper/custom_snack_bar.dart';
 import 'package:salon_template/modules/lists/sub_modules/specialists_management/sub_modules/financial_history/cubit/financial_history_cubit.dart';
 import 'package:salon_template/utilities/date_time_utils.dart';
-import 'package:salon_template/widgets/CustomListTile.dart';
 import 'package:salon_template/widgets/borderless_test_field/borderless_text_field.dart';
 import 'package:salon_template/widgets/incentive_card.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
@@ -235,11 +234,14 @@ class FinancialHistoryView extends StatelessWidget {
                       ),
                     ),
                     getFilterTab(
-                      title: LocaleKeys.date.tr(),
+                      title: state.dateRange == null
+                          ? LocaleKeys.date.tr()
+                          : '${state.dateRange!.startDate?.formatDate()} - ${state.dateRange!.endDate?.formatDate()}',
                       onPressed: () {
                         bool isDateFilterFixed = state.isDateFilterFixed;
                         bool isAllMonthsSelected = state.isAllMonthsSelected;
-
+                        final DateRangePickerController dateRangeController =
+                            DateRangePickerController();
                         final TextEditingController selectedYear =
                             TextEditingController(
                           text: (state.dateRange?.startDate ?? DateTime.now())
@@ -303,6 +305,7 @@ class FinancialHistoryView extends StatelessWidget {
                                       SizedBox(
                                         height: 480,
                                         child: SfDateRangePicker(
+                                          controller: dateRangeController,
                                           selectionMode:
                                               DateRangePickerSelectionMode
                                                   .range,
@@ -620,10 +623,10 @@ class FinancialHistoryView extends StatelessWidget {
                                           appRouter.maybePop();
 
                                           // Then, call the refresh method, and pass the local filter data to updateReservationGroup
-                                          // easyRefreshController.callRefresh(
-                                          //   force: true,
-                                          //   scrollController: scrollController,
-                                          // );
+                                          easyRefreshController.callRefresh(
+                                            force: true,
+                                            scrollController: scrollController,
+                                          );
                                         },
                                       ),
                                     ),
@@ -635,19 +638,10 @@ class FinancialHistoryView extends StatelessWidget {
                                       child: ElevatedButton(
                                         onPressed: () {
                                           setState(() {
-                                            isAllMonthsSelected =
-                                                state.isAllMonthsSelected;
-                                            isAllMonthsSelected =
-                                                state.isAllMonthsSelected;
-                                            isDateFilterFixed =
-                                                state.isDateFilterFixed;
+                                            dateRange = null;
                                           });
-
-                                          pageController.animateToPage(
-                                            state.isDateFilterFixed ? 1 : 0,
-                                            duration: kThemeAnimationDuration,
-                                            curve: Curves.easeInOut,
-                                          );
+                                          dateRangeController.selectedRange =
+                                              null;
                                         },
                                         style: elevatedButtonStyle?.copyWith(
                                           side: MaterialStateProperty.all(
@@ -1420,7 +1414,7 @@ class FinancialHistoryView extends StatelessWidget {
                                                                                   setState(() => isLoading = false);
                                                                                   return value.fold((String l) {
                                                                                     CustomSnackBar.error(context, message: l);
-                                                                                  }, (r) {
+                                                                                  }, (Incentive r) {
                                                                                     CustomSnackBar.successful(context, message: LocaleKeys.successfully_confirmed.tr());
                                                                                     onIncentiveUpdated?.call(r);
                                                                                     Navigator.of(sheetContext).pop();

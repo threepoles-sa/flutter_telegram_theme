@@ -1,11 +1,8 @@
 import 'package:auto_route/auto_route.dart';
-import 'package:autocomplete_textfield/autocomplete_textfield.dart';
 import 'package:collection/collection.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:easy_refresh/easy_refresh.dart';
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_sticky_header/flutter_sticky_header.dart';
 import 'package:get_it/get_it.dart';
@@ -240,7 +237,8 @@ class _ReservationManagementViewState extends State<ReservationManagementView> {
                           children: <Widget>[
                             // Sort by
                             FilterBox(
-                              title: LocaleKeys.sort.tr(),
+                              title: state.filterData.sortBy?.name.tr() ??
+                                  LocaleKeys.sort.tr(),
                               isEnabled: state.filterData.sortBy != null,
                               margin: filterBoxMargin,
                               onTap: () {
@@ -336,7 +334,7 @@ class _ReservationManagementViewState extends State<ReservationManagementView> {
                                           behavior: HitTestBehavior.opaque,
                                           onTap: () {
                                             sortBy = sortBy == null ||
-                                                    !(sortBy?.isHighest??true)
+                                                    !(sortBy?.isHighest ?? true)
                                                 ? SortBy.highest
                                                 : null;
                                             setState(() {});
@@ -421,8 +419,7 @@ class _ReservationManagementViewState extends State<ReservationManagementView> {
                                               child: ElevatedButton(
                                                 onPressed: () {
                                                   setState(() {
-                                                    sortBy =
-                                                        state.filterData.sortBy;
+                                                    sortBy = SortBy.newest;
                                                   });
                                                 },
                                                 style:
@@ -453,7 +450,11 @@ class _ReservationManagementViewState extends State<ReservationManagementView> {
 
                             // Reservation status
                             FilterBox(
-                              title: LocaleKeys.reservation_status.tr(),
+                              title: state.filterData.statuses.isNotBlank
+                                  ? state.filterData.statuses
+                                      .map((ElementStatus e) => e.name.tr())
+                                      .join(', ')
+                                  : LocaleKeys.reservation_status.tr(),
                               isEnabled: state.filterData.statuses.isNotEmpty,
                               margin: filterBoxMargin,
                               onTap: () {
@@ -614,8 +615,8 @@ class _ReservationManagementViewState extends State<ReservationManagementView> {
                                               child: ElevatedButton(
                                                 onPressed: () {
                                                   setState(() {
-                                                    reservationStatus = state
-                                                        .filterData.statuses;
+                                                    reservationStatus =
+                                                        <ElementStatus>[];
                                                   });
                                                 },
                                                 style:
@@ -646,7 +647,11 @@ class _ReservationManagementViewState extends State<ReservationManagementView> {
 
                             // Payment method
                             FilterBox(
-                              title: LocaleKeys.payment_method.tr(),
+                              title: state.filterData.paymentMethods.isNotBlank
+                                  ? state.filterData.paymentMethods
+                                      .map((PaymentMethod e) => e.name.tr())
+                                      .join(', ')
+                                  : LocaleKeys.payment_method.tr(),
                               margin: filterBoxMargin,
                               isEnabled:
                                   state.filterData.paymentMethods.isNotEmpty,
@@ -771,8 +776,7 @@ class _ReservationManagementViewState extends State<ReservationManagementView> {
                                                 onPressed: () {
                                                   setState(() {
                                                     selectedPaymentMethods =
-                                                        state.filterData
-                                                            .paymentMethods;
+                                                        <PaymentMethod>[];
                                                   });
                                                 },
                                                 style:
@@ -803,7 +807,9 @@ class _ReservationManagementViewState extends State<ReservationManagementView> {
 
                             // Date
                             FilterBox(
-                              title: LocaleKeys.date.tr(),
+                              title: state.filterData.startDate != null
+                                  ? LocaleKeys.custom.tr()
+                                  : LocaleKeys.date.tr(),
                               isEnabled: state.filterData.startDate != null,
                               margin: filterBoxMargin,
                               onTap: () {
@@ -816,7 +822,9 @@ class _ReservationManagementViewState extends State<ReservationManagementView> {
                                   state.filterData.startDate,
                                   state.filterData.endDate,
                                 );
-
+                                final DateRangePickerController
+                                    dateRangeController =
+                                    DateRangePickerController();
                                 bool isDateFilterFixed =
                                     state.filterData.isDateFilterFixed;
                                 bool isAllMonthsSelected =
@@ -959,6 +967,8 @@ class _ReservationManagementViewState extends State<ReservationManagementView> {
                                                         },
                                                         widget:
                                                             SfDateRangePicker(
+                                                          controller:
+                                                              dateRangeController,
                                                           selectionMode:
                                                               DateRangePickerSelectionMode
                                                                   .single,
@@ -1284,30 +1294,11 @@ class _ReservationManagementViewState extends State<ReservationManagementView> {
                                             Expanded(
                                               flex: 2,
                                               child: ElevatedButton(
-                                                onPressed: () {
-                                                  setState(() {
-                                                    dateRange = PickerDateRange(
-                                                      state
-                                                          .filterData.startDate,
-                                                      state.filterData.endDate,
-                                                    );
-                                                    isAllMonthsSelected = state
-                                                        .filterData
-                                                        .isAllMonthsSelected;
-                                                    isDateFilterFixed = state
-                                                        .filterData
-                                                        .isDateFilterFixed;
-                                                  });
-                                                  pageController.animateToPage(
-                                                    state.filterData
-                                                            .isDateFilterFixed
-                                                        ? 1
-                                                        : 0,
-                                                    duration:
-                                                        kThemeAnimationDuration,
-                                                    curve: Curves.easeInOut,
-                                                  );
-                                                },
+                                                onPressed: () => setState(() {
+                                                  dateRange = null;
+                                                  dateRangeController
+                                                      .selectedRange = null;
+                                                }),
                                                 style:
                                                     kElevatedOutlinedButtonTheme,
                                                 child: Text(
@@ -1335,10 +1326,20 @@ class _ReservationManagementViewState extends State<ReservationManagementView> {
                             ),
 
                             // Specialist (only for supervisor & salon owner)
-                            if (user.role.isSupervisor ||
-                                !user.role.isSpecialist)
+                            if (user.role.isNotSpecialist)
                               FilterBox(
-                                title: LocaleKeys.specialist.tr(),
+                                title:
+                                    state.filterData.specialistsIds.isNotBlank
+                                        ? state.filterData.specialistsIds
+                                            .map(
+                                              (String e) => state.specialists
+                                                  .firstWhere(
+                                                    (User user) => user.id == e,
+                                                  )
+                                                  .name,
+                                            )
+                                            .join(', ')
+                                        : LocaleKeys.specialist.tr(),
                                 isEnabled:
                                     state.filterData.specialistsIds.isNotEmpty,
                                 margin: filterBoxMargin,
@@ -1467,8 +1468,7 @@ class _ReservationManagementViewState extends State<ReservationManagementView> {
                                                   onPressed: () {
                                                     setState(() {
                                                       selectedSpecialistsIds =
-                                                          state.filterData
-                                                              .specialistsIds;
+                                                          <String>[];
                                                     });
                                                   },
                                                   style:

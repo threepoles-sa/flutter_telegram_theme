@@ -101,6 +101,7 @@ abstract class  LocaleKeys {
   static const sar = 'sar';
   static const completed = 'completed';
   static const cancelled = 'cancelled';
+  static const canceled = 'canceled';
   static const there_are_no_active_orders = 'there_are_no_active_orders';
   static const there_are_no_accepted_orders = 'there_are_no_accepted_orders';
   static const by_clicking_on_create_a_new_account_you_agree_to = 'by_clicking_on_create_a_new_account_you_agree_to';

@@ -100,6 +100,7 @@
   "sar": "ر.س",
   "completed": "مكتمل",
   "cancelled": "ملغي",
+  "canceled": "ملغي",
   "there_are_no_active_orders": "لا توجد طلبات نشطة",
   "there_are_no_accepted_orders": "لا توجد طلبات مقبولة",
   "by_clicking_on_create_a_new_account_you_agree_to": "بالضغط على إنشاء حساب جديد تكون موافق على",

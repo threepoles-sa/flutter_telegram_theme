@@ -68,6 +68,7 @@ class FinancialHistoryCubit extends Cubit<FinancialHistoryState> {
             requestStatus: RequestStatus.success,
             queryContracts: queryContractsResult,
             queryIncentives: queryIncentivesResult,
+            dateRange: dateRange,
           ),
         );
         return true;
