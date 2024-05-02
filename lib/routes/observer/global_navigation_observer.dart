@@ -19,6 +19,8 @@ class GlobalNavigationObserver extends AutoRouterObserver {
   @override
   void didStopUserGesture() => logger.d('didStopUserGesture');
 
+
+
   @override
   void didStartUserGesture(
     Route<dynamic> route,

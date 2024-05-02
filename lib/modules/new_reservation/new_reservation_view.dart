@@ -33,6 +33,7 @@ import 'package:salon_template/data/repositories/reservation_repository.dart';
 import 'package:salon_template/data/repositories/services_repository.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
+import 'package:salon_template/global.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
 import 'package:salon_template/helper/custom_snack_bar.dart';
 import 'package:salon_template/helper/datetime_helper.dart';
@@ -72,6 +73,9 @@ class NewReservationView extends StatelessWidget {
         EdgeInsets.symmetric(vertical: 12, horizontal: 26);
     final StackRouter appRouter = context.appRouter;
     final Size size = context.mediaQuery.size;
+    final TextEditingController dateFieldController = TextEditingController(
+      text: (initReservation?.finishTime ?? DateTime.now()).formatDate(),
+    );
     final TextEditingController clientNameController = TextEditingController(
       text: initReservation?.client?.name,
     );
@@ -79,6 +83,7 @@ class NewReservationView extends StatelessWidget {
       // Without the country code '966'
       text: initReservation?.client?.phoneNumber?.substring(4),
     );
+
     final FocusNode clientPhoneFocusNode = FocusNode();
     final AppServices appServices = GetIt.I.get<AppServices>();
     final ApiBaseHelper apiBaseHelper = GetIt.I.get<ApiBaseHelper>();
@@ -135,6 +140,7 @@ class NewReservationView extends StatelessWidget {
                       (Reservation? r) {
                     if (r != null) {
                       // Set client data, if is it exist
+                      dateFieldController.text = r.finishTime.formatDate();
                       if (r.client != null) {
                         clientNameController.text = r.client?.name ?? '';
                         clientPhoneController.text =
@@ -237,8 +243,7 @@ class NewReservationView extends StatelessWidget {
                                                 state.selectedTime;
                                             return BorderlessTextField(
                                               enabled: false,
-                                              initialValue:
-                                                  startDate.formatDate(),
+                                              controller: dateFieldController,
                                               onTap: () async {
                                                 final DateTime? pickedDate =
                                                     await DateTimeHelper
@@ -250,19 +255,21 @@ class NewReservationView extends StatelessWidget {
                                                   initialDate: startDate,
                                                   maxDate: DateTime.now(),
                                                 );
+                                                dateFieldController.text =
+                                                    pickedDate?.formatDate() ??
+                                                        dateFieldController
+                                                            .text;
 
                                                 if (pickedDate != null &&
                                                     context.mounted) {
                                                   context
                                                       .read<
                                                           NewReservationCubit>()
-                                                      .updateSelectedTime(
+                                                      .updateSelectedDate(
                                                         DateTime(
                                                           pickedDate.year,
                                                           pickedDate.month,
                                                           pickedDate.day,
-                                                          startDate.hour,
-                                                          startDate.minute,
                                                         ),
                                                       );
                                                 }
@@ -300,7 +307,7 @@ class NewReservationView extends StatelessWidget {
                                     ),
                                   ),
 
-                                  //Time
+                                  // Time
                                   Theme(
                                     data: ThemeData(
                                       cupertinoOverrideTheme:
@@ -1144,7 +1151,9 @@ class NewReservationView extends StatelessWidget {
                                   ? state.reservation!.copyWith(
                                       specialistId: state.selectedSpecialistId,
                                       startTime: state.selectedTime,
-                                      finishTime: state.selectedTime,
+                                      finishTime: state.selectedTime.add(
+                                        const Duration(minutes: 10),
+                                      ),
                                       actualPrice: totalPrice,
                                       status: state.isDone
                                           ? ElementStatus.completed
@@ -1167,7 +1176,9 @@ class NewReservationView extends StatelessWidget {
                                       totalTax: totalPrice * 0.15,
                                       tax: 0.15,
                                       startTime: state.selectedTime,
-                                      finishTime: state.selectedTime,
+                                      finishTime: state.selectedTime.add(
+                                        const Duration(minutes: 10),
+                                      ),
                                       status: state.isDone
                                           ? ElementStatus.completed
                                           : ElementStatus.active,

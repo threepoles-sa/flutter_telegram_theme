@@ -238,7 +238,8 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
             logger.e('Get specialists error: $error');
             return null;
           },
-          (List<User> value) => value,
+          (List<User> value) =>
+              value.where((User user) => !user.role.isAdmin).toList(),
         ),
       );
 

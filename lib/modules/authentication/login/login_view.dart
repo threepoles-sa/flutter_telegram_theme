@@ -274,11 +274,14 @@ class _LoginViewState extends State<LoginView> {
                                 final String? otpCode = await context
                                     .read<LoginCubit>()
                                     .validateUserInfo(context: context);
+                                if (!context.mounted) {
+                                  return;
+                                }
+                                context.read<LoginCubit>().endLoginProcess();
+
                                 if (otpCode != null) {
                                   // If validateUserInfo returns true, navigate to OTP screen.
-                                  if (!context.mounted) {
-                                    return;
-                                  }
+
                                   context.appRouter.push(
                                     OtpRoute(
                                       userRole: context
@@ -292,7 +295,6 @@ class _LoginViewState extends State<LoginView> {
                                     ),
                                   );
                                 }
-                                context.read<LoginCubit>().endLoginProcess();
                               },
                               onSubmitForm: (
                                 String? password,

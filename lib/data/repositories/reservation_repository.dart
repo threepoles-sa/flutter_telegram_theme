@@ -220,6 +220,14 @@ class ReservationRepository extends AbstractRepository {
           ),
         );
       }
+      logger.i(
+          'Start time: ${reservation.startTime.toServerDateTimeOnlyFormat}\nEnd time: ${reservation.finishTime.toServerDateTimeOnlyFormat}');
+
+      // return Left(ApiException(
+      //   'Error',
+      //   '400',
+      //   ordersEndpoint,
+      // ));
 
       final dynamic response = await apiBaseHelper
           .post(

@@ -149,10 +149,28 @@ class NewReservationCubit extends Cubit<NewReservationState> {
       );
 
   /// Update [state.selectedTime] with the given [time].
-  void updateSelectedTime(DateTime time) => validateForm(
+  void updateSelectedTime(DateTime time) {
+    final DateTime newTime = state.selectedTime.copyWith(
+      hour: time.hour,
+      minute: time.minute,
+    );
+    validateForm(
+      state.copyWith(
+        selectedTime: newTime,
+        isDone: newTime.isBefore(DateTime.now()),
+      ),
+    );
+  }
+
+  /// Update [state.selectedTime] with the given [date].
+  void updateSelectedDate(DateTime date) => validateForm(
         state.copyWith(
-          selectedTime: time,
-          isDone: time.isBefore(DateTime.now()),
+          selectedTime: state.selectedTime.copyWith(
+            year: date.year,
+            month: date.month,
+            day: date.day,
+          ),
+          isDone: date.isBefore(DateTime.now()),
         ),
       );
 
