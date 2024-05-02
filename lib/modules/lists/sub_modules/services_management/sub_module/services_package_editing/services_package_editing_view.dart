@@ -22,6 +22,7 @@ import 'package:salon_template/data/extensions/list_extension.dart';
 import 'package:salon_template/data/extensions/services_list_x.dart';
 import 'package:salon_template/data/extensions/string_extension.dart';
 import 'package:salon_template/data/models/app_services.dart';
+import 'package:salon_template/data/models/app_settings_enumerate.dart';
 import 'package:salon_template/data/models/salon.dart';
 import 'package:salon_template/data/models/service.dart';
 import 'package:salon_template/data/models/services_package.dart';
@@ -184,6 +185,11 @@ class ServicesPackageEditingView extends StatelessWidget {
     final FocusNode enNameFocusNode = FocusNode();
     final FocusNode priceFocusNode = FocusNode();
 
+    bool isFunctionActionAccessible() => appServices.isFunctionAccessible(
+          action: FunctionAction.other,
+          showSheet: true,
+          context: context,
+        );
     void showSuccessfulSnackBar() => CustomSnackBar.successful(
           context,
           message: isNewServicesPackage
@@ -268,12 +274,11 @@ class ServicesPackageEditingView extends StatelessWidget {
                                     radius: 40,
                                     backgroundColor: kWhiteColor200,
                                     backgroundImage: serviceImage == null
-                                        ? servicesPackage?.imgUrl.isNotBlank ??
-                                                false
+                                        ? servicesPackage?.imgUrl != null
                                             ? CachedNetworkImageProvider(
-                                                servicesPackage!.imgUrl!,
+                                                servicesPackage?.imgUrl ?? '',
                                               )
-                                            : kServicePlaceholder.image
+                                            : null
                                         : kIsWeb
                                             ? MemoryImage(
                                                 serviceImage!.bytes!,
@@ -728,6 +733,9 @@ class ServicesPackageEditingView extends StatelessWidget {
                       onLoadingText: LocaleKeys.saving_changes.tr(),
                       text: LocaleKeys.save_changes.tr(),
                       onPressed: () async {
+                        if (!isFunctionActionAccessible()) {
+                          return;
+                        }
                         if (formKey.currentState!.validate()) {
                           if (state.services?.isEmpty ?? true) {
                             CustomSnackBar.warning(

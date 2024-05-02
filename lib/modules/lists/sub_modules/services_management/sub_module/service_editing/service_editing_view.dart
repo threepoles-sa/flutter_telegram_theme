@@ -18,6 +18,7 @@ import 'package:salon_template/data/extensions/file_picker_x.dart';
 import 'package:salon_template/data/extensions/form_validator.dart';
 import 'package:salon_template/data/extensions/string_extension.dart';
 import 'package:salon_template/data/models/app_services.dart';
+import 'package:salon_template/data/models/app_settings_enumerate.dart';
 import 'package:salon_template/data/models/service.dart';
 import 'package:salon_template/data/repositories/services_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
@@ -52,6 +53,12 @@ class ServiceEditingView extends StatelessWidget {
     final AppServices appServices = GetIt.I<AppServices>();
     final GlobalKey<FormState> formKey = GlobalKey<FormState>();
     final FocusNode priceFocusNode = FocusNode();
+
+    bool isFunctionActionAccessible() => appServices.isFunctionAccessible(
+          action: FunctionAction.other,
+          showSheet: true,
+          context: context,
+        );
 
     return Container(
       decoration: kLinearGradientDecoration,
@@ -362,6 +369,9 @@ class ServiceEditingView extends StatelessWidget {
                       onLoadingText: LocaleKeys.saving_changes.tr(),
                       text: LocaleKeys.save_changes.tr(),
                       onPressed: () async {
+                        if (!isFunctionActionAccessible()) {
+                          return;
+                        }
                         if (formKey.currentState!.validate()) {
                           if (isNewService) {
                             await context

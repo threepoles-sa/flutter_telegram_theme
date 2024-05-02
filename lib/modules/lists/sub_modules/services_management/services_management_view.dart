@@ -408,10 +408,6 @@ class _ServicesManagementViewState extends State<ServicesManagementView>
                                                                               : null,
                                                                     ),
                                                           onPress: () async {
-                                                            if (!isFunctionActionAccessible()) {
-                                                              return;
-                                                            }
-
                                                             if (!isUserSpecialist) {
                                                               await appRouter
                                                                   .push(
@@ -629,9 +625,6 @@ class _ServicesManagementViewState extends State<ServicesManagementView>
                                                                                 : null,
                                                                       ),
                                                             onPress: () {
-                                                              if (!isFunctionActionAccessible()) {
-                                                                return;
-                                                              }
                                                               if (!isUserSpecialist) {
                                                                 appRouter.push(
                                                                   ServicesPackageEditingRoute(
