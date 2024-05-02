@@ -192,7 +192,7 @@ class CustomSalonNavBarWidget extends StatelessWidget {
         ),
 
         // Demo mode banner
-        if (salon.status.isDemo)
+        if (salon.status.isDemo || salon.status.isSubscriptionExpired)
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
             color: kYellow.withOpacity(0.07),
@@ -206,7 +206,9 @@ class CustomSalonNavBarWidget extends StatelessWidget {
                 ),
                 const SizedBox(width: 8),
                 Text(
-                  LocaleKeys.you_are_in_demo_mode.tr(),
+                  salon.status.isSubscriptionExpired
+                      ? LocaleKeys.the_subscription_has_been_expired.tr()
+                      : LocaleKeys.you_are_in_demo_mode.tr(),
                   style: const TextStyle(
                     color: kYellow,
                     fontSize: 12,
