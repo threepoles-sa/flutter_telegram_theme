@@ -19,7 +19,6 @@ final class Endpoints {
   static const String incentive = '/bouns';
   static const String users = '/users';
   static const String upgradeUser = '$users/upgrade';
-  static const String subscription = '/subscription';
   static const String subscriptionDiscount = '/subscription_discount';
   static const String storage = '/storage';
 
@@ -34,5 +33,6 @@ final class Endpoints {
   static const String refreshToken = '$authentication/refresh';
   static const String findUser = '$authentication/find';
   static const String checkPassword = '$authentication/checkPassword';
+  static const String subscription = '$authentication/subscription';
   static const String settings = '/Settings';
 }

@@ -1,6 +1,8 @@
+import 'package:salon_template/data/extensions/date_time_x.dart';
 import 'package:salon_template/data/models/abstracts/abstract_repository.dart';
 import 'package:salon_template/data/models/account_subscription.dart';
 import 'package:salon_template/data/models/subscription_discount.dart';
+import 'package:salon_template/data/models/subscription_record.dart';
 
 class SubscriptionRepository extends AbstractRepository {
   final String subscriptionEndpoint = Endpoints.subscription;
@@ -16,24 +18,31 @@ class SubscriptionRepository extends AbstractRepository {
   /// - [subscription] is the subscription to be created.
   ///
   /// Returns the id of the subscription.
-  Future<Either<ApiException, int>> createSubscription(
-    AccountSubscription subscription,
+  Future<Either<ApiException, SubscriptionRecord>> createSubscription(
+    SubscriptionRecord subscription,
   ) async {
     try {
-      final Map<String, dynamic> response = await apiBaseHelper
-          .post(
-            endpoint: subscriptionEndpoint,
-            body: subscription.toMap(),
-          )
-          .then(
-            (Response<Map<String, dynamic>> value) =>
-                value.data ?? <String, dynamic>{},
-          );
+      final Map<String, dynamic> response = await apiBaseHelper.post(
+        endpoint: subscriptionEndpoint,
+        body: <String, Object?>{
+          'salon_id': salonId,
+          'subscription_duration': subscription.duration,
+          'subscription_type': subscription.subscriptionType,
+          'status': 'active',
+          'start_date': subscription.startDate.toServerDateOnlyFormat,
+          'end_date': subscription.endDate.toServerDateOnlyFormat,
+        },
+      ).then(
+        (Response<Map<String, dynamic>> value) =>
+            value.data ?? <String, dynamic>{},
+      );
 
       if (response['data'] != null) {
-        return Right<ApiException, int>(response['data']['id']);
+        return Right<ApiException, SubscriptionRecord>(
+          SubscriptionRecord.fromAttributesResponse(response['data']),
+        );
       } else {
-        return Left<ApiException, int>(
+        return Left<ApiException, SubscriptionRecord>(
           UnknownException(
             message: response['message'],
             url: subscriptionEndpoint,
@@ -41,9 +50,9 @@ class SubscriptionRepository extends AbstractRepository {
         );
       }
     } on ApiException catch (error) {
-      return Left<ApiException, int>(error);
+      return Left<ApiException, SubscriptionRecord>(error);
     } catch (error) {
-      return Left<ApiException, int>(
+      return Left<ApiException, SubscriptionRecord>(
         UnknownException(message: error.toString(), url: subscriptionEndpoint),
       );
     }

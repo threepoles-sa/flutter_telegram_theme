@@ -32,4 +32,19 @@ class SubscriptionRecord with _$SubscriptionRecord {
         subscriptionType: response['subscription_type'],
         duration: response['subscription_duration'],
       );
+
+  factory SubscriptionRecord.fromAttributesResponse(
+    Map<String, dynamic> response,
+  ) {
+    final Map<String, dynamic> attributes =
+        Map<String, dynamic>.from(response['attributes']);
+    return SubscriptionRecord(
+      id: response['id'].toString(),
+      startDate: DateTimeUtils.parseServerDateTime(attributes['start_date']),
+      endDate: DateTimeUtils.parseServerDateTime(attributes['end_date']),
+      isActive: (attributes['status'] ?? 'active') == 'active',
+      subscriptionType: attributes['subscription_type'],
+      duration: attributes['subscription_duration'],
+    );
+  }
 }

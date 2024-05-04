@@ -753,5 +753,7 @@
   "enter_the_amount": "أدخل المبلغ",
   "no_contract_changes_until_now": "لا توجد تغييرات في العقد حتى الآن",
   "no_contract_changes_until_now_description": "لا توجد تغييرات في العقد حتى الآن، يمكنك إضافة تغييرات جديدة",
-  "password_updated_successfully": "تم تحديث كلمة المرور بنجاح"
+  "password_updated_successfully": "تم تحديث كلمة المرور بنجاح",
+  "create_new_subscription": "إنشاء اشتراك جديد",
+  "subscription_created_successfully": "تم إنشاء الاشتراك بنجاح"
 }
