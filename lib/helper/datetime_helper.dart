@@ -27,7 +27,7 @@ class DateTimeHelper {
       context,
       height: 420,
       title: title ?? LocaleKeys.select_time.tr(),
-      widget: StatefulBuilder(
+      widget: (BuildContext sheetContext) => StatefulBuilder(
         builder: (BuildContext context, stater) => Column(
           children: <Widget>[
             Theme(
@@ -113,7 +113,7 @@ class DateTimeHelper {
       context,
       height: 430,
       title: title ?? LocaleKeys.select_time.tr(),
-      widget: Column(
+      widget: (BuildContext sheetContext) => Column(
         children: <Widget>[
           SizedBox(
             width: size.width - 20,

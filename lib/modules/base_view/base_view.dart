@@ -24,7 +24,7 @@ class BaseView extends StatelessWidget {
           context,
           title: LocaleKeys.exit_app.tr(),
           height: 200,
-          widget: Column(
+          widget: (BuildContext sheetContext) => Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
               Text(

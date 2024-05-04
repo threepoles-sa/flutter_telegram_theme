@@ -106,7 +106,7 @@ class PurchasesManagementView extends StatelessWidget {
                     PurchasesManagementState state,
                   ) =>
                       Row(
-                    children: [
+                    children: <Widget>[
                       // Clear all filters
                       // It will clear all filters and refresh the reservations list.
                       // It will show with animation only if there is at least one filter applied.
@@ -203,7 +203,8 @@ class PurchasesManagementView extends StatelessWidget {
                                   context,
                                   title: LocaleKeys.sort_by.tr(),
                                   height: 400,
-                                  widget: StatefulBuilder(
+                                  widget: (BuildContext sheetContext) =>
+                                      StatefulBuilder(
                                     builder: (
                                       BuildContext setStateContext,
                                       setState,
@@ -435,7 +436,8 @@ class PurchasesManagementView extends StatelessWidget {
                                   context,
                                   title: LocaleKeys.date.tr(),
                                   height: 500,
-                                  widget: StatefulBuilder(
+                                  widget: (BuildContext sheetContext) =>
+                                      StatefulBuilder(
                                     builder: (
                                       BuildContext setStateContext,
                                       setState,
@@ -553,12 +555,14 @@ class PurchasesManagementView extends StatelessWidget {
                                                         confirmText: LocaleKeys
                                                             .choose
                                                             .tr(),
-                                                        onConfirm: () {
+                                                        onConfirm: (BuildContext
+                                                            context) {
                                                           Navigator.of(
-                                                            setStateContext,
+                                                            context,
                                                           ).maybePop();
                                                         },
-                                                        widget:
+                                                        widget: (BuildContext
+                                                                sheetContext) =>
                                                             SfDateRangePicker(
                                                           selectionMode:
                                                               DateRangePickerSelectionMode
@@ -944,7 +948,8 @@ class PurchasesManagementView extends StatelessWidget {
                                   context,
                                   title: LocaleKeys.invoice_category.tr(),
                                   height: 500,
-                                  widget: StatefulBuilder(
+                                  widget: (BuildContext sheetContext) =>
+                                      StatefulBuilder(
                                     builder: (
                                       BuildContext setStateContext,
                                       setState,
@@ -1096,7 +1101,8 @@ class PurchasesManagementView extends StatelessWidget {
                                     context,
                                     title: LocaleKeys.specialist.tr(),
                                     height: 500,
-                                    widget: StatefulBuilder(
+                                    widget: (BuildContext sheetContext) =>
+                                        StatefulBuilder(
                                       builder: (
                                         BuildContext setStateContext,
                                         setState,
@@ -1248,7 +1254,8 @@ class PurchasesManagementView extends StatelessWidget {
                                   context,
                                   title: LocaleKeys.payment_method.tr(),
                                   height: 300,
-                                  widget: StatefulBuilder(
+                                  widget: (BuildContext sheetContext) =>
+                                      StatefulBuilder(
                                     builder: (
                                       BuildContext setStateContext,
                                       setState,

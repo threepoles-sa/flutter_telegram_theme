@@ -696,7 +696,8 @@ class SpecialistDetailsView extends StatelessWidget {
                                                               .show(
                                                             context,
                                                             height: 350,
-                                                            widget:
+                                                            widget: (BuildContext
+                                                                    sheetContext) =>
                                                                 StatefulBuilder(
                                                               builder: (
                                                                 BuildContext

@@ -1,5 +1,4 @@
 import 'package:easy_localization/easy_localization.dart';
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
@@ -62,7 +61,9 @@ class FilterBox extends StatelessWidget {
                     return ConstrainedBox(
                       constraints: const BoxConstraints(minWidth: 40),
                       child: Text(
-                        isOverflowing ? LocaleKeys.custom.tr() : (filteredValue ?? title),
+                        isOverflowing
+                            ? LocaleKeys.custom.tr()
+                            : (filteredValue ?? title),
                         style: context.textTheme.bodyMedium?.copyWith(
                           color: kDarkWhiteColor500,
                         ),

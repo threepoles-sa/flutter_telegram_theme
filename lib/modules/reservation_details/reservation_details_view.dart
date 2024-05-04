@@ -417,7 +417,7 @@ class ReservationDetailsView extends StatelessWidget {
                               context,
                               height: 350,
                               title: LocaleKeys.cancel_reservation.tr(),
-                              widget: Column(
+                              widget: (BuildContext sheetContext) => Column(
                                 mainAxisSize: MainAxisSize.min,
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: <Widget>[

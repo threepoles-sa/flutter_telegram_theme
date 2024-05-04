@@ -253,7 +253,8 @@ class _ReservationManagementViewState extends State<ReservationManagementView> {
                                   context,
                                   title: LocaleKeys.sort_by.tr(),
                                   height: 400,
-                                  widget: StatefulBuilder(
+                                  widget: (BuildContext sheetContext) =>
+                                      StatefulBuilder(
                                     builder: (
                                       BuildContext statefulContext,
                                       setState,
@@ -470,7 +471,8 @@ class _ReservationManagementViewState extends State<ReservationManagementView> {
                                   context,
                                   title: LocaleKeys.reservation_status.tr(),
                                   height: 350,
-                                  widget: StatefulBuilder(
+                                  widget: (BuildContext sheetContext) =>
+                                      StatefulBuilder(
                                     builder: (
                                       BuildContext statefulContext,
                                       setState,
@@ -668,7 +670,8 @@ class _ReservationManagementViewState extends State<ReservationManagementView> {
                                   context,
                                   title: LocaleKeys.payment_method.tr(),
                                   height: 300,
-                                  widget: StatefulBuilder(
+                                  widget: (BuildContext sheetContext) =>
+                                      StatefulBuilder(
                                     builder: (
                                       BuildContext setStateContext,
                                       setState,
@@ -844,7 +847,8 @@ class _ReservationManagementViewState extends State<ReservationManagementView> {
                                   context,
                                   title: LocaleKeys.date.tr(),
                                   height: 500,
-                                  widget: StatefulBuilder(
+                                  widget: (BuildContext sheetContext) =>
+                                      StatefulBuilder(
                                     builder: (
                                       BuildContext statefulContext,
                                       setState,
@@ -960,12 +964,17 @@ class _ReservationManagementViewState extends State<ReservationManagementView> {
                                                         confirmText: LocaleKeys
                                                             .choose
                                                             .tr(),
-                                                        onConfirm: () {
+                                                        onConfirm: (
+                                                          BuildContext context,
+                                                        ) {
                                                           Navigator.of(
-                                                            statefulContext,
+                                                            context,
                                                           ).pop();
                                                         },
-                                                        widget:
+                                                        widget: (
+                                                          BuildContext
+                                                              sheetContext,
+                                                        ) =>
                                                             SfDateRangePicker(
                                                           controller:
                                                               dateRangeController,
@@ -1356,7 +1365,8 @@ class _ReservationManagementViewState extends State<ReservationManagementView> {
                                     context,
                                     title: LocaleKeys.specialist.tr(),
                                     height: 500,
-                                    widget: StatefulBuilder(
+                                    widget: (BuildContext sheetContext) =>
+                                        StatefulBuilder(
                                       builder: (
                                         BuildContext statefulContext,
                                         setState,
@@ -1533,7 +1543,8 @@ class _ReservationManagementViewState extends State<ReservationManagementView> {
                                   height: size.height * 0.8,
                                   title: LocaleKeys.select_service_and_package
                                       .tr(),
-                                  widget: StatefulBuilder(
+                                  widget: (BuildContext sheetContext) =>
+                                      StatefulBuilder(
                                     builder: (
                                       BuildContext statefulContext,
                                       setState,

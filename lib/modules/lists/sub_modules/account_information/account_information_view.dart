@@ -983,7 +983,8 @@ class AccountInformationView extends StatelessWidget {
                                     context,
                                     title: LocaleKeys.change_password.tr(),
                                     height: 350,
-                                    widget: Center(
+                                    widget: (BuildContext sheetContext) =>
+                                        Center(
                                       child: StatefulBuilder(
                                         builder: (
                                           BuildContext sheetContext,
@@ -1287,8 +1288,8 @@ class AccountInformationView extends StatelessWidget {
                                                                             ),
                                                                       ),
                                                                     )
-                                                                        .then(
-                                                                            (value) async {
+                                                                        .then((Object?
+                                                                            value) async {
                                                                       if (error !=
                                                                           null) {
                                                                         CustomSnackBar
@@ -1389,7 +1390,8 @@ class AccountInformationView extends StatelessWidget {
                                     onPressed: () => CustomBottomSheet.show(
                                       context,
                                       height: 400,
-                                      widget: Column(
+                                      widget: (BuildContext sheetContext) =>
+                                          Column(
                                         children: <Widget>[
                                           Expanded(
                                             child: Padding(

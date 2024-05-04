@@ -221,7 +221,8 @@ class ReservationRepository extends AbstractRepository {
         );
       }
       logger.i(
-          'Start time: ${reservation.startTime.toServerDateTimeOnlyFormat}\nEnd time: ${reservation.finishTime.toServerDateTimeOnlyFormat}');
+        'Start time: ${reservation.startTime.toServerDateTimeOnlyFormat}\nEnd time: ${reservation.finishTime.toServerDateTimeOnlyFormat}',
+      );
 
       // return Left(ApiException(
       //   'Error',

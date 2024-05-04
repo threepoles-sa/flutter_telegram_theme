@@ -139,7 +139,7 @@ class NewPurchaseView extends StatelessWidget {
         context,
         title: LocaleKeys.adding_products.tr(),
         height: 520,
-        onConfirm: () {
+        onConfirm: (BuildContext sheetContext) {
           formKey.currentState?.validate();
 
           logger.i((price ?? 0) * (quantity ?? 0));
@@ -188,9 +188,9 @@ class NewPurchaseView extends StatelessWidget {
                           category: selectedCategory,
                         ),
                   );
-          Navigator.pop(context);
+          Navigator.of(sheetContext).pop();
         },
-        widget: Padding(
+        widget: (BuildContext sheetContext) => Padding(
           padding: const EdgeInsets.only(
             top: 14.0,
           ),
@@ -1626,7 +1626,6 @@ class NewPurchaseView extends StatelessWidget {
                                 ) {
                                   final double cash = state.cash;
                                   final double credit = state.credit;
-                                  logger.i('is empty ${cash + credit == 0}');
                                   return Column(
                                     children: <Widget>[
                                       Container(

@@ -191,9 +191,7 @@ class RegisterCubit extends Cubit<RegisterState> {
                             verificationPurpose: VerificationPurpose.register,
                             phoneNumber: state.phoneNumber ?? '',
                             otp: otp,
-                            onOtpValidated: () async {
-
-                            },
+                            onOtpValidated: () async {},
                           ),
                         );
                       },

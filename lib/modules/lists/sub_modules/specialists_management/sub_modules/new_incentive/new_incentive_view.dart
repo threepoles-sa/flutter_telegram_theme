@@ -488,14 +488,16 @@ class NewIncentiveView extends StatelessWidget {
                               (List<Incentive> incentives) async {
                                 await context.appRouter.maybePop();
                                 onIncentiveAdded?.call(incentives.first);
-                                if(context.mounted) {
+                                if (context.mounted) {
                                   context.showSuccessSnackBar(
-                                  message: state.isIncentive
-                                      ? LocaleKeys.incentive_added_successfully
-                                          .tr()
-                                      : LocaleKeys.deduction_added_successfully
-                                          .tr(),
-                                );
+                                    message: state.isIncentive
+                                        ? LocaleKeys
+                                            .incentive_added_successfully
+                                            .tr()
+                                        : LocaleKeys
+                                            .deduction_added_successfully
+                                            .tr(),
+                                  );
                                 }
                               },
                             ),

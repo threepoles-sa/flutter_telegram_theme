@@ -26,8 +26,7 @@ class SubscriptionRecord with _$SubscriptionRecord {
   factory SubscriptionRecord.fromResponse(Map<String, dynamic> response) =>
       SubscriptionRecord(
         id: response['id'].toString(),
-        startDate:
-            DateTimeUtils.parseServerDateTime(response['start_date']),
+        startDate: DateTimeUtils.parseServerDateTime(response['start_date']),
         endDate: DateTimeUtils.parseServerDateTime(response['end_date']),
         isActive: (response['status'] ?? 'active') == 'active',
         subscriptionType: response['subscription_type'],

@@ -11,15 +11,15 @@ class GlobalNavigationObserver extends AutoRouterObserver {
 
   @override
   Future<void> didPush(
-      Route<dynamic> route, Route<dynamic>? previousRoute) async {
+    Route<dynamic> route,
+    Route<dynamic>? previousRoute,
+  ) async {
     logger.d('didPush\nRoute: $route\nPrevious Route: $previousRoute');
     await _closeSnackBar();
   }
 
   @override
   void didStopUserGesture() => logger.d('didStopUserGesture');
-
-
 
   @override
   void didStartUserGesture(
@@ -31,7 +31,8 @@ class GlobalNavigationObserver extends AutoRouterObserver {
       );
 
   @override
-  Future<void> didReplace({Route<dynamic>? newRoute, Route<dynamic>? oldRoute}) async {
+  Future<void> didReplace(
+      {Route<dynamic>? newRoute, Route<dynamic>? oldRoute}) async {
     logger.d('didReplace\nNew Route: $newRoute\nOld Route: $oldRoute');
     await _closeSnackBar();
   }
@@ -42,13 +43,16 @@ class GlobalNavigationObserver extends AutoRouterObserver {
 
   @override
   Future<void> didPop(
-      Route<dynamic> route, Route<dynamic>? previousRoute) async {
+    Route<dynamic> route,
+    Route<dynamic>? previousRoute,
+  ) async {
     logger.d('didPop\nRoute: $route\nPrevious Route: $previousRoute');
     await _closeSnackBar();
   }
 
   @override
-  Future<void> didChangeTabRoute(TabPageRoute route, TabPageRoute previousRoute) async {
+  Future<void> didChangeTabRoute(
+      TabPageRoute route, TabPageRoute previousRoute) async {
     logger
         .d('didChangeTabRoute\nRoute: $route\nPrevious Route: $previousRoute');
     await _closeSnackBar();

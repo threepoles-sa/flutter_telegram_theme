@@ -20,7 +20,6 @@ import 'package:salon_template/data/extensions/file_picker_x.dart';
 import 'package:salon_template/data/extensions/form_validator.dart';
 import 'package:salon_template/data/extensions/list_extension.dart';
 import 'package:salon_template/data/extensions/services_list_x.dart';
-import 'package:salon_template/data/extensions/string_extension.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/models/app_settings_enumerate.dart';
 import 'package:salon_template/data/models/salon.dart';
@@ -71,14 +70,14 @@ class ServicesPackageEditingView extends StatelessWidget {
       title: LocaleKeys.all_services.tr(),
       height: size.height * 0.8,
       confirmText: LocaleKeys.confirm_adding.tr(),
-      onConfirm: () {
+      onConfirm: (BuildContext sheetContext) {
         context
             .read<ServicesPackageEditingCubit>()
             .setServices(selectedServices);
-        Navigator.pop(context);
+        Navigator.pop(sheetContext);
         onCompleted?.call();
       },
-      widget: SizedBox(
+      widget: (BuildContext sheetContext) => SizedBox(
         height: size.height * 0.8,
         child: StatefulBuilder(
           builder: (

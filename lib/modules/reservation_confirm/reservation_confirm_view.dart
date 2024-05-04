@@ -343,7 +343,8 @@ class ReservationConfirmView extends StatelessWidget {
                             context,
                             title: LocaleKeys.payment_method.tr(),
                             height: 500,
-                            widget: StatefulBuilder(
+                            widget: (BuildContext sheetContext) =>
+                                StatefulBuilder(
                               builder: (BuildContext context, setState) =>
                                   Column(
                                 children: <Widget>[

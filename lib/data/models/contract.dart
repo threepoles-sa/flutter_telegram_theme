@@ -95,7 +95,8 @@ class Contract extends Equatable {
         salaryId: map['salonId'] ?? '',
         percentageId: map['percentageId'] ?? '',
         specialistId: map['specialistId'] as String,
-        createdTime: DateTimeUtils.parseServerDateTime(map['createdTime'].toString()),
+        createdTime:
+            DateTimeUtils.parseServerDateTime(map['createdTime'].toString()),
         type: ContractType.fromString(map['type'] as String),
         percentage: map['percentage'] as double,
         salary: map['salary'] as double,

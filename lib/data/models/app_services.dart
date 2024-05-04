@@ -2,13 +2,10 @@ import 'package:dartz/dartz.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
-import 'package:salon_template/constants/app_constants.dart';
-import 'package:salon_template/constants/app_strings.dart';
 import 'package:salon_template/data/base/api_base.dart';
 import 'package:salon_template/data/base/cache_base.dart';
 import 'package:salon_template/data/cache/app_settings_cache.dart';
 import 'package:salon_template/data/cache/auth_cache.dart';
-import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/models/app_settings.dart';
 import 'package:salon_template/data/models/app_settings_enumerate.dart';
 import 'package:salon_template/data/models/auth_settings.dart';
@@ -21,13 +18,11 @@ import 'package:salon_template/data/models/user_token.dart';
 import 'package:salon_template/data/repositories/error_handler/api_exceptions.dart';
 import 'package:salon_template/data/repositories/salon_repository.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
-import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/global.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
 import 'package:salon_template/helper/language_helper.dart';
 import 'package:salon_template/modules/authentication/otp/otp_view.dart';
 import 'package:salon_template/services/one_signal_service.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 /// This file contains the abstract class `AppServices` and its implementation `AppServicesImplementation`.
 /// `AppServices` defines the methods and properties required for managing the application services.
@@ -380,8 +375,6 @@ class AppServicesImplementation extends AppServices {
 
         // Show subscription expired sheet
         if (!isActionAccessible && context != null && showSheet) {
-          final TextTheme textTheme = context.textTheme;
-
           CustomBottomSheet.showSubscriptionBottomSheet(context);
         }
         break;
@@ -409,59 +402,7 @@ class AppServicesImplementation extends AppServices {
         }
         // Show demo mode sheet
         if (!isActionAccessible && context != null && showSheet) {
-          final TextTheme textTheme = context.textTheme;
-
-          CustomBottomSheet.show(
-            context,
-            height: 350,
-            confirmText: LocaleKeys.contact_us.tr(),
-            onConfirm: () {
-              launchUrl(
-                Uri.parse(AppStrings.whatsappContactUrl),
-                mode: LaunchMode.externalApplication,
-              );
-              Navigator.of(context).pop();
-            },
-            widget: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 34.0),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  // Warning image.
-                  const Spacer(),
-                  const Center(
-                    child: Icon(
-                      Icons.error_outline,
-                      size: 80,
-                      color: kOrangeColor,
-                    ),
-                  ),
-                  const Spacer(),
-
-                  // Title
-                  Text(
-                    LocaleKeys.demo_mode_warning_title.tr(),
-                    maxLines: 3,
-                    style: textTheme.headlineSmall?.copyWith(
-                      color: kBlackColor,
-                      fontWeight: FontWeight.w500,
-                    ),
-                  ),
-
-                  // Description
-                  Text(
-                    LocaleKeys.demo_mode_warning_message.tr(),
-                    maxLines: 3,
-                    style: textTheme.bodyLarge?.copyWith(
-                      color: kDarkWhiteColor500,
-                    ),
-                  ),
-                  const Spacer(),
-                ],
-              ),
-            ),
-          );
+          CustomBottomSheet.showDemoBottomSheet(context);
         }
         break;
       default:

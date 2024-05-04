@@ -6,7 +6,6 @@ import 'package:salon_template/data/models/period.dart';
 import 'package:salon_template/data/models/reservation_period.dart';
 import 'package:salon_template/data/models/user_preferences.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
-import 'package:salon_template/global.dart';
 
 /// Class for handling date and time related operations
 final class DateTimeUtils {

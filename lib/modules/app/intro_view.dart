@@ -6,7 +6,6 @@ import 'package:get_it/get_it.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:platform_device_id_v3/platform_device_id.dart';
 import 'package:salon_template/constants/app_constants.dart';
-import 'package:salon_template/constants/app_strings.dart';
 import 'package:salon_template/data/base/api_base.dart';
 import 'package:salon_template/data/base/cache_base.dart';
 import 'package:salon_template/data/cache/auth_cache.dart';
@@ -30,7 +29,6 @@ import 'package:salon_template/modules/authentication/otp/otp_view.dart';
 import 'package:salon_template/routes/app_router.dart';
 import 'package:salon_template/widgets/borderless_test_field/borderless_text_field.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 @RoutePage()
 class IntroView extends StatefulWidget {
@@ -334,7 +332,7 @@ class _IntroViewState extends State<IntroView> {
                     context,
                     title: LocaleKeys.add_password_to_your_account.tr(),
                     height: 350,
-                    widget: Center(
+                    widget: (BuildContext sheetContext) => Center(
                       child: StatefulBuilder(
                         builder: (BuildContext context, setState) {
                           final TextTheme textTheme = context.textTheme;
@@ -352,7 +350,8 @@ class _IntroViewState extends State<IntroView> {
                                     textInputAction: TextInputAction.next,
                                     onEditingComplete: () =>
                                         FocusScope.of(context).requestFocus(
-                                            confirmPasswordFocusNode),
+                                      confirmPasswordFocusNode,
+                                    ),
                                     validator: (String? password) => password ==
                                                 null ||
                                             password.length < 8 ||

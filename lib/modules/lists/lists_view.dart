@@ -772,8 +772,8 @@ class ListsView extends StatelessWidget {
                                 )
                                 .then(
                                   (value) async => isSwitchUserEnable
-                                      ? await appRouter
-                                          .replaceNamed('/${DeepLinks.switchAccount}')
+                                      ? await appRouter.replaceNamed(
+                                          '/${DeepLinks.switchAccount}')
                                       : await appRouter
                                           .replace(const LoginRoute()),
                                 );

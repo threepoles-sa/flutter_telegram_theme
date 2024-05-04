@@ -40,7 +40,8 @@ class AuthHelper {
     final StackRouter appRouter = context.router;
 
     logger.i(
-        'isQuickLoginEnabled: ${authSettings?.isQuickLoginEnabled(phoneNumber, isUserOwner)}');
+      'isQuickLoginEnabled: ${authSettings?.isQuickLoginEnabled(phoneNumber, isUserOwner)}',
+    );
 
     if (authSettings?.isQuickLoginEnabled(phoneNumber, isUserOwner) ?? false) {
       bool isQuickLoginLoading = false;
@@ -48,7 +49,7 @@ class AuthHelper {
         context,
         height: 350,
         margin: const EdgeInsets.only(top: 16),
-        widget: StatefulBuilder(
+        widget: (BuildContext sheetContext) => StatefulBuilder(
           builder: (BuildContext _, setState) => Column(
             crossAxisAlignment: CrossAxisAlignment.center,
             mainAxisAlignment: MainAxisAlignment.center,
@@ -199,7 +200,7 @@ class AuthHelper {
       context,
       title: LocaleKeys.login_by_password.tr(),
       height: 250,
-      widget: Center(
+      widget: (BuildContext sheetContext) => Center(
         child: StatefulBuilder(
           builder: (
             BuildContext _,

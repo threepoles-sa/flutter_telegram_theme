@@ -33,7 +33,6 @@ import 'package:salon_template/data/repositories/reservation_repository.dart';
 import 'package:salon_template/data/repositories/services_repository.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
-import 'package:salon_template/global.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
 import 'package:salon_template/helper/custom_snack_bar.dart';
 import 'package:salon_template/helper/datetime_helper.dart';
@@ -519,7 +518,8 @@ class NewReservationView extends StatelessWidget {
                                       title: LocaleKeys
                                           .select_service_and_package
                                           .tr(),
-                                      widget: StatefulBuilder(
+                                      widget: (BuildContext sheetContext) =>
+                                          StatefulBuilder(
                                         builder:
                                             (BuildContext context, setter) {
                                           final List<Service> foundedServices =
@@ -1230,7 +1230,8 @@ class NewReservationView extends StatelessWidget {
                                     context,
                                     title: LocaleKeys.payment_method.tr(),
                                     height: 500,
-                                    widget: StatefulBuilder(
+                                    widget: (BuildContext sheetContext) =>
+                                        StatefulBuilder(
                                       builder: (
                                         BuildContext context,
                                         setState,

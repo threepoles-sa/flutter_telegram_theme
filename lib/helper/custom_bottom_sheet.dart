@@ -25,7 +25,7 @@ class CustomBottomSheet {
   /// - [isDismissible] is optional and specifies whether the bottom sheet can be dismissed by tapping outside.
   /// - [onConfirm] is optional and specifies the function to be called when the confirm button is pressed. if null, the confirm button will not be displayed.
   /// - [confirmText] is optional and specifies the text of the confirm button.
-  /// - [onCancel] is optional and specifies the function to be called when the cancel button is pressed.
+  /// - [onCancel] is optional and specifies the function to be called when the cancel button is pressed. It will close the bottom sheet by default.
   /// - [cancelText] is optional and specifies the text of the cancel button.
   /// - [settings] is optional and specifies the route settings for the bottom sheet.
   /// - [backgroundColor] is optional and specifies the background color of the bottom sheet.
@@ -35,13 +35,13 @@ class CustomBottomSheet {
   /// Returns a [Future] that resolves to the value returned by the [showModalBottomSheet] function.
   static Future<dynamic> show(
     BuildContext context, {
-    required Widget widget,
-    Widget Function(BuildContext)? builder,
+    // required Widget widget,
+    required Widget Function(BuildContext) widget,
     String? title,
     bool? isDismissible,
-    Function()? onConfirm,
+    Function(BuildContext)? onConfirm,
     String? confirmText,
-    Function()? onCancel,
+    Function(BuildContext)? onCancel,
     String? cancelText,
     RouteSettings? settings,
     Color? backgroundColor,
@@ -95,12 +95,15 @@ class CustomBottomSheet {
                           color: kWhiteColor,
                           child: SheetHeader(
                             title: title,
-                            onCancel: onCancel,
+                            onCancel: () {
+                              onCancel?.call(context);
+                              Navigator.of(context).pop();
+                            },
                             cancelText: cancelText,
                             actionPadding: actionPadding,
                           ),
                         ),
-                      Expanded(child: widget),
+                      Expanded(child: widget.call(context)),
                     ],
                   ),
                 ),
@@ -113,7 +116,7 @@ class CustomBottomSheet {
                   Padding(
                     padding: actionPadding,
                     child: ElevatedButton(
-                      onPressed: onConfirm,
+                      onPressed: () => onConfirm.call(context),
                       child: Text(confirmText ?? LocaleKeys.confirm.tr()),
                     ),
                   ),
@@ -138,7 +141,7 @@ class CustomBottomSheet {
   /// Returns a [Future] that resolves to the value returned by the [showModalBottomSheet] function.
   static Future<dynamic> showFullCustomize(
     BuildContext context, {
-    required Widget widget,
+    required Widget Function(BuildContext) widget,
     bool isDismissible = true,
     RouteSettings? settings,
     Color? backgroundColor,
@@ -153,7 +156,7 @@ class CustomBottomSheet {
         enableDrag: true,
         isScrollControlled: isScrollControlled,
         routeSettings: settings,
-        builder: (BuildContext context) => widget,
+        builder: (BuildContext context) => widget.call(context),
       );
 
   /// Shows subscription bottom sheet.
@@ -163,14 +166,14 @@ class CustomBottomSheet {
       context,
       height: 380,
       confirmText: LocaleKeys.contact_us.tr(),
-      onConfirm: () {
+      onConfirm: (BuildContext context) {
         Navigator.of(context).pop();
         launchUrl(
           Uri.parse(AppStrings.whatsappContactUrl),
           mode: LaunchMode.externalApplication,
         );
       },
-      widget: Padding(
+      widget: (BuildContext context) => Padding(
         padding: const EdgeInsets.symmetric(horizontal: 34.0),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -229,14 +232,16 @@ class CustomBottomSheet {
       context,
       height: 350,
       confirmText: LocaleKeys.contact_us.tr(),
-      onConfirm: () {
-        Navigator.of(context).pop();
-        launchUrl(
+      onConfirm: (BuildContext context) async {
+        await launchUrl(
           Uri.parse(AppStrings.whatsappContactUrl),
           mode: LaunchMode.externalApplication,
         );
+        if (context.mounted) {
+          await Navigator.of(context).maybePop();
+        }
       },
-      widget: Padding(
+      widget: (BuildContext context) => Padding(
         padding: const EdgeInsets.symmetric(horizontal: 34.0),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -276,6 +281,5 @@ class CustomBottomSheet {
         ),
       ),
     );
-    ;
   }
 }

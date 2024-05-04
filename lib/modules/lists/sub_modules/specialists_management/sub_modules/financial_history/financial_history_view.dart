@@ -162,7 +162,7 @@ class FinancialHistoryView extends StatelessWidget {
                         context,
                         height: 250,
                         title: LocaleKeys.the_change.tr(),
-                        widget: Column(
+                        widget: (BuildContext sheetContext) => Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: <Widget>[
                             // Title
@@ -257,7 +257,8 @@ class FinancialHistoryView extends StatelessWidget {
                           context,
                           title: LocaleKeys.date.tr(),
                           height: 500,
-                          widget: StatefulBuilder(
+                          widget: (BuildContext sheetContext) =>
+                              StatefulBuilder(
                             builder: (BuildContext context, setState) => Column(
                               crossAxisAlignment: CrossAxisAlignment.center,
                               children: <Widget>[
@@ -358,10 +359,14 @@ class FinancialHistoryView extends StatelessWidget {
                                                   height: 350,
                                                   confirmText:
                                                       LocaleKeys.choose.tr(),
-                                                  onConfirm: () {
+                                                  onConfirm:
+                                                      (BuildContext context) {
                                                     Navigator.of(context).pop();
                                                   },
-                                                  widget: SfDateRangePicker(
+                                                  widget: (
+                                                    BuildContext sheetContext,
+                                                  ) =>
+                                                      SfDateRangePicker(
                                                     selectionMode:
                                                         DateRangePickerSelectionMode
                                                             .single,
@@ -1347,7 +1352,10 @@ class FinancialHistoryView extends StatelessWidget {
                                                                 .show(
                                                               context,
                                                               height: 350,
-                                                              widget:
+                                                              widget: (
+                                                                BuildContext
+                                                                    sheetContext,
+                                                              ) =>
                                                                   StatefulBuilder(
                                                                 builder: (
                                                                   BuildContext

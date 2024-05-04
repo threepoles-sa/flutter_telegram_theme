@@ -363,7 +363,7 @@ class PurchaseDetailsView extends StatelessWidget {
                               context,
                               height: 350,
                               title: LocaleKeys.cancel_this_invoice.tr(),
-                              widget: Column(
+                              widget: (BuildContext sheetContext) => Column(
                                 mainAxisSize: MainAxisSize.min,
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: <Widget>[

@@ -716,7 +716,8 @@ class SpecialistEditingView extends StatelessWidget {
                                     await CustomBottomSheet.show(
                                       context,
                                       height: 350,
-                                      widget: Column(
+                                      widget: (BuildContext sheetContext) =>
+                                          Column(
                                         children: <Widget>[
                                           const Spacer(),
                                           // New item asset image
