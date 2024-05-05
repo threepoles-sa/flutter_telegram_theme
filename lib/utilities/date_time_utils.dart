@@ -278,17 +278,20 @@ final class DateTimeUtils {
   }) =>
       languageCode == 'ar' ? arWeekDays[weekDay] : enWeekDays[weekDay];
 
+  /// Returns the week day name based on the given locale and week day string
+  /// - [languageCode] the language code to use for translation
+  /// - [weekDay] the index of the week day, Sunday = 0, Monday = 1, Tuesday = 2, ...
   static String? getWeekDayNameFromIndex({
     required int weekDay,
     String? languageCode,
-  }) {
-    final int weekDayIndex = weekDay++;
-    return languageCode == null
-        ? enWeekDays.values.toList()[weekDayIndex].tr()
-        : languageCode == 'ar'
-            ? arWeekDays.values.toList()[weekDayIndex]
-            : enWeekDays.values.toList()[weekDayIndex];
-  }
+  }) =>
+      weekDay > 6
+          ? enWeekDays.keys.last.tr()
+          : languageCode == null
+              ? enWeekDays.values.toList()[weekDay].tr()
+              : languageCode == 'ar'
+                  ? arWeekDays.values.toList()[weekDay]
+                  : enWeekDays.values.toList()[weekDay];
 
   static const Map<String, String> enWeekDays = <String, String>{
     'Sunday': 'Sunday',

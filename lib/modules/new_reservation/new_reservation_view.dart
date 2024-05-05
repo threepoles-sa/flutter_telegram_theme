@@ -73,7 +73,7 @@ class NewReservationView extends StatelessWidget {
     final StackRouter appRouter = context.appRouter;
     final Size size = context.mediaQuery.size;
     final TextEditingController dateFieldController = TextEditingController(
-      text: (initReservation?.finishTime ?? DateTime.now()).formatDate(),
+      text: (initReservation?.startTime ?? DateTime.now()).formatDate(),
     );
     final TextEditingController clientNameController = TextEditingController(
       text: initReservation?.client?.name,
@@ -139,7 +139,7 @@ class NewReservationView extends StatelessWidget {
                       (Reservation? r) {
                     if (r != null) {
                       // Set client data, if is it exist
-                      dateFieldController.text = r.finishTime.formatDate();
+                      dateFieldController.text = r.startTime.formatDate();
                       if (r.client != null) {
                         clientNameController.text = r.client?.name ?? '';
                         clientPhoneController.text =
@@ -359,15 +359,14 @@ class NewReservationView extends StatelessWidget {
                                                 use24hFormat: false,
                                                 mode: CupertinoDatePickerMode
                                                     .time,
-                                                onDateTimeChanged:
-                                                    (DateTime dateTime) {
-                                                  context
-                                                      .read<
-                                                          NewReservationCubit>()
-                                                      .updateSelectedTime(
-                                                        dateTime,
-                                                      );
-                                                },
+                                                onDateTimeChanged: (DateTime
+                                                        dateTime) =>
+                                                    context
+                                                        .read<
+                                                            NewReservationCubit>()
+                                                        .updateSelectedTime(
+                                                          dateTime,
+                                                        ),
                                               ),
                                               onNotification:
                                                   (ScrollNotification value) {
