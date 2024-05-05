@@ -6,6 +6,7 @@ import 'package:get_it/get_it.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:platform_device_id_v3/platform_device_id.dart';
 import 'package:salon_template/constants/app_constants.dart';
+import 'package:salon_template/constants/app_strings.dart';
 import 'package:salon_template/data/base/api_base.dart';
 import 'package:salon_template/data/base/cache_base.dart';
 import 'package:salon_template/data/cache/auth_cache.dart';
@@ -579,9 +580,9 @@ class _IntroViewState extends State<IntroView> {
 
             // App logo
             Image.asset(
-              'assets/images/flutter_logo.png',
-              width: 100,
-              height: 100,
+              AppStrings.appLogo,
+              width: 150,
+              height: 150,
             ),
             const Spacer(
               flex: 3,

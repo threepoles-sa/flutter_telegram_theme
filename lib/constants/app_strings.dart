@@ -1,7 +1,7 @@
 final class AppStrings {
   AppStrings._();
 
-  static const String appId = 'com.example.salon_template';
+  static const String appId = 'com.threepoles.sharik';
   static const String whatsappContactUrl = 'https://wa.me/966542585793';
   static const String sunday = 'Sunday';
   static const String monday = 'Monday';
@@ -19,6 +19,7 @@ final class AppStrings {
   /*
   * Assets paths
   * */
+  static const String appLogo = 'assets/images/light_logo.png';
   static const String personPlaceholder =
       'assets/images/person_placeholder.png';
   static const String salonPlaceholder = 'assets/images/salon_placeholder.png';
