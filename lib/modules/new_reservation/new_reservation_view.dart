@@ -85,6 +85,7 @@ class NewReservationView extends StatelessWidget {
 
     final FocusNode clientPhoneFocusNode = FocusNode();
     final AppServices appServices = GetIt.I.get<AppServices>();
+    final User user = appServices.user ?? kNullUser;
     final ApiBaseHelper apiBaseHelper = GetIt.I.get<ApiBaseHelper>();
     final bool isDemoMode = appServices.salon?.status.isDemo ?? false;
 
@@ -133,7 +134,11 @@ class NewReservationView extends StatelessWidget {
               availableUsers:
                   isDemoMode ? DummyData.usersWithoutAdmin : <User>[],
             );
-            cubit.insertSalonData().then(
+            cubit
+                .insertSalonData(
+                  currentSpecialistId: user.role.isSpecialist ? user.id : null,
+                )
+                .then(
                   (Either<String, Reservation?> value) => value.fold(
                       (String l) => CustomSnackBar.error(context, message: l),
                       (Reservation? r) {
@@ -395,84 +400,89 @@ class NewReservationView extends StatelessWidget {
                               ),
                             ),
 
-                            // User title
-                            Padding(
-                              padding: widgetPadding,
-                              child: RichText(
-                                text: TextSpan(
-                                  text: LocaleKeys.select_specialist.tr(),
-                                  style: textTheme.titleMedium?.copyWith(
-                                    color: kBlackColor,
-                                  ),
-                                  children: <InlineSpan>[
-                                    TextSpan(
-                                      text: ' *',
-                                      style: textTheme.titleMedium?.copyWith(
-                                        color: kRedColor,
-                                      ),
+                            // Specialist picker if the user is admin or supervisor
+                            if (user.role.isNotSpecialist) ...<Widget>[
+                              // User title
+                              Padding(
+                                padding: widgetPadding,
+                                child: RichText(
+                                  text: TextSpan(
+                                    text: LocaleKeys.select_specialist.tr(),
+                                    style: textTheme.titleMedium?.copyWith(
+                                      color: kBlackColor,
                                     ),
-                                  ],
+                                    children: <InlineSpan>[
+                                      TextSpan(
+                                        text: ' *',
+                                        style: textTheme.titleMedium?.copyWith(
+                                          color: kRedColor,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
                                 ),
                               ),
-                            ),
 
-                            // User list
-                            SizedBox(
-                              height: 110,
-                              child: BlocBuilder<NewReservationCubit,
-                                  NewReservationState>(
-                                buildWhen: (
-                                  NewReservationState previous,
-                                  NewReservationState current,
-                                ) =>
-                                    previous.availableUsers !=
-                                        current.availableUsers ||
-                                    previous.selectedSpecialistId !=
-                                        current.selectedSpecialistId,
-                                builder: (
-                                  BuildContext context,
-                                  NewReservationState state,
-                                ) =>
-                                    state.availableUsers.isEmpty
-                                        ? Center(
-                                            child: Text(
-                                              LocaleKeys
-                                                  .you_dont_have_specialists_in_your_salon
-                                                  .tr(),
-                                              softWrap: true,
-                                              maxLines: 3,
-                                              textAlign: TextAlign.center,
-                                              style: textTheme.titleMedium
-                                                  ?.copyWith(
-                                                color: kGrayColor500,
+                              // User list
+                              SizedBox(
+                                height: 110,
+                                child: BlocBuilder<NewReservationCubit,
+                                    NewReservationState>(
+                                  buildWhen: (
+                                    NewReservationState previous,
+                                    NewReservationState current,
+                                  ) =>
+                                      previous.availableUsers !=
+                                          current.availableUsers ||
+                                      previous.selectedSpecialistId !=
+                                          current.selectedSpecialistId,
+                                  builder: (
+                                    BuildContext context,
+                                    NewReservationState state,
+                                  ) =>
+                                      state.availableUsers.isEmpty
+                                          ? Center(
+                                              child: Text(
+                                                LocaleKeys
+                                                    .you_dont_have_specialists_in_your_salon
+                                                    .tr(),
+                                                softWrap: true,
+                                                maxLines: 3,
+                                                textAlign: TextAlign.center,
+                                                style: textTheme.titleMedium
+                                                    ?.copyWith(
+                                                  color: kGrayColor500,
+                                                ),
                                               ),
+                                            )
+                                          : ListView(
+                                              scrollDirection: Axis.horizontal,
+                                              padding:
+                                                  const EdgeInsets.symmetric(
+                                                horizontal: 18,
+                                              ),
+                                              children: state.availableUsers
+                                                  .map(
+                                                    (User specialist) =>
+                                                        SmallSpecialistCard(
+                                                      specialist: specialist,
+                                                      isSelected: state
+                                                              .selectedSpecialistId ==
+                                                          specialist.id,
+                                                      onTap: () => context
+                                                          .read<
+                                                              NewReservationCubit>()
+                                                          .onSelectSpecialist(
+                                                            specialist.id ??
+                                                                '0',
+                                                          ),
+                                                    ),
+                                                  )
+                                                  .toList(),
                                             ),
-                                          )
-                                        : ListView(
-                                            scrollDirection: Axis.horizontal,
-                                            padding: const EdgeInsets.symmetric(
-                                              horizontal: 18,
-                                            ),
-                                            children: state.availableUsers
-                                                .map(
-                                                  (User specialist) =>
-                                                      SmallSpecialistCard(
-                                                    specialist: specialist,
-                                                    isSelected: state
-                                                            .selectedSpecialistId ==
-                                                        specialist.id,
-                                                    onTap: () => context
-                                                        .read<
-                                                            NewReservationCubit>()
-                                                        .onSelectSpecialist(
-                                                          specialist.id ?? '0',
-                                                        ),
-                                                  ),
-                                                )
-                                                .toList(),
-                                          ),
+                                ),
                               ),
-                            ),
+                            ],
 
                             // Services picker
                             Padding(

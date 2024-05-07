@@ -64,8 +64,14 @@ class NewReservationCubit extends Cubit<NewReservationState> {
           ),
         );
 
-  // Update services and packages and specialists
-  Future<Either<String, Reservation?>> insertSalonData() async {
+  /// Update services and packages and specialists
+  ///
+  /// params:
+  /// - [currentSpecialistId] the current specialist id. If it's null, then it will get all the specialists,
+  /// otherwise, it will set the current specialist id as a selected specialist.
+  Future<Either<String, Reservation?>> insertSalonData({
+    String? currentSpecialistId,
+  }) async {
     if (isDemoMode) {
       return const Right<String, Reservation?>(null);
     }
@@ -91,12 +97,13 @@ class NewReservationCubit extends Cubit<NewReservationState> {
           ),
 
       // Retrieve all the specialists
-      _userRepository.getUsers(withoutAdmin: true).then(
-            (Either<ApiException, List<User>> value) => value.fold(
-              (ApiException l) => logger.e('Get users error: ${l.message}'),
-              (List<User> r) => specialists.addAll(r.getActive()),
+      if (currentSpecialistId == null)
+        _userRepository.getUsers(withoutAdmin: true).then(
+              (Either<ApiException, List<User>> value) => value.fold(
+                (ApiException l) => logger.e('Get users error: ${l.message}'),
+                (List<User> r) => specialists.addAll(r.getActive()),
+              ),
             ),
-          ),
     ]);
 
     if (reservationId != null) {
@@ -110,16 +117,12 @@ class NewReservationCubit extends Cubit<NewReservationState> {
             ),
       ]);
     }
+    logger.i(
+        'Reservation: ${reservationId != null && fetchedReservation != null}');
 
     emit(
-      reservationId == null && fetchedReservation != null
+      reservationId != null && fetchedReservation != null
           ? state.copyWith(
-              moduleStatus: RequestStatus.ready,
-              availableServices: services,
-              availableServicesPackages: servicesPackages,
-              availableUsers: specialists,
-            )
-          : state.copyWith(
               moduleStatus: RequestStatus.ready,
               availableServices: services,
               availableServicesPackages: servicesPackages,
@@ -137,6 +140,13 @@ class NewReservationCubit extends Cubit<NewReservationState> {
               client: fetchedReservation?.client,
               isClintDataEnabled: fetchedReservation?.client != null,
               isDone: fetchedReservation?.startTime.isPast,
+            )
+          : state.copyWith(
+              moduleStatus: RequestStatus.ready,
+              availableServices: services,
+              availableServicesPackages: servicesPackages,
+              availableUsers: specialists,
+              selectedSpecialistId: currentSpecialistId,
             ),
     );
     return Right<String, Reservation?>(fetchedReservation);
