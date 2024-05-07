@@ -1,4 +1,4 @@
-package com.example.salon_template
+package com.threepoles.sharik
 
 import io.flutter.embedding.android.FlutterFragmentActivity
 

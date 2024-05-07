@@ -2,7 +2,7 @@
   "relation": ["delegate_permission/common.handle_all_urls"],
   "target": {
     "namespace": "android_app",
-    "package_name": "com.example.salon_template",
+    "package_name": "com.threepoles.sharik",
     "sha256_cert_fingerprints":
     ["AD:30:F4:9C:CB:47:4E:46:24:8F:9B:68:29:27:43:25:37:6C:22:6E:19:ED:D3:F6:2F:88:B8:F1:05:09:CA:2F"]
   }
