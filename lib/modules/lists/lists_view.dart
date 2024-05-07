@@ -827,6 +827,14 @@ class ListsView extends StatelessWidget {
                         // 10.3- Logout
                         getRowItem(
                           onTap: () async {
+                            if (GetIt.I
+                                .isRegistered<ReservationManagementCubit>()) {
+                              await GetIt.I
+                                  .unregister<ReservationManagementCubit>();
+                            }
+                            if (GetIt.I.isRegistered<OnInitialized>()) {
+                              await GetIt.I.unregister<OnInitialized>();
+                            }
                             await appServices
                                 .signOut(
                                   isLogoutPermanently: !isSwitchUserEnable,
@@ -839,12 +847,6 @@ class ListsView extends StatelessWidget {
                                       : await appRouter
                                           .replace(const LoginRoute()),
                                 );
-
-                            // TODO: Check if [OnInitialized] is rested & [ReservationManagementCubit] is reset
-                            GetIt.I.unregister<ReservationManagementCubit>();
-                            if (GetIt.I.isRegistered<OnInitialized>()) {
-                              GetIt.I.unregister<OnInitialized>();
-                            }
                           },
                           title: LocaleKeys.sign_out.tr(),
                           textStyle: titleStyle.copyWith(color: kRedColor),
