@@ -411,7 +411,13 @@ class ApiBaseHelper {
   }) async {
     final Hub hub = Sentry.clone();
     await hub.captureException(
-      dioException,
+      <String, dynamic>{
+        'message': dioException.message,
+        'endpoint': dioException.requestOptions.path,
+        'method': dioException.requestOptions.method,
+        'exceptionType': dioException.type,
+        'requestData': dioException.response?.data,
+      },
       stackTrace: stackTrace,
     );
     logger.e(
