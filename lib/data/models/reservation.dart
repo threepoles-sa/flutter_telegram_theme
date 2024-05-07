@@ -361,5 +361,5 @@ class Reservation extends Equatable {
 
   @override
   String toString() =>
-      'Reservation{id: $id, specialistId: $specialistId, closingCause: $closingCause, totalPriceCredit: $totalPriceCredit, totalPriceCash: $totalPriceCash, totalPrice: $totalPrice, actualPrice: $actualPrice, discount: $discount, totalTax: $totalTax, tax: $tax, startTime: $startTime, finishTime: $finishTime, orderItems: $orderItems, services: $services, servicesPackage: $servicesPackage, timeCreated: $timeCreated, paymentMethod: $paymentMethod, createdBy: $createdBy, status: $status, client: $client}';
+      'Reservation{id: $id, status: $status, specialistId: $specialistId, closingCause: $closingCause, totalPriceCredit: $totalPriceCredit, totalPriceCash: $totalPriceCash, totalPrice: $totalPrice, actualPrice: $actualPrice, discount: $discount, totalTax: $totalTax, tax: $tax, startTime: $startTime, finishTime: $finishTime, orderItems: $orderItems, services: $services, servicesPackage: $servicesPackage, timeCreated: $timeCreated, paymentMethod: $paymentMethod, createdBy: $createdBy, client: $client}';
 }

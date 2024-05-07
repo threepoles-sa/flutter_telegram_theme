@@ -65,6 +65,24 @@ class NewReservationView extends StatelessWidget {
     this.onReservationCreated,
   }) : isEdit = initReservation != null || reservationId != null;
 
+  Future<void> handleReservationCreated({
+    required BuildContext context,
+    required StackRouter appRouter,
+    required Reservation reservation,
+    Function(Reservation)? onReservationCreated,
+  }) async {
+    onReservationCreated?.call(reservation);
+    await appRouter.maybePop().then(
+          (bool value) => context.showSuccessSnackBar(
+            message: reservation.status.isCompleted
+                ? LocaleKeys.reservation_confirmed.tr()
+                : isEdit
+                    ? LocaleKeys.reservation_updated.tr()
+                    : LocaleKeys.reservation_created_successfully.tr(),
+          ),
+        );
+  }
+
   @override
   Widget build(BuildContext context) {
     final TextTheme textTheme = context.textTheme;
@@ -364,8 +382,9 @@ class NewReservationView extends StatelessWidget {
                                                 use24hFormat: false,
                                                 mode: CupertinoDatePickerMode
                                                     .time,
-                                                onDateTimeChanged: (DateTime
-                                                        dateTime) =>
+                                                onDateTimeChanged: (
+                                                  DateTime dateTime,
+                                                ) =>
                                                     context
                                                         .read<
                                                             NewReservationCubit>()
@@ -1677,32 +1696,22 @@ class NewReservationView extends StatelessWidget {
                                                         value,
                                                   ) {
                                                     value.fold(
-                                                        (String message) =>
-                                                            context
-                                                                .showErrorSnackBar(
-                                                              message: message,
-                                                            ), (
-                                                      Reservation
-                                                          updatedReservation,
-                                                    ) {
-                                                      context
-                                                          .showSuccessSnackBar(
-                                                        message: updatedReservation
-                                                                .status
-                                                                .isCompleted
-                                                            ? LocaleKeys
-                                                                .reservation_confirmed
-                                                                .tr()
-                                                            : LocaleKeys
-                                                                .reservation_updated
-                                                                .tr(),
-                                                      );
-                                                      onReservationCreated
-                                                          ?.call(
-                                                        updatedReservation,
-                                                      );
-                                                      appRouter.maybePop();
-                                                    });
+                                                      (String message) => context
+                                                          .showErrorSnackBar(
+                                                        message: message,
+                                                      ),
+                                                      (
+                                                        Reservation reservation,
+                                                      ) =>
+                                                          handleReservationCreated(
+                                                        context: context,
+                                                        reservation:
+                                                            reservation,
+                                                        appRouter: appRouter,
+                                                        onReservationCreated:
+                                                            onReservationCreated,
+                                                      ),
+                                                    );
                                                   },
                                                 )
                                               : context
@@ -1724,29 +1733,19 @@ class NewReservationView extends StatelessWidget {
                                                       value,
                                                 ) {
                                                   value.fold(
-                                                      (String message) =>
-                                                          context
-                                                              .showErrorSnackBar(
-                                                            message: message,
-                                                          ), (
-                                                    Reservation reservation,
-                                                  ) {
-                                                    context.showSuccessSnackBar(
-                                                      message: reservation
-                                                              .status
-                                                              .isCompleted
-                                                          ? LocaleKeys
-                                                              .reservation_confirmed
-                                                              .tr()
-                                                          : LocaleKeys
-                                                              .reservation_updated
-                                                              .tr(),
-                                                    );
-                                                    onReservationCreated?.call(
-                                                      reservation,
-                                                    );
-                                                    appRouter.maybePop();
-                                                  });
+                                                    (String message) => context
+                                                        .showErrorSnackBar(
+                                                      message: message,
+                                                    ),
+                                                    (Reservation reservation) =>
+                                                        handleReservationCreated(
+                                                      context: context,
+                                                      reservation: reservation,
+                                                      appRouter: appRouter,
+                                                      onReservationCreated:
+                                                          onReservationCreated,
+                                                    ),
+                                                  );
                                                 })
                                           : null;
                                     },
@@ -1757,32 +1756,24 @@ class NewReservationView extends StatelessWidget {
                                           .read<NewReservationCubit>()
                                           .updateReservation(newReservation)
                                           .then(
-                                          (
-                                            Either<String, Reservation> value,
-                                          ) {
-                                            value.fold(
-                                                (String message) =>
-                                                    context.showErrorSnackBar(
-                                                      message: message,
-                                                    ), (
-                                              Reservation updatedReservation,
-                                            ) {
-                                              context.showSuccessSnackBar(
-                                                message: updatedReservation
-                                                        .status.isCompleted
-                                                    ? LocaleKeys
-                                                        .reservation_confirmed
-                                                        .tr()
-                                                    : LocaleKeys
-                                                        .reservation_updated
-                                                        .tr(),
-                                              );
-                                              onReservationCreated
-                                                  ?.call(updatedReservation);
-                                              appRouter.maybePop();
-                                            });
-                                          },
-                                        )
+                                            (
+                                              Either<String, Reservation> value,
+                                            ) =>
+                                                value.fold(
+                                              (String message) =>
+                                                  context.showErrorSnackBar(
+                                                message: message,
+                                              ),
+                                              (Reservation reservation) =>
+                                                  handleReservationCreated(
+                                                context: context,
+                                                reservation: reservation,
+                                                appRouter: appRouter,
+                                                onReservationCreated:
+                                                    onReservationCreated,
+                                              ),
+                                            ),
+                                          )
                                       : context
                                           .read<NewReservationCubit>()
                                           .createReservation(newReservation)
@@ -1791,25 +1782,19 @@ class NewReservationView extends StatelessWidget {
                                               Either<String, Reservation> value,
                                             ) =>
                                                 value.fold(
-                                                    (String message) => context
-                                                            .showErrorSnackBar(
-                                                          message: message,
-                                                        ),
-                                                    (Reservation reservation) {
-                                              context.showSuccessSnackBar(
-                                                message: reservation
-                                                        .status.isCompleted
-                                                    ? LocaleKeys
-                                                        .reservation_confirmed
-                                                        .tr()
-                                                    : LocaleKeys
-                                                        .reservation_updated
-                                                        .tr(),
-                                              );
-                                              onReservationCreated
-                                                  ?.call(reservation);
-                                              appRouter.maybePop();
-                                            }),
+                                              (String message) =>
+                                                  context.showErrorSnackBar(
+                                                message: message,
+                                              ),
+                                              (Reservation reservation) =>
+                                                  handleReservationCreated(
+                                                context: context,
+                                                reservation: reservation,
+                                                appRouter: appRouter,
+                                                onReservationCreated:
+                                                    onReservationCreated,
+                                              ),
+                                            ),
                                           );
                                 }
                               }

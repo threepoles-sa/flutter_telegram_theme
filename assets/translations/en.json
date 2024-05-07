@@ -754,5 +754,6 @@
   "no_contract_changes_until_now_description": "No changes have been made to the contract until now, you can add changes",
   "password_updated_successfully": "Password updated successfully",
   "create_new_subscription": "Create new subscription",
-  "subscription_created_successfully": "Subscription created successfully"
+  "subscription_created_successfully": "Subscription created successfully",
+  "reservation_created_successfully": "Reservation created successfully"
 }

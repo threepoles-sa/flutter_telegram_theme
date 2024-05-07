@@ -120,13 +120,13 @@ class ReservationDetailsView extends StatelessWidget {
                   BuildContext context,
                   ReservationDetailsState state,
                 ) =>
-                    reservation.status.isActive
+                    state.reservation.status.isActive
                         ? GestureDetector(
                             behavior: HitTestBehavior.opaque,
                             onTap: () => isFunctionActionAccessible()
                                 ? appRouter.push(
                                     NewReservationRoute(
-                                      initReservation: reservation,
+                                      initReservation: state.reservation,
                                       onReservationCreated:
                                           (Reservation reservation) {
                                         context

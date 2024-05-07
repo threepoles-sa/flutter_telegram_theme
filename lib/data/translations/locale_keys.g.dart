@@ -757,5 +757,6 @@ abstract class  LocaleKeys {
   static const password_updated_successfully = 'password_updated_successfully';
   static const create_new_subscription = 'create_new_subscription';
   static const subscription_created_successfully = 'subscription_created_successfully';
+  static const reservation_created_successfully = 'reservation_created_successfully';
 
 }
