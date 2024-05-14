@@ -160,24 +160,22 @@ class ServiceEditingView extends StatelessWidget {
                                   ),
 
                                   // Edit image icon
-                                  if ((service?.imgUrl.isBlank ?? true) ||
-                                      serviceImage != null)
-                                    Positioned(
-                                      bottom: 0,
-                                      right: 0,
-                                      child: Container(
-                                        padding: const EdgeInsets.all(4),
-                                        decoration: const BoxDecoration(
-                                          color: kPrimaryColor,
-                                          shape: BoxShape.circle,
-                                        ),
-                                        child: const Icon(
-                                          Icons.edit_outlined,
-                                          color: kBlackColor,
-                                          size: 18,
-                                        ),
+                                  Positioned(
+                                    bottom: 0,
+                                    right: 0,
+                                    child: Container(
+                                      padding: const EdgeInsets.all(4),
+                                      decoration: const BoxDecoration(
+                                        color: kPrimaryColor,
+                                        shape: BoxShape.circle,
+                                      ),
+                                      child: const Icon(
+                                        Icons.edit_outlined,
+                                        color: kBlackColor,
+                                        size: 18,
                                       ),
                                     ),
+                                  ),
                                 ],
                               ),
                             ),

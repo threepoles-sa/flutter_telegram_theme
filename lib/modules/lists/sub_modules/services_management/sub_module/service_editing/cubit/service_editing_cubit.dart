@@ -86,6 +86,8 @@ class ServiceEditingCubit extends Cubit<ServiceEditingState> {
       isActive: state.isActive,
     );
 
+    logger.i('Service image before update: ${service.imgUrl}');
+
     return _servicesRepository
         .updateService(
           serviceId: service.id,
@@ -108,9 +110,9 @@ class ServiceEditingCubit extends Cubit<ServiceEditingState> {
                 permanently: true,
               );
             }
-            logger.i('Updated service: $r');
 
             emit(state.copyWith(requestStatus: RequestStatus.success));
+            logger.i('Service image after update: ${r.imgUrl}');
             return Right<String, Service>(r);
           }),
         );
