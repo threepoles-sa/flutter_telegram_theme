@@ -5,6 +5,7 @@ import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
+import 'package:responsive_grid_list/responsive_grid_list.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/base/api_base.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
@@ -27,7 +28,6 @@ import 'package:salon_template/helper/custom_bottom_sheet.dart';
 import 'package:salon_template/helper/custom_snack_bar.dart';
 import 'package:salon_template/modules/reservation_details/cubit/reservation_details_cubit.dart';
 import 'package:salon_template/routes/app_router.dart';
-import 'package:salon_template/utilities/date_time_utils.dart';
 import 'package:salon_template/widgets/CustomListTile.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
 import 'package:salon_template/widgets/info_card.dart';
@@ -336,7 +336,13 @@ class ReservationDetailsView extends StatelessWidget {
                   InfoCard(
                     bodyPadding: EdgeInsets.zero,
                     title: Text(LocaleKeys.services.tr()),
-                    body: Column(
+                    body: ResponsiveGridList(
+                      listViewBuilderOptions: kStaticListViewOptionsRGL,
+                      minItemWidth: kMinItemWidthRGL,
+                      maxItemsPerRow: kMaxItemsPerRowRGL,
+                      verticalGridSpacing: kVerticalGridSpacingRGL + 10,
+                      verticalGridMargin: kVerticalGridMargin,
+                      horizontalGridMargin: 5,
                       children: <Widget>[
                         ...reservation.servicesPackage.map(
                           (ServicesPackage service) => getServiceCard(service),

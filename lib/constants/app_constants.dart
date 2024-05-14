@@ -487,6 +487,13 @@ final ListViewBuilderOptions kListViewBuilderOptionsRGL =
   physics: const BouncingScrollPhysics(),
   padding: const EdgeInsets.only(bottom: 50, top: 8),
 );
+
+final ListViewBuilderOptions kStaticListViewOptionsRGL = ListViewBuilderOptions(
+  padding: EdgeInsets.zero,
+  shrinkWrap: true,
+  physics: const NeverScrollableScrollPhysics(),
+);
+
 final SliverChildBuilderDelegateOptions kSliverChildBuilderDelegateOptionsRGL =
     SliverChildBuilderDelegateOptions();
 
