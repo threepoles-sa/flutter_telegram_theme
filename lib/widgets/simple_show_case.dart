@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:showcaseview/showcaseview.dart';
+import 'package:salon_template/constants/app_constants.dart';
 
 class SimpleShowCase extends StatelessWidget {
   @override
@@ -16,10 +16,12 @@ class SimpleShowCase extends StatelessWidget {
   }) : super(key: key);
 
   @override
-  Widget build(BuildContext context) => Showcase(
-        key: key,
-        title: title,
-        description: description,
-        child: child,
-      );
+  Widget build(BuildContext context) =>
+      kEmptyWidget;
+      // Showcase(
+      //   key: key,
+      //   title: title,
+      //   description: description,
+      //   child: child,
+      // );
 }

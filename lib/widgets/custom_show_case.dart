@@ -4,7 +4,7 @@
 library;
 
 import 'package:flutter/material.dart';
-import 'package:showcaseview/showcaseview.dart';
+import 'package:salon_template/constants/app_constants.dart';
 
 class CustomShowCase extends StatelessWidget {
   @override
@@ -39,11 +39,13 @@ class CustomShowCase extends StatelessWidget {
   }) : super(key: key);
 
   @override
-  Widget build(BuildContext context) => Showcase.withWidget(
-        key: key,
-        height: height,
-        width: width,
-        container: showCaseWidget,
-        child: child,
-      );
+  Widget build(BuildContext context) =>
+      kEmptyWidget;
+      // Showcase.withWidget(
+      //   key: key,
+      //   height: height,
+      //   width: width,
+      //   container: showCaseWidget,
+      //   child: child,
+      // );
 }

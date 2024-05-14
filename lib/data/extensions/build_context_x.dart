@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:salon_template/data/extensions/text_direction_x.dart';
 import 'package:salon_template/helper/custom_snack_bar.dart';
 import 'package:salon_template/helper/snack_bar/app_snack_bar.dart';
-import 'package:showcaseview/showcaseview.dart';
 
 extension BuildContextX on BuildContext {
   ThemeData get appTheme => Theme.of(this);
@@ -23,21 +22,21 @@ extension BuildContextX on BuildContext {
   /// Returns the [StackRouter] of the current context.
   StackRouter get appRouter => AutoRouter.of(this);
 
-  /// Start [ShowCaseWidget] with [ShowCaseWidget.of(context).startShowCase] method, the parameter is a list of [GlobalKey]s, of the widgets you want to showcase.
-  void startShowCase(List<GlobalKey> widgetKeys) =>
-      ShowCaseWidget.of(this).startShowCase(widgetKeys);
-
-  /// Get [ShowCaseWidgetState] of the current context.
-  ShowCaseWidgetState? getShowCaseState() => ShowCaseWidget.of(this);
-
-  /// Show next [ShowCaseWidget] with [ShowCaseWidget.of(context).next] method.
-  void nextShowCase() => ShowCaseWidget.of(this).next();
-
-  /// Show previous [ShowCaseWidget] with [ShowCaseWidget.of(context).previous] method.
-  void previousShowCase() => ShowCaseWidget.of(this).previous();
-
-  /// Dismiss all current [ShowCaseWidget]s with [ShowCaseWidget.of(context).dismiss] method.
-  void dismissAllShowCase() => ShowCaseWidget.of(this).dismiss();
+  // /// Start [ShowCaseWidget] with [ShowCaseWidget.of(context).startShowCase] method, the parameter is a list of [GlobalKey]s, of the widgets you want to showcase.
+  // void startShowCase(List<GlobalKey> widgetKeys) =>
+  //     ShowCaseWidget.of(this).startShowCase(widgetKeys);
+  //
+  // /// Get [ShowCaseWidgetState] of the current context.
+  // ShowCaseWidgetState? getShowCaseState() => ShowCaseWidget.of(this);
+  //
+  // /// Show next [ShowCaseWidget] with [ShowCaseWidget.of(context).next] method.
+  // void nextShowCase() => ShowCaseWidget.of(this).next();
+  //
+  // /// Show previous [ShowCaseWidget] with [ShowCaseWidget.of(context).previous] method.
+  // void previousShowCase() => ShowCaseWidget.of(this).previous();
+  //
+  // /// Dismiss all current [ShowCaseWidget]s with [ShowCaseWidget.of(context).dismiss] method.
+  // void dismissAllShowCase() => ShowCaseWidget.of(this).dismiss();
 
   /// Returns [bool] if the current theme app is in dark mode.
   bool get isDarkMode => Theme.of(this).brightness == Brightness.dark;
