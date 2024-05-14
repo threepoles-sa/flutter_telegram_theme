@@ -20,6 +20,7 @@ import 'package:salon_template/data/extensions/file_picker_x.dart';
 import 'package:salon_template/data/extensions/form_validator.dart';
 import 'package:salon_template/data/extensions/list_extension.dart';
 import 'package:salon_template/data/extensions/services_list_x.dart';
+import 'package:salon_template/data/extensions/string_extension.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/models/app_settings_enumerate.dart';
 import 'package:salon_template/data/models/salon.dart';
@@ -30,6 +31,7 @@ import 'package:salon_template/data/repositories/services_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
 import 'package:salon_template/helper/custom_snack_bar.dart';
+import 'package:salon_template/helper/device_helper.dart';
 import 'package:salon_template/helper/numerical_range_formatter.dart';
 import 'package:salon_template/helper/price_input_formatter.dart';
 import 'package:salon_template/modules/lists/sub_modules/services_management/sub_module/services_package_editing/cubit/services_package_editing_cubit.dart';
@@ -243,37 +245,39 @@ class ServicesPackageEditingView extends StatelessWidget {
                               ServicesPackageEditingState state,
                             ) =>
                                 GestureDetector(
-                              onTap: () async {
-                                // final ImagePicker picker = ImagePicker();
-                                //
-                                // final XFile? pickedFile = await picker.pickImage(
-                                //   source: ImageSource.gallery,
-                                // );
+                              onTap: () async => DeviceHelper.pickImage().then(
+                                (Either<String, FilePickerResult?> value) =>
+                                    value.fold(
+                                  (String l) => CustomSnackBar.error(
+                                    context,
+                                    message: l,
+                                  ),
+                                  (FilePickerResult? result) async {
+                                    final PlatformFile? pickedFile =
+                                        result?.files.first;
 
-                                // Pick a single file
-                                FilePickerResult? result = await FilePicker
-                                    .platform
-                                    .pickFiles(type: FileType.image);
-
-                                final PlatformFile? pickedFile =
-                                    result?.files.first;
-
-                                if (pickedFile != null) {
-                                  serviceImage = pickedFile;
-                                  final MultipartFile image =
-                                      await pickedFile.createMultipartFile();
-                                  context
-                                      .read<ServicesPackageEditingCubit>()
-                                      .setImage(image);
-                                }
-                              },
+                                    if (pickedFile != null) {
+                                      serviceImage = pickedFile;
+                                      final MultipartFile image =
+                                          await pickedFile
+                                              .createMultipartFile();
+                                      if (context.mounted) {
+                                        context
+                                            .read<ServicesPackageEditingCubit>()
+                                            .setImage(image);
+                                      }
+                                    }
+                                  },
+                                ),
+                              ),
                               child: Stack(
                                 children: <Widget>[
                                   CircleAvatar(
                                     radius: 40,
                                     backgroundColor: kWhiteColor200,
                                     backgroundImage: serviceImage == null
-                                        ? servicesPackage?.imgUrl != null
+                                        ? servicesPackage?.imgUrl?.isNotBlank ??
+                                                false
                                             ? CachedNetworkImageProvider(
                                                 servicesPackage?.imgUrl ?? '',
                                               )
@@ -285,7 +289,8 @@ class ServicesPackageEditingView extends StatelessWidget {
                                             : Image.file(
                                                 File(serviceImage!.path!),
                                               ).image,
-                                    child: servicesPackage?.imgUrl == null &&
+                                    child: (servicesPackage?.imgUrl.isBlank ??
+                                                true) &&
                                             serviceImage == null
                                         ? const Icon(
                                             Icons.add_photo_alternate_outlined,
@@ -295,7 +300,8 @@ class ServicesPackageEditingView extends StatelessWidget {
                                   ),
 
                                   // Edit image icon
-                                  if (servicesPackage?.imgUrl != null ||
+                                  if ((servicesPackage?.imgUrl.isBlank ??
+                                          true) ||
                                       serviceImage != null)
                                     Positioned(
                                       bottom: 0,

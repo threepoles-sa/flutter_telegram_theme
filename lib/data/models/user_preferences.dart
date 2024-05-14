@@ -2,7 +2,7 @@ import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/models/app_settings_enumerate.dart';
 
 class UserPreferences {
-  final String language;
+  final String? language;
   final String dateFormat;
   final String timeFormat;
   final double extraFontSize;
@@ -20,7 +20,7 @@ class UserPreferences {
   final Map<String, int> servicePackageCounter;
 
   const UserPreferences({
-    this.language = 'ar',
+    this.language,
     this.dateFormat = kDefaultDateTimeFormat,
     this.timeFormat = kDefaultTimeFormat,
     this.extraFontSize = 0,

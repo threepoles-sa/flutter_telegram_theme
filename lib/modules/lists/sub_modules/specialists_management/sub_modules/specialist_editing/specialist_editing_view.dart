@@ -23,9 +23,9 @@ import 'package:salon_template/data/models/user.dart';
 import 'package:salon_template/data/repositories/error_handler/api_exceptions.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
-import 'package:salon_template/global.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
 import 'package:salon_template/helper/custom_snack_bar.dart';
+import 'package:salon_template/helper/device_helper.dart';
 import 'package:salon_template/modules/lists/sub_modules/specialists_management/sub_modules/specialist_editing/cubit/specialist_editing_cubit.dart';
 import 'package:salon_template/routes/app_router.dart';
 import 'package:salon_template/widgets/borderless_test_field/borderless_text_field.dart';
@@ -162,30 +162,27 @@ class SpecialistEditingView extends StatelessWidget {
                               SpecialistEditingState state,
                             ) =>
                                 GestureDetector(
-                              onTap: () async {
-                                try {
-                                  // Pick a single file
-                                  FilePickerResult? result =
-                                      await FilePicker.platform.pickFiles(
-                                    type: FileType.image,
-                                  );
-                                  final PlatformFile? pickedFile =
-                                      result?.files.first;
+                              onTap: () async => DeviceHelper.pickImage().then(
+                                (Either<String, FilePickerResult?> value) {
+                                  value.fold(
+                                    (String l) => CustomSnackBar.error(
+                                      context,
+                                      message: l,
+                                    ),
+                                    (FilePickerResult? result) {
+                                      final PlatformFile? pickedFile =
+                                          result?.files.first;
 
-                                  if (pickedFile != null) {
-                                    pickedImage = pickedFile;
-                                    context
-                                        .read<SpecialistEditingCubit>()
-                                        .imageChanged(pickedFile);
-                                  }
-                                } catch (e) {
-                                  logger.e(e);
-                                  CustomSnackBar.error(
-                                    context,
-                                    message: LocaleKeys.error_happend.tr(),
+                                      if (pickedFile != null) {
+                                        pickedImage = pickedFile;
+                                        context
+                                            .read<SpecialistEditingCubit>()
+                                            .imageChanged(pickedFile);
+                                      }
+                                    },
                                   );
-                                }
-                              },
+                                },
+                              ),
                               child: Stack(
                                 children: <Widget>[
                                   // 1.1- Image

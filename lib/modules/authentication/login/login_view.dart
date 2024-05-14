@@ -311,7 +311,9 @@ class _LoginViewState extends State<LoginView> {
                               },
                             );
                           } else {
-                            context.read<LoginCubit>().endLoginProcess();
+                            if(context.mounted) {
+                              context.read<LoginCubit>().endLoginProcess();
+                            }
                           }
                         }
                       }

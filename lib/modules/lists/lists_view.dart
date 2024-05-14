@@ -99,8 +99,8 @@ class ListsView extends StatelessWidget {
       fontWeight: FontWeight.w400,
     );
     final AppServices appServices = GetIt.I.get<AppServices>();
-    final User user = appServices.user!;
-    final Salon salon = appServices.salon!;
+    final User user = appServices.user ?? kNullUser;
+    final Salon salon = appServices.salon ?? kNullSalon;
     final bool isUserSpecialist = user.role.isSpecialist;
     final bool isUserAdmin = user.role.isAdmin;
     final StackRouter appRouter = context.appRouter;
@@ -239,54 +239,58 @@ class ListsView extends StatelessWidget {
                   Padding(
                     padding: const EdgeInsets.all(16),
                     child: StatefulBuilder(
-                      builder: (BuildContext context, setState) {
-                        return IndicatorButton(
-                          isLoading: isLoading,
-                          text: LocaleKeys.create_new_subscription.tr(),
-                          onLoadingText: LocaleKeys.confirming.tr(),
-                          onPressed: () async {
-                            // Send request to create new subscription record
-                            final SubscriptionRepository
-                                subscriptionRepository = SubscriptionRepository(
-                              apiBaseHelper: GetIt.I<ApiBaseHelper>(),
-                              salonId: salon.id,
-                              userId: user.id,
-                            );
+                      builder: (BuildContext context, setState) =>
+                          IndicatorButton(
+                        isLoading: isLoading,
+                        text: LocaleKeys.create_new_subscription.tr(),
+                        onLoadingText: LocaleKeys.confirming.tr(),
+                        onPressed: () async {
+                          // Send request to create new subscription record
+                          final SubscriptionRepository subscriptionRepository =
+                              SubscriptionRepository(
+                            apiBaseHelper: GetIt.I<ApiBaseHelper>(),
+                            salonId: salon.id,
+                            userId: user.id,
+                          );
 
-                            setState(() => isLoading = true);
+                          setState(() => isLoading = true);
 
-                            await subscriptionRepository
-                                .createSubscription(
-                                  SubscriptionRecord(
-                                    id: '1',
-                                    startDate: DateTime.now(),
-                                    endDate: DateTime.now().add(
-                                      const Duration(days: 7),
-                                    ),
-                                    isActive: true,
-                                    subscriptionType: 'basic',
-                                    duration: 7,
+                          await subscriptionRepository
+                              .createSubscription(
+                                SubscriptionRecord(
+                                  id: '1',
+                                  startDate: DateTime.now(),
+                                  endDate: DateTime.now().add(
+                                    const Duration(days: 7),
                                   ),
-                                )
-                                .then(
-                                  (value) => value.fold(
-                                    (ApiException error) {
-                                      CustomSnackBar.error(context,
-                                          message: error.message);
-                                    },
-                                    (SubscriptionRecord subscriptionRecord) {
-                                      CustomSnackBar.successful(context,
-                                          message: LocaleKeys
-                                              .subscription_created_successfully
-                                              .tr());
-                                    },
-                                  ),
-                                )
-                                .whenComplete(
-                                    () => setState(() => isLoading = false));
-                          },
-                        );
-                      },
+                                  isActive: true,
+                                  subscriptionType: 'basic',
+                                  duration: 7,
+                                ),
+                              )
+                              .then(
+                                (value) => value.fold(
+                                  (ApiException error) {
+                                    CustomSnackBar.error(
+                                      context,
+                                      message: error.message,
+                                    );
+                                  },
+                                  (SubscriptionRecord subscriptionRecord) {
+                                    CustomSnackBar.successful(
+                                      context,
+                                      message: LocaleKeys
+                                          .subscription_created_successfully
+                                          .tr(),
+                                    );
+                                  },
+                                ),
+                              )
+                              .whenComplete(
+                                () => setState(() => isLoading = false),
+                              );
+                        },
+                      ),
                     ),
                   ),
 

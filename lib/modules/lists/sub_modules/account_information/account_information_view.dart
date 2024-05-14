@@ -22,6 +22,7 @@ import 'package:salon_template/data/extensions/string_extension.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/models/app_settings_enumerate.dart';
 import 'package:salon_template/data/models/place_geometry.dart';
+import 'package:salon_template/data/models/request_status.dart';
 import 'package:salon_template/data/models/salon.dart';
 import 'package:salon_template/data/models/user.dart';
 import 'package:salon_template/data/repositories/error_handler/api_exceptions.dart';
@@ -31,6 +32,7 @@ import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/global.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
 import 'package:salon_template/helper/custom_snack_bar.dart';
+import 'package:salon_template/helper/device_helper.dart';
 import 'package:salon_template/modules/authentication/otp/otp_view.dart';
 import 'package:salon_template/modules/lists/sub_modules/account_information/cubit/account_information_cubit.dart';
 import 'package:salon_template/routes/app_router.dart';
@@ -160,30 +162,27 @@ class AccountInformationView extends StatelessWidget {
                                   AccountInformationState state,
                                 ) =>
                                     GestureDetector(
-                                  onTap: () async {
-                                    try {
-                                      // Pick a single file
-                                      FilePickerResult? result =
-                                          await FilePicker.platform.pickFiles(
-                                        type: FileType.image,
-                                      );
-                                      final PlatformFile? pickedFile =
-                                          result?.files.first;
-
-                                      if (pickedFile != null) {
-                                        pickedImage = pickedFile;
-                                        context
-                                            .read<AccountInformationCubit>()
-                                            .imageChanged(pickedFile);
-                                      }
-                                    } catch (e) {
-                                      logger.e(e);
-                                      CustomSnackBar.error(
+                                  onTap: () async =>
+                                      DeviceHelper.pickImage().then(
+                                    (Either<String, FilePickerResult?> value) =>
+                                        value.fold(
+                                      (String error) => CustomSnackBar.error(
                                         context,
-                                        message: LocaleKeys.error_happend.tr(),
-                                      );
-                                    }
-                                  },
+                                        message: error,
+                                      ),
+                                      (FilePickerResult? result) {
+                                        final PlatformFile? pickedFile =
+                                            result?.files.first;
+
+                                        if (pickedFile != null) {
+                                          pickedImage = pickedFile;
+                                          context
+                                              .read<AccountInformationCubit>()
+                                              .imageChanged(pickedFile);
+                                        }
+                                      },
+                                    ),
+                                  ),
                                   child: Stack(
                                     children: <Widget>[
                                       // 1.1- Image
@@ -762,19 +761,30 @@ class AccountInformationView extends StatelessWidget {
                                             state.salon?.commercialRegisterUrl
                                                 ?.getFileNameFromUrl;
                                     return GestureDetector(
-                                      onTap: () async {
-                                        try {
-                                          // Pick a single file
-                                          FilePickerResult? result =
-                                              await FilePicker.platform
-                                                  .pickFiles(
-                                            type: FileType.custom,
-                                            allowedExtensions: <String>[
-                                              'pdf',
-                                              'jpg',
-                                              'png',
-                                            ],
-                                          );
+                                      onTap: () async => DeviceHelper.pickFile(
+                                        type: FileType.custom,
+                                        allowedExtensions: <String>[
+                                          'pdf',
+                                          'jpg',
+                                          'png',
+                                        ],
+                                      ).then(
+                                        (
+                                          Either<String, FilePickerResult?>
+                                              value,
+                                        ) =>
+                                            value.fold(
+                                                (String error) =>
+                                                    CustomSnackBar.error(
+                                                      context,
+                                                      message: error,
+                                                    ),
+                                                (FilePickerResult? result) {
+                                          // Get the picked file
+                                          // (Image or PDF
+                                          // from local storage or from URL
+                                          // or from camera or from gallery
+                                          // or from web or from network)
                                           final PlatformFile? pickedFile =
                                               result?.files.first;
 
@@ -793,15 +803,8 @@ class AccountInformationView extends StatelessWidget {
                                                   pickedFile.name,
                                                 );
                                           }
-                                        } catch (e) {
-                                          logger.e(e);
-                                          CustomSnackBar.error(
-                                            context,
-                                            message:
-                                                LocaleKeys.error_happend.tr(),
-                                          );
-                                        }
-                                      },
+                                        }),
+                                      ),
                                       child: BorderlessTextField(
                                         enabled: false,
                                         controller: TextEditingController(
@@ -1288,8 +1291,10 @@ class AccountInformationView extends StatelessWidget {
                                                                             ),
                                                                       ),
                                                                     )
-                                                                        .then((Object?
-                                                                            value) async {
+                                                                        .then((
+                                                                      Object?
+                                                                          value,
+                                                                    ) async {
                                                                       if (error !=
                                                                           null) {
                                                                         CustomSnackBar
@@ -1563,69 +1568,27 @@ class AccountInformationView extends StatelessWidget {
                       builder: (
                         BuildContext context,
                         AccountInformationState state,
-                      ) =>
-                          Padding(
-                        padding: itemPadding,
-                        child: Center(
-                          child: IndicatorButton(
-                            text: LocaleKeys.save_changes.tr(),
-                            isLoading: state.requestStatus.isLoading,
-                            isEnabled: state.requestStatus.isReady,
-                            onLoadingText: LocaleKeys.saving_changes.tr(),
-                            onPressed: () async {
-                              if (isFunctionNotAccessible()) {
-                                return;
-                              }
-                              if (formKey.currentState!.validate()) {
-                                final String phoneNumber =
-                                    '+966${phoneController.text}';
-                                if (isUserSpecialist) {
-                                  // Update user data
-                                  await context
-                                      .read<AccountInformationCubit>()
-                                      .updateUser(
-                                        name: nameController.text,
-                                        phoneNumber: phoneNumber,
-                                        email: emailController.text,
-                                        password: null,
-                                        image: pickedImage,
-                                      );
-                                } else {
-                                  // Update salon data & Owner data
-                                  await Future.wait(<Future<void>>[
-                                    context
-                                        .read<AccountInformationCubit>()
-                                        .updateSalonInformation(
-                                          placeGeometry: state.placeGeometry ==
-                                                  salon.placeGeometry
-                                              ? null
-                                              : state.placeGeometry,
-                                          salonName: nameController.text,
-                                          phoneNumber: phoneNumber,
-                                          email: emailController.text,
-                                          salonLogo: pickedImage,
-                                          commercialRegister:
-                                              commercialRegister,
-                                        )
-                                        .then(
-                                          (
-                                            Either<String, Salon> value,
-                                          ) =>
-                                              value.fold(
-                                            (String l) => CustomSnackBar.error(
-                                              context,
-                                              message: l,
-                                            ),
-                                            (Salon r) =>
-                                                CustomSnackBar.successful(
-                                              context,
-                                              message: LocaleKeys
-                                                  .updated_successfully
-                                                  .tr(),
-                                            ),
-                                          ),
-                                        ),
-                                    context
+                      ) {
+                        final RequestStatus requestStatus = state.requestStatus;
+                        return Padding(
+                          padding: itemPadding,
+                          child: Center(
+                            child: IndicatorButton(
+                              text: LocaleKeys.save_changes.tr(),
+                              isLoading: requestStatus.isLoading,
+                              isEnabled: requestStatus.isReady ||
+                                  requestStatus.isLoading,
+                              onLoadingText: LocaleKeys.saving_changes.tr(),
+                              onPressed: () async {
+                                if (isFunctionNotAccessible()) {
+                                  return;
+                                }
+                                if (formKey.currentState!.validate()) {
+                                  final String phoneNumber =
+                                      '+966${phoneController.text}';
+                                  if (isUserSpecialist) {
+                                    // Update user data
+                                    await context
                                         .read<AccountInformationCubit>()
                                         .updateUser(
                                           name: nameController.text,
@@ -1633,14 +1596,75 @@ class AccountInformationView extends StatelessWidget {
                                           email: emailController.text,
                                           password: null,
                                           image: pickedImage,
-                                        ),
-                                  ]);
+                                        );
+                                  } else {
+                                    // Update salon data & Owner data
+                                    await Future.wait(<Future<void>>[
+                                      context
+                                          .read<AccountInformationCubit>()
+                                          .updateSalonInformation(
+                                            placeGeometry:
+                                                state.placeGeometry ==
+                                                        salon.placeGeometry
+                                                    ? null
+                                                    : state.placeGeometry,
+                                            salonName: nameController.text,
+                                            phoneNumber:
+                                                state.user.phoneNumber !=
+                                                        phoneNumber
+                                                    ? phoneNumber
+                                                    : null,
+                                            email: state.user.email !=
+                                                    emailController.text
+                                                ? emailController.text
+                                                : null,
+                                            salonLogo: pickedImage,
+                                            commercialRegister:
+                                                commercialRegister,
+                                          )
+                                          .then(
+                                            (
+                                              Either<String, Salon> value,
+                                            ) =>
+                                                value.fold(
+                                              (String l) =>
+                                                  CustomSnackBar.error(
+                                                context,
+                                                message: l,
+                                              ),
+                                              (Salon r) =>
+                                                  CustomSnackBar.successful(
+                                                context,
+                                                message: LocaleKeys
+                                                    .updated_successfully
+                                                    .tr(),
+                                              ),
+                                            ),
+                                          ),
+                                      context
+                                          .read<AccountInformationCubit>()
+                                          .updateUser(
+                                            name: nameController.text,
+                                            phoneNumber:
+                                                state.user.phoneNumber !=
+                                                        phoneNumber
+                                                    ? phoneNumber
+                                                    : null,
+                                            email: state.user.email !=
+                                                    emailController.text
+                                                ? emailController.text
+                                                : null,
+                                            password: null,
+                                            image: pickedImage,
+                                          ),
+                                    ]);
+                                  }
                                 }
-                              }
-                            },
+                              },
+                            ),
                           ),
-                        ),
-                      ),
+                        );
+                      },
                     ),
                   ],
                 ),

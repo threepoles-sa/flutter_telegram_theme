@@ -178,7 +178,7 @@ class AppSettingsCubit extends Cubit<AppSettingsState> {
           context.languageCode != state.userPreferences.language) {
         await LanguageHelper.updateLanguage(
           context: context,
-          languageCode: state.userPreferences.language,
+          languageCode: state.userPreferences.language ?? context.languageCode,
           updateWithCache: false,
         );
       }

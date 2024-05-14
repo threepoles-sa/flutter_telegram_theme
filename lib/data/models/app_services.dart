@@ -1,11 +1,11 @@
 import 'package:dartz/dartz.dart';
-import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 import 'package:salon_template/data/base/api_base.dart';
 import 'package:salon_template/data/base/cache_base.dart';
 import 'package:salon_template/data/cache/app_settings_cache.dart';
 import 'package:salon_template/data/cache/auth_cache.dart';
+import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/models/app_settings.dart';
 import 'package:salon_template/data/models/app_settings_enumerate.dart';
 import 'package:salon_template/data/models/auth_settings.dart';
@@ -155,10 +155,12 @@ class AppServicesImplementation extends AppServices {
     appSettings = appSettingsCache.getAppSettings(userId: user.id);
 
     // Update language if the current language is different from the user language
-    if (userPreferences.language != context.locale.languageCode) {
+    logger.i('userPreferences.language: ${userPreferences.language}\n'
+        'context.languageCode: ${context.languageCode}');
+    if (userPreferences.language != context.languageCode) {
       await LanguageHelper.updateLanguage(
         context: context,
-        languageCode: userPreferences.language,
+        languageCode: userPreferences.language ?? context.languageCode,
         updateWithCache: false,
       );
     }

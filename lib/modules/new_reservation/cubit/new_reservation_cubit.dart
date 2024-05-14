@@ -120,35 +120,37 @@ class NewReservationCubit extends Cubit<NewReservationState> {
     logger.i(
         'Reservation: ${reservationId != null && fetchedReservation != null}');
 
-    emit(
-      reservationId != null && fetchedReservation != null
-          ? state.copyWith(
-              moduleStatus: RequestStatus.ready,
-              availableServices: services,
-              availableServicesPackages: servicesPackages,
-              availableUsers: specialists,
-              reservation: fetchedReservation,
-              selectedTime: fetchedReservation?.startTime,
-              selectedSpecialistId: fetchedReservation?.specialistId,
-              selectedServices: services.getServicesByOrderItems(
-                fetchedReservation?.orderItems ?? <ReferenceableOrderItem>[],
+    if (!isClosed) {
+      emit(
+        reservationId != null && fetchedReservation != null
+            ? state.copyWith(
+                moduleStatus: RequestStatus.ready,
+                availableServices: services,
+                availableServicesPackages: servicesPackages,
+                availableUsers: specialists,
+                reservation: fetchedReservation,
+                selectedTime: fetchedReservation?.startTime,
+                selectedSpecialistId: fetchedReservation?.specialistId,
+                selectedServices: services.getServicesByOrderItems(
+                  fetchedReservation?.orderItems ?? <ReferenceableOrderItem>[],
+                ),
+                selectedServicesPackages:
+                    servicesPackages.getServicesPackagesByOrderItems(
+                  fetchedReservation?.orderItems ?? <ReferenceableOrderItem>[],
+                ),
+                client: fetchedReservation?.client,
+                isClintDataEnabled: fetchedReservation?.client != null,
+                isDone: fetchedReservation?.startTime.isPast,
+              )
+            : state.copyWith(
+                moduleStatus: RequestStatus.ready,
+                availableServices: services,
+                availableServicesPackages: servicesPackages,
+                availableUsers: specialists,
+                selectedSpecialistId: currentSpecialistId,
               ),
-              selectedServicesPackages:
-                  servicesPackages.getServicesPackagesByOrderItems(
-                fetchedReservation?.orderItems ?? <ReferenceableOrderItem>[],
-              ),
-              client: fetchedReservation?.client,
-              isClintDataEnabled: fetchedReservation?.client != null,
-              isDone: fetchedReservation?.startTime.isPast,
-            )
-          : state.copyWith(
-              moduleStatus: RequestStatus.ready,
-              availableServices: services,
-              availableServicesPackages: servicesPackages,
-              availableUsers: specialists,
-              selectedSpecialistId: currentSpecialistId,
-            ),
-    );
+      );
+    }
     return Right<String, Reservation?>(fetchedReservation);
   }
 

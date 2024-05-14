@@ -140,7 +140,7 @@ class ServicesPackage extends AbstractService with EquatableMixin {
         (attributes['services'] as List<dynamic>)
             .map((x) => Service.fromResponse(x)),
       ),
-      imgUrl: attributes['image'] ?? '',
+      imgUrl: attributes['image'],
     );
   }
 

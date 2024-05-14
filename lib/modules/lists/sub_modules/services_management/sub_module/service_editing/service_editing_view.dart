@@ -22,6 +22,8 @@ import 'package:salon_template/data/models/app_settings_enumerate.dart';
 import 'package:salon_template/data/models/service.dart';
 import 'package:salon_template/data/repositories/services_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
+import 'package:salon_template/helper/custom_snack_bar.dart';
+import 'package:salon_template/helper/device_helper.dart';
 import 'package:salon_template/helper/price_input_formatter.dart';
 import 'package:salon_template/modules/lists/sub_modules/services_management/sub_module/service_editing/cubit/service_editing_cubit.dart';
 import 'package:salon_template/widgets/borderless_test_field/borderless_text_field.dart';
@@ -105,33 +107,40 @@ class ServiceEditingView extends StatelessWidget {
                               ServiceEditingState state,
                             ) =>
                                 GestureDetector(
-                              onTap: () async {
-                                // Pick a single file
-                                FilePickerResult? result = await FilePicker
-                                    .platform
-                                    .pickFiles(type: FileType.image);
+                              onTap: () async => DeviceHelper.pickImage().then(
+                                (Either<String, FilePickerResult?> value) =>
+                                    value.fold(
+                                  (String l) => CustomSnackBar.error(
+                                    context,
+                                    message: l,
+                                  ),
+                                  (FilePickerResult? result) async {
+                                    final PlatformFile? pickedFile =
+                                        result?.files.first;
 
-                                final PlatformFile? pickedFile =
-                                    result?.files.first;
-
-                                if (pickedFile != null) {
-                                  serviceImage = pickedFile;
-                                  final MultipartFile image =
-                                      await pickedFile.createMultipartFile();
-                                  context
-                                      .read<ServiceEditingCubit>()
-                                      .setImage(image);
-                                }
-                              },
+                                    if (pickedFile != null) {
+                                      serviceImage = pickedFile;
+                                      final MultipartFile image =
+                                          await pickedFile
+                                              .createMultipartFile();
+                                      if (context.mounted) {
+                                        context
+                                            .read<ServiceEditingCubit>()
+                                            .setImage(image);
+                                      }
+                                    }
+                                  },
+                                ),
+                              ),
                               child: Stack(
                                 children: <Widget>[
                                   CircleAvatar(
                                     radius: 40,
                                     backgroundColor: kWhiteColor200,
                                     backgroundImage: serviceImage == null
-                                        ? service?.imgUrl != null
+                                        ? service?.imgUrl.isNotBlank ?? false
                                             ? CachedNetworkImageProvider(
-                                                service!.imgUrl!,
+                                                service?.imgUrl ?? '',
                                               )
                                             : null
                                         : kIsWeb
@@ -141,7 +150,7 @@ class ServiceEditingView extends StatelessWidget {
                                             : Image.file(
                                                 File(serviceImage!.path!),
                                               ).image,
-                                    child: service?.imgUrl == null &&
+                                    child: (service?.imgUrl.isBlank ?? true) &&
                                             serviceImage == null
                                         ? const Icon(
                                             Icons.add_photo_alternate_outlined,
@@ -151,7 +160,7 @@ class ServiceEditingView extends StatelessWidget {
                                   ),
 
                                   // Edit image icon
-                                  if (service?.imgUrl != null ||
+                                  if ((service?.imgUrl.isBlank ?? true) ||
                                       serviceImage != null)
                                     Positioned(
                                       bottom: 0,
