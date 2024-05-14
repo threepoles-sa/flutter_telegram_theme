@@ -46,17 +46,21 @@ class SpecialistsManagementCubit extends Cubit<SpecialistsManagementState> {
 
       return _userRepository.getUsers(withoutAdmin: true).then(
             (Either<ApiException, List<User>> value) => value.fold(
-              (ApiException failure) => emit(
-                state.copyWith(
-                  moduleStatus: RequestStatus.failure,
-                ),
-              ),
-              (List<User> specialists) => emit(
-                state.copyWith(
-                  moduleStatus: RequestStatus.success,
-                  specialists: specialists,
-                ),
-              ),
+              (ApiException failure) => isClosed
+                  ? null
+                  : emit(
+                      state.copyWith(
+                        moduleStatus: RequestStatus.failure,
+                      ),
+                    ),
+              (List<User> specialists) => isClosed
+                  ? null
+                  : emit(
+                      state.copyWith(
+                        moduleStatus: RequestStatus.success,
+                        specialists: specialists,
+                      ),
+                    ),
             ),
           );
     }

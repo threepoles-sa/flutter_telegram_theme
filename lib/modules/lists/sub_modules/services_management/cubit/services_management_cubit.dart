@@ -69,13 +69,15 @@ class ServicesManagementCubit extends Cubit<ServicesManagementState> {
               ),
         ]);
 
-        emit(
-          state.copyWith(
-            moduleStatus: RequestStatus.success,
-            selectedServices: services,
-            selectedServicePackages: servicesPackages,
-          ),
-        );
+        if (!isClosed) {
+          emit(
+            state.copyWith(
+              moduleStatus: RequestStatus.success,
+              selectedServices: services,
+              selectedServicePackages: servicesPackages,
+            ),
+          );
+        }
       } catch (e) {
         logger.e('Error getting services: $e');
         emit(state.copyWith(moduleStatus: RequestStatus.failure));

@@ -73,19 +73,21 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
         final List<Reservation> reservations = _appSettingsCache
             .getReservationList()
             .filterReservation(filterData ?? state.filterData);
-        emit(
-          state.copyWith(
-            reservations: QueryList<Reservation>(data: reservations),
-            dailyReservations: reservations.groupIntoDays(
-              state.filterData.sortBy ?? SortBy.oldest,
+        if (!isClosed) {
+          emit(
+            state.copyWith(
+              reservations: QueryList<Reservation>(data: reservations),
+              dailyReservations: reservations.groupIntoDays(
+                state.filterData.sortBy ?? SortBy.oldest,
+              ),
+              allServicesPackages: servicesPackages,
+              allServices: services,
+              specialists: specialists,
+              requestStatus: RequestStatus.success,
+              filterData: filterData ?? state.filterData,
             ),
-            allServicesPackages: servicesPackages,
-            allServices: services,
-            specialists: specialists,
-            requestStatus: RequestStatus.success,
-            filterData: filterData ?? state.filterData,
-          ),
-        );
+          );
+        }
 
         return true;
       } else {
@@ -108,14 +110,16 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
               (Either<ApiException, QueryList<Reservation>> value) =>
                   value.fold(
                 (ApiException error) {
-                  emit(
-                    state.copyWith(
-                      allServicesPackages: servicesPackages,
-                      allServices: services,
-                      specialists: specialists,
-                      requestStatus: RequestStatus.failure,
-                    ),
-                  );
+                  if (!isClosed) {
+                    emit(
+                      state.copyWith(
+                        allServicesPackages: servicesPackages,
+                        allServices: services,
+                        specialists: specialists,
+                        requestStatus: RequestStatus.failure,
+                      ),
+                    );
+                  }
                   return false;
                 },
                 (QueryList<Reservation> value) {
@@ -141,17 +145,19 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
                             state.filterData.sortBy ?? SortBy.oldest,
                           );
 
-                  emit(
-                    state.copyWith(
-                      reservations: newQueryList,
-                      dailyReservations: newDailyReservations,
-                      allServicesPackages: servicesPackages,
-                      allServices: services,
-                      specialists: specialists,
-                      requestStatus: RequestStatus.success,
-                      filterData: filterData ?? state.filterData,
-                    ),
-                  );
+                  if (!isClosed) {
+                    emit(
+                      state.copyWith(
+                        reservations: newQueryList,
+                        dailyReservations: newDailyReservations,
+                        allServicesPackages: servicesPackages,
+                        allServices: services,
+                        specialists: specialists,
+                        requestStatus: RequestStatus.success,
+                        filterData: filterData ?? state.filterData,
+                      ),
+                    );
+                  }
                   return true;
                 },
               ),
@@ -161,7 +167,7 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
       }
     } catch (e, s) {
       logger.e('Error on updateReservationGroup $e', error: e, stackTrace: s);
-      emit(state.copyWith(requestStatus: RequestStatus.failure));
+      if (!isClosed) emit(state.copyWith(requestStatus: RequestStatus.failure));
       return false;
     }
   }
@@ -212,14 +218,16 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
                   );
                 }
 
-                emit(
-                  state.copyWith(
-                    reservations: value.copyWith(data: reservations),
-                    dailyReservations: reservations.groupIntoDays(
-                      state.filterData.sortBy ?? SortBy.oldest,
+                if (!isClosed) {
+                  emit(
+                    state.copyWith(
+                      reservations: value.copyWith(data: reservations),
+                      dailyReservations: reservations.groupIntoDays(
+                        state.filterData.sortBy ?? SortBy.oldest,
+                      ),
                     ),
-                  ),
-                );
+                  );
+                }
 
                 return value.isNotLastPage;
               },

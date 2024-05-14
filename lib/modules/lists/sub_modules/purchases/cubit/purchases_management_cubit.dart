@@ -64,17 +64,19 @@ class PurchasesManagementCubit extends Cubit<PurchasesManagementState> {
             .getPurchasesList()
             .filterBy(filterData: filterData ?? state.filterData);
 
-        emit(
-          state.copyWith(
-            requestStatus: RequestStatus.success,
-            purchases: QueryList<Purchase>(data: purchases),
-            dailyPurchases: purchases.groupIntoDays(
-              state.filterData.sortBy ?? SortBy.newest,
+        if (!isClosed) {
+          emit(
+            state.copyWith(
+              requestStatus: RequestStatus.success,
+              purchases: QueryList<Purchase>(data: purchases),
+              dailyPurchases: purchases.groupIntoDays(
+                state.filterData.sortBy ?? SortBy.newest,
+              ),
+              specialists: specialists,
+              filterData: filterData ?? state.filterData,
             ),
-            specialists: specialists,
-            filterData: filterData ?? state.filterData,
-          ),
-        );
+          );
+        }
         return const Right<String, void>(null);
       } else {
         QueryList<Purchase> purchases =
@@ -122,18 +124,21 @@ class PurchasesManagementCubit extends Cubit<PurchasesManagementState> {
             }
 
             purchases = purchases.copyWith(data: purchasesList);
-            emit(
-              state.copyWith(
-                requestStatus: RequestStatus.success,
-                purchases: purchases,
-                dailyPurchases: purchases.data.groupIntoDays(
-                  state.filterData.sortBy ?? SortBy.newest,
+
+            if (!isClosed) {
+              emit(
+                state.copyWith(
+                  requestStatus: RequestStatus.success,
+                  purchases: purchases,
+                  dailyPurchases: purchases.data.groupIntoDays(
+                    state.filterData.sortBy ?? SortBy.newest,
+                  ),
+                  specialists: specialists,
+                  filterData: filterData ?? state.filterData,
+                  suppliers: suppliers,
                 ),
-                specialists: specialists,
-                filterData: filterData ?? state.filterData,
-                suppliers: suppliers,
-              ),
-            );
+              );
+            }
           },
         );
 
@@ -143,7 +148,10 @@ class PurchasesManagementCubit extends Cubit<PurchasesManagementState> {
       }
     } catch (e, s) {
       logger.e('Error in updatePurchases', error: e, stackTrace: s);
-      emit(state.copyWith(requestStatus: RequestStatus.failure));
+
+      if (!isClosed) {
+        emit(state.copyWith(requestStatus: RequestStatus.failure));
+      }
       return Left<String, void>(e.toString());
     }
   }
@@ -187,14 +195,17 @@ class PurchasesManagementCubit extends Cubit<PurchasesManagementState> {
                 }
 
                 purchases = purchases.copyWith(data: purchasesList);
-                emit(
-                  state.copyWith(
-                    purchases: purchases,
-                    dailyPurchases: purchases.data.groupIntoDays(
-                      state.filterData.sortBy ?? SortBy.newest,
+
+                if (!isClosed) {
+                  emit(
+                    state.copyWith(
+                      purchases: purchases,
+                      dailyPurchases: purchases.data.groupIntoDays(
+                        state.filterData.sortBy ?? SortBy.newest,
+                      ),
                     ),
-                  ),
-                );
+                  );
+                }
 
                 return purchases.isNotLastPage;
               },
