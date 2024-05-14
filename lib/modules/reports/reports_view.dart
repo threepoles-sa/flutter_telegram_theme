@@ -97,7 +97,7 @@ class _ReportsViewState extends State<ReportsView>
           controller: tabController,
           indicatorSize: TabBarIndicatorSize.tab,
           splashFactory: NoSplash.splashFactory,
-          overlayColor: MaterialStateProperty.all<Color>(kPrimaryColor100),
+          overlayColor: WidgetStateProperty.all<Color>(kPrimaryColor100),
           labelStyle: context.textTheme.titleMedium?.copyWith(
             fontWeight: FontWeight.w400,
           ),

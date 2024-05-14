@@ -796,7 +796,7 @@ class SpecialistEditingView extends StatelessWidget {
                                                     style: elevatedButtonStyle
                                                         ?.copyWith(
                                                       shape:
-                                                          MaterialStateProperty
+                                                          WidgetStateProperty
                                                               .all(
                                                         RoundedRectangleBorder(
                                                           borderRadius:
@@ -812,7 +812,7 @@ class SpecialistEditingView extends StatelessWidget {
                                                         ),
                                                       ),
                                                       backgroundColor:
-                                                          MaterialStateProperty
+                                                          WidgetStateProperty
                                                               .all(
                                                         kTransparent,
                                                       ),
@@ -822,7 +822,7 @@ class SpecialistEditingView extends StatelessWidget {
                                                       style: elevatedButtonStyle
                                                           ?.textStyle
                                                           ?.resolve(
-                                                            MaterialState.values
+                                                            WidgetState.values
                                                                 .toSet(),
                                                           )
                                                           ?.copyWith(

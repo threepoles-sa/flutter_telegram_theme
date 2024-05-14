@@ -381,20 +381,20 @@ Widget kFlightShuttleBuilder(
     );
 
 final ButtonStyle kElevatedOutlinedButtonTheme = ButtonStyle(
-  shadowColor: MaterialStateProperty.all(kTransparent),
-  minimumSize: MaterialStateProperty.all<Size>(
+  shadowColor: WidgetStateProperty.all(kTransparent),
+  minimumSize: WidgetStateProperty.all<Size>(
     const Size(double.infinity, kButtonHeight),
   ),
-  shape: MaterialStateProperty.all<RoundedRectangleBorder>(
+  shape: WidgetStateProperty.all<RoundedRectangleBorder>(
     RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(kRadius),
       side: const BorderSide(color: kWhiteColor300),
     ),
   ),
-  backgroundColor: MaterialStateProperty.all<Color>(
+  backgroundColor: WidgetStateProperty.all<Color>(
     kWhiteColor,
   ),
-  textStyle: MaterialStateProperty.all<TextStyle>(
+  textStyle: WidgetStateProperty.all<TextStyle>(
     const TextStyle(
       fontFamily: kAppFont,
       fontSize: 17,
@@ -403,28 +403,28 @@ final ButtonStyle kElevatedOutlinedButtonTheme = ButtonStyle(
     ),
   ),
 
-  // shadowColor: MaterialStateProperty.all(kTransparent),
+  // shadowColor: WidgetStateProperty.all(kTransparent),
   // Text color
-  foregroundColor: MaterialStateProperty.all<Color>(
+  foregroundColor: WidgetStateProperty.all<Color>(
     kDarkWhiteColor500,
   ), //text (and icon)
 );
 
 final ButtonStyle kRedElevatedOutlinedButtonTheme = ButtonStyle(
-  shadowColor: MaterialStateProperty.all(kTransparent),
-  minimumSize: MaterialStateProperty.all<Size>(
+  shadowColor: WidgetStateProperty.all(kTransparent),
+  minimumSize: WidgetStateProperty.all<Size>(
     const Size(double.infinity, kButtonHeight),
   ),
-  shape: MaterialStateProperty.all<RoundedRectangleBorder>(
+  shape: WidgetStateProperty.all<RoundedRectangleBorder>(
     RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(kRadius),
       side: const BorderSide(color: kRedColor),
     ),
   ),
-  backgroundColor: MaterialStateProperty.all<Color>(
+  backgroundColor: WidgetStateProperty.all<Color>(
     kWhiteColor,
   ),
-  textStyle: MaterialStateProperty.all<TextStyle>(
+  textStyle: WidgetStateProperty.all<TextStyle>(
     const TextStyle(
       fontFamily: kAppFont,
       fontSize: 17,
@@ -432,9 +432,9 @@ final ButtonStyle kRedElevatedOutlinedButtonTheme = ButtonStyle(
       color: kRedColor,
     ),
   ),
-  // shadowColor: MaterialStateProperty.all(kTransparent),
+  // shadowColor: WidgetStateProperty.all(kTransparent),
   // Text color
-  foregroundColor: MaterialStateProperty.all<Color>(
+  foregroundColor: WidgetStateProperty.all<Color>(
     kRedColor,
   ), //text (and icon)
 );

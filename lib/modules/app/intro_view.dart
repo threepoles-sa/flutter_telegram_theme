@@ -85,7 +85,6 @@ class _IntroViewState extends State<IntroView> {
           logger.i('AuthSettings: null');
         }
 
-        // TODO: Retrieve the user and salon data from the backend.
         final UserRepository userRepository = UserRepository(
           apiBaseHelper: apiBaseHelper,
           userId: authSettings?.activeUserId ?? '',

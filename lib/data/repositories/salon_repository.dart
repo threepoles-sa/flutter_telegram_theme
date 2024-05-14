@@ -165,7 +165,6 @@ class SalonRepository extends AbstractRepository {
                     '${placeGeometry.latitude},${placeGeometry.longitude},${placeGeometry.geohash},${placeGeometry.countryCode},${placeGeometry.cityCode},${placeGeometry.addressAr}',
 
               // Files
-              // TODO: Check if this is the correct way to send files.
               if (salonLogo != null) 'image': salonLogo,
 
               if (commercialRegister != null)

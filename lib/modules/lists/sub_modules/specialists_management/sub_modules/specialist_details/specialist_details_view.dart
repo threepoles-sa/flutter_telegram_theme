@@ -787,7 +787,7 @@ class SpecialistDetailsView extends StatelessWidget {
                                                                             ).pop(),
                                                                             style:
                                                                                 elevatedButtonStyle?.copyWith(
-                                                                              shape: MaterialStateProperty.all(
+                                                                              shape: WidgetStateProperty.all(
                                                                                 RoundedRectangleBorder(
                                                                                   borderRadius: BorderRadius.circular(
                                                                                     kRadius,
@@ -797,7 +797,7 @@ class SpecialistDetailsView extends StatelessWidget {
                                                                                   ),
                                                                                 ),
                                                                               ),
-                                                                              backgroundColor: MaterialStateProperty.all(
+                                                                              backgroundColor: WidgetStateProperty.all(
                                                                                 kTransparent,
                                                                               ),
                                                                             ),
@@ -806,7 +806,7 @@ class SpecialistDetailsView extends StatelessWidget {
                                                                               LocaleKeys.undo.tr(),
                                                                               style: elevatedButtonStyle?.textStyle
                                                                                   ?.resolve(
-                                                                                    MaterialState.values.toSet(),
+                                                                                    WidgetState.values.toSet(),
                                                                                   )
                                                                                   ?.copyWith(
                                                                                     color: kDarkWhiteColor500,

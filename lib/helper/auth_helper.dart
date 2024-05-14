@@ -272,7 +272,6 @@ class AuthHelper {
                             // Validate form
                             if (formKey.currentState?.validate() ?? false) {
                               // Verify password and switch account
-                              // TODO: Send the user's password to the server to verify the user's identity.
                               // Start loading
                               setState(() {
                                 requestStatus = RequestStatus.loading;

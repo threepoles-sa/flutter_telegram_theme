@@ -127,7 +127,7 @@ class _ServicesManagementViewState extends State<ServicesManagementView>
           controller: tabController,
           indicatorSize: TabBarIndicatorSize.tab,
           splashFactory: NoSplash.splashFactory,
-          overlayColor: MaterialStateProperty.all<Color>(kTransparent),
+          overlayColor: WidgetStateProperty.all<Color>(kTransparent),
           labelStyle: context.textTheme.titleMedium?.copyWith(
             fontWeight: FontWeight.w400,
           ),

@@ -1341,7 +1341,7 @@ class AccountInformationView extends StatelessWidget {
                                                             kElevatedOutlinedButtonTheme
                                                                 .textStyle
                                                                 ?.resolve(
-                                                                  MaterialState
+                                                                  WidgetState
                                                                       .values
                                                                       .toSet(),
                                                                 )
@@ -1487,7 +1487,7 @@ class AccountInformationView extends StatelessWidget {
                                                         .style
                                                         ?.copyWith(
                                                       backgroundColor:
-                                                          MaterialStateProperty
+                                                          WidgetStateProperty
                                                               .all(
                                                         kRedColor,
                                                       ),

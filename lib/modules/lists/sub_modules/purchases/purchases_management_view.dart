@@ -377,7 +377,7 @@ class PurchasesManagementView extends StatelessWidget {
                                                   style: elevatedButtonStyle
                                                       ?.textStyle
                                                       ?.resolve(
-                                                        MaterialState.values
+                                                        WidgetState.values
                                                             .toSet(),
                                                       )
                                                       ?.copyWith(
@@ -903,7 +903,7 @@ class PurchasesManagementView extends StatelessWidget {
                                                   style: elevatedButtonStyle
                                                       ?.textStyle
                                                       ?.resolve(
-                                                        MaterialState.values
+                                                        WidgetState.values
                                                             .toSet(),
                                                       )
                                                       ?.copyWith(
@@ -1048,7 +1048,7 @@ class PurchasesManagementView extends StatelessWidget {
                                                   style: elevatedButtonStyle
                                                       ?.textStyle
                                                       ?.resolve(
-                                                        MaterialState.values
+                                                        WidgetState.values
                                                             .toSet(),
                                                       )
                                                       ?.copyWith(
@@ -1209,7 +1209,7 @@ class PurchasesManagementView extends StatelessWidget {
                                                     style: elevatedButtonStyle
                                                         ?.textStyle
                                                         ?.resolve(
-                                                          MaterialState.values
+                                                          WidgetState.values
                                                               .toSet(),
                                                         )
                                                         ?.copyWith(
@@ -1373,7 +1373,7 @@ class PurchasesManagementView extends StatelessWidget {
                                                   style: elevatedButtonStyle
                                                       ?.textStyle
                                                       ?.resolve(
-                                                        MaterialState.values
+                                                        WidgetState.values
                                                             .toSet(),
                                                       )
                                                       ?.copyWith(

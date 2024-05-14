@@ -35,7 +35,7 @@ class CustomElevatedButton extends StatelessWidget {
         child: ElevatedButton(
           onPressed: onPressed,
           style: context.appTheme.elevatedButtonTheme.style?.copyWith(
-            backgroundColor: MaterialStatePropertyAll<Color>(
+            backgroundColor: WidgetStatePropertyAll<Color>(
               isEnabled ? kPrimaryColor : kWhiteColor100,
             ),
           ),

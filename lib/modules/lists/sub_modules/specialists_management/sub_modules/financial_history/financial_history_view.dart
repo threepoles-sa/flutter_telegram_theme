@@ -649,13 +649,13 @@ class FinancialHistoryView extends StatelessWidget {
                                               null;
                                         },
                                         style: elevatedButtonStyle?.copyWith(
-                                          side: MaterialStateProperty.all(
+                                          side: WidgetStateProperty.all(
                                             const BorderSide(
                                               color: kWhiteColor300,
                                             ),
                                           ),
                                           backgroundColor:
-                                              MaterialStateProperty.all(
+                                              WidgetStateProperty.all(
                                             kWhiteColor,
                                           ),
                                         ),
@@ -663,7 +663,7 @@ class FinancialHistoryView extends StatelessWidget {
                                           LocaleKeys.reset.tr(),
                                           style: elevatedButtonStyle?.textStyle
                                               ?.resolve(
-                                                MaterialState.values.toSet(),
+                                                WidgetState.values.toSet(),
                                               )
                                               ?.copyWith(
                                                 color: kDarkWhiteColor500,
@@ -1441,7 +1441,7 @@ class FinancialHistoryView extends StatelessWidget {
                                                                                 sheetContext,
                                                                               ).pop(),
                                                                               style: elevatedButtonStyle?.copyWith(
-                                                                                shape: MaterialStateProperty.all(
+                                                                                shape: WidgetStateProperty.all(
                                                                                   RoundedRectangleBorder(
                                                                                     borderRadius: BorderRadius.circular(
                                                                                       kRadius,
@@ -1451,7 +1451,7 @@ class FinancialHistoryView extends StatelessWidget {
                                                                                     ),
                                                                                   ),
                                                                                 ),
-                                                                                backgroundColor: MaterialStateProperty.all(
+                                                                                backgroundColor: WidgetStateProperty.all(
                                                                                   kTransparent,
                                                                                 ),
                                                                               ),
@@ -1459,7 +1459,7 @@ class FinancialHistoryView extends StatelessWidget {
                                                                                 LocaleKeys.undo.tr(),
                                                                                 style: elevatedButtonStyle?.textStyle
                                                                                     ?.resolve(
-                                                                                      MaterialState.values.toSet(),
+                                                                                      WidgetState.values.toSet(),
                                                                                     )
                                                                                     ?.copyWith(
                                                                                       color: kDarkWhiteColor500,

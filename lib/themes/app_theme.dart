@@ -141,8 +141,8 @@ final class AppTheme {
 
     iconButtonTheme: IconButtonThemeData(
       style: ButtonStyle(
-        overlayColor: MaterialStateColor.resolveWith(
-          (Set<MaterialState> states) => kTransparent,
+        overlayColor: WidgetStateColor.resolveWith(
+          (Set<WidgetState> states) => kTransparent,
         ),
         splashFactory: NoSplash.splashFactory,
       ),
@@ -151,24 +151,24 @@ final class AppTheme {
     switchTheme: SwitchThemeData(
       materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
       thumbIcon:
-          const MaterialStatePropertyAll<Icon>(Icon(Icons.circle, size: 20)),
-      thumbColor: MaterialStateProperty.all<Color>(kWhiteColor),
-      overlayColor: MaterialStateProperty.all<Color>(kPrimaryColor),
-      trackColor: MaterialStateProperty.resolveWith(
-        (Set<MaterialState> states) => states.contains(MaterialState.selected)
+          const WidgetStatePropertyAll<Icon>(Icon(Icons.circle, size: 20)),
+      thumbColor: WidgetStateProperty.all<Color>(kWhiteColor),
+      overlayColor: WidgetStateProperty.all<Color>(kPrimaryColor),
+      trackColor: WidgetStateProperty.resolveWith(
+        (Set<WidgetState> states) => states.contains(WidgetState.selected)
             ? kPrimaryColor
             : kWhiteColor300,
       ),
     ),
 
     radioTheme: RadioThemeData(
-      fillColor: MaterialStateProperty.resolveWith(
-        (Set<MaterialState> states) => states.contains(MaterialState.selected)
+      fillColor: WidgetStateProperty.resolveWith(
+        (Set<WidgetState> states) => states.contains(WidgetState.selected)
             ? kPrimaryColor
             : kWhiteColor200,
       ),
-      overlayColor: MaterialStateProperty.resolveWith(
-        (Set<MaterialState> states) => states.contains(MaterialState.selected)
+      overlayColor: WidgetStateProperty.resolveWith(
+        (Set<WidgetState> states) => states.contains(WidgetState.selected)
             ? kPrimaryColor
             : kDarkWhiteColor400,
       ),
@@ -180,20 +180,20 @@ final class AppTheme {
 
     elevatedButtonTheme: ElevatedButtonThemeData(
       style: ButtonStyle(
-        shadowColor: MaterialStateProperty.all(kTransparent),
-        minimumSize: MaterialStateProperty.all<Size>(
+        shadowColor: WidgetStateProperty.all(kTransparent),
+        minimumSize: WidgetStateProperty.all<Size>(
           const Size(double.infinity, kButtonHeight),
         ),
-        shape: MaterialStateProperty.all<RoundedRectangleBorder>(
+        shape: WidgetStateProperty.all<RoundedRectangleBorder>(
           RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(kRadius),
             side: const BorderSide(color: kTransparent),
           ),
         ),
-        backgroundColor: MaterialStateProperty.all<Color>(
+        backgroundColor: WidgetStateProperty.all<Color>(
           kPrimaryColor,
         ),
-        textStyle: MaterialStateProperty.all<TextStyle>(
+        textStyle: WidgetStateProperty.all<TextStyle>(
           const TextStyle(
             fontFamily: _appFont,
             fontSize: 17,
@@ -202,9 +202,9 @@ final class AppTheme {
           ),
         ),
 
-        // shadowColor: MaterialStateProperty.all(kTransparent),
+        // shadowColor: WidgetStateProperty.all(kTransparent),
         //button color
-        foregroundColor: MaterialStateProperty.all<Color>(
+        foregroundColor: WidgetStateProperty.all<Color>(
           Colors.white,
         ), //text (and icon)
       ),
@@ -227,23 +227,23 @@ final class AppTheme {
 
     scrollbarTheme: ScrollbarThemeData(
       radius: const Radius.circular(8), // Set scrollbar corner radius
-      thickness: MaterialStateProperty.all(8), // Set scrollbar thickness
+      thickness: WidgetStateProperty.all(8), // Set scrollbar thickness
       trackColor:
-          MaterialStateProperty.all(Colors.grey[300]), // Set track color
-      thumbColor: MaterialStateProperty.all(kSecondaryColor), // Set thumb color
+          WidgetStateProperty.all(Colors.grey[300]), // Set track color
+      thumbColor: WidgetStateProperty.all(kSecondaryColor), // Set thumb color
     ),
 
     checkboxTheme: CheckboxThemeData(
-      checkColor: MaterialStateProperty.all(kPrimaryColor),
-      fillColor: MaterialStateProperty.all(kWhiteColor),
-      overlayColor: MaterialStateProperty.all(kPrimaryColor),
+      checkColor: WidgetStateProperty.all(kPrimaryColor),
+      fillColor: WidgetStateProperty.all(kWhiteColor),
+      overlayColor: WidgetStateProperty.all(kPrimaryColor),
       materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-      side: MaterialStateBorderSide.resolveWith(
-        (Set<MaterialState> states) {
+      side: WidgetStateBorderSide.resolveWith(
+        (Set<WidgetState> states) {
           // If the button is pressed or hovered, it will be blue
-          if (states.contains(MaterialState.pressed) ||
-              states.contains(MaterialState.selected) ||
-              states.contains(MaterialState.hovered)) {
+          if (states.contains(WidgetState.pressed) ||
+              states.contains(WidgetState.selected) ||
+              states.contains(WidgetState.hovered)) {
             return const BorderSide(color: kPrimaryColor);
           }
           // By default, it's grey
@@ -351,36 +351,36 @@ final class AppTheme {
         ),
         elevatedButtonTheme: ElevatedButtonThemeData(
           style: ButtonStyle(
-            shape: MaterialStateProperty.all<RoundedRectangleBorder>(
+            shape: WidgetStateProperty.all<RoundedRectangleBorder>(
               RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(10.0),
                 side: const BorderSide(color: kTransparent),
               ),
             ),
-            backgroundColor: MaterialStateProperty.all<Color>(
+            backgroundColor: WidgetStateProperty.all<Color>(
               kDarkWhiteColor500,
             ),
-            shadowColor: MaterialStateProperty.all(kTransparent),
+            shadowColor: WidgetStateProperty.all(kTransparent),
             //button color
-            foregroundColor: MaterialStateProperty.all<Color>(
+            foregroundColor: WidgetStateProperty.all<Color>(
               Colors.white,
             ), //text (and icon)
           ),
         ),
         textButtonTheme: TextButtonThemeData(
           style: ButtonStyle(
-            shape: MaterialStateProperty.all<RoundedRectangleBorder>(
+            shape: WidgetStateProperty.all<RoundedRectangleBorder>(
               RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(10.0),
                 side: const BorderSide(color: kTransparent),
               ),
             ),
-            backgroundColor: MaterialStateProperty.all<Color>(
+            backgroundColor: WidgetStateProperty.all<Color>(
               kDarkWhiteColor500,
             ),
-            shadowColor: MaterialStateProperty.all(kTransparent),
+            shadowColor: WidgetStateProperty.all(kTransparent),
             //button color
-            foregroundColor: MaterialStateProperty.all<Color>(
+            foregroundColor: WidgetStateProperty.all<Color>(
               Colors.white,
             ), //text (and icon)
           ),

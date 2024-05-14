@@ -40,10 +40,10 @@ class BaseView extends StatelessWidget {
                     Expanded(
                       child: ElevatedButton(
                         style: appTheme.elevatedButtonTheme.style?.copyWith(
-                          backgroundColor: MaterialStateProperty.all<Color>(
+                          backgroundColor: WidgetStateProperty.all<Color>(
                             kRedColor,
                           ),
-                          foregroundColor: MaterialStateProperty.all<Color>(
+                          foregroundColor: WidgetStateProperty.all<Color>(
                             kWhiteColor,
                           ),
                         ),

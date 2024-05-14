@@ -440,7 +440,7 @@ class _ReservationManagementViewState extends State<ReservationManagementView> {
                                                     style: elevatedButtonStyle
                                                         ?.textStyle
                                                         ?.resolve(
-                                                          MaterialState.values
+                                                          WidgetState.values
                                                               .toSet(),
                                                         )
                                                         ?.copyWith(
@@ -643,7 +643,7 @@ class _ReservationManagementViewState extends State<ReservationManagementView> {
                                                     style: elevatedButtonStyle
                                                         ?.textStyle
                                                         ?.resolve(
-                                                          MaterialState.values
+                                                          WidgetState.values
                                                               .toSet(),
                                                         )
                                                         ?.copyWith(
@@ -805,7 +805,7 @@ class _ReservationManagementViewState extends State<ReservationManagementView> {
                                                     style: elevatedButtonStyle
                                                         ?.textStyle
                                                         ?.resolve(
-                                                          MaterialState.values
+                                                          WidgetState.values
                                                               .toSet(),
                                                         )
                                                         ?.copyWith(
@@ -1348,7 +1348,7 @@ class _ReservationManagementViewState extends State<ReservationManagementView> {
                                                     style: elevatedButtonStyle
                                                         ?.textStyle
                                                         ?.resolve(
-                                                          MaterialState.values
+                                                          WidgetState.values
                                                               .toSet(),
                                                         )
                                                         ?.copyWith(
@@ -1521,7 +1521,7 @@ class _ReservationManagementViewState extends State<ReservationManagementView> {
                                                       style: elevatedButtonStyle
                                                           ?.textStyle
                                                           ?.resolve(
-                                                            MaterialState.values
+                                                            WidgetState.values
                                                                 .toSet(),
                                                           )
                                                           ?.copyWith(

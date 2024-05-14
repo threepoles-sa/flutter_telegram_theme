@@ -540,7 +540,7 @@ class ReservationDetailsView extends StatelessWidget {
                                                   kElevatedOutlinedButtonTheme
                                                       .textStyle
                                                       ?.resolve(
-                                                        MaterialState.values
+                                                        WidgetState.values
                                                             .toSet(),
                                                       )
                                                       ?.copyWith(
