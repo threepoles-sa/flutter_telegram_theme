@@ -156,8 +156,9 @@ class ServicesPackage extends AbstractService with EquatableMixin {
         isActive,
         services,
         deleted,
-        // order,
-        // orderCount,
         imgUrl,
+        description,
+        actualPrice,
+        discountAmount,
       ];
 }

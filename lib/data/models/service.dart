@@ -146,14 +146,12 @@ class Service extends AbstractService with EquatableMixin {
   @override
   List<Object?> get props => <Object?>[
         id,
-        // serviceTypeId,
         name,
         time,
         price,
         isActive,
         deleted,
-        deleted,
-        // order,
-        // orderCount,
+        imgUrl,
+        description,
       ];
 }
