@@ -24,23 +24,19 @@ Salon _$SalonFromJson(Map<String, dynamic> json) => Salon(
       placeGeometry: json['placeGeometry'] == null
           ? null
           : PlaceGeometry.fromJson(
-              json['placeGeometry'] as Map<String, dynamic>,
-            ),
+              json['placeGeometry'] as Map<String, dynamic>),
       id: json['id'] as String?,
       imagePath: json['imagePath'] as String?,
       commercialRegisterUrl: json['commercialRegisterUrl'] as String?,
-      email: json['email'] as String?,
       subscription: json['subscription'] == null
           ? null
           : SubscriptionRecord.fromJson(
-              json['subscription'] as Map<String, dynamic>,
-            ),
+              json['subscription'] as Map<String, dynamic>),
     );
 
 Map<String, dynamic> _$SalonToJson(Salon instance) => <String, dynamic>{
       'id': instance.id,
       'status': _$SalonStatusEnumMap[instance.status]!,
-      'email': instance.email,
       'name': instance.name,
       'imagePath': instance.imagePath,
       'commercialRegisterUrl': instance.commercialRegisterUrl,
@@ -52,7 +48,7 @@ Map<String, dynamic> _$SalonToJson(Salon instance) => <String, dynamic>{
       'subscription': instance.subscription,
     };
 
-const Map<SalonStatus, String> _$SalonStatusEnumMap = <SalonStatus, String>{
+const _$SalonStatusEnumMap = {
   SalonStatus.active: 'active',
   SalonStatus.suspended: 'suspended',
   SalonStatus.subscriptionExpired: 'subscriptionExpired',

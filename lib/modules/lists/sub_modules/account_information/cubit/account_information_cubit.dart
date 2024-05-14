@@ -155,7 +155,6 @@ class AccountInformationCubit extends Cubit<AccountInformationState> {
   Future<Either<String, Salon>> updateSalonInformation({
     String? salonName,
     String? phoneNumber,
-    String? email,
     PlaceGeometry? placeGeometry,
     PlatformFile? salonLogo,
     PlatformFile? commercialRegister,
@@ -168,7 +167,6 @@ class AccountInformationCubit extends Cubit<AccountInformationState> {
             salonId: _salonId,
             name: salonName,
             phoneNumber: phoneNumber,
-            email: email,
             placeGeometry: placeGeometry,
             salonLogo: await salonLogo?.createMultipartFile(),
             commercialRegister: await commercialRegister?.createMultipartFile(),

@@ -10,7 +10,6 @@ import 'package:salon_template/data/models/place_geometry.dart';
 import 'package:salon_template/data/models/salon.dart';
 import 'package:salon_template/data/models/salon_settings.dart';
 import 'package:salon_template/data/models/stage_settings.dart';
-import 'package:salon_template/data/models/subscription_record.dart';
 import 'package:salon_template/data/models/week_day.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/global.dart';
@@ -143,7 +142,6 @@ class SalonRepository extends AbstractRepository {
     String? phoneNumber,
     String? password,
     String? name,
-    String? email,
     PlaceGeometry? placeGeometry,
     MultipartFile? salonLogo,
     MultipartFile? commercialRegister,
@@ -157,7 +155,6 @@ class SalonRepository extends AbstractRepository {
               if (phoneNumber != null) 'phone': phoneNumber,
               if (password != null) 'password': password,
               if (name != null) 'name': name,
-              if (email != null) 'email': email,
 
               // Salon location parameters
               if (placeGeometry != null)

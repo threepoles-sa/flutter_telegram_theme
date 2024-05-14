@@ -1,4 +1,4 @@
-import 'package:flutter/foundation.dart';
+import 'package:equatable/equatable.dart';
 import 'package:json_annotation/json_annotation.dart';
 import 'package:salon_template/data/models/place_geometry.dart';
 import 'package:salon_template/data/models/subscription_record.dart';
@@ -42,21 +42,22 @@ enum SalonStatus {
 }
 
 @JsonSerializable()
-class Salon {
+class Salon extends Equatable {
   final String? id;
   final SalonStatus status;
-  final String? email;
+
+  // final String? email;
   final String name;
   final String? imagePath;
   final String? commercialRegisterUrl;
-  PlaceGeometry? placeGeometry;
+  final PlaceGeometry? placeGeometry;
   final List<String> specialists;
   final List<String> services;
   final List<String> servicesPackages;
   final List<WeekDay> weekDays;
   final SubscriptionRecord? subscription;
 
-  Salon({
+  const Salon({
     required this.name,
     required this.specialists,
     required this.services,
@@ -67,16 +68,15 @@ class Salon {
     this.id,
     this.imagePath,
     this.commercialRegisterUrl,
-    this.email,
+    // this.email,
     this.subscription,
   });
 
   Salon copyWith({
     String? id,
-    String? email,
+    // String? email,
     String? name,
     String? imagePath,
-    String? phoneNumber,
     String? commercialRegisterUrl,
     SalonStatus? status,
     PlaceGeometry? placeGeometry,
@@ -84,12 +84,11 @@ class Salon {
     List<String>? services,
     List<String>? servicesPackages,
     List<WeekDay>? weekDays,
-    bool? isUserSetup,
     SubscriptionRecord? subscription,
   }) =>
       Salon(
         id: id ?? this.id,
-        email: email ?? this.email,
+        // email: email ?? this.email,
         name: name ?? this.name,
         imagePath: imagePath ?? this.imagePath,
         status: status ?? this.status,
@@ -107,7 +106,7 @@ class Salon {
         'id': id,
         'status': status.value,
         'name': name,
-        'email': email,
+        // 'email': email,
         'image_path': imagePath,
         'place_geometry': placeGeometry?.toJson(),
         'specialists': specialists,
@@ -124,7 +123,7 @@ class Salon {
       Salon(
         id: map?['id'],
         status: SalonStatus.fromString(map?['status'] ?? 'active'),
-        email: map?['email'],
+        // email: map?['email'],
         name: map?['name'] ?? '',
         imagePath: map?['image_path'] ?? '',
         commercialRegisterUrl: map?['commercial_register_url'] ?? '',
@@ -238,42 +237,20 @@ class Salon {
 
   @override
   String toString() =>
-      'Salon(id: $id, status: $status, email: $email, name: $name, imagePath: $imagePath, commercialRegisterUrl: $commercialRegisterUrl, placeGeometry: $placeGeometry, specialists: $specialists, services: $services, servicesPackages: $servicesPackages, weekDays: $weekDays, subscription: $subscription)';
+      'Salon(id: $id, status: $status, name: $name, subscription: $subscription, imagePath: $imagePath, commercialRegisterUrl: $commercialRegisterUrl, placeGeometry: $placeGeometry, specialists: $specialists, services: $services, servicesPackages: $servicesPackages, weekDays: $weekDays)';
 
   @override
-  bool operator ==(Object other) {
-    if (identical(this, other)) {
-      return true;
-    }
-
-    return other is Salon &&
-        other.name == name &&
-        email == other.email &&
-        other.imagePath == imagePath &&
-        other.placeGeometry == placeGeometry &&
-        other.specialists == specialists &&
-        other.services == services &&
-        other.servicesPackages == servicesPackages &&
-        other.weekDays == weekDays &&
-        other.status == status &&
-        other.subscription == subscription &&
-        listEquals(other.specialists, specialists) &&
-        listEquals(other.weekDays, weekDays);
-  }
-
-  @override
-  int get hashCode =>
-      name.hashCode ^
-      imagePath.hashCode ^
-      email.hashCode ^
-      placeGeometry.hashCode ^
-      specialists.hashCode ^
-      services.hashCode ^
-      servicesPackages.hashCode ^
-      weekDays.hashCode ^
-      status.hashCode ^
-      subscription.hashCode ^
-      specialists.hashCode ^
-      status.hashCode ^
-      weekDays.hashCode;
+  List<Object?> get props => <Object?>[
+        id,
+        status,
+        name,
+        imagePath,
+        commercialRegisterUrl,
+        placeGeometry,
+        specialists,
+        services,
+        servicesPackages,
+        weekDays,
+        subscription,
+      ];
 }

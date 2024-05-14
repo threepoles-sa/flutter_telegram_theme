@@ -194,7 +194,7 @@ class ListsView extends StatelessWidget {
                                 : CachedNetworkImageProvider(
                                     salon.imagePath ?? '',
                                   )
-                            : user.imgUrl == null
+                            : user.imgUrl.isBlank
                                 ? kPersonPlaceholder.image
                                 : CachedNetworkImageProvider(
                                     user.imgUrl ?? '',
@@ -654,15 +654,19 @@ class ListsView extends StatelessWidget {
                             AccountInformationRoute(
                               salon: salon,
                               user: user,
-                              onFinished: (bool value) => value
-                                  ? isUserSpecialist
-                                      ? context.read<ListsCubit>().updateUser(
-                                            appServices.user!,
-                                          )
-                                      : context.read<ListsCubit>().updateSalon(
-                                            appServices.salon!,
-                                          )
-                                  : null,
+                              onUpdated:
+                                  (User? updatedUser, Salon? updatedSalon) {
+                                if (updatedUser != null) {
+                                  context
+                                      .read<ListsCubit>()
+                                      .updateUser(updatedUser);
+                                }
+                                if (updatedSalon != null) {
+                                  context
+                                      .read<ListsCubit>()
+                                      .updateSalon(updatedSalon);
+                                }
+                              },
                             ),
                           ),
                           title: LocaleKeys.account_data.tr(),

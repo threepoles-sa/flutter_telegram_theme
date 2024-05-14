@@ -22,7 +22,7 @@ abstract class _$AppRouter extends RootStackRouter {
         child: AccountInformationView(
           salon: args.salon,
           user: args.user,
-          onFinished: args.onFinished,
+          onUpdated: args.onUpdated,
           key: args.key,
         ),
       );
@@ -369,7 +369,10 @@ class AccountInformationRoute
   AccountInformationRoute({
     required Salon salon,
     required User user,
-    dynamic Function(bool)? onFinished,
+    dynamic Function(
+      User?,
+      Salon?,
+    )? onUpdated,
     Key? key,
     List<PageRouteInfo>? children,
   }) : super(
@@ -377,7 +380,7 @@ class AccountInformationRoute
           args: AccountInformationRouteArgs(
             salon: salon,
             user: user,
-            onFinished: onFinished,
+            onUpdated: onUpdated,
             key: key,
           ),
           initialChildren: children,
@@ -393,7 +396,7 @@ class AccountInformationRouteArgs {
   const AccountInformationRouteArgs({
     required this.salon,
     required this.user,
-    this.onFinished,
+    this.onUpdated,
     this.key,
   });
 
@@ -401,13 +404,16 @@ class AccountInformationRouteArgs {
 
   final User user;
 
-  final dynamic Function(bool)? onFinished;
+  final dynamic Function(
+    User?,
+    Salon?,
+  )? onUpdated;
 
   final Key? key;
 
   @override
   String toString() {
-    return 'AccountInformationRouteArgs{salon: $salon, user: $user, onFinished: $onFinished, key: $key}';
+    return 'AccountInformationRouteArgs{salon: $salon, user: $user, onUpdated: $onUpdated, key: $key}';
   }
 }
 
