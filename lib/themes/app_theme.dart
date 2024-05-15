@@ -318,10 +318,8 @@ final class AppTheme {
           secondary: kDarkWhiteColor500,
           onSecondary: kDarkWhiteColor500,
           onError: kLightGrayColor,
-          background: kLightGrayColor,
-          onBackground: kTransparent,
           surface: kLightGrayColor,
-          onSurface: Colors.black,
+          onSurface: kTransparent,
         ),
 
         // App bar theme
