@@ -372,40 +372,50 @@ class NewReservationCubit extends Cubit<NewReservationState> {
   // If the reservation is not active and the reservation is not late
   // then create a notification to remind the user to confirm the reservation.
   Future<void> _createLocalNotification(Reservation reservation) async {
-    if (reservation.status.isActive && !reservation.isLate()) {
-      await AppNotificationsServices.showNotification(
-        id: reservation.notificationId,
-        channelKey: NotificationChannels.reservationChannelKey,
-        groupKey: NotificationChannels.reservationGroupKey,
-        notificationLayout: NotificationLayout.Default,
-        schedule: NotificationCalendar(
-          timeZone: await AwesomeNotifications().getLocalTimeZoneIdentifier(),
-          repeats: false,
-          day: reservation.startTime.day,
-          month: reservation.startTime.month,
-          year: reservation.startTime.year,
-          hour: reservation.startTime.hour,
-          minute: reservation.startTime.minute + 5,
-          second: reservation.startTime.second,
-          weekday: reservation.startTime.weekday,
-        ),
-        localizations: ReadyNotificationLocalization.confirmReservation,
-        payload: <String, String>{
-          AppStrings.reservationIdKey: reservation.id,
-          AppStrings.routeKey: '${DeepLinks.newReservation}/${reservation.id}',
-        },
-        actionButtons: <NotificationActionButton>[
-          NotificationActionButton(
-            key: 'later',
-            label: LocaleKeys.later.tr(),
-            actionType: ActionType.DismissAction,
+    try {
+      if (reservation.status.isActive && !reservation.isLate()) {
+        await AppNotificationsServices.showNotification(
+          id: reservation.notificationId,
+          channelKey: NotificationChannels.reservationChannelKey,
+          groupKey: NotificationChannels.reservationGroupKey,
+          notificationLayout: NotificationLayout.Default,
+          schedule: NotificationCalendar(
+            timeZone: await AwesomeNotifications().getLocalTimeZoneIdentifier(),
+            repeats: false,
+            day: reservation.startTime.day,
+            month: reservation.startTime.month,
+            year: reservation.startTime.year,
+            hour: reservation.startTime.hour,
+            minute: reservation.startTime.minute,
+            second: reservation.startTime.second,
+            weekday: reservation.startTime.weekday,
+            allowWhileIdle: true,
           ),
-          NotificationActionButton(
-            key: 'confirm',
-            label: LocaleKeys.confirm.tr(),
-            actionType: ActionType.Default,
-          ),
-        ],
+          localizations: ReadyNotificationLocalization.confirmReservation,
+          payload: <String, String>{
+            AppStrings.reservationIdKey: reservation.id,
+            AppStrings.routeKey:
+                '${DeepLinks.newReservation}/${reservation.id}',
+          },
+          actionButtons: <NotificationActionButton>[
+            NotificationActionButton(
+              key: 'later',
+              label: LocaleKeys.later.tr(),
+              actionType: ActionType.DismissAction,
+            ),
+            NotificationActionButton(
+              key: 'confirm',
+              label: LocaleKeys.confirm.tr(),
+              actionType: ActionType.Default,
+            ),
+          ],
+        );
+      }
+    } catch (e, s) {
+      logger.e(
+        'Error while creating local notification',
+        error: e,
+        stackTrace: s,
       );
     }
   }

@@ -64,7 +64,7 @@ class AppNotificationsServices {
   static Future<bool> _initNotification() async =>
       _awesomeNotifications.initialize(
         // null mean it will show app icon on the notification (status bar)
-        null,
+        'resource://drawable/ic_launcher_monochrome',
         <NotificationChannel>[
           NotificationChannels.generalChannel,
           NotificationChannels.reservationChannel,
@@ -88,7 +88,7 @@ class AppNotificationsServices {
   /// - [largeIcon] is optional. Is for large icon in notification.
   /// - [schedule] is optional. Is for schedule in notification.
   ///
-  static Future<Either<String, Null>> showNotification({
+  static Future<Either<String, void>> showNotification({
     required int id,
     required Map<String, NotificationLocalization> localizations,
     String? channelKey,
@@ -155,17 +155,17 @@ class AppNotificationsServices {
         )
             .then((bool isCreated) {
           if (isCreated) {
-            return right(null);
+            return const Right<String, void>(null);
           } else {
-            return left('Failed to create notification');
+            return const Left<String, void>('Failed to create notification');
           }
         });
       } else {
-        return left('Notification is not allowed');
+        return const Left<String, void>('Notification is not allowed');
       }
     } catch (e, s) {
       logger.e('showNotification error', error: e, stackTrace: s);
-      return left('Failed to create notification');
+      return const Left<String, void>('Failed to create notification');
     }
   }
 }
