@@ -16,7 +16,7 @@ To run this application, you'll need to set the following environment variables:
 You can set these environment variables by creating a `.env` file at the root of the project. Add the following content
 to the `.env` file:
 
-```plaintext
+```dosini
 API_URL=https://api.example.com
 SENTRY_URL=https://sentry.example.com
 ONE_SIGNAL_KEY=KEY
