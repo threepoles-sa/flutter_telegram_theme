@@ -795,9 +795,8 @@ class SpecialistEditingView extends StatelessWidget {
                                                     },
                                                     style: elevatedButtonStyle
                                                         ?.copyWith(
-                                                      shape:
-                                                          WidgetStateProperty
-                                                              .all(
+                                                      shape: WidgetStateProperty
+                                                          .all(
                                                         RoundedRectangleBorder(
                                                           borderRadius:
                                                               BorderRadius

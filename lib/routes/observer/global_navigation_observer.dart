@@ -31,8 +31,10 @@ class GlobalNavigationObserver extends AutoRouterObserver {
       );
 
   @override
-  Future<void> didReplace(
-      {Route<dynamic>? newRoute, Route<dynamic>? oldRoute}) async {
+  Future<void> didReplace({
+    Route<dynamic>? newRoute,
+    Route<dynamic>? oldRoute,
+  }) async {
     logger.d('didReplace\nNew Route: $newRoute\nOld Route: $oldRoute');
     await _closeSnackBar();
   }
@@ -52,7 +54,9 @@ class GlobalNavigationObserver extends AutoRouterObserver {
 
   @override
   Future<void> didChangeTabRoute(
-      TabPageRoute route, TabPageRoute previousRoute) async {
+    TabPageRoute route,
+    TabPageRoute previousRoute,
+  ) async {
     logger
         .d('didChangeTabRoute\nRoute: $route\nPrevious Route: $previousRoute');
     await _closeSnackBar();

@@ -407,7 +407,8 @@ class _ReservationManagementViewState extends State<ReservationManagementView> {
                                                     localFilterData = state
                                                         .filterData
                                                         .copyWith(
-                                                            sortBy: sortBy);
+                                                      sortBy: sortBy,
+                                                    );
                                                     context
                                                         .read<
                                                             ReservationManagementCubit>()

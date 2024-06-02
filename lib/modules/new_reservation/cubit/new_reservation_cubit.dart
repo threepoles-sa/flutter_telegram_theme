@@ -118,7 +118,8 @@ class NewReservationCubit extends Cubit<NewReservationState> {
       ]);
     }
     logger.i(
-        'Reservation: ${reservationId != null && fetchedReservation != null}');
+      'Reservation: ${reservationId != null && fetchedReservation != null}',
+    );
 
     if (!isClosed) {
       emit(

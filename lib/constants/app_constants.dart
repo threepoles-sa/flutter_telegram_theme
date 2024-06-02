@@ -102,8 +102,6 @@ const ColorScheme kColorScheme = ColorScheme(
   onSecondary: kPrimaryColor,
   error: Colors.red,
   onError: kWhiteColor,
-  background: kWhiteColor,
-  onBackground: Colors.transparent,
   surface: kWhiteColor,
   onSurface: Colors.black,
 );
@@ -616,7 +614,7 @@ const User kNullUser = User(
 );
 
 /// Null [Salon] object.
-final Salon kNullSalon = Salon(
+const Salon kNullSalon = Salon(
   name: AppStrings.nullValue,
   specialists: <String>[],
   services: <String>[],

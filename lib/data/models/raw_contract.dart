@@ -74,7 +74,8 @@ class RawContract {
       id: map['id'].toString(),
       specialistId: contractAttributes['user_id'].toString(),
       createdTime: DateTimeUtils.parseServerDateTime(
-          contractAttributes['created_at'].toString()),
+        contractAttributes['created_at'].toString(),
+      ),
       type: ContractType.fromString(contractAttributes['type'].toString()),
       amount: double.tryParse(contractAttributes['amount'].toString()) ?? 0.0,
       isActive: contractAttributes['status'] == 'active',

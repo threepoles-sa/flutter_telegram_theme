@@ -228,8 +228,7 @@ final class AppTheme {
     scrollbarTheme: ScrollbarThemeData(
       radius: const Radius.circular(8), // Set scrollbar corner radius
       thickness: WidgetStateProperty.all(8), // Set scrollbar thickness
-      trackColor:
-          WidgetStateProperty.all(Colors.grey[300]), // Set track color
+      trackColor: WidgetStateProperty.all(Colors.grey[300]), // Set track color
       thumbColor: WidgetStateProperty.all(kSecondaryColor), // Set thumb color
     ),
 

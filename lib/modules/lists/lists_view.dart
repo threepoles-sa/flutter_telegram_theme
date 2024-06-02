@@ -1,6 +1,7 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:auto_size_text/auto_size_text.dart';
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:dartz/dartz.dart';
 import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -269,7 +270,9 @@ class ListsView extends StatelessWidget {
                                 ),
                               )
                               .then(
-                                (value) => value.fold(
+                                (Either<ApiException, SubscriptionRecord>
+                                        value) =>
+                                    value.fold(
                                   (ApiException error) {
                                     CustomSnackBar.error(
                                       context,

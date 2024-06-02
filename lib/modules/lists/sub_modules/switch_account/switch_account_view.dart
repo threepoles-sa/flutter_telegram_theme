@@ -197,216 +197,214 @@ class SwitchAccountView extends StatelessWidget {
                         List<Widget> children,
                       ) =>
                           ListView(
-                            physics: const BouncingScrollPhysics(),
-                            children: children,
-                          ),
+                        physics: const BouncingScrollPhysics(),
+                        children: children,
+                      ),
                       gridItems: state.users
-                          .map((User user) => GestureDetector(
-                                behavior: HitTestBehavior.opaque,
-                                onTap: () async => AuthHelper.startAuthProcess(
-                                  context: context,
-                                  phoneNumber: user.phoneNumber ?? '',
-                                  isUserOwner: user.role.isAdmin,
-                                  isPasswordExist: user.hasPassword,
-                                  authSettings: authSettings,
-                                  onMoveToOTP: () async {
-                                    final String? otpCode = await context
-                                        .read<SwitchAccountCubit>()
-                                        .validateUserInfo(
-                                          context: context,
-                                          user: user,
-                                        );
-                                    if (otpCode != null) {
-                                      // If validateUserInfo returns true, navigate to OTP screen.
-                                      if (!context.mounted) {
-                                        return;
-                                      }
-                                      appRouter.push(
-                                        OtpRoute(
-                                          userRole: user.role,
-                                          verificationPurpose:
-                                              VerificationPurpose.switchAccount,
-                                          phoneNumber: user.phoneNumber ?? '',
-                                          otp: otpCode,
-                                        ),
+                          .map(
+                            (User user) => GestureDetector(
+                              behavior: HitTestBehavior.opaque,
+                              onTap: () async => AuthHelper.startAuthProcess(
+                                context: context,
+                                phoneNumber: user.phoneNumber ?? '',
+                                isUserOwner: user.role.isAdmin,
+                                isPasswordExist: user.hasPassword,
+                                authSettings: authSettings,
+                                onMoveToOTP: () async {
+                                  final String? otpCode = await context
+                                      .read<SwitchAccountCubit>()
+                                      .validateUserInfo(
+                                        context: context,
+                                        user: user,
                                       );
-                                    }
-                                  },
-                                  onSubmitForm: (String? password,
-                                      bool isViaQuickLogin) async {
-                                    // Unregister the cubits and onInitialized object.
-                                    if (GetIt.I.isRegistered<
-                                        ReservationManagementCubit>()) {
-                                      await GetIt.I.unregister<
-                                          ReservationManagementCubit>();
-                                    }
-                                    if (GetIt.I.isRegistered<OnInitialized>()) {
-                                      await GetIt.I.unregister<OnInitialized>();
-                                    }
-
-                                    // If the user has a password, navigate to the password screen.
+                                  if (otpCode != null) {
+                                    // If validateUserInfo returns true, navigate to OTP screen.
                                     if (!context.mounted) {
                                       return;
                                     }
-                                    await context
-                                        .read<SwitchAccountCubit>()
-                                        .login(
-                                          context: context,
-                                          user: user,
-                                          password: password ?? '',
-                                          isViaQuickLogin: isViaQuickLogin,
-                                        );
-                                  },
-                                ),
-                                child: Container(
-                                  width: 100,
-                                  // height: 100,
-                                  padding: const EdgeInsets.all(16),
-                                  decoration: const ShapeDecoration(
-                                    shape: RoundedRectangleBorder(
-                                      side: BorderSide(
-                                        width: 1,
-                                        color: kWhiteColor200,
+                                    appRouter.push(
+                                      OtpRoute(
+                                        userRole: user.role,
+                                        verificationPurpose:
+                                            VerificationPurpose.switchAccount,
+                                        phoneNumber: user.phoneNumber ?? '',
+                                        otp: otpCode,
                                       ),
-                                      borderRadius: kDefaultRadius,
+                                    );
+                                  }
+                                },
+                                onSubmitForm: (
+                                  String? password,
+                                  bool isViaQuickLogin,
+                                ) async {
+                                  // Unregister the cubits and onInitialized object.
+                                  if (GetIt.I.isRegistered<
+                                      ReservationManagementCubit>()) {
+                                    await GetIt.I.unregister<
+                                        ReservationManagementCubit>();
+                                  }
+                                  if (GetIt.I.isRegistered<OnInitialized>()) {
+                                    await GetIt.I.unregister<OnInitialized>();
+                                  }
+
+                                  // If the user has a password, navigate to the password screen.
+                                  if (!context.mounted) {
+                                    return;
+                                  }
+                                  await context
+                                      .read<SwitchAccountCubit>()
+                                      .login(
+                                        context: context,
+                                        user: user,
+                                        password: password ?? '',
+                                        isViaQuickLogin: isViaQuickLogin,
+                                      );
+                                },
+                              ),
+                              child: Container(
+                                width: 100,
+                                // height: 100,
+                                padding: const EdgeInsets.all(16),
+                                decoration: const ShapeDecoration(
+                                  shape: RoundedRectangleBorder(
+                                    side: BorderSide(
+                                      width: 1,
+                                      color: kWhiteColor200,
                                     ),
+                                    borderRadius: kDefaultRadius,
                                   ),
-                                  child: Column(
-                                    mainAxisSize: MainAxisSize.min,
-                                    mainAxisAlignment: MainAxisAlignment.center,
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.center,
-                                    children: <Widget>[
-                                      // Image & country flag
-                                      Stack(
-                                        alignment: Alignment.center,
-                                        children: <Widget>[
-                                          CircleAvatar(
-                                            radius: 24,
-                                            backgroundColor: kWhiteColor100,
-                                            backgroundImage: user.imgUrl == null
-                                                ? kPersonPlaceholder.image
-                                                : CachedNetworkImageProvider(
-                                                    user.imgUrl!,
+                                ),
+                                child: Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  crossAxisAlignment: CrossAxisAlignment.center,
+                                  children: <Widget>[
+                                    // Image & country flag
+                                    Stack(
+                                      alignment: Alignment.center,
+                                      children: <Widget>[
+                                        CircleAvatar(
+                                          radius: 24,
+                                          backgroundColor: kWhiteColor100,
+                                          backgroundImage: user.imgUrl == null
+                                              ? kPersonPlaceholder.image
+                                              : CachedNetworkImageProvider(
+                                                  user.imgUrl!,
+                                                ),
+                                        ),
+
+                                        // Is quick login user?
+                                        if (authSettings?.isQuickLoginEnabled(
+                                              user.phoneNumber ??
+                                                  AppStrings.nullValue,
+                                              user.role.isAdmin,
+                                            ) ??
+                                            false)
+                                          Positioned(
+                                            top: 0,
+                                            right: 0,
+                                            child: Container(
+                                              width: 14,
+                                              height: 14,
+                                              decoration: const ShapeDecoration(
+                                                color: kBlueColor,
+                                                shape: OvalBorder(
+                                                  side: BorderSide(
+                                                    width: 2,
+                                                    color: kWhiteColor,
                                                   ),
+                                                ),
+                                              ),
+                                            ),
                                           ),
 
-                                          // Is quick login user?
-                                          if (authSettings?.isQuickLoginEnabled(
-                                                user.phoneNumber ??
-                                                    AppStrings.nullValue,
-                                                user.role.isAdmin,
-                                              ) ??
-                                              false)
-                                            Positioned(
-                                              top: 0,
-                                              right: 0,
-                                              child: Container(
-                                                width: 14,
-                                                height: 14,
-                                                decoration:
-                                                    const ShapeDecoration(
-                                                  color: kBlueColor,
-                                                  shape: OvalBorder(
-                                                    side: BorderSide(
-                                                      width: 2,
-                                                      color: kWhiteColor,
-                                                    ),
-                                                  ),
-                                                ),
-                                              ),
+                                        // Country flag
+                                        if (!(user.nationality?.isBlank ??
+                                            true))
+                                          Positioned(
+                                            bottom: 4,
+                                            left: 0,
+                                            child: Flag.fromString(
+                                              user.nationality ?? '',
+                                              width: 20,
+                                              height: 12,
+                                              fit: BoxFit.fill,
+                                              borderRadius: 1,
                                             ),
+                                          ),
+                                      ],
+                                    ),
+                                    verticalSpace,
 
-                                          // Country flag
-                                          if (!(user.nationality?.isBlank ??
-                                              true))
-                                            Positioned(
-                                              bottom: 4,
-                                              left: 0,
-                                              child: Flag.fromString(
-                                                user.nationality ?? '',
+                                    // Name
+                                    Text(
+                                      user.name,
+                                      style: context.textTheme.titleSmall
+                                          ?.copyWith(color: kGrayColor),
+                                    ),
+                                    verticalSpace,
+
+                                    // User position either is owner, supervisor or specialist
+                                    Row(
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.center,
+                                      children: user.role.isAdmin
+                                          ? <Widget>[
+                                              Image.asset(
+                                                AppStrings.ownerIcon,
                                                 width: 20,
-                                                height: 12,
-                                                fit: BoxFit.fill,
-                                                borderRadius: 1,
+                                                height: 20,
                                               ),
-                                            ),
-                                        ],
-                                      ),
-                                      verticalSpace,
-
-                                      // Name
-                                      Text(
-                                        user.name,
-                                        style: context.textTheme.titleSmall
-                                            ?.copyWith(color: kGrayColor),
-                                      ),
-                                      verticalSpace,
-
-                                      // User position either is owner, supervisor or specialist
-                                      Row(
-                                        mainAxisAlignment:
-                                            MainAxisAlignment.center,
-                                        children: user.role.isAdmin
-                                            ? <Widget>[
-                                                Image.asset(
-                                                  AppStrings.ownerIcon,
-                                                  width: 20,
-                                                  height: 20,
+                                              horizontalSpace,
+                                              Text(
+                                                LocaleKeys.salon_manager.tr(),
+                                                style: textTheme.bodyMedium
+                                                    ?.copyWith(
+                                                  color: kOrangeColor,
                                                 ),
-                                                horizontalSpace,
-                                                Text(
-                                                  LocaleKeys.salon_manager.tr(),
-                                                  style: textTheme.bodyMedium
-                                                      ?.copyWith(
-                                                    color: kOrangeColor,
+                                              ),
+                                            ]
+                                          : user.role.isSupervisor
+                                              ? <Widget>[
+                                                  Image.asset(
+                                                    AppStrings.supervisorIcon,
+                                                    width: 20,
+                                                    height: 20,
                                                   ),
-                                                ),
-                                              ]
-                                            : user.role.isSupervisor
-                                                ? <Widget>[
-                                                    Image.asset(
-                                                      AppStrings.supervisorIcon,
-                                                      width: 20,
-                                                      height: 20,
+                                                  horizontalSpace,
+                                                  Text(
+                                                    LocaleKeys.supervisor.tr(),
+                                                    style: textTheme.bodyMedium
+                                                        ?.copyWith(
+                                                      color: kRedColor,
                                                     ),
-                                                    horizontalSpace,
-                                                    Text(
-                                                      LocaleKeys.supervisor
-                                                          .tr(),
-                                                      style: textTheme
-                                                          .bodyMedium
-                                                          ?.copyWith(
-                                                        color: kRedColor,
-                                                      ),
+                                                  ),
+                                                ]
+                                              : <Widget>[
+                                                  Image.asset(
+                                                    AppStrings.specialistIcon,
+                                                    width: 20,
+                                                    height: 20,
+                                                  ),
+                                                  horizontalSpace,
+                                                  Text(
+                                                    LocaleKeys.specialist.tr(),
+                                                    style: textTheme.bodyMedium
+                                                        ?.copyWith(
+                                                      color: kDarkWhiteColor400,
                                                     ),
-                                                  ]
-                                                : <Widget>[
-                                                    Image.asset(
-                                                      AppStrings.specialistIcon,
-                                                      width: 20,
-                                                      height: 20,
-                                                    ),
-                                                    horizontalSpace,
-                                                    Text(
-                                                      LocaleKeys.specialist
-                                                          .tr(),
-                                                      style: textTheme
-                                                          .bodyMedium
-                                                          ?.copyWith(
-                                                        color:
-                                                            kDarkWhiteColor400,
-                                                      ),
-                                                    ),
-                                                  ],
-                                      ),
+                                                  ),
+                                                ],
+                                    ),
 
-                                      // kVerticalSpace,
-                                    ],
-                                  ),
+                                    // kVerticalSpace,
+                                  ],
                                 ),
-                              ))
-                          .toList()),
+                              ),
+                            ),
+                          )
+                          .toList(),
+                    ),
             ),
           ),
         ),

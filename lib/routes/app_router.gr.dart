@@ -269,7 +269,7 @@ abstract class _$AppRouter extends RootStackRouter {
     ServicesManagementRoute.name: (routeData) {
       final args = routeData.argsAs<ServicesManagementRouteArgs>(
           orElse: () => const ServicesManagementRouteArgs());
-      return AutoRoutePage<bool>(
+      return AutoRoutePage<dynamic>(
         routeData: routeData,
         child: ServicesManagementView(
           onServicesChanged: args.onServicesChanged,

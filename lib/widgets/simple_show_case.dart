@@ -16,12 +16,11 @@ class SimpleShowCase extends StatelessWidget {
   }) : super(key: key);
 
   @override
-  Widget build(BuildContext context) =>
-      kEmptyWidget;
-      // Showcase(
-      //   key: key,
-      //   title: title,
-      //   description: description,
-      //   child: child,
-      // );
+  Widget build(BuildContext context) => kEmptyWidget;
+  // Showcase(
+  //   key: key,
+  //   title: title,
+  //   description: description,
+  //   child: child,
+  // );
 }

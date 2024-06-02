@@ -555,14 +555,17 @@ class PurchasesManagementView extends StatelessWidget {
                                                         confirmText: LocaleKeys
                                                             .choose
                                                             .tr(),
-                                                        onConfirm: (BuildContext
-                                                            context) {
+                                                        onConfirm: (
+                                                          BuildContext context,
+                                                        ) {
                                                           Navigator.of(
                                                             context,
                                                           ).maybePop();
                                                         },
-                                                        widget: (BuildContext
-                                                                sheetContext) =>
+                                                        widget: (
+                                                          BuildContext
+                                                              sheetContext,
+                                                        ) =>
                                                             SfDateRangePicker(
                                                           selectionMode:
                                                               DateRangePickerSelectionMode
