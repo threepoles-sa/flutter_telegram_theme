@@ -755,5 +755,6 @@
   "password_updated_successfully": "تم تحديث كلمة المرور بنجاح",
   "create_new_subscription": "إنشاء اشتراك جديد",
   "subscription_created_successfully": "تم إنشاء الاشتراك بنجاح",
-  "reservation_created_successfully": "تم إنشاء الحجز بنجاح"
+  "reservation_created_successfully": "تم إنشاء الحجز بنجاح",
+  "pick_the_place": "إختر المكان"
 }
