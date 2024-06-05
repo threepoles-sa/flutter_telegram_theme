@@ -154,6 +154,7 @@ final class AppTheme {
           const WidgetStatePropertyAll<Icon>(Icon(Icons.circle, size: 20)),
       thumbColor: WidgetStateProperty.all<Color>(kWhiteColor),
       overlayColor: WidgetStateProperty.all<Color>(kPrimaryColor),
+      trackOutlineColor: WidgetStateProperty.all<Color>(kTransparent),
       trackColor: WidgetStateProperty.resolveWith(
         (Set<WidgetState> states) => states.contains(WidgetState.selected)
             ? kPrimaryColor

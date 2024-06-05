@@ -12,6 +12,7 @@ import 'package:geocoding/geocoding.dart';
 import 'package:get_it/get_it.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:salon_template/constants/app_constants.dart';
+import 'package:salon_template/constants/app_strings.dart';
 import 'package:salon_template/data/base/api_base.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/extensions/color_x.dart';
@@ -53,6 +54,7 @@ class RegisterView extends StatelessWidget {
     final TextTheme textTheme = appTheme.textTheme;
     final StackRouter appRouter = context.appRouter;
     final AppServices appServices = GetIt.I<AppServices>();
+    final Size size = context.mediaQuery.size;
 
     return Container(
       decoration: kLinearGradientDecoration,
@@ -431,23 +433,10 @@ class RegisterView extends StatelessWidget {
                                 borderRadius: kDefaultRadius,
                                 child: Stack(
                                   children: <Widget>[
-                                    GoogleMap(
-                                      liteModeEnabled: !kIsWeb,
-                                      mapToolbarEnabled: false,
-                                      myLocationButtonEnabled: false,
-                                      zoomControlsEnabled: false,
-                                      myLocationEnabled: false,
-                                      mapType: MapType.normal,
-                                      markers: const <Marker>{},
-                                      initialCameraPosition: CameraPosition(
-                                        target: LatLng(
-                                          state.placeGeometry?.latitude ??
-                                              24.774265,
-                                          state.placeGeometry?.longitude ??
-                                              46.738586,
-                                        ),
-                                        zoom: 14.4746,
-                                      ),
+                                    Image.asset(
+                                      AppStrings.googleMapBGImage,
+                                      width: size.width,
+                                      fit: BoxFit.cover,
                                     ),
                                     Container(
                                       height: 80,

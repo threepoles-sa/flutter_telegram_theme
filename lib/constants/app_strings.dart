@@ -47,6 +47,7 @@ final class AppStrings {
   static const String successfulAddingImage =
       'assets/images/successful_adding.png';
   static const String fingerprintImage = 'assets/images/fingerprint.png';
+  static const String googleMapBGImage = 'assets/images/google_maps.png';
   static const String almaraiFontPath =
       'assets/fonts/Almarai/Almarai-Regular.ttf';
   static const String almaraiBoldFontPath =

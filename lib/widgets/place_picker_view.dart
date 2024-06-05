@@ -73,211 +73,225 @@ class PlacePickerView extends StatelessWidget {
     ];
     PickResult? pickedResult;
 
-    return PlacePicker(
-      apiKey: Env.googleMapsApiKeyAndroid,
-      initialPosition: initialPosition ?? const LatLng(24.713843, 46.762483),
-      // enableMyLocationButton: false,
-      enableMapTypeButton: false,
-      useCurrentLocation: initialPosition == null ? true : false,
-      initialMapType: MapType.terrain,
-      autocompleteLanguage: currentLanguageCode,
-      hidePlaceDetailsWhenDraggingPin: false,
-      usePlaceDetailSearch: true,
-      forceSearchOnZoomChanged: true,
-      resizeToAvoidBottomInset: false,
-      hideBackButton: true,
-      hintText: LocaleKeys.please_enter_your_salon_name.tr(),
-      autocompletePadding: const EdgeInsets.fromLTRB(8, 8, 8, 0),
-      autocompleteContentPadding: const EdgeInsetsDirectional.only(start: 6),
-      autocompleteElevation: 0,
-      autocompleteBorderRadius: kDefaultRadius,
-      autocompleteOnTrailingWhitespace: true,
-      autocompletePrefixIcon: null,
-      selectedPlaceWidgetBuilder: (
-        BuildContext context,
-        PickResult? pickResult,
-        SearchingState state,
-        bool isSearchBarFocused,
-      ) {
-        pickedResult = pickResult;
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(LocaleKeys.pick_the_place.tr()),
+      ),
+      body: SafeArea(
+        child: PlacePicker(
+          apiKey: Env.googleMapsApiKeyAndroid,
+          initialPosition:
+              initialPosition ?? const LatLng(24.713843, 46.762483),
+          // enableMyLocationButton: false,
+          enableMapTypeButton: false,
+          useCurrentLocation: initialPosition == null ? true : false,
+          initialMapType: MapType.terrain,
+          autocompleteLanguage: currentLanguageCode,
+          hidePlaceDetailsWhenDraggingPin: false,
+          usePlaceDetailSearch: true,
+          forceSearchOnZoomChanged: true,
+          resizeToAvoidBottomInset: false,
+          hideBackButton: true,
+          hintText: LocaleKeys.please_enter_your_salon_name.tr(),
+          autocompletePadding: const EdgeInsets.fromLTRB(8, 8, 8, 0),
+          autocompleteContentPadding:
+              const EdgeInsetsDirectional.only(start: 6),
+          autocompleteElevation: 0,
+          autocompleteBorderRadius: kDefaultRadius,
+          autocompleteOnTrailingWhitespace: true,
 
-        // Extract opening hours from place details if is it exists
-        if (pickResult != null) {
-          final List<OpeningHoursPeriod>? periods =
-              pickResult.openingHours?.periods;
+          autocompletePrefixIcon: null,
 
-          // loop for each weekday
-          for (int i = 0; i < 7; i++) {
-            List<OpeningHoursPeriod> openDay = periods
-                    ?.where((OpeningHoursPeriod day) => day.open?.day == i)
-                    .toList() ??
-                <OpeningHoursPeriod>[];
-            List<Period> openPeriods = <Period>[];
+          selectedPlaceWidgetBuilder: (
+            BuildContext context,
+            PickResult? pickResult,
+            SearchingState state,
+            bool isSearchBarFocused,
+          ) {
+            pickedResult = pickResult;
 
-            for (OpeningHoursPeriod element in openDay) {
-              if (element.close != null) {
-                logger.i('element.open!.time: ${element.open?.time}');
-                logger.i('element.close!.time: ${element.close?.time}');
-                logger.i(
-                  '-is equals-${element.open?.time}' == element.close?.time,
-                );
-                openPeriods.add(
-                  Period(
-                    from: DateTimeUtils.parseGoogleMapsPeriod(
-                      element.open?.time ?? '0600',
+            // Extract opening hours from place details if is it exists
+            if (pickResult != null) {
+              final List<OpeningHoursPeriod>? periods =
+                  pickResult.openingHours?.periods;
+
+              // loop for each weekday
+              for (int i = 0; i < 7; i++) {
+                List<OpeningHoursPeriod> openDay = periods
+                        ?.where((OpeningHoursPeriod day) => day.open?.day == i)
+                        .toList() ??
+                    <OpeningHoursPeriod>[];
+                List<Period> openPeriods = <Period>[];
+
+                for (OpeningHoursPeriod element in openDay) {
+                  if (element.close != null) {
+                    logger.i('element.open!.time: ${element.open?.time}');
+                    logger.i('element.close!.time: ${element.close?.time}');
+                    logger.i(
+                      '-is equals-${element.open?.time}' == element.close?.time,
+                    );
+                    openPeriods.add(
+                      Period(
+                        from: DateTimeUtils.parseGoogleMapsPeriod(
+                          element.open?.time ?? '0600',
+                        ),
+                        to: DateTimeUtils.parseGoogleMapsPeriod(
+                          element.close?.time ?? '0600',
+                        ),
+                      ),
+                    );
+                  }
+                }
+
+                // if the day is open 24 hours
+                if ((pickResult.openingHours?.weekdayText[i == 0 ? 6 : i - 1]
+                            .contains('Open 24 hours') ??
+                        false) &&
+                    openPeriods.isEmpty) {
+                  logger.i('x:$i');
+
+                  openPeriods.add(
+                    Period(
+                      from: DateTime.parse('2023-01-01 06:00:00'),
+                      to: DateTime.parse('2023-01-01 04:00:00'),
                     ),
-                    to: DateTimeUtils.parseGoogleMapsPeriod(
-                      element.close?.time ?? '0600',
-                    ),
-                  ),
-                );
+                  );
+                }
+
+                // if openDay ==
+                //     null mean is closed, because google api will skip the day
+                pickedWeekDays[i] =
+                    pickedWeekDays[i].copyWith(periods: openPeriods);
               }
             }
 
-            // if the day is open 24 hours
-            if ((pickResult.openingHours?.weekdayText[i == 0 ? 6 : i - 1]
-                        .contains('Open 24 hours') ??
-                    false) &&
-                openPeriods.isEmpty) {
-              logger.i('x:$i');
+            // Extract geo hash from lat & lng
+            GeoHasher geoHasher = GeoHasher();
+            final String geohash = geoHasher.encode(
+              pickResult?.geometry?.location.lng ?? 0,
+              pickResult?.geometry?.location.lat ?? 0,
+            );
+            return Align(
+              alignment: Alignment.bottomCenter,
+              child: Container(
+                width: MediaQuery.of(context).size.width,
+                height: 170,
+                padding: const EdgeInsets.all(6),
+                color: kWhiteColor,
+                alignment: Alignment.bottomCenter,
+                child: pickResult == null
+                    ? const Center(
+                        child: CircularProgressIndicator(),
+                      )
+                    : Column(
+                        mainAxisSize: MainAxisSize.max,
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: <Widget>[
+                          FutureBuilder<List<Placemark>>(
+                            future: PlaceGeometry(
+                              geohash: geohash,
+                              latitude: pickResult.geometry?.location.lat ?? 0,
+                              longitude: pickResult.geometry?.location.lng ?? 0,
+                              address: pickResult.formattedAddress,
+                            ).getPlacemark(currentLanguageCode),
+                            builder: (
+                              BuildContext context,
+                              AsyncSnapshot<List<Placemark>> snapshot,
+                            ) {
+                              if (snapshot.connectionState ==
+                                  ConnectionState.waiting) {
+                                return const Padding(
+                                  padding: EdgeInsets.only(top: 20.0),
+                                  child: Center(
+                                    child: CircularProgressIndicator(),
+                                  ),
+                                );
+                              }
+                              final Placemark? placemark = snapshot.data?.first;
+                              logger.i(
+                                'Placemark: ${pickResult.geometry?.location.lat}, ${pickResult.geometry?.location.lng}',
+                              );
 
-              openPeriods.add(
-                Period(
-                  from: DateTime.parse('2023-01-01 06:00:00'),
-                  to: DateTime.parse('2023-01-01 04:00:00'),
-                ),
-              );
-            }
+                              return ListTile(
+                                title: Text(
+                                  pickedResult?.name ??
+                                      placemark?.locality ??
+                                      '',
+                                  style: textTheme.bodyLarge?.copyWith(
+                                    fontWeight: FontWeight.w500,
+                                  ),
+                                ),
+                                subtitle: Text(
+                                  placemark?.street ?? '',
+                                  style: textTheme.bodyLarge?.copyWith(
+                                    color: kDarkWhiteColor500,
+                                  ),
+                                ),
+                              );
+                            },
+                          ),
 
-            // if openDay ==
-            //     null mean is closed, because google api will skip the day
-            pickedWeekDays[i] =
-                pickedWeekDays[i].copyWith(periods: openPeriods);
-          }
-        }
+                          // Submit button
+                          Padding(
+                            padding: const EdgeInsets.all(8.0),
+                            child: ElevatedButton(
+                              onPressed: () async {
+                                await setLocaleIdentifier('en_US');
+                                final Placemark placemarkEn =
+                                    await placemarkFromCoordinates(
+                                  pickResult.geometry?.location.lat ?? 0,
+                                  pickResult.geometry?.location.lng ?? 0,
+                                ).then((List<Placemark> value) => value.first);
 
-        // Extract geo hash from lat & lng
-        GeoHasher geoHasher = GeoHasher();
-        final String geohash = geoHasher.encode(
-          pickResult?.geometry?.location.lng ?? 0,
-          pickResult?.geometry?.location.lat ?? 0,
-        );
-        return Align(
-          alignment: Alignment.bottomCenter,
-          child: Container(
-            width: MediaQuery.of(context).size.width,
-            height: 170,
-            padding: const EdgeInsets.all(6),
-            color: kWhiteColor,
-            alignment: Alignment.bottomCenter,
-            child: pickResult == null
-                ? const Center(
-                    child: CircularProgressIndicator(),
-                  )
-                : Column(
-                    mainAxisSize: MainAxisSize.max,
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: <Widget>[
-                      FutureBuilder<List<Placemark>>(
-                        future: PlaceGeometry(
-                          geohash: geohash,
-                          latitude: pickResult.geometry?.location.lat ?? 0,
-                          longitude: pickResult.geometry?.location.lng ?? 0,
-                          address: pickResult.formattedAddress,
-                        ).getPlacemark(currentLanguageCode),
-                        builder: (
-                          BuildContext context,
-                          AsyncSnapshot<List<Placemark>> snapshot,
-                        ) {
-                          if (snapshot.connectionState ==
-                              ConnectionState.waiting) {
-                            return const Padding(
-                              padding: EdgeInsets.only(top: 20.0),
-                              child: Center(
-                                child: CircularProgressIndicator(),
-                              ),
-                            );
-                          }
-                          final Placemark? placemark = snapshot.data?.first;
-                          logger.i(
-                            'Placemark: ${pickResult.geometry?.location.lat}, ${pickResult.geometry?.location.lng}',
-                          );
+                                await setLocaleIdentifier('ar_SA');
+                                final Placemark placemarkAr =
+                                    await placemarkFromCoordinates(
+                                  pickResult.geometry?.location.lat ?? 0,
+                                  pickResult.geometry?.location.lng ?? 0,
+                                ).then((List<Placemark> value) => value.first);
 
-                          return ListTile(
-                            title: Text(
-                              pickedResult?.name ?? placemark?.locality ?? '',
-                              style: textTheme.bodyLarge?.copyWith(
-                                fontWeight: FontWeight.w500,
-                              ),
-                            ),
-                            subtitle: Text(
-                              placemark?.street ?? '',
-                              style: textTheme.bodyLarge?.copyWith(
-                                color: kDarkWhiteColor500,
-                              ),
-                            ),
-                          );
-                        },
-                      ),
+                                onPlacePicked?.call(<String, dynamic>{
+                                  'opening_hours': pickedWeekDays,
+                                  'placemark': isCurrentLocaleAr
+                                      ? placemarkAr
+                                      : placemarkEn,
+                                  'placeGeometry': PlaceGeometry(
+                                    geohash: geohash,
+                                    latitude:
+                                        pickResult.geometry?.location.lat ?? 0,
+                                    longitude:
+                                        pickResult.geometry?.location.lng ?? 0,
+                                    cityCode: placemarkEn.locality,
+                                    countryCode: placemarkEn.isoCountryCode,
+                                    addressAr: placemarkAr.street,
 
-                      // Submit button
-                      Padding(
-                        padding: const EdgeInsets.all(8.0),
-                        child: ElevatedButton(
-                          onPressed: () async {
-                            await setLocaleIdentifier('en_US');
-                            final Placemark placemarkEn =
-                                await placemarkFromCoordinates(
-                              pickResult.geometry?.location.lat ?? 0,
-                              pickResult.geometry?.location.lng ?? 0,
-                            ).then((List<Placemark> value) => value.first);
+                                    // Address in current device locale
+                                    address: pickResult.formattedAddress,
+                                  ),
+                                });
 
-                            await setLocaleIdentifier('ar_SA');
-                            final Placemark placemarkAr =
-                                await placemarkFromCoordinates(
-                              pickResult.geometry?.location.lat ?? 0,
-                              pickResult.geometry?.location.lng ?? 0,
-                            ).then((List<Placemark> value) => value.first);
-
-                            onPlacePicked?.call(<String, dynamic>{
-                              'opening_hours': pickedWeekDays,
-                              'placemark':
-                                  isCurrentLocaleAr ? placemarkAr : placemarkEn,
-                              'placeGeometry': PlaceGeometry(
-                                geohash: geohash,
-                                latitude:
-                                    pickResult.geometry?.location.lat ?? 0,
-                                longitude:
-                                    pickResult.geometry?.location.lng ?? 0,
-                                cityCode: placemarkEn.locality,
-                                countryCode: placemarkEn.isoCountryCode,
-                                addressAr: placemarkAr.street,
-
-                                // Address in current device locale
-                                address: pickResult.formattedAddress,
-                              ),
-                            });
-
-                            if (context.mounted) {
-                              await context.appRouter.maybePop();
-                            }
-                          },
-                          child: SizedBox(
-                            width: double.infinity,
-                            height: 45,
-                            child: Center(
-                              child: Text(
-                                LocaleKeys.location_confirmation.tr(),
+                                if (context.mounted) {
+                                  await context.appRouter.maybePop();
+                                }
+                              },
+                              child: SizedBox(
+                                width: double.infinity,
+                                height: 45,
+                                child: Center(
+                                  child: Text(
+                                    LocaleKeys.location_confirmation.tr(),
+                                  ),
+                                ),
                               ),
                             ),
                           ),
-                        ),
+                        ],
                       ),
-                    ],
-                  ),
-          ),
-        );
-      },
+              ),
+            );
+          },
+        ),
+      ),
     );
   }
 }

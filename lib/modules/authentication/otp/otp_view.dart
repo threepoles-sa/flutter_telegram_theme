@@ -133,6 +133,13 @@ class OtpView extends StatelessWidget {
       padding: kScaffoldPadding,
       decoration: kLinearGradientDecoration,
       child: Scaffold(
+        appBar: AppBar(
+          centerTitle: true,
+          title: Text(
+            LocaleKeys.otp.tr(),
+            textAlign: TextAlign.center,
+          ),
+        ),
         body: BlocProvider<OtpCubit>(
           create: (BuildContext context) {
             final OtpCubit cubit = OtpCubit(
@@ -167,7 +174,7 @@ class OtpView extends StatelessWidget {
               // Title
               // TODO: Remove the hard-coded OTP text
               Text(
-                '${LocaleKeys.otp.tr()}\nOTP:$otp',
+                'OTP:$otp',
                 textAlign: TextAlign.center,
                 style: textTheme.headlineMedium?.copyWith(
                   fontWeight: FontWeight.bold,

@@ -1,6 +1,7 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_native_splash/flutter_native_splash.dart';
 import 'package:salon_template/constants/app_constants.dart';
@@ -38,6 +39,9 @@ void main() async {
   Bloc.observer = SimpleBlocObserver();
 
   final AppRouter appRouter = globalAppRouter = AppRouter();
+
+  SystemChrome.setSystemUIOverlayStyle(
+      const SystemUiOverlayStyle(systemNavigationBarColor: Colors.white));
 
   void startApp() => runApp(
         DefaultAssetBundle(

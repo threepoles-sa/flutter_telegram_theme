@@ -9,6 +9,7 @@ import 'package:flag/flag_widget.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:geocoding/geocoding.dart';
 import 'package:get_it/get_it.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
@@ -66,6 +67,7 @@ class AccountInformationView extends StatelessWidget {
     final StackRouter appRouter = context.appRouter;
     final ApiBaseHelper apiHelper = GetIt.I.get<ApiBaseHelper>();
     final bool isRtl = context.isRtl;
+    final Size size = context.mediaQuery.size;
     final TextEditingController nameController = TextEditingController(
       text: isUserSpecialist ? user.name : salon.name,
     );
@@ -525,31 +527,10 @@ class AccountInformationView extends StatelessWidget {
                                       borderRadius: kDefaultRadius,
                                       child: Stack(
                                         children: <Widget>[
-                                          GoogleMap(
-                                            liteModeEnabled:
-                                                kIsWeb ? false : true,
-                                            mapToolbarEnabled: false,
-                                            myLocationButtonEnabled: false,
-                                            zoomControlsEnabled: false,
-                                            myLocationEnabled: false,
-                                            mapType: MapType.normal,
-                                            markers: const <Marker>{},
-                                            initialCameraPosition:
-                                                CameraPosition(
-                                              target: state.placeGeometry
-                                                      ?.getLatLng ??
-                                                  state.salon?.placeGeometry
-                                                      ?.getLatLng ??
-                                                  LatLng(
-                                                    state.placeGeometry
-                                                            ?.latitude ??
-                                                        24.774265,
-                                                    state.placeGeometry
-                                                            ?.longitude ??
-                                                        46.738586,
-                                                  ),
-                                              zoom: 14.4746,
-                                            ),
+                                          Image.asset(
+                                            AppStrings.googleMapBGImage,
+                                            width: size.width,
+                                            fit: BoxFit.cover,
                                           ),
                                           Container(
                                             height: 80,

@@ -91,11 +91,11 @@ final class DeviceHelper {
   static Future<Either<String, FilePickerResult?>> pickImage() async {
     try {
       return await FilePicker.platform.pickFiles(
-        type: FileType.custom,
-        allowedExtensions: <String>[
-          'jpg',
-          'png',
-        ],
+        type: FileType.image,
+        // allowedExtensions: <String>[
+        //   'jpg',
+        //   'png',
+        // ],
       ).then(
         (FilePickerResult? value) => Right<String, FilePickerResult?>(value),
       );

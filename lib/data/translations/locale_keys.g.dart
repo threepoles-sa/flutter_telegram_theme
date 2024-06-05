@@ -25,7 +25,6 @@ abstract class LocaleKeys {
   static const bookings = 'bookings';
   static const booked = 'booked';
   static const birthday = 'birthday';
-  static const closed = 'closed';
   static const confirm = 'confirm';
   static const continue_ = 'continue_';
   static const commercial_register = 'commercial_register';
@@ -62,7 +61,6 @@ abstract class LocaleKeys {
   static const phone_number = 'phone_number';
   static const remove = 'remove';
   static const service = 'service';
-  static const the_services = 'the_services';
   static const services = 'services';
   static const salon = 'salon';
   static const salons = 'salons';
@@ -125,8 +123,8 @@ abstract class LocaleKeys {
   static const average_price = 'average_price';
   static const start_time = 'start_time';
   static const finish_time = 'finish_time';
-  static const is_active = 'is_active';
   static const is_accepted = 'is_accepted';
+  static const is_active = 'is_active';
   static const yes = 'yes';
   static const no = 'no';
   static const sunday = 'sunday';
@@ -176,6 +174,7 @@ abstract class LocaleKeys {
   static const the_specialist = 'the_specialist';
   static const message = 'message';
   static const fail_to_book_an_appointment = 'fail_to_book_an_appointment';
+  static const the_services = 'the_services';
   static const you_have_to_add_at_least_service =
       'you_have_to_add_at_least_service';
   static const you_have_to_add_at_least_specialist =
@@ -184,9 +183,9 @@ abstract class LocaleKeys {
       'this_place_doesnt_have_opening_hours';
   static const successfully_confirmed = 'successfully_confirmed';
   static const choose_service = 'choose_service';
+  static const ave_service_time = 'ave_service_time';
   static const created_at = 'created_at';
   static const changes_saved = 'changes_saved';
-  static const ave_service_time = 'ave_service_time';
   static const you_have_already_used_all_services_in_the_stage =
       'you_have_already_used_all_services_in_the_stage';
   static const invalid_mobile_number = 'invalid_mobile_number';
@@ -227,8 +226,8 @@ abstract class LocaleKeys {
   static const are_you_sure_to_cancel_reservation =
       'are_you_sure_to_cancel_reservation';
   static const cancel_appointment = 'cancel_appointment';
-  static const the_reservation_successfully_canceled =
-      'the_reservation_successfully_canceled';
+  static const the_appointment_successfully_canceled =
+      'the_appointment_successfully_canceled';
   static const order_number = 'order_number';
   static const enter_otp_code = 'enter_otp_code';
   static const validation = 'validation';
@@ -251,8 +250,8 @@ abstract class LocaleKeys {
   static const there_are_crossed_time_slots = 'there_are_crossed_time_slots';
   static const there_is_work_shift_has_finish_time =
       'there_is_work_shift_has_finish_time';
-  static const new_service = 'new_service';
   static const new_services_package = 'new_services_package';
+  static const new_service = 'new_service';
   static const add_new_services_package = 'add_new_services_package';
   static const edit_services_package = 'edit_services_package';
   static const enter_ar_package_name = 'enter_ar_package_name';
@@ -275,9 +274,9 @@ abstract class LocaleKeys {
   static const the_minute = 'the_minute';
   static const the_hours = 'the_hours';
   static const cash_and_credit = 'cash_and_credit';
-  static const credit = 'credit';
   static const enter_total_credit = 'enter_total_credit';
   static const enter_total_cash = 'enter_total_cash';
+  static const credit = 'credit';
   static const order_account = 'order_account';
   static const actual_price = 'actual_price';
   static const pm = 'pm';
@@ -299,7 +298,6 @@ abstract class LocaleKeys {
   static const order_tooltip = 'order_tooltip';
   static const alert = 'alert';
   static const start_date = 'start_date';
-  static const cost = 'cost';
   static const expected_end_time = 'expected_end_time';
   static const exit_app = 'exit_app';
   static const do_want_really_exit = 'do_want_really_exit';
@@ -308,13 +306,15 @@ abstract class LocaleKeys {
   static const hide_enter_customer_info = 'hide_enter_customer_info';
   static const you_should_select_service = 'you_should_select_service';
   static const package = 'package';
-  static const way_to_arrange_services = 'way_to_arrange_services';
   static const most_selling = 'most_selling';
+  static const way_to_arrange_services = 'way_to_arrange_services';
   static const empty_service_package_message = 'empty_service_package_message';
   static const create_new_package = 'create_new_package';
+  static const cost = 'cost';
   static const appointment_summary = 'appointment_summary';
   static const old = 'old';
   static const close = 'close';
+  static const closed = 'closed';
   static const are_want_to_update_package_cost =
       'are_want_to_update_package_cost';
   static const packages_depends_on_service = 'packages_depends_on_service';
@@ -445,10 +445,9 @@ abstract class LocaleKeys {
   static const contract = 'contract';
   static const contracts = 'contracts';
   static const personal_financial_income = 'personal_financial_income';
-  static const new_incentive = 'new_incentive';
-  static const create_contract = 'create_contract';
   static const financial_management = 'financial_management';
   static const contract_details = 'contract_details';
+  static const create_contract = 'create_contract';
   static const percentage_of_income_only = 'percentage_of_income_only';
   static const salary_percentage_of_income = 'salary_percentage_of_income';
   static const salary_only = 'salary_only';
@@ -479,6 +478,7 @@ abstract class LocaleKeys {
   static const deductions = 'deductions';
   static const the_amount = 'the_amount';
   static const note = 'note';
+  static const new_incentive = 'new_incentive';
   static const saved_successfully = 'saved_successfully';
   static const incentives_and_deductions = 'incentives_and_deductions';
   static const contract_changes = 'contract_changes';
@@ -673,8 +673,8 @@ abstract class LocaleKeys {
       'congratulations_added_successfully';
   static const a_new_specialist_has_been_added_you_can_add_contract =
       'a_new_specialist_has_been_added_you_can_add_contract';
-  static const adding_contract = 'adding_contract';
   static const not_now = 'not_now';
+  static const adding_contract = 'adding_contract';
   static const updated_successfully = 'updated_successfully';
   static const select_exchange_date = 'select_exchange_date';
   static const record_changes = 'record_changes';
@@ -787,8 +787,8 @@ abstract class LocaleKeys {
       'straightening_hair_with_protein';
   static const go_to_settings = 'go_to_settings';
   static const service_name = 'service_name';
-  static const enter_package_name = 'enter_package_name';
   static const enter_service_name = 'enter_service_name';
+  static const enter_package_name = 'enter_package_name';
   static const package_name = 'package_name';
   static const water = 'water';
   static const electricity = 'electricity';
@@ -843,4 +843,7 @@ abstract class LocaleKeys {
       'subscription_created_successfully';
   static const reservation_created_successfully =
       'reservation_created_successfully';
+  static const pick_the_place = 'pick_the_place';
+  static const the_reservation_successfully_canceled =
+      'the_reservation_successfully_canceled';
 }
