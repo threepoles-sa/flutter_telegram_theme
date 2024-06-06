@@ -90,15 +90,18 @@ final class DeviceHelper {
   ///
   static Future<Either<String, FilePickerResult?>> pickImage() async {
     try {
-      return await FilePicker.platform.pickFiles(
-        type: FileType.image,
-        // allowedExtensions: <String>[
-        //   'jpg',
-        //   'png',
-        // ],
-      ).then(
-        (FilePickerResult? value) => Right<String, FilePickerResult?>(value),
-      );
+      return await FilePicker.platform
+          .pickFiles(
+            type: FileType.image,
+            // allowedExtensions: <String>[
+            //   'jpg',
+            //   'png',
+            // ],
+          )
+          .then(
+            (FilePickerResult? value) =>
+                Right<String, FilePickerResult?>(value),
+          );
     } catch (e, s) {
       logger.e('Error while picking image', error: e, stackTrace: s);
       return Left<String, FilePickerResult?>(LocaleKeys.error_happend.tr());

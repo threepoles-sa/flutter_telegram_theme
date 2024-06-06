@@ -49,7 +49,7 @@ class CustomSalonNavBarWidget extends StatelessWidget {
     final User user = appServices.user ?? kNullUser;
     final Salon salon = appServices.salon ?? kNullSalon;
 
-    final BorderSide containerBorder = const BorderSide(
+    const BorderSide containerBorder = BorderSide(
       color: kWhiteColor200,
       width: 1,
     );
@@ -67,7 +67,7 @@ class CustomSalonNavBarWidget extends StatelessWidget {
               showElevation: false,
               decoration: kContainerDecoration.copyWith(
                 borderRadius: BorderRadius.zero,
-                border: Border(
+                border: const Border(
                   left: containerBorder,
                   right: containerBorder,
                   top: containerBorder,
@@ -179,7 +179,10 @@ class CustomSalonNavBarWidget extends StatelessWidget {
                           child: Container(
                             padding: const EdgeInsets.all(2),
                             transform: Matrix4.translationValues(
-                                isRtl ? 8 : -8, 0.0, 0.0),
+                              isRtl ? 8 : -8,
+                              0.0,
+                              0.0,
+                            ),
                             decoration: const BoxDecoration(
                               color: kWhiteColor,
                               shape: BoxShape.circle,

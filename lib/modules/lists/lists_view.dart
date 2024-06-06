@@ -270,8 +270,10 @@ class ListsView extends StatelessWidget {
                                 ),
                               )
                               .then(
-                                (Either<ApiException, SubscriptionRecord>
-                                        value) =>
+                                (
+                                  Either<ApiException, SubscriptionRecord>
+                                      value,
+                                ) =>
                                     value.fold(
                                   (ApiException error) {
                                     CustomSnackBar.error(
