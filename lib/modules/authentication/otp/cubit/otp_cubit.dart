@@ -114,7 +114,8 @@ class OtpCubit extends Cubit<OtpState> {
           startTimer();
 
           // TODO: Remove this line in production.
-          CustomSnackBar.successful(context, message: r);
+          // Show the OTP code in the snackbar.
+          // CustomSnackBar.successful(context, message: r);
         });
       });
     } catch (error) {

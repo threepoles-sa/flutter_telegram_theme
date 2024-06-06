@@ -1,33 +1,26 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:auto_size_text/auto_size_text.dart';
 import 'package:cached_network_image/cached_network_image.dart';
-import 'package:dartz/dartz.dart';
 import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/constants/app_strings.dart';
-import 'package:salon_template/data/base/api_base.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/extensions/string_extension.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/models/app_settings_enumerate.dart';
 import 'package:salon_template/data/models/on_initialized.dart';
 import 'package:salon_template/data/models/salon.dart';
-import 'package:salon_template/data/models/subscription_record.dart';
 import 'package:salon_template/data/models/user.dart';
 import 'package:salon_template/data/models/week_day.dart';
-import 'package:salon_template/data/repositories/error_handler/api_exceptions.dart';
-import 'package:salon_template/data/repositories/subscription_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
-import 'package:salon_template/helper/custom_snack_bar.dart';
 import 'package:salon_template/helper/setup_salon_helper.dart';
 import 'package:salon_template/modules/lists/cubit/lists_cubit.dart';
 import 'package:salon_template/modules/reservation_management/cubit/reservation_management_cubit.dart';
 import 'package:salon_template/routes/app_router.dart';
 import 'package:salon_template/routes/deep_links.dart';
-import 'package:salon_template/widgets/indicator_button.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 @RoutePage()
@@ -108,7 +101,6 @@ class ListsView extends StatelessWidget {
     final bool isSwitchUserEnable =
         appServices.authSettings?.isSwitchUserEnable ?? false;
     final bool isDemoMode = salon.status.isDemo;
-    bool isLoading = false;
     bool isFunctionAccessible() => appServices.isFunctionAccessible(
           context: context,
           showSheet: true,
@@ -232,69 +224,6 @@ class ListsView extends StatelessWidget {
                           fontWeight: FontWeight.w400,
                           color: kDarkWhiteColor400,
                         ),
-                      ),
-                    ),
-                  ),
-
-                  // TODO: Remove this code before release
-                  Padding(
-                    padding: const EdgeInsets.all(16),
-                    child: StatefulBuilder(
-                      builder: (BuildContext context, setState) =>
-                          IndicatorButton(
-                        isLoading: isLoading,
-                        text: LocaleKeys.create_new_subscription.tr(),
-                        onLoadingText: LocaleKeys.confirming.tr(),
-                        onPressed: () async {
-                          // Send request to create new subscription record
-                          final SubscriptionRepository subscriptionRepository =
-                              SubscriptionRepository(
-                            apiBaseHelper: GetIt.I<ApiBaseHelper>(),
-                            salonId: salon.id,
-                            userId: user.id,
-                          );
-
-                          setState(() => isLoading = true);
-
-                          await subscriptionRepository
-                              .createSubscription(
-                                SubscriptionRecord(
-                                  id: '1',
-                                  startDate: DateTime.now(),
-                                  endDate: DateTime.now().add(
-                                    const Duration(days: 7),
-                                  ),
-                                  isActive: true,
-                                  subscriptionType: 'basic',
-                                  duration: 7,
-                                ),
-                              )
-                              .then(
-                                (
-                                  Either<ApiException, SubscriptionRecord>
-                                      value,
-                                ) =>
-                                    value.fold(
-                                  (ApiException error) {
-                                    CustomSnackBar.error(
-                                      context,
-                                      message: error.message,
-                                    );
-                                  },
-                                  (SubscriptionRecord subscriptionRecord) {
-                                    CustomSnackBar.successful(
-                                      context,
-                                      message: LocaleKeys
-                                          .subscription_created_successfully
-                                          .tr(),
-                                    );
-                                  },
-                                ),
-                              )
-                              .whenComplete(
-                                () => setState(() => isLoading = false),
-                              );
-                        },
                       ),
                     ),
                   ),

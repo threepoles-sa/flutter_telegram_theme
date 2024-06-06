@@ -62,8 +62,6 @@ class PurchasesRepository extends AbstractRepository {
           'supplier_id': newPurchase.supplier?.id,
           'invoice_type': newPurchase.category,
           'source_invoice_id': newPurchase.sourceInvoiceId,
-
-          /// TODO: Check if the parameter is correct.
           'payment_method': newPurchase.paymentMethod.name,
           'CardPaymentTotal': newPurchase.totalPriceCredit,
           'CashPaymentTotal': newPurchase.totalPriceCash,

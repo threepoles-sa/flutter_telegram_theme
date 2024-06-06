@@ -49,6 +49,4 @@ class GoogleCloudRepository {
       );
     }
   }
-
-  // TODO: New method to get place details.
 }

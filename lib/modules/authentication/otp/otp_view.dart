@@ -171,15 +171,14 @@ class OtpView extends StatelessWidget {
               // Top space
               SizedBox(height: size.height * 0.1),
 
-              // Title
-              // TODO: Remove the hard-coded OTP text
-              Text(
-                'OTP:$otp',
-                textAlign: TextAlign.center,
-                style: textTheme.headlineMedium?.copyWith(
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
+              // OTP code
+              // Text(
+              //   'OTP:$otp',
+              //   textAlign: TextAlign.center,
+              //   style: textTheme.headlineMedium?.copyWith(
+              //     fontWeight: FontWeight.bold,
+              //   ),
+              // ),
 
               // Subtitle
               Padding(
