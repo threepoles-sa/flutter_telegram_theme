@@ -16,7 +16,7 @@ import 'package:salon_template/data/models/incentive.dart';
 import 'package:salon_template/data/models/user.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
-import 'package:salon_template/helper/custom_snack_bar.dart';
+import 'package:sharik_app_core/helper/custom_snack_bar.dart';
 import 'package:salon_template/helper/datetime_helper.dart';
 import 'package:salon_template/modules/lists/sub_modules/specialists_management/sub_modules/new_incentive/cubit/new_incentive_cubit.dart';
 import 'package:salon_template/widgets/borderless_test_field/borderless_text_field.dart';

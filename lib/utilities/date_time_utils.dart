@@ -1,7 +1,6 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:salon_template/data/extensions/date_time_x.dart';
-import 'package:salon_template/data/models/booked_reservation.dart';
 import 'package:salon_template/data/models/period.dart';
 import 'package:salon_template/data/models/reservation_period.dart';
 import 'package:salon_template/data/models/user_preferences.dart';
@@ -63,28 +62,28 @@ final class DateTimeUtils {
     return date;
   }
 
-  /// Generates booked timeslots based on the given reservations and interval
-  static List<String> generateBookedTimeslots(
-    List<BookedReservation> reservations,
-    int interval,
-  ) {
-    List<String> timeslots = <String>[];
-    for (int i = 0; i < reservations.length; i++) {
-      if (i < reservations.length - 1) {
-        if (reservations[i + 1].startTime!.getDifferenceInMinutes(
-                  reservations[i].finishTime!,
-                ) <
-            interval) {
-          timeslots.add(formatDateToHoursMinutes(reservations[i].finishTime!));
-          timeslots
-              .add(formatDateToHoursMinutes(reservations[i + 1].startTime!));
-        }
-      } else {
-        timeslots.add(formatDateToHoursMinutes(reservations.last.startTime!));
-      }
-    }
-    return timeslots;
-  }
+  // /// Generates booked timeslots based on the given reservations and interval
+  // static List<String> generateBookedTimeslots(
+  //   List<BookedReservation> reservations,
+  //   int interval,
+  // ) {
+  //   List<String> timeslots = <String>[];
+  //   for (int i = 0; i < reservations.length; i++) {
+  //     if (i < reservations.length - 1) {
+  //       if (reservations[i + 1].startTime!.getDifferenceInMinutes(
+  //                 reservations[i].finishTime!,
+  //               ) <
+  //           interval) {
+  //         timeslots.add(formatDateToHoursMinutes(reservations[i].finishTime!));
+  //         timeslots
+  //             .add(formatDateToHoursMinutes(reservations[i + 1].startTime!));
+  //       }
+  //     } else {
+  //       timeslots.add(formatDateToHoursMinutes(reservations.last.startTime!));
+  //     }
+  //   }
+  //   return timeslots;
+  // }
 
   /// Generates ReservationPeriod objects based on the given timeSlots
   static List<ReservationPeriod> getSpacesPeriods(List<String> timeSlots) {
@@ -102,16 +101,16 @@ final class DateTimeUtils {
     return periods;
   }
 
-  /// Sorts the list of booked reservations by date
-  static List<BookedReservation> sortBookedReservationsByDate(
-    List<BookedReservation> booked,
-  ) {
-    booked.sort(
-      (BookedReservation a, BookedReservation b) =>
-          a.startTime!.compareTo(b.startTime!),
-    );
-    return booked;
-  }
+  // /// Sorts the list of booked reservations by date
+  // static List<BookedReservation> sortBookedReservationsByDate(
+  //   List<BookedReservation> booked,
+  // ) {
+  //   booked.sort(
+  //     (BookedReservation a, BookedReservation b) =>
+  //         a.startTime!.compareTo(b.startTime!),
+  //   );
+  //   return booked;
+  // }
 
   /// Converts a string to TimeOfDay
   static TimeOfDay convertStringToTimeofDay(String value) {

@@ -1,21 +1,14 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'package:salon_template/global.dart';
-import 'package:salon_template/helper/snack_bar/app_snack_bar.dart';
 
 class GlobalNavigationObserver extends AutoRouterObserver {
-  /// Close snackbar if it is open.
-  Future<void> _closeSnackBar() async => SnackbarController.isSnackbarBeingShown
-      ? await SnackbarController.closeCurrentSnackbar()
-      : null;
-
   @override
   Future<void> didPush(
     Route<dynamic> route,
     Route<dynamic>? previousRoute,
   ) async {
     logger.d('didPush\nRoute: $route\nPrevious Route: $previousRoute');
-    await _closeSnackBar();
   }
 
   @override
@@ -36,7 +29,6 @@ class GlobalNavigationObserver extends AutoRouterObserver {
     Route<dynamic>? oldRoute,
   }) async {
     logger.d('didReplace\nNew Route: $newRoute\nOld Route: $oldRoute');
-    await _closeSnackBar();
   }
 
   @override
@@ -49,7 +41,6 @@ class GlobalNavigationObserver extends AutoRouterObserver {
     Route<dynamic>? previousRoute,
   ) async {
     logger.d('didPop\nRoute: $route\nPrevious Route: $previousRoute');
-    await _closeSnackBar();
   }
 
   @override
@@ -59,7 +50,6 @@ class GlobalNavigationObserver extends AutoRouterObserver {
   ) async {
     logger
         .d('didChangeTabRoute\nRoute: $route\nPrevious Route: $previousRoute');
-    await _closeSnackBar();
   }
 
   @override

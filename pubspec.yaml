@@ -99,11 +99,25 @@ dependencies:
       url: https://github.com/AHED200/google_maps_place_picker_mb.git
       ref: search_widget
 
+  # Core
+  three_poles_core_app:
+    #    git:
+    #      url: git@github.com:threepoles-sa/flutter-core-app.git
+    #      ref: impl
+    path: ../three_poles_core_app
+
+  # Core
+  sharik_app_core:
+    #    git:
+    #      url: git@github.com:threepoles-sa/sharik-app-core.git
+    #      ref: impl
+    path: ../sharik_app_core
+
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
-  build_runner: ^2.4.10
+  build_runner: ^2.4.11
   flutter_lints: ^4.0.0
   json_serializable: ^6.8.0
   auto_route_generator: ^8.0.0

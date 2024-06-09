@@ -1,8 +1,7 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'package:salon_template/data/extensions/text_direction_x.dart';
-import 'package:salon_template/helper/custom_snack_bar.dart';
-import 'package:salon_template/helper/snack_bar/app_snack_bar.dart';
+import 'package:sharik_app_core/helper/custom_snack_bar.dart';
 
 extension BuildContextX on BuildContext {
   ThemeData get appTheme => Theme.of(this);
@@ -48,38 +47,32 @@ extension BuildContextX on BuildContext {
   void showSuccessSnackBar({
     required String message,
     Duration duration = const Duration(seconds: 3),
-    SnackPosition? position,
   }) =>
       CustomSnackBar.successful(
         this,
         message: message,
         duration: duration,
-        snackPosition: position,
       );
 
   /// Show error [CustomSnackBar].
   void showErrorSnackBar({
     required String message,
     Duration duration = const Duration(seconds: 3),
-    SnackPosition? position,
   }) =>
       CustomSnackBar.error(
         this,
         message: message,
         duration: duration,
-        snackPosition: position,
       );
 
   /// Show warning [CustomSnackBar].
   void showWarningSnackBar({
     required String message,
     Duration duration = const Duration(seconds: 3),
-    SnackPosition? position,
   }) =>
       CustomSnackBar.warning(
         this,
         message: message,
         duration: duration,
-        snackPosition: position,
       );
 }

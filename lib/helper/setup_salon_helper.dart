@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
-import 'package:salon_template/helper/snack_bar/app_snack_bar.dart';
+import 'package:three_poles_core_app/helper/snack_bar_helper.dart';
 
 abstract class SetupSalonHelper {
   bool startSpecialistSetup;
@@ -68,11 +68,21 @@ class SetupSalonHelperImpl extends SetupSalonHelper {
         (isWorkingHoursCompleted ? 1 : 0);
     final TextTheme textTheme = context.textTheme;
 
-    SnackbarController? snackBar;
+    ToastificationItem? snackBar;
 
-    snackBar = GetSnackBar(
+    snackBar = SnackBarHelper.show(
       context: context,
-      messageText: Column(
+      alignment: Alignment.topCenter,
+      backgroundColor: kWhiteColor100,
+      margin: const EdgeInsets.all(12),
+      padding: const EdgeInsets.all(16),
+      borderRadius: BorderRadius.circular(12),
+      borderSide: const BorderSide(
+        color: kWhiteColor200,
+        width: 1,
+      ),
+      duration: const Duration(minutes: 2),
+      message: Column(
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
           Row(
@@ -120,7 +130,9 @@ class SetupSalonHelperImpl extends SetupSalonHelper {
                   startServicesSetup = !isServicesCompleted;
                   startOpeningHoursSetup = !isWorkingHoursCompleted;
 
-                  snackBar?.close();
+                  if (snackBar != null) {
+                    toastification.dismiss(snackBar);
+                  }
                 },
                 child: RichText(
                   text: TextSpan(
@@ -175,13 +187,8 @@ class SetupSalonHelperImpl extends SetupSalonHelper {
           ),
         ],
       ),
-      snackPosition: SnackPosition.top,
-      backgroundColor: kWhiteColor100,
-      margin: const EdgeInsets.all(20),
-      padding: const EdgeInsets.all(16),
-      borderColor: kWhiteColor200,
-      borderRadius: 12,
-      duration: const Duration(minutes: 2),
-    ).show();
+    );
+
+    // snackBar.
   }
 }

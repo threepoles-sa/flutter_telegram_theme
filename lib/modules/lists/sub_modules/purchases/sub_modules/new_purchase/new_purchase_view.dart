@@ -34,7 +34,7 @@ import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/global.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
-import 'package:salon_template/helper/custom_snack_bar.dart';
+import 'package:sharik_app_core/helper/custom_snack_bar.dart';
 import 'package:salon_template/helper/datetime_helper.dart';
 import 'package:salon_template/modules/lists/sub_modules/purchases/sub_modules/new_purchase/cubit/new_purchase_cubit.dart';
 import 'package:salon_template/routes/app_router.dart';
@@ -145,7 +145,7 @@ class NewPurchaseView extends StatelessWidget {
           logger.i((price ?? 0) * (quantity ?? 0));
 
           if (productName == null || price == null || quantity == null) {
-            return;
+            return null;
           }
           if (selectedCategory == null) {
             return CustomSnackBar.warning(
@@ -1469,12 +1469,13 @@ class NewPurchaseView extends StatelessWidget {
                                     onPressed: () {
                                       // Validate the form.
                                       if (state.products.isEmpty) {
-                                        return CustomSnackBar.warning(
+                                        CustomSnackBar.warning(
                                           context,
                                           message: LocaleKeys
                                               .please_add_products_to_the_invoice
                                               .tr(),
                                         );
+                                        return;
                                       }
 
                                       context

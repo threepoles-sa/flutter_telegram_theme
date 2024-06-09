@@ -17,13 +17,12 @@ import 'package:salon_template/constants/app_strings.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/extensions/num_x.dart';
 import 'package:salon_template/data/models/invoice_data.dart';
-
 import 'package:salon_template/data/models/service.dart';
 import 'package:salon_template/data/models/services_package.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
-import 'package:salon_template/helper/custom_snack_bar.dart';
 import 'package:salon_template/helper/device_helper.dart';
 import 'package:salon_template/utilities/date_time_utils.dart';
+import 'package:sharik_app_core/helper/custom_snack_bar.dart';
 
 class InvoiceHelper {
   final pw.ImageProvider? salonImage;

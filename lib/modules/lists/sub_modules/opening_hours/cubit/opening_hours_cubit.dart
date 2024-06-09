@@ -14,7 +14,7 @@ import 'package:salon_template/data/models/week_day.dart';
 import 'package:salon_template/data/repositories/error_handler/api_exceptions.dart';
 import 'package:salon_template/data/repositories/salon_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
-import 'package:salon_template/helper/custom_snack_bar.dart';
+import 'package:sharik_app_core/helper/custom_snack_bar.dart';
 import 'package:salon_template/helper/setup_salon_helper.dart';
 
 part 'opening_hours_state.dart';

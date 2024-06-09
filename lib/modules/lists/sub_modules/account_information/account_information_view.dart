@@ -29,7 +29,7 @@ import 'package:salon_template/data/repositories/salon_repository.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
-import 'package:salon_template/helper/custom_snack_bar.dart';
+import 'package:sharik_app_core/helper/custom_snack_bar.dart';
 import 'package:salon_template/helper/device_helper.dart';
 import 'package:salon_template/modules/authentication/otp/otp_view.dart';
 import 'package:salon_template/modules/lists/sub_modules/account_information/cubit/account_information_cubit.dart';
@@ -1269,7 +1269,8 @@ class AccountInformationView extends StatelessWidget {
                                                                           .error(
                                                                         context,
                                                                         message:
-                                                                            error,
+                                                                            error ??
+                                                                                LocaleKeys.error_happend.tr(),
                                                                       );
                                                                     } else {
                                                                       await Navigator
@@ -1638,7 +1639,7 @@ class AccountInformationView extends StatelessWidget {
                                     (_) => errorMessage.isNotBlank
                                         ? CustomSnackBar.error(
                                             context,
-                                            message: errorMessage,
+                                            message: errorMessage??LocaleKeys.error_happend.tr(),
                                           )
                                         : onUpdated?.call(
                                             updatedUser,

@@ -17,7 +17,6 @@ import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/auth_helper.dart';
 import 'package:salon_template/helper/bio_auth.dart';
-import 'package:salon_template/helper/custom_snack_bar.dart';
 import 'package:salon_template/helper/language_helper.dart';
 import 'package:salon_template/modules/authentication/login/cubit/login_cubit.dart';
 import 'package:salon_template/modules/authentication/otp/otp_view.dart';
@@ -26,6 +25,7 @@ import 'package:salon_template/widgets/borderless_test_field/borderless_text_fie
 import 'package:salon_template/widgets/clear_widget.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
 import 'package:salon_template/widgets/toggle_option.dart';
+import 'package:sharik_app_core/helper/custom_snack_bar.dart';
 
 @RoutePage()
 class LoginView extends StatefulWidget {

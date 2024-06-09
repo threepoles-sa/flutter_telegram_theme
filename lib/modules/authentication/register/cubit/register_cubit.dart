@@ -16,7 +16,7 @@ import 'package:salon_template/data/repositories/error_handler/api_exceptions.da
 import 'package:salon_template/data/repositories/salon_repository.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/global.dart';
-import 'package:salon_template/helper/custom_snack_bar.dart';
+import 'package:sharik_app_core/helper/custom_snack_bar.dart';
 import 'package:salon_template/modules/authentication/otp/otp_view.dart';
 import 'package:salon_template/routes/app_router.dart';
 
@@ -182,10 +182,7 @@ class RegisterCubit extends Cubit<RegisterState> {
                         );
                         context.showErrorSnackBar(message: l.message);
                       },
-                      (String otp) {
-                        CustomSnackBar.show(context: context, message: otp);
-
-                        context.appRouter.push(
+                      (String otp) => context.appRouter.push(
                           OtpRoute(
                             userRole: UserRole.admin,
                             verificationPurpose: VerificationPurpose.register,
@@ -193,8 +190,7 @@ class RegisterCubit extends Cubit<RegisterState> {
                             otp: otp,
                             onOtpValidated: () async {},
                           ),
-                        );
-                      },
+                        ),
                     ),
                   );
 
