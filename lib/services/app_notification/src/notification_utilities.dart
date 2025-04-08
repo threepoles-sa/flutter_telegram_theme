@@ -41,7 +41,7 @@ final class NotificationUtilities {
   /// - [interval] is required. Is for interval in notification. is number of seconds.
   ///
   static NotificationInterval getNotificationInterval({
-    required int interval,
+    required Duration interval,
   }) =>
       NotificationInterval(
         interval: interval,

@@ -56,7 +56,7 @@ import 'package:salon_template/widgets/place_picker_view.dart';
 part 'app_router.gr.dart';
 
 @AutoRouterConfig(replaceInRouteName: 'View,Route')
-class AppRouter extends _$AppRouter {
+class AppRouter extends RootStackRouter {
   @override
   List<AutoRoute> get routes => <AutoRoute>[
         AutoRoute(
@@ -233,8 +233,10 @@ class AppRouter extends _$AppRouter {
                       ],
                     ),
                     AutoRoute(
+                      restorationId: (RouteMatch route) =>
+                          '${route.name}-${route.pathParams.get('id')}',
                       page: FinancialHistoryRoute.page,
-                      path: DeepLinks.financialHistory,
+                      path: '${DeepLinks.financialHistory}/:id',
                     ),
                     AutoRoute(
                       page: NewContractRoute.page,

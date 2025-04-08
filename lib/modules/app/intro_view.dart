@@ -2,9 +2,9 @@ import 'package:auto_route/annotations.dart';
 import 'package:dartz/dartz.dart' hide State;
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_udid/flutter_udid.dart';
 import 'package:get_it/get_it.dart';
 import 'package:package_info_plus/package_info_plus.dart';
-import 'package:platform_device_id_v3/platform_device_id.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/constants/app_strings.dart';
 import 'package:salon_template/data/base/api_base.dart';
@@ -246,7 +246,7 @@ class _IntroViewState extends State<IntroView> {
 
         appServices = AppServicesImplementation(
           cacheBase: cacheBase,
-          deviceId: await PlatformDeviceId.getDeviceId,
+          deviceId: await FlutterUdid.consistentUdid,
           authSettings: authSettings,
           user: user,
           salon: salon,

@@ -9,359 +9,6 @@
 
 part of 'app_router.dart';
 
-abstract class _$AppRouter extends RootStackRouter {
-  // ignore: unused_element
-  _$AppRouter({super.navigatorKey});
-
-  @override
-  final Map<String, PageFactory> pagesMap = {
-    AccountInformationRoute.name: (routeData) {
-      final args = routeData.argsAs<AccountInformationRouteArgs>();
-      return AutoRoutePage<dynamic>(
-        routeData: routeData,
-        child: AccountInformationView(
-          salon: args.salon,
-          user: args.user,
-          onUpdated: args.onUpdated,
-          key: args.key,
-        ),
-      );
-    },
-    AppSettingsRoute.name: (routeData) {
-      return AutoRoutePage<dynamic>(
-        routeData: routeData,
-        child: const AppSettingsView(),
-      );
-    },
-    BaseRoute.name: (routeData) {
-      return AutoRoutePage<dynamic>(
-        routeData: routeData,
-        child: const BaseView(),
-      );
-    },
-    FinancialHistoryRoute.name: (routeData) {
-      final args = routeData.argsAs<FinancialHistoryRouteArgs>();
-      return AutoRoutePage<dynamic>(
-        routeData: routeData,
-        child: FinancialHistoryView(
-          specialistId: args.specialistId,
-          initQueryContracts: args.initQueryContracts,
-          initQueryIncentives: args.initQueryIncentives,
-          onIncentiveUpdated: args.onIncentiveUpdated,
-          key: args.key,
-        ),
-      );
-    },
-    IntroRoute.name: (routeData) {
-      final args = routeData.argsAs<IntroRouteArgs>(
-          orElse: () => const IntroRouteArgs());
-      return AutoRoutePage<dynamic>(
-        routeData: routeData,
-        child: IntroView(
-          key: args.key,
-          routeTo: args.routeTo,
-        ),
-      );
-    },
-    ListsRoute.name: (routeData) {
-      return AutoRoutePage<dynamic>(
-        routeData: routeData,
-        child: const ListsView(),
-      );
-    },
-    ListsViewBaseRoute.name: (routeData) {
-      return AutoRoutePage<dynamic>(
-        routeData: routeData,
-        child: const ListsViewBaseView(),
-      );
-    },
-    LoginRoute.name: (routeData) {
-      return AutoRoutePage<dynamic>(
-        routeData: routeData,
-        child: const LoginView(),
-      );
-    },
-    NavigationBarRoute.name: (routeData) {
-      final args = routeData.argsAs<NavigationBarRouteArgs>(
-          orElse: () => const NavigationBarRouteArgs());
-      return AutoRoutePage<dynamic>(
-        routeData: routeData,
-        child: NavigationBarView(
-          key: args.key,
-          onInit: args.onInit,
-        ),
-      );
-    },
-    NewContractRoute.name: (routeData) {
-      final args = routeData.argsAs<NewContractRouteArgs>();
-      return AutoRoutePage<dynamic>(
-        routeData: routeData,
-        child: NewContractView(
-          specialistId: args.specialistId,
-          latestContract: args.latestContract,
-          key: args.key,
-          onContractAdded: args.onContractAdded,
-        ),
-      );
-    },
-    NewIncentiveRoute.name: (routeData) {
-      final args = routeData.argsAs<NewIncentiveRouteArgs>();
-      return AutoRoutePage<dynamic>(
-        routeData: routeData,
-        child: NewIncentiveView(
-          specialistId: args.specialistId,
-          onIncentiveAdded: args.onIncentiveAdded,
-          key: args.key,
-        ),
-      );
-    },
-    NewPurchaseRoute.name: (routeData) {
-      final args = routeData.argsAs<NewPurchaseRouteArgs>(
-          orElse: () => const NewPurchaseRouteArgs());
-      return AutoRoutePage<dynamic>(
-        routeData: routeData,
-        child: NewPurchaseView(
-          key: args.key,
-          onPurchaseAdded: args.onPurchaseAdded,
-        ),
-      );
-    },
-    NewReservationRoute.name: (routeData) {
-      final pathParams = routeData.inheritedPathParams;
-      final args = routeData.argsAs<NewReservationRouteArgs>(
-          orElse: () => NewReservationRouteArgs(
-              reservationId: pathParams.optString('id')));
-      return AutoRoutePage<dynamic>(
-        routeData: routeData,
-        child: NewReservationView(
-          key: args.key,
-          reservationId: args.reservationId,
-          initReservation: args.initReservation,
-          onReservationCreated: args.onReservationCreated,
-        ),
-      );
-    },
-    OpeningHoursRoute.name: (routeData) {
-      final args = routeData.argsAs<OpeningHoursRouteArgs>(
-          orElse: () => const OpeningHoursRouteArgs());
-      return AutoRoutePage<bool?>(
-        routeData: routeData,
-        child: OpeningHoursView(
-          onWeekDaysChanged: args.onWeekDaysChanged,
-          key: args.key,
-        ),
-      );
-    },
-    OtpRoute.name: (routeData) {
-      final args = routeData.argsAs<OtpRouteArgs>();
-      return AutoRoutePage<bool>(
-        routeData: routeData,
-        child: OtpView(
-          phoneNumber: args.phoneNumber,
-          otp: args.otp,
-          userRole: args.userRole,
-          verificationPurpose: args.verificationPurpose,
-          onOtpValidated: args.onOtpValidated,
-          key: args.key,
-        ),
-      );
-    },
-    PlacePickerRoute.name: (routeData) {
-      final args = routeData.argsAs<PlacePickerRouteArgs>(
-          orElse: () => const PlacePickerRouteArgs());
-      return AutoRoutePage<dynamic>(
-        routeData: routeData,
-        child: PlacePickerView(
-          key: args.key,
-          initialPosition: args.initialPosition,
-          isPickOpeningHours: args.isPickOpeningHours,
-          onPlacePicked: args.onPlacePicked,
-        ),
-      );
-    },
-    PurchaseDetailsRoute.name: (routeData) {
-      final args = routeData.argsAs<PurchaseDetailsRouteArgs>();
-      return AutoRoutePage<dynamic>(
-        routeData: routeData,
-        child: PurchaseDetailsView(
-          purchase: args.purchase,
-          beneficiaries: args.beneficiaries,
-          createdBy: args.createdBy,
-          isNewPurchase: args.isNewPurchase,
-          onPurchaseUpdated: args.onPurchaseUpdated,
-          key: args.key,
-        ),
-      );
-    },
-    PurchasesManagementRoute.name: (routeData) {
-      return AutoRoutePage<dynamic>(
-        routeData: routeData,
-        child: const PurchasesManagementView(),
-      );
-    },
-    RegisterRoute.name: (routeData) {
-      final args = routeData.argsAs<RegisterRouteArgs>(
-          orElse: () => const RegisterRouteArgs());
-      return AutoRoutePage<dynamic>(
-        routeData: routeData,
-        child: RegisterView(key: args.key),
-      );
-    },
-    ReportsRoute.name: (routeData) {
-      return AutoRoutePage<dynamic>(
-        routeData: routeData,
-        child: const ReportsView(),
-      );
-    },
-    ReservationConfirmRoute.name: (routeData) {
-      final args = routeData.argsAs<ReservationConfirmRouteArgs>();
-      return AutoRoutePage<dynamic>(
-        routeData: routeData,
-        child: ReservationConfirmView(
-          reservation: args.reservation,
-          services: args.services,
-          servicesPackages: args.servicesPackages,
-          specialist: args.specialist,
-          key: args.key,
-        ),
-      );
-    },
-    ReservationDetailsRoute.name: (routeData) {
-      final args = routeData.argsAs<ReservationDetailsRouteArgs>();
-      return AutoRoutePage<dynamic>(
-        routeData: routeData,
-        child: ReservationDetailsView(
-          reservation: args.reservation,
-          specialist: args.specialist,
-          createdBy: args.createdBy,
-          services: args.services,
-          servicesPackages: args.servicesPackages,
-          onReservationUpdated: args.onReservationUpdated,
-          key: args.key,
-        ),
-      );
-    },
-    ReservationManagementBaseRoute.name: (routeData) {
-      return AutoRoutePage<dynamic>(
-        routeData: routeData,
-        child: const ReservationManagementBaseView(),
-      );
-    },
-    ReservationManagementRoute.name: (routeData) {
-      return AutoRoutePage<dynamic>(
-        routeData: routeData,
-        child: const ReservationManagementView(),
-      );
-    },
-    ServiceEditingRoute.name: (routeData) {
-      final args = routeData.argsAs<ServiceEditingRouteArgs>(
-          orElse: () => const ServiceEditingRouteArgs());
-      return AutoRoutePage<dynamic>(
-        routeData: routeData,
-        child: ServiceEditingView(
-          key: args.key,
-          service: args.service,
-          onServiceCreated: args.onServiceCreated,
-          onServiceUpdated: args.onServiceUpdated,
-        ),
-      );
-    },
-    ServicesManagementRoute.name: (routeData) {
-      final args = routeData.argsAs<ServicesManagementRouteArgs>(
-          orElse: () => const ServicesManagementRouteArgs());
-      return AutoRoutePage<dynamic>(
-        routeData: routeData,
-        child: ServicesManagementView(
-          onServicesChanged: args.onServicesChanged,
-          key: args.key,
-        ),
-      );
-    },
-    ServicesPackageEditingRoute.name: (routeData) {
-      final args = routeData.argsAs<ServicesPackageEditingRouteArgs>();
-      return AutoRoutePage<dynamic>(
-        routeData: routeData,
-        child: ServicesPackageEditingView(
-          availableServices: args.availableServices,
-          key: args.key,
-          servicesPackage: args.servicesPackage,
-          onPackageCreated: args.onPackageCreated,
-          onPackageUpdated: args.onPackageUpdated,
-        ),
-      );
-    },
-    SetupSalonRoute.name: (routeData) {
-      final args = routeData.argsAs<SetupSalonRouteArgs>(
-          orElse: () => const SetupSalonRouteArgs());
-      return AutoRoutePage<dynamic>(
-        routeData: routeData,
-        child: SetupSalonView(
-          onSetupCompleted: args.onSetupCompleted,
-          key: args.key,
-        ),
-      );
-    },
-    SpecialistDetailsRoute.name: (routeData) {
-      final args = routeData.argsAs<SpecialistDetailsRouteArgs>();
-      return AutoRoutePage<dynamic>(
-        routeData: routeData,
-        child: SpecialistDetailsView(
-          specialist: args.specialist,
-          userContracts: args.userContracts,
-          userIncentives: args.userIncentives,
-          onSpecialistUpdated: args.onSpecialistUpdated,
-          onContractAdded: args.onContractAdded,
-          onIncentiveAdded: args.onIncentiveAdded,
-          key: args.key,
-        ),
-      );
-    },
-    SpecialistEditingRoute.name: (routeData) {
-      final args = routeData.argsAs<SpecialistEditingRouteArgs>(
-          orElse: () => const SpecialistEditingRouteArgs());
-      return AutoRoutePage<dynamic>(
-        routeData: routeData,
-        child: SpecialistEditingView(
-          specialist: args.specialist,
-          key: args.key,
-          onSpecialistAdded: args.onSpecialistAdded,
-          onSpecialistUpdated: args.onSpecialistUpdated,
-        ),
-      );
-    },
-    SpecialistsManagementRoute.name: (routeData) {
-      final args = routeData.argsAs<SpecialistsManagementRouteArgs>(
-          orElse: () => const SpecialistsManagementRouteArgs());
-      return AutoRoutePage<dynamic>(
-        routeData: routeData,
-        child: SpecialistsManagementView(
-          key: args.key,
-          isSetup: args.isSetup,
-          onSpecialistAdded: args.onSpecialistAdded,
-        ),
-      );
-    },
-    StoreRoute.name: (routeData) {
-      return AutoRoutePage<dynamic>(
-        routeData: routeData,
-        child: const StoreView(),
-      );
-    },
-    SuspendedRoute.name: (routeData) {
-      return AutoRoutePage<dynamic>(
-        routeData: routeData,
-        child: const SuspendedView(),
-      );
-    },
-    SwitchAccountRoute.name: (routeData) {
-      return AutoRoutePage<dynamic>(
-        routeData: routeData,
-        child: const SwitchAccountView(),
-      );
-    },
-  };
-}
-
 /// generated route for
 /// [AccountInformationView]
 class AccountInformationRoute
@@ -388,8 +35,18 @@ class AccountInformationRoute
 
   static const String name = 'AccountInformationRoute';
 
-  static const PageInfo<AccountInformationRouteArgs> page =
-      PageInfo<AccountInformationRouteArgs>(name);
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      final args = data.argsAs<AccountInformationRouteArgs>();
+      return AccountInformationView(
+        salon: args.salon,
+        user: args.user,
+        onUpdated: args.onUpdated,
+        key: args.key,
+      );
+    },
+  );
 }
 
 class AccountInformationRouteArgs {
@@ -428,7 +85,12 @@ class AppSettingsRoute extends PageRouteInfo<void> {
 
   static const String name = 'AppSettingsRoute';
 
-  static const PageInfo<void> page = PageInfo<void>(name);
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      return const AppSettingsView();
+    },
+  );
 }
 
 /// generated route for
@@ -442,7 +104,12 @@ class BaseRoute extends PageRouteInfo<void> {
 
   static const String name = 'BaseRoute';
 
-  static const PageInfo<void> page = PageInfo<void>(name);
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      return const BaseView();
+    },
+  );
 }
 
 /// generated route for
@@ -464,13 +131,28 @@ class FinancialHistoryRoute extends PageRouteInfo<FinancialHistoryRouteArgs> {
             onIncentiveUpdated: onIncentiveUpdated,
             key: key,
           ),
+          rawPathParams: {'id': specialistId},
           initialChildren: children,
         );
 
   static const String name = 'FinancialHistoryRoute';
 
-  static const PageInfo<FinancialHistoryRouteArgs> page =
-      PageInfo<FinancialHistoryRouteArgs>(name);
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      final pathParams = data.inheritedPathParams;
+      final args = data.argsAs<FinancialHistoryRouteArgs>(
+          orElse: () => FinancialHistoryRouteArgs(
+              specialistId: pathParams.getString('id')));
+      return FinancialHistoryView(
+        specialistId: args.specialistId,
+        initQueryContracts: args.initQueryContracts,
+        initQueryIncentives: args.initQueryIncentives,
+        onIncentiveUpdated: args.onIncentiveUpdated,
+        key: args.key,
+      );
+    },
+  );
 }
 
 class FinancialHistoryRouteArgs {
@@ -516,7 +198,17 @@ class IntroRoute extends PageRouteInfo<IntroRouteArgs> {
 
   static const String name = 'IntroRoute';
 
-  static const PageInfo<IntroRouteArgs> page = PageInfo<IntroRouteArgs>(name);
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      final args =
+          data.argsAs<IntroRouteArgs>(orElse: () => const IntroRouteArgs());
+      return IntroView(
+        key: args.key,
+        routeTo: args.routeTo,
+      );
+    },
+  );
 }
 
 class IntroRouteArgs {
@@ -546,7 +238,12 @@ class ListsRoute extends PageRouteInfo<void> {
 
   static const String name = 'ListsRoute';
 
-  static const PageInfo<void> page = PageInfo<void>(name);
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      return const ListsView();
+    },
+  );
 }
 
 /// generated route for
@@ -560,7 +257,12 @@ class ListsViewBaseRoute extends PageRouteInfo<void> {
 
   static const String name = 'ListsViewBaseRoute';
 
-  static const PageInfo<void> page = PageInfo<void>(name);
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      return const ListsViewBaseView();
+    },
+  );
 }
 
 /// generated route for
@@ -574,7 +276,12 @@ class LoginRoute extends PageRouteInfo<void> {
 
   static const String name = 'LoginRoute';
 
-  static const PageInfo<void> page = PageInfo<void>(name);
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      return const LoginView();
+    },
+  );
 }
 
 /// generated route for
@@ -595,8 +302,17 @@ class NavigationBarRoute extends PageRouteInfo<NavigationBarRouteArgs> {
 
   static const String name = 'NavigationBarRoute';
 
-  static const PageInfo<NavigationBarRouteArgs> page =
-      PageInfo<NavigationBarRouteArgs>(name);
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      final args = data.argsAs<NavigationBarRouteArgs>(
+          orElse: () => const NavigationBarRouteArgs());
+      return NavigationBarView(
+        key: args.key,
+        onInit: args.onInit,
+      );
+    },
+  );
 }
 
 class NavigationBarRouteArgs {
@@ -637,8 +353,18 @@ class NewContractRoute extends PageRouteInfo<NewContractRouteArgs> {
 
   static const String name = 'NewContractRoute';
 
-  static const PageInfo<NewContractRouteArgs> page =
-      PageInfo<NewContractRouteArgs>(name);
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      final args = data.argsAs<NewContractRouteArgs>();
+      return NewContractView(
+        specialistId: args.specialistId,
+        latestContract: args.latestContract,
+        key: args.key,
+        onContractAdded: args.onContractAdded,
+      );
+    },
+  );
 }
 
 class NewContractRouteArgs {
@@ -683,8 +409,17 @@ class NewIncentiveRoute extends PageRouteInfo<NewIncentiveRouteArgs> {
 
   static const String name = 'NewIncentiveRoute';
 
-  static const PageInfo<NewIncentiveRouteArgs> page =
-      PageInfo<NewIncentiveRouteArgs>(name);
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      final args = data.argsAs<NewIncentiveRouteArgs>();
+      return NewIncentiveView(
+        specialistId: args.specialistId,
+        onIncentiveAdded: args.onIncentiveAdded,
+        key: args.key,
+      );
+    },
+  );
 }
 
 class NewIncentiveRouteArgs {
@@ -724,8 +459,17 @@ class NewPurchaseRoute extends PageRouteInfo<NewPurchaseRouteArgs> {
 
   static const String name = 'NewPurchaseRoute';
 
-  static const PageInfo<NewPurchaseRouteArgs> page =
-      PageInfo<NewPurchaseRouteArgs>(name);
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      final args = data.argsAs<NewPurchaseRouteArgs>(
+          orElse: () => const NewPurchaseRouteArgs());
+      return NewPurchaseView(
+        key: args.key,
+        onPurchaseAdded: args.onPurchaseAdded,
+      );
+    },
+  );
 }
 
 class NewPurchaseRouteArgs {
@@ -767,8 +511,21 @@ class NewReservationRoute extends PageRouteInfo<NewReservationRouteArgs> {
 
   static const String name = 'NewReservationRoute';
 
-  static const PageInfo<NewReservationRouteArgs> page =
-      PageInfo<NewReservationRouteArgs>(name);
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      final pathParams = data.inheritedPathParams;
+      final args = data.argsAs<NewReservationRouteArgs>(
+          orElse: () => NewReservationRouteArgs(
+              reservationId: pathParams.optString('id')));
+      return NewReservationView(
+        key: args.key,
+        reservationId: args.reservationId,
+        initReservation: args.initReservation,
+        onReservationCreated: args.onReservationCreated,
+      );
+    },
+  );
 }
 
 class NewReservationRouteArgs {
@@ -811,8 +568,17 @@ class OpeningHoursRoute extends PageRouteInfo<OpeningHoursRouteArgs> {
 
   static const String name = 'OpeningHoursRoute';
 
-  static const PageInfo<OpeningHoursRouteArgs> page =
-      PageInfo<OpeningHoursRouteArgs>(name);
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      final args = data.argsAs<OpeningHoursRouteArgs>(
+          orElse: () => const OpeningHoursRouteArgs());
+      return OpeningHoursView(
+        onWeekDaysChanged: args.onWeekDaysChanged,
+        key: args.key,
+      );
+    },
+  );
 }
 
 class OpeningHoursRouteArgs {
@@ -857,7 +623,20 @@ class OtpRoute extends PageRouteInfo<OtpRouteArgs> {
 
   static const String name = 'OtpRoute';
 
-  static const PageInfo<OtpRouteArgs> page = PageInfo<OtpRouteArgs>(name);
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      final args = data.argsAs<OtpRouteArgs>();
+      return OtpView(
+        phoneNumber: args.phoneNumber,
+        otp: args.otp,
+        userRole: args.userRole,
+        verificationPurpose: args.verificationPurpose,
+        onOtpValidated: args.onOtpValidated,
+        key: args.key,
+      );
+    },
+  );
 }
 
 class OtpRouteArgs {
@@ -910,8 +689,19 @@ class PlacePickerRoute extends PageRouteInfo<PlacePickerRouteArgs> {
 
   static const String name = 'PlacePickerRoute';
 
-  static const PageInfo<PlacePickerRouteArgs> page =
-      PageInfo<PlacePickerRouteArgs>(name);
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      final args = data.argsAs<PlacePickerRouteArgs>(
+          orElse: () => const PlacePickerRouteArgs());
+      return PlacePickerView(
+        key: args.key,
+        initialPosition: args.initialPosition,
+        isPickOpeningHours: args.isPickOpeningHours,
+        onPlacePicked: args.onPlacePicked,
+      );
+    },
+  );
 }
 
 class PlacePickerRouteArgs {
@@ -962,8 +752,20 @@ class PurchaseDetailsRoute extends PageRouteInfo<PurchaseDetailsRouteArgs> {
 
   static const String name = 'PurchaseDetailsRoute';
 
-  static const PageInfo<PurchaseDetailsRouteArgs> page =
-      PageInfo<PurchaseDetailsRouteArgs>(name);
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      final args = data.argsAs<PurchaseDetailsRouteArgs>();
+      return PurchaseDetailsView(
+        purchase: args.purchase,
+        beneficiaries: args.beneficiaries,
+        createdBy: args.createdBy,
+        isNewPurchase: args.isNewPurchase,
+        onPurchaseUpdated: args.onPurchaseUpdated,
+        key: args.key,
+      );
+    },
+  );
 }
 
 class PurchaseDetailsRouteArgs {
@@ -1005,7 +807,12 @@ class PurchasesManagementRoute extends PageRouteInfo<void> {
 
   static const String name = 'PurchasesManagementRoute';
 
-  static const PageInfo<void> page = PageInfo<void>(name);
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      return const PurchasesManagementView();
+    },
+  );
 }
 
 /// generated route for
@@ -1022,8 +829,14 @@ class RegisterRoute extends PageRouteInfo<RegisterRouteArgs> {
 
   static const String name = 'RegisterRoute';
 
-  static const PageInfo<RegisterRouteArgs> page =
-      PageInfo<RegisterRouteArgs>(name);
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      final args = data.argsAs<RegisterRouteArgs>(
+          orElse: () => const RegisterRouteArgs());
+      return RegisterView(key: args.key);
+    },
+  );
 }
 
 class RegisterRouteArgs {
@@ -1048,7 +861,12 @@ class ReportsRoute extends PageRouteInfo<void> {
 
   static const String name = 'ReportsRoute';
 
-  static const PageInfo<void> page = PageInfo<void>(name);
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      return const ReportsView();
+    },
+  );
 }
 
 /// generated route for
@@ -1076,8 +894,19 @@ class ReservationConfirmRoute
 
   static const String name = 'ReservationConfirmRoute';
 
-  static const PageInfo<ReservationConfirmRouteArgs> page =
-      PageInfo<ReservationConfirmRouteArgs>(name);
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      final args = data.argsAs<ReservationConfirmRouteArgs>();
+      return ReservationConfirmView(
+        reservation: args.reservation,
+        services: args.services,
+        servicesPackages: args.servicesPackages,
+        specialist: args.specialist,
+        key: args.key,
+      );
+    },
+  );
 }
 
 class ReservationConfirmRouteArgs {
@@ -1134,8 +963,21 @@ class ReservationDetailsRoute
 
   static const String name = 'ReservationDetailsRoute';
 
-  static const PageInfo<ReservationDetailsRouteArgs> page =
-      PageInfo<ReservationDetailsRouteArgs>(name);
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      final args = data.argsAs<ReservationDetailsRouteArgs>();
+      return ReservationDetailsView(
+        reservation: args.reservation,
+        specialist: args.specialist,
+        createdBy: args.createdBy,
+        services: args.services,
+        servicesPackages: args.servicesPackages,
+        onReservationUpdated: args.onReservationUpdated,
+        key: args.key,
+      );
+    },
+  );
 }
 
 class ReservationDetailsRouteArgs {
@@ -1180,7 +1022,12 @@ class ReservationManagementBaseRoute extends PageRouteInfo<void> {
 
   static const String name = 'ReservationManagementBaseRoute';
 
-  static const PageInfo<void> page = PageInfo<void>(name);
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      return const ReservationManagementBaseView();
+    },
+  );
 }
 
 /// generated route for
@@ -1194,7 +1041,12 @@ class ReservationManagementRoute extends PageRouteInfo<void> {
 
   static const String name = 'ReservationManagementRoute';
 
-  static const PageInfo<void> page = PageInfo<void>(name);
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      return const ReservationManagementView();
+    },
+  );
 }
 
 /// generated route for
@@ -1219,8 +1071,19 @@ class ServiceEditingRoute extends PageRouteInfo<ServiceEditingRouteArgs> {
 
   static const String name = 'ServiceEditingRoute';
 
-  static const PageInfo<ServiceEditingRouteArgs> page =
-      PageInfo<ServiceEditingRouteArgs>(name);
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      final args = data.argsAs<ServiceEditingRouteArgs>(
+          orElse: () => const ServiceEditingRouteArgs());
+      return ServiceEditingView(
+        key: args.key,
+        service: args.service,
+        onServiceCreated: args.onServiceCreated,
+        onServiceUpdated: args.onServiceUpdated,
+      );
+    },
+  );
 }
 
 class ServiceEditingRouteArgs {
@@ -1264,8 +1127,17 @@ class ServicesManagementRoute
 
   static const String name = 'ServicesManagementRoute';
 
-  static const PageInfo<ServicesManagementRouteArgs> page =
-      PageInfo<ServicesManagementRouteArgs>(name);
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      final args = data.argsAs<ServicesManagementRouteArgs>(
+          orElse: () => const ServicesManagementRouteArgs());
+      return ServicesManagementView(
+        onServicesChanged: args.onServicesChanged,
+        key: args.key,
+      );
+    },
+  );
 }
 
 class ServicesManagementRouteArgs {
@@ -1309,8 +1181,19 @@ class ServicesPackageEditingRoute
 
   static const String name = 'ServicesPackageEditingRoute';
 
-  static const PageInfo<ServicesPackageEditingRouteArgs> page =
-      PageInfo<ServicesPackageEditingRouteArgs>(name);
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      final args = data.argsAs<ServicesPackageEditingRouteArgs>();
+      return ServicesPackageEditingView(
+        availableServices: args.availableServices,
+        key: args.key,
+        servicesPackage: args.servicesPackage,
+        onPackageCreated: args.onPackageCreated,
+        onPackageUpdated: args.onPackageUpdated,
+      );
+    },
+  );
 }
 
 class ServicesPackageEditingRouteArgs {
@@ -1360,8 +1243,17 @@ class SetupSalonRoute extends PageRouteInfo<SetupSalonRouteArgs> {
 
   static const String name = 'SetupSalonRoute';
 
-  static const PageInfo<SetupSalonRouteArgs> page =
-      PageInfo<SetupSalonRouteArgs>(name);
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      final args = data.argsAs<SetupSalonRouteArgs>(
+          orElse: () => const SetupSalonRouteArgs());
+      return SetupSalonView(
+        onSetupCompleted: args.onSetupCompleted,
+        key: args.key,
+      );
+    },
+  );
 }
 
 class SetupSalonRouteArgs {
@@ -1412,8 +1304,21 @@ class SpecialistDetailsRoute extends PageRouteInfo<SpecialistDetailsRouteArgs> {
 
   static const String name = 'SpecialistDetailsRoute';
 
-  static const PageInfo<SpecialistDetailsRouteArgs> page =
-      PageInfo<SpecialistDetailsRouteArgs>(name);
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      final args = data.argsAs<SpecialistDetailsRouteArgs>();
+      return SpecialistDetailsView(
+        specialist: args.specialist,
+        userContracts: args.userContracts,
+        userIncentives: args.userIncentives,
+        onSpecialistUpdated: args.onSpecialistUpdated,
+        onContractAdded: args.onContractAdded,
+        onIncentiveAdded: args.onIncentiveAdded,
+        key: args.key,
+      );
+    },
+  );
 }
 
 class SpecialistDetailsRouteArgs {
@@ -1469,8 +1374,19 @@ class SpecialistEditingRoute extends PageRouteInfo<SpecialistEditingRouteArgs> {
 
   static const String name = 'SpecialistEditingRoute';
 
-  static const PageInfo<SpecialistEditingRouteArgs> page =
-      PageInfo<SpecialistEditingRouteArgs>(name);
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      final args = data.argsAs<SpecialistEditingRouteArgs>(
+          orElse: () => const SpecialistEditingRouteArgs());
+      return SpecialistEditingView(
+        specialist: args.specialist,
+        key: args.key,
+        onSpecialistAdded: args.onSpecialistAdded,
+        onSpecialistUpdated: args.onSpecialistUpdated,
+      );
+    },
+  );
 }
 
 class SpecialistEditingRouteArgs {
@@ -1516,8 +1432,18 @@ class SpecialistsManagementRoute
 
   static const String name = 'SpecialistsManagementRoute';
 
-  static const PageInfo<SpecialistsManagementRouteArgs> page =
-      PageInfo<SpecialistsManagementRouteArgs>(name);
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      final args = data.argsAs<SpecialistsManagementRouteArgs>(
+          orElse: () => const SpecialistsManagementRouteArgs());
+      return SpecialistsManagementView(
+        key: args.key,
+        isSetup: args.isSetup,
+        onSpecialistAdded: args.onSpecialistAdded,
+      );
+    },
+  );
 }
 
 class SpecialistsManagementRouteArgs {
@@ -1550,7 +1476,12 @@ class StoreRoute extends PageRouteInfo<void> {
 
   static const String name = 'StoreRoute';
 
-  static const PageInfo<void> page = PageInfo<void>(name);
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      return const StoreView();
+    },
+  );
 }
 
 /// generated route for
@@ -1564,7 +1495,12 @@ class SuspendedRoute extends PageRouteInfo<void> {
 
   static const String name = 'SuspendedRoute';
 
-  static const PageInfo<void> page = PageInfo<void>(name);
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      return const SuspendedView();
+    },
+  );
 }
 
 /// generated route for
@@ -1578,5 +1514,10 @@ class SwitchAccountRoute extends PageRouteInfo<void> {
 
   static const String name = 'SwitchAccountRoute';
 
-  static const PageInfo<void> page = PageInfo<void>(name);
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      return const SwitchAccountView();
+    },
+  );
 }

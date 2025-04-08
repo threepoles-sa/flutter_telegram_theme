@@ -22,7 +22,7 @@ import 'package:salon_template/data/repositories/salon_repository.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:sharik_app_core/helper/custom_snack_bar.dart';
-import 'package:salon_template/helper/device_helper.dart';
+import 'package:three_poles_core_app/helper/device_helper.dart';
 import 'package:salon_template/modules/authentication/register/cubit/register_cubit.dart';
 import 'package:salon_template/routes/app_router.dart';
 import 'package:salon_template/widgets/borderless_test_field/borderless_text_field.dart';
@@ -30,6 +30,7 @@ import 'package:salon_template/widgets/clear_widget.dart';
 import 'package:salon_template/widgets/hero_dialog_dialog.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
 import 'package:syncfusion_flutter_pdfviewer/pdfviewer.dart';
+import 'package:three_poles_core_app/helper/device_helper.dart';
 
 @RoutePage()
 class RegisterView extends StatelessWidget {
@@ -148,10 +149,21 @@ class RegisterView extends StatelessWidget {
                                           result?.files.first;
 
                                       if (pickedFile != null) {
-                                        salonLogo = pickedFile;
-                                        context
-                                            .read<RegisterCubit>()
-                                            .salonLogoChanged(pickedFile.name);
+                                        DeviceHelper.compressImage(
+                                          imageFile: pickedFile.xFile,
+                                          quality: 60,
+                                        ).then((
+                                          PlatformFile? compressedImage,
+                                        ) {
+                                          salonLogo = pickedFile;
+                                          if (context.mounted) {
+                                            context
+                                                .read<RegisterCubit>()
+                                                .salonLogoChanged(
+                                                  pickedFile.name,
+                                                );
+                                          }
+                                        });
                                       }
                                     },
                                   );
@@ -414,13 +426,13 @@ class RegisterView extends StatelessWidget {
                                         );
 
                                     // Save working hours if is it exist in cache
-                                    if (result['opening_hours'] != null) {
-                                      await appServices.updateTempCacheData(
-                                        TempCache(
-                                          workingHours: result['opening_hours'],
-                                        ),
-                                      );
-                                    }
+                                    // if (result['opening_hours'] != null) {
+                                    //   await appServices.updateTempCacheData(
+                                    //     TempCache(
+                                    //       workingHours: result['opening_hours'],
+                                    //     ),
+                                    //   );
+                                    // }
                                   },
                                 ),
                               );

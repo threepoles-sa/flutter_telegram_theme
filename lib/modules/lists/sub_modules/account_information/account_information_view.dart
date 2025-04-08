@@ -30,7 +30,6 @@ import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
 import 'package:sharik_app_core/helper/custom_snack_bar.dart';
-import 'package:salon_template/helper/device_helper.dart';
 import 'package:salon_template/modules/authentication/otp/otp_view.dart';
 import 'package:salon_template/modules/lists/sub_modules/account_information/cubit/account_information_cubit.dart';
 import 'package:salon_template/routes/app_router.dart';
@@ -39,6 +38,7 @@ import 'package:salon_template/widgets/clear_widget.dart';
 import 'package:salon_template/widgets/hero_dialog_dialog.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
 import 'package:syncfusion_flutter_pdfviewer/pdfviewer.dart';
+import 'package:three_poles_core_app/helper/device_helper.dart';
 
 @RoutePage()
 class AccountInformationView extends StatelessWidget {
@@ -164,10 +164,19 @@ class AccountInformationView extends StatelessWidget {
                                           result?.files.first;
 
                                       if (pickedFile != null) {
-                                        pickedImage = pickedFile;
-                                        context
-                                            .read<AccountInformationCubit>()
-                                            .imageChanged(pickedFile);
+                                        DeviceHelper.compressImage(
+                                          imageFile: pickedFile.xFile,
+                                          quality: 60,
+                                        ).then((
+                                          PlatformFile? compressedImage,
+                                        ) {
+                                          if (compressedImage != null) {
+                                            pickedImage = compressedImage;
+                                            context
+                                                .read<AccountInformationCubit>()
+                                                .imageChanged(compressedImage);
+                                          }
+                                        });
                                       }
                                     },
                                   ),
@@ -1639,7 +1648,8 @@ class AccountInformationView extends StatelessWidget {
                                     (_) => errorMessage.isNotBlank
                                         ? CustomSnackBar.error(
                                             context,
-                                            message: errorMessage??LocaleKeys.error_happend.tr(),
+                                            message: errorMessage ??
+                                                LocaleKeys.error_happend.tr(),
                                           )
                                         : onUpdated?.call(
                                             updatedUser,

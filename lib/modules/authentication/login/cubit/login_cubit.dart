@@ -3,6 +3,7 @@ import 'package:equatable/equatable.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_udid/flutter_udid.dart';
 import 'package:get_it/get_it.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
@@ -15,9 +16,9 @@ import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/global.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
 import 'package:sharik_app_core/helper/custom_snack_bar.dart';
-import 'package:salon_template/helper/device_helper.dart';
 import 'package:salon_template/modules/authentication/otp/otp_view.dart';
 import 'package:salon_template/routes/app_router.dart';
+import 'package:three_poles_core_app/helper/device_helper.dart';
 
 part 'login_state.dart';
 
@@ -132,7 +133,7 @@ class LoginCubit extends Cubit<LoginState> {
           userRole: state.userRole,
           verifyVia: isViaQuickLogin ? VerifyVia.device : VerifyVia.password,
           verifyValue: isViaQuickLogin
-              ? await DeviceHelper.getDeviceId
+              ? await FlutterUdid.consistentUdid
                   .then((String? value) => value ?? '')
               : password,
         )

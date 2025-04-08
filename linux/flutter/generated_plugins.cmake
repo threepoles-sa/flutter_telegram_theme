@@ -6,7 +6,7 @@ list(APPEND FLUTTER_PLUGIN_LIST
   awesome_notifications
   awesome_notifications_core
   flutter_secure_storage_linux
-  platform_device_id_linux
+  flutter_udid
   printing
   sentry_flutter
   smart_auth

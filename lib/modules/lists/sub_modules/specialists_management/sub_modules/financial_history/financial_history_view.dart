@@ -40,6 +40,7 @@ class FinancialHistoryView extends StatelessWidget {
   final Function(Incentive incentive)? onIncentiveUpdated;
 
   FinancialHistoryView({
+    @PathParam('id')
     required this.specialistId,
     this.initQueryContracts,
     this.initQueryIncentives,

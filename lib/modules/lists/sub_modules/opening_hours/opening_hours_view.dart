@@ -34,7 +34,7 @@ import 'package:salon_template/widgets/indicator_button.dart';
 /// This view is used to manage the opening hours of the salon.
 ///
 /// returns bool value, if the opening hours is changed, return true, otherwise return false.
-@RoutePage<bool?>()
+@RoutePage()
 class OpeningHoursView extends StatelessWidget {
   final Function(List<WeekDay> weekDays)? onWeekDaysChanged;
 
@@ -56,8 +56,8 @@ class OpeningHoursView extends StatelessWidget {
     // Sort the week days by their index
     salon.weekDays.sort((WeekDay a, WeekDay b) => a.index - b.index);
 
-    final List<GlobalKey<ExpansionTileCustomState>> expansionKeys =
-        List<GlobalKey<ExpansionTileCustomState>>.generate(
+    final List<GlobalKey<ExpansionTileCoreState>> expansionKeys =
+        List<GlobalKey<ExpansionTileCoreState>>.generate(
       7,
       (int index) => GlobalKey(),
     );
@@ -235,7 +235,7 @@ class OpeningHoursView extends StatelessWidget {
                     child: ExpansionTileGroup(
                       toggleType: ToggleType.expandOnlyCurrent,
                       spaceBetweenItem: 12,
-                      onExpansionItemChanged: (int index, bool isExpanded) =>
+                      onItemChanged: (int index, bool isExpanded) =>
                           context
                               .read<OpeningHoursCubit>()
                               .changeFocusedDayIndex(
@@ -251,7 +251,7 @@ class OpeningHoursView extends StatelessWidget {
                           final int weekDayIndex =
                               state.weekDays.indexOf(weekDay);
 
-                          return ExpansionTileBorderItem(
+                          return ExpansionTileOutlined(
                             key: expansionKeys[weekDayIndex],
                             initiallyExpanded:
                                 weekDayIndex == state.focusedDayIndex,

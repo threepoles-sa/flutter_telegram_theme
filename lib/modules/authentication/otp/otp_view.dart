@@ -38,7 +38,7 @@ enum VerificationPurpose {
   bool get isDeleteAccount => this == VerificationPurpose.deleteAccount;
 }
 
-@RoutePage<bool>()
+@RoutePage()
 class OtpView extends StatelessWidget {
   final String phoneNumber;
   final String otp;
