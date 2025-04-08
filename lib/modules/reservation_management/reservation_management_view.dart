@@ -56,6 +56,7 @@ class _ReservationManagementViewState extends State<ReservationManagementView> {
   final ApiBaseHelper apiBaseHelper = GetIt.I<ApiBaseHelper>();
   late final Salon salon = appServices.salon ?? kNullSalon;
   late final User user = appServices.user ?? kNullUser;
+  FilterData? localFilterData;
 
   @override
   void initState() {
@@ -95,8 +96,6 @@ class _ReservationManagementViewState extends State<ReservationManagementView> {
         context.appTheme.elevatedButtonTheme.style;
     final EasyRefreshController easyRefreshController = EasyRefreshController();
     final ScrollController scrollController = ScrollController();
-
-    FilterData? localFilterData;
 
     bool isFunctionActionAccessible({
       FunctionAction action = FunctionAction.other,

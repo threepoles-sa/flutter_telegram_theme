@@ -120,6 +120,10 @@ class DateTimeHelper {
             child: SfDateRangePicker(
               selectionMode: DateRangePickerSelectionMode.single,
               view: DateRangePickerView.month,
+              headerStyle: const DateRangePickerHeaderStyle(
+                  backgroundColor: kTransparent,),
+              backgroundColor: kTransparent,
+              todayHighlightColor: kTransparent,
               initialDisplayDate: initialDate,
               initialSelectedDate: initialDate,
               confirmText: LocaleKeys.choose.tr().capitalize,

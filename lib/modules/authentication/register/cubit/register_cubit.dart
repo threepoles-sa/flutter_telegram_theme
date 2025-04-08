@@ -67,58 +67,61 @@ class RegisterCubit extends Cubit<RegisterState> {
 
   /// Validate salon name
   void validateSalonName(String? salonName) {
-    if (salonName == null || salonName.length <= 3) {
+    final String? input = salonName?.trim(); // Trim input
+    if (input == null || input.length <= 3) {
       emit(
         state.copyWith(
           isSalonNameValid: false,
-          salonName: salonName,
+          salonName: input,
         ),
       );
     } else {
       emit(
         state.copyWith(
           isSalonNameValid: true,
-          salonName: salonName,
+          salonName: input,
         ),
       );
     }
   }
-
+  
   /// If the phone number is valid, the button will be enabled, otherwise it will be disabled.
   void validatePhoneNumber(String? phoneNumber) {
-    if (phoneNumber == null || phoneNumber.length < 13) {
+    final String? input = phoneNumber?.trim(); // Trim input
+    if (input == null || input.length < 13) {
       emit(
         state.copyWith(
           isPhoneNumberValid: false,
-          phoneNumber: phoneNumber ?? '',
+          phoneNumber: input ?? '',
         ),
       );
     } else {
       emit(
         state.copyWith(
           isPhoneNumberValid: true,
-          phoneNumber: phoneNumber,
+          phoneNumber: input,
         ),
       );
     }
   }
-
+  
   /// Validate password
   void validatePassword(String? password) {
-    if (password == null ||
-        password.length < 8 ||
-        password.contains(RegExp(r'\s'))) {
+    final String? input = password?.trim(); // Trim input
+    if (input == null ||
+        input.length < 8 ||
+        input.contains(RegExp(r'\s'))) {
       emit(
         state.copyWith(
           isPasswordValid: false,
-          password: password,
+          password: input,
         ),
       );
     } else {
       emit(
         state.copyWith(
           isPasswordValid: true,
-          password: password,
+          password: input,
         ),
       );
     }

@@ -30,7 +30,6 @@ import 'package:salon_template/widgets/clear_widget.dart';
 import 'package:salon_template/widgets/hero_dialog_dialog.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
 import 'package:syncfusion_flutter_pdfviewer/pdfviewer.dart';
-import 'package:three_poles_core_app/helper/device_helper.dart';
 
 @RoutePage()
 class RegisterView extends StatelessWidget {
