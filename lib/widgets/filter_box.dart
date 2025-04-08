@@ -42,7 +42,7 @@ class FilterBox extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
               ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 100),
+                constraints: const BoxConstraints(maxWidth: 200),
                 child: LayoutBuilder(
                   builder: (BuildContext context, BoxConstraints constraints) {
                     final TextPainter textPainter = TextPainter(
