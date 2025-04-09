@@ -29,8 +29,12 @@ mixin _$Incentive {
   String? get note => throw _privateConstructorUsedError;
   DateTime? get deletedAt => throw _privateConstructorUsedError;
 
+  /// Serializes this Incentive to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-  @JsonKey(ignore: true)
+
+  /// Create a copy of Incentive
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
   $IncentiveCopyWith<Incentive> get copyWith =>
       throw _privateConstructorUsedError;
 }
@@ -61,6 +65,8 @@ class _$IncentiveCopyWithImpl<$Res, $Val extends Incentive>
   // ignore: unused_field
   final $Res Function($Val) _then;
 
+  /// Create a copy of Incentive
+  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -137,6 +143,8 @@ class __$$IncentiveImplCopyWithImpl<$Res>
       _$IncentiveImpl _value, $Res Function(_$IncentiveImpl) _then)
       : super(_value, _then);
 
+  /// Create a copy of Incentive
+  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -225,7 +233,9 @@ class _$IncentiveImpl extends _Incentive {
     return 'Incentive(specialistId: $specialistId, amount: $amount, createdTime: $createdTime, exchangeDate: $exchangeDate, isIncentive: $isIncentive, id: $id, note: $note, deletedAt: $deletedAt)';
   }
 
-  @JsonKey(ignore: true)
+  /// Create a copy of Incentive
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
   @override
   @pragma('vm:prefer-inline')
   _$$IncentiveImplCopyWith<_$IncentiveImpl> get copyWith =>
@@ -270,8 +280,11 @@ abstract class _Incentive extends Incentive {
   String? get note;
   @override
   DateTime? get deletedAt;
+
+  /// Create a copy of Incentive
+  /// with the given fields replaced by the non-null parameter values.
   @override
-  @JsonKey(ignore: true)
+  @JsonKey(includeFromJson: false, includeToJson: false)
   _$$IncentiveImplCopyWith<_$IncentiveImpl> get copyWith =>
       throw _privateConstructorUsedError;
 }

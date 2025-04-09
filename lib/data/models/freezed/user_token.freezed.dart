@@ -25,8 +25,12 @@ mixin _$UserToken {
   bool get isAbleToRefresh => throw _privateConstructorUsedError;
   DateTime get lastUpdated => throw _privateConstructorUsedError;
 
+  /// Serializes this UserToken to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-  @JsonKey(ignore: true)
+
+  /// Create a copy of UserToken
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
   $UserTokenCopyWith<UserToken> get copyWith =>
       throw _privateConstructorUsedError;
 }
@@ -53,6 +57,8 @@ class _$UserTokenCopyWithImpl<$Res, $Val extends UserToken>
   // ignore: unused_field
   final $Res Function($Val) _then;
 
+  /// Create a copy of UserToken
+  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -105,6 +111,8 @@ class __$$UserTokenImplCopyWithImpl<$Res>
       _$UserTokenImpl _value, $Res Function(_$UserTokenImpl) _then)
       : super(_value, _then);
 
+  /// Create a copy of UserToken
+  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -174,12 +182,14 @@ class _$UserTokenImpl extends _UserToken {
                 other.lastUpdated == lastUpdated));
   }
 
-  @JsonKey(ignore: true)
+  @JsonKey(includeFromJson: false, includeToJson: false)
   @override
   int get hashCode =>
       Object.hash(runtimeType, salonId, token, isAbleToRefresh, lastUpdated);
 
-  @JsonKey(ignore: true)
+  /// Create a copy of UserToken
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
   @override
   @pragma('vm:prefer-inline')
   _$$UserTokenImplCopyWith<_$UserTokenImpl> get copyWith =>
@@ -212,8 +222,11 @@ abstract class _UserToken extends UserToken {
   bool get isAbleToRefresh;
   @override
   DateTime get lastUpdated;
+
+  /// Create a copy of UserToken
+  /// with the given fields replaced by the non-null parameter values.
   @override
-  @JsonKey(ignore: true)
+  @JsonKey(includeFromJson: false, includeToJson: false)
   _$$UserTokenImplCopyWith<_$UserTokenImpl> get copyWith =>
       throw _privateConstructorUsedError;
 }

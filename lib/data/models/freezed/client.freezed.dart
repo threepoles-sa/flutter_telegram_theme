@@ -27,8 +27,12 @@ mixin _$Client {
   String? get phoneNumber => throw _privateConstructorUsedError;
   set phoneNumber(String? value) => throw _privateConstructorUsedError;
 
+  /// Serializes this Client to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-  @JsonKey(ignore: true)
+
+  /// Create a copy of Client
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
   $ClientCopyWith<Client> get copyWith => throw _privateConstructorUsedError;
 }
 
@@ -50,6 +54,8 @@ class _$ClientCopyWithImpl<$Res, $Val extends Client>
   // ignore: unused_field
   final $Res Function($Val) _then;
 
+  /// Create a copy of Client
+  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -92,6 +98,8 @@ class __$$ClientImplCopyWithImpl<$Res>
       _$ClientImpl _value, $Res Function(_$ClientImpl) _then)
       : super(_value, _then);
 
+  /// Create a copy of Client
+  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -136,7 +144,9 @@ class _$ClientImpl extends _Client {
     return 'Client(id: $id, name: $name, phoneNumber: $phoneNumber)';
   }
 
-  @JsonKey(ignore: true)
+  /// Create a copy of Client
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
   @override
   @pragma('vm:prefer-inline')
   _$$ClientImplCopyWith<_$ClientImpl> get copyWith =>
@@ -166,8 +176,11 @@ abstract class _Client extends Client {
   @override
   String? get phoneNumber;
   set phoneNumber(String? value);
+
+  /// Create a copy of Client
+  /// with the given fields replaced by the non-null parameter values.
   @override
-  @JsonKey(ignore: true)
+  @JsonKey(includeFromJson: false, includeToJson: false)
   _$$ClientImplCopyWith<_$ClientImpl> get copyWith =>
       throw _privateConstructorUsedError;
 }

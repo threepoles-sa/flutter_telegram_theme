@@ -199,7 +199,7 @@ class AuthHelper {
     CustomBottomSheet.show(
       context,
       title: LocaleKeys.login_by_password.tr(),
-      height: 250,
+      height: 300,
       widget: (BuildContext sheetContext) => Center(
         child: StatefulBuilder(
           builder: (
@@ -259,63 +259,67 @@ class AuthHelper {
                 const Spacer(),
 
                 // Confirm button
-                Padding(
-                  padding: itemPadding,
-                  child: Row(
-                    children: <Widget>[
-                      Expanded(
-                        child: IndicatorButton(
-                          text: LocaleKeys.confirm.tr(),
-                          onLoadingText: LocaleKeys.confirming.tr(),
-                          isLoading: requestStatus.isLoading,
-                          onPressed: () async {
-                            // Validate form
-                            if (formKey.currentState?.validate() ?? false) {
-                              // Verify password and switch account
-                              // Start loading
-                              setState(() {
-                                requestStatus = RequestStatus.loading;
-                              });
-
-                              await onSubmitForm.call(
-                                passwordController.text,
-                                false,
-                              );
-
-                              // Stop loading
-                              if (_.mounted) {
+                SafeArea(
+                  top: false,
+                  bottom: true,
+                  child: Padding(
+                    padding: itemPadding,
+                    child: Row(
+                      children: <Widget>[
+                        Expanded(
+                          child: IndicatorButton(
+                            text: LocaleKeys.confirm.tr(),
+                            onLoadingText: LocaleKeys.confirming.tr(),
+                            isLoading: requestStatus.isLoading,
+                            onPressed: () async {
+                              // Validate form
+                              if (formKey.currentState?.validate() ?? false) {
+                                // Verify password and switch account
+                                // Start loading
                                 setState(() {
-                                  requestStatus = RequestStatus.success;
+                                  requestStatus = RequestStatus.loading;
                                 });
+                  
+                                await onSubmitForm.call(
+                                  passwordController.text,
+                                  false,
+                                );
+                  
+                                // Stop loading
+                                if (_.mounted) {
+                                  setState(() {
+                                    requestStatus = RequestStatus.success;
+                                  });
+                                }
                               }
-                            }
-                          },
-                        ),
-                      ),
-                      kHorizontalSpace,
-
-                      // Confirm by OTP
-                      Expanded(
-                        child: ElevatedButton(
-                          style: kElevatedOutlinedButtonTheme,
-                          child: Text(
-                            LocaleKeys.confirm_by_otp.tr(),
-                            textAlign: TextAlign.center,
+                            },
                           ),
-                          onPressed: () async {
-                            // Close the bottom sheet
-                            await appRouter.maybePop();
-
-                            // Close the keyboard
-                            if (context.mounted) {
-                              FocusScope.of(context).unfocus();
-                            }
-
-                            await onMoveToOTP.call();
-                          },
                         ),
-                      ),
-                    ],
+                        kHorizontalSpace,
+                  
+                        // Confirm by OTP
+                        Expanded(
+                          child: ElevatedButton(
+                            style: kElevatedOutlinedButtonTheme,
+                            child: Text(
+                              LocaleKeys.confirm_by_otp.tr(),
+                              textAlign: TextAlign.center,
+                            ),
+                            onPressed: () async {
+                              // Close the bottom sheet
+                              await appRouter.maybePop();
+                  
+                              // Close the keyboard
+                              if (context.mounted) {
+                                FocusScope.of(context).unfocus();
+                              }
+                  
+                              await onMoveToOTP.call();
+                            },
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ],

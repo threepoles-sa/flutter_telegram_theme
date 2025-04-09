@@ -63,8 +63,12 @@ mixin _$AuthSettings {
   set loggedUserData(Map<String, UserToken> value) =>
       throw _privateConstructorUsedError;
 
+  /// Serializes this AuthSettings to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-  @JsonKey(ignore: true)
+
+  /// Create a copy of AuthSettings
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
   $AuthSettingsCopyWith<AuthSettings> get copyWith =>
       throw _privateConstructorUsedError;
 }
@@ -94,6 +98,8 @@ class _$AuthSettingsCopyWithImpl<$Res, $Val extends AuthSettings>
   // ignore: unused_field
   final $Res Function($Val) _then;
 
+  /// Create a copy of AuthSettings
+  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -158,6 +164,8 @@ class __$$AuthSettingsImplCopyWithImpl<$Res>
       _$AuthSettingsImpl _value, $Res Function(_$AuthSettingsImpl) _then)
       : super(_value, _then);
 
+  /// Create a copy of AuthSettings
+  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -246,7 +254,9 @@ class _$AuthSettingsImpl extends _AuthSettings {
     return 'AuthSettings(quickLoginUserPhoneNumber: $quickLoginUserPhoneNumber, isQuickLoginOwner: $isQuickLoginOwner, activeUserId: $activeUserId, activeSalonId: $activeSalonId, isSwitchUserEnable: $isSwitchUserEnable, loggedUserData: $loggedUserData)';
   }
 
-  @JsonKey(ignore: true)
+  /// Create a copy of AuthSettings
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
   @override
   @pragma('vm:prefer-inline')
   _$$AuthSettingsImplCopyWith<_$AuthSettingsImpl> get copyWith =>
@@ -273,54 +283,56 @@ abstract class _AuthSettings extends AuthSettings {
   factory _AuthSettings.fromJson(Map<String, dynamic> json) =
       _$AuthSettingsImpl.fromJson;
 
-  @override
-
   /// The phone number of the user who enabled the quick login feature.
+  @override
   String? get quickLoginUserPhoneNumber;
 
   /// The phone number of the user who enabled the quick login feature.
   set quickLoginUserPhoneNumber(String? value);
-  @override
 
   /// Is the user who enabled the quick login feature is the owner of the salon?
+  @override
   bool get isQuickLoginOwner;
 
   /// Is the user who enabled the quick login feature is the owner of the salon?
   set isQuickLoginOwner(bool value);
-  @override
 
   /// The user who active on the device.
+  @override
   String? get activeUserId;
 
   /// The user who active on the device.
   set activeUserId(String? value);
-  @override
 
   /// The salon id of the active user.
+  @override
   String? get activeSalonId;
 
   /// The salon id of the active user.
   set activeSalonId(String? value);
-  @override
 
   /// Is switch user feature enabled on the device.
+  @override
   bool get isSwitchUserEnable;
 
   /// Is switch user feature enabled on the device.
   set isSwitchUserEnable(bool value);
-  @override
 
   /// The user who logged in to the device.
   /// key: user id,
   /// value: is Map<String, dynamic> of user data => {token, lastUpdated}}
+  @override
   Map<String, UserToken> get loggedUserData;
 
   /// The user who logged in to the device.
   /// key: user id,
   /// value: is Map<String, dynamic> of user data => {token, lastUpdated}}
   set loggedUserData(Map<String, UserToken> value);
+
+  /// Create a copy of AuthSettings
+  /// with the given fields replaced by the non-null parameter values.
   @override
-  @JsonKey(ignore: true)
+  @JsonKey(includeFromJson: false, includeToJson: false)
   _$$AuthSettingsImplCopyWith<_$AuthSettingsImpl> get copyWith =>
       throw _privateConstructorUsedError;
 }

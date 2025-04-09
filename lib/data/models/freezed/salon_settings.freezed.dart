@@ -23,7 +23,9 @@ mixin _$SalonSettings {
   ServicesOrderOption get servicesOrderOption =>
       throw _privateConstructorUsedError;
 
-  @JsonKey(ignore: true)
+  /// Create a copy of SalonSettings
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
   $SalonSettingsCopyWith<SalonSettings> get copyWith =>
       throw _privateConstructorUsedError;
 }
@@ -52,6 +54,8 @@ class _$SalonSettingsCopyWithImpl<$Res, $Val extends SalonSettings>
   // ignore: unused_field
   final $Res Function($Val) _then;
 
+  /// Create a copy of SalonSettings
+  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -110,6 +114,8 @@ class __$$SalonSettingsImplCopyWithImpl<$Res>
       _$SalonSettingsImpl _value, $Res Function(_$SalonSettingsImpl) _then)
       : super(_value, _then);
 
+  /// Create a copy of SalonSettings
+  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -197,7 +203,9 @@ class _$SalonSettingsImpl extends _SalonSettings {
   int get hashCode => Object.hash(runtimeType, isAvailable,
       enableBookWithoutService, autoCheckTax, tax, servicesOrderOption);
 
-  @JsonKey(ignore: true)
+  /// Create a copy of SalonSettings
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
   @override
   @pragma('vm:prefer-inline')
   _$$SalonSettingsImplCopyWith<_$SalonSettingsImpl> get copyWith =>
@@ -223,8 +231,11 @@ abstract class _SalonSettings extends SalonSettings {
   double get tax;
   @override
   ServicesOrderOption get servicesOrderOption;
+
+  /// Create a copy of SalonSettings
+  /// with the given fields replaced by the non-null parameter values.
   @override
-  @JsonKey(ignore: true)
+  @JsonKey(includeFromJson: false, includeToJson: false)
   _$$SalonSettingsImplCopyWith<_$SalonSettingsImpl> get copyWith =>
       throw _privateConstructorUsedError;
 }

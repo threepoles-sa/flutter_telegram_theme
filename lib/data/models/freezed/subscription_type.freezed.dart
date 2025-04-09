@@ -29,8 +29,12 @@ mixin _$SubscriptionType {
   DateTime get endDate => throw _privateConstructorUsedError;
   DateTime get createdAt => throw _privateConstructorUsedError;
 
+  /// Serializes this SubscriptionType to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-  @JsonKey(ignore: true)
+
+  /// Create a copy of SubscriptionType
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
   $SubscriptionTypeCopyWith<SubscriptionType> get copyWith =>
       throw _privateConstructorUsedError;
 }
@@ -60,6 +64,8 @@ class _$SubscriptionTypeCopyWithImpl<$Res, $Val extends SubscriptionType>
   // ignore: unused_field
   final $Res Function($Val) _then;
 
+  /// Create a copy of SubscriptionType
+  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -124,6 +130,8 @@ class __$$SubscriptionTypeImplCopyWithImpl<$Res>
       $Res Function(_$SubscriptionTypeImpl) _then)
       : super(_value, _then);
 
+  /// Create a copy of SubscriptionType
+  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -214,12 +222,14 @@ class _$SubscriptionTypeImpl implements _SubscriptionType {
                 other.createdAt == createdAt));
   }
 
-  @JsonKey(ignore: true)
+  @JsonKey(includeFromJson: false, includeToJson: false)
   @override
   int get hashCode => Object.hash(
       runtimeType, id, duration, isActive, startDate, endDate, createdAt);
 
-  @JsonKey(ignore: true)
+  /// Create a copy of SubscriptionType
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
   @override
   @pragma('vm:prefer-inline')
   _$$SubscriptionTypeImplCopyWith<_$SubscriptionTypeImpl> get copyWith =>
@@ -248,9 +258,9 @@ abstract class _SubscriptionType implements SubscriptionType {
 
   @override
   String get id;
-  @override
 
   /// The duration of the subscription in days
+  @override
   int get duration;
   @override
   bool get isActive;
@@ -260,8 +270,11 @@ abstract class _SubscriptionType implements SubscriptionType {
   DateTime get endDate;
   @override
   DateTime get createdAt;
+
+  /// Create a copy of SubscriptionType
+  /// with the given fields replaced by the non-null parameter values.
   @override
-  @JsonKey(ignore: true)
+  @JsonKey(includeFromJson: false, includeToJson: false)
   _$$SubscriptionTypeImplCopyWith<_$SubscriptionTypeImpl> get copyWith =>
       throw _privateConstructorUsedError;
 }

@@ -24,8 +24,12 @@ mixin _$Supplier {
   String get phoneNumber => throw _privateConstructorUsedError;
   String? get id => throw _privateConstructorUsedError;
 
+  /// Serializes this Supplier to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-  @JsonKey(ignore: true)
+
+  /// Create a copy of Supplier
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
   $SupplierCopyWith<Supplier> get copyWith =>
       throw _privateConstructorUsedError;
 }
@@ -48,6 +52,8 @@ class _$SupplierCopyWithImpl<$Res, $Val extends Supplier>
   // ignore: unused_field
   final $Res Function($Val) _then;
 
+  /// Create a copy of Supplier
+  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -91,6 +97,8 @@ class __$$SupplierImplCopyWithImpl<$Res>
       _$SupplierImpl _value, $Res Function(_$SupplierImpl) _then)
       : super(_value, _then);
 
+  /// Create a copy of Supplier
+  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -147,11 +155,13 @@ class _$SupplierImpl extends _Supplier {
             (identical(other.id, id) || other.id == id));
   }
 
-  @JsonKey(ignore: true)
+  @JsonKey(includeFromJson: false, includeToJson: false)
   @override
   int get hashCode => Object.hash(runtimeType, name, phoneNumber, id);
 
-  @JsonKey(ignore: true)
+  /// Create a copy of Supplier
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
   @override
   @pragma('vm:prefer-inline')
   _$$SupplierImplCopyWith<_$SupplierImpl> get copyWith =>
@@ -181,8 +191,11 @@ abstract class _Supplier extends Supplier {
   String get phoneNumber;
   @override
   String? get id;
+
+  /// Create a copy of Supplier
+  /// with the given fields replaced by the non-null parameter values.
   @override
-  @JsonKey(ignore: true)
+  @JsonKey(includeFromJson: false, includeToJson: false)
   _$$SupplierImplCopyWith<_$SupplierImpl> get copyWith =>
       throw _privateConstructorUsedError;
 }

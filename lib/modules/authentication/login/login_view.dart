@@ -238,8 +238,8 @@ class _LoginViewState extends State<LoginView> {
                     text: LocaleKeys.login_short.tr(),
                     onLoadingText: LocaleKeys.logging_in.tr(),
                     isLoading: state.loginStatus.isLoading,
-                    isEnabled: state.loginStatus.isReady ||
-                        state.loginStatus.isLoading,
+                    isEnabled: !state.loginStatus.isFailure &&
+                        !state.loginStatus.isInitializing,
                     onPressed: () async {
                       if (!state.loginStatus.isLoading &&
                           state.loginStatus.isReady &&
@@ -382,6 +382,7 @@ class _LoginViewState extends State<LoginView> {
                 ],
               ),
               kVerticalSpace,
+              const Spacer()
             ],
           ),
         ),

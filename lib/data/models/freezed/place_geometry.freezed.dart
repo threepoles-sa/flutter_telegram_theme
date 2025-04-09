@@ -55,8 +55,12 @@ mixin _$PlaceGeometry {
   /// The address in Arabic. It is used to send place geometry to the server.
   set addressAr(String? value) => throw _privateConstructorUsedError;
 
+  /// Serializes this PlaceGeometry to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-  @JsonKey(ignore: true)
+
+  /// Create a copy of PlaceGeometry
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
   $PlaceGeometryCopyWith<PlaceGeometry> get copyWith =>
       throw _privateConstructorUsedError;
 }
@@ -87,6 +91,8 @@ class _$PlaceGeometryCopyWithImpl<$Res, $Val extends PlaceGeometry>
   // ignore: unused_field
   final $Res Function($Val) _then;
 
+  /// Create a copy of PlaceGeometry
+  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -157,6 +163,8 @@ class __$$PlaceGeometryImplCopyWithImpl<$Res>
       _$PlaceGeometryImpl _value, $Res Function(_$PlaceGeometryImpl) _then)
       : super(_value, _then);
 
+  /// Create a copy of PlaceGeometry
+  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -247,7 +255,9 @@ class _$PlaceGeometryImpl extends _PlaceGeometry {
     return 'PlaceGeometry(geohash: $geohash, latitude: $latitude, longitude: $longitude, countryCode: $countryCode, cityCode: $cityCode, address: $address, addressAr: $addressAr)';
   }
 
-  @JsonKey(ignore: true)
+  /// Create a copy of PlaceGeometry
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
   @override
   @pragma('vm:prefer-inline')
   _$$PlaceGeometryImplCopyWith<_$PlaceGeometryImpl> get copyWith =>
@@ -284,40 +294,43 @@ abstract class _PlaceGeometry extends PlaceGeometry {
   @override
   double get longitude;
   set longitude(double value);
-  @override
 
   /// The country code is a two letter value.
   /// Example: SA
+  @override
   String? get countryCode;
 
   /// The country code is a two letter value.
   /// Example: SA
   set countryCode(String? value);
-  @override
 
   /// The name of the city.
   /// Example: Riyadh
+  @override
   String? get cityCode;
 
   /// The name of the city.
   /// Example: Riyadh
   set cityCode(String? value);
-  @override
 
   /// The address in the language of the user device locale.
+  @override
   String? get address;
 
   /// The address in the language of the user device locale.
   set address(String? value);
-  @override
 
   /// The address in Arabic. It is used to send place geometry to the server.
+  @override
   String? get addressAr;
 
   /// The address in Arabic. It is used to send place geometry to the server.
   set addressAr(String? value);
+
+  /// Create a copy of PlaceGeometry
+  /// with the given fields replaced by the non-null parameter values.
   @override
-  @JsonKey(ignore: true)
+  @JsonKey(includeFromJson: false, includeToJson: false)
   _$$PlaceGeometryImplCopyWith<_$PlaceGeometryImpl> get copyWith =>
       throw _privateConstructorUsedError;
 }

@@ -27,8 +27,12 @@ mixin _$SubscriptionRecord {
   String get subscriptionType => throw _privateConstructorUsedError;
   int get duration => throw _privateConstructorUsedError;
 
+  /// Serializes this SubscriptionRecord to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-  @JsonKey(ignore: true)
+
+  /// Create a copy of SubscriptionRecord
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
   $SubscriptionRecordCopyWith<SubscriptionRecord> get copyWith =>
       throw _privateConstructorUsedError;
 }
@@ -58,6 +62,8 @@ class _$SubscriptionRecordCopyWithImpl<$Res, $Val extends SubscriptionRecord>
   // ignore: unused_field
   final $Res Function($Val) _then;
 
+  /// Create a copy of SubscriptionRecord
+  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -122,6 +128,8 @@ class __$$SubscriptionRecordImplCopyWithImpl<$Res>
       $Res Function(_$SubscriptionRecordImpl) _then)
       : super(_value, _then);
 
+  /// Create a copy of SubscriptionRecord
+  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -213,12 +221,14 @@ class _$SubscriptionRecordImpl extends _SubscriptionRecord {
                 other.duration == duration));
   }
 
-  @JsonKey(ignore: true)
+  @JsonKey(includeFromJson: false, includeToJson: false)
   @override
   int get hashCode => Object.hash(runtimeType, id, startDate, endDate, isActive,
       subscriptionType, duration);
 
-  @JsonKey(ignore: true)
+  /// Create a copy of SubscriptionRecord
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
   @override
   @pragma('vm:prefer-inline')
   _$$SubscriptionRecordImplCopyWith<_$SubscriptionRecordImpl> get copyWith =>
@@ -258,8 +268,11 @@ abstract class _SubscriptionRecord extends SubscriptionRecord {
   String get subscriptionType;
   @override
   int get duration;
+
+  /// Create a copy of SubscriptionRecord
+  /// with the given fields replaced by the non-null parameter values.
   @override
-  @JsonKey(ignore: true)
+  @JsonKey(includeFromJson: false, includeToJson: false)
   _$$SubscriptionRecordImplCopyWith<_$SubscriptionRecordImpl> get copyWith =>
       throw _privateConstructorUsedError;
 }

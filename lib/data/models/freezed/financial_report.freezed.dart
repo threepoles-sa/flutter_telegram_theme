@@ -44,8 +44,12 @@ mixin _$FinancialReport {
   /// Value: Total
   Map<int, double> get incomeMap => throw _privateConstructorUsedError;
 
+  /// Serializes this FinancialReport to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-  @JsonKey(ignore: true)
+
+  /// Create a copy of FinancialReport
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
   $FinancialReportCopyWith<FinancialReport> get copyWith =>
       throw _privateConstructorUsedError;
 }
@@ -82,6 +86,8 @@ class _$FinancialReportCopyWithImpl<$Res, $Val extends FinancialReport>
   // ignore: unused_field
   final $Res Function($Val) _then;
 
+  /// Create a copy of FinancialReport
+  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -188,6 +194,8 @@ class __$$FinancialReportImplCopyWithImpl<$Res>
       _$FinancialReportImpl _value, $Res Function(_$FinancialReportImpl) _then)
       : super(_value, _then);
 
+  /// Create a copy of FinancialReport
+  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -338,7 +346,9 @@ class _$FinancialReportImpl implements _FinancialReport {
     return 'FinancialReport(totalPurchases: $totalPurchases, totalIncome: $totalIncome, totalDiscounts: $totalDiscounts, totalSalaries: $totalSalaries, totalPercentagesOfIncome: $totalPercentagesOfIncome, netIncome: $netIncome, totalIncentives: $totalIncentives, totalDeductions: $totalDeductions, totalReservations: $totalReservations, totalServices: $totalServices, higherMonths: $higherMonths, purchasesMap: $purchasesMap, incomeMap: $incomeMap)';
   }
 
-  @JsonKey(ignore: true)
+  /// Create a copy of FinancialReport
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
   @override
   @pragma('vm:prefer-inline')
   _$$FinancialReportImplCopyWith<_$FinancialReportImpl> get copyWith =>
@@ -394,22 +404,25 @@ abstract class _FinancialReport implements FinancialReport {
   int get totalServices;
   @override
   List<int> get higherMonths;
-  @override
 
   /// Purchases map
   /// Key: Month
   /// Value: Total
   /// Example: {1: 100, 2: 200, 3: 300}
   /// This means that in January the total purchases were 100, in February 200 and in March 300
-  Map<int, double> get purchasesMap;
   @override
+  Map<int, double> get purchasesMap;
 
   /// Income map
   /// Key: Month
   /// Value: Total
-  Map<int, double> get incomeMap;
   @override
-  @JsonKey(ignore: true)
+  Map<int, double> get incomeMap;
+
+  /// Create a copy of FinancialReport
+  /// with the given fields replaced by the non-null parameter values.
+  @override
+  @JsonKey(includeFromJson: false, includeToJson: false)
   _$$FinancialReportImplCopyWith<_$FinancialReportImpl> get copyWith =>
       throw _privateConstructorUsedError;
 }

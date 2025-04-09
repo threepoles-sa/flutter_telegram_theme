@@ -29,8 +29,12 @@ mixin _$SubscriptionDiscount {
   DateTime get startDate => throw _privateConstructorUsedError;
   DateTime get endDate => throw _privateConstructorUsedError;
 
+  /// Serializes this SubscriptionDiscount to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-  @JsonKey(ignore: true)
+
+  /// Create a copy of SubscriptionDiscount
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
   $SubscriptionDiscountCopyWith<SubscriptionDiscount> get copyWith =>
       throw _privateConstructorUsedError;
 }
@@ -61,6 +65,8 @@ class _$SubscriptionDiscountCopyWithImpl<$Res,
   // ignore: unused_field
   final $Res Function($Val) _then;
 
+  /// Create a copy of SubscriptionDiscount
+  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -125,6 +131,8 @@ class __$$SubscriptionDiscountImplCopyWithImpl<$Res>
       $Res Function(_$SubscriptionDiscountImpl) _then)
       : super(_value, _then);
 
+  /// Create a copy of SubscriptionDiscount
+  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -216,12 +224,14 @@ class _$SubscriptionDiscountImpl extends _SubscriptionDiscount {
             (identical(other.endDate, endDate) || other.endDate == endDate));
   }
 
-  @JsonKey(ignore: true)
+  @JsonKey(includeFromJson: false, includeToJson: false)
   @override
   int get hashCode => Object.hash(
       runtimeType, discountCode, type, freeDays, createdAt, startDate, endDate);
 
-  @JsonKey(ignore: true)
+  /// Create a copy of SubscriptionDiscount
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
   @override
   @pragma('vm:prefer-inline')
   _$$SubscriptionDiscountImplCopyWith<_$SubscriptionDiscountImpl>
@@ -253,17 +263,22 @@ abstract class _SubscriptionDiscount extends SubscriptionDiscount {
   @override
   String get discountCode;
   @override
-  String get type;
-  @override // The type of discount can be a free period or a discount of the subscription cost
-  int? get freeDays;
-  @override // If the type of discount equals to free period, this attribute will represent the days of this period.
+  String
+      get type; // The type of discount can be a free period or a discount of the subscription cost
+  @override
+  int?
+      get freeDays; // If the type of discount equals to free period, this attribute will represent the days of this period.
+  @override
   DateTime get createdAt;
   @override
   DateTime get startDate;
   @override
   DateTime get endDate;
+
+  /// Create a copy of SubscriptionDiscount
+  /// with the given fields replaced by the non-null parameter values.
   @override
-  @JsonKey(ignore: true)
+  @JsonKey(includeFromJson: false, includeToJson: false)
   _$$SubscriptionDiscountImplCopyWith<_$SubscriptionDiscountImpl>
       get copyWith => throw _privateConstructorUsedError;
 }

@@ -180,5 +180,5 @@ class LoginCubit extends Cubit<LoginState> {
   }
 
   void endLoginProcess() =>
-      emit(state.copyWith(loginStatus: RequestStatus.initial));
+      emit(state.copyWith(loginStatus: RequestStatus.ready));
 }

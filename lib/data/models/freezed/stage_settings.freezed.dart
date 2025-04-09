@@ -22,8 +22,12 @@ StageSettings _$StageSettingsFromJson(Map<String, dynamic> json) {
 mixin _$StageSettings {
   Map<String, double> get countriesTax => throw _privateConstructorUsedError;
 
+  /// Serializes this StageSettings to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-  @JsonKey(ignore: true)
+
+  /// Create a copy of StageSettings
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
   $StageSettingsCopyWith<StageSettings> get copyWith =>
       throw _privateConstructorUsedError;
 }
@@ -47,6 +51,8 @@ class _$StageSettingsCopyWithImpl<$Res, $Val extends StageSettings>
   // ignore: unused_field
   final $Res Function($Val) _then;
 
+  /// Create a copy of StageSettings
+  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -80,6 +86,8 @@ class __$$StageSettingsImplCopyWithImpl<$Res>
       _$StageSettingsImpl _value, $Res Function(_$StageSettingsImpl) _then)
       : super(_value, _then);
 
+  /// Create a copy of StageSettings
+  /// with the given fields replaced by the non-null parameter values.
   @pragma('vm:prefer-inline')
   @override
   $Res call({
@@ -127,12 +135,14 @@ class _$StageSettingsImpl implements _StageSettings {
                 .equals(other._countriesTax, _countriesTax));
   }
 
-  @JsonKey(ignore: true)
+  @JsonKey(includeFromJson: false, includeToJson: false)
   @override
   int get hashCode => Object.hash(
       runtimeType, const DeepCollectionEquality().hash(_countriesTax));
 
-  @JsonKey(ignore: true)
+  /// Create a copy of StageSettings
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
   @override
   @pragma('vm:prefer-inline')
   _$$StageSettingsImplCopyWith<_$StageSettingsImpl> get copyWith =>
@@ -155,8 +165,11 @@ abstract class _StageSettings implements StageSettings {
 
   @override
   Map<String, double> get countriesTax;
+
+  /// Create a copy of StageSettings
+  /// with the given fields replaced by the non-null parameter values.
   @override
-  @JsonKey(ignore: true)
+  @JsonKey(includeFromJson: false, includeToJson: false)
   _$$StageSettingsImplCopyWith<_$StageSettingsImpl> get copyWith =>
       throw _privateConstructorUsedError;
 }
