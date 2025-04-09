@@ -33,8 +33,7 @@ class SubscriptionRepository extends AbstractRepository {
           'end_date': subscription.endDate.toServerDateOnlyFormat,
         },
       ).then(
-        (Response<Map<String, dynamic>> value) =>
-            value.data ?? <String, dynamic>{},
+        (Response<dynamic> value) => value.data ?? <String, dynamic>{},
       );
 
       if (response['data'] != null) {
@@ -64,13 +63,12 @@ class SubscriptionRepository extends AbstractRepository {
     try {
       final List<AccountSubscription> subscriptions = <AccountSubscription>[];
       final Map<String, dynamic> response = await apiBaseHelper.get(
-        subscriptionEndpoint,
+        endpoint: subscriptionEndpoint,
         queryParameters: <String, dynamic>{
           'salon_id': salonId,
         },
       ).then(
-        (Response<Map<String, dynamic>> value) =>
-            value.data ?? <String, dynamic>{},
+        (Response<dynamic> value) => value.data ?? <String, dynamic>{},
       );
 
       if (response['data'] != null) {
@@ -95,13 +93,12 @@ class SubscriptionRepository extends AbstractRepository {
   ) async {
     try {
       final Map<String, dynamic> response = await apiBaseHelper.get(
-        subscriptionDiscountEndpoint,
+        endpoint: subscriptionDiscountEndpoint,
         queryParameters: <String, dynamic>{
           'code': code,
         },
       ).then(
-        (Response<Map<String, dynamic>> value) =>
-            value.data ?? <String, dynamic>{},
+        (Response<dynamic> value) => value.data ?? <String, dynamic>{},
       );
 
       if (response['data'] != null) {

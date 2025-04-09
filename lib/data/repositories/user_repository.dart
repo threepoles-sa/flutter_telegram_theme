@@ -2,7 +2,7 @@ import 'package:collection/collection.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:get_it/get_it.dart';
 import 'package:salon_template/constants/app_strings.dart';
-import 'package:salon_template/data/base/api_base.dart';
+import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:salon_template/data/extensions/contract_list_x.dart';
 import 'package:salon_template/data/extensions/date_time_x.dart';
 import 'package:salon_template/data/extensions/raw_contracts_list_x.dart';
@@ -54,7 +54,7 @@ class UserRepository extends AbstractRepository {
   Future<Either<ApiException, String>> refreshToken() async {
     try {
       final Response<Map<String, dynamic>> response = await apiBaseHelper.get(
-        Endpoints.refreshToken,
+        endpoint: Endpoints.refreshToken,
       );
       return Right<ApiException, String>(
         response.data?['data']['attributes']['jwt'],
@@ -263,14 +263,14 @@ class UserRepository extends AbstractRepository {
   ///
   Future<Either<ApiException, Map<String, dynamic>>> getCurrentUser() async {
     try {
-      final Map<String, dynamic> response = await apiBaseHelper
-          .get(
-            Endpoints.me,
-          )
-          .then(
-            (Response<Map<String, dynamic>> value) =>
-                value.data ?? <String, dynamic>{},
-          );
+      final Response<Map<String, dynamic>> result = await apiBaseHelper.get(
+        endpoint: Endpoints.me,
+      );
+      // .then(
+      //   (Response<Map<String, dynamic>> value) =>
+      //       value.data ?? <String, dynamic>{},
+      // );
+      final Map<String, dynamic> response = result.data ?? <String, dynamic>{};
 
       if (response['data'] != null) {
         /// Data is map containing the user data & salon data.
@@ -325,7 +325,7 @@ class UserRepository extends AbstractRepository {
         if (appServices.authSettings?.getActiveUser?.token.isBlank ?? true) {
           final Map<String, UserToken>? loggedUsers =
               appServices.authSettings?.loggedUserData;
-          apiBaseHelper.updateToken(
+          apiBaseHelper.updateToken(AppStrings.tokenKey(
             loggedUsers?.entries
                     .firstWhereOrNull(
                       (MapEntry<String, UserToken> element) =>
@@ -335,22 +335,21 @@ class UserRepository extends AbstractRepository {
                     ?.value
                     .token ??
                 '',
-          );
-          GetIt.I<ApiBaseHelper>().updateToken(
+          ));
+          GetIt.I<ApiBaseHelper>().updateToken(AppStrings.tokenKey(
             appServices.authSettings?.loggedUserData.entries.last.value.token ??
                 '',
-          );
+          ));
         }
       }
 
       final List<User> users = <User>[];
       final Map<String, dynamic> response = await apiBaseHelper
           .get(
-            _usersEndpoint,
+            endpoint: _usersEndpoint,
           )
           .then(
-            (Response<Map<String, dynamic>> value) =>
-                value.data ?? <String, dynamic>{},
+            (Response<dynamic> value) => value.data ?? <String, dynamic>{},
           );
 
       if (response['data'] != null) {
@@ -398,7 +397,7 @@ class UserRepository extends AbstractRepository {
         }),
       )
           .then(
-        (Response<Map<String, dynamic>> response) async {
+        (Response<dynamic> response) async {
           logger.i('Response: ${response.data}');
           User newUser =
               User.fromResponse(response.data?['data'] ?? <String, dynamic>{});
@@ -471,8 +470,7 @@ class UserRepository extends AbstractRepository {
             }),
           )
           .then(
-            (Response<Map<String, dynamic>> value) =>
-                value.data ?? <String, dynamic>{},
+            (Response<dynamic> value) => value.data ?? <String, dynamic>{},
           );
 
       if (response['data'] != null) {
@@ -528,13 +526,12 @@ class UserRepository extends AbstractRepository {
   ) async {
     try {
       final Map<String, dynamic> response = await apiBaseHelper.get(
-        _usersEndpoint,
+        endpoint: _usersEndpoint,
         queryParameters: <String, dynamic>{
           'user_id': userId,
         },
       ).then(
-        (Response<Map<String, dynamic>> value) =>
-            value.data ?? <String, dynamic>{},
+        (Response<dynamic> value) => value.data ?? <String, dynamic>{},
       );
 
       if (response['data'] != null) {
@@ -575,8 +572,7 @@ class UserRepository extends AbstractRepository {
           'type': userRole.value,
         },
       ).then(
-        (Response<Map<String, dynamic>> value) =>
-            value.data ?? <String, dynamic>{},
+        (Response<dynamic> value) => value.data ?? <String, dynamic>{},
       );
 
       if (response.isNotEmpty) {
@@ -610,11 +606,11 @@ class UserRepository extends AbstractRepository {
   // }) async {
   //   try {
   //     final Map<String, dynamic> response = await apiBaseHelper
-  //         .get(
+  //         .get(endpoint:
   //           '$_findUserEndpoint/$phoneNumber',
   //         )
   //         .then(
-  //           (Response<Map<String, dynamic>> value) =>
+  //           (Response<dynamic> value) =>
   //               value.data ?? <String, dynamic>{},
   //         );
   //
@@ -661,13 +657,12 @@ class UserRepository extends AbstractRepository {
   ) async {
     try {
       final Map<String, dynamic> response = await apiBaseHelper.get(
-        _usersEndpoint,
+        endpoint: _usersEndpoint,
         queryParameters: <String, dynamic>{
           'phone_number': phoneNumber,
         },
       ).then(
-        (Response<Map<String, dynamic>> value) =>
-            value.data ?? <String, dynamic>{},
+        (Response<dynamic> value) => value.data ?? <String, dynamic>{},
       );
 
       if (response['data'] != null) {
@@ -775,7 +770,7 @@ class UserRepository extends AbstractRepository {
           oldQueryList ?? const QueryList<Contract>();
 
       final Map<String, dynamic> response = await apiBaseHelper.get(
-        _contractEndpoint,
+        endpoint: _contractEndpoint,
         queryParameters: <String, dynamic>{
           if (oldQueryList?.isNotLastPage ?? false)
             AppStrings.page: (oldQueryList?.currentPage ?? 0) + 1,
@@ -786,8 +781,7 @@ class UserRepository extends AbstractRepository {
                 '${pickedDateRange?.startDate?.toServerDateOnlyFormat},${pickedDateRange?.endDate?.toServerDateOnlyFormat}',
         },
       ).then(
-        (Response<Map<String, dynamic>> value) =>
-            value.data ?? <String, dynamic>{},
+        (Response<dynamic> value) => value.data ?? <String, dynamic>{},
       );
 
       if (response['data'] != null) {
@@ -838,7 +832,7 @@ class UserRepository extends AbstractRepository {
           oldQueryList ?? const QueryList<Incentive>();
 
       final Map<String, dynamic> response = await apiBaseHelper.get(
-        _incentiveEndpoint,
+        endpoint: _incentiveEndpoint,
         queryParameters: <String, dynamic>{
           if (oldQueryList?.isNotLastPage ?? false)
             AppStrings.page: (oldQueryList?.currentPage ?? 0) + 1,
@@ -849,8 +843,7 @@ class UserRepository extends AbstractRepository {
                 '${pickedDateRange?.startDate?.toServerDateOnlyFormat},${pickedDateRange?.endDate?.toServerDateOnlyFormat}',
         },
       ).then(
-        (Response<Map<String, dynamic>> value) =>
-            value.data ?? <String, dynamic>{},
+        (Response<dynamic> value) => value.data ?? <String, dynamic>{},
       );
 
       if (response['data'] != null) {
@@ -907,8 +900,7 @@ class UserRepository extends AbstractRepository {
             ),
           )
           .then(
-            (Response<Map<String, dynamic>> value) =>
-                value.data ?? <String, dynamic>{},
+            (Response<dynamic> value) => value.data ?? <String, dynamic>{},
           );
 
       if (response['data'] != null) {

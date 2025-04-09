@@ -167,4 +167,11 @@ final class AppStrings {
   static String reservationList(String userId) => '${userId}_reservation_list';
 
   static String purchasesList(String userId) => '${userId}_purchases_list';
+
+
+  
+  /*
+  * API
+  * */
+  static String tokenKey(String token) => 'Bearer $token';
 }

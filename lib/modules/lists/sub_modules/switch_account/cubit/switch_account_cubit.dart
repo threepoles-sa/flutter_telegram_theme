@@ -11,7 +11,7 @@ import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/models/request_status.dart';
 import 'package:salon_template/data/models/salon.dart';
 import 'package:salon_template/data/models/user.dart';
-import 'package:salon_template/data/repositories/error_handler/api_exceptions.dart';
+import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/global.dart';

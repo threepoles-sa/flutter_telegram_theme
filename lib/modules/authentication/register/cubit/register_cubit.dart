@@ -12,7 +12,7 @@ import 'package:salon_template/data/extensions/file_picker_x.dart';
 import 'package:salon_template/data/models/place_geometry.dart';
 import 'package:salon_template/data/models/request_status.dart';
 import 'package:salon_template/data/models/user.dart';
-import 'package:salon_template/data/repositories/error_handler/api_exceptions.dart';
+import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:salon_template/data/repositories/salon_repository.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/global.dart';
@@ -84,7 +84,7 @@ class RegisterCubit extends Cubit<RegisterState> {
       );
     }
   }
-  
+
   /// If the phone number is valid, the button will be enabled, otherwise it will be disabled.
   void validatePhoneNumber(String? phoneNumber) {
     final String? input = phoneNumber?.trim(); // Trim input
@@ -104,13 +104,11 @@ class RegisterCubit extends Cubit<RegisterState> {
       );
     }
   }
-  
+
   /// Validate password
   void validatePassword(String? password) {
     final String? input = password?.trim(); // Trim input
-    if (input == null ||
-        input.length < 8 ||
-        input.contains(RegExp(r'\s'))) {
+    if (input == null || input.length < 8 || input.contains(RegExp(r'\s'))) {
       emit(
         state.copyWith(
           isPasswordValid: false,
@@ -186,14 +184,14 @@ class RegisterCubit extends Cubit<RegisterState> {
                         context.showErrorSnackBar(message: l.message);
                       },
                       (String otp) => context.appRouter.push(
-                          OtpRoute(
-                            userRole: UserRole.admin,
-                            verificationPurpose: VerificationPurpose.register,
-                            phoneNumber: state.phoneNumber ?? '',
-                            otp: otp,
-                            onOtpValidated: () async {},
-                          ),
+                        OtpRoute(
+                          userRole: UserRole.admin,
+                          verificationPurpose: VerificationPurpose.register,
+                          phoneNumber: state.phoneNumber ?? '',
+                          otp: otp,
+                          onOtpValidated: () async {},
                         ),
+                      ),
                     ),
                   );
 

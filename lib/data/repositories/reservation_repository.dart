@@ -46,7 +46,7 @@ class ReservationRepository extends AbstractRepository {
           oldQueryList ?? const QueryList<Reservation>(data: <Reservation>[]);
       final Map<String, dynamic> response = await apiBaseHelper
           .get(
-            ordersEndpoint,
+            endpoint: ordersEndpoint,
             queryParameters: <String, dynamic>{
               if (oldQueryList?.isNotLastPage ?? false)
                 AppStrings.page: (oldQueryList?.currentPage ?? 0) + 1,
@@ -123,8 +123,7 @@ class ReservationRepository extends AbstractRepository {
               ),
           )
           .then(
-            (Response<Map<String, dynamic>> value) =>
-                value.data ?? <String, dynamic>{},
+            (Response<dynamic> value) => value.data ?? <String, dynamic>{},
           );
 
       if (response['data'] != null) {
@@ -167,11 +166,10 @@ class ReservationRepository extends AbstractRepository {
     try {
       final Map<String, dynamic> response = await apiBaseHelper
           .get(
-            '$ordersEndpoint/$reservationId',
+            endpoint: '$ordersEndpoint/$reservationId',
           )
           .then(
-            (Response<Map<String, dynamic>> value) =>
-                value.data ?? <String, dynamic>{},
+            (Response<dynamic> value) => value.data ?? <String, dynamic>{},
           );
 
       if (response['data'] != null) {
@@ -264,7 +262,7 @@ class ReservationRepository extends AbstractRepository {
         ),
       )
           .then(
-        (Response<Map<String, dynamic>> value) {
+        (Response<dynamic> value) {
           // If the reservation is created successfully, update the reservation with the id.
           if (value.isSuccessful) {
             newReservation = Reservation.fromResponse(value.data?['data']);
@@ -385,7 +383,7 @@ class ReservationRepository extends AbstractRepository {
             'CashPaymentTotal': reservation.totalPriceCash,
           },
         ).then(
-          (Response<Map<String, dynamic>> value) =>
+          (Response<dynamic> value) =>
               newReservation = Reservation.fromResponse(value.data?['data']),
         ),
       ]).then((List<Object> value) async {
@@ -525,7 +523,7 @@ class ReservationRepository extends AbstractRepository {
             endpoint: '$ordersConfirm/$reservationId',
           )
           .then(
-            (Response<Map<String, dynamic>> value) => value.isSuccessful
+            (Response<dynamic> value) => value.isSuccessful
                 ? const Right<ApiException, void>(null)
                 : Left<ApiException, void>(
                     UnknownException(
@@ -561,8 +559,7 @@ class ReservationRepository extends AbstractRepository {
             }),
           )
           .then(
-            (Response<Map<String, dynamic>> value) =>
-                value.data ?? <String, dynamic>{},
+            (Response<dynamic> value) => value.data ?? <String, dynamic>{},
           );
 
       if (response['data'] != null) {
@@ -603,13 +600,14 @@ class ReservationRepository extends AbstractRepository {
     try {
       final List<Client> clients = <Client>[];
       final Map<String, dynamic> response = await apiBaseHelper.get(
-        userId == null ? Endpoints.customers : '${Endpoints.customers}/$userId',
+        endpoint: userId == null
+            ? Endpoints.customers
+            : '${Endpoints.customers}/$userId',
         queryParameters: <String, dynamic>{
           AppStrings.perPage: '500',
         },
       ).then(
-        (Response<Map<String, dynamic>> value) =>
-            value.data ?? <String, dynamic>{},
+        (Response<dynamic> value) => value.data ?? <String, dynamic>{},
       );
 
       if (response['data'] != null) {
@@ -627,13 +625,13 @@ class ReservationRepository extends AbstractRepository {
               i++) {
             futures.add(
               apiBaseHelper.get(
-                Endpoints.customers,
+                endpoint: Endpoints.customers,
                 queryParameters: <String, dynamic>{
                   AppStrings.page: i,
                   AppStrings.perPage: '500',
                 },
               ).then(
-                (Response<Map<String, dynamic>> value) {
+                (Response<dynamic> value) {
                   final QueryList<Client> newQueryList =
                       QueryList<Client>.fromResponse(
                     value.data ?? <String, dynamic>{},
@@ -674,13 +672,12 @@ class ReservationRepository extends AbstractRepository {
   Future<Either<ApiException, Client>> getClient(String phoneNumber) async {
     try {
       final Map<String, dynamic> response = await apiBaseHelper.get(
-        Endpoints.customers,
+        endpoint: Endpoints.customers,
         queryParameters: <String, dynamic>{
           'phone_number': phoneNumber,
         },
       ).then(
-        (Response<Map<String, dynamic>> value) =>
-            value.data ?? <String, dynamic>{},
+        (Response<dynamic> value) => value.data ?? <String, dynamic>{},
       );
 
       if (response['data'] != null) {

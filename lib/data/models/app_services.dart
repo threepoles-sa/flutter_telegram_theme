@@ -1,7 +1,8 @@
 import 'package:dartz/dartz.dart';
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
-import 'package:salon_template/data/base/api_base.dart';
+import 'package:salon_template/constants/app_strings.dart';
+import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:salon_template/data/base/cache_base.dart';
 import 'package:salon_template/data/cache/app_settings_cache.dart';
 import 'package:salon_template/data/cache/auth_cache.dart';
@@ -15,7 +16,6 @@ import 'package:salon_template/data/models/temp_cache.dart';
 import 'package:salon_template/data/models/user.dart';
 import 'package:salon_template/data/models/user_preferences.dart';
 import 'package:salon_template/data/models/user_token.dart';
-import 'package:salon_template/data/repositories/error_handler/api_exceptions.dart';
 import 'package:salon_template/data/repositories/salon_repository.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/global.dart';
@@ -165,7 +165,7 @@ class AppServicesImplementation extends AppServices {
       );
     }
     // Updating token in ApiBaseHelper
-    GetIt.I<ApiBaseHelper>().updateToken(user.token ?? '');
+    GetIt.I<ApiBaseHelper>().updateToken(AppStrings.tokenKey(user.token ?? ''));
 
     final UserRepository userRepository = UserRepository(
       userId: user.id,
@@ -418,7 +418,7 @@ class AppServicesImplementation extends AppServices {
   Future<void> refreshToken({String? token}) async {
     if (token != null) {
       // Updating token in ApiBaseHelper
-      GetIt.I<ApiBaseHelper>().updateToken(token);
+      GetIt.I<ApiBaseHelper>().updateToken(AppStrings.tokenKey(token));
 
       // Updating user token
       user = user?.copyWith(token: token);

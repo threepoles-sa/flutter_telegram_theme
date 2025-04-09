@@ -44,8 +44,7 @@ class ServicesRepository extends AbstractRepository {
             }),
           )
           .then(
-            (Response<Map<String, dynamic>> value) =>
-                value.data ?? <String, dynamic>{},
+            (Response<dynamic> value) => value.data ?? <String, dynamic>{},
           );
 
       if (response['data'] != null) {
@@ -91,8 +90,7 @@ class ServicesRepository extends AbstractRepository {
             }),
           )
           .then(
-            (Response<Map<String, dynamic>> value) =>
-                value.data ?? <String, dynamic>{},
+            (Response<dynamic> value) => value.data ?? <String, dynamic>{},
           );
 
       if (response['data'] != null) {
@@ -141,14 +139,13 @@ class ServicesRepository extends AbstractRepository {
 
       final Map<String, dynamic> response = await apiBaseHelper
           .get(
-            servicesEndpoint,
+            endpoint: servicesEndpoint,
             // queryParameters: <String, dynamic>{
             //   'includes_deleted': includesDeleted,
             // },
           )
           .then(
-            (Response<Map<String, dynamic>> value) =>
-                value.data ?? <String, dynamic>{},
+            (Response<dynamic> value) => value.data ?? <String, dynamic>{},
           );
 
       if (response['services'] != null) {
@@ -187,14 +184,13 @@ class ServicesRepository extends AbstractRepository {
 
       final Map<String, dynamic> response = await apiBaseHelper
           .get(
-            packagesEndpoint,
+            endpoint: packagesEndpoint,
             // queryParameters: <String, dynamic>{
             //   'includes_deleted': includesDeleted,
             // },
           )
           .then(
-            (Response<Map<String, dynamic>> value) =>
-                value.data ?? <String, dynamic>{},
+            (Response<dynamic> value) => value.data ?? <String, dynamic>{},
           );
 
       if (response['data'] != null) {
@@ -256,8 +252,7 @@ class ServicesRepository extends AbstractRepository {
             }),
           )
           .then(
-            (Response<Map<String, dynamic>> value) =>
-                value.data ?? <String, dynamic>{},
+            (Response<dynamic> value) => value.data ?? <String, dynamic>{},
           );
 
       if (response['data'] != null) {
@@ -318,8 +313,7 @@ class ServicesRepository extends AbstractRepository {
           if (image != null) 'image': image,
         }),
       ).then(
-        (Response<Map<String, dynamic>> value) =>
-            value.data ?? <String, dynamic>{},
+        (Response<dynamic> value) => value.data ?? <String, dynamic>{},
       );
 
       if (response['data'] != null) {
@@ -394,8 +388,7 @@ class ServicesRepository extends AbstractRepository {
             endpoint: '$servicesEndpoint/$serviceId',
           )
           .then(
-            (Response<Map<String, dynamic>> value) =>
-                value.data ?? <String, dynamic>{},
+            (Response<dynamic> value) => value.data ?? <String, dynamic>{},
           );
 
       if (response['data'] != null) {
@@ -442,8 +435,7 @@ class ServicesRepository extends AbstractRepository {
             endpoint: '$packagesEndpoint/$servicesPackageId',
           )
           .then(
-            (Response<Map<String, dynamic>> value) =>
-                value.data ?? <String, dynamic>{},
+            (Response<dynamic> value) => value.data ?? <String, dynamic>{},
           );
 
       if (response['data'] != null) {
@@ -476,11 +468,10 @@ class ServicesRepository extends AbstractRepository {
 
       final Map<String, dynamic> response = await apiBaseHelper
           .get(
-            Endpoints.serviceTypes,
+            endpoint: Endpoints.serviceTypes,
           )
           .then(
-            (Response<Map<String, dynamic>> value) =>
-                value.data ?? <String, dynamic>{},
+            (Response<dynamic> value) => value.data ?? <String, dynamic>{},
           );
 
       if (response['data'] != null) {
@@ -528,8 +519,7 @@ class ServicesRepository extends AbstractRepository {
             }),
           )
           .then(
-            (Response<Map<String, dynamic>> value) =>
-                value.data ?? <String, dynamic>{},
+            (Response<dynamic> value) => value.data ?? <String, dynamic>{},
           );
 
       if (response['data'] != null) {
@@ -581,8 +571,7 @@ class ServicesRepository extends AbstractRepository {
             }),
           )
           .then(
-            (Response<Map<String, dynamic>> value) =>
-                value.data ?? <String, dynamic>{},
+            (Response<dynamic> value) => value.data ?? <String, dynamic>{},
           );
 
       if (response['data'] != null) {

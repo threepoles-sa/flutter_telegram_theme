@@ -99,11 +99,10 @@ class SalonRepository extends AbstractRepository {
     try {
       final Map<String, dynamic> response = await apiBaseHelper
           .get(
-            '$salonsEndpoint/$salonId',
+            endpoint: '$salonsEndpoint/$salonId',
           )
           .then(
-            (Response<Map<String, dynamic>> value) =>
-                value.data ?? <String, dynamic>{},
+            (Response<dynamic> value) => value.data ?? <String, dynamic>{},
           );
 
       if (response['data'] != null) {
@@ -169,8 +168,7 @@ class SalonRepository extends AbstractRepository {
             }),
           )
           .then(
-            (Response<Map<String, dynamic>> value) =>
-                value.data ?? <String, dynamic>{},
+            (Response<dynamic> value) => value.data ?? <String, dynamic>{},
           );
 
       if (response['data'] != null) {
@@ -203,11 +201,10 @@ class SalonRepository extends AbstractRepository {
     try {
       final Map<String, dynamic> response = await apiBaseHelper
           .get(
-            '$salonsEndpoint/phone_number/$phoneNumber',
+            endpoint: '$salonsEndpoint/phone_number/$phoneNumber',
           )
           .then(
-            (Response<Map<String, dynamic>> value) =>
-                value.data ?? <String, dynamic>{},
+            (Response<dynamic> value) => value.data ?? <String, dynamic>{},
           );
 
       if (response['data'] != null) {
@@ -237,11 +234,10 @@ class SalonRepository extends AbstractRepository {
     try {
       final Map<String, dynamic> response = await apiBaseHelper
           .get(
-            Endpoints.stageSettings,
+            endpoint: Endpoints.stageSettings,
           )
           .then(
-            (Response<Map<String, dynamic>> value) =>
-                value.data ?? <String, dynamic>{},
+            (Response<dynamic> value) => value.data ?? <String, dynamic>{},
           );
 
       if (response['data'] != null) {
@@ -331,9 +327,8 @@ class SalonRepository extends AbstractRepository {
   Future<Either<ApiException, SalonSettings>> getSalonSettings() async {
     try {
       final Map<String, dynamic> response =
-          await apiBaseHelper.get(Endpoints.settings).then(
-                (Response<Map<String, dynamic>> value) =>
-                    value.data ?? <String, dynamic>{},
+          await apiBaseHelper.get(endpoint: Endpoints.settings).then(
+                (Response<dynamic> value) => value.data ?? <String, dynamic>{},
               );
 
       bool isAvailable = true;

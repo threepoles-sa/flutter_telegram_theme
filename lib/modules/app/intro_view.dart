@@ -1,13 +1,18 @@
+import 'dart:io';
+
 import 'package:auto_route/annotations.dart';
 import 'package:dartz/dartz.dart' hide State;
+import 'package:dio_cache_interceptor_hive_store/dio_cache_interceptor_hive_store.dart';
 import 'package:easy_localization/easy_localization.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_udid/flutter_udid.dart';
 import 'package:get_it/get_it.dart';
 import 'package:package_info_plus/package_info_plus.dart';
+import 'package:path_provider/path_provider.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/constants/app_strings.dart';
-import 'package:salon_template/data/base/api_base.dart';
+import 'package:salon_template/constants/env.dart';
 import 'package:salon_template/data/base/cache_base.dart';
 import 'package:salon_template/data/cache/auth_cache.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
@@ -18,18 +23,18 @@ import 'package:salon_template/data/models/salon.dart';
 import 'package:salon_template/data/models/salon_settings.dart';
 import 'package:salon_template/data/models/user.dart';
 import 'package:salon_template/data/models/user_token.dart';
-import 'package:salon_template/data/repositories/error_handler/api_exceptions.dart';
 import 'package:salon_template/data/repositories/salon_repository.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/global.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
-import 'package:sharik_app_core/helper/custom_snack_bar.dart';
 import 'package:salon_template/helper/setup_salon_helper.dart';
 import 'package:salon_template/modules/authentication/otp/otp_view.dart';
 import 'package:salon_template/routes/app_router.dart';
 import 'package:salon_template/widgets/borderless_test_field/borderless_text_field.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
+import 'package:sharik_app_core/helper/custom_snack_bar.dart';
+import 'package:three_poles_core_app/data/base/api_base.dart';
 
 @RoutePage()
 class IntroView extends StatefulWidget {
@@ -59,21 +64,47 @@ class _IntroViewState extends State<IntroView> {
       if (!(GetIt.I.isRegistered<AppServices>() &&
           GetIt.I.isRegistered<ApiBaseHelper>() &&
           GetIt.I.isRegistered<CacheBase>())) {
-        // Initializing base classes.
-        // These classes are used by the Repository class.
-        final ApiBaseHelper apiBaseHelper = await ApiBaseHelper.instance();
-        final CacheBase cacheBase = await CacheBase.getInstance();
-
         AuthCache authCache = const AuthCache();
         AuthSettings? authSettings = await authCache.getAuthSettings;
         final UserToken? activeToken = authSettings?.getActiveUser;
+
+        // Initializing base classes.
+        // These classes are used by the Repository class.
+        final CacheBase cacheBase = await CacheBase.getInstance();
+        final ApiBaseHelper apiBaseHelper = await ApiBaseHelper.instance(
+          cacheOptions: CacheOptions(
+            maxStale: const Duration(minutes: 10),
+            store: HiveCacheStore(
+              kIsWeb
+                  ? null
+                  : await getTemporaryDirectory()
+                      .then((Directory result) => result.path),
+            ),
+            policy: CachePolicy.request,
+          ),
+          dio: Dio(
+            BaseOptions(
+              baseUrl: Env.apiUrl,
+              headers: <String, String?>{
+                'Accept': 'application/x.salon.v1+json',
+                'Connection': 'keep-alive',
+                'Authorization': activeToken?.isBlank ?? true
+                    ? null
+                    : AppStrings.tokenKey(activeToken?.token ?? ''),
+                'Content-Type': 'application/json',
+              },
+            ),
+          ),
+        );
+
         logger.i('AuthSettings: $authSettings');
         logger.i('ActiveUser: $activeToken');
 
         if (authSettings != null) {
           if (!(activeToken?.isBlank ?? true)) {
             logger.i('Updating token...');
-            apiBaseHelper.updateToken(activeToken?.token ?? '');
+            apiBaseHelper
+                .updateToken(AppStrings.tokenKey(activeToken?.token ?? ''));
 
             // Update AppSettingsCache with the active user id.
             // appSettingsCache =
@@ -130,7 +161,7 @@ class _IntroViewState extends State<IntroView> {
               (String r) async {
                 logger.i('Token refreshed successfully: $r');
                 // Update the token
-                apiBaseHelper.updateToken(r);
+                apiBaseHelper.updateToken(AppStrings.tokenKey(r));
 
                 // Update the active user token
                 authSettings?.loggedUserData[authSettings?.activeUserId ?? ''] =
@@ -183,7 +214,7 @@ class _IntroViewState extends State<IntroView> {
                                     logger
                                         .i('Token refreshed successfully: $r');
                                     // Update the token
-                                    apiBaseHelper.updateToken(r);
+                                    apiBaseHelper.updateToken(AppStrings.tokenKey(r));
 
                                     // Update the active user token
                                     authSettings?.loggedUserData[

@@ -9,7 +9,7 @@ import 'package:geocoding/geocoding.dart';
 import 'package:get_it/get_it.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/constants/app_strings.dart';
-import 'package:salon_template/data/base/api_base.dart';
+import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/extensions/color_x.dart';
 import 'package:salon_template/data/extensions/date_time_x.dart';
@@ -22,7 +22,7 @@ import 'package:salon_template/data/models/place_geometry.dart';
 import 'package:salon_template/data/models/salon.dart';
 import 'package:salon_template/data/models/user.dart';
 import 'package:salon_template/data/models/week_day.dart';
-import 'package:salon_template/data/repositories/error_handler/api_exceptions.dart';
+import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:salon_template/data/repositories/salon_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/datetime_helper.dart';
@@ -235,12 +235,11 @@ class OpeningHoursView extends StatelessWidget {
                     child: ExpansionTileGroup(
                       toggleType: ToggleType.expandOnlyCurrent,
                       spaceBetweenItem: 12,
-                      onItemChanged: (int index, bool isExpanded) =>
-                          context
-                              .read<OpeningHoursCubit>()
-                              .changeFocusedDayIndex(
-                                isExpanded ? index : null,
-                              ),
+                      onItemChanged: (int index, bool isExpanded) => context
+                          .read<OpeningHoursCubit>()
+                          .changeFocusedDayIndex(
+                            isExpanded ? index : null,
+                          ),
                       children: state.weekDays.map(
                         (WeekDay weekDay) {
                           final bool hasError = (state.crossedErrors
