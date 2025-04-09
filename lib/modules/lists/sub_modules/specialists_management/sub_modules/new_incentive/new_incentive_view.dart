@@ -7,7 +7,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
 import 'package:mirai_dropdown_menu/mirai_dropdown_menu.dart';
 import 'package:salon_template/constants/app_constants.dart';
-import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/extensions/date_time_x.dart';
 import 'package:salon_template/data/extensions/string_extension.dart';
@@ -16,13 +15,14 @@ import 'package:salon_template/data/models/incentive.dart';
 import 'package:salon_template/data/models/user.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
-import 'package:sharik_app_core/helper/custom_snack_bar.dart';
 import 'package:salon_template/helper/datetime_helper.dart';
 import 'package:salon_template/modules/lists/sub_modules/specialists_management/sub_modules/new_incentive/cubit/new_incentive_cubit.dart';
 import 'package:salon_template/widgets/borderless_test_field/borderless_text_field.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
 import 'package:salon_template/widgets/small_specialist_card.dart';
+import 'package:sharik_app_core/helper/custom_snack_bar.dart';
 import 'package:shimmer/shimmer.dart';
+import 'package:three_poles_core_app/data/base/api_base.dart';
 
 @RoutePage()
 class NewIncentiveView extends StatelessWidget {

@@ -5,7 +5,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
 import 'package:salon_template/constants/app_constants.dart';
-import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/extensions/date_time_x.dart';
 import 'package:salon_template/data/extensions/num_x.dart';
@@ -21,12 +20,12 @@ import 'package:salon_template/data/repositories/purchase_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/global.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
-import 'package:sharik_app_core/helper/custom_snack_bar.dart';
 import 'package:salon_template/modules/lists/sub_modules/purchases/sub_modules/purchase_details/cubit/purchase_details_cubit.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
 import 'package:salon_template/widgets/info_card.dart';
 import 'package:salon_template/widgets/product_card.dart';
 import 'package:salon_template/widgets/simple_table_row.dart';
+import 'package:sharik_app_core/helper/custom_snack_bar.dart';
 import 'package:url_launcher/url_launcher_string.dart';
 
 @RoutePage()

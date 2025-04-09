@@ -70,7 +70,6 @@ final class AppTheme {
     iconTheme: kIconTheme,
     primaryColorLight: kPrimaryColor,
     primaryColorDark: kPrimaryColor,
-    dialogBackgroundColor: Colors.white,
     colorScheme: kColorScheme,
     splashColor: kTransparent,
     /*
@@ -303,6 +302,7 @@ final class AppTheme {
         fontFamily: _appFont,
       ),
     ),
+    dialogTheme: const DialogThemeData(backgroundColor: Colors.white),
   );
 
   /// Light application theme data

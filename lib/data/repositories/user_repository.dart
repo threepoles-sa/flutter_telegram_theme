@@ -325,21 +325,26 @@ class UserRepository extends AbstractRepository {
         if (appServices.authSettings?.getActiveUser?.token.isBlank ?? true) {
           final Map<String, UserToken>? loggedUsers =
               appServices.authSettings?.loggedUserData;
-          apiBaseHelper.updateToken(AppStrings.tokenKey(
-            loggedUsers?.entries
-                    .firstWhereOrNull(
-                      (MapEntry<String, UserToken> element) =>
-                          element.value.salonId ==
-                          (appServices.authSettings?.activeSalonId ?? ''),
-                    )
-                    ?.value
-                    .token ??
-                '',
-          ));
-          GetIt.I<ApiBaseHelper>().updateToken(AppStrings.tokenKey(
-            appServices.authSettings?.loggedUserData.entries.last.value.token ??
-                '',
-          ));
+          apiBaseHelper.updateToken(
+            AppStrings.tokenKey(
+              loggedUsers?.entries
+                      .firstWhereOrNull(
+                        (MapEntry<String, UserToken> element) =>
+                            element.value.salonId ==
+                            (appServices.authSettings?.activeSalonId ?? ''),
+                      )
+                      ?.value
+                      .token ??
+                  '',
+            ),
+          );
+          GetIt.I<ApiBaseHelper>().updateToken(
+            AppStrings.tokenKey(
+              appServices
+                      .authSettings?.loggedUserData.entries.last.value.token ??
+                  '',
+            ),
+          );
         }
       }
 

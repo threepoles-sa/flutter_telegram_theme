@@ -9,7 +9,6 @@ import 'package:geocoding/geocoding.dart';
 import 'package:get_it/get_it.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/constants/app_strings.dart';
-import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/extensions/color_x.dart';
 import 'package:salon_template/data/extensions/date_time_x.dart';
@@ -22,13 +21,13 @@ import 'package:salon_template/data/models/place_geometry.dart';
 import 'package:salon_template/data/models/salon.dart';
 import 'package:salon_template/data/models/user.dart';
 import 'package:salon_template/data/models/week_day.dart';
-import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:salon_template/data/repositories/salon_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/datetime_helper.dart';
 import 'package:salon_template/modules/lists/sub_modules/opening_hours/cubit/opening_hours_cubit.dart';
 import 'package:salon_template/routes/app_router.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
+import 'package:three_poles_core_app/data/base/api_base.dart';
 
 /// The view for the opening hours module.
 /// This view is used to manage the opening hours of the salon.

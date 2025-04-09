@@ -9,7 +9,6 @@ import 'package:responsive_framework/responsive_framework.dart';
 import 'package:responsive_grid_list/responsive_grid_list.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/constants/app_strings.dart';
-import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/extensions/string_extension.dart';
 import 'package:salon_template/data/models/app_services.dart';
@@ -22,6 +21,7 @@ import 'package:salon_template/modules/lists/sub_modules/specialists_management/
 import 'package:salon_template/routes/app_router.dart';
 import 'package:salon_template/widgets/CustomListTile.dart';
 import 'package:shimmer/shimmer.dart';
+import 'package:three_poles_core_app/data/base/api_base.dart';
 
 @RoutePage()
 class SpecialistsManagementView extends StatelessWidget {
@@ -122,7 +122,7 @@ class SpecialistsManagementView extends StatelessWidget {
                               EasyRefresh.builder(
                             refreshOnStart: true,
                             scrollBehaviorBuilder: (ScrollPhysics? physics) =>
-                                BouncingScrollBehavior(),
+                                const BouncingScrollBehavior(),
                             scrollController: scrollController,
                             onRefresh: () async => context
                                 .read<SpecialistsManagementCubit>()

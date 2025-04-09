@@ -8,7 +8,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
 import 'package:salon_template/constants/app_constants.dart';
-import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:salon_template/data/base/cache_base.dart';
 import 'package:salon_template/data/cache/app_settings_cache.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
@@ -27,6 +26,7 @@ import 'package:salon_template/modules/lists/sub_modules/services_management/cub
 import 'package:salon_template/routes/app_router.dart';
 import 'package:salon_template/widgets/CustomListTile.dart';
 import 'package:shimmer/shimmer.dart';
+import 'package:three_poles_core_app/data/base/api_base.dart';
 
 @RoutePage()
 class ServicesManagementView extends StatefulWidget {

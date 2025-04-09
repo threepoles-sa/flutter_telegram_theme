@@ -2,7 +2,6 @@ import 'package:dartz/dartz.dart';
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 import 'package:salon_template/constants/app_strings.dart';
-import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:salon_template/data/base/cache_base.dart';
 import 'package:salon_template/data/cache/app_settings_cache.dart';
 import 'package:salon_template/data/cache/auth_cache.dart';
@@ -23,6 +22,7 @@ import 'package:salon_template/helper/custom_bottom_sheet.dart';
 import 'package:salon_template/helper/language_helper.dart';
 import 'package:salon_template/modules/authentication/otp/otp_view.dart';
 import 'package:salon_template/services/one_signal_service.dart';
+import 'package:three_poles_core_app/data/base/api_base.dart';
 
 /// This file contains the abstract class `AppServices` and its implementation `AppServicesImplementation`.
 /// `AppServices` defines the methods and properties required for managing the application services.

@@ -349,6 +349,7 @@
   "to_enable_this_choice_you_should_enable_pin_code": "لتمكين هذا الاختيار، يجب عليك تمكين قفل الجهاز عبر الرمز السري أو بالبصمة",
   "sorry_you_have_already_enabled_this_choice_another_device": ".عذرًا, لقد قمت بالفعل بتمكين هذا الاختيار على جهاز آخر",
   "authentication_required": "يستلزم المصادقة",
+  "use_pin_code": "استخدم رمز PIN",
   "please_authenticate_to_login": "يرجى المصادقة لتسجيل الدخول",
   "please_authenticate_to_enable_quick_login": "يرجى المصادقة لتمكين تسجيل الدخول السريع",
   "quick_login_to_main_account": "تسجيل الدخول السريع",
@@ -756,5 +757,6 @@
   "create_new_subscription": "إنشاء اشتراك جديد",
   "subscription_created_successfully": "تم إنشاء الاشتراك بنجاح",
   "reservation_created_successfully": "تم إنشاء الحجز بنجاح",
-  "pick_the_place": "إختر المكان"
+  "pick_the_place": "إختر المكان",
+  "manual": "يدوي"
 }

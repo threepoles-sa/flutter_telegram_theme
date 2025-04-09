@@ -9,11 +9,11 @@ import 'package:salon_template/data/models/auth_settings.dart';
 import 'package:salon_template/data/models/request_status.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/global.dart';
-import 'package:salon_template/helper/bio_auth.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
-import 'package:sharik_app_core/helper/custom_snack_bar.dart';
 import 'package:salon_template/widgets/borderless_test_field/borderless_text_field.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
+import 'package:sharik_app_core/helper/custom_snack_bar.dart';
+import 'package:three_poles_core_app/helper/bio_auth.dart';
 
 class AuthHelper {
   AuthHelper._();
@@ -279,12 +279,12 @@ class AuthHelper {
                                 setState(() {
                                   requestStatus = RequestStatus.loading;
                                 });
-                  
+
                                 await onSubmitForm.call(
                                   passwordController.text,
                                   false,
                                 );
-                  
+
                                 // Stop loading
                                 if (_.mounted) {
                                   setState(() {
@@ -296,7 +296,7 @@ class AuthHelper {
                           ),
                         ),
                         kHorizontalSpace,
-                  
+
                         // Confirm by OTP
                         Expanded(
                           child: ElevatedButton(
@@ -308,12 +308,12 @@ class AuthHelper {
                             onPressed: () async {
                               // Close the bottom sheet
                               await appRouter.maybePop();
-                  
+
                               // Close the keyboard
                               if (context.mounted) {
                                 FocusScope.of(context).unfocus();
                               }
-                  
+
                               await onMoveToOTP.call();
                             },
                           ),

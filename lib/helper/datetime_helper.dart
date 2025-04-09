@@ -121,7 +121,8 @@ class DateTimeHelper {
               selectionMode: DateRangePickerSelectionMode.single,
               view: DateRangePickerView.month,
               headerStyle: const DateRangePickerHeaderStyle(
-                  backgroundColor: kTransparent,),
+                backgroundColor: kTransparent,
+              ),
               backgroundColor: kTransparent,
               todayHighlightColor: kTransparent,
               initialDisplayDate: initialDate,

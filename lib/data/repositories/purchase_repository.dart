@@ -324,7 +324,8 @@ class PurchasesRepository extends AbstractRepository {
 
         // If there another suppliers in the next page, get them until there is no more suppliers.
         while (suppliers.isNotLastPage) {
-          final Response<Map<String, dynamic>> nextPageResponse = await apiBaseHelper.get(
+          final Response<Map<String, dynamic>> nextPageResponse =
+              await apiBaseHelper.get(
             endpoint: suppliersEndpoint,
             queryParameters: <String, dynamic>{
               AppStrings.perPage: 500,

@@ -6,9 +6,9 @@ import 'package:salon_template/data/extensions/list_extension.dart';
 import 'package:salon_template/data/models/incentive.dart';
 import 'package:salon_template/data/models/request_status.dart';
 import 'package:salon_template/data/models/user.dart';
-import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
+import 'package:three_poles_core_app/data/base/api_base.dart';
 
 part 'new_incentive_state.dart';
 

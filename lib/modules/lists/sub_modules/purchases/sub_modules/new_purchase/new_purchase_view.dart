@@ -14,7 +14,6 @@ import 'package:get_it/get_it.dart';
 import 'package:responsive_grid_list/responsive_grid_list.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/constants/app_strings.dart';
-import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/extensions/date_time_x.dart';
 import 'package:salon_template/data/extensions/form_validator.dart';
@@ -28,13 +27,11 @@ import 'package:salon_template/data/models/purchase.dart';
 import 'package:salon_template/data/models/salon.dart';
 import 'package:salon_template/data/models/supplier.dart';
 import 'package:salon_template/data/models/user.dart';
-import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:salon_template/data/repositories/purchase_repository.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/global.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
-import 'package:sharik_app_core/helper/custom_snack_bar.dart';
 import 'package:salon_template/helper/datetime_helper.dart';
 import 'package:salon_template/modules/lists/sub_modules/purchases/sub_modules/new_purchase/cubit/new_purchase_cubit.dart';
 import 'package:salon_template/routes/app_router.dart';
@@ -43,6 +40,8 @@ import 'package:salon_template/widgets/custom_auto_complete_text_field/custom_au
 import 'package:salon_template/widgets/indicator_button.dart';
 import 'package:salon_template/widgets/outline_radio_button.dart';
 import 'package:salon_template/widgets/product_card.dart';
+import 'package:sharik_app_core/helper/custom_snack_bar.dart';
+import 'package:three_poles_core_app/data/base/api_base.dart';
 
 @RoutePage()
 class NewPurchaseView extends StatelessWidget {

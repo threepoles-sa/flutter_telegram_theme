@@ -1,6 +1,5 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
-import 'package:salon_template/data/extensions/date_time_x.dart';
 import 'package:salon_template/data/models/period.dart';
 import 'package:salon_template/data/models/reservation_period.dart';
 import 'package:salon_template/data/models/user_preferences.dart';

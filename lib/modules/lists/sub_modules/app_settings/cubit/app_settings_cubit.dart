@@ -17,13 +17,13 @@ import 'package:salon_template/data/models/salon_settings.dart';
 import 'package:salon_template/data/models/user.dart';
 import 'package:salon_template/data/models/user_preferences.dart';
 import 'package:salon_template/data/models/user_token.dart';
-import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:salon_template/data/repositories/salon_repository.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/global.dart';
-import 'package:sharik_app_core/helper/custom_snack_bar.dart';
 import 'package:salon_template/helper/language_helper.dart';
+import 'package:sharik_app_core/helper/custom_snack_bar.dart';
+import 'package:three_poles_core_app/data/base/api_base.dart';
 
 part 'app_settings_state.dart';
 

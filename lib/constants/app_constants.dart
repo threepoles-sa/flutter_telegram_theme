@@ -1,4 +1,4 @@
-library app_constants;
+library;
 
 import 'package:contained_tab_bar_view/contained_tab_bar_view.dart';
 import 'package:easy_localization/easy_localization.dart';

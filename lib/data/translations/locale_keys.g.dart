@@ -353,6 +353,7 @@ abstract class  LocaleKeys {
   static const to_enable_this_choice_you_should_enable_pin_code = 'to_enable_this_choice_you_should_enable_pin_code';
   static const sorry_you_have_already_enabled_this_choice_another_device = 'sorry_you_have_already_enabled_this_choice_another_device';
   static const authentication_required = 'authentication_required';
+  static const use_pin_code = 'use_pin_code';
   static const please_authenticate_to_login = 'please_authenticate_to_login';
   static const please_authenticate_to_enable_quick_login = 'please_authenticate_to_enable_quick_login';
   static const quick_login_to_main_account = 'quick_login_to_main_account';
@@ -761,5 +762,6 @@ abstract class  LocaleKeys {
   static const subscription_created_successfully = 'subscription_created_successfully';
   static const reservation_created_successfully = 'reservation_created_successfully';
   static const pick_the_place = 'pick_the_place';
+  static const manual = 'manual';
 
 }

@@ -214,7 +214,8 @@ class _IntroViewState extends State<IntroView> {
                                     logger
                                         .i('Token refreshed successfully: $r');
                                     // Update the token
-                                    apiBaseHelper.updateToken(AppStrings.tokenKey(r));
+                                    apiBaseHelper
+                                        .updateToken(AppStrings.tokenKey(r));
 
                                     // Update the active user token
                                     authSettings?.loggedUserData[

@@ -1,4 +1,4 @@
-library app_notification;
+library;
 
 export 'package:awesome_notifications/awesome_notifications.dart';
 

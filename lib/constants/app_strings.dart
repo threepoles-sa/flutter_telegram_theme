@@ -168,8 +168,6 @@ final class AppStrings {
 
   static String purchasesList(String userId) => '${userId}_purchases_list';
 
-
-  
   /*
   * API
   * */

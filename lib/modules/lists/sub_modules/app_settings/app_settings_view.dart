@@ -6,7 +6,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
 import 'package:salon_template/constants/app_constants.dart';
-import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/models/app_settings.dart';
@@ -19,14 +18,15 @@ import 'package:salon_template/data/models/user_preferences.dart';
 import 'package:salon_template/data/repositories/salon_repository.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
-import 'package:salon_template/helper/bio_auth.dart';
-import 'package:sharik_app_core/helper/custom_snack_bar.dart';
 import 'package:salon_template/helper/price_input_formatter.dart';
 import 'package:salon_template/modules/lists/sub_modules/app_settings/cubit/app_settings_cubit.dart';
 import 'package:salon_template/widgets/borderless_test_field/borderless_text_field.dart';
 import 'package:salon_template/widgets/custom_tooltip.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
 import 'package:salon_template/widgets/toggle_option.dart';
+import 'package:sharik_app_core/helper/custom_snack_bar.dart';
+import 'package:three_poles_core_app/data/base/api_base.dart';
+import 'package:three_poles_core_app/helper/bio_auth.dart';
 
 @RoutePage()
 class AppSettingsView extends StatelessWidget {
@@ -317,7 +317,7 @@ class AppSettingsView extends StatelessWidget {
                                         .servicesOrderOption.isMostSelling,
                                   ),
                                   ToggleOption(
-                                    title: LocaleKeys.custom.tr(),
+                                    title: LocaleKeys.manual.tr(),
                                     minWidth: 100.0,
                                     isSelected: state.userPreferences
                                         .servicesOrderOption.isCustom,
@@ -408,7 +408,7 @@ class AppSettingsView extends StatelessWidget {
 
                                       if (isDeviceSupported) {
                                         await bioAuth
-                                            .isQuickLoginAuthEnabled()
+                                            .isAuthorizedToLogin()
                                             .then(
                                           (bool value) {
                                             if (value) {

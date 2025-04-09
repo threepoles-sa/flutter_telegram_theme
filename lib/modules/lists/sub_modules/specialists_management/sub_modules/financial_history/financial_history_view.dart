@@ -9,7 +9,6 @@ import 'package:responsive_framework/responsive_framework.dart';
 import 'package:responsive_grid_list/responsive_grid_list.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/constants/app_strings.dart';
-import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/extensions/contract_list_x.dart';
 import 'package:salon_template/data/extensions/date_time_x.dart';
@@ -22,7 +21,6 @@ import 'package:salon_template/data/models/user.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
-import 'package:sharik_app_core/helper/custom_snack_bar.dart';
 import 'package:salon_template/modules/lists/sub_modules/specialists_management/sub_modules/financial_history/cubit/financial_history_cubit.dart';
 import 'package:salon_template/utilities/date_time_utils.dart';
 import 'package:salon_template/widgets/borderless_test_field/borderless_text_field.dart';
@@ -30,7 +28,9 @@ import 'package:salon_template/widgets/incentive_card.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
 import 'package:salon_template/widgets/info_card.dart';
 import 'package:salon_template/widgets/toggle_option.dart';
+import 'package:sharik_app_core/helper/custom_snack_bar.dart';
 import 'package:syncfusion_flutter_datepicker/datepicker.dart';
+import 'package:three_poles_core_app/data/base/api_base.dart';
 
 @RoutePage()
 class FinancialHistoryView extends StatelessWidget {
@@ -713,7 +713,7 @@ class FinancialHistoryView extends StatelessWidget {
                           resetAfterRefresh: true,
                           callRefreshOverOffset: 50,
                           scrollBehaviorBuilder: (ScrollPhysics? physics) =>
-                              BouncingScrollBehavior(),
+                              const BouncingScrollBehavior(),
                           onRefresh: () async {
                             final bool isSuccess = await context
                                 .read<FinancialHistoryCubit>()
@@ -1116,7 +1116,7 @@ class FinancialHistoryView extends StatelessWidget {
                           resetAfterRefresh: true,
                           callRefreshOverOffset: 50,
                           scrollBehaviorBuilder: (ScrollPhysics? physics) =>
-                              BouncingScrollBehavior(),
+                              const BouncingScrollBehavior(),
                           onRefresh: () async {
                             final bool isSuccess = await context
                                 .read<FinancialHistoryCubit>()

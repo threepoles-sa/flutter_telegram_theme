@@ -13,10 +13,10 @@ import 'package:salon_template/data/models/purchase.dart';
 import 'package:salon_template/data/models/request_status.dart';
 import 'package:salon_template/data/models/supplier.dart';
 import 'package:salon_template/data/models/user.dart';
-import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:salon_template/data/repositories/purchase_repository.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/global.dart';
+import 'package:three_poles_core_app/data/base/api_base.dart';
 
 part 'new_purchase_state.dart';
 
