@@ -1,10 +1,9 @@
-import 'package:equatable/equatable.dart';
-import 'package:json_annotation/json_annotation.dart';
+import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:salon_template/data/models/place_geometry.dart';
 import 'package:salon_template/data/models/subscription_record.dart';
-import 'package:salon_template/data/models/user.dart';
 import 'package:salon_template/data/models/week_day.dart';
 
+part 'freezed/salon.freezed.dart';
 part 'salon.g.dart';
 
 enum SalonStatus {
@@ -41,115 +40,62 @@ enum SalonStatus {
   }
 }
 
-@JsonSerializable()
-class Salon extends Equatable {
-  final String? id;
-  final SalonStatus status;
+@freezed
+class Salon with _$Salon {
 
-  // final String? email;
-  final String name;
-  final String? imagePath;
-  final String? commercialRegisterUrl;
-  final PlaceGeometry? placeGeometry;
-  final List<String> specialists;
-  final List<String> services;
-  final List<String> servicesPackages;
-  final List<WeekDay> weekDays;
-  final SubscriptionRecord? subscription;
+  bool get hasSpecialists => specialists.length > 1;
+  bool get hasServices => services.isNotEmpty;
+  bool get hasWeekDays => weekDays.isNotEmpty;
+  /// Check if the salon is complete(setup is complete).
+  /// A salon is complete if it has specialists, services and week days.
+  bool get isComplete =>
+      hasSpecialists && hasServices && hasWeekDays;
+  bool get hasServicesPackages => servicesPackages.isNotEmpty;
 
-  const Salon({
-    required this.name,
-    required this.specialists,
-    required this.services,
-    required this.servicesPackages,
-    required this.weekDays,
-    this.status = SalonStatus.active,
-    this.placeGeometry,
-    this.id,
-    this.imagePath,
-    this.commercialRegisterUrl,
-    // this.email,
-    this.subscription,
-  });
 
-  Salon copyWith({
+
+  const factory Salon({
+    required String name,
+    required List<String> specialists,
+    required List<String> services,
+    required List<String> servicesPackages,
+    required List<WeekDay> weekDays,
     String? id,
-    // String? email,
-    String? name,
+    @Default(SalonStatus.demo) SalonStatus status,
     String? imagePath,
     String? commercialRegisterUrl,
-    SalonStatus? status,
     PlaceGeometry? placeGeometry,
-    List<String>? specialists,
-    List<String>? services,
-    List<String>? servicesPackages,
-    List<WeekDay>? weekDays,
     SubscriptionRecord? subscription,
-  }) =>
-      Salon(
-        id: id ?? this.id,
-        // email: email ?? this.email,
-        name: name ?? this.name,
-        imagePath: imagePath ?? this.imagePath,
-        status: status ?? this.status,
-        placeGeometry: placeGeometry ?? this.placeGeometry,
-        specialists: specialists ?? this.specialists,
-        services: services ?? this.services,
-        servicesPackages: servicesPackages ?? this.servicesPackages,
-        weekDays: weekDays ?? this.weekDays,
-        commercialRegisterUrl:
-            commercialRegisterUrl ?? this.commercialRegisterUrl,
-        subscription: subscription ?? this.subscription,
-      );
+  }) = _Salon;
 
-  Map<String, dynamic> toMap() => <String, dynamic>{
-        'id': id,
-        'status': status.value,
-        'name': name,
-        // 'email': email,
-        'image_path': imagePath,
-        'place_geometry': placeGeometry?.toJson(),
-        'specialists': specialists,
-        'week_days': weekDays.map((WeekDay x) => x.toMap()).toList(),
-        'commercial_register_url': commercialRegisterUrl,
-        'services': services,
-        'services_packages': servicesPackages,
-        'subscription': subscription?.toJson() ?? <String, dynamic>{},
-      };
+  const Salon._();
 
-  factory Salon.fromMap(
-    Map<String, dynamic>? map,
-  ) =>
-      Salon(
-        id: map?['id'],
-        status: SalonStatus.fromString(map?['status'] ?? 'active'),
-        // email: map?['email'],
-        name: map?['name'] ?? '',
-        imagePath: map?['image_path'] ?? '',
-        commercialRegisterUrl: map?['commercial_register_url'] ?? '',
-        placeGeometry: PlaceGeometry.fromJson(map?['place_geometry']),
-        specialists: List<String>.from(
-          map?['specialists'] ?? const Iterable<User>.empty(),
-        ),
-        services: List<String>.from(
-          map?['services'] ?? const Iterable<String>.empty(),
-        ),
-        servicesPackages: List<String>.from(
-          map?['services_packages'] ?? const Iterable<String>.empty(),
-        ),
-        weekDays: List<WeekDay>.from(
-          map?['week_days']?.map((x) => WeekDay.fromMap(x)) ??
-              const Iterable<WeekDay>.empty(),
-        ),
-        subscription: SubscriptionRecord.fromJson(
-          map?['subscription'] ?? <String, dynamic>{},
-        ),
-      );
+  factory Salon.fromJson(Map<String, dynamic> json) => _$SalonFromJson(json);
 
-  Map<String, dynamic> toJson() => _$SalonToJson(this);
-
-  factory Salon.fromJson(Map<String, dynamic> source) =>
-      _$SalonFromJson(source);
+  factory Salon.fromMap(Map<String, dynamic>? map) => Salon(
+      id: map?['id'],
+      status: SalonStatus.fromString(map?['status'] ?? 'active'),
+      name: map?['name'] ?? '',
+      imagePath: map?['image_path'] ?? '',
+      commercialRegisterUrl: map?['commercial_register_url'] ?? '',
+      placeGeometry: PlaceGeometry.fromJson(map?['place_geometry']),
+      specialists: List<String>.from(
+        map?['specialists'] ?? const Iterable<String>.empty(),
+      ),
+      services: List<String>.from(
+        map?['services'] ?? const Iterable<String>.empty(),
+      ),
+      servicesPackages: List<String>.from(
+        map?['services_packages'] ?? const Iterable<String>.empty(),
+      ),
+      weekDays: List<WeekDay>.from(
+        map?['week_days']?.map((x) => WeekDay.fromMap(x)) ??
+            const Iterable<WeekDay>.empty(),
+      ),
+      subscription: SubscriptionRecord.fromJson(
+        map?['subscription'] ?? <String, dynamic>{},
+      ),
+    );
 
   factory Salon.fromResponse(Map<String, dynamic> map) {
     final Map<String, dynamic> salonAttributes = map['data']['attributes'];
@@ -234,23 +180,4 @@ class Salon extends Equatable {
       subscription: subscription,
     );
   }
-
-  @override
-  String toString() =>
-      'Salon(id: $id, status: $status, name: $name, subscription: $subscription, imagePath: $imagePath, commercialRegisterUrl: $commercialRegisterUrl, placeGeometry: $placeGeometry, specialists: $specialists, services: $services, servicesPackages: $servicesPackages, weekDays: $weekDays)';
-
-  @override
-  List<Object?> get props => <Object?>[
-        id,
-        status,
-        name,
-        imagePath,
-        commercialRegisterUrl,
-        placeGeometry,
-        specialists,
-        services,
-        servicesPackages,
-        weekDays,
-        subscription,
-      ];
 }

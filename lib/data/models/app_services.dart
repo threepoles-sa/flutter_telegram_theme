@@ -1,6 +1,9 @@
+import 'package:auto_size_text/auto_size_text.dart';
 import 'package:dartz/dartz.dart';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
+import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/constants/app_strings.dart';
 import 'package:salon_template/data/base/cache_base.dart';
 import 'package:salon_template/data/cache/app_settings_cache.dart';
@@ -17,19 +20,21 @@ import 'package:salon_template/data/models/user_preferences.dart';
 import 'package:salon_template/data/models/user_token.dart';
 import 'package:salon_template/data/repositories/salon_repository.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
+import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/global.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
 import 'package:salon_template/helper/language_helper.dart';
 import 'package:salon_template/modules/authentication/otp/otp_view.dart';
 import 'package:salon_template/services/one_signal_service.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
+import 'package:three_poles_core_app/helper/snack_bar_helper.dart';
 
 /// This file contains the abstract class `AppServices` and its implementation `AppServicesImplementation`.
 /// `AppServices` defines the methods and properties required for managing the application services.
 /// `AppServicesImplementation` is the concrete implementation of `AppServices` and provides the actual implementation for the methods.
 abstract class AppServices {
   User? user;
-  Salon? salon;
+  Salon? _salon; // Private property
   SalonSettings? salonSettings;
   AuthSettings? authSettings;
   String? deviceId;
@@ -40,6 +45,16 @@ abstract class AppServices {
     isServicesCompleted: true,
     isWorkingHoursCompleted: true,
   );
+
+  /// Getter for salon
+  Salon? get salon;
+
+  /// Check if the salon is complete.
+  bool get isSalonComplete;
+
+  /// Check if the user able to complete setup process.
+  ///
+  bool get isAbleToCompleteSetupProcess;
 
   /// Updates the application settings with the provided new settings.
   /// This method also updates the settings in the cache.
@@ -110,12 +125,25 @@ abstract class AppServices {
     bool showSheet = false,
   });
 
+  /// Update the current salon with the provided salon object.
+  /// If [updateSettings] is true, it will also fetch and update salon settings.
+  Future<void> updateSalon(Salon salon, {bool updateSettings = true});
+
   /// Refresh token.
   Future<void> refreshToken({String? token});
 
+  /// Check the setup status.
+  /// If the setup is not complete, a snackbar will be displayed to the user.
+  ///
+  /// - [context] the current context.
+  void checkSetup({
+    required BuildContext context,
+    Function()? onCompleteSetup,
+  });
+
   @override
   String toString() =>
-      'AppServices{user: $user, currentSalon: $salon,  appSettingsCache: $appSettingsCache, appSettings: $appSettings, userPreferences: $userPreferences, salonSettings: $salonSettings}';
+      'AppServices{user: $user, currentSalon: $_salon,  appSettingsCache: $appSettingsCache, appSettings: $appSettings, userPreferences: $userPreferences, salonSettings: $salonSettings}';
 }
 
 /// The concrete implementation of `AppServices`.
@@ -132,7 +160,7 @@ class AppServicesImplementation extends AppServices {
   }) {
     super.deviceId = deviceId;
     super.user = user;
-    super.salon = salon;
+    super._salon = salon;
     super.authSettings = authSettings;
     super.salonSettings = salonSettings;
 
@@ -140,6 +168,18 @@ class AppServicesImplementation extends AppServices {
     appSettings = appSettingsCache.getAppSettings(userId: user?.id);
     userPreferences = appSettingsCache.getUserPreferences(userId: user?.id);
   }
+
+  @override
+  Salon? get salon => _salon;
+
+  @override
+  bool get isSalonComplete => _salon?.isComplete ?? false;
+
+  @override
+  bool get isAbleToCompleteSetupProcess =>
+      !isSalonComplete &&
+      _salon?.status == SalonStatus.active &&
+      user?.role.isAdmin == true;
 
   @override
   Future<void> signIn({
@@ -185,7 +225,7 @@ class AppServicesImplementation extends AppServices {
                 value.fold((ApiException l) => false, (Map<String, dynamic> r) {
               logger.i('User: $r\nSalon: $r');
               this.user = r['user'];
-              salon = r['salon'];
+              _salon = r['salon'];
               return true;
             }),
           ),
@@ -214,10 +254,10 @@ class AppServicesImplementation extends AppServices {
       // Create new auth settings
       final AuthSettings newAuthSettings = AuthSettings(
         activeUserId: this.user?.id,
-        activeSalonId: salon?.id,
+        activeSalonId: _salon?.id,
         loggedUserData: <String, UserToken>{
           this.user?.id ?? '1': UserToken(
-            salonId: salon?.id ?? '',
+            salonId: _salon?.id ?? '',
             token: this.user?.token ?? user.token ?? '',
             isAbleToRefresh: true,
             lastUpdated: DateTime.now(),
@@ -231,7 +271,7 @@ class AppServicesImplementation extends AppServices {
       final Map<String, UserToken> authUserData =
           Map<String, UserToken>.from(authSettings!.loggedUserData);
       authUserData[user.id ?? '1'] = UserToken(
-        salonId: salon?.id ?? '',
+        salonId: _salon?.id ?? '',
         token: this.user?.token ?? user.token ?? '',
         isAbleToRefresh: true,
         lastUpdated: DateTime.now(),
@@ -239,7 +279,7 @@ class AppServicesImplementation extends AppServices {
 
       final AuthSettings updatedAuthSettings = authSettings!.copyWith(
         activeUserId: this.user?.id,
-        activeSalonId: salon?.id,
+        activeSalonId: _salon?.id,
         loggedUserData: authUserData,
         isSwitchUserEnable: (authSettings?.isSwitchUserEnable ?? false)
             ? true
@@ -289,7 +329,7 @@ class AppServicesImplementation extends AppServices {
     // Clear user data
     user = null;
     // If logout permanently, clear salon data
-    isLogoutPermanently ? salon = null : null;
+    isLogoutPermanently ? _salon = null : null;
   }
 
   @override
@@ -364,7 +404,7 @@ class AppServicesImplementation extends AppServices {
   }) {
     bool isActionAccessible = true;
 
-    switch (salon?.status ?? SalonStatus.active) {
+    switch (_salon?.status ?? SalonStatus.active) {
       case SalonStatus.active:
         isActionAccessible = true;
         break;
@@ -427,7 +467,7 @@ class AppServicesImplementation extends AppServices {
       final Map<String, UserToken> authUserData =
           Map<String, UserToken>.from(authSettings!.loggedUserData);
       authUserData[user?.id ?? '1'] = UserToken(
-        salonId: salon?.id ?? '',
+        salonId: _salon?.id ?? '',
         token: token,
         isAbleToRefresh: true,
         lastUpdated: DateTime.now(),
@@ -443,7 +483,7 @@ class AppServicesImplementation extends AppServices {
       final Map<String, UserToken> authUserData =
           Map<String, UserToken>.from(authSettings!.loggedUserData);
       authUserData[user?.id ?? '1'] = UserToken(
-        salonId: salon?.id ?? '',
+        salonId: _salon?.id ?? '',
         token: user?.token ?? '',
         isAbleToRefresh: false,
         lastUpdated: DateTime.now(),
@@ -458,6 +498,206 @@ class AppServicesImplementation extends AppServices {
   }
 
   @override
+  Future<void> updateSalon(Salon salon, {bool updateSettings = false}) async {
+    // Update salon property
+    _salon = salon;
+
+    // Update salon ID in auth settings if it exists
+    if (authSettings != null) {
+      final String? userId = user?.id;
+      if (userId != null) {
+        final Map<String, UserToken> authUserData =
+            Map<String, UserToken>.from(authSettings!.loggedUserData);
+
+        if (authUserData.containsKey(userId)) {
+          // Update salon ID for the current user
+          final UserToken userToken = authUserData[userId]!;
+          authUserData[userId] = userToken.copyWith(salonId: salon.id ?? '');
+
+          // Update auth settings
+          await updateAuthSettings(
+            authSettings!.copyWith(
+              activeSalonId: salon.id,
+              loggedUserData: authUserData,
+            ),
+          );
+        }
+      }
+    }
+
+    // Update salon settings if required
+    if (updateSettings) {
+      final SalonRepository salonRepository = SalonRepository(
+        userId: user?.id ?? '',
+        apiBaseHelper: GetIt.I<ApiBaseHelper>(),
+        salonId: salon.id ?? '',
+      );
+
+      // Get and update salon settings
+      final Either<ApiException, SalonSettings> result =
+          await salonRepository.getSalonSettings();
+
+      result.fold(
+        (ApiException exception) {
+          logger.e(
+              'Error occurred while loading salon settings: ${exception.message}');
+        },
+        (SalonSettings settings) {
+          salonSettings = settings;
+        },
+      );
+    }
+  }
+
+  @override
+  void checkSetup({
+    required BuildContext context,
+    Function()? onCompleteSetup,
+  }) {
+    if (_salon == null) {
+      return;
+    }
+
+    // If all the setup is completed, return.
+    if (!isAbleToCompleteSetupProcess) {
+      return;
+    }
+
+    // final double progressPercentage = (isSpecialistsCompleted ? 1 : 0) +
+    //     (isServicesCompleted ? 1 : 0) +
+    //     (isWorkingHoursCompleted ? 1 : 0);
+    final double progressPercentage = (salon!.hasServices ? 1 : 0) +
+        (salon!.hasSpecialists ? 1 : 0) +
+        (salon!.hasWeekDays ? 1 : 0);
+
+    final TextTheme textTheme = context.textTheme;
+
+    ToastificationItem? snackBar;
+
+    snackBar = SnackBarHelper.show(
+      context: context,
+      alignment: Alignment.topCenter,
+      backgroundColor: kWhiteColor100,
+      margin: const EdgeInsets.all(12),
+      padding: const EdgeInsets.all(16),
+      borderRadius: BorderRadius.circular(12),
+      borderSide: const BorderSide(
+        color: kWhiteColor200,
+        width: 1,
+      ),
+      duration: const Duration(minutes: 2),
+      message: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: <Widget>[
+              Expanded(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    // Title
+                    Flexible(
+                      child: AutoSizeText(
+                        LocaleKeys.complete_your_data.tr(),
+                        maxLines: 3,
+                        style: textTheme.headlineSmall?.copyWith(
+                          color: kBlackColor,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                    ),
+
+                    // Description
+                    Flexible(
+                      child: AutoSizeText(
+                        LocaleKeys.complete_your_data_to_improve_your_experience
+                            .tr(),
+                        maxLines: 3,
+                        style: textTheme.bodyLarge?.copyWith(
+                          color: kDarkWhiteColor500,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+
+              // Completing data button
+              GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: () {
+                  onCompleteSetup?.call();
+
+                  // startSpecialistSetup = !isSpecialistsCompleted;
+                  // startServicesSetup = !isServicesCompleted;
+                  // startOpeningHoursSetup = !isWorkingHoursCompleted;
+
+                  if (snackBar != null) {
+                    toastification.dismiss(snackBar);
+                  }
+                },
+                child: RichText(
+                  text: TextSpan(
+                    children: <InlineSpan>[
+                      const WidgetSpan(
+                        child: Padding(
+                          padding: EdgeInsetsDirectional.only(end: 8),
+                          child: Icon(
+                            Icons.edit_outlined,
+                            color: kPrimaryColor,
+                          ),
+                        ),
+                      ),
+                      TextSpan(
+                        text: LocaleKeys.completing.tr(),
+                        style: textTheme.titleLarge?.copyWith(
+                          color: kPrimaryColor,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+          kVerticalSpace,
+
+          // Progress bar
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: <Widget>[
+              // Percentage text
+              Text(
+                '${(progressPercentage / 3 * 100).toStringAsFixed(0)}%',
+                style: textTheme.titleLarge?.copyWith(
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+              kHorizontalSpace,
+
+              Expanded(
+                child: LinearProgressIndicator(
+                  backgroundColor: kWhiteColor,
+                  valueColor:
+                      const AlwaysStoppedAnimation<Color>(kPrimaryColor),
+                  minHeight: 10,
+                  borderRadius: BorderRadius.circular(100),
+                  value: progressPercentage / 3,
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+
+    // snackBar.
+  }
+
+  @override
   String toString() =>
-      'AppServices{user: $user, currentSalon: $salon, appSettingsCache: $appSettingsCache, appSettings: $appSettings, userPreferences: $userPreferences, salonSettings: $salonSettings}';
+      'AppServices{user: $user, currentSalon: $_salon, appSettingsCache: $appSettingsCache, appSettings: $appSettings, userPreferences: $userPreferences, salonSettings: $salonSettings}';
 }

@@ -59,14 +59,27 @@ class ServiceEditingCubit extends Cubit<ServiceEditingState> {
             emit(state.copyWith(requestStatus: RequestStatus.failure));
             return Left<String, Service>(l.message);
           }, (Service r) async {
-            if (GetIt.I.isRegistered<SetupSalonHelper>()) {
-              GetIt.I<SetupSalonHelper>().updateServicesSetupStatus(false);
+            // Update local data
+            final AppServices? appServices = GetIt.I.isRegistered<AppServices>()
+                ? GetIt.I<AppServices>()
+                : null;
 
-              // Update local data
-              await GetIt.I<AppServices>().updateServicesSetupStatus(
-                isServicesCompleted: true,
-                permanently: true,
-              );
+            if (appServices != null &&
+                appServices.isAbleToCompleteSetupProcess &&
+                !(appServices.salon?.hasServices ?? false)) {
+              GetIt.I<AppServices>()
+                ..updateSalon(
+                  GetIt.I<AppServices>().salon!.copyWith(
+                    services: <String>[
+                      ...appServices.salon?.services ?? <String>[],
+                      r.id,
+                    ],
+                  ),
+                )
+                ..updateServicesSetupStatus(
+                  isServicesCompleted: true,
+                  permanently: true,
+                );
             }
 
             emit(state.copyWith(requestStatus: RequestStatus.success));
@@ -100,18 +113,7 @@ class ServiceEditingCubit extends Cubit<ServiceEditingState> {
             emit(state.copyWith(requestStatus: RequestStatus.failure));
             return Left<String, Service>(l.message);
           }, (Service r) async {
-            if (GetIt.I.isRegistered<SetupSalonHelper>()) {
-              GetIt.I<SetupSalonHelper>().updateServicesSetupStatus(false);
-
-              // Update local data
-              await GetIt.I<AppServices>().updateServicesSetupStatus(
-                isServicesCompleted: true,
-                permanently: true,
-              );
-            }
-
             emit(state.copyWith(requestStatus: RequestStatus.success));
-            logger.i('Service image after update: ${r.imgUrl}');
             return Right<String, Service>(r);
           }),
         );

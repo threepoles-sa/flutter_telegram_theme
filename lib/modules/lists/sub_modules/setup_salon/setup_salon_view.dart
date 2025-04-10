@@ -6,9 +6,9 @@ import 'package:get_it/get_it.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/models/app_services.dart';
+import 'package:salon_template/data/models/salon.dart';
 import 'package:salon_template/data/models/week_day.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
-import 'package:salon_template/helper/setup_salon_helper.dart';
 import 'package:salon_template/modules/lists/sub_modules/setup_salon/cubit/setup_salon_cubit.dart';
 import 'package:salon_template/routes/app_router.dart';
 
@@ -28,8 +28,9 @@ class SetupSalonView extends StatelessWidget {
     bool isServicesDone,
     bool isOpeningHoursDone,
   )? onSetupCompleted;
+  final AppServices appServices = GetIt.I<AppServices>();
 
-  const SetupSalonView({this.onSetupCompleted, super.key});
+  SetupSalonView({this.onSetupCompleted, super.key});
 
   Widget getRowItem({
     required Function() onTap,
@@ -101,18 +102,12 @@ class SetupSalonView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final AppServices appServices = GetIt.I<AppServices>();
     final StackRouter appRouter = context.appRouter;
     final ThemeData appTheme = context.appTheme;
     final TextTheme textTheme = appTheme.textTheme;
     const EdgeInsetsGeometry scaffoldPadding = kScaffoldPadding;
     final TextStyle titleStyle =
         textTheme.titleMedium!.copyWith(fontWeight: FontWeight.w400);
-    SetupSalonHelper? setupSalonHelper;
-
-    if (GetIt.I.isRegistered<SetupSalonHelper>()) {
-      setupSalonHelper = GetIt.I.get<SetupSalonHelper>();
-    }
 
     return Container(
       decoration: kLinearGradientDecoration,
@@ -123,12 +118,15 @@ class SetupSalonView extends StatelessWidget {
           ),
         ),
         body: BlocProvider<SetupSalonCubit>(
-          create: (BuildContext context) => SetupSalonCubit(
-            isSpecialistDone: !(setupSalonHelper?.startSpecialistSetup ?? true),
-            isServicesDone: !(setupSalonHelper?.startServicesSetup ?? true),
-            isWorkingHoursDone:
-                !(setupSalonHelper?.startOpeningHoursSetup ?? true),
-          ),
+          create: (BuildContext context) {
+            final Salon? salon = appServices.salon;
+
+            return SetupSalonCubit(
+              isSpecialistDone: salon?.hasSpecialists ?? false,
+              isServicesDone: salon?.hasServices ?? false,
+              isWorkingHoursDone: salon?.hasWeekDays ?? false,
+            );
+          },
           child: BlocBuilder<SetupSalonCubit, SetupSalonState>(
             builder: (BuildContext context, SetupSalonState state) {
               final double progressPercentage = state.progressPercentage;

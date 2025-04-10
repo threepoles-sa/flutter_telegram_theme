@@ -30,9 +30,31 @@ import 'package:url_launcher/url_launcher.dart';
 
 @RoutePage()
 class ListsView extends StatelessWidget {
-  const ListsView({
+  final AppServices appServices = GetIt.I.get<AppServices>();
+  late final User user;
+  late final Salon salon;
+  late final bool isUserSpecialist;
+  late final bool isUserAdmin;
+  late final bool isSwitchUserEnable;
+  late final bool isDemoMode;
+
+  ListsView({
     super.key,
-  });
+  }) {
+    user = appServices.user ?? kNullUser;
+    salon = appServices.salon ?? kNullSalon;
+    isUserSpecialist = user.role.isSpecialist;
+    isUserAdmin = user.role.isAdmin;
+    isSwitchUserEnable = appServices.authSettings?.isSwitchUserEnable ?? false;
+    isDemoMode = salon.status.isDemo;
+  }
+
+  bool isFunctionAccessible(BuildContext context) =>
+      appServices.isFunctionAccessible(
+        context: context,
+        showSheet: true,
+        action: FunctionAction.other,
+      );
 
   Widget getRowItem({
     required Function() onTap,
@@ -97,20 +119,7 @@ class ListsView extends StatelessWidget {
     final TextStyle titleStyle = textTheme.titleMedium!.copyWith(
       fontWeight: FontWeight.w400,
     );
-    final AppServices appServices = GetIt.I.get<AppServices>();
-    final User user = appServices.user ?? kNullUser;
-    final Salon salon = appServices.salon ?? kNullSalon;
-    final bool isUserSpecialist = user.role.isSpecialist;
-    final bool isUserAdmin = user.role.isAdmin;
     final StackRouter appRouter = context.appRouter;
-    final bool isSwitchUserEnable =
-        appServices.authSettings?.isSwitchUserEnable ?? false;
-    final bool isDemoMode = salon.status.isDemo;
-    bool isFunctionAccessible() => appServices.isFunctionAccessible(
-          context: context,
-          showSheet: true,
-          action: FunctionAction.other,
-        );
 
     bool isLoading = false;
 
@@ -123,43 +132,40 @@ class ListsView extends StatelessWidget {
           ),
         ),
         body: BlocProvider<ListsCubit>(
-          create: (BuildContext context) => ListsCubit(
-            user: user,
-            salon: salon,
-          ),
+          create: (BuildContext context) {
+            final ListsCubit cubit = ListsCubit(
+              user: user,
+              salon: salon,
+            );
+
+            // Check setup status
+            // If there a setup is not completed, move to SetupSalonView
+            if (appServices.isAbleToCompleteSetupProcess) {
+              appRouter.push(
+                SetupSalonRoute(
+                  onSetupCompleted: (
+                    bool isSpecialistDone,
+                    bool isServicesDone,
+                    bool isOpeningHoursDone,
+                  ) {
+                    cubit
+                      ..updateSetupStatus(
+                        isSpecialistsCompleted: isSpecialistDone,
+                        isServicesCompleted: isServicesDone,
+                        isWorkingHoursCompleted: isOpeningHoursDone,
+                      )
+                      ..updateSalon(appServices.salon!);
+                  },
+                ),
+              );
+            }
+
+            return cubit;
+          },
           child: BlocBuilder<ListsCubit, ListsState>(
             builder: (BuildContext context, ListsState state) {
               final User user = state.user;
               final Salon salon = state.salon;
-
-              // Check setup status
-              if (GetIt.I.isRegistered<SetupSalonHelper>()) {
-                final SetupSalonHelper setupSalonHelper =
-                    GetIt.I<SetupSalonHelper>();
-                // If there a setup is not completed, move to SetupSalonView
-                if (setupSalonHelper.startSpecialistSetup ||
-                    setupSalonHelper.startServicesSetup ||
-                    setupSalonHelper.startOpeningHoursSetup) {
-                  context.appRouter.push(
-                    SetupSalonRoute(
-                      onSetupCompleted: (
-                        bool isSpecialistDone,
-                        bool isServicesDone,
-                        bool isOpeningHoursDone,
-                      ) {
-                        context.read<ListsCubit>().updateSetupStatus(
-                              isSpecialistsCompleted: isSpecialistDone,
-                              isServicesCompleted: isServicesDone,
-                              isWorkingHoursCompleted: isOpeningHoursDone,
-                            );
-                        context
-                            .read<ListsCubit>()
-                            .updateSalon(appServices.salon!);
-                      },
-                    ),
-                  );
-                }
-              }
 
               return ListView(
                 padding: const EdgeInsets.only(bottom: 60),
@@ -827,7 +833,7 @@ class ListsView extends StatelessWidget {
 
                         // 10.2- Switch account
                         getRowItem(
-                          onTap: () => isFunctionAccessible()
+                          onTap: () => isFunctionAccessible(context)
                               ? appRouter.push(const SwitchAccountRoute())
                               : null,
                           title: LocaleKeys.switch_account.tr(),

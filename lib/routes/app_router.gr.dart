@@ -210,18 +210,36 @@ class IntroRouteArgs {
 
 /// generated route for
 /// [ListsView]
-class ListsRoute extends PageRouteInfo<void> {
-  const ListsRoute({List<PageRouteInfo>? children})
-    : super(ListsRoute.name, initialChildren: children);
+class ListsRoute extends PageRouteInfo<ListsRouteArgs> {
+  ListsRoute({Key? key, List<PageRouteInfo>? children})
+    : super(
+        ListsRoute.name,
+        args: ListsRouteArgs(key: key),
+        initialChildren: children,
+      );
 
   static const String name = 'ListsRoute';
 
   static PageInfo page = PageInfo(
     name,
     builder: (data) {
-      return const ListsView();
+      final args = data.argsAs<ListsRouteArgs>(
+        orElse: () => const ListsRouteArgs(),
+      );
+      return ListsView(key: args.key);
     },
   );
+}
+
+class ListsRouteArgs {
+  const ListsRouteArgs({this.key});
+
+  final Key? key;
+
+  @override
+  String toString() {
+    return 'ListsRouteArgs{key: $key}';
+  }
 }
 
 /// generated route for

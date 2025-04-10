@@ -63,16 +63,22 @@ class _ReservationManagementViewState extends State<ReservationManagementView> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback(
       (_) {
-        GetIt.I.isRegistered<SetupSalonHelper>()
-            ? GetIt.I.get<SetupSalonHelper>().checkSetup(
-                  context: context,
-                  isSpecialistsCompleted: ((salon.specialists.length) > 1),
-                  isServicesCompleted: salon.services.isNotBlank,
-                  isWorkingHoursCompleted: salon.weekDays.isNotEmpty,
-                  onCompleteSetup: () =>
-                      AutoTabsRouter.of(context).setActiveIndex(3),
-                )
-            : null;
+        // GetIt.I.isRegistered<SetupSalonHelper>()
+        //     ? GetIt.I.get<SetupSalonHelper>().checkSetup(
+        //           context: context,
+        //           isSpecialistsCompleted: ((salon.specialists.length) > 1),
+        //           isServicesCompleted: salon.services.isNotBlank,
+        //           isWorkingHoursCompleted: salon.weekDays.isNotEmpty,
+        //           onCompleteSetup: () =>
+        //               AutoTabsRouter.of(context).setActiveIndex(3),
+        //         )
+        //     : null;
+
+        appServices.checkSetup(
+          context: context,
+          onCompleteSetup: () =>
+              AutoTabsRouter.of(context).setActiveIndex(3),
+        );
       },
     );
 

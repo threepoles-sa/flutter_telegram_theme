@@ -186,7 +186,7 @@ class AccountInformationCubit extends Cubit<AccountInformationState> {
                 );
 
                 // Updating local data
-                GetIt.I<AppServices>().salon = r;
+                GetIt.I<AppServices>().updateSalon(r);
                 return Right<String, Salon>(r);
               },
             ),

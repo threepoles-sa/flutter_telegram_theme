@@ -233,16 +233,28 @@ class SpecialistEditingCubit extends Cubit<SpecialistEditingState> {
                 return Left<ApiException, User>(l);
               },
               (User user) async {
-                // Update setup data
-                if (GetIt.I.isRegistered<SetupSalonHelper>()) {
-                  GetIt.I<SetupSalonHelper>()
-                      .updateSpecialistSetupStatus(false);
+                // Update local data
+                final AppServices? appServices =
+                    GetIt.I.isRegistered<AppServices>()
+                        ? GetIt.I<AppServices>()
+                        : null;
 
-                  // Update local data
-                  await GetIt.I<AppServices>().updateSpecialistsSetupStatus(
-                    isSpecialistsCompleted: true,
-                    permanently: true,
-                  );
+                if (appServices != null &&
+                    appServices.isAbleToCompleteSetupProcess &&
+                    !(appServices.salon?.hasSpecialists ?? false)) {
+                  GetIt.I<AppServices>()
+                    ..updateSalon(
+                      GetIt.I<AppServices>().salon!.copyWith(
+                        specialists: <String>[
+                          ...appServices.salon?.specialists ?? <String>[],
+                          user.id ?? '',
+                        ],
+                      ),
+                    )
+                    ..updateSpecialistsSetupStatus(
+                      isSpecialistsCompleted: true,
+                      permanently: true,
+                    );
                 }
 
                 emit(

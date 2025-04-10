@@ -297,16 +297,16 @@ class _IntroViewState extends State<IntroView> {
           appServices,
         );
 
-        // Register the setup helper if the user is a salon owner, and the setup is not completed.
-        if ((salon?.status.isActive ?? false) &&
-            (appServices.user?.role.isAdmin ?? false) &&
-            (((salon?.specialists.length ?? 1) <= 1) ||
-                (salon?.weekDays.isEmpty ?? true) ||
-                (salon?.services.isEmpty ?? true))) {
-          GetIt.I.registerSingleton<SetupSalonHelper>(
-            SetupSalonHelperImpl(),
-          );
-        }
+        // // Register the setup helper if the user is a salon owner, and the setup is not completed.
+        // if ((salon?.status.isActive ?? false) &&
+        //     (appServices.user?.role.isAdmin ?? false) &&
+        //     (((salon?.specialists.length ?? 1) <= 1) ||
+        //         (salon?.weekDays.isEmpty ?? true) ||
+        //         (salon?.services.isEmpty ?? true))) {
+        //   GetIt.I.registerSingleton<SetupSalonHelper>(
+        //     SetupSalonHelperImpl(),
+        //   );
+        // }
 
         await GetIt.I.allReady();
       }

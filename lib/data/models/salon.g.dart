@@ -6,7 +6,7 @@ part of 'salon.dart';
 // JsonSerializableGenerator
 // **************************************************************************
 
-Salon _$SalonFromJson(Map<String, dynamic> json) => Salon(
+_$SalonImpl _$$SalonImplFromJson(Map<String, dynamic> json) => _$SalonImpl(
       name: json['name'] as String,
       specialists: (json['specialists'] as List<dynamic>)
           .map((e) => e as String)
@@ -19,32 +19,33 @@ Salon _$SalonFromJson(Map<String, dynamic> json) => Salon(
       weekDays: (json['weekDays'] as List<dynamic>)
           .map((e) => WeekDay.fromJson(e as String))
           .toList(),
+      id: json['id'] as String?,
       status: $enumDecodeNullable(_$SalonStatusEnumMap, json['status']) ??
-          SalonStatus.active,
+          SalonStatus.demo,
+      imagePath: json['imagePath'] as String?,
+      commercialRegisterUrl: json['commercialRegisterUrl'] as String?,
       placeGeometry: json['placeGeometry'] == null
           ? null
           : PlaceGeometry.fromJson(
               json['placeGeometry'] as Map<String, dynamic>),
-      id: json['id'] as String?,
-      imagePath: json['imagePath'] as String?,
-      commercialRegisterUrl: json['commercialRegisterUrl'] as String?,
       subscription: json['subscription'] == null
           ? null
           : SubscriptionRecord.fromJson(
               json['subscription'] as Map<String, dynamic>),
     );
 
-Map<String, dynamic> _$SalonToJson(Salon instance) => <String, dynamic>{
-      'id': instance.id,
-      'status': _$SalonStatusEnumMap[instance.status]!,
+Map<String, dynamic> _$$SalonImplToJson(_$SalonImpl instance) =>
+    <String, dynamic>{
       'name': instance.name,
-      'imagePath': instance.imagePath,
-      'commercialRegisterUrl': instance.commercialRegisterUrl,
-      'placeGeometry': instance.placeGeometry,
       'specialists': instance.specialists,
       'services': instance.services,
       'servicesPackages': instance.servicesPackages,
       'weekDays': instance.weekDays,
+      'id': instance.id,
+      'status': _$SalonStatusEnumMap[instance.status]!,
+      'imagePath': instance.imagePath,
+      'commercialRegisterUrl': instance.commercialRegisterUrl,
+      'placeGeometry': instance.placeGeometry,
       'subscription': instance.subscription,
     };
 

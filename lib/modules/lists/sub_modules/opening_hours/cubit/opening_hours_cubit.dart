@@ -247,38 +247,31 @@ class OpeningHoursCubit extends Cubit<OpeningHoursState> {
               return Left<ApiException?, void>(l);
             }, (r) async {
               // Update local data
-              GetIt.I<AppServices>().salon =
-                  GetIt.I<AppServices>().salon!.copyWith(
-                        weekDays: state.weekDays,
-                      );
+              final AppServices? appServices =
+                  GetIt.I.isRegistered<AppServices>()
+                      ? GetIt.I<AppServices>()
+                      : null;
 
-              // Update setup data
-              if (GetIt.I.isRegistered<SetupSalonHelper>()) {
-                GetIt.I<SetupSalonHelper>().updateSpecialistSetupStatus(false);
-
-                // Update local data
-                GetIt.I<AppServices>().updateWorkingHoursSetupStatus(
-                  isWorkingHoursCompleted: true,
-                  permanently: true,
-                );
+              if (appServices != null &&
+                  appServices.isAbleToCompleteSetupProcess &&
+                  !(appServices.salon?.hasWeekDays ?? false)) {
+                GetIt.I<AppServices>()
+                  ..updateSalon(
+                    GetIt.I<AppServices>().salon!.copyWith(
+                          weekDays: state.weekDays,
+                        ),
+                  )
+                  ..updateWorkingHoursSetupStatus(
+                    isWorkingHoursCompleted: true,
+                    permanently: true,
+                  );
               }
+
               emit(state.copyWith(requestStatus: RequestStatus.success));
               CustomSnackBar.successful(
                 context,
                 message: LocaleKeys.changes_saved.tr(),
               );
-
-              // Update setup data
-              if (GetIt.I.isRegistered<SetupSalonHelper>()) {
-                GetIt.I<SetupSalonHelper>()
-                    .updateOpeningHoursSetupStatus(false);
-
-                // Update local data
-                await GetIt.I<AppServices>().updateWorkingHoursSetupStatus(
-                  isWorkingHoursCompleted: true,
-                  permanently: true,
-                );
-              }
 
               return Right<ApiException?, void>(r);
             }),

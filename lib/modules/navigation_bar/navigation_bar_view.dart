@@ -27,10 +27,10 @@ class _NavigationBarViewState extends State<NavigationBarView> {
         child: AutoTabsRouter.pageView(
           homeIndex: 0,
           physics: const NeverScrollableScrollPhysics(),
-          routes: const <PageRouteInfo>[
-            ReservationManagementBaseRoute(),
-            StoreRoute(),
-            ReportsRoute(),
+          routes:  <PageRouteInfo>[
+            const ReservationManagementBaseRoute(),
+            const StoreRoute(),
+            const ReportsRoute(),
             ListsRoute(),
           ],
           builder: (
