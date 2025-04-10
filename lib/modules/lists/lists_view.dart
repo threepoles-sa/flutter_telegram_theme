@@ -135,7 +135,7 @@ class ListsView extends StatelessWidget {
               // Check setup status
               if (GetIt.I.isRegistered<SetupSalonHelper>()) {
                 final SetupSalonHelper setupSalonHelper =
-                    GetIt.I.get<SetupSalonHelper>();
+                    GetIt.I<SetupSalonHelper>();
                 // If there a setup is not completed, move to SetupSalonView
                 if (setupSalonHelper.startSpecialistSetup ||
                     setupSalonHelper.startServicesSetup ||
