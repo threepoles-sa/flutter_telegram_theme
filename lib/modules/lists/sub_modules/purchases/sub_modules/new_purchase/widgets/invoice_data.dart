@@ -3,23 +3,33 @@ part of '../new_purchase_view.dart';
 class InvoiceData extends StatelessWidget {
   final VoidCallback onNext;
 
-  final GlobalKey<FormState> invoiceFrom = GlobalKey<FormState>();
-  final GlobalKey<FormState> costForm = GlobalKey<FormState>();
+  final GlobalKey<FormState> invoiceFrom;
 
   // Fields controllers.
-  final TextEditingController supplierNameController = TextEditingController();
-  final TextEditingController supplierPhoneController = TextEditingController();
-  final TextEditingController invoiceNumberController = TextEditingController();
+  final TextEditingController supplierNameController;
+  final TextEditingController supplierPhoneController;
+  final TextEditingController invoiceNumberController;
 
-  final FocusNode supplierNameFocusNode = FocusNode();
-  final FocusNode supplierPhoneFocusNode = FocusNode();
-  final FocusNode invoiceNumberFocusNode = FocusNode();
+  final FocusNode supplierNameFocusNode;
+  final FocusNode supplierPhoneFocusNode;
+  final FocusNode invoiceNumberFocusNode;
 
-  final GlobalKey<AutoCompleteTextFieldState<Supplier?>> autoCompleteFieldKey =
-      GlobalKey<AutoCompleteTextFieldState<Supplier?>>();
-  final List<String> allPurchaseCategories = AppStrings.purchaseCategories;
+  final GlobalKey<AutoCompleteTextFieldState<Supplier?>> autoCompleteFieldKey;
+  final List<String> allPurchaseCategories;
 
-  InvoiceData({required this.onNext, super.key});
+  const InvoiceData({
+    required this.onNext,
+    required this.invoiceFrom,
+    required this.supplierNameController,
+    required this.supplierPhoneController,
+    required this.invoiceNumberController,
+    required this.supplierNameFocusNode,
+    required this.supplierPhoneFocusNode,
+    required this.invoiceNumberFocusNode,
+    required this.autoCompleteFieldKey,
+    required this.allPurchaseCategories,
+    super.key,
+  });
 
   @override
   Widget build(BuildContext context) {

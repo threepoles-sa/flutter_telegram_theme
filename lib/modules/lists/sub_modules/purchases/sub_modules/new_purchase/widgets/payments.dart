@@ -2,13 +2,19 @@ part of '../new_purchase_view.dart';
 
 class Payments extends StatelessWidget {
   final Function(Purchase)? onPurchaseAdded;
+  final GlobalKey<FormState> costForm;
+  final TextEditingController cashController;
+  final TextEditingController creditController;
+  final FocusNode creditNode;
 
-  final GlobalKey<FormState> costForm = GlobalKey<FormState>();
-  final TextEditingController cashController = TextEditingController();
-  final TextEditingController creditController = TextEditingController();
-  final FocusNode creditNode = FocusNode();
-
-  Payments({super.key, this.onPurchaseAdded});
+  const Payments({
+    required this.costForm,
+    required this.cashController,
+    required this.creditController,
+    required this.creditNode,
+    this.onPurchaseAdded,
+    super.key,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -57,8 +63,12 @@ class Payments extends StatelessWidget {
                           behavior: HitTestBehavior.opaque,
                           onTap: () {
                             // Reset all data
-                            cashController.clear();
-                            creditController.clear();
+                            if (!paymentMethod.hasCash) {
+                              cashController.clear();
+                            }
+                            if (!paymentMethod.hasCredit) {
+                              creditController.clear();
+                            }
 
                             context
                                 .read<NewPurchaseCubit>()
@@ -83,19 +93,13 @@ class Payments extends StatelessWidget {
                               mainAxisSize: MainAxisSize.min,
                               children: <Widget>[
                                 // CheckBox widget
-                                OutlineRadioButton<PaymentMethod>(
-                                  value: paymentMethod,
-                                  groupValue: state.paymentMethod,
-                                  onChanged: (
-                                    PaymentMethod? paymentMethod,
-                                  ) =>
-                                      paymentMethod == null
-                                          ? null
-                                          : context
-                                              .read<NewPurchaseCubit>()
-                                              .selectPaymentMethod(
-                                                paymentMethod,
-                                              ),
+                                IgnorePointer(
+                                  child: OutlineRadioButton<PaymentMethod>(
+                                    value: paymentMethod,
+                                    groupValue: state.paymentMethod,
+                                    onChanged:
+                                        (PaymentMethod? paymentMethod) {},
+                                  ),
                                 ),
 
                                 Padding(
@@ -239,9 +243,8 @@ class Payments extends StatelessWidget {
                                             ),
                                             textInputAction:
                                                 TextInputAction.next,
-                                            onEditingComplete: () {
-                                              creditNode.requestFocus();
-                                            },
+                                            onEditingComplete: () =>
+                                                creditNode.requestFocus(),
                                             onChanged: (String value) {
                                               final double cashValue =
                                                   double.tryParse(

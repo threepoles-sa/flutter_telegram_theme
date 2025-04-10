@@ -15,6 +15,12 @@ enum PaymentMethod {
 
   bool get isCashAndCredit => this == PaymentMethod.cash_and_credit;
 
+  bool get hasCash =>
+      this == PaymentMethod.cash || this == PaymentMethod.cash_and_credit;
+    
+  bool get hasCredit =>
+      this == PaymentMethod.credit || this == PaymentMethod.cash_and_credit;
+
   factory PaymentMethod.fromString(String paymentMethod) {
     switch (paymentMethod) {
       case 'credit':

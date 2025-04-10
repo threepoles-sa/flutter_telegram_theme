@@ -50,19 +50,47 @@ part 'widgets/payments.dart';
 class NewPurchaseView extends StatelessWidget {
   final Function(Purchase)? onPurchaseAdded;
 
+  // Dependencies
   final ApiBaseHelper apiBaseHelper = GetIt.I<ApiBaseHelper>();
-
-  final EdgeInsets pagePadding = const EdgeInsets.symmetric(horizontal: 0.0);
-  final EdgeInsets rowPadding =
-      const EdgeInsets.symmetric(vertical: 8.0, horizontal: 16.0);
   final AppServices appServices = GetIt.I<AppServices>();
+
+  // App Data
   late final Salon salon = appServices.salon!;
   late final User currentUser = appServices.user!;
   late final User salonOwner = User(
     name: salon.name,
     imgUrl: salon.imagePath,
   );
+
+  // Controllers
   final PageController pageController = PageController(initialPage: 0);
+  final TextEditingController supplierNameController = TextEditingController();
+  final TextEditingController supplierPhoneController = TextEditingController();
+  final TextEditingController invoiceNumberController = TextEditingController();
+  final TextEditingController cashController = TextEditingController();
+  final TextEditingController creditController = TextEditingController();
+
+  // Focus Nodes
+  final FocusNode supplierNameFocusNode = FocusNode();
+  final FocusNode supplierPhoneFocusNode = FocusNode();
+  final FocusNode invoiceNumberFocusNode = FocusNode();
+  final FocusNode creditNode = FocusNode();
+
+  // Form Keys
+  final GlobalKey<FormState> invoiceFrom = GlobalKey<FormState>();
+  final GlobalKey<FormState> costForm = GlobalKey<FormState>();
+
+  // AutoComplete
+  final GlobalKey<AutoCompleteTextFieldState<Supplier?>> autoCompleteFieldKey =
+      GlobalKey<AutoCompleteTextFieldState<Supplier?>>();
+
+  // UI Configurations
+  final EdgeInsets pagePadding = const EdgeInsets.symmetric(horizontal: 0.0);
+  final EdgeInsets rowPadding =
+      const EdgeInsets.symmetric(vertical: 8.0, horizontal: 16.0);
+
+  // Data
+  final List<String> allPurchaseCategories = AppStrings.purchaseCategories;
 
   NewPurchaseView({super.key, this.onPurchaseAdded});
 
@@ -185,30 +213,60 @@ class NewPurchaseView extends StatelessWidget {
                   buildWhen:
                       (NewPurchaseState previous, NewPurchaseState current) =>
                           previous.activeIndex != current.activeIndex,
-                  builder: (BuildContext context, NewPurchaseState state) => PageView(
-                      controller: pageController,
-                      physics: const NeverScrollableScrollPhysics(),
-                      children: <Widget>[
-                        // 2.1. Invoice data.
-                        InvoiceData(
-                          onNext: () {
-                            context.read<NewPurchaseCubit>().setActiveIndex(1);
-                            animatedJumpToPage(1);
-                          },
-                        ),
+                  builder: (BuildContext context, NewPurchaseState state) =>
+                      PageView(
+                    controller: pageController,
+                    physics: const NeverScrollableScrollPhysics(),
+                    children: <Widget>[
+                      // 2.1. Invoice data.
+                      InvoiceData(
+                        supplierNameController: supplierNameController,
+                        supplierPhoneController: supplierPhoneController,
+                        invoiceNumberController: invoiceNumberController,
+                        supplierNameFocusNode: supplierNameFocusNode,
+                        supplierPhoneFocusNode: supplierPhoneFocusNode,
+                        invoiceNumberFocusNode: invoiceNumberFocusNode,
+                        autoCompleteFieldKey: autoCompleteFieldKey,
+                        invoiceFrom: invoiceFrom,
+                        allPurchaseCategories: allPurchaseCategories,
+                        onNext: () {
+                          context.read<NewPurchaseCubit>().setActiveIndex(1);
+                          animatedJumpToPage(1);
+                        },
+                      ),
 
-                        // 2.2. Products.
-                        Products(
-                          onNext: () {
-                            context.read<NewPurchaseCubit>().setActiveIndex(2);
-                            animatedJumpToPage(2);
-                          },
-                        ),
+                      // 2.2. Products.
+                      Products(
+                        onNext: () {
+                          context.read<NewPurchaseCubit>().setActiveIndex(2);
+                          final NewPurchaseState state =
+                              context.read<NewPurchaseCubit>().state;
 
-                        // 2.3. The payments.
-                        Payments(onPurchaseAdded: onPurchaseAdded),
-                      ],
-                    ),
+                          // Set total cost to credit controller as a default value.
+                          if (creditController.text.isEmpty &&
+                              state.paymentMethod.isCredit) {
+                            final double totalCost = state.cost;
+                            context
+                                .read<NewPurchaseCubit>()
+                                .updateCredit(totalCost);
+
+                            creditController.text =
+                                totalCost.toStringAsFixed(2);
+                          }
+
+                          animatedJumpToPage(2);
+                        },
+                      ),
+
+                      // 2.3. The payments.
+                      Payments(
+                          cashController: cashController,
+                          creditController: creditController,
+                          creditNode: creditNode,
+                          costForm: costForm,
+                          onPurchaseAdded: onPurchaseAdded),
+                    ],
+                  ),
                 ),
               ),
             ],
