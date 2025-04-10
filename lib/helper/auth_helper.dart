@@ -286,7 +286,7 @@ class AuthHelper {
                                 );
 
                                 // Stop loading
-                                if (_.mounted) {
+                                if (context.mounted) {
                                   setState(() {
                                     requestStatus = RequestStatus.success;
                                   });

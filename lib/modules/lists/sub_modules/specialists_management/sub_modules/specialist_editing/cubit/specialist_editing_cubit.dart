@@ -12,7 +12,6 @@ import 'package:salon_template/data/models/request_status.dart';
 import 'package:salon_template/data/models/user.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
-import 'package:salon_template/helper/setup_salon_helper.dart';
 
 part 'specialist_editing_state.dart';
 
@@ -25,43 +24,27 @@ class SpecialistEditingCubit extends Cubit<SpecialistEditingState> {
     bool isSupervisor = false,
     String? national,
   }) : super(
-          SpecialistEditingState(
-            specialist: specialist,
-            isSupervisor: specialist?.role.isSupervisor ?? false,
-            national: specialist?.nationality,
-          ),
-        );
+         SpecialistEditingState(
+           specialist: specialist,
+           isSupervisor: specialist?.role.isSupervisor ?? false,
+           national: specialist?.nationality,
+         ),
+       );
 
   void validatePhoneNumber(String? phoneNumber) {
     if (phoneNumber == null || phoneNumber.length < 12) {
-      emit(
-        state.copyWith(
-          requestStatus: RequestStatus.initial,
-        ),
-      );
+      emit(state.copyWith(requestStatus: RequestStatus.initial));
     } else {
-      emit(
-        state.copyWith(
-          requestStatus: RequestStatus.ready,
-        ),
-      );
+      emit(state.copyWith(requestStatus: RequestStatus.ready));
     }
   }
 
   /// Validate average service time
   void validateAverageServiceTime(String? averageServiceTime) {
     if (averageServiceTime == null || averageServiceTime.isBlank) {
-      emit(
-        state.copyWith(
-          requestStatus: RequestStatus.initial,
-        ),
-      );
+      emit(state.copyWith(requestStatus: RequestStatus.initial));
     } else {
-      emit(
-        state.copyWith(
-          requestStatus: RequestStatus.ready,
-        ),
-      );
+      emit(state.copyWith(requestStatus: RequestStatus.ready));
     }
   }
 
@@ -70,73 +53,50 @@ class SpecialistEditingCubit extends Cubit<SpecialistEditingState> {
     if (password == null ||
         password.length < 6 ||
         password.contains(RegExp(r'\s'))) {
-      emit(
-        state.copyWith(
-          requestStatus: RequestStatus.initial,
-        ),
-      );
+      emit(state.copyWith(requestStatus: RequestStatus.initial));
     } else {
-      emit(
-        state.copyWith(
-          requestStatus: RequestStatus.ready,
-        ),
-      );
+      emit(state.copyWith(requestStatus: RequestStatus.ready));
     }
   }
 
   /// Validate email
   void validateEmail(String? email) {
     if (email == null || !email.isEmail) {
-      emit(
-        state.copyWith(
-          requestStatus: RequestStatus.initial,
-        ),
-      );
+      emit(state.copyWith(requestStatus: RequestStatus.initial));
     } else {
-      emit(
-        state.copyWith(
-          requestStatus: RequestStatus.ready,
-        ),
-      );
+      emit(state.copyWith(requestStatus: RequestStatus.ready));
     }
   }
 
   /// Update current focus node.
   /// if [currentFocusNode] is null, the current focus node will be cleared.
   void updateCurrentFocusNode(String? currentFocusNode) => emit(
-        state.copyWith(
-          currentFocusNode: currentFocusNode,
-          clearCurrentFocusNode: currentFocusNode == null,
-        ),
-      );
+    state.copyWith(
+      currentFocusNode: currentFocusNode,
+      clearCurrentFocusNode: currentFocusNode == null,
+    ),
+  );
 
   /// Load image
   ///
-  void imageChanged(image) => emit(
-        state.copyWith(
-          image: image,
-          requestStatus: RequestStatus.ready,
-        ),
-      );
+  void imageChanged(image) =>
+      emit(state.copyWith(image: image, requestStatus: RequestStatus.ready));
 
   // If there is changes in the form before, then this method will not emit a new state.
-  void onFormChange() => state.requestStatus.isReady
-      ? null
-      : emit(state.copyWith(requestStatus: RequestStatus.ready));
+  void onFormChange() =>
+      state.requestStatus.isReady
+          ? null
+          : emit(state.copyWith(requestStatus: RequestStatus.ready));
 
   void changeSupervisorStatus(bool isSupervisor) => emit(
-        state.copyWith(
-          isSupervisor: isSupervisor,
-          requestStatus: RequestStatus.ready,
-        ),
-      );
+    state.copyWith(
+      isSupervisor: isSupervisor,
+      requestStatus: RequestStatus.ready,
+    ),
+  );
 
-  void onChangeNationality(String value) => emit(
-        state.copyWith(
-          national: value,
-          requestStatus: RequestStatus.ready,
-        ),
-      );
+  void onChangeNationality(String value) =>
+      emit(state.copyWith(national: value, requestStatus: RequestStatus.ready));
 
   Future<Either<ApiException, User>> updateSpecialist({
     required User specialist,
@@ -154,15 +114,18 @@ class SpecialistEditingCubit extends Cubit<SpecialistEditingState> {
                   state.specialist?.phoneNumber != specialist.phoneNumber
                       ? specialist.phoneNumber
                       : null,
-              email: state.specialist?.email != specialist.email
-                  ? specialist.email
-                  : null,
-              aveTime: state.specialist?.aveTime != specialist.aveTime
-                  ? specialist.aveTime
-                  : null,
-              name: specialist.name != state.specialist?.name
-                  ? specialist.name
-                  : null,
+              email:
+                  state.specialist?.email != specialist.email
+                      ? specialist.email
+                      : null,
+              aveTime:
+                  state.specialist?.aveTime != specialist.aveTime
+                      ? specialist.aveTime
+                      : null,
+              name:
+                  specialist.name != state.specialist?.name
+                      ? specialist.name
+                      : null,
               isActive: specialist.isActivated,
               userImage: await image?.createMultipartFile(),
             )
@@ -194,12 +157,10 @@ class SpecialistEditingCubit extends Cubit<SpecialistEditingState> {
           ),
       ]).then(
         (List<Object?> value) => result?.fold(
-          (ApiException l) => emit(
-            state.copyWith(requestStatus: RequestStatus.failure),
-          ),
-          (User r) => emit(
-            state.copyWith(requestStatus: RequestStatus.success),
-          ),
+          (ApiException l) =>
+              emit(state.copyWith(requestStatus: RequestStatus.failure)),
+          (User r) =>
+              emit(state.copyWith(requestStatus: RequestStatus.success)),
         ),
       );
       return result ??

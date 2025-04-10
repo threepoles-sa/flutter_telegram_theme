@@ -10,7 +10,6 @@ import 'package:salon_template/data/models/request_status.dart';
 import 'package:salon_template/data/models/service.dart';
 import 'package:salon_template/data/repositories/services_repository.dart';
 import 'package:salon_template/global.dart';
-import 'package:salon_template/helper/setup_salon_helper.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 
 part 'service_editing_state.dart';
@@ -25,13 +24,13 @@ class ServiceEditingCubit extends Cubit<ServiceEditingState> {
     String? serviceType,
     double? price,
   }) : super(
-          ServiceEditingState(
-            image: image,
-            price: price,
-            isActive: isActive,
-            name: serviceType,
-          ),
-        );
+         ServiceEditingState(
+           image: image,
+           price: price,
+           isActive: isActive,
+           name: serviceType,
+         ),
+       );
 
   void setImage(MultipartFile? image) => emit(state.copyWith(image: image));
 
@@ -55,36 +54,40 @@ class ServiceEditingCubit extends Cubit<ServiceEditingState> {
     return _servicesRepository
         .createService(service: newService, image: state.image)
         .then(
-          (Either<ApiException, Service> value) => value.fold((ApiException l) {
-            emit(state.copyWith(requestStatus: RequestStatus.failure));
-            return Left<String, Service>(l.message);
-          }, (Service r) async {
-            // Update local data
-            final AppServices? appServices = GetIt.I.isRegistered<AppServices>()
-                ? GetIt.I<AppServices>()
-                : null;
+          (Either<ApiException, Service> value) => value.fold(
+            (ApiException l) {
+              emit(state.copyWith(requestStatus: RequestStatus.failure));
+              return Left<String, Service>(l.message);
+            },
+            (Service r) async {
+              // Update local data
+              final AppServices? appServices =
+                  GetIt.I.isRegistered<AppServices>()
+                      ? GetIt.I<AppServices>()
+                      : null;
 
-            if (appServices != null &&
-                appServices.isAbleToCompleteSetupProcess &&
-                !(appServices.salon?.hasServices ?? false)) {
-              GetIt.I<AppServices>()
-                ..updateSalon(
-                  GetIt.I<AppServices>().salon!.copyWith(
-                    services: <String>[
-                      ...appServices.salon?.services ?? <String>[],
-                      r.id,
-                    ],
-                  ),
-                )
-                ..updateServicesSetupStatus(
-                  isServicesCompleted: true,
-                  permanently: true,
-                );
-            }
+              if (appServices != null &&
+                  appServices.isAbleToCompleteSetupProcess &&
+                  !(appServices.salon?.hasServices ?? false)) {
+                GetIt.I<AppServices>()
+                  ..updateSalon(
+                    GetIt.I<AppServices>().salon!.copyWith(
+                      services: <String>[
+                        ...appServices.salon?.services ?? <String>[],
+                        r.id,
+                      ],
+                    ),
+                  )
+                  ..updateServicesSetupStatus(
+                    isServicesCompleted: true,
+                    permanently: true,
+                  );
+              }
 
-            emit(state.copyWith(requestStatus: RequestStatus.success));
-            return Right<String, Service>(r);
-          }),
+              emit(state.copyWith(requestStatus: RequestStatus.success));
+              return Right<String, Service>(r);
+            },
+          ),
         );
   }
 
@@ -109,13 +112,16 @@ class ServiceEditingCubit extends Cubit<ServiceEditingState> {
           image: state.image,
         )
         .then(
-          (Either<ApiException, Service> value) => value.fold((ApiException l) {
-            emit(state.copyWith(requestStatus: RequestStatus.failure));
-            return Left<String, Service>(l.message);
-          }, (Service r) async {
-            emit(state.copyWith(requestStatus: RequestStatus.success));
-            return Right<String, Service>(r);
-          }),
+          (Either<ApiException, Service> value) => value.fold(
+            (ApiException l) {
+              emit(state.copyWith(requestStatus: RequestStatus.failure));
+              return Left<String, Service>(l.message);
+            },
+            (Service r) async {
+              emit(state.copyWith(requestStatus: RequestStatus.success));
+              return Right<String, Service>(r);
+            },
+          ),
         );
   }
 }
