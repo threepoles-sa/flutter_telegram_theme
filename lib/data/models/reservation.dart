@@ -29,8 +29,9 @@ class Reservation extends Equatable {
   /// Total price of the reservation, is the sum of the prices of the services.
   final double totalPrice;
 
-  /// The final price of the reservation after applying the discount.
-  final double actualPrice;
+  /// The paid price of the reservation after applying the discount.
+  /// This is the price that the client will pay.
+  final double paidPrice;
 
   /// The discount applied to the reservation.
   final double discount;
@@ -88,7 +89,7 @@ class Reservation extends Equatable {
     required this.timeCreated,
     required this.paymentMethod,
     required this.totalPrice,
-    required this.actualPrice,
+    required this.paidPrice,
     required this.discount,
     required this.tax,
     required this.createdBy,
@@ -110,7 +111,7 @@ class Reservation extends Equatable {
           totalPriceCredit == other.totalPriceCredit &&
           totalPriceCash == other.totalPriceCash &&
           totalPrice == other.totalPrice &&
-          actualPrice == other.actualPrice &&
+          paidPrice == other.paidPrice &&
           discount == other.discount &&
           totalTax == other.totalTax &&
           tax == other.tax &&
@@ -133,7 +134,7 @@ class Reservation extends Equatable {
       totalPriceCredit.hashCode ^
       totalPriceCash.hashCode ^
       totalPrice.hashCode ^
-      actualPrice.hashCode ^
+      paidPrice.hashCode ^
       discount.hashCode ^
       totalTax.hashCode ^
       tax.hashCode ^
@@ -159,7 +160,7 @@ class Reservation extends Equatable {
         'total_price_cash': totalPriceCash,
         'total_price_credit': totalPriceCredit,
         'total_price': totalPrice,
-        'actual_price': actualPrice,
+        'actual_price': paidPrice,
         'discount': discount,
         'total_tax': totalTax,
         'tax': tax,
@@ -188,7 +189,7 @@ class Reservation extends Equatable {
             ? map['discount']?.toDouble() * -1
             : map['discount']?.toDouble() ?? 0,
         totalPrice: (map['total_price'] ?? map['avg_price']).toDouble() ?? 0.0,
-        actualPrice: map['actual_price']?.toDouble() ?? 0.0,
+        paidPrice: map['actual_price']?.toDouble() ?? 0.0,
         tax: map['tax'] ?? 0.15,
         totalTax: map['total_tax'] ?? 0.0,
         // startTime: map['start_time'].toDate(),
@@ -247,7 +248,7 @@ class Reservation extends Equatable {
             reservationAttributes['amount']?.toString() ?? '0.0',
           ) ??
           0.0,
-      actualPrice: double.tryParse(
+      paidPrice: double.tryParse(
             reservationAttributes['total']?.toString() ?? '0.0',
           ) ??
           0.0,
@@ -298,7 +299,7 @@ class Reservation extends Equatable {
         totalPriceCredit,
         totalPriceCash,
         totalPrice,
-        actualPrice,
+        paidPrice,
         discount,
         totalTax,
         tax,
@@ -320,7 +321,7 @@ class Reservation extends Equatable {
     double? totalPriceCredit,
     double? totalPriceCash,
     double? totalPrice,
-    double? actualPrice,
+    double? paidPrice,
     double? discount,
     double? totalTax,
     double? tax,
@@ -343,7 +344,7 @@ class Reservation extends Equatable {
         totalPriceCredit: totalPriceCredit ?? this.totalPriceCredit,
         totalPriceCash: totalPriceCash ?? this.totalPriceCash,
         totalPrice: totalPrice ?? this.totalPrice,
-        actualPrice: actualPrice ?? this.actualPrice,
+        paidPrice: paidPrice ?? this.paidPrice,
         discount: discount ?? this.discount,
         totalTax: totalTax ?? this.totalTax,
         tax: tax ?? this.tax,
@@ -361,5 +362,5 @@ class Reservation extends Equatable {
 
   @override
   String toString() =>
-      'Reservation{id: $id, status: $status, specialistId: $specialistId, closingCause: $closingCause, totalPriceCredit: $totalPriceCredit, totalPriceCash: $totalPriceCash, totalPrice: $totalPrice, actualPrice: $actualPrice, discount: $discount, totalTax: $totalTax, tax: $tax, startTime: $startTime, finishTime: $finishTime, orderItems: $orderItems, services: $services, servicesPackage: $servicesPackage, timeCreated: $timeCreated, paymentMethod: $paymentMethod, createdBy: $createdBy, client: $client}';
+      'Reservation{id: $id, status: $status, specialistId: $specialistId, closingCause: $closingCause, totalPriceCredit: $totalPriceCredit, totalPriceCash: $totalPriceCash, totalPrice: $totalPrice, actualPrice: $paidPrice, discount: $discount, totalTax: $totalTax, tax: $tax, startTime: $startTime, finishTime: $finishTime, orderItems: $orderItems, services: $services, servicesPackage: $servicesPackage, timeCreated: $timeCreated, paymentMethod: $paymentMethod, createdBy: $createdBy, client: $client}';
 }

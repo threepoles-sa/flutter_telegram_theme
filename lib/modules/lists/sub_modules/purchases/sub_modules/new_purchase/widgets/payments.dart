@@ -63,12 +63,8 @@ class Payments extends StatelessWidget {
                           behavior: HitTestBehavior.opaque,
                           onTap: () {
                             // Reset all data
-                            if (!paymentMethod.hasCash) {
-                              cashController.clear();
-                            }
-                            if (!paymentMethod.hasCredit) {
-                              creditController.clear();
-                            }
+                            cashController.clear();
+                            creditController.clear();
 
                             context
                                 .read<NewPurchaseCubit>()

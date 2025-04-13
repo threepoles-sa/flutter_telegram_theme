@@ -27,49 +27,48 @@ class OpeningHoursCubit extends Cubit<OpeningHoursState> {
     required this.isDemoMode,
     required List<WeekDay> weekDays,
   }) : super(
-         OpeningHoursState(
-           weekDays:
-               weekDays.isNotEmpty
-                   ? weekDays
-                   : <WeekDay>[
-                     const WeekDay(
-                       index: 0,
-                       name: LocaleKeys.sunday,
-                       periods: <Period>[],
-                     ),
-                     const WeekDay(
-                       index: 1,
-                       name: LocaleKeys.monday,
-                       periods: <Period>[],
-                     ),
-                     const WeekDay(
-                       index: 2,
-                       name: LocaleKeys.thursday,
-                       periods: <Period>[],
-                     ),
-                     const WeekDay(
-                       index: 3,
-                       name: LocaleKeys.wednesday,
-                       periods: <Period>[],
-                     ),
-                     const WeekDay(
-                       index: 4,
-                       name: LocaleKeys.tuesday,
-                       periods: <Period>[],
-                     ),
-                     const WeekDay(
-                       index: 5,
-                       name: LocaleKeys.friday,
-                       periods: <Period>[],
-                     ),
-                     const WeekDay(
-                       index: 6,
-                       name: LocaleKeys.saturday,
-                       periods: <Period>[],
-                     ),
-                   ],
-         ),
-       );
+          OpeningHoursState(
+            weekDays: weekDays.isNotEmpty
+                ? weekDays
+                : <WeekDay>[
+                    const WeekDay(
+                      index: 0,
+                      name: LocaleKeys.sunday,
+                      periods: <Period>[],
+                    ),
+                    const WeekDay(
+                      index: 1,
+                      name: LocaleKeys.monday,
+                      periods: <Period>[],
+                    ),
+                    const WeekDay(
+                      index: 2,
+                      name: LocaleKeys.thursday,
+                      periods: <Period>[],
+                    ),
+                    const WeekDay(
+                      index: 3,
+                      name: LocaleKeys.wednesday,
+                      periods: <Period>[],
+                    ),
+                    const WeekDay(
+                      index: 4,
+                      name: LocaleKeys.tuesday,
+                      periods: <Period>[],
+                    ),
+                    const WeekDay(
+                      index: 5,
+                      name: LocaleKeys.friday,
+                      periods: <Period>[],
+                    ),
+                    const WeekDay(
+                      index: 6,
+                      name: LocaleKeys.saturday,
+                      periods: <Period>[],
+                    ),
+                  ],
+          ),
+        );
 
   void addPeriod(int index, Period period) {
     final List<WeekDay> weekDays = state.weekDays.toList();
@@ -121,10 +120,9 @@ class OpeningHoursCubit extends Cubit<OpeningHoursState> {
     final List<WeekDay> weekDays = state.weekDays.toList();
     final WeekDay weekDay = weekDays[weekDayIndex];
     final List<Period> periods = weekDay.periods.toList();
-    periods[periodIndex] =
-        isFrom
-            ? periods[periodIndex].copyWith(from: time)
-            : periods[periodIndex].copyWith(to: time);
+    periods[periodIndex] = isFrom
+        ? periods[periodIndex].copyWith(from: time)
+        : periods[periodIndex].copyWith(to: time);
     weekDays[weekDayIndex] = weekDay.copyWith(periods: periods);
 
     emit(state.copyWith(weekDays: weekDays));
@@ -157,13 +155,14 @@ class OpeningHoursCubit extends Cubit<OpeningHoursState> {
     required Placemark address,
     required PlaceGeometry placeGeometry,
     required List<WeekDay> weekDays,
-  }) => emit(
-    state.copyWith(
-      address: address,
-      placeGeometry: placeGeometry,
-      weekDays: weekDays,
-    ),
-  );
+  }) =>
+      emit(
+        state.copyWith(
+          address: address,
+          placeGeometry: placeGeometry,
+          weekDays: weekDays,
+        ),
+      );
 
   Future<Either<ApiException?, void>> submitForm({
     required BuildContext context,
@@ -211,13 +210,13 @@ class OpeningHoursCubit extends Cubit<OpeningHoursState> {
 
       startTimeErrorPeriods.isNotEmpty
           ? CustomSnackBar.error(
-            context,
-            message: LocaleKeys.there_is_work_shift_has_finish_time.tr(),
-          )
+              context,
+              message: LocaleKeys.there_is_work_shift_has_finish_time.tr(),
+            )
           : CustomSnackBar.error(
-            context,
-            message: LocaleKeys.there_are_crossed_time_slots.tr(),
-          );
+              context,
+              message: LocaleKeys.there_are_crossed_time_slots.tr(),
+            );
       return const Left<ApiException?, void>(null);
     } else {
       // Clear errors if exit
@@ -232,9 +231,7 @@ class OpeningHoursCubit extends Cubit<OpeningHoursState> {
       }
 
       // Submit form to the server
-      return _salonRepository
-          .updateOpeningHours(state.weekDays)
-          .then(
+      return _salonRepository.updateOpeningHours(state.weekDays).then(
             (Either<ApiException, void> value) => value.fold(
               (ApiException l) {
                 emit(state.copyWith(requestStatus: RequestStatus.failure));
@@ -254,8 +251,8 @@ class OpeningHoursCubit extends Cubit<OpeningHoursState> {
                   GetIt.I<AppServices>()
                     ..updateSalon(
                       GetIt.I<AppServices>().salon!.copyWith(
-                        weekDays: state.weekDays,
-                      ),
+                            weekDays: state.weekDays,
+                          ),
                     )
                     ..updateWorkingHoursSetupStatus(
                       isWorkingHoursCompleted: true,

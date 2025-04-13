@@ -173,7 +173,7 @@ class ReservationConfirmView extends StatelessWidget {
                                     ),
                                   ),
                                   Text(
-                                    '${reservation.actualPrice.toCurrency} ${LocaleKeys.sar.tr()}',
+                                    '${reservation.paidPrice.toCurrency} ${LocaleKeys.sar.tr()}',
                                     style: textTheme.bodyLarge?.copyWith(
                                       color: kGrayColor500,
                                       fontWeight: FontWeight.bold,

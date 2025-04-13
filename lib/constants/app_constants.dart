@@ -479,7 +479,7 @@ const double kMinItemWidthRGL = 300.0;
 const int kMaxItemsPerRowRGL = 2;
 const double kVerticalGridSpacingRGL = 14.0;
 const double kHorizontalGridSpacingRGL = 14.0;
-const double kVerticalGridMargin = 30;
+const double kVerticalGridMargin = 14;
 final ListViewBuilderOptions kListViewBuilderOptionsRGL =
     ListViewBuilderOptions(
   shrinkWrap: true,

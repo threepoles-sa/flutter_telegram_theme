@@ -263,7 +263,7 @@ class InvoiceHelper {
                           pw.Expanded(
                             flex: 2,
                             child: pw.Text(
-                              invoiceData.reservation.actualPrice.toCurrency,
+                              invoiceData.reservation.paidPrice.toCurrency,
                               style: financialTextStyle,
                             ),
                           ),
@@ -920,7 +920,7 @@ class InvoiceHelper {
           onlyAr: true,
         );
       case 'actual_price':
-        return invoiceData.reservation.actualPrice.toCurrency;
+        return invoiceData.reservation.paidPrice.toCurrency;
       case 'discount':
         return invoiceData.reservation.discount.toCurrency;
       case 'total_price':

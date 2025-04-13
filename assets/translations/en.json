@@ -131,7 +131,7 @@
   "fill_data_from_google_maps": "fill data from Google Maps",
   "or_filling_it_manually": "or filling it out manually",
   "choose_days_and_hours": "Choose days and hours",
-  "add_work_hours": "Adding work hours",
+  "add_work_hours": "Add work hours",
   "sun": "sun",
   "mon": "mon",
   "tues": "tues",
@@ -759,5 +759,6 @@
   "pick_the_place": "Pick the place",
   "the_reservation_successfully_canceled": "The reservation successfully canceled",
   "use_pin_code": "Use pin code",
-  "manual": "Manual"
+  "manual": "Manual",
+  "reservation_not_completed": "Reservation not completed"
 }

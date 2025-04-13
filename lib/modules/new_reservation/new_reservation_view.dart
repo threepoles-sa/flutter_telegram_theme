@@ -57,8 +57,25 @@ class NewReservationView extends StatelessWidget {
 
   /// On reservation created or updated.
   final void Function(Reservation)? onReservationCreated;
+  late final TextEditingController dateFieldController = TextEditingController(
+    text: (initReservation?.startTime ?? DateTime.now()).formatDate(),
+  );
+  late final TextEditingController clientNameController = TextEditingController(
+    text: initReservation?.client?.name,
+  );
+  late final TextEditingController clientPhoneController =
+      TextEditingController(
+    // Without the country code '966'
+    text: initReservation?.client?.phoneNumber?.substring(4),
+  );
 
-  const NewReservationView({
+  final FocusNode clientPhoneFocusNode = FocusNode();
+  final AppServices appServices = GetIt.I.get<AppServices>();
+  final ApiBaseHelper apiBaseHelper = GetIt.I.get<ApiBaseHelper>();
+  late final User user = appServices.user ?? kNullUser;
+  late final bool isDemoMode = appServices.salon?.status.isDemo ?? false;
+
+  NewReservationView({
     super.key,
     @PathParam('id') this.reservationId,
     this.initReservation,
@@ -83,6 +100,531 @@ class NewReservationView extends StatelessWidget {
         );
   }
 
+  bool isFunctionActionAccessible(BuildContext context) =>
+      appServices.isFunctionAccessible(
+        action: FunctionAction.addReservation,
+        showSheet: true,
+        context: context,
+      );
+
+  Future<void> onConfirm(BuildContext context) async {
+    final StackRouter appRouter = context.appRouter;
+    final TextTheme textTheme = context.textTheme;
+    final NewReservationCubit cubit = context.read<NewReservationCubit>();
+    final NewReservationState state = cubit.state;
+
+    // Validate the form
+    if (state.selectedSpecialistId == null ||
+        (!(appServices.salonSettings?.enableBookWithoutService ?? false) &&
+            state.selectedServices.isEmpty &&
+            state.selectedServicesPackages.isEmpty) ||
+        (state.isClintDataEnabled && clientPhoneController.text.isEmpty)) {
+      return context.showWarningSnackBar(
+        message: LocaleKeys.please_fill_out_the_form.tr(),
+      );
+    }
+
+    final double totalPrice = state.selectedServices.getTotalPrice +
+        state.selectedServicesPackages.getTotalPrice;
+    final Reservation newReservation = state.reservation != null
+        ? state.reservation!.copyWith(
+            specialistId: state.selectedSpecialistId,
+            startTime: state.selectedTime,
+            finishTime: state.selectedTime.add(
+              const Duration(minutes: 10),
+            ),
+            paidPrice: totalPrice,
+            status:
+                state.isDone ? ElementStatus.completed : ElementStatus.active,
+            services: state.selectedServices,
+            servicesPackage: state.selectedServicesPackages,
+          )
+        : Reservation(
+            id: '0',
+            createdBy: appServices.user?.id ?? '0',
+            specialistId: state.selectedSpecialistId ?? '0',
+            closingCause: '',
+            totalPriceCredit: 0,
+            totalPriceCash: 0,
+            totalPrice: 0,
+            paidPrice: totalPrice,
+            discount: 0,
+            totalTax: totalPrice * 0.15,
+            tax: 0.15,
+            startTime: state.selectedTime,
+            finishTime: state.selectedTime.add(
+              const Duration(minutes: 10),
+            ),
+            status:
+                state.isDone ? ElementStatus.completed : ElementStatus.active,
+            services: state.selectedServices,
+            servicesPackage: state.selectedServicesPackages,
+            timeCreated: DateTime.now(),
+            paymentMethod: PaymentMethod.credit,
+          );
+
+    // Show payment sheet only if the reservation is accepted and not active(Is done).
+    if (state.isDone) {
+      final double totalServicesPrice = state.selectedServices.getTotalPrice;
+      final double totalServicesPackagePrice =
+          state.selectedServicesPackages.getTotalPrice;
+      final double actualPrice = totalServicesPrice + totalServicesPackagePrice;
+      PaymentMethod selectedPaymentMethod = PaymentMethod.credit;
+      final TextEditingController cashController = TextEditingController();
+      final TextEditingController creditController = TextEditingController(
+        text: actualPrice.toString(),
+      );
+      final FocusNode creditFocusNode = FocusNode();
+      final GlobalKey<FormState> formKey = GlobalKey<FormState>();
+      double cash = 0;
+      double credit = actualPrice;
+      bool isSubmitReady = false;
+
+      void changePaymentMethod(
+        PaymentMethod paymentMethod,
+      ) {
+        // Reset all data
+        cashController.clear();
+        creditController.clear();
+        cash = 0;
+        credit = 0;
+
+        selectedPaymentMethod = paymentMethod;
+      }
+
+      await CustomBottomSheet.show(
+        context,
+        title: LocaleKeys.payment_method.tr(),
+        height: 500,
+        widget: (BuildContext sheetContext) => StatefulBuilder(
+          builder: (
+            BuildContext context,
+            setState,
+          ) =>
+              Column(
+            children: <Widget>[
+              // Payment methods
+              Padding(
+                padding: const EdgeInsets.only(
+                  top: 30.0,
+                  bottom: 8,
+                ),
+                child: SizedBox(
+                  height: 54,
+                  child: ListView(
+                    scrollDirection: Axis.horizontal,
+                    children: PaymentMethod.values.map((
+                      PaymentMethod paymentMethod,
+                    ) {
+                      final bool isSelected =
+                          selectedPaymentMethod == paymentMethod;
+
+                      return GestureDetector(
+                        behavior: HitTestBehavior.opaque,
+                        onTap: () => setState(
+                          () => changePaymentMethod(
+                            paymentMethod,
+                          ),
+                        ),
+                        child: Container(
+                          margin: const EdgeInsetsDirectional.only(
+                            bottom: 12.0,
+                            end: 8,
+                          ),
+                          decoration: kContainerDecoration.copyWith(
+                            color: isSelected ? kPrimaryColor100 : kWhiteColor,
+                            border: Border.all(
+                              color:
+                                  isSelected ? kPrimaryColor : kWhiteColor200,
+                            ),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: <Widget>[
+                              // CheckBox widget
+                              OutlineRadioButton<PaymentMethod>(
+                                value: paymentMethod,
+                                groupValue: selectedPaymentMethod,
+                                onChanged: (
+                                  PaymentMethod? paymentMethod,
+                                ) =>
+                                    paymentMethod == null
+                                        ? null
+                                        : setState(() {
+                                            changePaymentMethod(
+                                              paymentMethod,
+                                            );
+                                          }),
+                              ),
+
+                              Padding(
+                                padding: const EdgeInsetsDirectional.only(
+                                  end: 8.0,
+                                ),
+                                child: Text(
+                                  paymentMethod.name.tr(),
+                                  style: textTheme.titleMedium?.copyWith(
+                                    color: kDarkWhiteColor500,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      );
+                    }).toList(),
+                  ),
+                ),
+              ),
+
+              // Financial details
+              Padding(
+                padding: const EdgeInsets.symmetric(
+                  vertical: 16.0,
+                ),
+                child: InfoCard(
+                  bodyPadding: EdgeInsets.zero,
+                  title: Text(
+                    LocaleKeys.details.tr(),
+                  ),
+                  body: Column(
+                    children: <Widget>[
+                      SimpleTableRow(
+                        title: LocaleKeys.discount.tr(),
+                        value:
+                            '${actualPrice - (cash + credit == 0 ? actualPrice : (cash + credit))} ${LocaleKeys.sar.tr()}',
+                      ),
+
+                      // Total amount
+                      SimpleTableRow(
+                        title: LocaleKeys.actual_price.tr(),
+                        value: '$actualPrice ${LocaleKeys.sar.tr()}',
+                        isDark: true,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+
+              // Total cost editing
+              Form(
+                key: formKey,
+                child: selectedPaymentMethod.isCashAndCredit
+                    ? Row(
+                        children: <Widget>[
+                          // Cash
+                          Expanded(
+                            flex: 1,
+                            child: BorderlessTextField(
+                              controller: cashController,
+                              labelWidget: RichText(
+                                text: TextSpan(
+                                  children: <InlineSpan>[
+                                    TextSpan(
+                                      text: LocaleKeys.cash.tr(),
+                                      style: textTheme.titleMedium?.copyWith(
+                                        color: kDarkWhiteColor500,
+                                      ),
+                                    ),
+                                    kMandatoryField,
+                                  ],
+                                ),
+                              ),
+                              suffixWidget: Text(
+                                LocaleKeys.sar.tr(),
+                                style: textTheme.titleMedium?.copyWith(
+                                  color: kDarkWhiteColor500,
+                                ),
+                              ),
+                              keyboardType:
+                                  const TextInputType.numberWithOptions(
+                                decimal: true,
+                              ),
+                              textInputAction: TextInputAction.next,
+                              onEditingComplete: () {
+                                creditFocusNode.requestFocus();
+                              },
+                              onChanged: (
+                                String value,
+                              ) {
+                                final double cashValue = double.tryParse(
+                                      value,
+                                    ) ??
+                                    0;
+
+                                setState(
+                                  () {
+                                    cash = cashValue;
+                                  },
+                                );
+                              },
+                              inputFormatters: <TextInputFormatter>[
+                                PriceInputFormatter(),
+                                NumericalRangeFormatter(
+                                  min: 0,
+                                  max: actualPrice - credit,
+                                ),
+                              ],
+                              validator: (
+                                String? value,
+                              ) =>
+                                  FormValidator.required(
+                                value,
+                                LocaleKeys.enter_total_cash_cost.tr(),
+                              ),
+                            ),
+                          ),
+                          kHorizontalSpace,
+
+                          // Credit
+                          Expanded(
+                            flex: 1,
+                            child: BorderlessTextField(
+                              focusNode: creditFocusNode,
+                              controller: creditController,
+                              labelWidget: RichText(
+                                text: TextSpan(
+                                  children: <InlineSpan>[
+                                    TextSpan(
+                                      text: LocaleKeys.credit.tr(),
+                                      style: textTheme.titleMedium?.copyWith(
+                                        color: kDarkWhiteColor500,
+                                      ),
+                                    ),
+                                    kMandatoryField,
+                                  ],
+                                ),
+                              ),
+                              suffixWidget: Text(
+                                LocaleKeys.sar.tr(),
+                                style: textTheme.titleMedium?.copyWith(
+                                  color: kDarkWhiteColor500,
+                                ),
+                              ),
+                              keyboardType:
+                                  const TextInputType.numberWithOptions(
+                                decimal: true,
+                              ),
+                              onChanged: (
+                                String value,
+                              ) {
+                                final double creditValue = double.tryParse(
+                                      value,
+                                    ) ??
+                                    0;
+
+                                setState(
+                                  () {
+                                    credit = creditValue;
+                                  },
+                                );
+                              },
+                              inputFormatters: <TextInputFormatter>[
+                                PriceInputFormatter(),
+                                NumericalRangeFormatter(
+                                  min: 0,
+                                  max: actualPrice - cash,
+                                ),
+                              ],
+                              validator: (
+                                String? value,
+                              ) =>
+                                  FormValidator.required(
+                                value,
+                                LocaleKeys.enter_total_credit_cost.tr(),
+                              ),
+                            ),
+                          ),
+                        ],
+                      )
+                    : BorderlessTextField(
+                        controller: creditController,
+                        labelWidget: RichText(
+                          text: TextSpan(
+                            children: <InlineSpan>[
+                              TextSpan(
+                                text: LocaleKeys.amount_paid.tr(),
+                                style: textTheme.titleMedium?.copyWith(
+                                  color: kDarkWhiteColor500,
+                                ),
+                              ),
+                              kMandatoryField,
+                            ],
+                          ),
+                        ),
+                        onChanged: (String value) {
+                          final double priceValue = double.tryParse(
+                                value,
+                              ) ??
+                              0;
+
+                          setState(
+                            () {
+                              selectedPaymentMethod.isCash
+                                  ? cash = priceValue
+                                  : credit = priceValue;
+                            },
+                          );
+                        },
+                        keyboardType: const TextInputType.numberWithOptions(
+                          decimal: true,
+                        ),
+                        suffixWidget: Text(
+                          LocaleKeys.sar.tr(),
+                          style: textTheme.titleMedium?.copyWith(
+                            color: kDarkWhiteColor500,
+                          ),
+                        ),
+                        inputFormatters: <TextInputFormatter>[
+                          PriceInputFormatter(),
+                          NumericalRangeFormatter(
+                            min: 0,
+                            max: actualPrice,
+                          ),
+                        ],
+                        validator: (
+                          String? value,
+                        ) =>
+                            FormValidator.required(
+                          value,
+                          selectedPaymentMethod.isCash
+                              ? LocaleKeys.enter_total_cash_cost.tr()
+                              : LocaleKeys.enter_total_credit_cost.tr(),
+                        ),
+                      ),
+              ),
+              const Spacer(),
+
+              // Confirm button
+              Padding(
+                padding: const EdgeInsets.symmetric(
+                  vertical: 16.0,
+                ),
+                child: ElevatedButton(
+                  onPressed: () {
+                    if (formKey.currentState!.validate()) {
+                      isSubmitReady = true;
+                      Navigator.pop(context);
+                    }
+                  },
+                  child: Text(
+                    LocaleKeys.confirm.tr(),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ).then(
+        (value) {
+          final double totalPaid = cash + credit;
+          isSubmitReady
+              ? isEdit
+                  ? context
+                      .read<NewReservationCubit>()
+                      .updateReservation(
+                        newReservation.copyWith(
+                          paymentMethod: selectedPaymentMethod,
+                          totalPriceCash: cash,
+                          totalPriceCredit: credit,
+                          totalPrice: totalPaid,
+                          paidPrice: actualPrice,
+                          discount: actualPrice - (cash + credit),
+                        ),
+                      )
+                      .then(
+                      (
+                        Either<String, Reservation> value,
+                      ) {
+                        value.fold(
+                          (String message) => context.showErrorSnackBar(
+                            message: message,
+                          ),
+                          (
+                            Reservation reservation,
+                          ) =>
+                              handleReservationCreated(
+                            context: context,
+                            reservation: reservation,
+                            appRouter: appRouter,
+                            onReservationCreated: onReservationCreated,
+                          ),
+                        );
+                      },
+                    )
+                  : context
+                      .read<NewReservationCubit>()
+                      .createReservation(
+                        newReservation.copyWith(
+                          paymentMethod: selectedPaymentMethod,
+                          totalPriceCash: cash,
+                          totalPriceCredit: credit,
+                          totalPrice: totalPaid,
+                          paidPrice: actualPrice,
+                          discount: actualPrice - (cash + credit),
+                        ),
+                      )
+                      .then((
+                      Either<String, Reservation> value,
+                    ) {
+                      value.fold(
+                        (String message) => context.showErrorSnackBar(
+                          message: message,
+                        ),
+                        (Reservation reservation) => handleReservationCreated(
+                          context: context,
+                          reservation: reservation,
+                          appRouter: appRouter,
+                          onReservationCreated: onReservationCreated,
+                        ),
+                      );
+                    })
+              : null;
+        },
+      );
+    } else {
+      isEdit
+          ? context
+              .read<NewReservationCubit>()
+              .updateReservation(newReservation)
+              .then(
+                (
+                  Either<String, Reservation> value,
+                ) =>
+                    value.fold(
+                  (String message) => context.showErrorSnackBar(
+                    message: message,
+                  ),
+                  (Reservation reservation) => handleReservationCreated(
+                    context: context,
+                    reservation: reservation,
+                    appRouter: appRouter,
+                    onReservationCreated: onReservationCreated,
+                  ),
+                ),
+              )
+          : context
+              .read<NewReservationCubit>()
+              .createReservation(newReservation)
+              .then(
+                (
+                  Either<String, Reservation> value,
+                ) =>
+                    value.fold(
+                  (String message) => context.showErrorSnackBar(
+                    message: message,
+                  ),
+                  (Reservation reservation) => handleReservationCreated(
+                    context: context,
+                    reservation: reservation,
+                    appRouter: appRouter,
+                    onReservationCreated: onReservationCreated,
+                  ),
+                ),
+              );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final TextTheme textTheme = context.textTheme;
@@ -90,28 +632,6 @@ class NewReservationView extends StatelessWidget {
         EdgeInsets.symmetric(vertical: 12, horizontal: 26);
     final StackRouter appRouter = context.appRouter;
     final Size size = context.mediaQuery.size;
-    final TextEditingController dateFieldController = TextEditingController(
-      text: (initReservation?.startTime ?? DateTime.now()).formatDate(),
-    );
-    final TextEditingController clientNameController = TextEditingController(
-      text: initReservation?.client?.name,
-    );
-    final TextEditingController clientPhoneController = TextEditingController(
-      // Without the country code '966'
-      text: initReservation?.client?.phoneNumber?.substring(4),
-    );
-
-    final FocusNode clientPhoneFocusNode = FocusNode();
-    final AppServices appServices = GetIt.I.get<AppServices>();
-    final User user = appServices.user ?? kNullUser;
-    final ApiBaseHelper apiBaseHelper = GetIt.I.get<ApiBaseHelper>();
-    final bool isDemoMode = appServices.salon?.status.isDemo ?? false;
-
-    bool isFunctionActionAccessible() => appServices.isFunctionAccessible(
-          action: FunctionAction.addReservation,
-          showSheet: true,
-          context: context,
-        );
 
     return Container(
       decoration: kLinearGradientDecoration,
@@ -1151,652 +1671,12 @@ class NewReservationView extends StatelessWidget {
                                 ? LocaleKeys.saving_changes.tr()
                                 : LocaleKeys.confirming.tr(),
                             onPressed: () async {
-                              if (!isFunctionActionAccessible()) {
+                              if (!isFunctionActionAccessible(context)) {
                                 return;
                               }
 
-                              // Validate the form
-                              if (state.selectedSpecialistId == null ||
-                                  (!(appServices.salonSettings
-                                              ?.enableBookWithoutService ??
-                                          false) &&
-                                      state.selectedServices.isEmpty &&
-                                      state.selectedServicesPackages.isEmpty) ||
-                                  (state.isClintDataEnabled &&
-                                      clientPhoneController.text.isEmpty)) {
-                                return context.showWarningSnackBar(
-                                  message:
-                                      LocaleKeys.please_fill_out_the_form.tr(),
-                                );
-                              }
-
-                              final double totalPrice = state
-                                      .selectedServices.getTotalPrice +
-                                  state.selectedServicesPackages.getTotalPrice;
-                              final Reservation newReservation = state
-                                          .reservation !=
-                                      null
-                                  ? state.reservation!.copyWith(
-                                      specialistId: state.selectedSpecialistId,
-                                      startTime: state.selectedTime,
-                                      finishTime: state.selectedTime.add(
-                                        const Duration(minutes: 10),
-                                      ),
-                                      actualPrice: totalPrice,
-                                      status: state.isDone
-                                          ? ElementStatus.completed
-                                          : ElementStatus.active,
-                                      services: state.selectedServices,
-                                      servicesPackage:
-                                          state.selectedServicesPackages,
-                                    )
-                                  : Reservation(
-                                      id: '0',
-                                      createdBy: appServices.user?.id ?? '0',
-                                      specialistId:
-                                          state.selectedSpecialistId ?? '0',
-                                      closingCause: '',
-                                      totalPriceCredit: 0,
-                                      totalPriceCash: 0,
-                                      totalPrice: 0,
-                                      actualPrice: totalPrice,
-                                      discount: 0,
-                                      totalTax: totalPrice * 0.15,
-                                      tax: 0.15,
-                                      startTime: state.selectedTime,
-                                      finishTime: state.selectedTime.add(
-                                        const Duration(minutes: 10),
-                                      ),
-                                      status: state.isDone
-                                          ? ElementStatus.completed
-                                          : ElementStatus.active,
-                                      services: state.selectedServices,
-                                      servicesPackage:
-                                          state.selectedServicesPackages,
-                                      timeCreated: DateTime.now(),
-                                      paymentMethod: PaymentMethod.credit,
-                                    );
-
                               if (!state.requestStatus.isLoading) {
-                                // Show payment sheet only if the reservation is accepted and not active(Is done).
-                                if (state.isDone) {
-                                  final double totalServicesPrice =
-                                      state.selectedServices.getTotalPrice;
-                                  final double totalServicesPackagePrice = state
-                                      .selectedServicesPackages.getTotalPrice;
-                                  final double actualPrice =
-                                      totalServicesPrice +
-                                          totalServicesPackagePrice;
-                                  PaymentMethod selectedPaymentMethod =
-                                      PaymentMethod.credit;
-                                  final TextEditingController cashController =
-                                      TextEditingController();
-                                  final TextEditingController creditController =
-                                      TextEditingController(
-                                    text: actualPrice.toString(),
-                                  );
-                                  final FocusNode creditFocusNode = FocusNode();
-                                  final GlobalKey<FormState> formKey =
-                                      GlobalKey<FormState>();
-                                  double cash = 0;
-                                  double credit = actualPrice;
-                                  bool isSubmitReady = false;
-
-                                  void changePaymentMethod(
-                                    PaymentMethod paymentMethod,
-                                  ) {
-                                    // Reset all data
-                                    cashController.clear();
-                                    creditController.clear();
-                                    cash = 0;
-                                    credit = 0;
-
-                                    selectedPaymentMethod = paymentMethod;
-                                  }
-
-                                  await CustomBottomSheet.show(
-                                    context,
-                                    title: LocaleKeys.payment_method.tr(),
-                                    height: 500,
-                                    widget: (BuildContext sheetContext) =>
-                                        StatefulBuilder(
-                                      builder: (
-                                        BuildContext context,
-                                        setState,
-                                      ) =>
-                                          Column(
-                                        children: <Widget>[
-                                          // Payment methods
-                                          Padding(
-                                            padding: const EdgeInsets.only(
-                                              top: 30.0,
-                                              bottom: 8,
-                                            ),
-                                            child: SizedBox(
-                                              height: 54,
-                                              child: ListView(
-                                                scrollDirection:
-                                                    Axis.horizontal,
-                                                children:
-                                                    PaymentMethod.values.map((
-                                                  PaymentMethod paymentMethod,
-                                                ) {
-                                                  final bool isSelected =
-                                                      selectedPaymentMethod ==
-                                                          paymentMethod;
-
-                                                  return GestureDetector(
-                                                    behavior:
-                                                        HitTestBehavior.opaque,
-                                                    onTap: () => setState(
-                                                      () => changePaymentMethod(
-                                                        paymentMethod,
-                                                      ),
-                                                    ),
-                                                    child: Container(
-                                                      margin:
-                                                          const EdgeInsetsDirectional
-                                                              .only(
-                                                        bottom: 12.0,
-                                                        end: 8,
-                                                      ),
-                                                      decoration:
-                                                          kContainerDecoration
-                                                              .copyWith(
-                                                        color: isSelected
-                                                            ? kPrimaryColor100
-                                                            : kWhiteColor,
-                                                        border: Border.all(
-                                                          color: isSelected
-                                                              ? kPrimaryColor
-                                                              : kWhiteColor200,
-                                                        ),
-                                                      ),
-                                                      child: Row(
-                                                        mainAxisSize:
-                                                            MainAxisSize.min,
-                                                        children: <Widget>[
-                                                          // CheckBox widget
-                                                          OutlineRadioButton<
-                                                              PaymentMethod>(
-                                                            value:
-                                                                paymentMethod,
-                                                            groupValue:
-                                                                selectedPaymentMethod,
-                                                            onChanged: (
-                                                              PaymentMethod?
-                                                                  paymentMethod,
-                                                            ) =>
-                                                                paymentMethod ==
-                                                                        null
-                                                                    ? null
-                                                                    : setState(
-                                                                        () {
-                                                                        changePaymentMethod(
-                                                                          paymentMethod,
-                                                                        );
-                                                                      }),
-                                                          ),
-
-                                                          Padding(
-                                                            padding:
-                                                                const EdgeInsetsDirectional
-                                                                    .only(
-                                                              end: 8.0,
-                                                            ),
-                                                            child: Text(
-                                                              paymentMethod.name
-                                                                  .tr(),
-                                                              style: textTheme
-                                                                  .titleMedium
-                                                                  ?.copyWith(
-                                                                color:
-                                                                    kDarkWhiteColor500,
-                                                              ),
-                                                            ),
-                                                          ),
-                                                        ],
-                                                      ),
-                                                    ),
-                                                  );
-                                                }).toList(),
-                                              ),
-                                            ),
-                                          ),
-
-                                          // Financial details
-                                          Padding(
-                                            padding: const EdgeInsets.symmetric(
-                                              vertical: 16.0,
-                                            ),
-                                            child: InfoCard(
-                                              bodyPadding: EdgeInsets.zero,
-                                              title: Text(
-                                                LocaleKeys.details.tr(),
-                                              ),
-                                              body: Column(
-                                                children: <Widget>[
-                                                  SimpleTableRow(
-                                                    title: LocaleKeys.discount
-                                                        .tr(),
-                                                    value:
-                                                        '${actualPrice - (cash + credit == 0 ? actualPrice : (cash + credit))} ${LocaleKeys.sar.tr()}',
-                                                  ),
-
-                                                  // Total amount
-                                                  SimpleTableRow(
-                                                    title: LocaleKeys
-                                                        .actual_price
-                                                        .tr(),
-                                                    value:
-                                                        '$actualPrice ${LocaleKeys.sar.tr()}',
-                                                    isDark: true,
-                                                  ),
-                                                ],
-                                              ),
-                                            ),
-                                          ),
-
-                                          // Total cost editing
-                                          Form(
-                                            key: formKey,
-                                            child: selectedPaymentMethod
-                                                    .isCashAndCredit
-                                                ? Row(
-                                                    children: <Widget>[
-                                                      // Cash
-                                                      Expanded(
-                                                        flex: 1,
-                                                        child:
-                                                            BorderlessTextField(
-                                                          controller:
-                                                              cashController,
-                                                          labelWidget: RichText(
-                                                            text: TextSpan(
-                                                              children: <InlineSpan>[
-                                                                TextSpan(
-                                                                  text:
-                                                                      LocaleKeys
-                                                                          .cash
-                                                                          .tr(),
-                                                                  style: textTheme
-                                                                      .titleMedium
-                                                                      ?.copyWith(
-                                                                    color:
-                                                                        kDarkWhiteColor500,
-                                                                  ),
-                                                                ),
-                                                                kMandatoryField,
-                                                              ],
-                                                            ),
-                                                          ),
-                                                          suffixWidget: Text(
-                                                            LocaleKeys.sar.tr(),
-                                                            style: textTheme
-                                                                .titleMedium
-                                                                ?.copyWith(
-                                                              color:
-                                                                  kDarkWhiteColor500,
-                                                            ),
-                                                          ),
-                                                          keyboardType:
-                                                              const TextInputType
-                                                                  .numberWithOptions(
-                                                            decimal: true,
-                                                          ),
-                                                          textInputAction:
-                                                              TextInputAction
-                                                                  .next,
-                                                          onEditingComplete:
-                                                              () {
-                                                            creditFocusNode
-                                                                .requestFocus();
-                                                          },
-                                                          onChanged: (
-                                                            String value,
-                                                          ) {
-                                                            final double
-                                                                cashValue =
-                                                                double.tryParse(
-                                                                      value,
-                                                                    ) ??
-                                                                    0;
-
-                                                            setState(
-                                                              () {
-                                                                cash =
-                                                                    cashValue;
-                                                              },
-                                                            );
-                                                          },
-                                                          inputFormatters: <TextInputFormatter>[
-                                                            PriceInputFormatter(),
-                                                            NumericalRangeFormatter(
-                                                              min: 0,
-                                                              max: actualPrice -
-                                                                  credit,
-                                                            ),
-                                                          ],
-                                                          validator: (
-                                                            String? value,
-                                                          ) =>
-                                                              FormValidator
-                                                                  .required(
-                                                            value,
-                                                            LocaleKeys
-                                                                .enter_total_cash_cost
-                                                                .tr(),
-                                                          ),
-                                                        ),
-                                                      ),
-                                                      kHorizontalSpace,
-
-                                                      // Credit
-                                                      Expanded(
-                                                        flex: 1,
-                                                        child:
-                                                            BorderlessTextField(
-                                                          focusNode:
-                                                              creditFocusNode,
-                                                          controller:
-                                                              creditController,
-                                                          labelWidget: RichText(
-                                                            text: TextSpan(
-                                                              children: <InlineSpan>[
-                                                                TextSpan(
-                                                                  text:
-                                                                      LocaleKeys
-                                                                          .credit
-                                                                          .tr(),
-                                                                  style: textTheme
-                                                                      .titleMedium
-                                                                      ?.copyWith(
-                                                                    color:
-                                                                        kDarkWhiteColor500,
-                                                                  ),
-                                                                ),
-                                                                kMandatoryField,
-                                                              ],
-                                                            ),
-                                                          ),
-                                                          suffixWidget: Text(
-                                                            LocaleKeys.sar.tr(),
-                                                            style: textTheme
-                                                                .titleMedium
-                                                                ?.copyWith(
-                                                              color:
-                                                                  kDarkWhiteColor500,
-                                                            ),
-                                                          ),
-                                                          keyboardType:
-                                                              const TextInputType
-                                                                  .numberWithOptions(
-                                                            decimal: true,
-                                                          ),
-                                                          onChanged: (
-                                                            String value,
-                                                          ) {
-                                                            final double
-                                                                creditValue =
-                                                                double.tryParse(
-                                                                      value,
-                                                                    ) ??
-                                                                    0;
-
-                                                            setState(
-                                                              () {
-                                                                credit =
-                                                                    creditValue;
-                                                              },
-                                                            );
-                                                          },
-                                                          inputFormatters: <TextInputFormatter>[
-                                                            PriceInputFormatter(),
-                                                            NumericalRangeFormatter(
-                                                              min: 0,
-                                                              max: actualPrice -
-                                                                  cash,
-                                                            ),
-                                                          ],
-                                                          validator: (
-                                                            String? value,
-                                                          ) =>
-                                                              FormValidator
-                                                                  .required(
-                                                            value,
-                                                            LocaleKeys
-                                                                .enter_total_credit_cost
-                                                                .tr(),
-                                                          ),
-                                                        ),
-                                                      ),
-                                                    ],
-                                                  )
-                                                : BorderlessTextField(
-                                                    controller:
-                                                        creditController,
-                                                    labelWidget: RichText(
-                                                      text: TextSpan(
-                                                        children: <InlineSpan>[
-                                                          TextSpan(
-                                                            text: LocaleKeys
-                                                                .amount_paid
-                                                                .tr(),
-                                                            style: textTheme
-                                                                .titleMedium
-                                                                ?.copyWith(
-                                                              color:
-                                                                  kDarkWhiteColor500,
-                                                            ),
-                                                          ),
-                                                          kMandatoryField,
-                                                        ],
-                                                      ),
-                                                    ),
-                                                    onChanged: (String value) {
-                                                      final double priceValue =
-                                                          double.tryParse(
-                                                                value,
-                                                              ) ??
-                                                              0;
-
-                                                      setState(
-                                                        () {
-                                                          selectedPaymentMethod
-                                                                  .isCash
-                                                              ? cash =
-                                                                  priceValue
-                                                              : credit =
-                                                                  priceValue;
-                                                        },
-                                                      );
-                                                    },
-                                                    keyboardType:
-                                                        const TextInputType
-                                                            .numberWithOptions(
-                                                      decimal: true,
-                                                    ),
-                                                    suffixWidget: Text(
-                                                      LocaleKeys.sar.tr(),
-                                                      style: textTheme
-                                                          .titleMedium
-                                                          ?.copyWith(
-                                                        color:
-                                                            kDarkWhiteColor500,
-                                                      ),
-                                                    ),
-                                                    inputFormatters: <TextInputFormatter>[
-                                                      PriceInputFormatter(),
-                                                      NumericalRangeFormatter(
-                                                        min: 0,
-                                                        max: actualPrice,
-                                                      ),
-                                                    ],
-                                                    validator: (
-                                                      String? value,
-                                                    ) =>
-                                                        FormValidator.required(
-                                                      value,
-                                                      selectedPaymentMethod
-                                                              .isCash
-                                                          ? LocaleKeys
-                                                              .enter_total_cash_cost
-                                                              .tr()
-                                                          : LocaleKeys
-                                                              .enter_total_credit_cost
-                                                              .tr(),
-                                                    ),
-                                                  ),
-                                          ),
-                                          const Spacer(),
-
-                                          // Confirm button
-                                          Padding(
-                                            padding: const EdgeInsets.symmetric(
-                                              vertical: 16.0,
-                                            ),
-                                            child: ElevatedButton(
-                                              onPressed: () {
-                                                if (formKey.currentState!
-                                                    .validate()) {
-                                                  isSubmitReady = true;
-                                                  Navigator.pop(context);
-                                                }
-                                              },
-                                              child: Text(
-                                                LocaleKeys.confirm.tr(),
-                                              ),
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                  ).then(
-                                    (value) {
-                                      final double totalPaid = cash + credit;
-                                      isSubmitReady
-                                          ? isEdit
-                                              ? context
-                                                  .read<NewReservationCubit>()
-                                                  .updateReservation(
-                                                    newReservation.copyWith(
-                                                      paymentMethod:
-                                                          selectedPaymentMethod,
-                                                      totalPriceCash: cash,
-                                                      totalPriceCredit: credit,
-                                                      totalPrice: totalPaid,
-                                                      actualPrice: actualPrice,
-                                                      discount: actualPrice -
-                                                          (cash + credit),
-                                                    ),
-                                                  )
-                                                  .then(
-                                                  (
-                                                    Either<String, Reservation>
-                                                        value,
-                                                  ) {
-                                                    value.fold(
-                                                      (String message) => context
-                                                          .showErrorSnackBar(
-                                                        message: message,
-                                                      ),
-                                                      (
-                                                        Reservation reservation,
-                                                      ) =>
-                                                          handleReservationCreated(
-                                                        context: context,
-                                                        reservation:
-                                                            reservation,
-                                                        appRouter: appRouter,
-                                                        onReservationCreated:
-                                                            onReservationCreated,
-                                                      ),
-                                                    );
-                                                  },
-                                                )
-                                              : context
-                                                  .read<NewReservationCubit>()
-                                                  .createReservation(
-                                                    newReservation.copyWith(
-                                                      paymentMethod:
-                                                          selectedPaymentMethod,
-                                                      totalPriceCash: cash,
-                                                      totalPriceCredit: credit,
-                                                      totalPrice: totalPaid,
-                                                      actualPrice: actualPrice,
-                                                      discount: actualPrice -
-                                                          (cash + credit),
-                                                    ),
-                                                  )
-                                                  .then((
-                                                  Either<String, Reservation>
-                                                      value,
-                                                ) {
-                                                  value.fold(
-                                                    (String message) => context
-                                                        .showErrorSnackBar(
-                                                      message: message,
-                                                    ),
-                                                    (Reservation reservation) =>
-                                                        handleReservationCreated(
-                                                      context: context,
-                                                      reservation: reservation,
-                                                      appRouter: appRouter,
-                                                      onReservationCreated:
-                                                          onReservationCreated,
-                                                    ),
-                                                  );
-                                                })
-                                          : null;
-                                    },
-                                  );
-                                } else {
-                                  isEdit
-                                      ? context
-                                          .read<NewReservationCubit>()
-                                          .updateReservation(newReservation)
-                                          .then(
-                                            (
-                                              Either<String, Reservation> value,
-                                            ) =>
-                                                value.fold(
-                                              (String message) =>
-                                                  context.showErrorSnackBar(
-                                                message: message,
-                                              ),
-                                              (Reservation reservation) =>
-                                                  handleReservationCreated(
-                                                context: context,
-                                                reservation: reservation,
-                                                appRouter: appRouter,
-                                                onReservationCreated:
-                                                    onReservationCreated,
-                                              ),
-                                            ),
-                                          )
-                                      : context
-                                          .read<NewReservationCubit>()
-                                          .createReservation(newReservation)
-                                          .then(
-                                            (
-                                              Either<String, Reservation> value,
-                                            ) =>
-                                                value.fold(
-                                              (String message) =>
-                                                  context.showErrorSnackBar(
-                                                message: message,
-                                              ),
-                                              (Reservation reservation) =>
-                                                  handleReservationCreated(
-                                                context: context,
-                                                reservation: reservation,
-                                                appRouter: appRouter,
-                                                onReservationCreated:
-                                                    onReservationCreated,
-                                              ),
-                                            ),
-                                          );
-                                }
+                                onConfirm(context);
                               }
                             },
                           ),
