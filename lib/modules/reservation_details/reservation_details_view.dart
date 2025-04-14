@@ -177,11 +177,15 @@ class ReservationDetailsView extends StatelessWidget {
     final double totalServicesPackagePrice =
         reservation.servicesPackage.getTotalPrice;
     final double actualPrice = totalServicesPrice + totalServicesPackagePrice;
-    final TextEditingController cashController = TextEditingController();
-    final TextEditingController creditController = TextEditingController();
+    final TextEditingController cashController = TextEditingController(
+      text: state.cashValue > 0 ? state.cashValue.toStringAsFixed(0) : null,
+    );
+    final TextEditingController creditController = TextEditingController(
+      text: state.creditValue > 0 ? state.creditValue.toStringAsFixed(0) : null,
+    );
     final FocusNode creditFocusNode = FocusNode();
     final GlobalKey<FormState> formKey = GlobalKey<FormState>();
-
+ 
     await CustomBottomSheet.show(
       context,
       title: LocaleKeys.payment_method.tr(),

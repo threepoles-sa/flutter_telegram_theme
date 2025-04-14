@@ -30,27 +30,28 @@ import 'package:three_poles_core_app/helper/bio_auth.dart';
 
 @RoutePage()
 class AppSettingsView extends StatelessWidget {
-  const AppSettingsView({
+  final AppServices appServices = GetIt.I.get<AppServices>();
+  late final UserPreferences userPreferences = appServices.userPreferences;
+  late final AppSettings appSettings = appServices.appSettings;
+  late final SalonSettings salonSettings =
+      appServices.salonSettings ?? const SalonSettings();
+  late final AuthSettings? authSettings = appServices.authSettings;
+  late final Salon salon = appServices.salon!;
+  late final User user = appServices.user!;
+  late final bool isUserSpecialist = !user.role.isAdmin;
+  late final TextEditingController taxPercentageController =
+      TextEditingController(text: (salonSettings.tax * 100).toString());
+  final BiometricAuthHelper bioAuth = BiometricAuthHelper();
+  final ApiBaseHelper apiBaseHelper = GetIt.I.get<ApiBaseHelper>();
+
+  AppSettingsView({
     super.key,
   });
 
   @override
   Widget build(BuildContext context) {
-    final TextTheme textTheme = context.textTheme;
-    final AppServices appServices = GetIt.I.get<AppServices>();
-    final UserPreferences userPreferences = appServices.userPreferences;
-    final AppSettings appSettings = appServices.appSettings;
-    final SalonSettings salonSettings =
-        appServices.salonSettings ?? const SalonSettings();
-    final AuthSettings? authSettings = appServices.authSettings;
-    final Salon salon = appServices.salon!;
-    final User user = appServices.user!;
-    final bool isUserSpecialist = !user.role.isAdmin;
-    final TextEditingController taxPercentageController =
-        TextEditingController(text: (salonSettings.tax * 100).toString());
     final String currentLanguage = context.languageCode;
-    final BiometricAuthHelper bioAuth = BiometricAuthHelper();
-    final ApiBaseHelper apiBaseHelper = GetIt.I.get<ApiBaseHelper>();
+    final TextTheme textTheme = context.textTheme;
 
     const EdgeInsetsDirectional tooltipPadding =
         EdgeInsetsDirectional.only(start: 6.0);
@@ -103,7 +104,7 @@ class AppSettingsView extends StatelessWidget {
       child: Scaffold(
         appBar: AppBar(
           title: Text(
-            LocaleKeys.app_settings.tr(),
+            LocaleKeys.settings.tr(),
           ),
         ),
         body: BlocProvider<AppSettingsCubit>(
