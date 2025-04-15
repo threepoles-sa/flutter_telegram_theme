@@ -32,7 +32,7 @@ import 'package:salon_template/widgets/simple_table_row.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 
 @RoutePage()
-class ReservationConfirmView extends StatelessWidget {
+class ReservationConfirmView extends StatefulWidget {
   final Reservation reservation;
   final List<Service> services;
   final List<ServicesPackage> servicesPackages;
@@ -47,12 +47,37 @@ class ReservationConfirmView extends StatelessWidget {
   });
 
   @override
+  State<ReservationConfirmView> createState() => _ReservationConfirmViewState();
+}
+
+class _ReservationConfirmViewState extends State<ReservationConfirmView> {
+  final AppServices appServices = GetIt.I.get<AppServices>();
+
+  late final SalonSettings? salonSettings;
+  final TextEditingController cashController = TextEditingController();
+  final TextEditingController creditController = TextEditingController();
+
+  final FocusNode creditFocusNode = FocusNode();
+
+  @override
+  void initState() {
+    super.initState();
+    salonSettings = appServices.salonSettings;
+  }
+
+  @override
+  void dispose() {
+    cashController.dispose();
+    creditController.dispose();
+    creditFocusNode.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     final TextTheme textTheme = context.textTheme;
     final String languageCode = context.languageCode;
     const EdgeInsets rowPadding = EdgeInsets.symmetric(vertical: 8.0);
-    final AppServices appServices = GetIt.I.get<AppServices>();
-    final SalonSettings? salonSettings = appServices.salonSettings;
 
     return Container(
       decoration: kLinearGradientDecoration,
@@ -103,7 +128,8 @@ class ReservationConfirmView extends StatelessWidget {
                                     ),
                                   ),
                                   Text(
-                                    reservation.startTime.formatDateToTime(),
+                                    widget.reservation.startTime
+                                        .formatDateToTime(),
                                     style: textTheme.bodyLarge?.copyWith(
                                       color: kGrayColor500,
                                     ),
@@ -137,17 +163,20 @@ class ReservationConfirmView extends StatelessWidget {
                                             ),
                                             child: CircleAvatar(
                                               radius: 5,
-                                              backgroundColor:
-                                                  reservation.status.isCompleted
-                                                      ? kGreenColor
-                                                      : kRedColor,
+                                              backgroundColor: widget
+                                                      .reservation
+                                                      .status
+                                                      .isCompleted
+                                                  ? kGreenColor
+                                                  : kRedColor,
                                             ),
                                           ),
                                         ),
 
                                         // Status text
                                         TextSpan(
-                                          text: reservation.status.isCompleted
+                                          text: widget.reservation.status
+                                                  .isCompleted
                                               ? LocaleKeys.completed.tr()
                                               : LocaleKeys.not_completed.tr(),
                                           style: textTheme.bodyLarge,
@@ -173,7 +202,7 @@ class ReservationConfirmView extends StatelessWidget {
                                     ),
                                   ),
                                   Text(
-                                    '${reservation.paidPrice.toCurrency} ${LocaleKeys.sar.tr()}',
+                                    '${widget.reservation.paidPrice.toCurrency} ${LocaleKeys.sar.tr()}',
                                     style: textTheme.bodyLarge?.copyWith(
                                       color: kGrayColor500,
                                       fontWeight: FontWeight.bold,
@@ -203,10 +232,10 @@ class ReservationConfirmView extends StatelessWidget {
                             CircleAvatar(
                               radius: 28,
                               backgroundColor: kWhiteColor100,
-                              backgroundImage: specialist.imgUrl == null
+                              backgroundImage: widget.specialist.imgUrl == null
                                   ? kPersonPlaceholder.image
                                   : CachedNetworkImageProvider(
-                                      specialist.imgUrl!,
+                                      widget.specialist.imgUrl!,
                                     ),
                             ),
 
@@ -218,7 +247,7 @@ class ReservationConfirmView extends StatelessWidget {
                               child: Column(
                                 children: <Widget>[
                                   Text(
-                                    specialist.name,
+                                    widget.specialist.name,
                                     style: textTheme.titleMedium,
                                   ),
                                   Text(
@@ -252,8 +281,8 @@ class ReservationConfirmView extends StatelessWidget {
                           mainAxisSize: MainAxisSize.min,
                           children: <Widget>[
                             for (AbstractService service in <AbstractService>[
-                              ...services,
-                              ...servicesPackages,
+                              ...widget.services,
+                              ...widget.servicesPackages,
                             ])
                               Container(
                                 decoration: kContainerDecoration,
@@ -268,10 +297,11 @@ class ReservationConfirmView extends StatelessWidget {
                                       radius: 28,
                                       backgroundColor: kWhiteColor100,
                                       backgroundImage:
-                                          specialist.imgUrl?.isBlank ?? true
+                                          widget.specialist.imgUrl?.isBlank ??
+                                                  true
                                               ? kServicePlaceholder.image
                                               : CachedNetworkImageProvider(
-                                                  specialist.imgUrl!,
+                                                  widget.specialist.imgUrl!,
                                                 ),
                                     ),
 
@@ -319,22 +349,17 @@ class ReservationConfirmView extends StatelessWidget {
                     onPressed: () async {
                       if (!state.requestStatus.isLoading) {
                         // Show payment sheet only if the reservation is accepted and not active(Is done).
-                        if (reservation.status.isCompleted) {
+                        if (widget.reservation.status.isCompleted) {
                           final double totalServicesPrice =
-                              services.getTotalPrice;
+                              widget.services.getTotalPrice;
                           final double totalServicesPackagePrice =
-                              servicesPackages.getTotalPrice;
+                              widget.servicesPackages.getTotalPrice;
                           final double actualPrice =
                               totalServicesPrice + totalServicesPackagePrice;
                           PaymentMethod selectedPaymentMethod =
                               PaymentMethod.credit;
-                          final TextEditingController cashController =
-                              TextEditingController();
-                          final TextEditingController creditController =
-                              TextEditingController(
-                            text: actualPrice.toString(),
-                          );
-                          final FocusNode creditFocusNode = FocusNode();
+
+                          creditController.text = actualPrice.toString();
                           double cash = 0;
                           double credit = actualPrice;
                           bool isFormValid = false;
@@ -721,7 +746,7 @@ class ReservationConfirmView extends StatelessWidget {
                                       .read<ReservationConfirmCubit>()
                                       .createReservation(
                                         context,
-                                        reservation.copyWith(
+                                        widget.reservation.copyWith(
                                           paymentMethod: selectedPaymentMethod,
                                           totalPriceCash: cash,
                                           totalPriceCredit: credit,
@@ -739,7 +764,7 @@ class ReservationConfirmView extends StatelessWidget {
                         } else {
                           context
                               .read<ReservationConfirmCubit>()
-                              .createReservation(context, reservation);
+                              .createReservation(context, widget.reservation);
                         }
                       }
                     },
