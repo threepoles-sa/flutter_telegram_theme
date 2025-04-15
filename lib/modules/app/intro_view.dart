@@ -50,10 +50,20 @@ class IntroView extends StatefulWidget {
 }
 
 class _IntroViewState extends State<IntroView> {
+  final TextEditingController newPasswordController = TextEditingController();
+  final TextEditingController confirmPasswordController =
+      TextEditingController();
   @override
   void initState() {
     super.initState();
     loadData(); // Fetch data when the splash screen initializes
+  }
+
+  @override
+  void dispose() {
+    newPasswordController.dispose();
+    confirmPasswordController.dispose();
+    super.dispose();
   }
 
   Future<void> loadData() async {
@@ -339,10 +349,6 @@ class _IntroViewState extends State<IntroView> {
                 // Show password sheet if the user not have a password.
                 if (!(appServices?.user?.hasPassword ?? true) &&
                     appSettings.isPasswordSheetShown) {
-                  final TextEditingController newPasswordController =
-                      TextEditingController();
-                  final TextEditingController confirmPasswordController =
-                      TextEditingController();
                   final User user = appServices?.user ?? kNullUser;
                   final UserRepository userRepository = UserRepository(
                     apiBaseHelper: GetIt.I<ApiBaseHelper>(),
