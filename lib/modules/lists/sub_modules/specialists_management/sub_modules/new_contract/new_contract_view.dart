@@ -1,5 +1,5 @@
 import 'package:auto_route/annotations.dart';
-import 'package:dartz/dartz.dart';
+import 'package:dartz/dartz.dart' as dartz;
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -18,7 +18,7 @@ import 'package:salon_template/widgets/toggle_option.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 
 @RoutePage()
-class NewContractView extends StatelessWidget {
+class NewContractView extends StatefulWidget {
   final String specialistId;
   final Contract? latestContract;
   final bool isEditing;
@@ -32,26 +32,46 @@ class NewContractView extends StatelessWidget {
   }) : isEditing = latestContract == null;
 
   @override
+  State<NewContractView> createState() => _NewContractViewState();
+}
+
+class _NewContractViewState extends State<NewContractView> {
+  late final TextEditingController salaryController;
+  late final TextEditingController percentageController;
+  final AppServices appServices = GetIt.I<AppServices>();
+
+  @override
+  void initState() {
+    super.initState();
+    salaryController = TextEditingController(
+      text: widget.latestContract?.salary.toString(),
+    );
+    percentageController = TextEditingController(
+      text: widget.latestContract?.percentage == null
+          ? null
+          : (widget.latestContract!.percentage * 100).toString(),
+    );
+  }
+
+  @override
+  void dispose() {
+    super.dispose();
+    salaryController.dispose();
+    percentageController.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     final TextTheme textTheme = context.textTheme;
     final Size size = MediaQuery.of(context).size;
     final double width = size.width;
-    final TextEditingController salaryController = TextEditingController(
-      text: latestContract?.salary.toString(),
-    );
-    final TextEditingController percentageController = TextEditingController(
-      text: latestContract?.percentage == null
-          ? null
-          : (latestContract!.percentage * 100).toString(),
-    );
-    final AppServices appServices = GetIt.I<AppServices>();
 
     return Container(
       decoration: kLinearGradientDecoration,
       child: Scaffold(
         appBar: AppBar(
           title: Text(
-            isEditing
+            widget.isEditing
                 ? LocaleKeys.edit_contract.tr()
                 : LocaleKeys.adding_contract.tr(),
           ),
@@ -63,7 +83,7 @@ class NewContractView extends StatelessWidget {
               salonId: appServices.salon?.id,
               apiBaseHelper: GetIt.I<ApiBaseHelper>(),
             ),
-            currentContract: latestContract,
+            currentContract: widget.latestContract,
           ),
           child: Padding(
             padding: kScaffoldPadding,
@@ -276,10 +296,10 @@ class NewContractView extends StatelessWidget {
                       await context
                           .read<NewContractCubit>()
                           .confirm(
-                            specialistId: specialistId,
+                            specialistId: widget.specialistId,
                           )
                           .then(
-                            (Either<String, Contract> value) => value.fold(
+                            (dartz.Either<String, Contract> value) => value.fold(
                               (String message) {
                                 context.showErrorSnackBar(message: message);
                               },
@@ -287,7 +307,7 @@ class NewContractView extends StatelessWidget {
                                 if (context.mounted) {
                                   await context.appRouter.maybePop();
                                 }
-                                onContractAdded?.call(newContract);
+                                widget.onContractAdded?.call(newContract);
                               },
                             ),
                           );
