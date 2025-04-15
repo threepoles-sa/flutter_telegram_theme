@@ -14,23 +14,12 @@ class _ProductsState extends State<Products> {
   final EdgeInsets rowPadding =
       const EdgeInsets.symmetric(vertical: 8.0, horizontal: 16.0);
 
-  late final TextEditingController nameController;
-  late final TextEditingController priceController; 
-  late final TextEditingController quantityController;
-  late final FocusNode nameNode;
-  late final FocusNode priceNode;
-  late final FocusNode quantityNode;
-
-  @override
-  void initState() {
-    super.initState();
-    nameController = TextEditingController();
-    priceController = TextEditingController();
-    quantityController = TextEditingController();
-    nameNode = FocusNode();
-    priceNode = FocusNode();
-    quantityNode = FocusNode();
-  }
+  late final TextEditingController nameController = TextEditingController();
+  late final TextEditingController priceController = TextEditingController();
+  late final TextEditingController quantityController = TextEditingController();
+  late final FocusNode nameNode = FocusNode();
+  late final FocusNode priceNode = FocusNode();
+  late final FocusNode quantityNode = FocusNode();
 
   @override
   void dispose() {
@@ -345,11 +334,7 @@ class _ProductsState extends State<Products> {
           ),
         ),
       ),
-    ).then((_) {
-      nameController.clear();
-      priceController.clear();
-      quantityController.clear();
-    });
+    );
   }
 
   @override
@@ -541,7 +526,7 @@ class _ProductsState extends State<Products> {
                         );
                         return;
                       }
-                      
+
                       widget.onNext();
                     },
                     child: Text(LocaleKeys.next.tr()),
