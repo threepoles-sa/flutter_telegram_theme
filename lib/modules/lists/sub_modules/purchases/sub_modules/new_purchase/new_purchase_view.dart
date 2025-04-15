@@ -138,6 +138,10 @@ class _NewPurchaseViewState extends State<NewPurchaseView> {
     invoiceNumberController.dispose();
     cashController.dispose();
     creditController.dispose();
+    supplierNameFocusNode.dispose();
+    supplierPhoneFocusNode.dispose();
+    invoiceNumberFocusNode.dispose();
+    creditNode.dispose();
     super.dispose();
   }
 

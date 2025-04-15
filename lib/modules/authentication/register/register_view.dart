@@ -68,6 +68,9 @@ class _RegisterViewState extends State<RegisterView> {
     _phoneController.dispose();
     _passwordController.dispose();
     _commercialRegisterNameController.dispose();
+    _nameFocusNode.dispose();
+    _phoneFocusNode.dispose();
+    _passwordFocusNode.dispose();
     super.dispose();
   }
 

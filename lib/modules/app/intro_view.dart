@@ -53,6 +53,9 @@ class _IntroViewState extends State<IntroView> {
   final TextEditingController newPasswordController = TextEditingController();
   final TextEditingController confirmPasswordController =
       TextEditingController();
+
+  final GlobalKey<FormState> formKey = GlobalKey<FormState>();
+  final FocusNode confirmPasswordFocusNode = FocusNode();
   @override
   void initState() {
     super.initState();
@@ -63,6 +66,7 @@ class _IntroViewState extends State<IntroView> {
   void dispose() {
     newPasswordController.dispose();
     confirmPasswordController.dispose();
+    confirmPasswordFocusNode.dispose();
     super.dispose();
   }
 
@@ -360,10 +364,7 @@ class _IntroViewState extends State<IntroView> {
                   bool isConfirmPasswordVisible = false;
                   const EdgeInsets itemPadding =
                       EdgeInsets.symmetric(vertical: 8);
-
-                  final GlobalKey<FormState> formKey = GlobalKey<FormState>();
                   bool isLoading = false;
-                  final FocusNode confirmPasswordFocusNode = FocusNode();
 
                   CustomBottomSheet.show(
                     context,

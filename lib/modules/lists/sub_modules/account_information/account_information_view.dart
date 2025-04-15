@@ -91,6 +91,8 @@ class _AccountInformationViewState extends State<AccountInformationView> {
 
   final FocusNode emailFocusNode = FocusNode();
 
+  final FocusNode confirmFocusNode = FocusNode();
+
   late final SalonRepository salonRepository = SalonRepository(
     apiBaseHelper: apiHelper,
     userId: widget.user.id,
@@ -111,6 +113,9 @@ class _AccountInformationViewState extends State<AccountInformationView> {
     commercialRegisterNameController.dispose();
     newPasswordController.dispose();
     confirmPasswordController.dispose();
+    phoneFocusNode.dispose();
+    emailFocusNode.dispose();
+    confirmFocusNode.dispose();
     super.dispose();
   }
 
@@ -1102,7 +1107,7 @@ class _AccountInformationViewState extends State<AccountInformationView> {
                                 bool isNewPasswordVisible = false;
                                 bool isConfirmPasswordVisible = false;
 
-                                final FocusNode confirmFocusNode = FocusNode();
+                                
 
                                 CustomBottomSheet.show(
                                   context,

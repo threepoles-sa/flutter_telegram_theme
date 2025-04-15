@@ -73,6 +73,7 @@ class _ServiceEditingViewState extends State<ServiceEditingView> {
   void dispose() {
     arNameController.dispose();
     priceController.dispose();
+    priceFocusNode.dispose();
     super.dispose();
   }
 
