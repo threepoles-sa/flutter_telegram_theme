@@ -1,5 +1,5 @@
 import 'package:auto_route/auto_route.dart';
-import 'package:dartz/dartz.dart';
+import 'package:dartz/dartz.dart' as dartz;
 import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:flag/flag_widget.dart';
 import 'package:flutter/cupertino.dart';
@@ -50,30 +50,13 @@ import 'package:sharik_app_core/helper/custom_snack_bar.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 
 @RoutePage()
-class NewReservationView extends StatelessWidget {
+class NewReservationView extends StatefulWidget {
   final String? reservationId;
   final Reservation? initReservation;
   final bool isEdit;
 
   /// On reservation created or updated.
   final void Function(Reservation)? onReservationCreated;
-  late final TextEditingController dateFieldController = TextEditingController(
-    text: (initReservation?.startTime ?? DateTime.now()).formatDate(),
-  );
-  late final TextEditingController clientNameController = TextEditingController(
-    text: initReservation?.client?.name,
-  );
-  late final TextEditingController clientPhoneController =
-      TextEditingController(
-    // Without the country code '966'
-    text: initReservation?.client?.phoneNumber?.substring(4),
-  );
-
-  final FocusNode clientPhoneFocusNode = FocusNode();
-  final AppServices appServices = GetIt.I.get<AppServices>();
-  final ApiBaseHelper apiBaseHelper = GetIt.I.get<ApiBaseHelper>();
-  late final User user = appServices.user ?? kNullUser;
-  late final bool isDemoMode = appServices.salon?.status.isDemo ?? false;
 
   NewReservationView({
     super.key,
@@ -81,6 +64,44 @@ class NewReservationView extends StatelessWidget {
     this.initReservation,
     this.onReservationCreated,
   }) : isEdit = initReservation != null || reservationId != null;
+
+  @override
+  State<NewReservationView> createState() => _NewReservationViewState();
+}
+
+class _NewReservationViewState extends State<NewReservationView> {
+  late final TextEditingController dateFieldController = TextEditingController(
+    text: (widget.initReservation?.startTime ?? DateTime.now()).formatDate(),
+  );
+
+  late final TextEditingController clientNameController = TextEditingController(
+    text: widget.initReservation?.client?.name,
+  );
+
+  late final TextEditingController clientPhoneController =
+      TextEditingController(
+    // Without the country code '966'
+    text: widget.initReservation?.client?.phoneNumber?.substring(4),
+  );
+
+  final FocusNode clientPhoneFocusNode = FocusNode();
+
+  final AppServices appServices = GetIt.I.get<AppServices>();
+
+  final ApiBaseHelper apiBaseHelper = GetIt.I.get<ApiBaseHelper>();
+
+  late final User user = appServices.user ?? kNullUser;
+
+  late final bool isDemoMode = appServices.salon?.status.isDemo ?? false;
+
+  @override
+  void dispose() {
+    dateFieldController.dispose();
+    clientNameController.dispose();
+    clientPhoneController.dispose();
+    clientPhoneFocusNode.dispose();
+    super.dispose();
+  } 
 
   Future<void> handleReservationCreated({
     required BuildContext context,
@@ -93,7 +114,7 @@ class NewReservationView extends StatelessWidget {
           (bool value) => context.showSuccessSnackBar(
             message: reservation.status.isCompleted
                 ? LocaleKeys.reservation_confirmed.tr()
-                : isEdit
+                : widget.isEdit
                     ? LocaleKeys.reservation_updated.tr()
                     : LocaleKeys.reservation_created_successfully.tr(),
           ),
@@ -519,7 +540,7 @@ class NewReservationView extends StatelessWidget {
         (value) {
           final double totalPaid = cash + credit;
           isSubmitReady
-              ? isEdit
+              ? widget.isEdit
                   ? context
                       .read<NewReservationCubit>()
                       .updateReservation(
@@ -534,7 +555,7 @@ class NewReservationView extends StatelessWidget {
                       )
                       .then(
                       (
-                        Either<String, Reservation> value,
+                        dartz.Either<String, Reservation> value,
                       ) {
                         value.fold(
                           (String message) => context.showErrorSnackBar(
@@ -547,7 +568,7 @@ class NewReservationView extends StatelessWidget {
                             context: context,
                             reservation: reservation,
                             appRouter: appRouter,
-                            onReservationCreated: onReservationCreated,
+                            onReservationCreated: widget.onReservationCreated,
                           ),
                         );
                       },
@@ -565,7 +586,7 @@ class NewReservationView extends StatelessWidget {
                         ),
                       )
                       .then((
-                      Either<String, Reservation> value,
+                      dartz.Either<String, Reservation> value,
                     ) {
                       value.fold(
                         (String message) => context.showErrorSnackBar(
@@ -575,7 +596,7 @@ class NewReservationView extends StatelessWidget {
                           context: context,
                           reservation: reservation,
                           appRouter: appRouter,
-                          onReservationCreated: onReservationCreated,
+                          onReservationCreated: widget.onReservationCreated,
                         ),
                       );
                     })
@@ -583,13 +604,13 @@ class NewReservationView extends StatelessWidget {
         },
       );
     } else {
-      isEdit
+      widget.isEdit
           ? context
               .read<NewReservationCubit>()
               .updateReservation(newReservation)
               .then(
                 (
-                  Either<String, Reservation> value,
+                  dartz.Either<String, Reservation> value,
                 ) =>
                     value.fold(
                   (String message) => context.showErrorSnackBar(
@@ -599,7 +620,7 @@ class NewReservationView extends StatelessWidget {
                     context: context,
                     reservation: reservation,
                     appRouter: appRouter,
-                    onReservationCreated: onReservationCreated,
+                    onReservationCreated: widget.onReservationCreated,
                   ),
                 ),
               )
@@ -608,7 +629,7 @@ class NewReservationView extends StatelessWidget {
               .createReservation(newReservation)
               .then(
                 (
-                  Either<String, Reservation> value,
+                  dartz.Either<String, Reservation> value,
                 ) =>
                     value.fold(
                   (String message) => context.showErrorSnackBar(
@@ -618,7 +639,7 @@ class NewReservationView extends StatelessWidget {
                     context: context,
                     reservation: reservation,
                     appRouter: appRouter,
-                    onReservationCreated: onReservationCreated,
+                    onReservationCreated: widget.onReservationCreated,
                   ),
                 ),
               );
@@ -638,7 +659,7 @@ class NewReservationView extends StatelessWidget {
       child: Scaffold(
         appBar: AppBar(
           title: Text(
-            isEdit
+            widget.isEdit
                 ? LocaleKeys.editing_reservation.tr()
                 : LocaleKeys.adding_reservation.tr(),
           ),
@@ -662,10 +683,10 @@ class NewReservationView extends StatelessWidget {
                 userId: appServices.user?.id,
                 apiBaseHelper: apiBaseHelper,
               ),
-              reservationId: reservationId,
+              reservationId: widget.reservationId,
               isDemoMode: isDemoMode,
-              reservation: initReservation,
-              client: initReservation?.client,
+              reservation: widget.initReservation,
+              client: widget.initReservation?.client,
               availableServices: isDemoMode ? DummyData.services : <Service>[],
               availableServicesPackages:
                   isDemoMode ? DummyData.servicesPackages : <ServicesPackage>[],
@@ -677,7 +698,7 @@ class NewReservationView extends StatelessWidget {
                   currentSpecialistId: user.role.isSpecialist ? user.id : null,
                 )
                 .then(
-                  (Either<String, Reservation?> value) => value.fold(
+                  (dartz.Either<String, Reservation?> value) => value.fold(
                       (String l) => CustomSnackBar.error(context, message: l),
                       (Reservation? r) {
                     if (r != null) {
@@ -1667,7 +1688,7 @@ class NewReservationView extends StatelessWidget {
                               IndicatorButton(
                             text: LocaleKeys.confirm.tr(),
                             isLoading: state.requestStatus.isLoading,
-                            onLoadingText: isEdit
+                            onLoadingText: widget.isEdit
                                 ? LocaleKeys.saving_changes.tr()
                                 : LocaleKeys.confirming.tr(),
                             onPressed: () async {
