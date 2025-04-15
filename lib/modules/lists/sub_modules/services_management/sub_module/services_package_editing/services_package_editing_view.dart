@@ -2,7 +2,7 @@ import 'dart:io';
 
 import 'package:auto_route/auto_route.dart';
 import 'package:cached_network_image/cached_network_image.dart';
-import 'package:dartz/dartz.dart';
+import 'package:dartz/dartz.dart' as dartz;
 import 'package:dashed_line/dashed_line.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:file_picker/file_picker.dart';
@@ -38,7 +38,7 @@ import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:three_poles_core_app/helper/device_helper.dart';
 
 @RoutePage()
-class ServicesPackageEditingView extends StatelessWidget {
+class ServicesPackageEditingView extends StatefulWidget {
   final ServicesPackage? servicesPackage;
   final List<Service> availableServices;
 
@@ -55,6 +55,63 @@ class ServicesPackageEditingView extends StatelessWidget {
     this.onPackageCreated,
     this.onPackageUpdated,
   }) : oldServices = servicesPackage?.services.ids;
+
+  @override
+  State<ServicesPackageEditingView> createState() =>
+      _ServicesPackageEditingViewState();
+}
+
+class _ServicesPackageEditingViewState
+    extends State<ServicesPackageEditingView> {
+  late final AppServices appServices;
+  late final User user;
+  late final Salon salon;
+  bool isNewServicesPackage = false;
+
+  PlatformFile? serviceImage;
+  late final TextEditingController priceController;
+  late final TextEditingController nameController;
+  // final TextEditingController enNameController = TextEditingController(
+  //   text: servicesPackage?.nameEn,
+  // );
+
+  final GlobalKey<FormState> formKey = GlobalKey<FormState>();
+  final FocusNode enNameFocusNode = FocusNode();
+  final FocusNode priceFocusNode = FocusNode();
+
+  bool isFunctionActionAccessible() => appServices.isFunctionAccessible(
+        action: FunctionAction.other,
+        showSheet: true,
+        context: context,
+      );
+  void showSuccessfulSnackBar() => CustomSnackBar.successful(
+        context,
+        message: isNewServicesPackage
+            ? LocaleKeys.services_package_created_successfully.tr()
+            : LocaleKeys.the_services_updated_successfully.tr(),
+      );
+
+  @override
+  void initState() {
+    super.initState();
+    appServices = GetIt.I<AppServices>();
+    user = appServices.user!;
+    salon = appServices.salon!;
+    isNewServicesPackage = widget.servicesPackage == null;
+    priceController = TextEditingController(
+      text: widget.servicesPackage?.price.toString(),
+    );
+    nameController = TextEditingController(
+      text: widget.servicesPackage?.name,
+    );
+  }
+
+  @override
+  void dispose() {
+    priceController.dispose();
+    nameController.dispose();
+    super.dispose();
+  }
 
   Future<void> openServicesPicker({
     required BuildContext context,
@@ -91,7 +148,7 @@ class ServicesPackageEditingView extends StatelessWidget {
               bottom: 120,
             ),
             shrinkWrap: true,
-            children: availableServices
+            children: widget.availableServices
                 .map(
                   (Service service) => Padding(
                     padding: const EdgeInsets.symmetric(
@@ -160,43 +217,12 @@ class ServicesPackageEditingView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final AppServices appServices = GetIt.I<AppServices>();
-    final User user = appServices.user!;
-    final Salon salon = appServices.salon!;
-    bool isNewServicesPackage = servicesPackage == null;
-
     final TextTheme textTheme = context.textTheme;
-    PlatformFile? serviceImage;
-    final TextEditingController priceController = TextEditingController(
-      text: servicesPackage?.price.toString(),
-    );
-    final TextEditingController nameController = TextEditingController(
-      text: servicesPackage?.name,
-    );
-    // final TextEditingController enNameController = TextEditingController(
-    //   text: servicesPackage?.nameEn,
-    // );
 
     final TextStyle? tableBodyTextStyle = textTheme.titleMedium?.copyWith(
       color: kDarkWhiteColor500,
       fontWeight: FontWeight.w400,
     );
-    final GlobalKey<FormState> formKey = GlobalKey<FormState>();
-    final FocusNode enNameFocusNode = FocusNode();
-    final FocusNode priceFocusNode = FocusNode();
-
-    bool isFunctionActionAccessible() => appServices.isFunctionAccessible(
-          action: FunctionAction.other,
-          showSheet: true,
-          context: context,
-        );
-    void showSuccessfulSnackBar() => CustomSnackBar.successful(
-          context,
-          message: isNewServicesPackage
-              ? LocaleKeys.services_package_created_successfully.tr()
-              : LocaleKeys.the_services_updated_successfully.tr(),
-        );
-
     return Container(
       decoration: kLinearGradientDecoration,
       child: Scaffold(
@@ -216,10 +242,10 @@ class ServicesPackageEditingView extends StatelessWidget {
                 salonId: salon.id,
                 apiBaseHelper: GetIt.I<ApiBaseHelper>(),
               ),
-              name: servicesPackage?.name,
-              services: servicesPackage?.services,
-              price: servicesPackage?.price,
-              isActive: servicesPackage?.isActive ?? true,
+              name: widget.servicesPackage?.name,
+              services: widget.servicesPackage?.services,
+              price: widget.servicesPackage?.price,
+              isActive: widget.servicesPackage?.isActive ?? true,
             ),
             child: Stack(
               children: <Widget>[
@@ -245,7 +271,8 @@ class ServicesPackageEditingView extends StatelessWidget {
                             ) =>
                                 GestureDetector(
                               onTap: () async => DeviceHelper.pickImage().then(
-                                (Either<String, FilePickerResult?> value) =>
+                                (dartz.Either<String, FilePickerResult?>
+                                        value) =>
                                     value.fold(
                                   (String l) => CustomSnackBar.error(
                                     context,
@@ -275,10 +302,13 @@ class ServicesPackageEditingView extends StatelessWidget {
                                     radius: 40,
                                     backgroundColor: kWhiteColor200,
                                     backgroundImage: serviceImage == null
-                                        ? servicesPackage?.imgUrl?.isNotBlank ??
+                                        ? widget.servicesPackage?.imgUrl
+                                                    ?.isNotBlank ??
                                                 false
                                             ? CachedNetworkImageProvider(
-                                                servicesPackage?.imgUrl ?? '',
+                                                widget.servicesPackage
+                                                        ?.imgUrl ??
+                                                    '',
                                               )
                                             : null
                                         : kIsWeb
@@ -288,7 +318,8 @@ class ServicesPackageEditingView extends StatelessWidget {
                                             : Image.file(
                                                 File(serviceImage!.path!),
                                               ).image,
-                                    child: (servicesPackage?.imgUrl.isBlank ??
+                                    child: (widget.servicesPackage?.imgUrl
+                                                    .isBlank ??
                                                 true) &&
                                             serviceImage == null
                                         ? const Icon(
@@ -753,7 +784,8 @@ class ServicesPackageEditingView extends StatelessWidget {
                                 .read<ServicesPackageEditingCubit>()
                                 .createNewPackage()
                                 .then(
-                                  (Either<String, ServicesPackage> value) =>
+                                  (dartz.Either<String, ServicesPackage>
+                                          value) =>
                                       value.fold(
                                     (String l) {
                                       CustomSnackBar.error(
@@ -764,7 +796,7 @@ class ServicesPackageEditingView extends StatelessWidget {
                                     (ServicesPackage r) {
                                       showSuccessfulSnackBar();
                                       isNewServicesPackage = false;
-                                      onPackageCreated?.call(r);
+                                      widget.onPackageCreated?.call(r);
                                     },
                                   ),
                                 );
@@ -774,13 +806,14 @@ class ServicesPackageEditingView extends StatelessWidget {
                                 .updatePackage(
                                   newServicesIds:
                                       state.services?.ids.getDifference(
-                                    oldServices ?? <String>[],
+                                    widget.oldServices ?? <String>[],
                                   ),
                                   removedServicesIds:
-                                      oldServices?.getDifference(
+                                      widget.oldServices?.getDifference(
                                     state.services?.ids ?? <String>[],
                                   ),
-                                  servicesPackage: servicesPackage!.copyWith(
+                                  servicesPackage:
+                                      widget.servicesPackage!.copyWith(
                                     name: state.name,
                                     price: state.price,
                                     services: state.services,
@@ -788,7 +821,8 @@ class ServicesPackageEditingView extends StatelessWidget {
                                   ),
                                 )
                                 .then(
-                                  (Either<String, ServicesPackage> value) =>
+                                  (dartz.Either<String, ServicesPackage>
+                                          value) =>
                                       value.fold(
                                     (String l) {
                                       CustomSnackBar.error(
@@ -798,7 +832,7 @@ class ServicesPackageEditingView extends StatelessWidget {
                                     },
                                     (ServicesPackage r) {
                                       showSuccessfulSnackBar();
-                                      onPackageUpdated?.call(r);
+                                      widget.onPackageUpdated?.call(r);
                                     },
                                   ),
                                 );
