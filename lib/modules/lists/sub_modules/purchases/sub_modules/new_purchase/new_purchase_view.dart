@@ -2,7 +2,7 @@ import 'package:another_stepper/another_stepper.dart';
 import 'package:auto_route/auto_route.dart';
 import 'package:auto_size_text/auto_size_text.dart';
 import 'package:autocomplete_textfield/autocomplete_textfield.dart';
-import 'package:dartz/dartz.dart';
+import 'package:dartz/dartz.dart' as dartz;
 import 'package:dotted_border/dotted_border.dart';
 import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:flag/flag_widget.dart';
@@ -47,16 +47,27 @@ part 'widgets/products.dart';
 part 'widgets/payments.dart';
 
 @RoutePage()
-class NewPurchaseView extends StatelessWidget {
+class NewPurchaseView extends StatefulWidget {
   final Function(Purchase)? onPurchaseAdded;
 
+
+  const NewPurchaseView({super.key, this.onPurchaseAdded});
+
+  @override
+  State<NewPurchaseView> createState() => _NewPurchaseViewState();
+}
+
+class _NewPurchaseViewState extends State<NewPurchaseView> {
   // Dependencies
   final ApiBaseHelper apiBaseHelper = GetIt.I<ApiBaseHelper>();
+
   final AppServices appServices = GetIt.I<AppServices>();
 
   // App Data
   late final Salon salon = appServices.salon!;
+
   late final User currentUser = appServices.user!;
+
   late final User salonOwner = User(
     name: salon.name,
     imgUrl: salon.imagePath,
@@ -64,20 +75,29 @@ class NewPurchaseView extends StatelessWidget {
 
   // Controllers
   final PageController pageController = PageController(initialPage: 0);
+
   final TextEditingController supplierNameController = TextEditingController();
+
   final TextEditingController supplierPhoneController = TextEditingController();
+
   final TextEditingController invoiceNumberController = TextEditingController();
+
   final TextEditingController cashController = TextEditingController();
+
   final TextEditingController creditController = TextEditingController();
 
   // Focus Nodes
   final FocusNode supplierNameFocusNode = FocusNode();
+
   final FocusNode supplierPhoneFocusNode = FocusNode();
+
   final FocusNode invoiceNumberFocusNode = FocusNode();
+
   final FocusNode creditNode = FocusNode();
 
   // Form Keys
   final GlobalKey<FormState> invoiceFrom = GlobalKey<FormState>();
+
   final GlobalKey<FormState> costForm = GlobalKey<FormState>();
 
   // AutoComplete
@@ -86,13 +106,12 @@ class NewPurchaseView extends StatelessWidget {
 
   // UI Configurations
   final EdgeInsets pagePadding = const EdgeInsets.symmetric(horizontal: 0.0);
+
   final EdgeInsets rowPadding =
       const EdgeInsets.symmetric(vertical: 8.0, horizontal: 16.0);
 
   // Data
   final List<String> allPurchaseCategories = AppStrings.purchaseCategories;
-
-  NewPurchaseView({super.key, this.onPurchaseAdded});
 
   Widget getStepIndicator(bool isActive) => Container(
         decoration: BoxDecoration(
@@ -105,11 +124,22 @@ class NewPurchaseView extends StatelessWidget {
           size: 14,
         ),
       );
+
   void animatedJumpToPage(int page) => pageController.animateToPage(
         page,
         duration: kThemeAnimationDuration,
         curve: Curves.easeInOut,
       );
+
+  @override
+  void dispose() {
+    supplierNameController.dispose();
+    supplierPhoneController.dispose();
+    invoiceNumberController.dispose();
+    cashController.dispose();
+    creditController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -264,7 +294,7 @@ class NewPurchaseView extends StatelessWidget {
                           creditController: creditController,
                           creditNode: creditNode,
                           costForm: costForm,
-                          onPurchaseAdded: onPurchaseAdded),
+                          onPurchaseAdded: widget.onPurchaseAdded),
                     ],
                   ),
                 ),
