@@ -1,5 +1,5 @@
 import 'package:auto_route/annotations.dart';
-import 'package:dartz/dartz.dart';
+import 'package:dartz/dartz.dart' as dartz;
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -25,7 +25,7 @@ import 'package:shimmer/shimmer.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 
 @RoutePage()
-class NewIncentiveView extends StatelessWidget {
+class NewIncentiveView extends StatefulWidget {
   final String specialistId;
   final Function(Incentive)? onIncentiveAdded;
 
@@ -36,41 +36,58 @@ class NewIncentiveView extends StatelessWidget {
   });
 
   @override
+  State<NewIncentiveView> createState() => _NewIncentiveViewState();
+}
+
+class _NewIncentiveViewState extends State<NewIncentiveView> {
+  final AppServices appServices = GetIt.I<AppServices>();
+  final TextEditingController typeController =
+      TextEditingController(text: LocaleKeys.incentive.tr());
+  final GlobalKey<FormState> formKey = GlobalKey<FormState>();
+  final TextEditingController valueController = TextEditingController();
+  final TextEditingController dateController = TextEditingController();
+  final TextEditingController descriptionController = TextEditingController();
+  final SizedBox verticalSpace = const SizedBox(height: 12);
+  final FocusNode valueFocusNode = FocusNode();
+  final FocusNode descriptionFocusNode = FocusNode();
+
+  @override
+  void dispose() {
+    super.dispose();
+    typeController.dispose();
+    valueController.dispose();
+    dateController.dispose();
+    descriptionController.dispose();
+    valueFocusNode.dispose();
+    descriptionFocusNode.dispose();
+  }
+
+  Future<void> onExchangeDateTap({
+    required BuildContext context,
+    DateTime? exchangeDate,
+  }) async {
+    final DateTime? date = await DateTimeHelper.datePicker(
+      context: context,
+      title: LocaleKeys.select_exchange_date.tr(),
+      initialDate: exchangeDate,
+    );
+    if (date != null) {
+      if (context.mounted) {
+        context.read<NewIncentiveCubit>().setExchangeDate(date);
+      }
+      dateController.text = date.formatDate();
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
     final TextTheme textTheme = context.textTheme;
-    final AppServices appServices = GetIt.I<AppServices>();
-    final TextEditingController typeController =
-        TextEditingController(text: LocaleKeys.incentive.tr());
-    final GlobalKey<FormState> formKey = GlobalKey<FormState>();
-    final TextEditingController valueController = TextEditingController();
-    final TextEditingController dateController = TextEditingController();
-    final TextEditingController descriptionController = TextEditingController();
-    const SizedBox verticalSpace = SizedBox(height: 12);
-    final FocusNode valueFocusNode = FocusNode();
-    final FocusNode descriptionFocusNode = FocusNode();
     final TextStyle? textFiledLabelStyle =
         context.textTheme.labelLarge?.copyWith(
       color: kDarkWhiteColor400,
       fontWeight: FontWeight.w400,
       fontSize: 16,
     );
-
-    Future<void> onExchangeDateTap({
-      required BuildContext context,
-      DateTime? exchangeDate,
-    }) async {
-      final DateTime? date = await DateTimeHelper.datePicker(
-        context: context,
-        title: LocaleKeys.select_exchange_date.tr(),
-        initialDate: exchangeDate,
-      );
-      if (date != null) {
-        if (context.mounted) {
-          context.read<NewIncentiveCubit>().setExchangeDate(date);
-        }
-        dateController.text = date.formatDate();
-      }
-    }
 
     return Container(
       decoration: kLinearGradientDecoration,
@@ -86,11 +103,11 @@ class NewIncentiveView extends StatelessWidget {
                 salonId: appServices.salon!.id,
                 apiBaseHelper: GetIt.I<ApiBaseHelper>(),
               ),
-              specialistId: specialistId,
+              specialistId: widget.specialistId,
             );
 
-            cubit.onInit(initialSpecialistId: specialistId).then(
-                  (Either<String, void> value) => value.fold(
+            cubit.onInit(initialSpecialistId: widget.specialistId).then(
+                  (dartz.Either<String, void> value) => value.fold(
                     (String l) => CustomSnackBar.error(context, message: l),
                     (r) => null,
                   ),
@@ -481,13 +498,13 @@ class NewIncentiveView extends StatelessWidget {
                       }
 
                       context.read<NewIncentiveCubit>().saveIncentive().then(
-                            (Either<String, List<Incentive>> value) =>
+                            (dartz.Either<String, List<Incentive>> value) =>
                                 value.fold(
                               (String l) =>
                                   context.showErrorSnackBar(message: l),
                               (List<Incentive> incentives) async {
                                 await context.appRouter.maybePop();
-                                onIncentiveAdded?.call(incentives.first);
+                                widget.onIncentiveAdded?.call(incentives.first);
                                 if (context.mounted) {
                                   context.showSuccessSnackBar(
                                     message: state.isIncentive
