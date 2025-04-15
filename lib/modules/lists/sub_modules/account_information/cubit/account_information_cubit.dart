@@ -130,10 +130,13 @@ class AccountInformationCubit extends Cubit<AccountInformationState> {
   /// Load commercial register
   ///
   /// param: commercialRegister
-  void commercialRegisterChanged(commercialRegister) => emit(
+  void commercialRegisterChanged(
+          commercialRegister, bool isPickedRegisterPhoto) =>
+      emit(
         state.copyWith(
           clearCommercialRegister: commercialRegister == null,
           commercialRegister: commercialRegister,
+          isPickedRegisterPhoto: isPickedRegisterPhoto,
           requestStatus: RequestStatus.ready,
         ),
       );
@@ -156,20 +159,33 @@ class AccountInformationCubit extends Cubit<AccountInformationState> {
     String? salonName,
     String? phoneNumber,
     PlaceGeometry? placeGeometry,
-    PlatformFile? salonLogo,
-    PlatformFile? commercialRegister,
   }) async {
     emit(state.copyWith(requestStatus: RequestStatus.loading));
 
+    MultipartFile? salonLogo;
+    MultipartFile? commercialRegister;
+
     try {
+      // Creating multipart file for salon logo and commercial register
+      await Future.wait(<Future<MultipartFile>>[
+        if (state.image != null)
+          state.image!.createMultipartFile().then(
+                (MultipartFile value) => salonLogo = value,
+              ),
+        if (state.commercialRegister != null)
+          state.commercialRegister!.createMultipartFile().then(
+                (MultipartFile value) => commercialRegister = value,
+              ),
+      ]);
+
       return await _salonRepository
           .updateSalon(
             salonId: _salonId,
             name: salonName,
             phoneNumber: phoneNumber,
             placeGeometry: placeGeometry,
-            salonLogo: await salonLogo?.createMultipartFile(),
-            commercialRegister: await commercialRegister?.createMultipartFile(),
+            salonLogo: salonLogo,
+            commercialRegister: commercialRegister,
           )
           .then(
             (Either<ApiException, Salon> value) => value.fold(
@@ -191,9 +207,10 @@ class AccountInformationCubit extends Cubit<AccountInformationState> {
               },
             ),
           );
-    } catch (e) {
+    } catch (e, s) {
+      logger.e('Error while updating salon', error: e, stackTrace: s);
       emit(state.copyWith(requestStatus: RequestStatus.failure));
-      return Left<String, Salon>(e.toString());
+      return Left<String, Salon>(LocaleKeys.error_happend.tr());
     }
   }
 
@@ -203,9 +220,15 @@ class AccountInformationCubit extends Cubit<AccountInformationState> {
     String? name,
     String? email,
     String? password,
-    PlatformFile? image,
   }) async {
     emit(state.copyWith(requestStatus: RequestStatus.loading));
+
+    MultipartFile? userImage;
+
+    // Creating multipart file for user image
+    if (state.image != null) {
+      userImage = await state.image!.createMultipartFile();
+    }
 
     try {
       return await _userRepository
@@ -215,7 +238,7 @@ class AccountInformationCubit extends Cubit<AccountInformationState> {
             phoneNumber: phoneNumber,
             email: email,
             password: password,
-            userImage: await image?.createMultipartFile(),
+            userImage: userImage,
           )
           .then(
             (Either<ApiException, User> value) => value.fold(

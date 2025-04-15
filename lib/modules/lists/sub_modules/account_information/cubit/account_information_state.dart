@@ -3,13 +3,17 @@ part of 'account_information_cubit.dart';
 class AccountInformationState extends Equatable {
   final User user;
   final Salon? salon;
-  final dynamic image;
-  final dynamic commercialRegister;
+  final PlatformFile? image;
+  final PlatformFile? commercialRegister;
+  /// Is the picked commercial register image or pdf
+  final bool isPickedRegisterPhoto;
   final RequestStatus requestStatus;
 
   final Placemark? placemark;
   final PlaceGeometry? placeGeometry;
   final bool isPasswordObscure;
+
+  
 
   /// Current focus node.
   /// Is the identifier of the currently focused node.
@@ -21,6 +25,7 @@ class AccountInformationState extends Equatable {
     this.requestStatus = RequestStatus.initial,
     this.image,
     this.commercialRegister,
+    this.isPickedRegisterPhoto = false,
     this.placemark,
     this.placeGeometry,
     this.isPasswordObscure = true,
@@ -31,8 +36,9 @@ class AccountInformationState extends Equatable {
     User? user,
     Salon? salon,
     RequestStatus? requestStatus,
-    image,
-    commercialRegister,
+    PlatformFile? image,
+   PlatformFile? commercialRegister,
+    bool? isPickedRegisterPhoto,
     Placemark? placemark,
     PlaceGeometry? placeGeometry,
     bool? isPasswordObscure,
@@ -49,6 +55,7 @@ class AccountInformationState extends Equatable {
         commercialRegister: clearCommercialRegister
             ? null
             : commercialRegister ?? this.commercialRegister,
+        isPickedRegisterPhoto: isPickedRegisterPhoto ?? this.isPickedRegisterPhoto,
         placemark: placemark ?? this.placemark,
         placeGeometry: placeGeometry ?? this.placeGeometry,
         isPasswordObscure: isPasswordObscure ?? this.isPasswordObscure,
@@ -64,6 +71,7 @@ class AccountInformationState extends Equatable {
         image,
         requestStatus,
         commercialRegister,
+        isPickedRegisterPhoto,
         placemark,
         placeGeometry,
         isPasswordObscure,
