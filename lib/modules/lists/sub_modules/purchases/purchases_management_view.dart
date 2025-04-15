@@ -1,5 +1,5 @@
 import 'package:auto_route/auto_route.dart';
-import 'package:dartz/dartz.dart';
+import 'package:dartz/dartz.dart' as dartz;
 import 'package:easy_localization/easy_localization.dart';
 import 'package:easy_refresh/easy_refresh.dart';
 import 'package:flutter/material.dart';
@@ -36,8 +36,22 @@ import 'package:syncfusion_flutter_datepicker/datepicker.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 
 @RoutePage()
-class PurchasesManagementView extends StatelessWidget {
+class PurchasesManagementView extends StatefulWidget {
   const PurchasesManagementView({super.key});
+
+  @override
+  State<PurchasesManagementView> createState() =>
+      _PurchasesManagementViewState();
+}
+
+class _PurchasesManagementViewState extends State<PurchasesManagementView> {
+  final TextEditingController selectedYear = TextEditingController();
+
+  @override
+  void dispose() {
+    selectedYear.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -421,12 +435,10 @@ class PurchasesManagementView extends StatelessWidget {
                                     state.filterData.isDateFilterFixed;
                                 bool isAllMonthsSelected =
                                     state.filterData.isAllMonthsSelected;
-                                final TextEditingController selectedYear =
-                                    TextEditingController(
-                                  text: (dateRange.startDate ?? DateTime.now())
-                                      .year
-                                      .toString(),
-                                );
+                                selectedYear.text =
+                                    (dateRange.startDate ?? DateTime.now())
+                                        .year
+                                        .toString();
                                 final PageController pageController =
                                     PageController(
                                   initialPage: isDateFilterFixed ? 1 : 0,
@@ -1430,7 +1442,7 @@ class PurchasesManagementView extends StatelessWidget {
                           .read<PurchasesManagementCubit>()
                           .updatePurchases(filterData: localFilterData)
                           .then(
-                            (Either<String, void> value) => value.fold(
+                            (dartz.Either<String, void> value) => value.fold(
                               (String message) {
                                 context.showErrorSnackBar(
                                   message: message,
