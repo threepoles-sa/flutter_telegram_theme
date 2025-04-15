@@ -1,5 +1,5 @@
 import 'package:auto_route/auto_route.dart';
-import 'package:dartz/dartz.dart';
+import 'package:dartz/dartz.dart' as dartz;
 import 'package:easy_localization/easy_localization.dart';
 import 'package:easy_refresh/easy_refresh.dart';
 import 'package:flutter/material.dart';
@@ -33,7 +33,7 @@ import 'package:syncfusion_flutter_datepicker/datepicker.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 
 @RoutePage()
-class FinancialHistoryView extends StatelessWidget {
+class FinancialHistoryView extends StatefulWidget {
   final String specialistId;
   QueryList<Contract>? initQueryContracts;
   QueryList<Incentive>? initQueryIncentives;
@@ -48,17 +48,83 @@ class FinancialHistoryView extends StatelessWidget {
   });
 
   @override
+  State<FinancialHistoryView> createState() => _FinancialHistoryViewState();
+}
+
+class _FinancialHistoryViewState extends State<FinancialHistoryView> {
+  late final AppServices appServices;
+  late final User currentUser;
+  final PageController pageController = PageController();
+  PickerDateRange? localDateRange;
+  final EasyRefreshController easyRefreshController = EasyRefreshController();
+  final EasyRefreshController incentivesRefreshController =
+      EasyRefreshController();
+  final ScrollController scrollController = ScrollController();
+
+  final DateRangePickerController dateRangeController =
+      DateRangePickerController();
+  final TextEditingController selectedYear = TextEditingController();
+
+  @override
+  void initState() {
+    super.initState();
+    appServices = GetIt.I<AppServices>();
+    currentUser = appServices.user!;
+  }
+
+  @override
+  void dispose() {
+    super.dispose();
+    pageController.dispose();
+    easyRefreshController.dispose();
+    incentivesRefreshController.dispose();
+    scrollController.dispose();
+    dateRangeController.dispose();
+    selectedYear.dispose();
+  }
+
+  Widget getFilterTab({
+    required String title,
+    required Function() onPressed,
+    required TextTheme textTheme,
+  }) =>
+      Expanded(
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: onPressed,
+          child: Container(
+            decoration: kContainerDecoration,
+            padding: const EdgeInsets.symmetric(vertical: 8),
+            margin: const EdgeInsets.fromLTRB(12, 12, 12, 20),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: <Widget>[
+                Text(
+                  title,
+                  style: textTheme.bodyLarge?.copyWith(
+                    color: kDarkWhiteColor500,
+                  ),
+                ),
+                const Padding(
+                  padding: EdgeInsetsDirectional.only(start: 8.0),
+                  child: Icon(
+                    Icons.expand_more_outlined,
+                    color: kDarkWhiteColor500,
+                    size: 16,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+
+  @override
   Widget build(BuildContext context) {
     final TextTheme textTheme = context.textTheme;
-    final AppServices appServices = GetIt.I<AppServices>();
-    final User currentUser = appServices.user ?? kNullUser;
-    final PageController pageController = PageController();
+
     final StackRouter appRouter = context.appRouter;
-    PickerDateRange? localDateRange;
-    final EasyRefreshController easyRefreshController = EasyRefreshController();
-    final EasyRefreshController incentivesRefreshController =
-        EasyRefreshController();
-    final ScrollController scrollController = ScrollController();
+
     final ButtonStyle? elevatedButtonStyle =
         context.appTheme.elevatedButtonTheme.style;
     final Size size = MediaQuery.of(context).size;
@@ -76,41 +142,6 @@ class FinancialHistoryView extends StatelessWidget {
       fontWeight: FontWeight.w400,
     );
 
-    Widget getFilterTab({
-      required String title,
-      required Function() onPressed,
-    }) =>
-        Expanded(
-          child: GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onTap: onPressed,
-            child: Container(
-              decoration: kContainerDecoration,
-              padding: const EdgeInsets.symmetric(vertical: 8),
-              margin: const EdgeInsets.fromLTRB(12, 12, 12, 20),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: <Widget>[
-                  Text(
-                    title,
-                    style: textTheme.bodyLarge?.copyWith(
-                      color: kDarkWhiteColor500,
-                    ),
-                  ),
-                  const Padding(
-                    padding: EdgeInsetsDirectional.only(start: 8.0),
-                    child: Icon(
-                      Icons.expand_more_outlined,
-                      color: kDarkWhiteColor500,
-                      size: 16,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        );
-
     return Container(
       decoration: kLinearGradientDecoration,
       child: Scaffold(
@@ -126,16 +157,18 @@ class FinancialHistoryView extends StatelessWidget {
               salonId: appServices.salon!.id,
               apiBaseHelper: GetIt.I<ApiBaseHelper>(),
             ),
-            specialistId,
+            widget.specialistId,
             initialContracts: QueryList<Contract>(
-              data: initQueryContracts?.data.toList() ?? const <Contract>[],
-              currentPage: initQueryContracts?.currentPage ?? 0,
-              lastPage: initQueryContracts?.lastPage ?? 0,
+              data: widget.initQueryContracts?.data.toList() ??
+                  const <Contract>[],
+              currentPage: widget.initQueryContracts?.currentPage ?? 0,
+              lastPage: widget.initQueryContracts?.lastPage ?? 0,
             ),
             initialIncentives: QueryList<Incentive>(
-              data: initQueryIncentives?.data.toList() ?? const <Incentive>[],
-              currentPage: initQueryIncentives?.currentPage ?? 0,
-              lastPage: initQueryIncentives?.lastPage ?? 0,
+              data: widget.initQueryIncentives?.data.toList() ??
+                  const <Incentive>[],
+              currentPage: widget.initQueryIncentives?.currentPage ?? 0,
+              lastPage: widget.initQueryIncentives?.lastPage ?? 0,
             ),
           ),
           child: Column(
@@ -155,6 +188,7 @@ class FinancialHistoryView extends StatelessWidget {
                     Row(
                   children: <Widget>[
                     getFilterTab(
+                      textTheme: textTheme,
                       title: state.isContractShown
                           ? LocaleKeys.contract_changes.tr()
                           : LocaleKeys.incentives_and_deductions.tr(),
@@ -234,20 +268,17 @@ class FinancialHistoryView extends StatelessWidget {
                       ),
                     ),
                     getFilterTab(
+                      textTheme: textTheme,
                       title: state.dateRange == null
                           ? LocaleKeys.date.tr()
                           : '${state.dateRange!.startDate?.formatDate()} - ${state.dateRange!.endDate?.formatDate()}',
                       onPressed: () {
                         bool isDateFilterFixed = state.isDateFilterFixed;
                         bool isAllMonthsSelected = state.isAllMonthsSelected;
-                        final DateRangePickerController dateRangeController =
-                            DateRangePickerController();
-                        final TextEditingController selectedYear =
-                            TextEditingController(
-                          text: (state.dateRange?.startDate ?? DateTime.now())
-                              .year
-                              .toString(),
-                        );
+                        selectedYear.text =
+                            (state.dateRange?.startDate ?? DateTime.now())
+                                .year
+                                .toString();
                         PickerDateRange? dateRange = state.dateRange;
                         final PageController pageController = PageController(
                           initialPage: isDateFilterFixed ? 1 : 0,
@@ -1417,14 +1448,14 @@ class FinancialHistoryView extends StatelessWidget {
                                                                                   () => isLoading = true,
                                                                                 );
                                                                                 context.read<FinancialHistoryCubit>().cancelIncentive(incentive).then((
-                                                                                  Either<String, Incentive> value,
+                                                                                  dartz.Either<String, Incentive> value,
                                                                                 ) {
                                                                                   setState(() => isLoading = false);
                                                                                   return value.fold((String l) {
                                                                                     CustomSnackBar.error(context, message: l);
                                                                                   }, (Incentive r) {
                                                                                     CustomSnackBar.successful(context, message: LocaleKeys.successfully_confirmed.tr());
-                                                                                    onIncentiveUpdated?.call(r);
+                                                                                    widget.onIncentiveUpdated?.call(r);
                                                                                     Navigator.of(sheetContext).pop();
                                                                                   });
                                                                                 });
