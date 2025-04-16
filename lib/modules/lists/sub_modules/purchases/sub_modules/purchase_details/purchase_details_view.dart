@@ -1,5 +1,6 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:dartz/dartz.dart' hide State;
 import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -9,13 +10,7 @@ import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/extensions/date_time_x.dart';
 import 'package:salon_template/data/extensions/num_x.dart';
 import 'package:salon_template/data/extensions/string_extension.dart';
-import 'package:sharik_app_core/data/models/abstracts/abstract_repository.dart';
 import 'package:salon_template/data/models/app_services.dart';
-import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
-import 'package:sharik_app_core/data/models/product.dart';
-import 'package:sharik_app_core/data/models/purchase.dart';
-import 'package:sharik_app_core/data/models/salon.dart';
-import 'package:sharik_app_core/data/models/user.dart';
 import 'package:salon_template/data/repositories/purchase_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/global.dart';
@@ -25,6 +20,11 @@ import 'package:salon_template/widgets/indicator_button.dart';
 import 'package:salon_template/widgets/info_card.dart';
 import 'package:salon_template/widgets/product_card.dart';
 import 'package:salon_template/widgets/simple_table_row.dart';
+import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
+import 'package:sharik_app_core/data/models/product.dart';
+import 'package:sharik_app_core/data/models/purchase.dart';
+import 'package:sharik_app_core/data/models/salon.dart';
+import 'package:sharik_app_core/data/models/user.dart';
 import 'package:sharik_app_core/helper/custom_snack_bar.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:url_launcher/url_launcher_string.dart';
@@ -73,7 +73,7 @@ class _PurchaseDetailsViewState extends State<PurchaseDetailsView> {
     isCredit = widget.purchase.paymentMethod.isCredit;
     isCashCredit = widget.purchase.paymentMethod.isCashAndCredit;
     purchasesRepository = PurchasesRepository(
-      apiBaseHelper: GetIt.I<abstract_repository.ApiBaseHelper>(),
+      apiBaseHelper: GetIt.I<ApiBaseHelper>(),
       userId: currentUser.id,
       salonId: appServices.salon?.id ?? '',
     );
@@ -436,17 +436,12 @@ class _PurchaseDetailsViewState extends State<PurchaseDetailsView> {
                                                     )
                                                     .then(
                                                       (
-                                                        abstract_repository
-                                                            .Either<
-                                                                abstract_repository
-                                                                .ApiException,
+                                                        Either<ApiException,
                                                                 void>
                                                             value,
                                                       ) =>
                                                           value.fold(
-                                                              (abstract_repository
-                                                                  .ApiException
-                                                                  l) {
+                                                              (ApiException l) {
                                                         setState(
                                                           () =>
                                                               isLoading = false,
