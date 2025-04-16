@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:dartz/dartz.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:salon_template/constants/endpoints.dart';
 import 'package:salon_template/data/extensions/date_time_x.dart';
