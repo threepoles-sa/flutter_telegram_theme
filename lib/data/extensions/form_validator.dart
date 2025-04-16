@@ -1,3 +1,4 @@
+import 'package:intl_phone_field/countries.dart';
 import 'package:salon_template/data/extensions/string_extension.dart';
 
 class FormValidator {
@@ -21,8 +22,12 @@ class FormValidator {
   /// Check if phone number is valid.
   ///
   /// - [message] Error message.
-  static String? phoneNumber(String? value, String message) =>
-      value.isBlank || value?.length != 9 ? message : null;
+  static String? phoneNumber(
+    String? value,
+    Country country,
+    String message,
+  ) =>
+      value.isBlank || value?.length != country.maxLength ? message : null;
 
   /// Check if password is valid.
   ///

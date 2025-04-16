@@ -1,3 +1,4 @@
+import 'package:country_picker/country_picker.dart';
 import 'package:dartz/dartz.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:equatable/equatable.dart';
@@ -14,6 +15,7 @@ import 'package:sharik_app_core/data/models/user.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
+import 'package:three_poles_core_app/helper/device_helper.dart';
 
 part 'specialist_editing_state.dart';
 
@@ -27,6 +29,8 @@ class SpecialistEditingCubit extends Cubit<SpecialistEditingState> {
     String? national,
   }) : super(
           SpecialistEditingState(
+            selectedCountry: Country.parse(
+                DeviceHelper.getCurrentLocale()?.countryCode ?? 'US'),
             specialist: specialist,
             isSupervisor: specialist?.role.isSupervisor ?? false,
             national: specialist?.nationality,
@@ -78,6 +82,10 @@ class SpecialistEditingCubit extends Cubit<SpecialistEditingState> {
           clearCurrentFocusNode: currentFocusNode == null,
         ),
       );
+
+  void setSelectedCountry(Country country) => emit(state.copyWith(
+        selectedCountry: country,
+      ));
 
   /// Load image
   ///

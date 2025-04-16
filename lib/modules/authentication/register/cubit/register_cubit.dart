@@ -1,6 +1,8 @@
 import 'dart:io';
 import 'dart:typed_data';
 
+import 'package:collection/collection.dart';
+import 'package:country_picker/country_picker.dart';
 import 'package:dartz/dartz.dart';
 import 'package:equatable/equatable.dart';
 import 'package:file_picker/file_picker.dart';
@@ -19,6 +21,7 @@ import 'package:salon_template/modules/authentication/otp/otp_view.dart';
 import 'package:salon_template/routes/app_router.dart';
 import 'package:sharik_app_core/data/models/verification_purpose.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
+import 'package:three_poles_core_app/helper/device_helper.dart';
 
 part 'register_state.dart';
 
@@ -27,7 +30,10 @@ class RegisterCubit extends Cubit<RegisterState> {
   final SalonRepository _salonRepository;
 
   RegisterCubit(this._salonRepository, this._userRepository)
-      : super(const RegisterState());
+      : super(RegisterState(
+          selectedCountry: Country.parse(
+              DeviceHelper.getCurrentLocale()?.countryCode ?? 'US'),
+        ));
 
   /// Load salon logo
   ///
@@ -85,25 +91,40 @@ class RegisterCubit extends Cubit<RegisterState> {
     }
   }
 
-  /// If the phone number is valid, the button will be enabled, otherwise it will be disabled.
-  void validatePhoneNumber(String? phoneNumber) {
-    final String? input = phoneNumber?.trim(); // Trim input
-    if (input == null || input.length < 13) {
-      emit(
+  // /// If the phone number is valid, the button will be enabled, otherwise it will be disabled.
+  // void validatePhoneNumber(String? phoneNumber) {
+  //    final intl_countries.Country? selectedCountrySettings =
+  //                         intl_countries.countries.firstWhereOrNull(
+  //                       (intl_countries.Country country) =>
+  //                           country.dialCode == state.selectedCountry.phoneCode,
+  //                     );
+  //   final String? input = phoneNumber?.trim(); // Trim input
+  //   if (input == null || input.length < 13) {
+  //     emit(
+  //       state.copyWith(
+  //         isPhoneNumberValid: false,
+  //         phoneNumber: input ?? '',
+  //       ),
+  //     );
+  //   } else {
+  //     emit(
+  //       state.copyWith(
+  //         isPhoneNumberValid: true,
+  //         phoneNumber: input,
+  //       ),
+  //     );
+  //   }
+  // }
+
+  void setPhoneNumber(String phoneNumber) => emit(state.copyWith(
+        phoneNumber: phoneNumber,
+      ));
+
+  void setSelectedCountry(Country? country) => emit(
         state.copyWith(
-          isPhoneNumberValid: false,
-          phoneNumber: input ?? '',
+          selectedCountry: country,
         ),
       );
-    } else {
-      emit(
-        state.copyWith(
-          isPhoneNumberValid: true,
-          phoneNumber: input,
-        ),
-      );
-    }
-  }
 
   /// Validate password
   void validatePassword(String? password) {

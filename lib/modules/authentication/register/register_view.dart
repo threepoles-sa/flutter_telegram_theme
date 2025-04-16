@@ -1,6 +1,8 @@
 import 'dart:io';
 
 import 'package:auto_route/auto_route.dart';
+import 'package:collection/collection.dart';
+import 'package:country_picker/country_picker.dart';
 import 'package:dartz/dartz.dart' hide State;
 import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:file_picker/file_picker.dart';
@@ -29,6 +31,9 @@ import 'package:sharik_app_core/helper/custom_snack_bar.dart';
 import 'package:syncfusion_flutter_pdfviewer/pdfviewer.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:three_poles_core_app/helper/device_helper.dart';
+import 'package:intl_phone_field/countries.dart' as intl_countries;
+import 'package:three_poles_core_app/widgets/dial_picker.dart';
+
 
 @RoutePage()
 class RegisterView extends StatefulWidget {
@@ -309,8 +314,13 @@ class _RegisterViewState extends State<RegisterView> {
                     Padding(
                       padding: const EdgeInsets.symmetric(vertical: 8.0),
                       child: BlocBuilder<RegisterCubit, RegisterState>(
-                        builder: (BuildContext context, RegisterState state) =>
-                            Directionality(
+                        builder: (BuildContext context, RegisterState state) {
+                             final intl_countries.Country? selectedCountrySettings =
+                          intl_countries.countries.firstWhereOrNull(
+                        (intl_countries.Country country) =>
+                            country.dialCode == state.selectedCountry.phoneCode,
+                      );
+                          return Directionality(
                           textDirection: TextDirection.ltr,
                           child: BorderlessTextField(
                             focusNode: _phoneFocusNode,
@@ -353,57 +363,63 @@ class _RegisterViewState extends State<RegisterView> {
                               ],
                             ),
                             prefixWidget: Padding(
-                              padding: const EdgeInsets.fromLTRB(0, 8, 8, 8),
-                              child: IntrinsicHeight(
-                                child: Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: <Widget>[
-                                    const Padding(
-                                      padding: EdgeInsets.only(left: 6.0),
-                                      child: Flag.fromString(
-                                        'SA',
-                                        height: 16,
-                                        width: 24,
-                                        fit: BoxFit.fill,
-                                      ),
-                                    ),
-                                    Padding(
-                                      padding: const EdgeInsets.symmetric(
-                                        horizontal: 8.0,
-                                      ),
-                                      child: Text(
-                                        '+966',
-                                        style: textTheme.labelLarge?.copyWith(
-                                          color: kBlackColor,
-                                        ),
-                                      ),
-                                    ),
-                                    const VerticalDivider(
-                                      width: 3,
-                                      endIndent: 0,
-                                      indent: 8,
-                                      color: kBlackColor,
-                                    ),
-                                  ],
+                          padding: const EdgeInsets.fromLTRB(0, 8, 8, 8),
+                          child: IntrinsicHeight(
+                            child: Row(
+                              spacing: 6,
+                              crossAxisAlignment: CrossAxisAlignment.center,
+                              children: <Widget>[
+                                // Dial code
+                                BlocBuilder<RegisterCubit, RegisterState>(
+                                  buildWhen: (
+                                    RegisterState previous,
+                                    RegisterState current,
+                                  ) =>
+                                      previous.selectedCountry !=
+                                      current.selectedCountry,
+                                  builder: (
+                                    BuildContext context,
+                                    RegisterState state,
+                                  ) =>
+                                      DialPicker(
+                                    selectedCountry: state.selectedCountry,
+                                    onSelectCountry: (Country country) =>
+                                        context
+                                            .read<RegisterCubit>()
+                                            .setSelectedCountry(
+                                              country,
+                                            ),
+                                  ),
                                 ),
-                              ),
+                  
+                                // Divider
+                                const VerticalDivider(
+                                  width: 3,
+                                  endIndent: 2,
+                                  indent: 2,
+                                  color: kBlackColor,
+                                ),
+                              ],
                             ),
+                          ),
+                        ),
+                        
                             suffixWidget: Center(
                               child: _phoneController.text.isNotEmpty
                                   ? GestureDetector(
                                       onTap: () {
                                         _phoneController.clear();
-                                        context
-                                            .read<RegisterCubit>()
-                                            .validatePhoneNumber('');
+                                        // context
+                                        //     .read<RegisterCubit>()
+                                        //     .validatePhoneNumber('');
                                       },
                                       child: const ClearWidget(),
                                     )
                                   : kEmptyIcon,
                             ),
-                            onChanged: (String value) => context
-                                .read<RegisterCubit>()
-                                .validatePhoneNumber('+966$value'),
+                            // onChanged: (String value) => context
+                            //     .read<RegisterCubit>()
+                            //     .validatePhoneNumber('+966$value'),
                             // validator: (String? value) {
                             //   context
                             //       .read<RegisterCubit>()
@@ -411,7 +427,8 @@ class _RegisterViewState extends State<RegisterView> {
                             //   return null;
                             // },
                           ),
-                        ),
+                        );
+                        },
                       ),
                     ),
 

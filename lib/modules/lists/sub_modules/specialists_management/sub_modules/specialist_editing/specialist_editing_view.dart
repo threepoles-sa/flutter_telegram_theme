@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:auto_route/auto_route.dart';
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:collection/collection.dart';
 import 'package:country_picker/country_picker.dart';
 import 'package:dartz/dartz.dart' hide State;
 import 'package:easy_localization/easy_localization.dart' hide TextDirection;
@@ -30,6 +31,8 @@ import 'package:salon_template/widgets/indicator_button.dart';
 import 'package:sharik_app_core/helper/custom_snack_bar.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:three_poles_core_app/helper/device_helper.dart';
+import 'package:three_poles_core_app/widgets/dial_picker.dart';
+import 'package:intl_phone_field/countries.dart' as intl_countries;
 
 @RoutePage()
 class SpecialistEditingView extends StatefulWidget {
@@ -469,112 +472,132 @@ class _SpecialistEditingViewState extends State<SpecialistEditingView> {
                             builder: (
                               BuildContext context,
                               SpecialistEditingState state,
-                            ) =>
-                                Directionality(
-                              textDirection: TextDirection.ltr,
-                              child: BorderlessTextField(
-                                focusNode: phoneFocusNode,
-                                controller: phoneController,
-                                textInputAction: TextInputAction.next,
-                                keyboardType: TextInputType.phone,
-                                maxLength: 9,
-                                autoHideSuffix: true,
-                                inputFormatters: kPhoneNumberFormatter,
-                                isFocused: state.currentFocusNode == 'phone',
-                                errorText: LocaleKeys
-                                    .you_must_enter_the_phone_number_correctly
-                                    .tr(),
-                                onFocus: () {
-                                  if (phoneFocusNode.hasPrimaryFocus) {
-                                    context
-                                        .read<SpecialistEditingCubit>()
-                                        .updateCurrentFocusNode('phone');
-                                  }
-                                },
-                                errorTextDirection:
-                                    isRtl ? TextDirection.rtl : null,
-                                labelWidget: Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: <Widget>[
-                                    // Red asterisk
-                                    const Text(
-                                      '* ',
-                                      style: TextStyle(
-                                        color: kRedColor,
-                                        fontSize: 16,
-                                      ),
-                                    ),
-                                    Text(
-                                      LocaleKeys.phone_number.tr(),
-                                      style: textTheme.bodyLarge?.copyWith(
-                                        color: kGrayColor,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                                prefixWidget: Padding(
-                                  padding:
-                                      const EdgeInsets.fromLTRB(0, 8, 8, 8),
-                                  child: IntrinsicHeight(
-                                    child: Row(
-                                      mainAxisSize: MainAxisSize.min,
-                                      children: <Widget>[
-                                        const Padding(
-                                          padding: EdgeInsets.only(left: 6.0),
-                                          child: Flag.fromString(
-                                            'SA',
-                                            height: 16,
-                                            width: 24,
-                                            fit: BoxFit.fill,
-                                          ),
-                                        ),
-                                        Padding(
-                                          padding: const EdgeInsets.symmetric(
-                                            horizontal: 8.0,
-                                          ),
-                                          child: Text(
-                                            '+966',
-                                            style:
-                                                textTheme.labelLarge?.copyWith(
-                                              color: kBlackColor,
-                                            ),
-                                          ),
-                                        ),
-                                        const VerticalDivider(
-                                          width: 3,
-                                          endIndent: 0,
-                                          indent: 8,
-                                          color: kBlackColor,
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                ),
-                                suffixWidget: Center(
-                                  child: phoneController.text.isNotEmpty
-                                      ? GestureDetector(
-                                          onTap: () {
-                                            phoneController.clear();
-                                            context
-                                                .read<SpecialistEditingCubit>()
-                                                .validatePhoneNumber('');
-                                          },
-                                          child: const ClearWidget(),
-                                        )
-                                      : kEmptyIcon,
-                                ),
-                                onChanged: (String value) => context
-                                    .read<SpecialistEditingCubit>()
-                                    .validatePhoneNumber('966$value'),
-                                validator: (String? value) =>
-                                    FormValidator.phoneNumber(
-                                  value,
-                                  LocaleKeys
+                            ) {
+                              final intl_countries.Country?
+                                  selectedCountrySettings =
+                                  intl_countries.countries.firstWhereOrNull(
+                                (intl_countries.Country country) =>
+                                    country.dialCode ==
+                                    state.selectedCountry.phoneCode,
+                              );
+                              return Directionality(
+                                textDirection: TextDirection.ltr,
+                                child: BorderlessTextField(
+                                  focusNode: phoneFocusNode,
+                                  controller: phoneController,
+                                  textInputAction: TextInputAction.next,
+                                  keyboardType: TextInputType.phone,
+                                  maxLength:
+                                      selectedCountrySettings?.maxLength ?? 0,
+                                  autoHideSuffix: true,
+                                  inputFormatters: kPhoneNumberFormatter,
+                                  isFocused: state.currentFocusNode == 'phone',
+                                  errorText: LocaleKeys
                                       .you_must_enter_the_phone_number_correctly
                                       .tr(),
+                                  onFocus: () {
+                                    if (phoneFocusNode.hasPrimaryFocus) {
+                                      context
+                                          .read<SpecialistEditingCubit>()
+                                          .updateCurrentFocusNode('phone');
+                                    }
+                                  },
+                                  errorTextDirection:
+                                      isRtl ? TextDirection.rtl : null,
+                                  labelWidget: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: <Widget>[
+                                      // Red asterisk
+                                      const Text(
+                                        '* ',
+                                        style: TextStyle(
+                                          color: kRedColor,
+                                          fontSize: 16,
+                                        ),
+                                      ),
+                                      Text(
+                                        LocaleKeys.phone_number.tr(),
+                                        style: textTheme.bodyLarge?.copyWith(
+                                          color: kGrayColor,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                  prefixWidget: Padding(
+                                    padding:
+                                        const EdgeInsets.fromLTRB(0, 8, 8, 8),
+                                    child: IntrinsicHeight(
+                                      child: Row(
+                                        spacing: 6,
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.center,
+                                        children: <Widget>[
+                                          // Dial code
+                                          BlocBuilder<SpecialistEditingCubit,
+                                              SpecialistEditingState>(
+                                            buildWhen: (
+                                              SpecialistEditingState previous,
+                                              SpecialistEditingState current,
+                                            ) =>
+                                                previous.selectedCountry !=
+                                                current.selectedCountry,
+                                            builder: (
+                                              BuildContext context,
+                                              SpecialistEditingState state,
+                                            ) =>
+                                                DialPicker(
+                                              selectedCountry:
+                                                  state.selectedCountry,
+                                              onSelectCountry:
+                                                  (Country country) => context
+                                                      .read<
+                                                          SpecialistEditingCubit>()
+                                                      .setSelectedCountry(
+                                                        country,
+                                                      ),
+                                            ),
+                                          ),
+
+                                          // Divider
+                                          const VerticalDivider(
+                                            width: 3,
+                                            endIndent: 2,
+                                            indent: 2,
+                                            color: kBlackColor,
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ),
+                                  suffixWidget: Center(
+                                    child: phoneController.text.isNotEmpty
+                                        ? GestureDetector(
+                                            onTap: () {
+                                              phoneController.clear();
+                                              context
+                                                  .read<
+                                                      SpecialistEditingCubit>()
+                                                  .validatePhoneNumber('');
+                                            },
+                                            child: const ClearWidget(),
+                                          )
+                                        : kEmptyIcon,
+                                  ),
+                                  onChanged: (String value) => context
+                                      .read<SpecialistEditingCubit>()
+                                      .validatePhoneNumber('966$value'),
+                                  validator: (String? value) =>
+                                      FormValidator.phoneNumber(
+                                    value,
+                                    selectedCountrySettings ??
+                                        intl_countries.countries.first,
+                                    LocaleKeys
+                                        .you_must_enter_the_phone_number_correctly
+                                        .tr(),
+                                  ),
                                 ),
-                              ),
-                            ),
+                              );
+                            },
                           ),
                         ),
 

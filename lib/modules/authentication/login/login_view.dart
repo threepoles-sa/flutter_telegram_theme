@@ -1,4 +1,5 @@
 import 'package:auto_route/auto_route.dart';
+import 'package:collection/collection.dart';
 import 'package:country_picker/country_picker.dart' as country_picker;
 import 'package:country_picker/country_picker.dart';
 import 'package:dartz/dartz.dart' hide State;
@@ -12,6 +13,7 @@ import 'package:salon_template/data/extensions/locale_x.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:sharik_app_core/data/models/auth_settings.dart';
 import 'package:sharik_app_core/data/models/user.dart';
+import 'package:intl_phone_field/countries.dart' as intl_countries;
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/auth_helper.dart';
@@ -25,6 +27,7 @@ import 'package:salon_template/widgets/toggle_option.dart';
 import 'package:sharik_app_core/data/models/verification_purpose.dart';
 import 'package:sharik_app_core/helper/custom_snack_bar.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
+import 'package:three_poles_core_app/data/extensions/string_extension.dart';
 import 'package:three_poles_core_app/helper/bio_auth.dart';
 import 'package:three_poles_core_app/helper/device_helper.dart';
 import 'package:three_poles_core_app/widgets/dial_picker.dart';
@@ -137,15 +140,20 @@ class _LoginViewState extends State<LoginView> {
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 10),
                 child: BlocBuilder<LoginCubit, LoginState>(
-                  builder: (BuildContext context, LoginState state) =>
-                      Directionality(
+                  builder: (BuildContext context, LoginState state) {
+                    final intl_countries.Country? selectedCountrySettings =
+                          intl_countries.countries.firstWhereOrNull(
+                        (intl_countries.Country country) =>
+                            country.dialCode == state.selectedCountry.phoneCode,
+                      );
+                    return Directionality(
                     textDirection: TextDirection.ltr,
                     child: Form(
                       key: formKey,
                       child: BorderlessTextField(
                         controller: _phoneNumberController,
                         keyboardType: TextInputType.phone,
-                        maxLength: 9,
+                        maxLength: selectedCountrySettings?.maxLength??0,
                         inputFormatters: kPhoneNumberFormatter,
                         labelWidget: Row(
                           mainAxisSize: MainAxisSize.min,
@@ -195,7 +203,7 @@ class _LoginViewState extends State<LoginView> {
                                             ),
                                   ),
                                 ),
-
+                  
                                 // Divider
                                 const VerticalDivider(
                                   width: 3,
@@ -222,9 +230,10 @@ class _LoginViewState extends State<LoginView> {
                         onChanged: (String value) =>
                             validatePhoneNumber(context, value),
                         validator: (String? value) {
-                          if (value == null ||
-                              value.isEmpty ||
-                              value.length < 9) {
+                          if (value.isBlank ||
+                                          value?.length !=
+                                              selectedCountrySettings
+                                                  ?.maxLength) {
                             return LocaleKeys
                                 .you_must_enter_the_phone_number_correctly
                                 .tr();
@@ -233,7 +242,8 @@ class _LoginViewState extends State<LoginView> {
                         },
                       ),
                     ),
-                  ),
+                  );
+                  },
                 ),
               ),
 
