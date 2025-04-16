@@ -1,3 +1,4 @@
+import 'package:country_picker/country_picker.dart';
 import 'package:dartz/dartz.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter/cupertino.dart';
@@ -14,7 +15,6 @@ import 'package:sharik_app_core/data/models/user.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/global.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
-import 'package:salon_template/modules/authentication/otp/otp_view.dart';
 import 'package:salon_template/routes/app_router.dart';
 import 'package:sharik_app_core/data/models/verification_purpose.dart';
 import 'package:sharik_app_core/helper/custom_snack_bar.dart';
@@ -27,8 +27,9 @@ class LoginCubit extends Cubit<LoginState> {
 
   LoginCubit({
     required UserRepository userRepository,
+    String? currentCountryCode,
   })  : _userRepository = userRepository,
-        super(const LoginState.empty());
+        super(LoginState.empty(selectedCountry: Country.parse(currentCountryCode ?? 'US')));
 
   /// Check if the user has password.
   /// return true if the user has password, otherwise return false.
@@ -181,4 +182,10 @@ class LoginCubit extends Cubit<LoginState> {
 
   void endLoginProcess() =>
       emit(state.copyWith(loginStatus: RequestStatus.ready));
+
+  void setSelectedCountry(Country? country) => emit(
+        state.copyWith(
+          selectedCountry: country,
+        ),
+      );
 }

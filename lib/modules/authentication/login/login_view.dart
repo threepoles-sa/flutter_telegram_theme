@@ -1,8 +1,8 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:country_picker/country_picker.dart' as country_picker;
+import 'package:country_picker/country_picker.dart';
 import 'package:dartz/dartz.dart' hide State;
 import 'package:easy_localization/easy_localization.dart' hide TextDirection;
-import 'package:flag/flag_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
@@ -17,7 +17,6 @@ import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/auth_helper.dart';
 import 'package:salon_template/helper/language_helper.dart';
 import 'package:salon_template/modules/authentication/login/cubit/login_cubit.dart';
-import 'package:salon_template/modules/authentication/otp/otp_view.dart';
 import 'package:salon_template/routes/app_router.dart';
 import 'package:salon_template/widgets/borderless_test_field/borderless_text_field.dart';
 import 'package:salon_template/widgets/clear_widget.dart';
@@ -27,6 +26,8 @@ import 'package:sharik_app_core/data/models/verification_purpose.dart';
 import 'package:sharik_app_core/helper/custom_snack_bar.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:three_poles_core_app/helper/bio_auth.dart';
+import 'package:three_poles_core_app/helper/device_helper.dart';
+import 'package:three_poles_core_app/widgets/dial_picker.dart';
 
 @RoutePage()
 class LoginView extends StatefulWidget {
@@ -43,6 +44,7 @@ class _LoginViewState extends State<LoginView> {
   final AppServices appServices = GetIt.I<AppServices>();
   late final AuthSettings? authSettings = appServices.authSettings;
   final BiometricAuthHelper biometricAuthHelper = BiometricAuthHelper();
+  late Locale currentLocale = context.locale;
 
   void validatePhoneNumber(BuildContext context, String value) {
     phoneNumber = '+966$value';
@@ -55,7 +57,6 @@ class _LoginViewState extends State<LoginView> {
     final TextTheme textTheme = appTheme.textTheme;
     final Size size = context.mediaQuery.size;
     final StackRouter appRouter = context.appRouter;
-    Locale currentLocale = context.locale;
 
     return Scaffold(
       resizeToAvoidBottomInset: false,
@@ -63,6 +64,7 @@ class _LoginViewState extends State<LoginView> {
         padding: kScaffoldPadding,
         child: BlocProvider<LoginCubit>(
           create: (BuildContext context) => LoginCubit(
+            currentCountryCode: DeviceHelper.getCurrentLocale()?.countryCode ?? 'US',
             userRepository: UserRepository(
               apiBaseHelper: GetIt.I<ApiBaseHelper>(),
               userId: '0',
@@ -168,32 +170,37 @@ class _LoginViewState extends State<LoginView> {
                           padding: const EdgeInsets.fromLTRB(0, 8, 8, 8),
                           child: IntrinsicHeight(
                             child: Row(
-                              mainAxisSize: MainAxisSize.min,
+                              spacing: 6,
+                              crossAxisAlignment: CrossAxisAlignment.center,
                               children: <Widget>[
-                                const Padding(
-                                  padding: EdgeInsets.only(left: 6.0),
-                                  child: Flag.fromString(
-                                    'SA',
-                                    height: 16,
-                                    width: 24,
-                                    fit: BoxFit.fill,
+                                // Dial code
+                                BlocBuilder<LoginCubit, LoginState>(
+                                  buildWhen: (
+                                    LoginState previous,
+                                    LoginState current,
+                                  ) =>
+                                      previous.selectedCountry !=
+                                      current.selectedCountry,
+                                  builder: (
+                                    BuildContext context,
+                                    LoginState state,
+                                  ) =>
+                                      DialPicker(
+                                    selectedCountry: state.selectedCountry,
+                                    onSelectCountry: (Country country) =>
+                                        context
+                                            .read<LoginCubit>()
+                                            .setSelectedCountry(
+                                              country,
+                                            ),
                                   ),
                                 ),
-                                Padding(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 8.0,
-                                  ),
-                                  child: Text(
-                                    '+966',
-                                    style: textTheme.labelLarge?.copyWith(
-                                      color: kBlackColor,
-                                    ),
-                                  ),
-                                ),
+
+                                // Divider
                                 const VerticalDivider(
                                   width: 3,
-                                  endIndent: 0,
-                                  indent: 8,
+                                  endIndent: 2,
+                                  indent: 2,
                                   color: kBlackColor,
                                 ),
                               ],
