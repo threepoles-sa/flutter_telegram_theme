@@ -2,7 +2,7 @@ import 'dart:io';
 
 import 'package:auto_route/auto_route.dart';
 import 'package:cached_network_image/cached_network_image.dart';
-import 'package:dartz/dartz.dart';
+import 'package:dartz/dartz.dart' as dartz;
 import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:file_picker/file_picker.dart';
 import 'package:flag/flag_widget.dart';
@@ -41,7 +41,7 @@ import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:three_poles_core_app/helper/device_helper.dart';
 
 @RoutePage()
-class AccountInformationView extends StatelessWidget {
+class AccountInformationView extends StatefulWidget {
   final bool isUserSpecialist;
 
   final Salon salon;
@@ -51,42 +51,74 @@ class AccountInformationView extends StatelessWidget {
   /// The callback will return `true` if the data has been changed, otherwise `false`.
   final Function(User?, Salon?)? onUpdated;
 
-  late final TextEditingController nameController = TextEditingController(
-    text: isUserSpecialist ? user.name : salon.name,
-  );
-
-  late final TextEditingController phoneController = TextEditingController(
-    text: (user.phoneNumber)?.substring(4, 13),
-  );
-  late final TextEditingController emailController = TextEditingController(
-    text: user.email,
-  );
-
-  final AppServices appServices = GetIt.I.get<AppServices>();
-  final ApiBaseHelper apiHelper = GetIt.I.get<ApiBaseHelper>();
-
-  final GlobalKey<FormState> formKey = GlobalKey<FormState>();
-
-  final FocusNode phoneFocusNode = FocusNode();
-  final FocusNode emailFocusNode = FocusNode();
-
-  late final SalonRepository salonRepository = SalonRepository(
-    apiBaseHelper: apiHelper,
-    userId: user.id,
-    salonId: salon.id,
-  );
-  late final UserRepository userRepository = UserRepository(
-    apiBaseHelper: apiHelper,
-    userId: user.id,
-    salonId: salon.id,
-  );
-
   AccountInformationView({
     required this.salon,
     required this.user,
     this.onUpdated,
     super.key,
   }) : isUserSpecialist = !user.role.isAdmin;
+
+  @override
+  State<AccountInformationView> createState() => _AccountInformationViewState();
+}
+
+class _AccountInformationViewState extends State<AccountInformationView> {
+  late final TextEditingController nameController = TextEditingController(
+    text: widget.isUserSpecialist ? widget.user.name : widget.salon.name,
+  );
+
+  late final TextEditingController phoneController = TextEditingController(
+    text: (widget.user.phoneNumber)?.substring(4, 13),
+  );
+
+  late final TextEditingController emailController = TextEditingController(
+    text: widget.user.email,
+  );
+
+  final TextEditingController commercialRegisterNameController =
+      TextEditingController();
+
+  final TextEditingController newPasswordController = TextEditingController();
+  final TextEditingController confirmPasswordController =
+      TextEditingController();
+
+  final AppServices appServices = GetIt.I.get<AppServices>();
+
+  final ApiBaseHelper apiHelper = GetIt.I.get<ApiBaseHelper>();
+
+  final GlobalKey<FormState> formKey = GlobalKey<FormState>();
+
+  final FocusNode phoneFocusNode = FocusNode();
+
+  final FocusNode emailFocusNode = FocusNode();
+
+  final FocusNode confirmFocusNode = FocusNode();
+
+  late final SalonRepository salonRepository = SalonRepository(
+    apiBaseHelper: apiHelper,
+    userId: widget.user.id,
+    salonId: widget.salon.id,
+  );
+
+  late final UserRepository userRepository = UserRepository(
+    apiBaseHelper: apiHelper,
+    userId: widget.user.id,
+    salonId: widget.salon.id,
+  );
+
+  @override
+  void dispose() {
+    nameController.dispose();
+    phoneController.dispose();
+    emailController.dispose();
+    commercialRegisterNameController.dispose();
+    newPasswordController.dispose();
+    confirmPasswordController.dispose();
+    phoneFocusNode.dispose();
+    emailFocusNode.dispose();
+    confirmFocusNode.dispose();
+    super.dispose();
+  }
 
   bool isFunctionNotAccessible(BuildContext context) =>
       !appServices.isFunctionAccessible(
@@ -108,7 +140,7 @@ class AccountInformationView extends StatelessWidget {
       context
           .read<AccountInformationCubit>()
           .updateSalonInformation(
-            placeGeometry: state.placeGeometry == salon.placeGeometry
+            placeGeometry: state.placeGeometry == widget.salon.placeGeometry
                 ? null
                 : state.placeGeometry,
             salonName: nameController.text,
@@ -116,7 +148,7 @@ class AccountInformationView extends StatelessWidget {
                 state.user.phoneNumber != phoneNumber ? phoneNumber : null,
           )
           .then(
-            (Either<String, Salon> value) => value.fold(
+            (dartz.Either<String, Salon> value) => value.fold(
               (String l) {
                 errorMessage ??= l;
               },
@@ -137,7 +169,7 @@ class AccountInformationView extends StatelessWidget {
             password: null,
           )
           .then(
-            (Either<String, User> value) => value.fold(
+            (dartz.Either<String, User> value) => value.fold(
               (String l) {
                 errorMessage ??= l;
               },
@@ -154,7 +186,7 @@ class AccountInformationView extends StatelessWidget {
             message: errorMessage ?? LocaleKeys.error_happend.tr(),
           );
         } else {
-          onUpdated?.call(updatedUser, updatedSalon);
+          widget.onUpdated?.call(updatedUser, updatedSalon);
           CustomSnackBar.successful(
             context,
             message: LocaleKeys.updated_successfully.tr(),
@@ -187,10 +219,10 @@ class AccountInformationView extends StatelessWidget {
           create: (BuildContext context) => AccountInformationCubit(
             salonRepository,
             userRepository,
-            salon.id ?? '',
-            user.id ?? '',
-            user: user,
-            salon: user.role.isSpecialist ? null : salon,
+            widget.salon.id ?? '',
+            widget.user.id ?? '',
+            user: widget.user,
+            salon: widget.user.role.isSpecialist ? null : widget.salon,
           ),
           child: Padding(
             padding: const EdgeInsets.symmetric(
@@ -229,7 +261,8 @@ class AccountInformationView extends StatelessWidget {
                                   GestureDetector(
                                 onTap: () async =>
                                     DeviceHelper.pickImage().then(
-                                  (Either<String, FilePickerResult?> value) =>
+                                  (dartz.Either<String, FilePickerResult?>
+                                          value) =>
                                       value.fold(
                                     (String error) => CustomSnackBar.error(
                                       context,
@@ -272,16 +305,19 @@ class AccountInformationView extends StatelessWidget {
                                         radius: 36,
                                         backgroundColor: kWhiteColor200,
                                         backgroundImage: state.image == null
-                                            ? isUserSpecialist
-                                                ? user.imgUrl == null
+                                            ? widget.isUserSpecialist
+                                                ? widget.user.imgUrl == null
                                                     ? kPersonPlaceholder.image
                                                     : CachedNetworkImageProvider(
-                                                        user.imgUrl ?? '',
+                                                        widget.user.imgUrl ??
+                                                            '',
                                                       )
-                                                : salon.imagePath.isBlank
+                                                : widget.salon.imagePath.isBlank
                                                     ? kPersonPlaceholder.image
                                                     : CachedNetworkImageProvider(
-                                                        salon.imagePath ?? '',
+                                                        widget.salon
+                                                                .imagePath ??
+                                                            '',
                                                       )
                                             : kIsWeb
                                                 ? MemoryImage(
@@ -324,7 +360,7 @@ class AccountInformationView extends StatelessWidget {
                               padding:
                                   const EdgeInsets.only(top: 8, bottom: 14),
                               child: Text(
-                                isUserSpecialist
+                                widget.isUserSpecialist
                                     ? state.user.name
                                     : (state.salon?.name ?? ''),
                                 style: textTheme.titleMedium,
@@ -348,7 +384,7 @@ class AccountInformationView extends StatelessWidget {
                                     phoneFocusNode.requestFocus(),
                                 labelWidget: RichText(
                                   text: TextSpan(
-                                    text: isUserSpecialist
+                                    text: widget.isUserSpecialist
                                         ? LocaleKeys.name.tr()
                                         : LocaleKeys.salon_name.tr(),
                                     style: textTheme.bodyMedium?.copyWith(
@@ -370,7 +406,7 @@ class AccountInformationView extends StatelessWidget {
                                 validator: (String? value) =>
                                     FormValidator.required(
                                   value,
-                                  isUserSpecialist
+                                  widget.isUserSpecialist
                                       ? LocaleKeys.enter_your_name.tr()
                                       : LocaleKeys.enter_your_salon_name.tr(),
                                 ),
@@ -561,7 +597,7 @@ class AccountInformationView extends StatelessWidget {
                           ),
 
                           // 5- Location picker (if user is owner)
-                          if (!kIsWeb && !isUserSpecialist)
+                          if (!kIsWeb && !widget.isUserSpecialist)
                             Padding(
                               padding: itemPadding,
                               child: BlocBuilder<AccountInformationCubit,
@@ -803,7 +839,7 @@ class AccountInformationView extends StatelessWidget {
                             ),
 
                           // 6- Commercial register
-                          if (!isUserSpecialist)
+                          if (!widget.isUserSpecialist)
                             Padding(
                               padding: itemPadding,
                               child: BlocBuilder<AccountInformationCubit,
@@ -828,6 +864,10 @@ class AccountInformationView extends StatelessWidget {
                                           ?.getFileNameFromUrl ??
                                       state.salon?.commercialRegisterUrl
                                           ?.getFileNameFromUrl;
+
+                                  commercialRegisterNameController.text =
+                                      commercialRegisterName ?? '';
+
                                   return GestureDetector(
                                     onTap: () async => DeviceHelper.pickFile(
                                       type: FileType.custom,
@@ -838,7 +878,8 @@ class AccountInformationView extends StatelessWidget {
                                       ],
                                     ).then(
                                       (
-                                        Either<String, FilePickerResult?> value,
+                                        dartz.Either<String, FilePickerResult?>
+                                            value,
                                       ) =>
                                           value.fold(
                                               (String error) =>
@@ -897,9 +938,8 @@ class AccountInformationView extends StatelessWidget {
                                     ),
                                     child: BorderlessTextField(
                                       enabled: false,
-                                      controller: TextEditingController(
-                                        text: commercialRegisterName,
-                                      ),
+                                      controller:
+                                          commercialRegisterNameController,
                                       labelWidget: Text(
                                         LocaleKeys.commercial_register.tr(),
                                         style: textTheme.bodyLarge?.copyWith(
@@ -1063,18 +1103,12 @@ class AccountInformationView extends StatelessWidget {
                                 // final TextEditingController
                                 //     oldPasswordController =
                                 //     TextEditingController();
-                                final TextEditingController
-                                    newPasswordController =
-                                    TextEditingController();
-                                final TextEditingController
-                                    confirmPasswordController =
-                                    TextEditingController();
 
                                 // bool isOldPasswordVisible = false;
                                 bool isNewPasswordVisible = false;
                                 bool isConfirmPasswordVisible = false;
 
-                                final FocusNode confirmFocusNode = FocusNode();
+                                
 
                                 CustomBottomSheet.show(
                                   context,
@@ -1319,15 +1353,17 @@ class AccountInformationView extends StatelessWidget {
                                                         // Move to OTP screen
                                                         await userRepository
                                                             .sendOtp(
-                                                              phoneNumber:
-                                                                  user.phoneNumber ??
-                                                                      '',
-                                                              userRole:
-                                                                  user.role,
+                                                              phoneNumber: widget
+                                                                      .user
+                                                                      .phoneNumber ??
+                                                                  '',
+                                                              userRole: widget
+                                                                  .user.role,
                                                             )
                                                             .then(
                                                               (
-                                                                Either<ApiException,
+                                                                dartz.Either<
+                                                                        ApiException,
                                                                         String>
                                                                     value,
                                                               ) =>
@@ -1356,10 +1392,11 @@ class AccountInformationView extends StatelessWidget {
                                                                       .push(
                                                                     OtpRoute(
                                                                       phoneNumber:
-                                                                          user.phoneNumber ??
+                                                                          widget.user.phoneNumber ??
                                                                               '',
-                                                                      userRole:
-                                                                          user.role,
+                                                                      userRole: widget
+                                                                          .user
+                                                                          .role,
                                                                       otp: otp,
                                                                       verificationPurpose:
                                                                           VerificationPurpose
@@ -1372,7 +1409,7 @@ class AccountInformationView extends StatelessWidget {
                                                                           )
                                                                           .then(
                                                                             (
-                                                                              Either<String, User> value,
+                                                                              dartz.Either<String, User> value,
                                                                             ) =>
                                                                                 value.fold(
                                                                               (String l) => error = l,
@@ -1477,7 +1514,7 @@ class AccountInformationView extends StatelessWidget {
                               ),
                             ),
                           ),
-                          if (!isUserSpecialist)
+                          if (!widget.isUserSpecialist)
                             // - Delete account button
                             Padding(
                               padding: itemPadding,
@@ -1582,11 +1619,12 @@ class AccountInformationView extends StatelessWidget {
                                                     // Move to OTP screen
                                                     appRouter.push(
                                                       OtpRoute(
-                                                        phoneNumber:
-                                                            user.phoneNumber ??
-                                                                '',
+                                                        phoneNumber: widget.user
+                                                                .phoneNumber ??
+                                                            '',
                                                         otp: '',
-                                                        userRole: user.role,
+                                                        userRole:
+                                                            widget.user.role,
                                                         verificationPurpose:
                                                             VerificationPurpose
                                                                 .deleteAccount,
@@ -1671,7 +1709,7 @@ class AccountInformationView extends StatelessWidget {
                               if (formKey.currentState!.validate()) {
                                 final String phoneNumber =
                                     '+966${phoneController.text}';
-                                if (isUserSpecialist) {
+                                if (widget.isUserSpecialist) {
                                   // Update user data
                                   await context
                                       .read<AccountInformationCubit>()
@@ -1683,14 +1721,15 @@ class AccountInformationView extends StatelessWidget {
                                       )
                                       .then(
                                         (
-                                          Either<String, User> value,
+                                          dartz.Either<String, User> value,
                                         ) =>
                                             value.fold(
                                           (String l) => CustomSnackBar.error(
                                             context,
                                             message: l,
                                           ),
-                                          (User r) => onUpdated?.call(r, null),
+                                          (User r) =>
+                                              widget.onUpdated?.call(r, null),
                                         ),
                                       );
                                 } else {

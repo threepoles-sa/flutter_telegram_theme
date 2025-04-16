@@ -2,7 +2,7 @@ import 'dart:io';
 
 import 'package:auto_route/auto_route.dart';
 import 'package:cached_network_image/cached_network_image.dart';
-import 'package:dartz/dartz.dart';
+import 'package:dartz/dartz.dart' as dartz;
 import 'package:easy_localization/easy_localization.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
@@ -29,7 +29,7 @@ import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:three_poles_core_app/helper/device_helper.dart';
 
 @RoutePage()
-class ServiceEditingView extends StatelessWidget {
+class ServiceEditingView extends StatefulWidget {
   final Service? service;
   final bool isNewService;
   final Function(Service)? onServiceCreated;
@@ -43,30 +43,50 @@ class ServiceEditingView extends StatelessWidget {
   }) : isNewService = service == null;
 
   @override
+  State<ServiceEditingView> createState() => _ServiceEditingViewState();
+}
+
+class _ServiceEditingViewState extends State<ServiceEditingView> {
+  PlatformFile? serviceImage;
+  late final TextEditingController arNameController;
+  late final TextEditingController priceController;
+  final AppServices appServices = GetIt.I<AppServices>();
+  final GlobalKey<FormState> formKey = GlobalKey<FormState>();
+  final FocusNode priceFocusNode = FocusNode();
+
+  bool isFunctionActionAccessible() => appServices.isFunctionAccessible(
+        action: FunctionAction.other,
+        showSheet: true,
+        context: context,
+      );
+
+  @override
+  void initState() {
+    super.initState();
+    arNameController = TextEditingController(text: widget.service?.name);
+    priceController = TextEditingController(
+      text: widget.service?.price.toString(),
+    );
+  }
+
+  @override
+  void dispose() {
+    arNameController.dispose();
+    priceController.dispose();
+    priceFocusNode.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     final TextTheme textTheme = context.textTheme;
-    PlatformFile? serviceImage;
-    final TextEditingController arNameController =
-        TextEditingController(text: service?.name);
-    final TextEditingController priceController = TextEditingController(
-      text: service?.price.toString(),
-    );
-    final AppServices appServices = GetIt.I<AppServices>();
-    final GlobalKey<FormState> formKey = GlobalKey<FormState>();
-    final FocusNode priceFocusNode = FocusNode();
-
-    bool isFunctionActionAccessible() => appServices.isFunctionAccessible(
-          action: FunctionAction.other,
-          showSheet: true,
-          context: context,
-        );
 
     return Container(
       decoration: kLinearGradientDecoration,
       child: Scaffold(
         appBar: AppBar(
           title: Text(
-            isNewService
+            widget.isNewService
                 ? LocaleKeys.adding_new_service.tr()
                 : LocaleKeys.edit_service.tr(),
           ),
@@ -80,9 +100,9 @@ class ServiceEditingView extends StatelessWidget {
                 userId: appServices.user?.id ?? '',
                 apiBaseHelper: GetIt.I<ApiBaseHelper>(),
               ),
-              serviceType: service?.name,
-              price: service?.price,
-              isActive: service?.isActive ?? true,
+              serviceType: widget.service?.name,
+              price: widget.service?.price,
+              isActive: widget.service?.isActive ?? true,
             ),
             child: Stack(
               children: <Widget>[
@@ -107,7 +127,8 @@ class ServiceEditingView extends StatelessWidget {
                             ) =>
                                 GestureDetector(
                               onTap: () async => DeviceHelper.pickImage().then(
-                                (Either<String, FilePickerResult?> value) =>
+                                (dartz.Either<String, FilePickerResult?>
+                                        value) =>
                                     value.fold(
                                   (String l) => CustomSnackBar.error(
                                     context,
@@ -137,9 +158,10 @@ class ServiceEditingView extends StatelessWidget {
                                     radius: 40,
                                     backgroundColor: kWhiteColor200,
                                     backgroundImage: serviceImage == null
-                                        ? service?.imgUrl.isNotBlank ?? false
+                                        ? widget.service?.imgUrl.isNotBlank ??
+                                                false
                                             ? CachedNetworkImageProvider(
-                                                service?.imgUrl ?? '',
+                                                widget.service?.imgUrl ?? '',
                                               )
                                             : null
                                         : kIsWeb
@@ -149,7 +171,8 @@ class ServiceEditingView extends StatelessWidget {
                                             : Image.file(
                                                 File(serviceImage!.path!),
                                               ).image,
-                                    child: (service?.imgUrl.isBlank ?? true) &&
+                                    child: (widget.service?.imgUrl.isBlank ??
+                                                true) &&
                                             serviceImage == null
                                         ? const Icon(
                                             Icons.add_photo_alternate_outlined,
@@ -379,11 +402,11 @@ class ServiceEditingView extends StatelessWidget {
                           return;
                         }
                         if (formKey.currentState!.validate()) {
-                          if (isNewService) {
+                          if (widget.isNewService) {
                             await context
                                 .read<ServiceEditingCubit>()
                                 .createService()
-                                .then((Either<String, Service> value) {
+                                .then((dartz.Either<String, Service> value) {
                               value.fold(
                                 (String l) {
                                   context.showErrorSnackBar(
@@ -391,7 +414,7 @@ class ServiceEditingView extends StatelessWidget {
                                   );
                                 },
                                 (Service r) async {
-                                  onServiceCreated?.call(r);
+                                  widget.onServiceCreated?.call(r);
                                   await context.appRouter.maybePop();
                                   if (context.mounted) {
                                     context.showSuccessSnackBar(
@@ -407,17 +430,18 @@ class ServiceEditingView extends StatelessWidget {
                             await context
                                 .read<ServiceEditingCubit>()
                                 .updateService(
-                                  service: service!,
+                                  service: widget.service!,
                                 )
                                 .then(
-                                  (Either<String, Service> value) => value.fold(
+                                  (dartz.Either<String, Service> value) =>
+                                      value.fold(
                                     (String l) {
                                       context.showErrorSnackBar(
                                         message: l,
                                       );
                                     },
                                     (Service r) async {
-                                      onServiceUpdated?.call(r);
+                                      widget.onServiceUpdated?.call(r);
                                       await context.appRouter.maybePop();
                                       if (context.mounted) {
                                         context.showSuccessSnackBar(

@@ -28,32 +28,47 @@ import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:three_poles_core_app/helper/bio_auth.dart';
 
 @RoutePage()
-class SwitchAccountView extends StatelessWidget {
+class SwitchAccountView extends StatefulWidget {
   const SwitchAccountView({super.key});
+
+  @override
+  State<SwitchAccountView> createState() => _SwitchAccountViewState();
+}
+
+class _SwitchAccountViewState extends State<SwitchAccountView> {
+  final AppServices appServices = GetIt.I<AppServices>();
+  late AuthSettings? authSettings;
+  final BiometricAuthHelper biometricAuthHelper = BiometricAuthHelper();
+  late UserRepository userRepository;
+  late User? currentUser;
+
+  final SizedBox verticalSpace = const SizedBox(height: 10);
+  final SizedBox horizontalSpace = const SizedBox(width: 6);
+
+  final SliverGridDelegateWithFixedCrossAxisCount gridSettings =
+      const SliverGridDelegateWithFixedCrossAxisCount(
+    crossAxisCount: 2,
+    mainAxisSpacing: 14,
+    crossAxisSpacing: 14,
+    childAspectRatio: 12 / 9,
+  );
+
+  @override
+  void initState() {
+    super.initState();
+    authSettings = appServices.authSettings;
+    userRepository = UserRepository(
+      apiBaseHelper: GetIt.I<ApiBaseHelper>(),
+      userId: appServices.user?.id,
+      salonId: appServices.salon?.id,
+    );
+    currentUser = appServices.user;
+  }
 
   @override
   Widget build(BuildContext context) {
     final TextTheme textTheme = context.textTheme;
     final StackRouter appRouter = context.appRouter;
-    final AppServices appServices = GetIt.I<AppServices>();
-    const SizedBox verticalSpace = SizedBox(height: 10);
-    const SizedBox horizontalSpace = SizedBox(width: 6);
-    final AuthSettings? authSettings = appServices.authSettings;
-    final BiometricAuthHelper biometricAuthHelper = BiometricAuthHelper();
-    final UserRepository userRepository = UserRepository(
-      apiBaseHelper: GetIt.I<ApiBaseHelper>(),
-      userId: appServices.user?.id,
-      salonId: appServices.salon?.id,
-    );
-    final User? currentUser = appServices.user;
-
-    const SliverGridDelegateWithFixedCrossAxisCount gridSettings =
-        SliverGridDelegateWithFixedCrossAxisCount(
-      crossAxisCount: 2,
-      mainAxisSpacing: 14,
-      crossAxisSpacing: 14,
-      childAspectRatio: 12 / 9,
-    );
 
     return Container(
       decoration: kLinearGradientDecoration,

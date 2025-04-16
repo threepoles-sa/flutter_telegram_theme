@@ -30,7 +30,7 @@ import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:url_launcher/url_launcher_string.dart';
 
 @RoutePage()
-class PurchaseDetailsView extends StatelessWidget {
+class PurchaseDetailsView extends StatefulWidget {
   final Purchase purchase;
   final bool isNewPurchase;
   final User createdBy;
@@ -47,30 +47,47 @@ class PurchaseDetailsView extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
-    final TextTheme textTheme = context.textTheme;
-    final AppServices appServices = GetIt.I.get<AppServices>();
-    final User currentUser = appServices.user ?? kNullUser;
-    final Salon salon = appServices.salon ?? kNullSalon;
-    const EdgeInsetsGeometry rowPadding =
-        EdgeInsets.symmetric(vertical: 8, horizontal: 12);
-    const EdgeInsetsGeometry cardPadding = EdgeInsets.symmetric(vertical: 12);
-    final String languageCode = context.languageCode;
-    final bool isCash = purchase.paymentMethod.isCash;
-    final bool isCredit = purchase.paymentMethod.isCredit;
-    final bool isCashCredit = purchase.paymentMethod.isCashAndCredit;
+  State<PurchaseDetailsView> createState() => _PurchaseDetailsViewState();
+}
 
-    final PurchasesRepository purchasesRepository = PurchasesRepository(
-      apiBaseHelper: GetIt.I<ApiBaseHelper>(),
+class _PurchaseDetailsViewState extends State<PurchaseDetailsView> {
+  final AppServices appServices = GetIt.I.get<AppServices>();
+  late User currentUser;
+  late Salon salon;
+  final EdgeInsetsGeometry rowPadding =
+      const EdgeInsets.symmetric(vertical: 8, horizontal: 12);
+  final EdgeInsetsGeometry cardPadding =
+      const EdgeInsets.symmetric(vertical: 12);
+  late bool isCash;
+  late bool isCredit;
+  late bool isCashCredit;
+
+  late PurchasesRepository purchasesRepository;
+
+  @override
+  void initState() {
+    super.initState();
+    currentUser = appServices.user ?? kNullUser;
+    salon = appServices.salon ?? kNullSalon;
+    isCash = widget.purchase.paymentMethod.isCash;
+    isCredit = widget.purchase.paymentMethod.isCredit;
+    isCashCredit = widget.purchase.paymentMethod.isCashAndCredit;
+    purchasesRepository = PurchasesRepository(
+      apiBaseHelper: GetIt.I<abstract_repository.ApiBaseHelper>(),
       userId: currentUser.id,
       salonId: appServices.salon?.id ?? '',
     );
+  }
 
-    bool isFunctionActionAccessible() => appServices.isFunctionAccessible(
-          action: FunctionAction.other,
-          showSheet: true,
-          context: context,
-        );
+  bool isFunctionActionAccessible() => appServices.isFunctionAccessible(
+        action: FunctionAction.other,
+        showSheet: true,
+        context: context,
+      );
+  @override
+  Widget build(BuildContext context) {
+    final TextTheme textTheme = context.textTheme;
+    final String languageCode = context.languageCode;
 
     return Container(
       decoration: kLinearGradientDecoration,
@@ -80,7 +97,7 @@ class PurchaseDetailsView extends StatelessWidget {
         ),
         body: BlocProvider<PurchaseDetailsCubit>(
           create: (BuildContext context) => PurchaseDetailsCubit(
-            purchase: purchase,
+            purchase: widget.purchase,
           ),
           child: BlocBuilder<PurchaseDetailsCubit, PurchaseDetailsState>(
             builder: (BuildContext context, PurchaseDetailsState state) {
@@ -140,7 +157,7 @@ class PurchaseDetailsView extends StatelessWidget {
                           child: CircleAvatar(
                             radius: 34,
                             backgroundColor: kWhiteColor200,
-                            backgroundImage: createdBy.role.isAdmin
+                            backgroundImage: widget.createdBy.role.isAdmin
                                 ? salon.imagePath.isBlank
                                     ? kPersonPlaceholder.image
                                     : CachedNetworkImageProvider(
@@ -159,14 +176,16 @@ class PurchaseDetailsView extends StatelessWidget {
                             Padding(
                               padding: rowPadding,
                               child: Text(
-                                createdBy.name,
+                                widget.createdBy.name,
                                 style: textTheme.titleMedium,
                               ),
                             ),
                             Padding(
                               padding: rowPadding,
                               child: Text(
-                                createdBy.phoneNumber?.formatPhoneNumber ?? '',
+                                widget.createdBy.phoneNumber
+                                        ?.formatPhoneNumber ??
+                                    '',
                                 style: textTheme.bodyLarge,
                                 textDirection: TextDirection.ltr,
                               ),
@@ -190,7 +209,7 @@ class PurchaseDetailsView extends StatelessWidget {
                       children: <Widget>[
                         SimpleTableRow(
                           title: LocaleKeys.created_by.tr(),
-                          value: createdBy.name,
+                          value: widget.createdBy.name,
                         ),
                         // Reservation status
                         SimpleTableRow(
@@ -417,12 +436,17 @@ class PurchaseDetailsView extends StatelessWidget {
                                                     )
                                                     .then(
                                                       (
-                                                        Either<ApiException,
+                                                        abstract_repository
+                                                            .Either<
+                                                                abstract_repository
+                                                                .ApiException,
                                                                 void>
                                                             value,
                                                       ) =>
                                                           value.fold(
-                                                              (ApiException l) {
+                                                              (abstract_repository
+                                                                  .ApiException
+                                                                  l) {
                                                         setState(
                                                           () =>
                                                               isLoading = false,
@@ -446,7 +470,8 @@ class PurchaseDetailsView extends StatelessWidget {
                                                               updatedPurchase,
                                                             );
 
-                                                        onPurchaseUpdated?.call(
+                                                        widget.onPurchaseUpdated
+                                                            ?.call(
                                                           updatedPurchase,
                                                         );
 

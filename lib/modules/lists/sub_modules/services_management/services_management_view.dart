@@ -42,6 +42,29 @@ class ServicesManagementView extends StatefulWidget {
 class _ServicesManagementViewState extends State<ServicesManagementView>
     with TickerProviderStateMixin {
   late TabController tabController = TabController(length: 2, vsync: this);
+  final GlobalKey<State<StatefulWidget>> serviceGridKey = GlobalKey();
+  final GlobalKey<State<StatefulWidget>> serviceGroupGridKey = GlobalKey();
+
+  final ScrollController servicesGroupsController = ScrollController();
+  final ScrollController servicesController = ScrollController();
+  final AppServices appServices = GetIt.I<AppServices>();
+  late UserPreferences userPreferences;
+  late Salon salon;
+  late User user;
+  late bool isUserSpecialist;
+  final EdgeInsets cardPadding =
+      const EdgeInsets.symmetric(vertical: 8, horizontal: 12);
+  final EdgeInsetsGeometry horizontalPadding =
+      const EdgeInsets.symmetric(horizontal: 12);
+
+  @override
+  void initState() {
+    super.initState();
+    userPreferences = appServices.userPreferences;
+    salon = appServices.salon ?? kNullSalon;
+    user = appServices.user ?? kNullUser;
+    isUserSpecialist = !user.role.isAdmin;
+  }
 
   Widget reorderLines(int index) => ReorderableDragStartListener(
         index: index,
@@ -90,94 +113,76 @@ class _ServicesManagementViewState extends State<ServicesManagementView>
         ),
       );
 
+  bool isFunctionActionAccessible() => appServices.isFunctionAccessible(
+        action: FunctionAction.other,
+        showSheet: true,
+        context: context,
+      );
+
+  TabBar tabBar(int index, bool isRtl) => TabBar(
+        isScrollable: false,
+        controller: tabController,
+        indicatorSize: TabBarIndicatorSize.tab,
+        splashFactory: NoSplash.splashFactory,
+        overlayColor: WidgetStateProperty.all<Color>(kTransparent),
+        labelStyle: context.textTheme.titleMedium?.copyWith(
+          fontWeight: FontWeight.w400,
+        ),
+        unselectedLabelColor: kGrayColor,
+        indicatorColor: kGrayColor,
+        labelColor: kWhiteColor,
+        indicator: kContainerDecoration.copyWith(
+          color: kPrimaryColor,
+          borderRadius: isRtl
+              ? BorderRadius.horizontal(
+                  left:
+                      index == 1 ? const Radius.circular(kRadius) : Radius.zero,
+                  right:
+                      index == 0 ? const Radius.circular(kRadius) : Radius.zero,
+                )
+              : BorderRadius.horizontal(
+                  left:
+                      index == 1 ? Radius.zero : const Radius.circular(kRadius),
+                  right:
+                      index == 0 ? Radius.zero : const Radius.circular(kRadius),
+                ),
+        ),
+        dividerColor: kTransparent,
+        tabs: <Widget>[
+          Tab(text: LocaleKeys.services.tr()),
+          Tab(text: LocaleKeys.services_packages.tr()),
+        ],
+      );
+
+  Widget loadingWidget() => ListView.builder(
+    itemCount: 10,
+    itemBuilder: (BuildContext context, int index) => CustomListTile(
+      selectable: false,
+      padding: cardPadding,
+      title: getShimmerBox(),
+      subTitle1: getShimmerBox(),
+      trailingWidth: 60,
+      trailingHeight: 40,
+      leadingHeight: 80,
+      leadingWidth: 80,
+      leading: // Specialist image
+          getShimmerBox(
+        width: 70,
+        height: 70,
+        radius: BorderRadius.circular(200),
+      ),
+    ),
+  );
+
   @override
   Widget build(BuildContext context) {
     final ThemeData appTheme = context.appTheme;
     final TextTheme textTheme = appTheme.textTheme;
     final Size size = MediaQuery.of(context).size;
     final StackRouter appRouter = context.appRouter;
-    final AppServices appServices = GetIt.I<AppServices>();
-    final UserPreferences userPreferences = appServices.userPreferences;
-    final Salon salon = appServices.salon ?? kNullSalon;
-    final User user = appServices.user ?? kNullUser;
-    final bool isUserSpecialist = !user.role.isAdmin;
-    const EdgeInsets cardPadding =
-        EdgeInsets.symmetric(vertical: 8, horizontal: 12);
-    const EdgeInsetsGeometry horizontalPadding =
-        EdgeInsets.symmetric(horizontal: 12);
     final bool isRtl = context.isRtl;
-    final GlobalKey<State<StatefulWidget>> serviceGridKey = GlobalKey();
-    final GlobalKey<State<StatefulWidget>> serviceGroupGridKey = GlobalKey();
-
-    final ScrollController servicesGroupsController = ScrollController();
-    final ScrollController servicesController = ScrollController();
     final BoxConstraints titleConstraints = BoxConstraints(
       maxWidth: size.width / 2,
-    );
-
-    bool isFunctionActionAccessible() => appServices.isFunctionAccessible(
-          action: FunctionAction.other,
-          showSheet: true,
-          context: context,
-        );
-
-    TabBar tabBar(int index) => TabBar(
-          isScrollable: false,
-          controller: tabController,
-          indicatorSize: TabBarIndicatorSize.tab,
-          splashFactory: NoSplash.splashFactory,
-          overlayColor: WidgetStateProperty.all<Color>(kTransparent),
-          labelStyle: context.textTheme.titleMedium?.copyWith(
-            fontWeight: FontWeight.w400,
-          ),
-          unselectedLabelColor: kGrayColor,
-          indicatorColor: kGrayColor,
-          labelColor: kWhiteColor,
-          indicator: kContainerDecoration.copyWith(
-            color: kPrimaryColor,
-            borderRadius: isRtl
-                ? BorderRadius.horizontal(
-                    left: index == 1
-                        ? const Radius.circular(kRadius)
-                        : Radius.zero,
-                    right: index == 0
-                        ? const Radius.circular(kRadius)
-                        : Radius.zero,
-                  )
-                : BorderRadius.horizontal(
-                    left: index == 1
-                        ? Radius.zero
-                        : const Radius.circular(kRadius),
-                    right: index == 0
-                        ? Radius.zero
-                        : const Radius.circular(kRadius),
-                  ),
-          ),
-          dividerColor: kTransparent,
-          tabs: <Widget>[
-            Tab(text: LocaleKeys.services.tr()),
-            Tab(text: LocaleKeys.services_packages.tr()),
-          ],
-        );
-
-    final Widget loadingWidget = ListView.builder(
-      itemCount: 10,
-      itemBuilder: (BuildContext context, int index) => CustomListTile(
-        selectable: false,
-        padding: cardPadding,
-        title: getShimmerBox(),
-        subTitle1: getShimmerBox(),
-        trailingWidth: 60,
-        trailingHeight: 40,
-        leadingHeight: 80,
-        leadingWidth: 80,
-        leading: // Specialist image
-            getShimmerBox(
-          width: 70,
-          height: 70,
-          radius: BorderRadius.circular(200),
-        ),
-      ),
     );
 
     return Container(
@@ -211,7 +216,7 @@ class _ServicesManagementViewState extends State<ServicesManagementView>
           appBar: AppBar(
             title: Text(LocaleKeys.services_and_packages.tr()),
             bottom: PreferredSize(
-              preferredSize: tabBar(0).preferredSize,
+              preferredSize: tabBar(0, isRtl).preferredSize,
               child:
                   BlocBuilder<ServicesManagementCubit, ServicesManagementState>(
                 buildWhen: (
@@ -226,7 +231,7 @@ class _ServicesManagementViewState extends State<ServicesManagementView>
                   decoration: kContainerDecoration.copyWith(
                     color: kWhiteColor,
                   ),
-                  child: tabBar(state.tabIndex),
+                  child: tabBar(state.tabIndex, isRtl),
                 ),
               ),
             ),
@@ -291,7 +296,7 @@ class _ServicesManagementViewState extends State<ServicesManagementView>
                             // Services list
                             Flexible(
                               child: state.moduleStatus.isLoading
-                                  ? loadingWidget
+                                  ? loadingWidget()
                                   : services.isEmpty &&
                                           !state.moduleStatus.isLoading
                                       ? Padding(
@@ -514,7 +519,7 @@ class _ServicesManagementViewState extends State<ServicesManagementView>
                                   // Services packages list
                                   Flexible(
                                     child: state.moduleStatus.isLoading
-                                        ? loadingWidget
+                                        ? loadingWidget()
                                         : ReorderableListView(
                                             key: serviceGroupGridKey,
                                             padding: const EdgeInsets.only(

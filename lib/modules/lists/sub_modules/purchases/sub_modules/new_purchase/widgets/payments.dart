@@ -439,7 +439,7 @@ class Payments extends StatelessWidget {
                           salonId: GetIt.I<AppServices>().salon!.id ?? '',
                         )
                         .then(
-                          (Either<ApiException, Purchase> value) => value.fold(
+                          (dartz.Either<ApiException, Purchase> value) => value.fold(
                             (ApiException l) => CustomSnackBar.error(
                               context,
                               message: l.message,

@@ -20,7 +20,7 @@ import 'package:salon_template/modules/reservation_management/cubit/reservation_
 import 'package:salon_template/routes/app_router.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-class CustomSalonNavBarWidget extends StatelessWidget {
+class CustomSalonNavBarWidget extends StatefulWidget {
   final TabsRouter pageController;
   final int currentIndex;
   final Function(int newIndex)? onChanged;
@@ -32,27 +32,40 @@ class CustomSalonNavBarWidget extends StatelessWidget {
     super.key,
   });
 
+  @override
+  State<CustomSalonNavBarWidget> createState() =>
+      _CustomSalonNavBarWidgetState();
+}
+
+class _CustomSalonNavBarWidgetState extends State<CustomSalonNavBarWidget> {
+  final AppServices appServices = GetIt.I<AppServices>();
+  late User user;
+  late Salon salon;
+
+  final Color inactiveColor = kDarkWhiteColor;
+  final Color activeColor = kPrimaryColor;
+  final BorderSide containerBorder = const BorderSide(
+    color: kWhiteColor200,
+    width: 1,
+  );
+
+  @override
+  void initState() {
+    super.initState();
+    user = appServices.user ?? kNullUser;
+    salon = appServices.salon ?? kNullSalon;
+  }
+
   void _updateIndex(int index) {
-    onChanged?.call(index);
-    pageController.setActiveIndex(index > 1 ? index - 1 : index);
+    widget.onChanged?.call(index);
+    widget.pageController.setActiveIndex(index > 1 ? index - 1 : index);
   }
 
   @override
   Widget build(BuildContext context) {
     final StackRouter appRouter = context.appRouter;
-    const Color inactiveColor = kDarkWhiteColor;
-    const Color activeColor = kPrimaryColor;
     final bool isRtl = context.isRtl;
     final TextTheme textTheme = context.textTheme;
-
-    final AppServices appServices = GetIt.I<AppServices>();
-    final User user = appServices.user ?? kNullUser;
-    final Salon salon = appServices.salon ?? kNullSalon;
-
-    const BorderSide containerBorder = BorderSide(
-      color: kWhiteColor200,
-      width: 1,
-    );
 
     return Container(
       color: Colors.white,
@@ -63,11 +76,11 @@ class CustomSalonNavBarWidget extends StatelessWidget {
             CustomAnimatedBottomBar(
               containerHeight: 64,
               backgroundColor: Colors.white,
-              selectedIndex: currentIndex,
+              selectedIndex: widget.currentIndex,
               showElevation: false,
               decoration: kContainerDecoration.copyWith(
                 borderRadius: BorderRadius.zero,
-                border: const Border(
+                border: Border(
                   left: containerBorder,
                   right: containerBorder,
                   top: containerBorder,
@@ -100,8 +113,8 @@ class CustomSalonNavBarWidget extends StatelessWidget {
 
               // If the current index is the same as the selected index, then go back to the root if there is a child.
               onItemSelected: (int index) {
-                if (index == currentIndex) {
-                  if (pageController.canPop()) {
+                if (index == widget.currentIndex) {
+                  if (widget.pageController.canPop()) {
                     appRouter.maybePopTop();
                   }
                 } else {

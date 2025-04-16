@@ -58,6 +58,20 @@ class _ReservationManagementViewState extends State<ReservationManagementView> {
   late final User user = appServices.user ?? kNullUser;
   FilterData? localFilterData;
 
+  final EasyRefreshController easyRefreshController = EasyRefreshController();
+  final ScrollController scrollController = ScrollController();
+  final TextEditingController selectedYear =
+                                      TextEditingController();
+
+  bool isFunctionActionAccessible({
+    FunctionAction action = FunctionAction.other,
+  }) =>
+      appServices.isFunctionAccessible(
+        action: action,
+        showSheet: true,
+        context: context,
+      );
+
   @override
   void initState() {
     super.initState();
@@ -88,6 +102,14 @@ class _ReservationManagementViewState extends State<ReservationManagementView> {
   }
 
   @override
+  void dispose() {
+    easyRefreshController.dispose();
+    scrollController.dispose();
+    selectedYear.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     final TextTheme textTheme = context.textTheme;
     final Size size = context.mediaQuery.size;
@@ -98,17 +120,7 @@ class _ReservationManagementViewState extends State<ReservationManagementView> {
     final StackRouter appRouter = context.appRouter;
     final ButtonStyle? elevatedButtonStyle =
         context.appTheme.elevatedButtonTheme.style;
-    final EasyRefreshController easyRefreshController = EasyRefreshController();
-    final ScrollController scrollController = ScrollController();
 
-    bool isFunctionActionAccessible({
-      FunctionAction action = FunctionAction.other,
-    }) =>
-        appServices.isFunctionAccessible(
-          action: action,
-          showSheet: true,
-          context: context,
-        );
 
     return Container(
       decoration: kLinearGradientDecoration,
@@ -886,10 +898,12 @@ class _ReservationManagementViewState extends State<ReservationManagementView> {
                                             .year
                                             .toString(),
                                   );
+
                                   final PageController pageController =
                                       PageController(
                                     initialPage: isDateFilterFixed ? 1 : 0,
                                   );
+
 
                                   CustomBottomSheet.show(
                                     context,
@@ -1507,6 +1521,7 @@ class _ReservationManagementViewState extends State<ReservationManagementView> {
                                                           );
                                                         }
                                                       },
+
                                                     ),
                                                   );
                                                 },
