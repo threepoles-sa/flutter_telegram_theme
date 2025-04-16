@@ -52,7 +52,7 @@ class FinancialHistoryView extends StatefulWidget {
 }
 
 class _FinancialHistoryViewState extends State<FinancialHistoryView> {
-  late final AppServices appServices;
+   final AppServices appServices = GetIt.I<AppServices>();
   late final User currentUser;
   final PageController pageController = PageController();
   PickerDateRange? localDateRange;
@@ -68,7 +68,6 @@ class _FinancialHistoryViewState extends State<FinancialHistoryView> {
   @override
   void initState() {
     super.initState();
-    appServices = GetIt.I<AppServices>();
     currentUser = appServices.user!;
   }
 

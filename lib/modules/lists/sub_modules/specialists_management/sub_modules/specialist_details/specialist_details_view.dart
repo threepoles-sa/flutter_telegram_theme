@@ -1,6 +1,6 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:cached_network_image/cached_network_image.dart';
-import 'package:dartz/dartz.dart';
+import 'package:dartz/dartz.dart' as dartz;
 import 'package:dotted_border/dotted_border.dart';
 import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:flutter/material.dart';
@@ -33,7 +33,7 @@ import 'package:sharik_app_core/helper/custom_snack_bar.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 
 @RoutePage()
-class SpecialistDetailsView extends StatelessWidget {
+class SpecialistDetailsView extends StatefulWidget {
   final User specialist;
   final List<Contract>? userContracts;
   final List<Incentive>? userIncentives;
@@ -52,6 +52,27 @@ class SpecialistDetailsView extends StatelessWidget {
   });
 
   @override
+  State<SpecialistDetailsView> createState() => _SpecialistDetailsViewState();
+}
+
+class _SpecialistDetailsViewState extends State<SpecialistDetailsView> {
+  final AppServices appServices = GetIt.I<AppServices>();
+  late Salon salon;
+  late User currentUser;
+  bool isFunctionActionAccessible() => appServices.isFunctionAccessible(
+        action: FunctionAction.other,
+        showSheet: true,
+        context: context,
+      );
+
+  @override
+  void initState() {
+    super.initState();
+    salon = appServices.salon ?? kNullSalon;
+    currentUser = appServices.user ?? kNullUser;
+  }
+
+  @override
   Widget build(BuildContext context) {
     final TextTheme textTheme = context.textTheme;
     final StackRouter appRouter = context.appRouter;
@@ -66,21 +87,11 @@ class SpecialistDetailsView extends StatelessWidget {
       color: kGrayColor500,
       fontWeight: FontWeight.w400,
     );
+    final ButtonStyle? elevatedButtonStyle =
+        context.appTheme.elevatedButtonTheme.style;
     const EdgeInsetsGeometry contractTextPadding = EdgeInsets.symmetric(
       vertical: 2.0,
     );
-    final ButtonStyle? elevatedButtonStyle =
-        context.appTheme.elevatedButtonTheme.style;
-
-    final AppServices appServices = GetIt.I<AppServices>();
-    final Salon salon = appServices.salon ?? kNullSalon;
-    final User currentUser = appServices.user ?? kNullUser;
-
-    bool isFunctionActionAccessible() => appServices.isFunctionAccessible(
-          action: FunctionAction.other,
-          showSheet: true,
-          context: context,
-        );
 
     return Container(
       decoration: kLinearGradientDecoration,
@@ -95,7 +106,7 @@ class SpecialistDetailsView extends StatelessWidget {
               salonId: salon.id ?? '',
               apiBaseHelper: GetIt.I<ApiBaseHelper>(),
             ),
-            specialist: specialist,
+            specialist: widget.specialist,
             isDemoMode: salon.status.isDemo,
           ),
           child: BlocBuilder<SpecialistDetailsCubit, SpecialistDetailsState>(
@@ -161,15 +172,17 @@ class SpecialistDetailsView extends StatelessWidget {
                                           )
                                           .then(
                                             (
-                                              Either<ApiException, User> value,
+                                              dartz.Either<ApiException, User>
+                                                  value,
                                             ) =>
                                                 value.fold(
                                               (ApiException l) =>
                                                   context.showErrorSnackBar(
                                                 message: l.message,
                                               ),
-                                              (User r) =>
-                                                  onSpecialistUpdated?.call(r),
+                                              (User r) => widget
+                                                  .onSpecialistUpdated
+                                                  ?.call(r),
                                             ),
                                           );
                                     },
@@ -222,7 +235,7 @@ class SpecialistDetailsView extends StatelessWidget {
                                                   .updateSpecialist(
                                                     specialist: updatedUser,
                                                   );
-                                              onSpecialistUpdated
+                                              widget.onSpecialistUpdated
                                                   ?.call(updatedUser);
                                             },
                                           ),
@@ -256,8 +269,9 @@ class SpecialistDetailsView extends StatelessWidget {
                                 body: CustomListTile(
                                   selectable: false,
                                   borderColor: kTransparent,
-                                  leadingHeight:
-                                      specialist.email.isBlank ? null : 150,
+                                  leadingHeight: widget.specialist.email.isBlank
+                                      ? null
+                                      : 150,
                                   image: state.specialist.imgUrl.isBlank
                                       ? kPersonPlaceholder.image
                                       : CachedNetworkImageProvider(
@@ -280,7 +294,7 @@ class SpecialistDetailsView extends StatelessWidget {
                                                 '',
                                             textDirection: TextDirection.ltr,
                                           ),
-                                          if (!specialist.email.isBlank)
+                                          if (!widget.specialist.email.isBlank)
                                             Text(
                                               state.specialist.email ?? '',
                                               textDirection: TextDirection.ltr,
@@ -393,7 +407,8 @@ class SpecialistDetailsView extends StatelessWidget {
                                                 await appRouter.push<Contract?>(
                                                   NewContractRoute(
                                                     specialistId:
-                                                        specialist.id ?? '',
+                                                        widget.specialist.id ??
+                                                            '',
 
                                                     // Only active contract
                                                     latestContract:
@@ -492,8 +507,10 @@ class SpecialistDetailsView extends StatelessWidget {
                                                     await appRouter
                                                         .push<Contract?>(
                                                       NewContractRoute(
-                                                        specialistId:
-                                                            specialist.id ?? '',
+                                                        specialistId: widget
+                                                                .specialist
+                                                                .id ??
+                                                            '',
 
                                                         // Only active contracts
                                                         latestContract:
@@ -763,7 +780,7 @@ class SpecialistDetailsView extends StatelessWidget {
                                                                                 () => isLoading = true,
                                                                               );
                                                                               context.read<SpecialistDetailsCubit>().cancelIncentive(incentive).then((
-                                                                                Either<String, Incentive> value,
+                                                                                dartz.Either<String, Incentive> value,
                                                                               ) {
                                                                                 setState(() => isLoading = false);
                                                                                 return value.fold((String l) {
@@ -1174,7 +1191,8 @@ class SpecialistDetailsView extends StatelessWidget {
                                                 appRouter.push(
                                                   FinancialHistoryRoute(
                                                     specialistId:
-                                                        specialist.id ?? '',
+                                                        widget.specialist.id ??
+                                                            '',
                                                     initQueryContracts:
                                                         state.queryContracts,
                                                     initQueryIncentives:

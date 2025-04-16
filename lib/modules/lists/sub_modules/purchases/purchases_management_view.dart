@@ -46,6 +46,22 @@ class PurchasesManagementView extends StatefulWidget {
 
 class _PurchasesManagementViewState extends State<PurchasesManagementView> {
   final TextEditingController selectedYear = TextEditingController();
+  final AppServices appServices = GetIt.I<AppServices>();
+  final ApiBaseHelper apiBaseHelper = GetIt.I<ApiBaseHelper>();
+  late Salon salon;
+  late User user;
+  final EdgeInsetsGeometry filterBoxMargin =
+      EdgeInsets.symmetric(horizontal: 4);
+  final ScrollController scrollController = ScrollController();
+  final EasyRefreshController easyRefreshController = EasyRefreshController();
+  PurchaseDataFilter? localFilterData;
+
+  @override
+  void initState() {
+    super.initState();
+    salon = appServices.salon!;
+    user = appServices.user!;
+  }
 
   @override
   void dispose() {
@@ -53,32 +69,23 @@ class _PurchasesManagementViewState extends State<PurchasesManagementView> {
     super.dispose();
   }
 
+  bool isFunctionActionAccessible({
+    FunctionAction action = FunctionAction.other,
+  }) =>
+      appServices.isFunctionAccessible(
+        action: action,
+        showSheet: true,
+        context: context,
+      );
+
   @override
   Widget build(BuildContext context) {
     final TextTheme textTheme = context.textTheme;
     final Size size = context.mediaQuery.size;
     final String languageCode = context.languageCode;
-    final AppServices appServices = GetIt.I<AppServices>();
-    final ApiBaseHelper apiBaseHelper = GetIt.I<ApiBaseHelper>();
-    final Salon salon = appServices.salon!;
-    final User user = appServices.user!;
-    const EdgeInsetsGeometry filterBoxMargin =
-        EdgeInsets.symmetric(horizontal: 4);
-    final ScrollController scrollController = ScrollController();
+    final StackRouter appRouter = context.router;
     final ButtonStyle? elevatedButtonStyle =
         context.appTheme.elevatedButtonTheme.style;
-    final StackRouter appRouter = context.router;
-    final EasyRefreshController easyRefreshController = EasyRefreshController();
-    PurchaseDataFilter? localFilterData;
-
-    bool isFunctionActionAccessible({
-      FunctionAction action = FunctionAction.other,
-    }) =>
-        appServices.isFunctionAccessible(
-          action: action,
-          showSheet: true,
-          context: context,
-        );
 
     return Container(
       decoration: kLinearGradientDecoration,

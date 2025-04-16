@@ -24,7 +24,7 @@ import 'package:shimmer/shimmer.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 
 @RoutePage()
-class SpecialistsManagementView extends StatelessWidget {
+class SpecialistsManagementView extends StatefulWidget {
   final bool isSetup;
   final Function()? onSpecialistAdded;
 
@@ -35,19 +35,37 @@ class SpecialistsManagementView extends StatelessWidget {
   });
 
   @override
+  State<SpecialistsManagementView> createState() => _SpecialistsManagementViewState();
+}
+
+class _SpecialistsManagementViewState extends State<SpecialistsManagementView> {
+  final AppServices appServices = GetIt.I<AppServices>();
+  late User currentUser;
+  late Salon salon;
+  final ScrollController scrollController = ScrollController();
+
+  @override
+  void initState() {
+    super.initState();
+    currentUser = appServices.user!;
+    salon = appServices.salon!;
+  }
+
+  @override
+  void dispose() {
+    scrollController.dispose();
+    super.dispose();
+  }
+
+  bool isFunctionActionAccessible() => appServices.isFunctionAccessible(
+        action: FunctionAction.other,
+        showSheet: true,
+        context: context,
+      );
+  @override
   Widget build(BuildContext context) {
     final TextTheme textTheme = context.textTheme;
     final StackRouter appRouter = context.appRouter;
-    final AppServices appServices = GetIt.I<AppServices>();
-    final User currentUser = appServices.user!;
-    final ScrollController scrollController = ScrollController();
-    final Salon salon = appServices.salon!;
-
-    bool isFunctionActionAccessible() => appServices.isFunctionAccessible(
-          action: FunctionAction.other,
-          showSheet: true,
-          context: context,
-        );
 
     return Container(
       decoration: kLinearGradientDecoration,
@@ -65,7 +83,7 @@ class SpecialistsManagementView extends StatelessWidget {
               apiBaseHelper: GetIt.I.get<ApiBaseHelper>(),
             ),
             isDemoMode: salon.status.isDemo,
-            isSetup: isSetup,
+            isSetup: widget.isSetup,
           ),
           child: Stack(
             children: <Widget>[
@@ -386,7 +404,7 @@ class SpecialistsManagementView extends StatelessWidget {
                                         .read<SpecialistsManagementCubit>()
                                         .addNewSpecialist(specialist);
                                   }
-                                  onSpecialistAdded?.call();
+                                  widget.onSpecialistAdded?.call();
                                 },
                               ),
                             )
