@@ -1,4 +1,4 @@
-import 'package:salon_template/data/models/service_type.dart';
+import 'package:sharik_app_core/data/models/service_type.dart';
 
 extension ServiceTypeX on List<ServiceType> {
   // /// Returns the service name for the given [serviceID] and [languageCode] of current device locale.

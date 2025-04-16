@@ -1,4 +1,4 @@
-import 'package:salon_template/data/models/incentive.dart';
+import 'package:sharik_app_core/data/models/incentive.dart';
 
 extension IncentivesX on List<Incentive> {
   List<Incentive> get incentives =>

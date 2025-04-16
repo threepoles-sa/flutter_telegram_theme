@@ -6,12 +6,13 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
 import 'package:salon_template/data/extensions/file_picker_x.dart';
 import 'package:salon_template/data/extensions/string_extension.dart';
-import 'package:salon_template/data/models/abstracts/abstract_repository.dart';
+import 'package:sharik_app_core/data/models/abstracts/abstract_repository.dart';
 import 'package:salon_template/data/models/app_services.dart';
-import 'package:salon_template/data/models/request_status.dart';
-import 'package:salon_template/data/models/user.dart';
+import 'package:sharik_app_core/data/models/request_status.dart';
+import 'package:sharik_app_core/data/models/user.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
+import 'package:three_poles_core_app/data/base/api_base.dart';
 
 part 'specialist_editing_state.dart';
 
@@ -24,12 +25,12 @@ class SpecialistEditingCubit extends Cubit<SpecialistEditingState> {
     bool isSupervisor = false,
     String? national,
   }) : super(
-         SpecialistEditingState(
-           specialist: specialist,
-           isSupervisor: specialist?.role.isSupervisor ?? false,
-           national: specialist?.nationality,
-         ),
-       );
+          SpecialistEditingState(
+            specialist: specialist,
+            isSupervisor: specialist?.role.isSupervisor ?? false,
+            national: specialist?.nationality,
+          ),
+        );
 
   void validatePhoneNumber(String? phoneNumber) {
     if (phoneNumber == null || phoneNumber.length < 12) {
@@ -71,11 +72,11 @@ class SpecialistEditingCubit extends Cubit<SpecialistEditingState> {
   /// Update current focus node.
   /// if [currentFocusNode] is null, the current focus node will be cleared.
   void updateCurrentFocusNode(String? currentFocusNode) => emit(
-    state.copyWith(
-      currentFocusNode: currentFocusNode,
-      clearCurrentFocusNode: currentFocusNode == null,
-    ),
-  );
+        state.copyWith(
+          currentFocusNode: currentFocusNode,
+          clearCurrentFocusNode: currentFocusNode == null,
+        ),
+      );
 
   /// Load image
   ///
@@ -83,17 +84,16 @@ class SpecialistEditingCubit extends Cubit<SpecialistEditingState> {
       emit(state.copyWith(image: image, requestStatus: RequestStatus.ready));
 
   // If there is changes in the form before, then this method will not emit a new state.
-  void onFormChange() =>
-      state.requestStatus.isReady
-          ? null
-          : emit(state.copyWith(requestStatus: RequestStatus.ready));
+  void onFormChange() => state.requestStatus.isReady
+      ? null
+      : emit(state.copyWith(requestStatus: RequestStatus.ready));
 
   void changeSupervisorStatus(bool isSupervisor) => emit(
-    state.copyWith(
-      isSupervisor: isSupervisor,
-      requestStatus: RequestStatus.ready,
-    ),
-  );
+        state.copyWith(
+          isSupervisor: isSupervisor,
+          requestStatus: RequestStatus.ready,
+        ),
+      );
 
   void onChangeNationality(String value) =>
       emit(state.copyWith(national: value, requestStatus: RequestStatus.ready));
@@ -114,19 +114,17 @@ class SpecialistEditingCubit extends Cubit<SpecialistEditingState> {
                   state.specialist?.phoneNumber != specialist.phoneNumber
                       ? specialist.phoneNumber
                       : null,
-              email:
-                  state.specialist?.email != specialist.email
-                      ? specialist.email
-                      : null,
-              aveTime:
-                  state.specialist?.aveTime != specialist.aveTime
-                      ? specialist.aveTime
-                      : null,
-              name:
-                  specialist.name != state.specialist?.name
-                      ? specialist.name
-                      : null,
+              email: state.specialist?.email != specialist.email
+                  ? specialist.email
+                  : null,
+              aveTime: state.specialist?.aveTime != specialist.aveTime
+                  ? specialist.aveTime
+                  : null,
+              name: specialist.name != state.specialist?.name
+                  ? specialist.name
+                  : null,
               isActive: specialist.isActivated,
+              nationality: state.national,
               userImage: await image?.createMultipartFile(),
             )
             .then(

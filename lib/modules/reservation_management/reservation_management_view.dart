@@ -16,14 +16,14 @@ import 'package:salon_template/data/extensions/list_extension.dart';
 import 'package:salon_template/data/extensions/services_list_x.dart';
 import 'package:salon_template/data/extensions/services_packages_list_x.dart';
 import 'package:salon_template/data/models/app_services.dart';
-import 'package:salon_template/data/models/app_settings_enumerate.dart';
-import 'package:salon_template/data/models/filter_data.dart';
-import 'package:salon_template/data/models/on_initialized.dart';
-import 'package:salon_template/data/models/reservation.dart';
-import 'package:salon_template/data/models/salon.dart';
-import 'package:salon_template/data/models/service.dart';
-import 'package:salon_template/data/models/services_package.dart';
-import 'package:salon_template/data/models/user.dart';
+import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
+import 'package:sharik_app_core/data/models/filter_data.dart';
+import 'package:sharik_app_core/data/models/on_initialized.dart';
+import 'package:sharik_app_core/data/models/reservation.dart';
+import 'package:sharik_app_core/data/models/salon.dart';
+import 'package:sharik_app_core/data/models/service.dart';
+import 'package:sharik_app_core/data/models/services_package.dart';
+import 'package:sharik_app_core/data/models/user.dart';
 import 'package:salon_template/data/repositories/reservation_repository.dart';
 import 'package:salon_template/data/repositories/services_repository.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
@@ -32,7 +32,8 @@ import 'package:salon_template/helper/custom_bottom_sheet.dart';
 import 'package:salon_template/modules/new_reservation/widgets/service_list_tile.dart';
 import 'package:salon_template/modules/reservation_management/cubit/reservation_management_cubit.dart';
 import 'package:salon_template/routes/app_router.dart';
-import 'package:salon_template/utilities/date_time_utils.dart';
+import 'package:three_poles_core_app/helper/date_time_utils.dart';
+
 import 'package:salon_template/widgets/borderless_test_field/borderless_text_field.dart';
 import 'package:salon_template/widgets/filter_box.dart';
 import 'package:salon_template/widgets/reservation_card.dart';
@@ -119,6 +120,7 @@ class _ReservationManagementViewState extends State<ReservationManagementView> {
     final StackRouter appRouter = context.appRouter;
     final ButtonStyle? elevatedButtonStyle =
         context.appTheme.elevatedButtonTheme.style;
+
 
     return Container(
       decoration: kLinearGradientDecoration,
@@ -889,16 +891,19 @@ class _ReservationManagementViewState extends State<ReservationManagementView> {
                                       filterData.isDateFilterFixed;
                                   bool isAllMonthsSelected =
                                       filterData.isAllMonthsSelected;
-                                  
+                                  final TextEditingController selectedYear =
+                                      TextEditingController(
+                                    text:
+                                        (dateRange.startDate ?? DateTime.now())
+                                            .year
+                                            .toString(),
+                                  );
+
                                   final PageController pageController =
                                       PageController(
                                     initialPage: isDateFilterFixed ? 1 : 0,
                                   );
 
-                                  selectedYear.text =
-                                      (dateRange.startDate ?? DateTime.now())
-                                          .year
-                                          .toString();
 
                                   CustomBottomSheet.show(
                                     context,
@@ -1516,6 +1521,7 @@ class _ReservationManagementViewState extends State<ReservationManagementView> {
                                                           );
                                                         }
                                                       },
+
                                                     ),
                                                   );
                                                 },

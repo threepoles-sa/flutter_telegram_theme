@@ -1,5 +1,5 @@
-import 'package:salon_template/data/models/referenceable_order_item.dart';
-import 'package:salon_template/data/models/service.dart';
+import 'package:sharik_app_core/data/models/referenceable_order_item.dart';
+import 'package:sharik_app_core/data/models/service.dart';
 
 extension ServicesListX on List<Service> {
   /// Check if the list contains the [service].

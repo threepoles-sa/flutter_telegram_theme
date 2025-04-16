@@ -1,6 +1,7 @@
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:salon_template/constants/env.dart';
-import 'package:salon_template/data/models/abstracts/abstract_repository.dart';
+import 'package:sharik_app_core/data/models/abstracts/abstract_repository.dart';
+import 'package:three_poles_core_app/data/base/api_base.dart';
 
 class GoogleCloudRepository {
   final ApiBaseHelper _apiBaseHelper;

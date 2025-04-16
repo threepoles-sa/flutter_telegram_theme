@@ -4,7 +4,9 @@ import 'package:hijri/hijri_calendar.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
-import 'package:salon_template/utilities/date_time_utils.dart';
+import 'package:three_poles_core_app/helper/date_time_utils.dart';
+
+import 'package:three_poles_core_app/helper/date_time_utils.dart';
 
 extension DateTimeX on DateTime {
   /// Returns time formatted via the user's preferred time format.

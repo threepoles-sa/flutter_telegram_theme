@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:salon_template/data/models/user.dart';
+import 'package:sharik_app_core/data/models/user.dart';
 
 void main() {
   group('User model', () {

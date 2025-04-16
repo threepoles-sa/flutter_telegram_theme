@@ -1,8 +1,10 @@
+import 'package:salon_template/constants/endpoints.dart';
 import 'package:salon_template/data/extensions/date_time_x.dart';
-import 'package:salon_template/data/models/abstracts/abstract_repository.dart';
-import 'package:salon_template/data/models/account_subscription.dart';
-import 'package:salon_template/data/models/subscription_discount.dart';
-import 'package:salon_template/data/models/subscription_record.dart';
+import 'package:sharik_app_core/data/models/abstracts/abstract_repository.dart';
+import 'package:sharik_app_core/data/models/account_subscription.dart';
+import 'package:sharik_app_core/data/models/subscription_discount.dart';
+import 'package:sharik_app_core/data/models/subscription_record.dart';
+import 'package:three_poles_core_app/data/base/api_base.dart';
 
 class SubscriptionRepository extends AbstractRepository {
   final String subscriptionEndpoint = Endpoints.subscription;
