@@ -2,23 +2,24 @@ import 'package:collection/collection.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:get_it/get_it.dart';
 import 'package:salon_template/constants/app_strings.dart';
+import 'package:salon_template/constants/endpoints.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:salon_template/data/extensions/contract_list_x.dart';
 import 'package:salon_template/data/extensions/date_time_x.dart';
 import 'package:salon_template/data/extensions/raw_contracts_list_x.dart';
 import 'package:salon_template/data/extensions/response_x.dart';
 import 'package:salon_template/data/extensions/string_extension.dart';
-import 'package:salon_template/data/models/abstracts/abstract_repository.dart';
+import 'package:sharik_app_core/data/models/abstracts/abstract_repository.dart';
 import 'package:salon_template/data/models/app_services.dart';
-import 'package:salon_template/data/models/app_settings_enumerate.dart';
-import 'package:salon_template/data/models/auth_settings.dart';
-import 'package:salon_template/data/models/contract.dart';
-import 'package:salon_template/data/models/incentive.dart';
-import 'package:salon_template/data/models/query_list.dart';
-import 'package:salon_template/data/models/raw_contract.dart';
-import 'package:salon_template/data/models/salon.dart';
-import 'package:salon_template/data/models/user.dart';
-import 'package:salon_template/data/models/user_token.dart';
+import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
+import 'package:sharik_app_core/data/models/auth_settings.dart';
+import 'package:sharik_app_core/data/models/contract.dart';
+import 'package:sharik_app_core/data/models/incentive.dart';
+import 'package:sharik_app_core/data/models/query_list.dart';
+import 'package:sharik_app_core/data/models/raw_contract.dart';
+import 'package:sharik_app_core/data/models/salon.dart';
+import 'package:sharik_app_core/data/models/user.dart';
+import 'package:sharik_app_core/data/models/user_token.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/global.dart';
 import 'package:syncfusion_flutter_datepicker/datepicker.dart';
@@ -445,6 +446,7 @@ class UserRepository extends AbstractRepository {
   /// - [name] is the new name.
   /// - [phoneNumber] is the new phone number.
   /// - [email] is the new email.
+  /// - [nationality] is
   /// - [userImage] is the new user image.
   ///
   Future<Either<ApiException, User>> updateUser({
@@ -455,6 +457,7 @@ class UserRepository extends AbstractRepository {
     String? password,
     bool? isActive,
     int? aveTime,
+    String? nationality,
     MultipartFile? userImage,
   }) async {
     try {
@@ -469,6 +472,7 @@ class UserRepository extends AbstractRepository {
               if (isActive != null) 'status': isActive ? 'active' : 'inactive',
               if (aveTime != null) 'avgTime': aveTime,
               if (password != null) 'password': password,
+              if (nationality!=null) 'nationality': nationality,
 
               // Files
               if (userImage != null) 'image': userImage,
@@ -791,9 +795,7 @@ class UserRepository extends AbstractRepository {
 
       if (response['data'] != null) {
         for (final Map<String, dynamic> item in response['data']) {
-          rawContracts.add(
-            RawContract.fromResponse(item),
-          );
+          rawContracts.add(RawContract.fromResponse(item));
         }
 
         final Map<String, dynamic> pagination = response['meta']['pagination'];

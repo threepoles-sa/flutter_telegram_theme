@@ -1,7 +1,7 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:get_it/get_it.dart';
 import 'package:salon_template/data/models/app_services.dart';
-import 'package:salon_template/data/models/salon.dart';
+import 'package:sharik_app_core/data/models/salon.dart';
 
 class SubscriptionGuard extends AutoRouteGuard {
   @override

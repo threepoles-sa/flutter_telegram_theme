@@ -9,14 +9,14 @@ import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/constants/app_strings.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/extensions/string_extension.dart';
-import 'package:salon_template/data/models/abstracts/abstract_repository.dart';
+import 'package:sharik_app_core/data/models/abstracts/abstract_repository.dart';
 import 'package:salon_template/data/models/app_services.dart';
-import 'package:salon_template/data/models/app_settings_enumerate.dart';
-import 'package:salon_template/data/models/on_initialized.dart';
-import 'package:salon_template/data/models/salon.dart';
-import 'package:salon_template/data/models/subscription_record.dart';
-import 'package:salon_template/data/models/user.dart';
-import 'package:salon_template/data/models/week_day.dart';
+import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
+import 'package:sharik_app_core/data/models/on_initialized.dart';
+import 'package:sharik_app_core/data/models/salon.dart';
+import 'package:sharik_app_core/data/models/subscription_record.dart';
+import 'package:sharik_app_core/data/models/user.dart';
+import 'package:sharik_app_core/data/models/week_day.dart';
 import 'package:salon_template/data/repositories/subscription_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/modules/lists/cubit/lists_cubit.dart';
@@ -25,6 +25,7 @@ import 'package:salon_template/routes/app_router.dart';
 import 'package:salon_template/routes/deep_links.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
 import 'package:sharik_app_core/helpers.dart';
+import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 @RoutePage()
@@ -725,7 +726,7 @@ class ListsView extends StatelessWidget {
                       children: <Widget>[
                         // 8.1- App settings
                         getRowItem(
-                          onTap: () => appRouter.push(const AppSettingsRoute()),
+                          onTap: () => appRouter.push(AppSettingsRoute()),
                           title: LocaleKeys.settings.tr(),
                           textStyle: titleStyle,
                           icon: Icons.settings_outlined,

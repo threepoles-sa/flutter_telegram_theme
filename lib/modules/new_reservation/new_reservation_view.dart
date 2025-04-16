@@ -20,14 +20,14 @@ import 'package:salon_template/data/extensions/services_list_x.dart';
 import 'package:salon_template/data/extensions/services_packages_list_x.dart';
 import 'package:salon_template/data/extensions/string_extension.dart';
 import 'package:salon_template/data/models/app_services.dart';
-import 'package:salon_template/data/models/app_settings_enumerate.dart';
-import 'package:salon_template/data/models/client.dart';
-import 'package:salon_template/data/models/dummy_data.dart';
-import 'package:salon_template/data/models/filter_data.dart';
-import 'package:salon_template/data/models/reservation.dart';
-import 'package:salon_template/data/models/service.dart';
-import 'package:salon_template/data/models/services_package.dart';
-import 'package:salon_template/data/models/user.dart';
+import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
+import 'package:sharik_app_core/data/models/client.dart';
+import 'package:sharik_app_core/data/models/dummy_data.dart';
+import 'package:sharik_app_core/data/models/filter_data.dart';
+import 'package:sharik_app_core/data/models/reservation.dart';
+import 'package:sharik_app_core/data/models/service.dart';
+import 'package:sharik_app_core/data/models/services_package.dart';
+import 'package:sharik_app_core/data/models/user.dart';
 import 'package:salon_template/data/repositories/reservation_repository.dart';
 import 'package:salon_template/data/repositories/services_repository.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
@@ -113,12 +113,25 @@ class NewReservationView extends StatelessWidget {
     final NewReservationCubit cubit = context.read<NewReservationCubit>();
     final NewReservationState state = cubit.state;
 
-    // Validate the form
-    if (state.selectedSpecialistId == null ||
-        (!(appServices.salonSettings?.enableBookWithoutService ?? false) &&
+    // Validate the reservation form: ensure services, specialist, and client data are properly filled
+    final bool isServiceSelectionInvalid = state.selectedServices.isEmpty &&
+        state.selectedServicesPackages.isEmpty &&
+        state.isDone;
+
+    final bool isSpecialistNotSelected = state.selectedSpecialistId == null;
+
+    final bool isServiceRequiredButNotSelected =
+        !(appServices.salonSettings?.enableBookWithoutService ?? false) &&
             state.selectedServices.isEmpty &&
-            state.selectedServicesPackages.isEmpty) ||
-        (state.isClintDataEnabled && clientPhoneController.text.isEmpty)) {
+            state.selectedServicesPackages.isEmpty;
+
+    final bool isClientPhoneMissing =
+        state.isClintDataEnabled && clientPhoneController.text.isEmpty;
+
+    if (isServiceSelectionInvalid ||
+        isSpecialistNotSelected ||
+        isServiceRequiredButNotSelected ||
+        isClientPhoneMissing) {
       return context.showWarningSnackBar(
         message: LocaleKeys.please_fill_out_the_form.tr(),
       );

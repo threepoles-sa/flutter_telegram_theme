@@ -4,7 +4,7 @@ import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/extensions/date_time_x.dart';
 import 'package:salon_template/data/extensions/num_x.dart';
-import 'package:salon_template/data/models/incentive.dart';
+import 'package:sharik_app_core/data/models/incentive.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/widgets/CustomListTile.dart';
 

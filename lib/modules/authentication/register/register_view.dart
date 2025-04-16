@@ -15,7 +15,7 @@ import 'package:salon_template/constants/app_strings.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/extensions/color_x.dart';
 import 'package:salon_template/data/models/app_services.dart';
-import 'package:salon_template/data/models/place_geometry.dart';
+import 'package:sharik_app_core/data/models/place_geometry.dart';
 import 'package:salon_template/data/repositories/salon_repository.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';

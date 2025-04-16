@@ -1,6 +1,6 @@
-import 'package:salon_template/data/models/abstracts/abstract_service.dart';
-import 'package:salon_template/data/models/app_settings_enumerate.dart';
-import 'package:salon_template/data/models/user_preferences.dart';
+import 'package:sharik_app_core/data/models/abstracts/abstract_service.dart';
+import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
+import 'package:sharik_app_core/data/models/user_preferences.dart';
 
 extension AbstractServiceListX on List<AbstractService> {
   /// Sorting service based on most order.

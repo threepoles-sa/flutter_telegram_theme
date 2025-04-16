@@ -1,14 +1,16 @@
 import 'dart:convert';
 
 import 'package:get_it/get_it.dart';
+import 'package:salon_template/constants/endpoints.dart';
 import 'package:salon_template/data/extensions/abstract_service_x.dart';
 import 'package:salon_template/data/extensions/list_extension.dart';
-import 'package:salon_template/data/models/abstracts/abstract_repository.dart';
 import 'package:salon_template/data/models/app_services.dart';
-import 'package:salon_template/data/models/service.dart';
-import 'package:salon_template/data/models/service_type.dart';
-import 'package:salon_template/data/models/services_package.dart';
-import 'package:salon_template/global.dart';
+import 'package:sharik_app_core/data/models/abstracts/abstract_repository.dart';
+import 'package:sharik_app_core/data/models/service.dart';
+import 'package:sharik_app_core/data/models/service_type.dart';
+import 'package:sharik_app_core/data/models/services_package.dart';
+import 'package:three_poles_core_app/data/base/api_base.dart';
+import 'package:three_poles_core_app/global.dart';
 
 class ServicesRepository extends AbstractRepository {
   final String servicesEndpoint = Endpoints.services;

@@ -9,12 +9,12 @@ import 'package:google_maps_place_picker_mb/google_maps_place_picker.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/constants/env.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
-import 'package:salon_template/data/models/period.dart';
-import 'package:salon_template/data/models/place_geometry.dart';
-import 'package:salon_template/data/models/week_day.dart';
+import 'package:sharik_app_core/data/models/period.dart';
+import 'package:sharik_app_core/data/models/place_geometry.dart';
+import 'package:sharik_app_core/data/models/week_day.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/global.dart';
-import 'package:salon_template/utilities/date_time_utils.dart';
+import 'package:three_poles_core_app/helper/date_time_utils.dart';
 
 @RoutePage()
 class PlacePickerView extends StatelessWidget {
