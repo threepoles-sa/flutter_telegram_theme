@@ -3,7 +3,7 @@ import 'dart:io';
 import 'package:auto_route/auto_route.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:country_picker/country_picker.dart';
-import 'package:dartz/dartz.dart';
+import 'package:dartz/dartz.dart' as dartz;
 import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:file_picker/file_picker.dart';
 import 'package:flag/flag_widget.dart';
@@ -32,7 +32,7 @@ import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:three_poles_core_app/helper/device_helper.dart';
 
 @RoutePage()
-class SpecialistEditingView extends StatelessWidget {
+class SpecialistEditingView extends StatefulWidget {
   final User? specialist;
   final bool isEditing;
 
@@ -47,77 +47,113 @@ class SpecialistEditingView extends StatelessWidget {
   }) : isEditing = specialist != null;
 
   @override
+  State<SpecialistEditingView> createState() => _SpecialistEditingViewState();
+}
+
+class _SpecialistEditingViewState extends State<SpecialistEditingView> {
+  final AppServices appServices = GetIt.I.get<AppServices>();
+  final ApiBaseHelper apiHelper = GetIt.I.get<ApiBaseHelper>();
+  late TextEditingController nameController;
+  late TextEditingController phoneController;
+  late TextEditingController nationalityController;
+  late TextEditingController serviceTimeController;
+  late TextEditingController emailController;
+
+  final FocusNode nameFocusNode = FocusNode();
+  final FocusNode phoneFocusNode = FocusNode();
+  final FocusNode serviceTimeFocusNode = FocusNode();
+  final FocusNode emailFocusNode = FocusNode();
+  PlatformFile? pickedImage;
+  final EdgeInsets itemPadding = const EdgeInsets.symmetric(vertical: 8);
+  final GlobalKey<FormState> formKey = GlobalKey<FormState>();
+
+  @override
+  void initState() {
+    super.initState();
+    nameController = TextEditingController(
+      text: widget.specialist?.name,
+    );
+    phoneController = TextEditingController(
+      text: widget.specialist?.phoneNumber?.substring(4, 13),
+    );
+    nationalityController = TextEditingController();
+    serviceTimeController = TextEditingController(
+      text: widget.specialist?.aveTime.toString(),
+    );
+    emailController = TextEditingController(text: widget.specialist?.email);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    nationalityController.text =
+        widget.specialist?.getNationality(context) ?? '';
+  }
+
+  @override
+  void dispose() {
+    nameController.dispose();
+    phoneController.dispose();
+    nationalityController.dispose();
+    serviceTimeController.dispose();
+    emailController.dispose();
+    nameFocusNode.dispose();
+    phoneFocusNode.dispose();
+    serviceTimeFocusNode.dispose();
+    emailFocusNode.dispose();
+    super.dispose();
+  }
+
+  void openCountryPicker(BuildContext context) {
+    showCountryPicker(
+      context: context,
+      countryListTheme: CountryListThemeData(
+        flagSize: 25,
+        backgroundColor: Colors.white,
+        bottomSheetHeight: 500,
+        // Optional. Country list modal height
+        //Optional. Sets the border radius for the bottomsheet.
+        borderRadius: const BorderRadius.only(
+          topLeft: Radius.circular(kRadius),
+          topRight: Radius.circular(kRadius),
+        ),
+        //Optional. Styles the search field.
+        inputDecoration: InputDecoration(
+          labelText: LocaleKeys.search.tr(),
+          prefixIcon: const Icon(Icons.search),
+          border: const OutlineInputBorder(
+            borderSide: BorderSide(
+              color: kWhiteColor300,
+            ),
+          ),
+        ),
+      ),
+      onSelect: (Country value) async {
+        nationalityController.text =
+            value.getTranslatedName(context) ?? value.name;
+        context
+            .read<SpecialistEditingCubit>()
+            .onChangeNationality(value.countryCode);
+        serviceTimeFocusNode.requestFocus();
+      },
+    );
+  }
+
+  @override
   Widget build(BuildContext context) {
     final ThemeData appTheme = context.appTheme;
     final TextTheme textTheme = appTheme.textTheme;
     final StackRouter appRouter = context.appRouter;
-    final AppServices appServices = GetIt.I.get<AppServices>();
-    final ApiBaseHelper apiHelper = GetIt.I.get<ApiBaseHelper>();
-    final TextEditingController nameController =
-        TextEditingController(text: specialist?.name);
-    final TextEditingController phoneController =
-        TextEditingController(text: specialist?.phoneNumber?.substring(4, 13));
-    final TextEditingController nationalityController =
-        TextEditingController(text: specialist?.getNationality(context));
-    final TextEditingController serviceTimeController = TextEditingController(
-      text: specialist?.aveTime.toString(),
-    );
-    final TextEditingController emailController =
-        TextEditingController(text: specialist?.email);
     final ButtonStyle? elevatedButtonStyle =
         context.appTheme.elevatedButtonTheme.style;
-
-    final FocusNode nameFocusNode = FocusNode();
-    final FocusNode phoneFocusNode = FocusNode();
-    final FocusNode serviceTimeFocusNode = FocusNode();
-    final FocusNode emailFocusNode = FocusNode();
-    PlatformFile? pickedImage;
-    const EdgeInsets itemPadding = EdgeInsets.symmetric(vertical: 8);
-    final GlobalKey<FormState> formKey = GlobalKey<FormState>();
-
     final bool isRtl = context.isRtl;
-
-    void openCountryPicker(BuildContext context) {
-      showCountryPicker(
-        context: context,
-        countryListTheme: CountryListThemeData(
-          flagSize: 25,
-          backgroundColor: Colors.white,
-          bottomSheetHeight: 500,
-          // Optional. Country list modal height
-          //Optional. Sets the border radius for the bottomsheet.
-          borderRadius: const BorderRadius.only(
-            topLeft: Radius.circular(kRadius),
-            topRight: Radius.circular(kRadius),
-          ),
-          //Optional. Styles the search field.
-          inputDecoration: InputDecoration(
-            labelText: LocaleKeys.search.tr(),
-            prefixIcon: const Icon(Icons.search),
-            border: const OutlineInputBorder(
-              borderSide: BorderSide(
-                color: kWhiteColor300,
-              ),
-            ),
-          ),
-        ),
-        onSelect: (Country value) async {
-          nationalityController.text =
-              value.getTranslatedName(context) ?? value.name;
-          context
-              .read<SpecialistEditingCubit>()
-              .onChangeNationality(value.countryCode);
-          serviceTimeFocusNode.requestFocus();
-        },
-      );
-    }
 
     return Container(
       decoration: kLinearGradientDecoration,
       child: Scaffold(
         appBar: AppBar(
           title: Text(
-            isEditing
+            widget.isEditing
                 ? LocaleKeys.edit_specialist_info.tr()
                 : LocaleKeys.adding_new_specialist.tr(),
           ),
@@ -129,9 +165,9 @@ class SpecialistEditingView extends StatelessWidget {
               salonId: appServices.salon?.id ?? '',
               apiBaseHelper: apiHelper,
             ),
-            isSupervisor: specialist?.role.isSupervisor ?? false,
-            national: specialist?.nationality,
-            specialist: specialist,
+            isSupervisor: widget.specialist?.role.isSupervisor ?? false,
+            national: widget.specialist?.nationality,
+            specialist: widget.specialist,
           ),
           child: Padding(
             padding: const EdgeInsets.symmetric(
@@ -162,7 +198,9 @@ class SpecialistEditingView extends StatelessWidget {
                             ) =>
                                 GestureDetector(
                               onTap: () async => DeviceHelper.pickImage().then(
-                                (Either<String, FilePickerResult?> value) {
+                                (
+                                  dartz.Either<String, FilePickerResult?> value,
+                                ) {
                                   value.fold(
                                     (String l) => CustomSnackBar.error(
                                       context,
@@ -189,10 +227,10 @@ class SpecialistEditingView extends StatelessWidget {
                                     radius: 36,
                                     backgroundColor: kWhiteColor200,
                                     backgroundImage: state.image == null
-                                        ? specialist?.imgUrl == null
+                                        ? widget.specialist?.imgUrl == null
                                             ? kPersonPlaceholder.image
                                             : CachedNetworkImageProvider(
-                                                specialist?.imgUrl ?? '',
+                                                widget.specialist?.imgUrl ?? '',
                                               )
                                         : kIsWeb
                                             ? MemoryImage(pickedImage!.bytes!)
@@ -644,7 +682,7 @@ class SpecialistEditingView extends StatelessWidget {
                     builder:
                         (BuildContext context, SpecialistEditingState state) =>
                             IndicatorButton(
-                      text: isEditing
+                      text: widget.isEditing
                           ? LocaleKeys.update.tr()
                           : LocaleKeys.confirm_adding.tr(),
                       alignment: Alignment.bottomCenter,
@@ -652,12 +690,12 @@ class SpecialistEditingView extends StatelessWidget {
                       onLoadingText: LocaleKeys.confirming.tr(),
                       onPressed: () async {
                         if (formKey.currentState!.validate()) {
-                          if (isEditing) {
+                          if (widget.isEditing) {
                             await context
                                 .read<SpecialistEditingCubit>()
                                 .updateSpecialist(
                                   image: pickedImage,
-                                  specialist: specialist!.copyWith(
+                                  specialist: widget.specialist!.copyWith(
                                     name: nameController.text,
                                     phoneNumber: '+966${phoneController.text}',
                                     aveTime: int.tryParse(
@@ -668,13 +706,13 @@ class SpecialistEditingView extends StatelessWidget {
                                     email: emailController.text,
                                   ),
                                 )
-                                .then((Either<ApiException, User> value) {
+                                .then((dartz.Either<ApiException, User> value) {
                               value.fold(
                                 (ApiException l) => context.showErrorSnackBar(
                                   message: l.message,
                                 ),
                                 (User r) {
-                                  onSpecialistUpdated?.call(r);
+                                  widget.onSpecialistUpdated?.call(r);
                                   context.showSuccessSnackBar(
                                     message:
                                         LocaleKeys.updated_successfully.tr(),
@@ -702,13 +740,13 @@ class SpecialistEditingView extends StatelessWidget {
                                   ),
                                 )
                                 .then(
-                              (Either<ApiException, User> value) {
+                              (dartz.Either<ApiException, User> value) {
                                 value.fold(
                                   (ApiException l) => context.showErrorSnackBar(
                                     message: l.message,
                                   ),
                                   (User user) async {
-                                    onSpecialistAdded?.call(user);
+                                    widget.onSpecialistAdded?.call(user);
                                     await CustomBottomSheet.show(
                                       context,
                                       height: 350,

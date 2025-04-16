@@ -29,24 +29,46 @@ import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:three_poles_core_app/helper/bio_auth.dart';
 
 @RoutePage()
-class AppSettingsView extends StatelessWidget {
-  final AppServices appServices = GetIt.I.get<AppServices>();
-  late final UserPreferences userPreferences = appServices.userPreferences;
-  late final AppSettings appSettings = appServices.appSettings;
-  late final SalonSettings salonSettings =
-      appServices.salonSettings ?? const SalonSettings();
-  late final AuthSettings? authSettings = appServices.authSettings;
-  late final Salon salon = appServices.salon!;
-  late final User user = appServices.user!;
-  late final bool isUserSpecialist = !user.role.isAdmin;
-  late final TextEditingController taxPercentageController =
-      TextEditingController(text: (salonSettings.tax * 100).toString());
-  final BiometricAuthHelper bioAuth = BiometricAuthHelper();
-  final ApiBaseHelper apiBaseHelper = GetIt.I.get<ApiBaseHelper>();
+class AppSettingsView extends StatefulWidget {
 
   AppSettingsView({
     super.key,
   });
+
+  @override
+  State<AppSettingsView> createState() => _AppSettingsViewState();
+}
+
+class _AppSettingsViewState extends State<AppSettingsView> {
+  final AppServices appServices = GetIt.I.get<AppServices>();
+
+  late final UserPreferences userPreferences = appServices.userPreferences;
+
+  late final AppSettings appSettings = appServices.appSettings;
+
+  late final SalonSettings salonSettings =
+      appServices.salonSettings ?? const SalonSettings();
+
+  late final AuthSettings? authSettings = appServices.authSettings;
+
+  late final Salon salon = appServices.salon!;
+
+  late final User user = appServices.user!;
+
+  late final bool isUserSpecialist = !user.role.isAdmin;
+
+  late final TextEditingController taxPercentageController =
+      TextEditingController(text: (salonSettings.tax * 100).toString());
+
+  final BiometricAuthHelper bioAuth = BiometricAuthHelper();
+
+  final ApiBaseHelper apiBaseHelper = GetIt.I.get<ApiBaseHelper>();
+
+  @override
+  void dispose() {
+    taxPercentageController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {

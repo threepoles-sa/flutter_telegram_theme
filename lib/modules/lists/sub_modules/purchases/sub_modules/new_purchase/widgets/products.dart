@@ -1,13 +1,36 @@
 part of '../new_purchase_view.dart';
 
-class Products extends StatelessWidget {
+class Products extends StatefulWidget {
+  final VoidCallback onNext;
+
+  const Products({required this.onNext, super.key});
+
+  @override
+  State<Products> createState() => _ProductsState();
+}
+
+class _ProductsState extends State<Products> {
   final EdgeInsets pagePadding = const EdgeInsets.symmetric(horizontal: 0.0);
   final EdgeInsets rowPadding =
       const EdgeInsets.symmetric(vertical: 8.0, horizontal: 16.0);
-  final VoidCallback onNext;
 
-  Products({required this.onNext, super.key});
+  late final TextEditingController nameController = TextEditingController();
+  late final TextEditingController priceController = TextEditingController();
+  late final TextEditingController quantityController = TextEditingController();
+  late final FocusNode nameNode = FocusNode();
+  late final FocusNode priceNode = FocusNode();
+  late final FocusNode quantityNode = FocusNode();
 
+  @override
+  void dispose() {
+    nameController.dispose();
+    priceController.dispose();
+    quantityController.dispose();
+    nameNode.dispose();
+    priceNode.dispose();
+    quantityNode.dispose();
+    super.dispose();
+  }
 
   void newProductSheet({
     required BuildContext context,
@@ -24,15 +47,10 @@ class Products extends StatelessWidget {
     String? productName = initProductName;
     String? selectedCategory = product?.category;
     Product? selectedProduct = product;
-    final FocusNode nameNode = FocusNode();
-    final FocusNode priceNode = FocusNode();
-    final FocusNode quantityNode = FocusNode();
-    final TextEditingController nameController =
-        TextEditingController(text: initProductName);
-    final TextEditingController priceController =
-        TextEditingController(text: productPrice?.toString() ?? '');
-    final TextEditingController quantityController =
-        TextEditingController(text: productQuantity?.toString() ?? '');
+
+    nameController.text = initProductName ?? '';
+    priceController.text = productPrice?.toString() ?? '';
+    quantityController.text = productQuantity?.toString() ?? '';
 
     CustomBottomSheet.show(
       context,
@@ -319,12 +337,8 @@ class Products extends StatelessWidget {
     );
   }
 
-
   @override
   Widget build(BuildContext context) {
-    final EdgeInsets pagePadding = const EdgeInsets.symmetric(horizontal: 0.0);
-    final EdgeInsets rowPadding =
-        const EdgeInsets.symmetric(vertical: 8.0, horizontal: 16.0);
     final TextTheme textTheme = context.textTheme;
     final Size size = context.mediaQuery.size;
 
@@ -512,8 +526,8 @@ class Products extends StatelessWidget {
                         );
                         return;
                       }
-                      
-                      onNext();
+
+                      widget.onNext();
                     },
                     child: Text(LocaleKeys.next.tr()),
                   ),

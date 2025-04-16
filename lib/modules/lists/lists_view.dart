@@ -725,7 +725,7 @@ class ListsView extends StatelessWidget {
                       children: <Widget>[
                         // 8.1- App settings
                         getRowItem(
-                          onTap: () => appRouter.push(const AppSettingsRoute()),
+                          onTap: () => appRouter.push( AppSettingsRoute()),
                           title: LocaleKeys.settings.tr(),
                           textStyle: titleStyle,
                           icon: Icons.settings_outlined,

@@ -1,6 +1,6 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:cached_network_image/cached_network_image.dart';
-import 'package:dartz/dartz.dart';
+import 'package:dartz/dartz.dart' as dartz;
 import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -41,7 +41,7 @@ import 'package:sharik_app_core/helper/custom_snack_bar.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 
 @RoutePage()
-class ReservationDetailsView extends StatelessWidget {
+class ReservationDetailsView extends StatefulWidget {
   final Reservation reservation;
   final List<Service> services;
   final List<ServicesPackage> servicesPackages;
@@ -50,7 +50,6 @@ class ReservationDetailsView extends StatelessWidget {
   final Client? client;
   final Function(Reservation reservation)? onReservationUpdated;
 
-  final ApiBaseHelper apiBaseHelper = GetIt.I<ApiBaseHelper>();
 
   ReservationDetailsView({
     required this.reservation,
@@ -61,6 +60,22 @@ class ReservationDetailsView extends StatelessWidget {
     this.onReservationUpdated,
     super.key,
   }) : client = reservation.client;
+
+  @override
+  State<ReservationDetailsView> createState() => _ReservationDetailsViewState();
+}
+
+class _ReservationDetailsViewState extends State<ReservationDetailsView> {
+  final ApiBaseHelper apiBaseHelper = GetIt.I<ApiBaseHelper>();
+    final AppServices appServices = GetIt.I<AppServices>();
+    late final User currentUser;
+
+    @override
+    void initState() {
+      super.initState();
+      currentUser = appServices.user ?? kNullUser;
+    }
+    
 
   Future<void> onCancel(BuildContext context) async {
     final TextTheme textTheme = context.textTheme;
@@ -120,13 +135,13 @@ class ReservationDetailsView extends StatelessWidget {
                               .read<ReservationDetailsCubit>()
                               .cancelReservation()
                               .then(
-                                (Either<String, Reservation> value) =>
+                                (dartz.Either<String, Reservation> value) =>
                                     value.fold(
                                   (String message) => context.showErrorSnackBar(
                                     message: message,
                                   ),
                                   (Reservation reservation) {
-                                    onReservationUpdated?.call(reservation);
+                                    widget.onReservationUpdated?.call(reservation);
                                     CustomSnackBar.successful(
                                       context,
                                       message: LocaleKeys
@@ -539,7 +554,7 @@ class ReservationDetailsView extends StatelessWidget {
                           .read<ReservationDetailsCubit>()
                           .completeReservation()
                           .then(
-                            (Either<String, Reservation> value) => value.fold(
+                            (dartz.Either<String, Reservation> value) => value.fold(
                               (String message) => context.showErrorSnackBar(
                                 message: message,
                               ),
@@ -548,7 +563,7 @@ class ReservationDetailsView extends StatelessWidget {
                                   message:
                                       LocaleKeys.reservation_confirmed.tr(),
                                 );
-                                onReservationUpdated?.call(reservation);
+                                widget.onReservationUpdated?.call(reservation);
                                 sheetContext.appRouter.maybePop();
                               },
                             ),
@@ -568,9 +583,7 @@ class ReservationDetailsView extends StatelessWidget {
   Widget build(BuildContext context) {
     final TextTheme textTheme = context.textTheme;
     final String languageCode = context.languageCode;
-    final AppServices appServices = GetIt.I<AppServices>();
     final StackRouter appRouter = context.appRouter;
-    final User currentUser = appServices.user ?? kNullUser;
 
     bool isFunctionActionAccessible() => appServices.isFunctionAccessible(
           action: FunctionAction.other,
@@ -616,9 +629,9 @@ class ReservationDetailsView extends StatelessWidget {
             userId: appServices.user?.id,
             apiBaseHelper: apiBaseHelper,
           ),
-          reservation: reservation,
-          specialist: specialist,
-          createdBy: createdBy,
+          reservation: widget.reservation,
+          specialist: widget.specialist,
+          createdBy: widget.createdBy,
         ),
         child: Scaffold(
           appBar: AppBar(
@@ -643,7 +656,7 @@ class ReservationDetailsView extends StatelessWidget {
                                         context
                                             .read<ReservationDetailsCubit>()
                                             .setReservation(reservation);
-                                        onReservationUpdated?.call(reservation);
+                                        widget.onReservationUpdated?.call(reservation);
                                       },
                                     ),
                                   )
@@ -820,29 +833,29 @@ class ReservationDetailsView extends StatelessWidget {
                         kVerticalSpace,
 
                         // Clint details (if available)
-                        if (client != null)
+                        if (widget.client != null)
                           InfoCard(
                             bodyPadding: EdgeInsets.zero,
                             title: Text(LocaleKeys.clint.tr()),
                             body: Column(
                               children: <Widget>[
                                 // Reservation number
-                                if (client?.name != null)
+                                if (widget.client?.name != null)
                                   SimpleTableRow(
                                     title: LocaleKeys.name.tr(),
-                                    value: '${client?.name}',
+                                    value: '${widget.client?.name}',
                                   ),
 
                                 // Reservation date and time
-                                if (client?.phoneNumber != null)
+                                if (widget.client?.phoneNumber != null)
                                   SimpleTableRow(
                                     title: LocaleKeys.phone_number.tr(),
                                     valueWidget: Text(
-                                      client?.phoneNumber?.formatPhoneNumber ??
+                                      widget.client?.phoneNumber?.formatPhoneNumber ??
                                           '',
                                       textDirection: TextDirection.ltr,
                                     ),
-                                    isDark: client?.name != null,
+                                    isDark: widget.client?.name != null,
                                   ),
                               ],
                             ),

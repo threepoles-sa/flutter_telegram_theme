@@ -1,7 +1,7 @@
 import 'dart:io';
 
 import 'package:auto_route/auto_route.dart';
-import 'package:dartz/dartz.dart';
+import 'package:dartz/dartz.dart' as dartz;
 import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:file_picker/file_picker.dart';
 import 'package:flag/flag.dart';
@@ -31,27 +31,54 @@ import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:three_poles_core_app/helper/device_helper.dart';
 
 @RoutePage()
-class RegisterView extends StatelessWidget {
+class RegisterView extends StatefulWidget {
+  const RegisterView({super.key});
+
+  @override
+  State<RegisterView> createState() => _RegisterViewState();
+}
+
+class _RegisterViewState extends State<RegisterView> {
   final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
+
   final TextEditingController _nameController = TextEditingController();
+
   final TextEditingController _phoneController = TextEditingController();
+
   final TextEditingController _passwordController = TextEditingController();
 
+  final TextEditingController _commercialRegisterNameController =
+      TextEditingController();
+
   final FocusNode _nameFocusNode = FocusNode(debugLabel: 'name');
+
   final FocusNode _phoneFocusNode = FocusNode(debugLabel: 'phone');
+
   final FocusNode _passwordFocusNode = FocusNode(debugLabel: 'password');
+
   bool isPickedRegisterPhoto = false;
+
   PlatformFile? salonLogo;
+
   PlatformFile? commercialRegister;
 
-  RegisterView({super.key});
+  @override
+  void dispose() {
+    _nameController.dispose();
+    _phoneController.dispose();
+    _passwordController.dispose();
+    _commercialRegisterNameController.dispose();
+    _nameFocusNode.dispose();
+    _phoneFocusNode.dispose();
+    _passwordFocusNode.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
     final ThemeData appTheme = context.appTheme;
     final TextTheme textTheme = appTheme.textTheme;
     final StackRouter appRouter = context.appRouter;
-    final AppServices appServices = GetIt.I<AppServices>();
     final Size size = context.mediaQuery.size;
 
     return Container(
@@ -136,7 +163,8 @@ class RegisterView extends StatelessWidget {
                                 (BuildContext context, RegisterState state) =>
                                     GestureDetector(
                               onTap: () async => DeviceHelper.pickImage().then(
-                                (Either<String, FilePickerResult?> value) {
+                                (dartz.Either<String, FilePickerResult?>
+                                    value) {
                                   value.fold(
                                     (String error) => CustomSnackBar.error(
                                       context,
@@ -557,11 +585,11 @@ class RegisterView extends StatelessWidget {
                         builder: (BuildContext context, RegisterState state) {
                           final String commercialRegisterName =
                               commercialRegister?.name ?? '';
+                          _commercialRegisterNameController.text =
+                              commercialRegisterName;
                           return BorderlessTextField(
                             readOnly: true,
-                            controller: TextEditingController(
-                              text: commercialRegisterName,
-                            ),
+                            controller: _commercialRegisterNameController,
                             labelWidget: Text(
                               LocaleKeys.commercial_register.tr(),
                               style: textTheme.bodyLarge?.copyWith(
@@ -671,7 +699,8 @@ class RegisterView extends StatelessWidget {
                                   'png',
                                 ],
                               ).then(
-                                (Either<String, FilePickerResult?> value) {
+                                (dartz.Either<String, FilePickerResult?>
+                                    value) {
                                   value.fold(
                                     (String error) => CustomSnackBar.error(
                                       context,
