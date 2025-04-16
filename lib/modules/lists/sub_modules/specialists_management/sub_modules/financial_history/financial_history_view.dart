@@ -1,5 +1,5 @@
 import 'package:auto_route/auto_route.dart';
-import 'package:dartz/dartz.dart' as dartz;
+import 'package:dartz/dartz.dart' hide State;
 import 'package:easy_localization/easy_localization.dart';
 import 'package:easy_refresh/easy_refresh.dart';
 import 'package:flutter/material.dart';
@@ -52,7 +52,7 @@ class FinancialHistoryView extends StatefulWidget {
 }
 
 class _FinancialHistoryViewState extends State<FinancialHistoryView> {
-   final AppServices appServices = GetIt.I<AppServices>();
+  final AppServices appServices = GetIt.I<AppServices>();
   late final User currentUser;
   final PageController pageController = PageController();
   PickerDateRange? localDateRange;
@@ -1447,7 +1447,7 @@ class _FinancialHistoryViewState extends State<FinancialHistoryView> {
                                                                                   () => isLoading = true,
                                                                                 );
                                                                                 context.read<FinancialHistoryCubit>().cancelIncentive(incentive).then((
-                                                                                  dartz.Either<String, Incentive> value,
+                                                                                  Either<String, Incentive> value,
                                                                                 ) {
                                                                                   setState(() => isLoading = false);
                                                                                   return value.fold((String l) {

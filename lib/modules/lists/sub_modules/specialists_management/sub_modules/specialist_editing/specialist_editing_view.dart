@@ -3,7 +3,7 @@ import 'dart:io';
 import 'package:auto_route/auto_route.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:country_picker/country_picker.dart';
-import 'package:dartz/dartz.dart' as dartz;
+import 'package:dartz/dartz.dart' hide State;
 import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:file_picker/file_picker.dart';
 import 'package:flag/flag_widget.dart';
@@ -199,7 +199,7 @@ class _SpecialistEditingViewState extends State<SpecialistEditingView> {
                                 GestureDetector(
                               onTap: () async => DeviceHelper.pickImage().then(
                                 (
-                                  dartz.Either<String, FilePickerResult?> value,
+                                  Either<String, FilePickerResult?> value,
                                 ) {
                                   value.fold(
                                     (String l) => CustomSnackBar.error(
@@ -706,7 +706,7 @@ class _SpecialistEditingViewState extends State<SpecialistEditingView> {
                                     email: emailController.text,
                                   ),
                                 )
-                                .then((dartz.Either<ApiException, User> value) {
+                                .then((Either<ApiException, User> value) {
                               value.fold(
                                 (ApiException l) => context.showErrorSnackBar(
                                   message: l.message,
@@ -740,7 +740,7 @@ class _SpecialistEditingViewState extends State<SpecialistEditingView> {
                                   ),
                                 )
                                 .then(
-                              (dartz.Either<ApiException, User> value) {
+                              (Either<ApiException, User> value) {
                                 value.fold(
                                   (ApiException l) => context.showErrorSnackBar(
                                     message: l.message,

@@ -1,7 +1,7 @@
 import 'dart:io';
 
 import 'package:auto_route/auto_route.dart';
-import 'package:dartz/dartz.dart' as dartz;
+import 'package:dartz/dartz.dart' hide State;
 import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:file_picker/file_picker.dart';
 import 'package:flag/flag.dart';
@@ -14,7 +14,6 @@ import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/constants/app_strings.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/extensions/color_x.dart';
-import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/models/place_geometry.dart';
 import 'package:salon_template/data/repositories/salon_repository.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
@@ -163,8 +162,9 @@ class _RegisterViewState extends State<RegisterView> {
                                 (BuildContext context, RegisterState state) =>
                                     GestureDetector(
                               onTap: () async => DeviceHelper.pickImage().then(
-                                (dartz.Either<String, FilePickerResult?>
-                                    value) {
+                                (
+                                  Either<String, FilePickerResult?> value,
+                                ) {
                                   value.fold(
                                     (String error) => CustomSnackBar.error(
                                       context,
@@ -699,8 +699,9 @@ class _RegisterViewState extends State<RegisterView> {
                                   'png',
                                 ],
                               ).then(
-                                (dartz.Either<String, FilePickerResult?>
-                                    value) {
+                                (
+                                  Either<String, FilePickerResult?> value,
+                                ) {
                                   value.fold(
                                     (String error) => CustomSnackBar.error(
                                       context,

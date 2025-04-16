@@ -1,5 +1,5 @@
 import 'package:auto_route/auto_route.dart';
-import 'package:dartz/dartz.dart' as dartz;
+import 'package:dartz/dartz.dart' hide State;
 import 'package:easy_localization/easy_localization.dart';
 import 'package:easy_refresh/easy_refresh.dart';
 import 'package:flutter/material.dart';
@@ -51,7 +51,7 @@ class _PurchasesManagementViewState extends State<PurchasesManagementView> {
   late Salon salon;
   late User user;
   final EdgeInsetsGeometry filterBoxMargin =
-      EdgeInsets.symmetric(horizontal: 4);
+      const EdgeInsets.symmetric(horizontal: 4);
   final ScrollController scrollController = ScrollController();
   final EasyRefreshController easyRefreshController = EasyRefreshController();
   PurchaseDataFilter? localFilterData;
@@ -1449,7 +1449,7 @@ class _PurchasesManagementViewState extends State<PurchasesManagementView> {
                           .read<PurchasesManagementCubit>()
                           .updatePurchases(filterData: localFilterData)
                           .then(
-                            (dartz.Either<String, void> value) => value.fold(
+                            (Either<String, void> value) => value.fold(
                               (String message) {
                                 context.showErrorSnackBar(
                                   message: message,

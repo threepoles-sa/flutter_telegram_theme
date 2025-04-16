@@ -1,5 +1,5 @@
 import 'package:auto_route/annotations.dart';
-import 'package:dartz/dartz.dart' as dartz;
+import 'package:dartz/dartz.dart' hide State;
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -107,7 +107,7 @@ class _NewIncentiveViewState extends State<NewIncentiveView> {
             );
 
             cubit.onInit(initialSpecialistId: widget.specialistId).then(
-                  (dartz.Either<String, void> value) => value.fold(
+                  (Either<String, void> value) => value.fold(
                     (String l) => CustomSnackBar.error(context, message: l),
                     (r) => null,
                   ),
@@ -498,7 +498,7 @@ class _NewIncentiveViewState extends State<NewIncentiveView> {
                       }
 
                       context.read<NewIncentiveCubit>().saveIncentive().then(
-                            (dartz.Either<String, List<Incentive>> value) =>
+                            (Either<String, List<Incentive>> value) =>
                                 value.fold(
                               (String l) =>
                                   context.showErrorSnackBar(message: l),

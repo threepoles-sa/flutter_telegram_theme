@@ -1,6 +1,6 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:cached_network_image/cached_network_image.dart';
-import 'package:dartz/dartz.dart' as dartz;
+import 'package:dartz/dartz.dart' hide State;
 import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -50,7 +50,6 @@ class ReservationDetailsView extends StatefulWidget {
   final Client? client;
   final Function(Reservation reservation)? onReservationUpdated;
 
-
   ReservationDetailsView({
     required this.reservation,
     required this.specialist,
@@ -67,15 +66,14 @@ class ReservationDetailsView extends StatefulWidget {
 
 class _ReservationDetailsViewState extends State<ReservationDetailsView> {
   final ApiBaseHelper apiBaseHelper = GetIt.I<ApiBaseHelper>();
-    final AppServices appServices = GetIt.I<AppServices>();
-    late final User currentUser;
+  final AppServices appServices = GetIt.I<AppServices>();
+  late final User currentUser;
 
-    @override
-    void initState() {
-      super.initState();
-      currentUser = appServices.user ?? kNullUser;
-    }
-    
+  @override
+  void initState() {
+    super.initState();
+    currentUser = appServices.user ?? kNullUser;
+  }
 
   Future<void> onCancel(BuildContext context) async {
     final TextTheme textTheme = context.textTheme;
@@ -135,13 +133,14 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
                               .read<ReservationDetailsCubit>()
                               .cancelReservation()
                               .then(
-                                (dartz.Either<String, Reservation> value) =>
+                                (Either<String, Reservation> value) =>
                                     value.fold(
                                   (String message) => context.showErrorSnackBar(
                                     message: message,
                                   ),
                                   (Reservation reservation) {
-                                    widget.onReservationUpdated?.call(reservation);
+                                    widget.onReservationUpdated
+                                        ?.call(reservation);
                                     CustomSnackBar.successful(
                                       context,
                                       message: LocaleKeys
@@ -200,7 +199,7 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
     );
     final FocusNode creditFocusNode = FocusNode();
     final GlobalKey<FormState> formKey = GlobalKey<FormState>();
- 
+
     await CustomBottomSheet.show(
       context,
       title: LocaleKeys.payment_method.tr(),
@@ -554,7 +553,7 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
                           .read<ReservationDetailsCubit>()
                           .completeReservation()
                           .then(
-                            (dartz.Either<String, Reservation> value) => value.fold(
+                            (Either<String, Reservation> value) => value.fold(
                               (String message) => context.showErrorSnackBar(
                                 message: message,
                               ),
@@ -656,7 +655,8 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
                                         context
                                             .read<ReservationDetailsCubit>()
                                             .setReservation(reservation);
-                                        widget.onReservationUpdated?.call(reservation);
+                                        widget.onReservationUpdated
+                                            ?.call(reservation);
                                       },
                                     ),
                                   )
@@ -851,7 +851,8 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
                                   SimpleTableRow(
                                     title: LocaleKeys.phone_number.tr(),
                                     valueWidget: Text(
-                                      widget.client?.phoneNumber?.formatPhoneNumber ??
+                                      widget.client?.phoneNumber
+                                              ?.formatPhoneNumber ??
                                           '',
                                       textDirection: TextDirection.ltr,
                                     ),

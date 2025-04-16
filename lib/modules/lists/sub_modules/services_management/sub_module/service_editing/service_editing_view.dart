@@ -2,7 +2,7 @@ import 'dart:io';
 
 import 'package:auto_route/auto_route.dart';
 import 'package:cached_network_image/cached_network_image.dart';
-import 'package:dartz/dartz.dart' as dartz;
+import 'package:dartz/dartz.dart' hide State;
 import 'package:easy_localization/easy_localization.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
@@ -127,8 +127,9 @@ class _ServiceEditingViewState extends State<ServiceEditingView> {
                             ) =>
                                 GestureDetector(
                               onTap: () async => DeviceHelper.pickImage().then(
-                                (dartz.Either<String, FilePickerResult?>
-                                        value) =>
+                                (
+                                  Either<String, FilePickerResult?> value,
+                                ) =>
                                     value.fold(
                                   (String l) => CustomSnackBar.error(
                                     context,
@@ -406,7 +407,7 @@ class _ServiceEditingViewState extends State<ServiceEditingView> {
                             await context
                                 .read<ServiceEditingCubit>()
                                 .createService()
-                                .then((dartz.Either<String, Service> value) {
+                                .then((Either<String, Service> value) {
                               value.fold(
                                 (String l) {
                                   context.showErrorSnackBar(
@@ -433,8 +434,7 @@ class _ServiceEditingViewState extends State<ServiceEditingView> {
                                   service: widget.service!,
                                 )
                                 .then(
-                                  (dartz.Either<String, Service> value) =>
-                                      value.fold(
+                                  (Either<String, Service> value) => value.fold(
                                     (String l) {
                                       context.showErrorSnackBar(
                                         message: l,

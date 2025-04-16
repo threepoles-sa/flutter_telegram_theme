@@ -1,5 +1,5 @@
 import 'package:auto_route/annotations.dart';
-import 'package:dartz/dartz.dart' as dartz;
+import 'package:dartz/dartz.dart' hide State;
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -299,7 +299,7 @@ class _NewContractViewState extends State<NewContractView> {
                             specialistId: widget.specialistId,
                           )
                           .then(
-                            (dartz.Either<String, Contract> value) => value.fold(
+                            (Either<String, Contract> value) => value.fold(
                               (String message) {
                                 context.showErrorSnackBar(message: message);
                               },
