@@ -1,5 +1,5 @@
 import 'package:collection/collection.dart';
-import 'package:salon_template/data/models/contract.dart';
+import 'package:sharik_app_core/data/models/contract.dart';
 
 extension ContractListX on List<Contract> {
   /// Get previous [Contract] from the list.

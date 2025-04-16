@@ -1,10 +1,10 @@
 import 'package:collection/collection.dart';
-import 'package:salon_template/data/models/filter_data.dart';
-import 'package:salon_template/data/models/purchase.dart';
-import 'package:salon_template/data/models/purchase_data_filter.dart';
-import 'package:salon_template/data/models/salon.dart';
-import 'package:salon_template/data/models/user.dart';
-import 'package:salon_template/utilities/date_time_utils.dart';
+import 'package:sharik_app_core/data/models/filter_data.dart';
+import 'package:sharik_app_core/data/models/purchase.dart';
+import 'package:sharik_app_core/data/models/purchase_data_filter.dart';
+import 'package:sharik_app_core/data/models/salon.dart';
+import 'package:sharik_app_core/data/models/user.dart';
+import 'package:three_poles_core_app/helper/date_time_utils.dart';
 
 extension PurchasesInvoiceListX on List<Purchase> {
   /// This method responsible to return list separated based on their start time.

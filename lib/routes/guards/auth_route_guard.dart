@@ -1,8 +1,8 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:get_it/get_it.dart';
 import 'package:salon_template/data/models/app_services.dart';
-import 'package:salon_template/data/models/auth_settings.dart';
-import 'package:salon_template/data/models/salon.dart';
+import 'package:sharik_app_core/data/models/auth_settings.dart';
+import 'package:sharik_app_core/data/models/salon.dart';
 import 'package:salon_template/routes/app_router.dart';
 
 class AuthRouteGuard extends AutoRouteGuard {

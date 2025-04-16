@@ -1,10 +1,10 @@
-import 'package:salon_template/data/models/filter_data.dart';
+import 'package:sharik_app_core/data/models/filter_data.dart';
 
-import 'package:salon_template/data/models/reservation.dart';
-import 'package:salon_template/data/models/service.dart';
-import 'package:salon_template/data/models/services_package.dart';
-import 'package:salon_template/data/models/user.dart';
-import 'package:salon_template/utilities/date_time_utils.dart';
+import 'package:sharik_app_core/data/models/reservation.dart';
+import 'package:sharik_app_core/data/models/service.dart';
+import 'package:sharik_app_core/data/models/services_package.dart';
+import 'package:sharik_app_core/data/models/user.dart';
+import 'package:three_poles_core_app/helper/date_time_utils.dart';
 
 extension ReservationListX on List<Reservation> {
   /// This method responsible to return list separated based on their start time.

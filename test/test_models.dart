@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:salon_template/data/models/service_type.dart';
+import 'package:sharik_app_core/data/models/service_type.dart';
 import 'package:salon_template/global.dart';
 import 'package:salon_template/utilities/app_functions.dart';
 

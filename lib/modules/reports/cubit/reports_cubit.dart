@@ -1,8 +1,8 @@
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:salon_template/data/models/financial_report.dart';
-import 'package:salon_template/data/models/request_status.dart';
-import 'package:salon_template/data/models/user.dart';
+import 'package:sharik_app_core/data/models/financial_report.dart';
+import 'package:sharik_app_core/data/models/request_status.dart';
+import 'package:sharik_app_core/data/models/user.dart';
 
 part 'reports_state.dart';
 

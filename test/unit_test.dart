@@ -6,7 +6,7 @@
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:salon_template/data/extensions/date_time_x.dart';
-import 'package:salon_template/utilities/date_time_utils.dart';
+import 'package:three_poles_core_app/helper/date_time_utils.dart';
 
 void main() {
   group('DateTime Extensions', () {
@@ -44,7 +44,8 @@ void main() {
       const String dateTimeString = '2022-12-31T10:45:30.000Z';
       final DateTime expectedOutput = DateTime(2022, 12, 31, 13, 45, 30);
 
-      final DateTime result = DateTimeUtils.parseServerDateTime(dateTimeString);
+      final DateTime result =
+          DateTimeUtils.parseServerDateTime(dateTimeString) ?? DateTime.now();
 
       expect(result, expectedOutput);
     });

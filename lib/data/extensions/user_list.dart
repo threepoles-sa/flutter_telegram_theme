@@ -1,4 +1,4 @@
-import 'package:salon_template/data/models/user.dart';
+import 'package:sharik_app_core/data/models/user.dart';
 
 extension UserListX on List<User> {
   List<User> getActive({List<String>? exceptIds}) => (exceptIds != null

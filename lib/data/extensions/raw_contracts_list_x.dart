@@ -1,6 +1,6 @@
 import 'package:collection/collection.dart';
-import 'package:salon_template/data/models/contract.dart';
-import 'package:salon_template/data/models/raw_contract.dart';
+import 'package:sharik_app_core/data/models/contract.dart';
+import 'package:sharik_app_core/data/models/raw_contract.dart';
 
 extension RawContractsListX on List<RawContract> {
   /// This extension method on List<RawContract> converts the list of RawContracts to a list of Contracts.

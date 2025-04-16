@@ -1,5 +1,5 @@
-import 'package:salon_template/data/models/referenceable_order_item.dart';
-import 'package:salon_template/data/models/services_package.dart';
+import 'package:sharik_app_core/data/models/referenceable_order_item.dart';
+import 'package:sharik_app_core/data/models/services_package.dart';
 
 extension ServicesPackagesX on List<ServicesPackage> {
   /// This method is responsible to add a services package if it does not exist, and removing it if exists before.
