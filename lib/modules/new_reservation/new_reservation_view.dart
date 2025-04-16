@@ -1,5 +1,5 @@
 import 'package:auto_route/auto_route.dart';
-import 'package:dartz/dartz.dart' as dartz;
+import 'package:dartz/dartz.dart' hide State;
 import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:flag/flag_widget.dart';
 import 'package:flutter/cupertino.dart';
@@ -58,7 +58,7 @@ class NewReservationView extends StatefulWidget {
   /// On reservation created or updated.
   final void Function(Reservation)? onReservationCreated;
 
-  NewReservationView({
+  const NewReservationView({
     super.key,
     @PathParam('id') this.reservationId,
     this.initReservation,
@@ -101,7 +101,7 @@ class _NewReservationViewState extends State<NewReservationView> {
     clientPhoneController.dispose();
     clientPhoneFocusNode.dispose();
     super.dispose();
-  } 
+  }
 
   Future<void> handleReservationCreated({
     required BuildContext context,
@@ -568,7 +568,7 @@ class _NewReservationViewState extends State<NewReservationView> {
                       )
                       .then(
                       (
-                        dartz.Either<String, Reservation> value,
+                        Either<String, Reservation> value,
                       ) {
                         value.fold(
                           (String message) => context.showErrorSnackBar(
@@ -599,7 +599,7 @@ class _NewReservationViewState extends State<NewReservationView> {
                         ),
                       )
                       .then((
-                      dartz.Either<String, Reservation> value,
+                      Either<String, Reservation> value,
                     ) {
                       value.fold(
                         (String message) => context.showErrorSnackBar(
@@ -623,7 +623,7 @@ class _NewReservationViewState extends State<NewReservationView> {
               .updateReservation(newReservation)
               .then(
                 (
-                  dartz.Either<String, Reservation> value,
+                  Either<String, Reservation> value,
                 ) =>
                     value.fold(
                   (String message) => context.showErrorSnackBar(
@@ -642,7 +642,7 @@ class _NewReservationViewState extends State<NewReservationView> {
               .createReservation(newReservation)
               .then(
                 (
-                  dartz.Either<String, Reservation> value,
+                  Either<String, Reservation> value,
                 ) =>
                     value.fold(
                   (String message) => context.showErrorSnackBar(
@@ -711,7 +711,7 @@ class _NewReservationViewState extends State<NewReservationView> {
                   currentSpecialistId: user.role.isSpecialist ? user.id : null,
                 )
                 .then(
-                  (dartz.Either<String, Reservation?> value) => value.fold(
+                  (Either<String, Reservation?> value) => value.fold(
                       (String l) => CustomSnackBar.error(context, message: l),
                       (Reservation? r) {
                     if (r != null) {

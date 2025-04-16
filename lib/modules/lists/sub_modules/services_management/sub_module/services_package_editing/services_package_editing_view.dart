@@ -2,7 +2,7 @@ import 'dart:io';
 
 import 'package:auto_route/auto_route.dart';
 import 'package:cached_network_image/cached_network_image.dart';
-import 'package:dartz/dartz.dart' as dartz;
+import 'package:dartz/dartz.dart' hide State;
 import 'package:dashed_line/dashed_line.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:file_picker/file_picker.dart';
@@ -271,8 +271,9 @@ class _ServicesPackageEditingViewState
                             ) =>
                                 GestureDetector(
                               onTap: () async => DeviceHelper.pickImage().then(
-                                (dartz.Either<String, FilePickerResult?>
-                                        value) =>
+                                (
+                                  Either<String, FilePickerResult?> value,
+                                ) =>
                                     value.fold(
                                   (String l) => CustomSnackBar.error(
                                     context,
@@ -784,8 +785,9 @@ class _ServicesPackageEditingViewState
                                 .read<ServicesPackageEditingCubit>()
                                 .createNewPackage()
                                 .then(
-                                  (dartz.Either<String, ServicesPackage>
-                                          value) =>
+                                  (
+                                    Either<String, ServicesPackage> value,
+                                  ) =>
                                       value.fold(
                                     (String l) {
                                       CustomSnackBar.error(
@@ -821,8 +823,9 @@ class _ServicesPackageEditingViewState
                                   ),
                                 )
                                 .then(
-                                  (dartz.Either<String, ServicesPackage>
-                                          value) =>
+                                  (
+                                    Either<String, ServicesPackage> value,
+                                  ) =>
                                       value.fold(
                                     (String l) {
                                       CustomSnackBar.error(

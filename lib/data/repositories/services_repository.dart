@@ -102,9 +102,9 @@ class ServicesRepository extends AbstractRepository {
           servicesIds: servicePackage.getServicesIds,
           servicesPackageId: response['data']['id'],
         ).then(
-          (Either<ApiException, void> value) => value.fold(
+          (Either<ApiException, Map<String, dynamic>> value) => value.fold(
             (ApiException l) => null,
-            (void r) => null,
+            (Map<String, dynamic> r) => response['data'] = r,
           ),
         );
 
@@ -508,7 +508,7 @@ class ServicesRepository extends AbstractRepository {
   /// Add services to package.
   /// - [servicesIds] is the ids of the services to be added to the package.
   /// - [servicesPackageId] is the id of the package to add the services to.
-  Future<Either<ApiException, void>> addServicesToPackage({
+  Future<Either<ApiException, Map<String, dynamic>>> addServicesToPackage({
     required List<String> servicesIds,
     required String servicesPackageId,
   }) async {
@@ -526,9 +526,9 @@ class ServicesRepository extends AbstractRepository {
           );
 
       if (response['data'] != null) {
-        return const Right<ApiException, void>(null);
+        return  Right<ApiException, Map<String, dynamic>>(response['data']);
       } else {
-        return Left<ApiException, void>(
+        return Left<ApiException, Map<String, dynamic>>(
           UnknownException(
             message: response['message'],
             url: packageServicesEndpoint,
@@ -541,14 +541,14 @@ class ServicesRepository extends AbstractRepository {
         error: error,
         stackTrace: stackTrace,
       );
-      return Left<ApiException, void>(error);
+      return Left<ApiException, Map<String, dynamic>>(error);
     } catch (error, stackTrace) {
       logger.e(
         'Error while adding services to package',
         error: error,
         stackTrace: stackTrace,
       );
-      return Left<ApiException, void>(
+      return Left<ApiException, Map<String, dynamic>>(
         UnknownException(
           message: error.toString(),
           url: packageServicesEndpoint,

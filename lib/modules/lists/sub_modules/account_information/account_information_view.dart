@@ -2,7 +2,7 @@ import 'dart:io';
 
 import 'package:auto_route/auto_route.dart';
 import 'package:cached_network_image/cached_network_image.dart';
-import 'package:dartz/dartz.dart' as dartz;
+import 'package:dartz/dartz.dart' hide State;
 import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:file_picker/file_picker.dart';
 import 'package:flag/flag_widget.dart';
@@ -148,7 +148,7 @@ class _AccountInformationViewState extends State<AccountInformationView> {
                 state.user.phoneNumber != phoneNumber ? phoneNumber : null,
           )
           .then(
-            (dartz.Either<String, Salon> value) => value.fold(
+            (Either<String, Salon> value) => value.fold(
               (String l) {
                 errorMessage ??= l;
               },
@@ -169,7 +169,7 @@ class _AccountInformationViewState extends State<AccountInformationView> {
             password: null,
           )
           .then(
-            (dartz.Either<String, User> value) => value.fold(
+            (Either<String, User> value) => value.fold(
               (String l) {
                 errorMessage ??= l;
               },
@@ -261,8 +261,9 @@ class _AccountInformationViewState extends State<AccountInformationView> {
                                   GestureDetector(
                                 onTap: () async =>
                                     DeviceHelper.pickImage().then(
-                                  (dartz.Either<String, FilePickerResult?>
-                                          value) =>
+                                  (
+                                    Either<String, FilePickerResult?> value,
+                                  ) =>
                                       value.fold(
                                     (String error) => CustomSnackBar.error(
                                       context,
@@ -299,8 +300,10 @@ class _AccountInformationViewState extends State<AccountInformationView> {
                                         AccountInformationState current,
                                       ) =>
                                           previous.image != current.image,
-                                      builder: (BuildContext context,
-                                              AccountInformationState state) =>
+                                      builder: (
+                                        BuildContext context,
+                                        AccountInformationState state,
+                                      ) =>
                                           CircleAvatar(
                                         radius: 36,
                                         backgroundColor: kWhiteColor200,
@@ -878,8 +881,7 @@ class _AccountInformationViewState extends State<AccountInformationView> {
                                       ],
                                     ).then(
                                       (
-                                        dartz.Either<String, FilePickerResult?>
-                                            value,
+                                        Either<String, FilePickerResult?> value,
                                       ) =>
                                           value.fold(
                                               (String error) =>
@@ -1107,8 +1109,6 @@ class _AccountInformationViewState extends State<AccountInformationView> {
                                 // bool isOldPasswordVisible = false;
                                 bool isNewPasswordVisible = false;
                                 bool isConfirmPasswordVisible = false;
-
-                                
 
                                 CustomBottomSheet.show(
                                   context,
@@ -1362,8 +1362,7 @@ class _AccountInformationViewState extends State<AccountInformationView> {
                                                             )
                                                             .then(
                                                               (
-                                                                dartz.Either<
-                                                                        ApiException,
+                                                                Either<ApiException,
                                                                         String>
                                                                     value,
                                                               ) =>
@@ -1409,7 +1408,7 @@ class _AccountInformationViewState extends State<AccountInformationView> {
                                                                           )
                                                                           .then(
                                                                             (
-                                                                              dartz.Either<String, User> value,
+                                                                              Either<String, User> value,
                                                                             ) =>
                                                                                 value.fold(
                                                                               (String l) => error = l,
@@ -1721,7 +1720,7 @@ class _AccountInformationViewState extends State<AccountInformationView> {
                                       )
                                       .then(
                                         (
-                                          dartz.Either<String, User> value,
+                                          Either<String, User> value,
                                         ) =>
                                             value.fold(
                                           (String l) => CustomSnackBar.error(

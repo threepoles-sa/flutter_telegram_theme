@@ -1,6 +1,6 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:cached_network_image/cached_network_image.dart';
-import 'package:dartz/dartz.dart' as dartz;
+import 'package:dartz/dartz.dart' hide State;
 import 'package:dotted_border/dotted_border.dart';
 import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:flutter/material.dart';
@@ -173,8 +173,7 @@ class _SpecialistDetailsViewState extends State<SpecialistDetailsView> {
                                           )
                                           .then(
                                             (
-                                              dartz.Either<ApiException, User>
-                                                  value,
+                                              Either<ApiException, User> value,
                                             ) =>
                                                 value.fold(
                                               (ApiException l) =>
@@ -781,7 +780,7 @@ class _SpecialistDetailsViewState extends State<SpecialistDetailsView> {
                                                                                 () => isLoading = true,
                                                                               );
                                                                               context.read<SpecialistDetailsCubit>().cancelIncentive(incentive).then((
-                                                                                dartz.Either<String, Incentive> value,
+                                                                                Either<String, Incentive> value,
                                                                               ) {
                                                                                 setState(() => isLoading = false);
                                                                                 return value.fold((String l) {

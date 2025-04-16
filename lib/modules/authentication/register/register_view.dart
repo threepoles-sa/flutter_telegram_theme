@@ -1,7 +1,7 @@
 import 'dart:io';
 
 import 'package:auto_route/auto_route.dart';
-import 'package:dartz/dartz.dart' as dartz;
+import 'package:dartz/dartz.dart' hide State;
 import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:file_picker/file_picker.dart';
 import 'package:flag/flag.dart';
@@ -163,8 +163,9 @@ class _RegisterViewState extends State<RegisterView> {
                                 (BuildContext context, RegisterState state) =>
                                     GestureDetector(
                               onTap: () async => DeviceHelper.pickImage().then(
-                                (dartz.Either<String, FilePickerResult?>
-                                    value) {
+                                (
+                                  Either<String, FilePickerResult?> value,
+                                ) {
                                   value.fold(
                                     (String error) => CustomSnackBar.error(
                                       context,
@@ -699,8 +700,9 @@ class _RegisterViewState extends State<RegisterView> {
                                   'png',
                                 ],
                               ).then(
-                                (dartz.Either<String, FilePickerResult?>
-                                    value) {
+                                (
+                                  Either<String, FilePickerResult?> value,
+                                ) {
                                   value.fold(
                                     (String error) => CustomSnackBar.error(
                                       context,

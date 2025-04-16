@@ -2,7 +2,7 @@ import 'package:another_stepper/another_stepper.dart';
 import 'package:auto_route/auto_route.dart';
 import 'package:auto_size_text/auto_size_text.dart';
 import 'package:autocomplete_textfield/autocomplete_textfield.dart';
-import 'package:dartz/dartz.dart' as dartz;
+import 'package:dartz/dartz.dart' hide State;
 import 'package:dotted_border/dotted_border.dart';
 import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:flag/flag_widget.dart';
@@ -49,7 +49,6 @@ part 'widgets/payments.dart';
 @RoutePage()
 class NewPurchaseView extends StatefulWidget {
   final Function(Purchase)? onPurchaseAdded;
-
 
   const NewPurchaseView({super.key, this.onPurchaseAdded});
 
@@ -294,11 +293,12 @@ class _NewPurchaseViewState extends State<NewPurchaseView> {
 
                       // 2.3. The payments.
                       Payments(
-                          cashController: cashController,
-                          creditController: creditController,
-                          creditNode: creditNode,
-                          costForm: costForm,
-                          onPurchaseAdded: widget.onPurchaseAdded),
+                        cashController: cashController,
+                        creditController: creditController,
+                        creditNode: creditNode,
+                        costForm: costForm,
+                        onPurchaseAdded: widget.onPurchaseAdded,
+                      ),
                     ],
                   ),
                 ),
