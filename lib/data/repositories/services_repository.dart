@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:dartz/dartz.dart';
 import 'package:get_it/get_it.dart';
 import 'package:salon_template/constants/endpoints.dart';
 import 'package:salon_template/data/extensions/abstract_service_x.dart';
