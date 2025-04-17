@@ -2,43 +2,45 @@ import 'dart:io';
 
 import 'package:auto_route/auto_route.dart';
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:country_picker/country_picker.dart';
 import 'package:dartz/dartz.dart' hide State;
 import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:file_picker/file_picker.dart';
-import 'package:flag/flag_widget.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:geocoding/geocoding.dart';
 import 'package:get_it/get_it.dart';
+import 'package:intl_phone_field/countries.dart' as intl_countries;
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/constants/app_strings.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/extensions/color_x.dart';
-import 'package:salon_template/data/extensions/form_validator.dart';
 import 'package:salon_template/data/extensions/string_extension.dart';
 import 'package:salon_template/data/models/app_services.dart';
-import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
-import 'package:sharik_app_core/data/models/place_geometry.dart';
-import 'package:sharik_app_core/data/models/request_status.dart';
-import 'package:sharik_app_core/data/models/salon.dart';
-import 'package:sharik_app_core/data/models/user.dart';
 import 'package:salon_template/data/repositories/salon_repository.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
-import 'package:salon_template/modules/authentication/otp/otp_view.dart';
 import 'package:salon_template/modules/lists/sub_modules/account_information/cubit/account_information_cubit.dart';
 import 'package:salon_template/routes/app_router.dart';
 import 'package:salon_template/widgets/borderless_test_field/borderless_text_field.dart';
 import 'package:salon_template/widgets/clear_widget.dart';
 import 'package:salon_template/widgets/hero_dialog_dialog.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
+import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
+import 'package:sharik_app_core/data/models/place_geometry.dart';
+import 'package:sharik_app_core/data/models/request_status.dart';
+import 'package:sharik_app_core/data/models/salon.dart';
+import 'package:sharik_app_core/data/models/user.dart';
 import 'package:sharik_app_core/data/models/verification_purpose.dart';
 import 'package:sharik_app_core/helper/custom_snack_bar.dart';
 import 'package:syncfusion_flutter_pdfviewer/pdfviewer.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
+import 'package:three_poles_core_app/data/extensions/country_picker_x.dart';
 import 'package:three_poles_core_app/helper/device_helper.dart';
+import 'package:three_poles_core_app/helper/form_validator.dart';
+import 'package:three_poles_core_app/widgets/dial_picker.dart';
 
 @RoutePage()
 class AccountInformationView extends StatefulWidget {
@@ -68,7 +70,7 @@ class _AccountInformationViewState extends State<AccountInformationView> {
   );
 
   late final TextEditingController phoneController = TextEditingController(
-    text: (widget.user.phoneNumber)?.substring(4, 13),
+    text: (widget.user.phoneNumber),
   );
 
   late final TextEditingController emailController = TextEditingController(
@@ -118,6 +120,348 @@ class _AccountInformationViewState extends State<AccountInformationView> {
     emailFocusNode.dispose();
     confirmFocusNode.dispose();
     super.dispose();
+  }
+
+  Future<void> _updatePassword(BuildContext context) async {
+    final ThemeData appTheme = context.appTheme;
+    final TextTheme textTheme = appTheme.textTheme;
+    final StackRouter appRouter = context.appRouter;
+    const EdgeInsets itemPadding = EdgeInsets.symmetric(vertical: 8);
+
+    final GlobalKey<FormState> formKey = GlobalKey<FormState>();
+
+    // Old password key
+    // final GlobalKey<FormState> oldPasswordKey =
+    //     GlobalKey<FormState>();
+
+    bool isLoading = false;
+    // final TextEditingController
+    //     oldPasswordController =
+    //     TextEditingController();
+
+    // bool isOldPasswordVisible = false;
+    bool isNewPasswordVisible = false;
+    bool isConfirmPasswordVisible = false;
+
+    CustomBottomSheet.show(
+      context,
+      title: LocaleKeys.change_password.tr(),
+      height: 350,
+      widget: (BuildContext sheetContext) => Center(
+        child: StatefulBuilder(
+          builder: (
+            BuildContext sheetContext,
+            setState,
+          ) =>
+              Column(
+            children: <Widget>[
+              // 7.1- Old password
+              // if (state.user.hasPassword)
+              //   Padding(
+              //     padding: itemPadding,
+              //     child: Form(
+              //       key: oldPasswordKey,
+              //       child: BorderlessTextField(
+              //         controller:
+              //             oldPasswordController,
+              //         isTextObscure:
+              //             !isOldPasswordVisible,
+              //         textInputAction:
+              //             TextInputAction.next,
+              //         onEditingComplete: () =>
+              //             newPasswordFocusNode
+              //                 .requestFocus(),
+              //         labelWidget: RichText(
+              //           text: TextSpan(
+              //             text: LocaleKeys
+              //                 .old_password
+              //                 .tr(),
+              //             style: textTheme
+              //                 .bodyMedium
+              //                 ?.copyWith(
+              //               color:
+              //                   kDarkWhiteColor400,
+              //             ),
+              //             children: <TextSpan>[
+              //               TextSpan(
+              //                 text: ' *',
+              //                 style: textTheme
+              //                     .bodyMedium
+              //                     ?.copyWith(
+              //                   color: kRedColor,
+              //                 ),
+              //               ),
+              //             ],
+              //           ),
+              //         ),
+              //         suffixWidget:
+              //             GestureDetector(
+              //           onTap: () {
+              //             setState(() {
+              //               isOldPasswordVisible =
+              //                   !isOldPasswordVisible;
+              //             });
+              //           },
+              //           child: Icon(
+              //             isOldPasswordVisible
+              //                 ? Icons.visibility
+              //                 : Icons
+              //                     .visibility_off,
+              //             color: kBlackColor,
+              //           ),
+              //         ),
+              //         validator: (
+              //           String? value,
+              //         ) =>
+              //             FormValidator.password(
+              //           value,
+              //           LocaleKeys
+              //               .please_enter_account_password
+              //               .tr(),
+              //         ),
+              //       ),
+              //     ),
+              //   ),
+
+              // 7.2- New password
+              // 7.3- Confirm password
+              Form(
+                key: formKey,
+                child: Column(
+                  children: <Widget>[
+                    // 7.2- New password
+                    Padding(
+                      padding: itemPadding,
+                      child: BorderlessTextField(
+                        controller: newPasswordController,
+                        isTextObscure: !isNewPasswordVisible,
+                        textInputAction: TextInputAction.next,
+                        onEditingComplete: () =>
+                            confirmFocusNode.requestFocus(),
+                        labelWidget: RichText(
+                          text: TextSpan(
+                            text: LocaleKeys.new_password.tr(),
+                            style: textTheme.bodyMedium?.copyWith(
+                              color: kDarkWhiteColor400,
+                            ),
+                            children: <TextSpan>[
+                              TextSpan(
+                                text: ' *',
+                                style: textTheme.bodyMedium?.copyWith(
+                                  color: kRedColor,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        suffixWidget: GestureDetector(
+                          onTap: () {
+                            setState(() {
+                              isNewPasswordVisible = !isNewPasswordVisible;
+                            });
+                          },
+                          child: Icon(
+                            isNewPasswordVisible
+                                ? Icons.visibility
+                                : Icons.visibility_off,
+                            color: kBlackColor,
+                          ),
+                        ),
+                        validator: (
+                          String? value,
+                        ) =>
+                            FormValidator.password(
+                          value,
+                          LocaleKeys
+                              .please_enter_a_password_that_is_not_less_than_6_characters
+                              .tr(),
+                        ),
+                      ),
+                    ),
+
+                    // 7.3- Confirm password
+                    Padding(
+                      padding: itemPadding,
+                      child: BorderlessTextField(
+                        focusNode: confirmFocusNode,
+                        controller: confirmPasswordController,
+                        isTextObscure: !isConfirmPasswordVisible,
+                        labelWidget: RichText(
+                          text: TextSpan(
+                            text: LocaleKeys.confirm_password.tr(),
+                            style: textTheme.bodyMedium?.copyWith(
+                              color: kDarkWhiteColor400,
+                            ),
+                            children: <TextSpan>[
+                              TextSpan(
+                                text: ' *',
+                                style: textTheme.bodyMedium?.copyWith(
+                                  color: kRedColor,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        suffixWidget: GestureDetector(
+                          onTap: () {
+                            setState(() {
+                              isConfirmPasswordVisible =
+                                  !isConfirmPasswordVisible;
+                            });
+                          },
+                          child: Icon(
+                            isConfirmPasswordVisible
+                                ? Icons.visibility
+                                : Icons.visibility_off,
+                            color: kBlackColor,
+                          ),
+                        ),
+                        validator: (
+                          String? value,
+                        ) =>
+                            FormValidator.equalTo(
+                          value,
+                          newPasswordController.text,
+                          LocaleKeys.passwords_do_not_match.tr(),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const Spacer(),
+
+              // 7.4- Save password button
+              Padding(
+                padding: itemPadding,
+                child: Row(
+                  children: <Widget>[
+                    Expanded(
+                      child: IndicatorButton(
+                        isLoading: isLoading,
+                        text: LocaleKeys.confirm_by_otp.tr(),
+                        onLoadingText: LocaleKeys.confirming.tr(),
+                        onPressed: () async {
+                          // Validate form
+                          if (formKey.currentState?.validate() ?? false) {
+                            String? error;
+                            setState(
+                              () => isLoading = true,
+                            );
+                            // Move to OTP screen
+                            await userRepository
+                                .sendOtp(
+                                  phoneNumber: widget.user.phoneNumber ?? '',
+                                  userRole: widget.user.role,
+                                )
+                                .then(
+                                  (
+                                    Either<ApiException, String> value,
+                                  ) =>
+                                      value.fold(
+                                    (
+                                      ApiException l,
+                                    ) =>
+                                        CustomSnackBar.error(
+                                      context,
+                                      message: l.message,
+                                    ),
+                                    (
+                                      String otp,
+                                    ) async {
+                                      // Close the bottom sheet
+                                      setState(
+                                        () => isLoading = false,
+                                      );
+
+                                      // Move to OTP screen
+                                      await appRouter
+                                          .push(
+                                        OtpRoute(
+                                          phoneNumber:
+                                              widget.user.phoneNumber ?? '',
+                                          userRole: widget.user.role,
+                                          otp: otp,
+                                          verificationPurpose:
+                                              VerificationPurpose
+                                                  .updatePassword,
+                                          onOtpValidated: () async => context
+                                              .read<AccountInformationCubit>()
+                                              .updateUser(
+                                                password:
+                                                    newPasswordController.text,
+                                              )
+                                              .then(
+                                                (
+                                                  Either<String, User> value,
+                                                ) =>
+                                                    value.fold(
+                                                  (String l) => error = l,
+                                                  (User r) => null,
+                                                ),
+                                              ),
+                                        ),
+                                      )
+                                          .then((
+                                        Object? value,
+                                      ) async {
+                                        if (error != null) {
+                                          CustomSnackBar.error(
+                                            context,
+                                            message: error ??
+                                                LocaleKeys.error_happend.tr(),
+                                          );
+                                        } else {
+                                          await Navigator.of(
+                                            sheetContext,
+                                          ).maybePop();
+                                          if (context.mounted) {
+                                            CustomSnackBar.successful(
+                                              context,
+                                              message: LocaleKeys
+                                                  .updated_successfully
+                                                  .tr(),
+                                            );
+                                          }
+                                        }
+                                      });
+                                    },
+                                  ),
+                                );
+                          }
+                        },
+                      ),
+                    ),
+                    kHorizontalSpace,
+
+                    // Cancel button
+                    Expanded(
+                      child: ElevatedButton(
+                        style: kElevatedOutlinedButtonTheme,
+                        child: Text(
+                          LocaleKeys.cancel.tr(),
+                          textAlign: TextAlign.center,
+                          style: kElevatedOutlinedButtonTheme.textStyle
+                              ?.resolve(
+                                WidgetState.values.toSet(),
+                              )
+                              ?.copyWith(
+                                color: kBlackColor,
+                              ),
+                        ),
+                        onPressed: () => Navigator.of(
+                          sheetContext,
+                        ).maybePop(),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 
   bool isFunctionNotAccessible(BuildContext context) =>
@@ -253,43 +597,50 @@ class _AccountInformationViewState extends State<AccountInformationView> {
                                 AccountInformationState previous,
                                 AccountInformationState current,
                               ) =>
+                                  previous.requestStatus !=
+                                      current.requestStatus ||
                                   previous.image != current.image,
                               builder: (
                                 BuildContext context,
                                 AccountInformationState state,
                               ) =>
                                   GestureDetector(
-                                onTap: () async =>
-                                    DeviceHelper.pickImage().then(
-                                  (
-                                    Either<String, FilePickerResult?> value,
-                                  ) =>
-                                      value.fold(
-                                    (String error) => CustomSnackBar.error(
-                                      context,
-                                      message: error,
-                                    ),
-                                    (FilePickerResult? result) {
-                                      final PlatformFile? pickedFile =
-                                          result?.files.first;
+                                onTap: () async => state.requestStatus.isLoading
+                                    ? null
+                                    : DeviceHelper.pickImage().then(
+                                        (
+                                          Either<String, FilePickerResult?>
+                                              value,
+                                        ) =>
+                                            value.fold(
+                                          (String error) =>
+                                              CustomSnackBar.error(
+                                            context,
+                                            message: error,
+                                          ),
+                                          (FilePickerResult? result) {
+                                            final PlatformFile? pickedFile =
+                                                result?.files.first;
 
-                                      if (pickedFile != null) {
-                                        DeviceHelper.compressImage(
-                                          imageFile: pickedFile.xFile,
-                                          quality: 60,
-                                        ).then((
-                                          PlatformFile? compressedImage,
-                                        ) {
-                                          if (compressedImage != null) {
-                                            context
-                                                .read<AccountInformationCubit>()
-                                                .imageChanged(compressedImage);
-                                          }
-                                        });
-                                      }
-                                    },
-                                  ),
-                                ),
+                                            if (pickedFile != null) {
+                                              DeviceHelper.compressImage(
+                                                imageFile: pickedFile.xFile,
+                                                quality: 60,
+                                              ).then((
+                                                PlatformFile? compressedImage,
+                                              ) {
+                                                if (compressedImage != null) {
+                                                  context
+                                                      .read<
+                                                          AccountInformationCubit>()
+                                                      .imageChanged(
+                                                          compressedImage);
+                                                }
+                                              });
+                                            }
+                                          },
+                                        ),
+                                      ),
                                 child: Stack(
                                   children: <Widget>[
                                     // 1.1- Image
@@ -376,6 +727,11 @@ class _AccountInformationViewState extends State<AccountInformationView> {
                             padding: itemPadding,
                             child: BlocBuilder<AccountInformationCubit,
                                 AccountInformationState>(
+                              buildWhen: (AccountInformationState previous,
+                                      AccountInformationState current) =>
+                                  previous.requestStatus !=
+                                      current.requestStatus ||
+                                  previous.name != current.name,
                               builder: (
                                 BuildContext context,
                                 AccountInformationState state,
@@ -403,9 +759,10 @@ class _AccountInformationViewState extends State<AccountInformationView> {
                                     ],
                                   ),
                                 ),
+                                enabled: !state.requestStatus.isLoading,
                                 onChanged: (String value) => context
                                     .read<AccountInformationCubit>()
-                                    .onFormChange(),
+                                    .setName(value),
                                 validator: (String? value) =>
                                     FormValidator.required(
                                   value,
@@ -422,128 +779,147 @@ class _AccountInformationViewState extends State<AccountInformationView> {
                             padding: itemPadding,
                             child: BlocBuilder<AccountInformationCubit,
                                 AccountInformationState>(
+                              buildWhen: (
+                                AccountInformationState previous,
+                                AccountInformationState current,
+                              ) =>
+                                  previous.phoneNumber != current.phoneNumber ||
+                                  previous.selectedCountry !=
+                                      current.selectedCountry,
                               builder: (
                                 BuildContext context,
                                 AccountInformationState state,
-                              ) =>
-                                  Directionality(
-                                textDirection: TextDirection.ltr,
-                                child: BorderlessTextField(
-                                  focusNode: phoneFocusNode,
-                                  controller: phoneController,
-                                  textInputAction: TextInputAction.next,
-                                  keyboardType: TextInputType.phone,
-                                  maxLength: 9,
-                                  autoHideSuffix: true,
-                                  inputFormatters: kPhoneNumberFormatter,
-                                  isFocused: state.currentFocusNode == 'phone',
-                                  errorText: LocaleKeys
-                                      .you_must_enter_the_phone_number_correctly
-                                      .tr(),
-                                  errorTextDirection:
-                                      isRtl ? TextDirection.rtl : null,
-                                  onEditingComplete: () =>
-                                      emailFocusNode.requestFocus(),
-                                  onFocus: () {
-                                    if (phoneFocusNode.hasPrimaryFocus) {
-                                      context
-                                          .read<AccountInformationCubit>()
-                                          .updateCurrentFocusNode(
-                                            'phone',
-                                          );
-                                    }
-                                  },
-                                  labelWidget: Row(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: <Widget>[
-                                      // Red asterisk
-                                      const Text(
-                                        '* ',
-                                        style: TextStyle(
-                                          color: kRedColor,
-                                          fontSize: 16,
-                                        ),
-                                      ),
-                                      Text(
-                                        LocaleKeys.phone_number.tr(),
-                                        style: textTheme.bodyLarge?.copyWith(
-                                          color: kGrayColor,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                  prefixWidget: Padding(
-                                    padding: const EdgeInsets.fromLTRB(
-                                      0,
-                                      8,
-                                      8,
-                                      8,
-                                    ),
-                                    child: IntrinsicHeight(
-                                      child: Row(
-                                        mainAxisSize: MainAxisSize.min,
-                                        children: <Widget>[
-                                          const Padding(
-                                            padding: EdgeInsets.only(
-                                              left: 6.0,
-                                            ),
-                                            child: Flag.fromString(
-                                              'SA',
-                                              height: 16,
-                                              width: 24,
-                                              fit: BoxFit.fill,
-                                            ),
-                                          ),
-                                          Padding(
-                                            padding: const EdgeInsets.symmetric(
-                                              horizontal: 8.0,
-                                            ),
-                                            child: Text(
-                                              '+966',
-                                              style: textTheme.labelLarge
-                                                  ?.copyWith(
-                                                color: kBlackColor,
-                                              ),
-                                            ),
-                                          ),
-                                          const VerticalDivider(
-                                            width: 3,
-                                            endIndent: 0,
-                                            indent: 8,
-                                            color: kBlackColor,
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                  ),
-                                  suffixWidget: Center(
-                                    child: phoneController.text.isNotEmpty
-                                        ? GestureDetector(
-                                            onTap: () {
-                                              phoneController.clear();
-                                              context
-                                                  .read<
-                                                      AccountInformationCubit>()
-                                                  .validatePhoneNumber('');
-                                            },
-                                            child: const ClearWidget(),
-                                          )
-                                        : kEmptyIcon,
-                                  ),
-                                  onChanged: (String value) => context
-                                      .read<AccountInformationCubit>()
-                                      .validatePhoneNumber(
-                                        '966$value',
-                                      ),
-                                  validator: (String? value) =>
-                                      FormValidator.phoneNumber(
-                                    value,
-                                    LocaleKeys
+                              ) {
+                                final intl_countries.Country?
+                                    selectedCountrySettings =
+                                    state.selectedCountry.intlCountry;
+
+                                return Directionality(
+                                  textDirection: TextDirection.ltr,
+                                  child: BorderlessTextField(
+                                    focusNode: phoneFocusNode,
+                                    controller: phoneController,
+                                    textInputAction: TextInputAction.next,
+                                    keyboardType: TextInputType.phone,
+                                    maxLength:
+                                        selectedCountrySettings?.maxLength,
+                                    autoHideSuffix: true,
+                                    inputFormatters: kPhoneNumberFormatter,
+                                    isFocused:
+                                        state.currentFocusNode == 'phone',
+                                    errorText: LocaleKeys
                                         .you_must_enter_the_phone_number_correctly
                                         .tr(),
+                                    errorTextDirection:
+                                        isRtl ? TextDirection.rtl : null,
+                                    enabled: !state.requestStatus.isLoading,
+                                    onEditingComplete: () =>
+                                        emailFocusNode.requestFocus(),
+                                    onChanged: (String value) => context
+                                        .read<AccountInformationCubit>()
+                                        .setPhoneNumber(value),
+                                    onFocus: () {
+                                      if (phoneFocusNode.hasPrimaryFocus) {
+                                        context
+                                            .read<AccountInformationCubit>()
+                                            .updateCurrentFocusNode(
+                                              'phone',
+                                            );
+                                      }
+                                    },
+                                    labelWidget: Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: <Widget>[
+                                        // Red asterisk
+                                        const Text(
+                                          '* ',
+                                          style: TextStyle(
+                                            color: kRedColor,
+                                            fontSize: 16,
+                                          ),
+                                        ),
+                                        Text(
+                                          LocaleKeys.phone_number.tr(),
+                                          style: textTheme.bodyLarge?.copyWith(
+                                            color: kGrayColor,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                    prefixWidget: Padding(
+                                      padding:
+                                          const EdgeInsets.fromLTRB(0, 8, 8, 8),
+                                      child: IntrinsicHeight(
+                                        child: Row(
+                                          spacing: 6,
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.center,
+                                          children: <Widget>[
+                                            // Dial code
+                                            BlocBuilder<AccountInformationCubit,
+                                                AccountInformationState>(
+                                              buildWhen: (
+                                                AccountInformationState
+                                                    previous,
+                                                AccountInformationState current,
+                                              ) =>
+                                                  previous.selectedCountry !=
+                                                  current.selectedCountry,
+                                              builder: (
+                                                BuildContext context,
+                                                AccountInformationState state,
+                                              ) =>
+                                                  DialPicker(
+                                                selectedCountry:
+                                                    state.selectedCountry,
+                                                onSelectCountry:
+                                                    (Country country) => context
+                                                        .read<
+                                                            AccountInformationCubit>()
+                                                        .setSelectedCountry(
+                                                          country,
+                                                        ),
+                                              ),
+                                            ),
+
+                                            // Divider
+                                            const VerticalDivider(
+                                              width: 3,
+                                              endIndent: 2,
+                                              indent: 2,
+                                              color: kBlackColor,
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    ),
+                                    suffixWidget: Center(
+                                      child: phoneController.text.isNotEmpty
+                                          ? GestureDetector(
+                                              onTap: () {
+                                                phoneController.clear();
+                                                context
+                                                    .read<
+                                                        AccountInformationCubit>()
+                                                    .setPhoneNumber('');
+                                              },
+                                              child: const ClearWidget(),
+                                            )
+                                          : kEmptyIcon,
+                                    ),
+                                    validator: (String? value) =>
+                                        FormValidator.phoneNumber(
+                                      value: value,
+                                      message: LocaleKeys
+                                          .you_must_enter_the_phone_number_correctly
+                                          .tr(),
+                                      length:
+                                          selectedCountrySettings?.maxLength ??
+                                              0,
+                                    ),
                                   ),
-                                ),
-                              ),
+                                );
+                              },
                             ),
                           ),
 
@@ -554,6 +930,13 @@ class _AccountInformationViewState extends State<AccountInformationView> {
                               textDirection: TextDirection.ltr,
                               child: BlocBuilder<AccountInformationCubit,
                                   AccountInformationState>(
+                                buildWhen: (
+                                  AccountInformationState previous,
+                                  AccountInformationState current,
+                                ) =>
+                                    previous.email != current.email ||
+                                    previous.requestStatus !=
+                                        current.requestStatus,
                                 builder: (
                                   BuildContext context,
                                   AccountInformationState state,
@@ -583,9 +966,10 @@ class _AccountInformationViewState extends State<AccountInformationView> {
                                       color: kDarkWhiteColor400,
                                     ),
                                   ),
+                                  enabled: !state.requestStatus.isLoading,
                                   onChanged: (String value) => context
                                       .read<AccountInformationCubit>()
-                                      .validateEmail(value),
+                                      .setEmail(value),
                                   validator: (String? value) => value.isBlank
                                       ? null
                                       : FormValidator.email(
@@ -609,6 +993,9 @@ class _AccountInformationViewState extends State<AccountInformationView> {
                                   AccountInformationState previous,
                                   AccountInformationState current,
                                 ) =>
+                                    previous.salon != current.salon ||
+                                    previous.requestStatus !=
+                                        current.requestStatus ||
                                     previous.placeGeometry !=
                                         current.placeGeometry ||
                                     previous.placemark != current.placemark,
@@ -618,6 +1005,10 @@ class _AccountInformationViewState extends State<AccountInformationView> {
                                 ) =>
                                     GestureDetector(
                                   onTap: () async {
+                                    if (state.requestStatus.isLoading) {
+                                      return;
+                                    }
+
                                     if (isFunctionNotAccessible(context)) {
                                       return;
                                     }
@@ -851,8 +1242,10 @@ class _AccountInformationViewState extends State<AccountInformationView> {
                                   AccountInformationState previous,
                                   AccountInformationState current,
                                 ) =>
+                                    previous.requestStatus !=
+                                        current.requestStatus ||
                                     previous.commercialRegister !=
-                                    current.commercialRegister,
+                                        current.commercialRegister,
                                 builder: (
                                   BuildContext context,
                                   AccountInformationState state,
@@ -872,72 +1265,84 @@ class _AccountInformationViewState extends State<AccountInformationView> {
                                       commercialRegisterName ?? '';
 
                                   return GestureDetector(
-                                    onTap: () async => DeviceHelper.pickFile(
-                                      type: FileType.custom,
-                                      allowedExtensions: <String>[
-                                        'pdf',
-                                        'jpg',
-                                        'png',
-                                      ],
-                                    ).then(
-                                      (
-                                        Either<String, FilePickerResult?> value,
-                                      ) =>
-                                          value.fold(
-                                              (String error) =>
-                                                  CustomSnackBar.error(
-                                                    context,
-                                                    message: error,
-                                                  ),
-                                              (FilePickerResult? result) async {
-                                        // Get the picked file
-                                        // (Image or PDF
-                                        // from local storage or from URL
-                                        // or from camera or from gallery
-                                        // or from web or from network)
-                                        PlatformFile? pickedFile =
-                                            result?.files.first;
+                                    onTap: () async => state
+                                            .requestStatus.isLoading
+                                        ? null
+                                        : DeviceHelper.pickFile(
+                                            type: FileType.custom,
+                                            allowedExtensions: <String>[
+                                              'pdf',
+                                              'jpg',
+                                              'png',
+                                            ],
+                                          ).then(
+                                            (
+                                              Either<String, FilePickerResult?>
+                                                  value,
+                                            ) =>
+                                                value.fold(
+                                                    (String error) =>
+                                                        CustomSnackBar.error(
+                                                          context,
+                                                          message: error,
+                                                        ),
+                                                    (FilePickerResult?
+                                                        result) async {
+                                              // Get the picked file
+                                              // (Image or PDF
+                                              // from local storage or from URL
+                                              // or from camera or from gallery
+                                              // or from web or from network)
+                                              PlatformFile? pickedFile =
+                                                  result?.files.first;
 
-                                        // Update picked file type
-                                        bool isPickedRegisterPhoto = false;
-                                        if (pickedFile?.extension == 'pdf') {
-                                          isPickedRegisterPhoto = false;
-                                        } else {
-                                          isPickedRegisterPhoto = true;
-                                          // Compress the image
-
-                                          if (pickedFile != null) {
-                                            await DeviceHelper.compressImage(
-                                              imageFile: pickedFile.xFile,
-                                              quality: 60,
-                                            ).then((
-                                              PlatformFile? compressedImage,
-                                            ) {
-                                              if (compressedImage != null) {
-                                                pickedFile = compressedImage;
+                                              // Update picked file type
+                                              bool isPickedRegisterPhoto =
+                                                  false;
+                                              if (pickedFile?.extension ==
+                                                  'pdf') {
+                                                isPickedRegisterPhoto = false;
                                               } else {
-                                                CustomSnackBar.error(
-                                                  context,
-                                                  message: LocaleKeys
-                                                      .error_happend
-                                                      .tr(),
-                                                );
-                                              }
-                                            });
-                                          }
-                                        }
+                                                isPickedRegisterPhoto = true;
+                                                // Compress the image
 
-                                        if (pickedFile != null &&
-                                            context.mounted) {
-                                          context
-                                              .read<AccountInformationCubit>()
-                                              .commercialRegisterChanged(
-                                                pickedFile,
-                                                isPickedRegisterPhoto,
-                                              );
-                                        }
-                                      }),
-                                    ),
+                                                if (pickedFile != null) {
+                                                  await DeviceHelper
+                                                      .compressImage(
+                                                    imageFile: pickedFile.xFile,
+                                                    quality: 60,
+                                                  ).then((
+                                                    PlatformFile?
+                                                        compressedImage,
+                                                  ) {
+                                                    if (compressedImage !=
+                                                        null) {
+                                                      pickedFile =
+                                                          compressedImage;
+                                                    } else {
+                                                      CustomSnackBar.error(
+                                                        context,
+                                                        message: LocaleKeys
+                                                            .error_happend
+                                                            .tr(),
+                                                      );
+                                                    }
+                                                  });
+                                                }
+                                              }
+
+                                              if (pickedFile != null &&
+                                                  context.mounted) {
+                                                context
+                                                    .read<
+                                                        AccountInformationCubit>()
+                                                    .commercialRegisterChanged(
+                                                      pickedFile,
+                                                      isPickedRegisterPhoto,
+                                                    );
+                                              }
+                                            }),
+                                          ),
                                     child: BorderlessTextField(
                                       enabled: false,
                                       controller:
@@ -1092,427 +1497,42 @@ class _AccountInformationViewState extends State<AccountInformationView> {
                           // 7- Change password button
                           Padding(
                             padding: itemPadding,
-                            child: GestureDetector(
-                              onTap: () {
-                                final GlobalKey<FormState> formKey =
-                                    GlobalKey<FormState>();
-
-                                // Old password key
-                                // final GlobalKey<FormState> oldPasswordKey =
-                                //     GlobalKey<FormState>();
-
-                                bool isLoading = false;
-                                // final TextEditingController
-                                //     oldPasswordController =
-                                //     TextEditingController();
-
-                                // bool isOldPasswordVisible = false;
-                                bool isNewPasswordVisible = false;
-                                bool isConfirmPasswordVisible = false;
-
-                                CustomBottomSheet.show(
-                                  context,
-                                  title: LocaleKeys.change_password.tr(),
-                                  height: 350,
-                                  widget: (BuildContext sheetContext) => Center(
-                                    child: StatefulBuilder(
-                                      builder: (
-                                        BuildContext sheetContext,
-                                        setState,
-                                      ) =>
-                                          Column(
-                                        children: <Widget>[
-                                          // 7.1- Old password
-                                          // if (state.user.hasPassword)
-                                          //   Padding(
-                                          //     padding: itemPadding,
-                                          //     child: Form(
-                                          //       key: oldPasswordKey,
-                                          //       child: BorderlessTextField(
-                                          //         controller:
-                                          //             oldPasswordController,
-                                          //         isTextObscure:
-                                          //             !isOldPasswordVisible,
-                                          //         textInputAction:
-                                          //             TextInputAction.next,
-                                          //         onEditingComplete: () =>
-                                          //             newPasswordFocusNode
-                                          //                 .requestFocus(),
-                                          //         labelWidget: RichText(
-                                          //           text: TextSpan(
-                                          //             text: LocaleKeys
-                                          //                 .old_password
-                                          //                 .tr(),
-                                          //             style: textTheme
-                                          //                 .bodyMedium
-                                          //                 ?.copyWith(
-                                          //               color:
-                                          //                   kDarkWhiteColor400,
-                                          //             ),
-                                          //             children: <TextSpan>[
-                                          //               TextSpan(
-                                          //                 text: ' *',
-                                          //                 style: textTheme
-                                          //                     .bodyMedium
-                                          //                     ?.copyWith(
-                                          //                   color: kRedColor,
-                                          //                 ),
-                                          //               ),
-                                          //             ],
-                                          //           ),
-                                          //         ),
-                                          //         suffixWidget:
-                                          //             GestureDetector(
-                                          //           onTap: () {
-                                          //             setState(() {
-                                          //               isOldPasswordVisible =
-                                          //                   !isOldPasswordVisible;
-                                          //             });
-                                          //           },
-                                          //           child: Icon(
-                                          //             isOldPasswordVisible
-                                          //                 ? Icons.visibility
-                                          //                 : Icons
-                                          //                     .visibility_off,
-                                          //             color: kBlackColor,
-                                          //           ),
-                                          //         ),
-                                          //         validator: (
-                                          //           String? value,
-                                          //         ) =>
-                                          //             FormValidator.password(
-                                          //           value,
-                                          //           LocaleKeys
-                                          //               .please_enter_account_password
-                                          //               .tr(),
-                                          //         ),
-                                          //       ),
-                                          //     ),
-                                          //   ),
-
-                                          // 7.2- New password
-                                          // 7.3- Confirm password
-                                          Form(
-                                            key: formKey,
-                                            child: Column(
-                                              children: <Widget>[
-                                                // 7.2- New password
-                                                Padding(
-                                                  padding: itemPadding,
-                                                  child: BorderlessTextField(
-                                                    controller:
-                                                        newPasswordController,
-                                                    isTextObscure:
-                                                        !isNewPasswordVisible,
-                                                    textInputAction:
-                                                        TextInputAction.next,
-                                                    onEditingComplete: () =>
-                                                        confirmFocusNode
-                                                            .requestFocus(),
-                                                    labelWidget: RichText(
-                                                      text: TextSpan(
-                                                        text: LocaleKeys
-                                                            .new_password
-                                                            .tr(),
-                                                        style: textTheme
-                                                            .bodyMedium
-                                                            ?.copyWith(
-                                                          color:
-                                                              kDarkWhiteColor400,
-                                                        ),
-                                                        children: <TextSpan>[
-                                                          TextSpan(
-                                                            text: ' *',
-                                                            style: textTheme
-                                                                .bodyMedium
-                                                                ?.copyWith(
-                                                              color: kRedColor,
-                                                            ),
-                                                          ),
-                                                        ],
-                                                      ),
-                                                    ),
-                                                    suffixWidget:
-                                                        GestureDetector(
-                                                      onTap: () {
-                                                        setState(() {
-                                                          isNewPasswordVisible =
-                                                              !isNewPasswordVisible;
-                                                        });
-                                                      },
-                                                      child: Icon(
-                                                        isNewPasswordVisible
-                                                            ? Icons.visibility
-                                                            : Icons
-                                                                .visibility_off,
-                                                        color: kBlackColor,
-                                                      ),
-                                                    ),
-                                                    validator: (
-                                                      String? value,
-                                                    ) =>
-                                                        FormValidator.password(
-                                                      value,
-                                                      LocaleKeys
-                                                          .please_enter_a_password_that_is_not_less_than_6_characters
-                                                          .tr(),
-                                                    ),
-                                                  ),
-                                                ),
-
-                                                // 7.3- Confirm password
-                                                Padding(
-                                                  padding: itemPadding,
-                                                  child: BorderlessTextField(
-                                                    focusNode: confirmFocusNode,
-                                                    controller:
-                                                        confirmPasswordController,
-                                                    isTextObscure:
-                                                        !isConfirmPasswordVisible,
-                                                    labelWidget: RichText(
-                                                      text: TextSpan(
-                                                        text: LocaleKeys
-                                                            .confirm_password
-                                                            .tr(),
-                                                        style: textTheme
-                                                            .bodyMedium
-                                                            ?.copyWith(
-                                                          color:
-                                                              kDarkWhiteColor400,
-                                                        ),
-                                                        children: <TextSpan>[
-                                                          TextSpan(
-                                                            text: ' *',
-                                                            style: textTheme
-                                                                .bodyMedium
-                                                                ?.copyWith(
-                                                              color: kRedColor,
-                                                            ),
-                                                          ),
-                                                        ],
-                                                      ),
-                                                    ),
-                                                    suffixWidget:
-                                                        GestureDetector(
-                                                      onTap: () {
-                                                        setState(() {
-                                                          isConfirmPasswordVisible =
-                                                              !isConfirmPasswordVisible;
-                                                        });
-                                                      },
-                                                      child: Icon(
-                                                        isConfirmPasswordVisible
-                                                            ? Icons.visibility
-                                                            : Icons
-                                                                .visibility_off,
-                                                        color: kBlackColor,
-                                                      ),
-                                                    ),
-                                                    validator: (
-                                                      String? value,
-                                                    ) =>
-                                                        FormValidator.equalTo(
-                                                      value,
-                                                      newPasswordController
-                                                          .text,
-                                                      LocaleKeys
-                                                          .passwords_do_not_match
-                                                          .tr(),
-                                                    ),
-                                                  ),
-                                                ),
-                                              ],
-                                            ),
-                                          ),
-                                          const Spacer(),
-
-                                          // 7.4- Save password button
-                                          Padding(
-                                            padding: itemPadding,
-                                            child: Row(
-                                              children: <Widget>[
-                                                Expanded(
-                                                  child: IndicatorButton(
-                                                    isLoading: isLoading,
-                                                    text: LocaleKeys
-                                                        .confirm_by_otp
-                                                        .tr(),
-                                                    onLoadingText: LocaleKeys
-                                                        .confirming
-                                                        .tr(),
-                                                    onPressed: () async {
-                                                      // Validate form
-                                                      if (formKey.currentState
-                                                              ?.validate() ??
-                                                          false) {
-                                                        String? error;
-                                                        setState(
-                                                          () =>
-                                                              isLoading = true,
-                                                        );
-                                                        // Move to OTP screen
-                                                        await userRepository
-                                                            .sendOtp(
-                                                              phoneNumber: widget
-                                                                      .user
-                                                                      .phoneNumber ??
-                                                                  '',
-                                                              userRole: widget
-                                                                  .user.role,
-                                                            )
-                                                            .then(
-                                                              (
-                                                                Either<ApiException,
-                                                                        String>
-                                                                    value,
-                                                              ) =>
-                                                                  value.fold(
-                                                                (
-                                                                  ApiException
-                                                                      l,
-                                                                ) =>
-                                                                    CustomSnackBar
-                                                                        .error(
-                                                                  context,
-                                                                  message:
-                                                                      l.message,
-                                                                ),
-                                                                (
-                                                                  String otp,
-                                                                ) async {
-                                                                  // Close the bottom sheet
-                                                                  setState(
-                                                                    () => isLoading =
-                                                                        false,
-                                                                  );
-
-                                                                  // Move to OTP screen
-                                                                  await appRouter
-                                                                      .push(
-                                                                    OtpRoute(
-                                                                      phoneNumber:
-                                                                          widget.user.phoneNumber ??
-                                                                              '',
-                                                                      userRole: widget
-                                                                          .user
-                                                                          .role,
-                                                                      otp: otp,
-                                                                      verificationPurpose:
-                                                                          VerificationPurpose
-                                                                              .updatePassword,
-                                                                      onOtpValidated: () async => context
-                                                                          .read<AccountInformationCubit>()
-                                                                          .updateUser(
-                                                                            password:
-                                                                                newPasswordController.text,
-                                                                          )
-                                                                          .then(
-                                                                            (
-                                                                              Either<String, User> value,
-                                                                            ) =>
-                                                                                value.fold(
-                                                                              (String l) => error = l,
-                                                                              (User r) => null,
-                                                                            ),
-                                                                          ),
-                                                                    ),
-                                                                  )
-                                                                      .then((
-                                                                    Object?
-                                                                        value,
-                                                                  ) async {
-                                                                    if (error !=
-                                                                        null) {
-                                                                      CustomSnackBar
-                                                                          .error(
-                                                                        context,
-                                                                        message:
-                                                                            error ??
-                                                                                LocaleKeys.error_happend.tr(),
-                                                                      );
-                                                                    } else {
-                                                                      await Navigator
-                                                                          .of(
-                                                                        sheetContext,
-                                                                      ).maybePop();
-                                                                      if (context
-                                                                          .mounted) {
-                                                                        CustomSnackBar
-                                                                            .successful(
-                                                                          context,
-                                                                          message: LocaleKeys
-                                                                              .updated_successfully
-                                                                              .tr(),
-                                                                        );
-                                                                      }
-                                                                    }
-                                                                  });
-                                                                },
-                                                              ),
-                                                            );
-                                                      }
-                                                    },
-                                                  ),
-                                                ),
-                                                kHorizontalSpace,
-
-                                                // Cancel button
-                                                Expanded(
-                                                  child: ElevatedButton(
-                                                    style:
-                                                        kElevatedOutlinedButtonTheme,
-                                                    child: Text(
-                                                      LocaleKeys.cancel.tr(),
-                                                      textAlign:
-                                                          TextAlign.center,
-                                                      style:
-                                                          kElevatedOutlinedButtonTheme
-                                                              .textStyle
-                                                              ?.resolve(
-                                                                WidgetState
-                                                                    .values
-                                                                    .toSet(),
-                                                              )
-                                                              ?.copyWith(
-                                                                color:
-                                                                    kBlackColor,
-                                                              ),
-                                                    ),
-                                                    onPressed: () =>
-                                                        Navigator.of(
-                                                      sheetContext,
-                                                    ).maybePop(),
-                                                  ),
-                                                ),
-                                              ],
-                                            ),
-                                          ),
-                                        ],
-                                      ),
+                            child: BlocBuilder<AccountInformationCubit,
+                                AccountInformationState>(
+                              buildWhen: (
+                                AccountInformationState previous,
+                                AccountInformationState current,
+                              ) =>
+                                  previous.requestStatus !=
+                                  current.requestStatus,
+                              builder: (BuildContext context,
+                                      AccountInformationState state) =>
+                                  GestureDetector(
+                                onTap: () => state.requestStatus.isLoading
+                                    ? null
+                                    : _updatePassword(context),
+                                child: Container(
+                                  width: double.maxFinite,
+                                  height: 60,
+                                  decoration: kContainerDecoration.copyWith(
+                                    color: kWhiteColor,
+                                    border: Border.all(
+                                      color: kWhiteColor300,
+                                      width: 1,
                                     ),
                                   ),
-                                );
-                              },
-                              child: Container(
-                                width: double.maxFinite,
-                                height: 60,
-                                decoration: kContainerDecoration.copyWith(
-                                  color: kWhiteColor,
-                                  border: Border.all(
-                                    color: kWhiteColor300,
-                                    width: 1,
-                                  ),
-                                ),
-                                alignment: Alignment.center,
-                                child: Text(
-                                  LocaleKeys.change_password.tr(),
-                                  style: textTheme.titleMedium?.copyWith(
-                                    color: kDarkWhiteColor500,
+                                  alignment: Alignment.center,
+                                  child: Text(
+                                    LocaleKeys.change_password.tr(),
+                                    style: textTheme.titleMedium?.copyWith(
+                                      color: kDarkWhiteColor500,
+                                    ),
                                   ),
                                 ),
                               ),
                             ),
                           ),
+
                           if (!widget.isUserSpecialist)
                             // - Delete account button
                             Padding(
@@ -1697,17 +1717,28 @@ class _AccountInformationViewState extends State<AccountInformationView> {
                           child: IndicatorButton(
                             text: LocaleKeys.save_changes.tr(),
                             isLoading: requestStatus.isLoading,
-                            isEnabled: requestStatus.isReady ||
-                                requestStatus.isLoading,
+                            isEnabled: state.isThereAnyChanges &&
+                                (requestStatus.isReady ||
+                                    requestStatus.isLoading),
                             onLoadingText: LocaleKeys.saving_changes.tr(),
                             onPressed: () async {
                               if (isFunctionNotAccessible(context)) {
                                 return;
                               }
 
+                              if (!state.isThereAnyChanges) {
+                                CustomSnackBar.error(
+                                  context,
+                                  message: LocaleKeys
+                                      .there_are_no_changes_to_save
+                                      .tr(),
+                                );
+                                return;
+                              }
+
                               if (formKey.currentState!.validate()) {
                                 final String phoneNumber =
-                                    '+966${phoneController.text}';
+                                    phoneController.text.trim();
                                 if (widget.isUserSpecialist) {
                                   // Update user data
                                   await context

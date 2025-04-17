@@ -3,8 +3,12 @@ part of 'account_information_cubit.dart';
 class AccountInformationState extends Equatable {
   final User user;
   final Salon? salon;
+  final String name;
+  final String? phoneNumber;
+  final String? email;
   final PlatformFile? image;
   final PlatformFile? commercialRegister;
+
   /// Is the picked commercial register image or pdf
   final bool isPickedRegisterPhoto;
   final RequestStatus requestStatus;
@@ -13,14 +17,40 @@ class AccountInformationState extends Equatable {
   final PlaceGeometry? placeGeometry;
   final bool isPasswordObscure;
 
-  
+  final Country selectedCountry;
+
+  bool get isThereAnyChanges {
+    logger.i('isThereAnyChanges: $phoneNumber || ${user.phoneNumber}');
+    if (image != null) {
+      return true;
+    }
+
+    if (commercialRegister != null) {
+      return true;
+    }
+
+    if (
+      selectedCountry.intlCountry?.code != user.dialCode ||
+      user.phoneNumber != phoneNumber || user.email != email) {
+      return true;
+    }
+
+    if (user.role.isAdmin) {
+      return salon!.name != name || salon?.placeGeometry != placeGeometry;
+    } else {
+      return user.name != name;
+    }
+  }
 
   /// Current focus node.
   /// Is the identifier of the currently focused node.
   final String? currentFocusNode;
-
   const AccountInformationState({
     required this.user,
+    required this.selectedCountry,
+    required this.name,
+    this.phoneNumber,
+    this.email,
     this.salon,
     this.requestStatus = RequestStatus.initial,
     this.image,
@@ -37,7 +67,7 @@ class AccountInformationState extends Equatable {
     Salon? salon,
     RequestStatus? requestStatus,
     PlatformFile? image,
-   PlatformFile? commercialRegister,
+    PlatformFile? commercialRegister,
     bool? isPickedRegisterPhoto,
     Placemark? placemark,
     PlaceGeometry? placeGeometry,
@@ -46,6 +76,10 @@ class AccountInformationState extends Equatable {
     bool clearCommercialRegister = false,
     bool clearCurrentFocusNode = false,
     Uint8List? commercialRegisterByte,
+    Country? selectedCountry,
+    String? name,
+    String? phoneNumber,
+    String? email,
   }) =>
       AccountInformationState(
         user: user ?? this.user,
@@ -55,13 +89,18 @@ class AccountInformationState extends Equatable {
         commercialRegister: clearCommercialRegister
             ? null
             : commercialRegister ?? this.commercialRegister,
-        isPickedRegisterPhoto: isPickedRegisterPhoto ?? this.isPickedRegisterPhoto,
+        isPickedRegisterPhoto:
+            isPickedRegisterPhoto ?? this.isPickedRegisterPhoto,
         placemark: placemark ?? this.placemark,
         placeGeometry: placeGeometry ?? this.placeGeometry,
         isPasswordObscure: isPasswordObscure ?? this.isPasswordObscure,
         currentFocusNode: clearCurrentFocusNode
             ? null
             : currentFocusNode ?? this.currentFocusNode,
+        selectedCountry: selectedCountry ?? this.selectedCountry,
+        name: name ?? this.name,
+        phoneNumber: phoneNumber ?? this.phoneNumber,
+        email: email ?? this.email,
       );
 
   @override
@@ -76,5 +115,9 @@ class AccountInformationState extends Equatable {
         placeGeometry,
         isPasswordObscure,
         currentFocusNode,
+        selectedCountry,
+        name,
+        phoneNumber,
+        email,
       ];
 }

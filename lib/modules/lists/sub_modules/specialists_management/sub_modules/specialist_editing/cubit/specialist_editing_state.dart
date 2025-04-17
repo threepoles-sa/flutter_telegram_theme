@@ -1,65 +1,94 @@
 part of 'specialist_editing_cubit.dart';
 
 class SpecialistEditingState extends Equatable {
-  final dynamic image;
-  final dynamic commercialRegister;
-
+  final PlatformFile? image;
   final RequestStatus requestStatus;
-
-  final bool isPasswordObscure;
-
   final String? national;
-
-  /// Current focus node.
-  /// Is the identifier of the currently focused node.
   final String? currentFocusNode;
-
-  /// Is supervisor.
   final bool isSupervisor;
-
   final User? specialist;
-
   final Country selectedCountry;
+
+  // New fields
+  final String? phoneNumber;
+  final String? email;
+  final String? averageServiceTime;
+  final String? name;
 
   const SpecialistEditingState({
     required this.selectedCountry,
     this.specialist,
     this.requestStatus = RequestStatus.initial,
     this.image,
-    this.commercialRegister,
-    this.isPasswordObscure = true,
     this.currentFocusNode,
     this.isSupervisor = false,
     this.national,
+    this.phoneNumber,
+    this.email,
+    this.averageServiceTime,
+    this.name,
   });
 
   SpecialistEditingState copyWith({
     Country? selectedCountry,
     User? specialist,
     RequestStatus? requestStatus,
-    image,
-    commercialRegister,
-    bool? isPasswordObscure,
+    PlatformFile? image,
     String? currentFocusNode,
     bool clearCommercialRegister = false,
     bool clearCurrentFocusNode = false,
     Uint8List? commercialRegisterByte,
     bool? isSupervisor,
     String? national,
+    String? phoneNumber,
+    String? email,
+    String? averageServiceTime,
+    String? name,
   }) =>
       SpecialistEditingState(
         selectedCountry: selectedCountry ?? this.selectedCountry,
         specialist: specialist ?? this.specialist,
         requestStatus: requestStatus ?? this.requestStatus,
         image: image ?? this.image,
-        commercialRegister: clearCommercialRegister ? null : commercialRegister,
-        isPasswordObscure: isPasswordObscure ?? this.isPasswordObscure,
         currentFocusNode: clearCurrentFocusNode
             ? null
             : currentFocusNode ?? this.currentFocusNode,
         isSupervisor: isSupervisor ?? this.isSupervisor,
         national: national ?? this.national,
+        phoneNumber: phoneNumber ?? this.phoneNumber,
+        email: email ?? this.email,
+        averageServiceTime: averageServiceTime ?? this.averageServiceTime,
+        name: name ?? this.name,
       );
+
+  bool get isThereAnyChanges {
+    // logger.i('isThereAnyChanges called\n'
+    // 'image: $image\n'
+    // 'specialist.phoneNumber: ${specialist?.phoneNumber} || phoneNumber: $phoneNumber\n'
+    // 'specialist.email: ${specialist?.email} || email: $email\n'
+    // 'specialist.name: ${specialist?.name} || name: $name\n'
+    // 'specialist.aveTime: ${specialist?.aveTime} || averageServiceTime: $averageServiceTime\n'
+    // 'selectedCountry.intlCountry?.code: ${selectedCountry.intlCountry?.code} || specialist.dialCode: ${specialist?.dialCode}\n'
+    // 'isSupervisor: $isSupervisor\n'
+    
+    // ''
+    // );
+
+    if (image != null) {
+      return true;
+    }
+
+    if (selectedCountry.intlCountry?.code != specialist?.dialCode ||
+        specialist?.phoneNumber != phoneNumber ||
+        specialist?.email != email ||
+        specialist?.name != name ||
+        specialist?.aveTime != averageServiceTime ||
+        specialist?.role.isSupervisor != isSupervisor ) {
+      return true;
+    }
+
+    return false;
+  }
 
   @override
   List<Object?> get props => <Object?>[
@@ -67,10 +96,12 @@ class SpecialistEditingState extends Equatable {
         specialist,
         requestStatus,
         image,
-        commercialRegister,
-        isPasswordObscure,
         currentFocusNode,
         isSupervisor,
         national,
+        phoneNumber,
+        email,
+        averageServiceTime,
+        name,
       ];
 }

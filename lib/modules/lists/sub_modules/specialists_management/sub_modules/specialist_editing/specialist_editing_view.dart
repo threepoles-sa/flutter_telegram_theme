@@ -2,24 +2,21 @@ import 'dart:io';
 
 import 'package:auto_route/auto_route.dart';
 import 'package:cached_network_image/cached_network_image.dart';
-import 'package:collection/collection.dart';
 import 'package:country_picker/country_picker.dart';
 import 'package:dartz/dartz.dart' hide State;
 import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:file_picker/file_picker.dart';
-import 'package:flag/flag_widget.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
+import 'package:intl_phone_field/countries.dart' as intl_countries;
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/constants/app_strings.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
-import 'package:salon_template/data/extensions/form_validator.dart';
 import 'package:salon_template/data/extensions/string_extension.dart';
 import 'package:salon_template/data/models/app_services.dart';
-import 'package:sharik_app_core/data/models/user.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
@@ -28,11 +25,13 @@ import 'package:salon_template/routes/app_router.dart';
 import 'package:salon_template/widgets/borderless_test_field/borderless_text_field.dart';
 import 'package:salon_template/widgets/clear_widget.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
+import 'package:sharik_app_core/data/models/user.dart';
 import 'package:sharik_app_core/helper/custom_snack_bar.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
+import 'package:three_poles_core_app/data/extensions/country_picker_x.dart';
 import 'package:three_poles_core_app/helper/device_helper.dart';
+import 'package:three_poles_core_app/helper/form_validator.dart';
 import 'package:three_poles_core_app/widgets/dial_picker.dart';
-import 'package:intl_phone_field/countries.dart' as intl_countries;
 
 @RoutePage()
 class SpecialistEditingView extends StatefulWidget {
@@ -77,11 +76,11 @@ class _SpecialistEditingViewState extends State<SpecialistEditingView> {
       text: widget.specialist?.name,
     );
     phoneController = TextEditingController(
-      text: widget.specialist?.phoneNumber?.substring(4, 13),
+      text: widget.specialist?.phoneNumber,
     );
     nationalityController = TextEditingController();
     serviceTimeController = TextEditingController(
-      text: widget.specialist?.aveTime.toString(),
+      text: widget.specialist?.aveTime,
     );
     emailController = TextEditingController(text: widget.specialist?.email);
   }
@@ -194,35 +193,38 @@ class _SpecialistEditingViewState extends State<SpecialistEditingView> {
                               SpecialistEditingState previous,
                               SpecialistEditingState current,
                             ) =>
+                                previous.requestStatus !=
+                                    current.requestStatus ||
                                 previous.image != current.image,
                             builder: (
                               BuildContext context,
                               SpecialistEditingState state,
                             ) =>
                                 GestureDetector(
-                              onTap: () async => DeviceHelper.pickImage().then(
-                                (
-                                  Either<String, FilePickerResult?> value,
-                                ) {
-                                  value.fold(
-                                    (String l) => CustomSnackBar.error(
-                                      context,
-                                      message: l,
-                                    ),
-                                    (FilePickerResult? result) {
-                                      final PlatformFile? pickedFile =
-                                          result?.files.first;
+                              onTap: () async => state.requestStatus.isLoading
+                                  ? null
+                                  : DeviceHelper.pickImage().then(
+                                      (
+                                        Either<String, FilePickerResult?> value,
+                                      ) =>
+                                          value.fold(
+                                        (String l) => CustomSnackBar.error(
+                                          context,
+                                          message: l,
+                                        ),
+                                        (FilePickerResult? result) {
+                                          final PlatformFile? pickedFile =
+                                              result?.files.first;
 
-                                      if (pickedFile != null) {
-                                        pickedImage = pickedFile;
-                                        context
-                                            .read<SpecialistEditingCubit>()
-                                            .imageChanged(pickedFile);
-                                      }
-                                    },
-                                  );
-                                },
-                              ),
+                                          if (pickedFile != null) {
+                                            pickedImage = pickedFile;
+                                            context
+                                                .read<SpecialistEditingCubit>()
+                                                .imageChanged(pickedFile);
+                                          }
+                                        },
+                                      ),
+                                    ),
                               child: Stack(
                                 children: <Widget>[
                                   // 1.1- Image
@@ -274,8 +276,10 @@ class _SpecialistEditingViewState extends State<SpecialistEditingView> {
                               SpecialistEditingState previous,
                               SpecialistEditingState current,
                             ) =>
+                                previous.requestStatus !=
+                                    current.requestStatus ||
                                 previous.currentFocusNode !=
-                                current.currentFocusNode,
+                                    current.currentFocusNode,
                             builder: (
                               BuildContext context,
                               SpecialistEditingState state,
@@ -283,6 +287,7 @@ class _SpecialistEditingViewState extends State<SpecialistEditingView> {
                                 BorderlessTextField(
                               controller: nameController,
                               textInputAction: TextInputAction.next,
+                              enabled: !state.requestStatus.isLoading,
                               focusNode: nameFocusNode,
                               autoHideSuffix: true,
                               isFocused: state.currentFocusNode == 'name',
@@ -310,10 +315,13 @@ class _SpecialistEditingViewState extends State<SpecialistEditingView> {
                                 child: nameController.text.isNotEmpty
                                     ? GestureDetector(
                                         onTap: () {
+                                          if (state.requestStatus.isLoading) {
+                                            return;
+                                          }
                                           nameController.clear();
                                           context
                                               .read<SpecialistEditingCubit>()
-                                              .validatePhoneNumber(null);
+                                              .setName('');
                                         },
                                         child: const ClearWidget(),
                                       )
@@ -321,7 +329,7 @@ class _SpecialistEditingViewState extends State<SpecialistEditingView> {
                               ),
                               onChanged: (String value) => context
                                   .read<SpecialistEditingCubit>()
-                                  .onFormChange(),
+                                  .setName(value),
                               onFocus: () {
                                 if (nameFocusNode.hasPrimaryFocus) {
                                   context
@@ -347,6 +355,8 @@ class _SpecialistEditingViewState extends State<SpecialistEditingView> {
                               SpecialistEditingState previous,
                               SpecialistEditingState current,
                             ) =>
+                                previous.requestStatus !=
+                                    current.requestStatus ||
                                 previous.national != current.national,
                             builder: (
                               BuildContext context,
@@ -356,9 +366,12 @@ class _SpecialistEditingViewState extends State<SpecialistEditingView> {
                               readOnly: true,
                               controller: nationalityController,
                               textInputAction: TextInputAction.next,
+                              enabled: !state.requestStatus.isLoading,
                               onEditingComplete: () =>
                                   serviceTimeFocusNode.requestFocus(),
-                              onTap: () => openCountryPicker(context),
+                              onTap: () => state.requestStatus.isLoading
+                                  ? null
+                                  : openCountryPicker(context),
                               suffixWidget: const Icon(
                                 Icons.keyboard_arrow_down,
                                 color: kBlackColor,
@@ -397,8 +410,10 @@ class _SpecialistEditingViewState extends State<SpecialistEditingView> {
                               SpecialistEditingState previous,
                               SpecialistEditingState current,
                             ) =>
+                                previous.requestStatus !=
+                                    current.requestStatus ||
                                 previous.currentFocusNode !=
-                                current.currentFocusNode,
+                                    current.currentFocusNode,
                             builder: (
                               BuildContext context,
                               SpecialistEditingState state,
@@ -407,6 +422,7 @@ class _SpecialistEditingViewState extends State<SpecialistEditingView> {
                               controller: serviceTimeController,
                               focusNode: serviceTimeFocusNode,
                               textInputAction: TextInputAction.next,
+                              enabled: !state.requestStatus.isLoading,
                               keyboardType: TextInputType.number,
                               inputFormatters: <TextInputFormatter>[
                                 FilteringTextInputFormatter.digitsOnly,
@@ -436,10 +452,13 @@ class _SpecialistEditingViewState extends State<SpecialistEditingView> {
                                 child: serviceTimeController.text.isNotEmpty
                                     ? GestureDetector(
                                         onTap: () {
+                                          if (state.requestStatus.isLoading) {
+                                            return;
+                                          }
                                           serviceTimeController.clear();
                                           context
                                               .read<SpecialistEditingCubit>()
-                                              .validatePhoneNumber(null);
+                                              .setPhoneNumber(null);
                                         },
                                         child: const ClearWidget(),
                                       )
@@ -447,7 +466,7 @@ class _SpecialistEditingViewState extends State<SpecialistEditingView> {
                               ),
                               onChanged: (String value) => context
                                   .read<SpecialistEditingCubit>()
-                                  .onFormChange(),
+                                  .setAverageServiceTime(value),
                               onFocus: () {
                                 if (serviceTimeFocusNode.hasPrimaryFocus) {
                                   context
@@ -469,17 +488,23 @@ class _SpecialistEditingViewState extends State<SpecialistEditingView> {
                           padding: itemPadding,
                           child: BlocBuilder<SpecialistEditingCubit,
                               SpecialistEditingState>(
+                            buildWhen: (
+                              SpecialistEditingState previous,
+                              SpecialistEditingState current,
+                            ) =>
+                                previous.requestStatus !=
+                                    current.requestStatus ||
+                                previous.selectedCountry !=
+                                    current.selectedCountry ||
+                                previous.currentFocusNode !=
+                                    current.currentFocusNode,
                             builder: (
                               BuildContext context,
                               SpecialistEditingState state,
                             ) {
                               final intl_countries.Country?
                                   selectedCountrySettings =
-                                  intl_countries.countries.firstWhereOrNull(
-                                (intl_countries.Country country) =>
-                                    country.dialCode ==
-                                    state.selectedCountry.phoneCode,
-                              );
+                                  state.selectedCountry.intlCountry;
                               return Directionality(
                                 textDirection: TextDirection.ltr,
                                 child: BorderlessTextField(
@@ -577,7 +602,7 @@ class _SpecialistEditingViewState extends State<SpecialistEditingView> {
                                               context
                                                   .read<
                                                       SpecialistEditingCubit>()
-                                                  .validatePhoneNumber('');
+                                                  .setPhoneNumber('');
                                             },
                                             child: const ClearWidget(),
                                           )
@@ -585,13 +610,13 @@ class _SpecialistEditingViewState extends State<SpecialistEditingView> {
                                   ),
                                   onChanged: (String value) => context
                                       .read<SpecialistEditingCubit>()
-                                      .validatePhoneNumber('966$value'),
+                                      .setPhoneNumber(value),
                                   validator: (String? value) =>
                                       FormValidator.phoneNumber(
-                                    value,
-                                    selectedCountrySettings ??
-                                        intl_countries.countries.first,
-                                    LocaleKeys
+                                    value: value,
+                                    length:
+                                        selectedCountrySettings?.maxLength ?? 0,
+                                    message: LocaleKeys
                                         .you_must_enter_the_phone_number_correctly
                                         .tr(),
                                   ),
@@ -608,6 +633,14 @@ class _SpecialistEditingViewState extends State<SpecialistEditingView> {
                             textDirection: TextDirection.ltr,
                             child: BlocBuilder<SpecialistEditingCubit,
                                 SpecialistEditingState>(
+                              buildWhen: (
+                                SpecialistEditingState previous,
+                                SpecialistEditingState current,
+                              ) =>
+                                  previous.requestStatus !=
+                                      current.requestStatus ||
+                                  previous.currentFocusNode !=
+                                      current.currentFocusNode,
                               builder: (
                                 BuildContext context,
                                 SpecialistEditingState state,
@@ -615,6 +648,8 @@ class _SpecialistEditingViewState extends State<SpecialistEditingView> {
                                   BorderlessTextField(
                                 focusNode: emailFocusNode,
                                 controller: emailController,
+                                textInputAction: TextInputAction.done,
+                                enabled: !state.requestStatus.isLoading,
                                 keyboardType: TextInputType.emailAddress,
                                 isFocused: state.currentFocusNode == 'email',
                                 errorText: LocaleKeys
@@ -638,7 +673,7 @@ class _SpecialistEditingViewState extends State<SpecialistEditingView> {
                                 ),
                                 onChanged: (String value) => context
                                     .read<SpecialistEditingCubit>()
-                                    .validateEmail(value),
+                                    .setEmail(value),
                                 validator: (String? value) => value.isBlank
                                     ? null
                                     : FormValidator.email(
@@ -661,6 +696,8 @@ class _SpecialistEditingViewState extends State<SpecialistEditingView> {
                               SpecialistEditingState previous,
                               SpecialistEditingState current,
                             ) =>
+                                previous.requestStatus !=
+                                    current.requestStatus ||
                                 previous.isSupervisor != current.isSupervisor,
                             builder: (
                               BuildContext context,
@@ -683,11 +720,12 @@ class _SpecialistEditingViewState extends State<SpecialistEditingView> {
                               ),
                               trailing: Switch(
                                 value: state.isSupervisor,
-                                onChanged: (bool value) {
-                                  context
-                                      .read<SpecialistEditingCubit>()
-                                      .changeSupervisorStatus(value);
-                                },
+                                onChanged: (bool value) =>
+                                    state.requestStatus.isLoading
+                                        ? null
+                                        : context
+                                            .read<SpecialistEditingCubit>()
+                                            .changeSupervisorStatus(value),
                               ),
                             ),
                           ),
@@ -712,6 +750,18 @@ class _SpecialistEditingViewState extends State<SpecialistEditingView> {
                       isLoading: state.requestStatus.isLoading,
                       onLoadingText: LocaleKeys.confirming.tr(),
                       onPressed: () async {
+                        if (state.requestStatus.isLoading) {
+                          return;
+                        }
+
+                        if (!state.isThereAnyChanges) {
+                          context.showErrorSnackBar(
+                            message:
+                                LocaleKeys.there_are_no_changes_to_save.tr(),
+                          );
+                          return;
+                        }
+
                         if (formKey.currentState!.validate()) {
                           if (widget.isEditing) {
                             await context
@@ -720,11 +770,8 @@ class _SpecialistEditingViewState extends State<SpecialistEditingView> {
                                   image: pickedImage,
                                   specialist: widget.specialist!.copyWith(
                                     name: nameController.text,
-                                    phoneNumber: '+966${phoneController.text}',
-                                    aveTime: int.tryParse(
-                                          serviceTimeController.text,
-                                        ) ??
-                                        0,
+                                    phoneNumber: phoneController.text,
+                                    aveTime: serviceTimeController.text,
                                     nationality: state.national,
                                     email: emailController.text,
                                   ),
@@ -750,11 +797,8 @@ class _SpecialistEditingViewState extends State<SpecialistEditingView> {
                                   image: pickedImage,
                                   specialist: User(
                                     name: nameController.text,
-                                    phoneNumber: '+966${phoneController.text}',
-                                    aveTime: int.tryParse(
-                                          serviceTimeController.text,
-                                        ) ??
-                                        0,
+                                    phoneNumber: phoneController.text,
+                                    aveTime: serviceTimeController.text,
                                     nationality: state.national,
                                     role: state.isSupervisor
                                         ? UserRole.supervisor

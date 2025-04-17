@@ -6,15 +6,16 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
-import 'package:salon_template/data/extensions/file_picker_x.dart';
 import 'package:salon_template/data/extensions/string_extension.dart';
-import 'package:sharik_app_core/data/models/abstracts/abstract_repository.dart';
 import 'package:salon_template/data/models/app_services.dart';
-import 'package:sharik_app_core/data/models/request_status.dart';
-import 'package:sharik_app_core/data/models/user.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
+import 'package:sharik_app_core/data/models/request_status.dart';
+import 'package:sharik_app_core/data/models/user.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
+import 'package:three_poles_core_app/data/extensions/country_picker_x.dart';
+import 'package:three_poles_core_app/data/extensions/file_picker_x.dart';
+import 'package:three_poles_core_app/global.dart';
 import 'package:three_poles_core_app/helper/device_helper.dart';
 
 part 'specialist_editing_state.dart';
@@ -29,48 +30,104 @@ class SpecialistEditingCubit extends Cubit<SpecialistEditingState> {
     String? national,
   }) : super(
           SpecialistEditingState(
-            selectedCountry: Country.parse(
-                DeviceHelper.getCurrentLocale()?.countryCode ?? 'US'),
             specialist: specialist,
             isSupervisor: specialist?.role.isSupervisor ?? false,
             national: specialist?.nationality,
+            email: specialist?.email,
+            averageServiceTime: specialist?.aveTime,
+            phoneNumber: specialist?.phoneNumber,
+            name: specialist?.name,
+            selectedCountry:
+                CountryParser.tryParsePhoneCode(specialist?.dialCode ?? '') ??
+                    Country.parse(
+                      DeviceHelper.getCurrentLocale()?.countryCode ?? 'SA',
+                    ),
           ),
         );
 
-  void validatePhoneNumber(String? phoneNumber) {
-    if (phoneNumber == null || phoneNumber.length < 12) {
-      emit(state.copyWith(requestStatus: RequestStatus.initial));
+  void setName(String? name) {
+    final String? input = name?.trim(); // Trim input
+
+    if (input == null || input.isBlank) {
+      emit(
+        state.copyWith(
+          name: input,
+          requestStatus: RequestStatus.initial,
+        ),
+      );
     } else {
-      emit(state.copyWith(requestStatus: RequestStatus.ready));
+      emit(
+        state.copyWith(
+          name: input,
+          requestStatus: RequestStatus.ready,
+        ),
+      );
+    }
+  }
+
+  /// If the phone number is valid, the button will be enabled, otherwise it will be disabled.
+  void setPhoneNumber(String? phoneNumber) {
+    final int phoneNumberLength =
+        state.selectedCountry.intlCountry?.maxLength ?? 0;
+
+    final String? input = phoneNumber?.trim(); // Trim input
+    if (input == null || input.length != phoneNumberLength) {
+      emit(
+        state.copyWith(
+          phoneNumber: input,
+          requestStatus: RequestStatus.initial,
+        ),
+      );
+    } else {
+      emit(
+        state.copyWith(
+          phoneNumber: input,
+          requestStatus: RequestStatus.ready,
+        ),
+      );
     }
   }
 
   /// Validate average service time
-  void validateAverageServiceTime(String? averageServiceTime) {
-    if (averageServiceTime == null || averageServiceTime.isBlank) {
-      emit(state.copyWith(requestStatus: RequestStatus.initial));
+  void setAverageServiceTime(String? averageServiceTime) {
+    final String input = averageServiceTime?.trim() ?? '';
+
+    if (input.isBlank) {
+      emit(
+        state.copyWith(
+          requestStatus: RequestStatus.initial,
+          averageServiceTime: input,
+        ),
+      );
     } else {
-      emit(state.copyWith(requestStatus: RequestStatus.ready));
+      emit(
+        state.copyWith(
+          requestStatus: RequestStatus.ready,
+          averageServiceTime: input,
+        ),
+      );
     }
   }
 
-  /// Validate password
-  void validatePassword(String? password) {
-    if (password == null ||
-        password.length < 6 ||
-        password.contains(RegExp(r'\s'))) {
-      emit(state.copyWith(requestStatus: RequestStatus.initial));
-    } else {
-      emit(state.copyWith(requestStatus: RequestStatus.ready));
-    }
-  }
 
-  /// Validate email
-  void validateEmail(String? email) {
-    if (email == null || !email.isEmail) {
-      emit(state.copyWith(requestStatus: RequestStatus.initial));
+  /// Validate email address
+  void setEmail(String? email) {
+    final String input = email?.trim() ?? '';
+
+    if (input.isEmail) {
+      emit(
+        state.copyWith(
+          requestStatus: RequestStatus.ready,
+          email: input,
+        ),
+      );
     } else {
-      emit(state.copyWith(requestStatus: RequestStatus.ready));
+      emit(
+        state.copyWith(
+          requestStatus: RequestStatus.initial,
+          email: input,
+        ),
+      );
     }
   }
 
@@ -83,19 +140,16 @@ class SpecialistEditingCubit extends Cubit<SpecialistEditingState> {
         ),
       );
 
-  void setSelectedCountry(Country country) => emit(state.copyWith(
-        selectedCountry: country,
-      ));
+  void setSelectedCountry(Country country) => emit(
+        state.copyWith(
+          selectedCountry: country,
+        ),
+      );
 
   /// Load image
   ///
-  void imageChanged(image) =>
+  void imageChanged(PlatformFile? image) =>
       emit(state.copyWith(image: image, requestStatus: RequestStatus.ready));
-
-  // If there is changes in the form before, then this method will not emit a new state.
-  void onFormChange() => state.requestStatus.isReady
-      ? null
-      : emit(state.copyWith(requestStatus: RequestStatus.ready));
 
   void changeSupervisorStatus(bool isSupervisor) => emit(
         state.copyWith(
@@ -166,8 +220,12 @@ class SpecialistEditingCubit extends Cubit<SpecialistEditingState> {
         (List<Object?> value) => result?.fold(
           (ApiException l) =>
               emit(state.copyWith(requestStatus: RequestStatus.failure)),
-          (User r) =>
-              emit(state.copyWith(requestStatus: RequestStatus.success)),
+          (User r) => emit(
+            state.copyWith(
+              requestStatus: RequestStatus.success,
+              specialist: r,
+            ),
+          ),
         ),
       );
       return result ??

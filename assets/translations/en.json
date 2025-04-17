@@ -760,5 +760,6 @@
   "the_reservation_successfully_canceled": "The reservation successfully canceled",
   "use_pin_code": "Use pin code",
   "manual": "Manual",
-  "reservation_not_completed": "Reservation not completed"
+  "reservation_not_completed": "Reservation not completed",
+  "there_are_no_changes_to_save": "There are no changes to save"
 }

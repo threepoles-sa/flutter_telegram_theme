@@ -365,10 +365,11 @@ packages:
   country_picker:
     dependency: "direct main"
     description:
-      name: country_picker
-      sha256: "9b14c04f9a35e99f6de6bcbc453a556bb98345aecb481c7a0e843c94c2bee1f8"
-      url: "https://pub.dev"
-    source: hosted
+      path: "."
+      ref: "fix/ar"
+      resolved-ref: "4c378d9937dd49b32e6c19020a4e0dfa8852b6c9"
+      url: "https://github.com/AHED200/flutter_country_picker.git"
+    source: git
     version: "2.0.27"
   credit_card_scanner:
     dependency: transitive

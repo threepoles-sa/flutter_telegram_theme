@@ -764,5 +764,6 @@ abstract class  LocaleKeys {
   static const pick_the_place = 'pick_the_place';
   static const manual = 'manual';
   static const reservation_not_completed = 'reservation_not_completed';
+  static const there_are_no_changes_to_save = 'there_are_no_changes_to_save';
 
 }

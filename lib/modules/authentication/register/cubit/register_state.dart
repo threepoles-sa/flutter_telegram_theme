@@ -7,8 +7,8 @@ class RegisterState extends Equatable {
   final String? password;
   final Placemark? address;
   final PlaceGeometry? placeGeometry;
-  final dynamic salonLogo;
-  final dynamic commercialRegister;
+  final PlatformFile? salonLogo;
+  final PlatformFile? commercialRegister;
   final bool isPasswordObscure;
 
   final Country selectedCountry;
@@ -17,7 +17,7 @@ class RegisterState extends Equatable {
   final bool isSalonNameValid;
 
   // /// Is phone number valid.
-  // final bool isPhoneNumberValid;
+  final bool isPhoneNumberValid;
 
   /// Is password valid.
   final bool isPasswordValid;
@@ -37,7 +37,7 @@ class RegisterState extends Equatable {
     this.salonLogo,
     this.commercialRegister,
     this.isSalonNameValid = true,
-    // this.isPhoneNumberValid = true,
+    this.isPhoneNumberValid = true,
     this.isPasswordValid = true,
     this.isPasswordObscure = true,
     this.currentFocusNode,
@@ -50,8 +50,8 @@ class RegisterState extends Equatable {
     String? password,
     Placemark? address,
     PlaceGeometry? placeGeometry,
-    salonLogo,
-    commercialRegister,
+    PlatformFile? salonLogo,
+    PlatformFile? commercialRegister,
     bool? isPasswordVisible,
     bool? isSalonNameValid,
     bool? isPhoneNumberValid,
@@ -72,7 +72,7 @@ class RegisterState extends Equatable {
         salonLogo: salonLogo ?? this.salonLogo,
         isPasswordObscure: isPasswordVisible ?? isPasswordObscure,
         isSalonNameValid: isSalonNameValid ?? this.isSalonNameValid,
-        // isPhoneNumberValid: isPhoneNumberValid ?? this.isPhoneNumberValid,
+        isPhoneNumberValid: isPhoneNumberValid ?? this.isPhoneNumberValid,
         isPasswordValid: isPasswordValid ?? this.isPasswordValid,
         commercialRegister: clearCommercialRegister
             ? null
@@ -88,7 +88,7 @@ class RegisterState extends Equatable {
   /// Returns true if the form is valid, otherwise returns false.
   ///
   bool get isFormValid =>
-      isSalonNameValid && isPasswordValid;
+      isSalonNameValid && isPhoneNumberValid && isPasswordValid && commercialRegister != null;
 
   @override
   List<Object?> get props => <Object?>[
@@ -102,7 +102,7 @@ class RegisterState extends Equatable {
         commercialRegister,
         isPasswordObscure,
         isSalonNameValid,
-        // isPhoneNumberValid,
+        isPhoneNumberValid,
         isPasswordValid,
         selectedCountry,
         currentFocusNode,
