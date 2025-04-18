@@ -47,6 +47,7 @@ class Payments extends StatelessWidget {
                       NewPurchaseState previous,
                       NewPurchaseState current,
                     ) =>
+                        previous.requestStatus != current.requestStatus ||
                         previous.paymentMethod != current.paymentMethod,
                     builder: (
                       BuildContext context,
@@ -62,15 +63,15 @@ class Payments extends StatelessWidget {
                         return GestureDetector(
                           behavior: HitTestBehavior.opaque,
                           onTap: () {
-                            // Reset all data
-                            cashController.clear();
-                            creditController.clear();
-
-                            context
-                                .read<NewPurchaseCubit>()
-                                .selectPaymentMethod(
-                                  paymentMethod,
-                                );
+                            if (!state.requestStatus.isLoading) {
+                              cashController.clear();
+                              creditController.clear();
+                              context
+                                  .read<NewPurchaseCubit>()
+                                  .selectPaymentMethod(
+                                    paymentMethod,
+                                  );
+                            }
                           },
                           child: Container(
                             margin: const EdgeInsetsDirectional.only(
@@ -242,28 +243,32 @@ class Payments extends StatelessWidget {
                                             onEditingComplete: () =>
                                                 creditNode.requestFocus(),
                                             onChanged: (String value) {
-                                              final double cashValue =
-                                                  double.tryParse(
-                                                        value,
-                                                      ) ??
-                                                      0;
-                                              if ((cashValue + state.credit) >
-                                                  actualPrice) {
-                                                cashController.text =
-                                                    (actualPrice - state.credit)
-                                                        .toString();
-                                                context
-                                                    .read<NewPurchaseCubit>()
-                                                    .updateCash(
-                                                      actualPrice -
-                                                          state.credit,
-                                                    );
-                                              } else {
-                                                context
-                                                    .read<NewPurchaseCubit>()
-                                                    .updateCash(
-                                                      cashValue,
-                                                    );
+                                              if (!state
+                                                  .requestStatus.isLoading) {
+                                                final double cashValue =
+                                                    double.tryParse(
+                                                          value,
+                                                        ) ??
+                                                        0;
+                                                if ((cashValue + state.credit) >
+                                                    actualPrice) {
+                                                  cashController.text =
+                                                      (actualPrice -
+                                                              state.credit)
+                                                          .toString();
+                                                  context
+                                                      .read<NewPurchaseCubit>()
+                                                      .updateCash(
+                                                        actualPrice -
+                                                            state.credit,
+                                                      );
+                                                } else {
+                                                  context
+                                                      .read<NewPurchaseCubit>()
+                                                      .updateCash(
+                                                        cashValue,
+                                                      );
+                                                }
                                               }
                                             },
                                             validator: (String? value) =>
@@ -310,29 +315,33 @@ class Payments extends StatelessWidget {
                                               decimal: true,
                                             ),
                                             onChanged: (String value) {
-                                              final double creditValue =
-                                                  double.tryParse(
-                                                        value,
-                                                      ) ??
-                                                      0;
+                                              if (!state
+                                                  .requestStatus.isLoading) {
+                                                final double creditValue =
+                                                    double.tryParse(
+                                                          value,
+                                                        ) ??
+                                                        0;
 
-                                              if ((state.cash + creditValue) >
-                                                  actualPrice) {
-                                                creditController.text =
-                                                    (actualPrice - state.cash)
-                                                        .toString();
+                                                if ((state.cash + creditValue) >
+                                                    actualPrice) {
+                                                  creditController.text =
+                                                      (actualPrice - state.cash)
+                                                          .toString();
 
-                                                context
-                                                    .read<NewPurchaseCubit>()
-                                                    .updateCredit(
-                                                      actualPrice - state.cash,
-                                                    );
-                                              } else {
-                                                context
-                                                    .read<NewPurchaseCubit>()
-                                                    .updateCredit(
-                                                      creditValue,
-                                                    );
+                                                  context
+                                                      .read<NewPurchaseCubit>()
+                                                      .updateCredit(
+                                                        actualPrice -
+                                                            state.cash,
+                                                      );
+                                                } else {
+                                                  context
+                                                      .read<NewPurchaseCubit>()
+                                                      .updateCredit(
+                                                        creditValue,
+                                                      );
+                                                }
                                               }
                                             },
                                             validator: (String? value) =>
@@ -362,29 +371,31 @@ class Payments extends StatelessWidget {
                                         ),
                                       ),
                                       onChanged: (String value) {
-                                        final double creditValue =
-                                            double.tryParse(
-                                                  value,
-                                                ) ??
-                                                0;
+                                        if (!state.requestStatus.isLoading) {
+                                          final double creditValue =
+                                              double.tryParse(
+                                                    value,
+                                                  ) ??
+                                                  0;
 
-                                        if ((state.cash + creditValue) >
-                                            actualPrice) {
-                                          creditController.text =
-                                              (actualPrice - state.cash)
-                                                  .toString();
+                                          if ((state.cash + creditValue) >
+                                              actualPrice) {
+                                            creditController.text =
+                                                (actualPrice - state.cash)
+                                                    .toString();
 
-                                          context
-                                              .read<NewPurchaseCubit>()
-                                              .updateCredit(
-                                                actualPrice - state.cash,
-                                              );
-                                        } else {
-                                          context
-                                              .read<NewPurchaseCubit>()
-                                              .updateCredit(
-                                                creditValue,
-                                              );
+                                            context
+                                                .read<NewPurchaseCubit>()
+                                                .updateCredit(
+                                                  actualPrice - state.cash,
+                                                );
+                                          } else {
+                                            context
+                                                .read<NewPurchaseCubit>()
+                                                .updateCredit(
+                                                  creditValue,
+                                                );
+                                          }
                                         }
                                       },
                                       keyboardType:

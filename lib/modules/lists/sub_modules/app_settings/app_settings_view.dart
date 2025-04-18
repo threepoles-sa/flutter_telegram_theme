@@ -30,7 +30,6 @@ import 'package:three_poles_core_app/helper/bio_auth.dart';
 
 @RoutePage()
 class AppSettingsView extends StatefulWidget {
-
   AppSettingsView({
     super.key,
   });
@@ -207,14 +206,10 @@ class _AppSettingsViewState extends State<AppSettingsView> {
                                         .updateTax(
                                           (double.tryParse(value) ?? 0) / 100,
                                         ),
-                                    style: textTheme.bodyLarge?.copyWith(
-                                      color: kDarkWhiteColor400,
-                                    ),
+                                    style: textTheme.bodyLarge,
                                     prefixWidget: Text(
                                       '%',
-                                      style: textTheme.bodyLarge?.copyWith(
-                                        color: kDarkWhiteColor400,
-                                      ),
+                                      style: textTheme.bodyLarge,
                                     ),
                                   ),
                                 ),
@@ -629,10 +624,7 @@ class _AppSettingsViewState extends State<AppSettingsView> {
                                           Icons.calendar_today_outlined,
                                           color: kBlackColor,
                                         ),
-                                        labelStyle:
-                                            textTheme.bodyLarge?.copyWith(
-                                          color: kDarkWhiteColor400,
-                                        ),
+                                        labelStyle: textTheme.bodyLarge,
                                         disabledBorder: dropDownDecoration,
                                         focusedBorder: dropDownDecoration,
                                         border: dropDownDecoration,
@@ -653,10 +645,7 @@ class _AppSettingsViewState extends State<AppSettingsView> {
                                                   value,
                                                   kEnLocale.languageCode,
                                                 ).format(DateTime.now()),
-                                                style: textTheme.bodyLarge
-                                                    ?.copyWith(
-                                                  color: kDarkWhiteColor400,
-                                                ),
+                                                style: textTheme.bodyLarge,
                                               ),
                                             ),
                                           )

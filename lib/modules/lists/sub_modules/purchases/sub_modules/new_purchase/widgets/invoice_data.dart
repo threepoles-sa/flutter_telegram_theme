@@ -63,6 +63,7 @@ class InvoiceData extends StatelessWidget {
                           NewPurchaseState previous,
                           NewPurchaseState current,
                         ) =>
+                            previous.requestStatus != current.requestStatus ||
                             previous.purchasedTime != current.purchasedTime ||
                             previous.purchasedDate != current.purchasedDate,
                         builder: (
@@ -78,20 +79,22 @@ class InvoiceData extends StatelessWidget {
                                 initialValue:
                                     state.purchasedDate?.formatDate() ?? '',
                                 onTap: () async {
-                                  final DateTime? pickedDate =
-                                      await DateTimeHelper.datePicker(
-                                    context: context,
-                                    title: LocaleKeys.purchase_date.tr(),
-                                    initialDate: state.purchasedDate,
-                                    maxDate: DateTime.now(),
-                                  );
+                                  if (!state.requestStatus.isLoading) {
+                                    final DateTime? pickedDate =
+                                        await DateTimeHelper.datePicker(
+                                      context: context,
+                                      title: LocaleKeys.purchase_date.tr(),
+                                      initialDate: state.purchasedDate,
+                                      maxDate: DateTime.now(),
+                                    );
 
-                                  if (pickedDate != null) {
-                                    context
-                                        .read<NewPurchaseCubit>()
-                                        .setPurchasedDate(
-                                          pickedDate,
-                                        );
+                                    if (pickedDate != null) {
+                                      context
+                                          .read<NewPurchaseCubit>()
+                                          .setPurchasedDate(
+                                            pickedDate,
+                                          );
+                                    }
                                   }
                                 },
                                 labelWidget: RichText(
@@ -125,18 +128,20 @@ class InvoiceData extends StatelessWidget {
                                     state.purchasedTime?.formatDateToTime() ??
                                         '',
                                 onTap: () async {
-                                  final DateTime? pickedTime =
-                                      await DateTimeHelper.timeDialogPicker(
-                                    context: context,
-                                    title: LocaleKeys.purchase_time.tr(),
-                                    initialTime: state.purchasedTime,
-                                  );
-                                  if (pickedTime != null) {
-                                    context
-                                        .read<NewPurchaseCubit>()
-                                        .setPurchasedTime(
-                                          pickedTime,
-                                        );
+                                  if (!state.requestStatus.isLoading) {
+                                    final DateTime? pickedTime =
+                                        await DateTimeHelper.timeDialogPicker(
+                                      context: context,
+                                      title: LocaleKeys.purchase_time.tr(),
+                                      initialTime: state.purchasedTime,
+                                    );
+                                    if (pickedTime != null) {
+                                      context
+                                          .read<NewPurchaseCubit>()
+                                          .setPurchasedTime(
+                                            pickedTime,
+                                          );
+                                    }
                                   }
                                 },
                                 labelWidget: RichText(
@@ -173,8 +178,9 @@ class InvoiceData extends StatelessWidget {
                           NewPurchaseState previous,
                           NewPurchaseState current,
                         ) =>
+                            previous.requestStatus != current.requestStatus ||
                             previous.selectedSupplier !=
-                            current.selectedSupplier,
+                                current.selectedSupplier,
                         builder: (
                           BuildContext context,
                           NewPurchaseState state,
@@ -182,6 +188,7 @@ class InvoiceData extends StatelessWidget {
                             BorderlessTextField(
                           focusNode: supplierNameFocusNode,
                           controller: supplierNameController,
+                          enabled: !state.requestStatus.isLoading,
                           textInputAction: TextInputAction.next,
                           onEditingComplete: () =>
                               supplierPhoneFocusNode.requestFocus(),
@@ -194,9 +201,13 @@ class InvoiceData extends StatelessWidget {
                               ],
                             ),
                           ),
-                          onChanged: (String? value) => context
-                              .read<NewPurchaseCubit>()
-                              .setSupplierName(value),
+                          onChanged: (String? value) {
+                            if (!state.requestStatus.isLoading) {
+                              context
+                                  .read<NewPurchaseCubit>()
+                                  .setSupplierName(value);
+                            }
+                          },
                           suffixWidget: (state.selectedSupplier?.name).isBlank
                               ? null
                               : IconButton(
@@ -228,27 +239,24 @@ class InvoiceData extends StatelessWidget {
                             NewPurchaseState previous,
                             NewPurchaseState current,
                           ) =>
+                              previous.requestStatus != current.requestStatus ||
+                              previous.selectedCountry !=
+                                  current.selectedCountry ||
                               previous.selectedSupplier?.phoneNumber !=
                                   current.selectedSupplier?.phoneNumber ||
-                              previous.isSupplierPhoneNumberValid !=
-                                  current.isSupplierPhoneNumberValid ||
                               previous.suppliers != current.suppliers,
                           builder: (
                             BuildContext context,
                             NewPurchaseState state,
                           ) {
-                            if (autoCompleteFieldKey
-                                    .currentState?.suggestions !=
-                                state.suppliers) {
-                              autoCompleteFieldKey.currentState
-                                  ?.updateSuggestions(
-                                state.suppliers,
-                              );
-                            }
+                            final intl_countries.Country?
+                                selectedCountrySettings =
+                                state.selectedCountry.intlCountry;
                             return CustomAutoCompleteTextField<Supplier?>(
                               autoCompleteFieldKey: autoCompleteFieldKey,
-                              isValid: state.isSupplierPhoneNumberValid,
-                              maxLength: 9,
+                              enabled: !state.requestStatus.isLoading,
+                              maxLength:
+                                  selectedCountrySettings?.maxLength ?? 0,
                               errorText:
                                   LocaleKeys.add_supplier_phone_number.tr(),
                               controller: supplierPhoneController,
@@ -257,13 +265,19 @@ class InvoiceData extends StatelessWidget {
                               suggestions: state.suppliers,
                               textChanged: (String value) => context
                                   .read<NewPurchaseCubit>()
-                                  .setSupplierPhoneNumber(
-                                    '+966$value',
-                                  ),
+                                  .setSupplierPhoneNumber(value),
                               focusNode: supplierPhoneFocusNode,
                               textInputAction: TextInputAction.next,
                               keyboardType: TextInputType.phone,
                               inputFormatters: kPhoneNumberFormatter,
+                              validator: (String? value) => FormValidator.phoneNumber(
+                                  length:
+                                      selectedCountrySettings?.maxLength ?? 0,
+                                  value: supplierPhoneController.text,
+                                  message: LocaleKeys
+                                      .you_must_enter_the_phone_number_correctly
+                                      .tr(),
+                                ),
                               itemSorter: (
                                 Supplier? a,
                                 Supplier? b,
@@ -278,7 +292,12 @@ class InvoiceData extends StatelessWidget {
                                 Supplier? value,
                               ) {
                                 supplierPhoneController.text =
-                                    value?.phoneNumber.substring(4) ?? '';
+                                    value?.phoneNumber.substring(
+                                          selectedCountrySettings
+                                                  ?.dialCode.length ??
+                                              0,
+                                        ) ??
+                                        '';
                                 supplierNameController.text = value?.name ?? '';
 
                                 context
@@ -354,42 +373,43 @@ class InvoiceData extends StatelessWidget {
                                 ),
                               ),
                               prefixWidget: Padding(
-                                padding: const EdgeInsets.fromLTRB(
-                                  0,
-                                  8,
-                                  8,
-                                  8,
-                                ),
+                                padding: const EdgeInsets.fromLTRB(0, 8, 8, 8),
                                 child: IntrinsicHeight(
                                   child: Row(
-                                    mainAxisSize: MainAxisSize.min,
+                                    spacing: 6,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.center,
                                     children: <Widget>[
-                                      const Padding(
-                                        padding: EdgeInsets.only(
-                                          left: 6.0,
-                                        ),
-                                        child: Flag.fromString(
-                                          'SA',
-                                          height: 16,
-                                          width: 24,
-                                          fit: BoxFit.fill,
+                                      // Dial code
+                                      BlocBuilder<NewPurchaseCubit,
+                                          NewPurchaseState>(
+                                        buildWhen: (
+                                          NewPurchaseState previous,
+                                          NewPurchaseState current,
+                                        ) =>
+                                            previous.selectedCountry !=
+                                            current.selectedCountry,
+                                        builder: (
+                                          BuildContext context,
+                                          NewPurchaseState state,
+                                        ) =>
+                                            DialPicker(
+                                          selectedCountry:
+                                              state.selectedCountry,
+                                          onSelectCountry: (Country country) =>
+                                              context
+                                                  .read<NewPurchaseCubit>()
+                                                  .setSupplierDialCode(
+                                                    country,
+                                                  ),
                                         ),
                                       ),
-                                      Padding(
-                                        padding: const EdgeInsets.symmetric(
-                                          horizontal: 8.0,
-                                        ),
-                                        child: Text(
-                                          '+966',
-                                          style: textTheme.labelLarge?.copyWith(
-                                            color: kBlackColor,
-                                          ),
-                                        ),
-                                      ),
+
+                                      // Divider
                                       const VerticalDivider(
                                         width: 3,
-                                        endIndent: 0,
-                                        indent: 8,
+                                        endIndent: 2,
+                                        indent: 2,
                                         color: kBlackColor,
                                       ),
                                     ],
@@ -403,9 +423,7 @@ class InvoiceData extends StatelessWidget {
                                           onPressed: () {
                                             context
                                                 .read<NewPurchaseCubit>()
-                                                .setSupplierPhoneNumber(
-                                                  null,
-                                                );
+                                                .setSupplierPhoneNumber('');
                                             supplierPhoneController.clear();
                                           },
                                           icon: const Icon(
@@ -427,6 +445,7 @@ class InvoiceData extends StatelessWidget {
                           NewPurchaseState previous,
                           NewPurchaseState current,
                         ) =>
+                            previous.requestStatus != current.requestStatus ||
                             previous.invoiceNumber != current.invoiceNumber,
                         builder: (
                           BuildContext context,
@@ -435,6 +454,7 @@ class InvoiceData extends StatelessWidget {
                             BorderlessTextField(
                           controller: invoiceNumberController,
                           focusNode: invoiceNumberFocusNode,
+                          enabled: !state.requestStatus.isLoading,
                           labelWidget: RichText(
                             text: TextSpan(
                               text: LocaleKeys.invoice_number_from_the_supplier
@@ -485,8 +505,9 @@ class InvoiceData extends StatelessWidget {
                           NewPurchaseState previous,
                           NewPurchaseState current,
                         ) =>
+                            previous.requestStatus != current.requestStatus ||
                             previous.purchaseCategory !=
-                            current.purchaseCategory,
+                                current.purchaseCategory,
                         builder: (
                           BuildContext context,
                           NewPurchaseState state,
@@ -500,11 +521,15 @@ class InvoiceData extends StatelessWidget {
                                 category == state.purchaseCategory;
                             return GestureDetector(
                               behavior: HitTestBehavior.opaque,
-                              onTap: () => context
-                                  .read<NewPurchaseCubit>()
-                                  .setPurchaseCategory(
-                                    category,
-                                  ),
+                              onTap: () {
+                                if (!state.requestStatus.isLoading) {
+                                  context
+                                      .read<NewPurchaseCubit>()
+                                      .setPurchaseCategory(
+                                        category,
+                                      );
+                                }
+                              },
                               child: Container(
                                 margin: const EdgeInsetsDirectional.only(
                                   bottom: 12.0,

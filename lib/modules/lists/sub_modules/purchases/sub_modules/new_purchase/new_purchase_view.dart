@@ -2,30 +2,24 @@ import 'package:another_stepper/another_stepper.dart';
 import 'package:auto_route/auto_route.dart';
 import 'package:auto_size_text/auto_size_text.dart';
 import 'package:autocomplete_textfield/autocomplete_textfield.dart';
+import 'package:country_picker/country_picker.dart';
 import 'package:dartz/dartz.dart' hide State;
 import 'package:dotted_border/dotted_border.dart';
 import 'package:easy_localization/easy_localization.dart' hide TextDirection;
-import 'package:flag/flag_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
 import 'package:get_it/get_it.dart';
+import 'package:intl_phone_field/countries.dart' as intl_countries;
 import 'package:responsive_grid_list/responsive_grid_list.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/constants/app_strings.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/extensions/date_time_x.dart';
-import 'package:three_poles_core_app/helper/form_validator.dart';
 import 'package:salon_template/data/extensions/num_x.dart';
 import 'package:salon_template/data/extensions/string_extension.dart';
 import 'package:salon_template/data/models/app_services.dart';
-import 'package:sharik_app_core/data/models/filter_data.dart';
-import 'package:sharik_app_core/data/models/product.dart';
-import 'package:sharik_app_core/data/models/purchase.dart';
-import 'package:sharik_app_core/data/models/salon.dart';
-import 'package:sharik_app_core/data/models/supplier.dart';
-import 'package:sharik_app_core/data/models/user.dart';
 import 'package:salon_template/data/repositories/purchase_repository.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
@@ -39,12 +33,21 @@ import 'package:salon_template/widgets/custom_auto_complete_text_field/custom_au
 import 'package:salon_template/widgets/indicator_button.dart';
 import 'package:salon_template/widgets/outline_radio_button.dart';
 import 'package:salon_template/widgets/product_card.dart';
+import 'package:sharik_app_core/data/models/filter_data.dart';
+import 'package:sharik_app_core/data/models/product.dart';
+import 'package:sharik_app_core/data/models/purchase.dart';
+import 'package:sharik_app_core/data/models/salon.dart';
+import 'package:sharik_app_core/data/models/supplier.dart';
+import 'package:sharik_app_core/data/models/user.dart';
 import 'package:sharik_app_core/helper/custom_snack_bar.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
+import 'package:three_poles_core_app/data/extensions/country_picker_x.dart';
+import 'package:three_poles_core_app/helper/form_validator.dart';
+import 'package:three_poles_core_app/widgets/dial_picker.dart';
 
 part 'widgets/invoice_data.dart';
-part 'widgets/products.dart';
 part 'widgets/payments.dart';
+part 'widgets/products.dart';
 
 @RoutePage()
 class NewPurchaseView extends StatefulWidget {
@@ -170,9 +173,11 @@ class _NewPurchaseViewState extends State<NewPurchaseView> {
               ),
               isDemoMode: salon.status.isDemo,
               beneficiary: currentUser,
-            );
-
-            cubit.initModule();
+            )..initModule(
+                onSuppliersLoaded: (List<Supplier> suppliers) =>
+                    autoCompleteFieldKey.currentState
+                        ?.updateSuggestions(suppliers),
+              );
             return cubit;
           },
           child: Column(

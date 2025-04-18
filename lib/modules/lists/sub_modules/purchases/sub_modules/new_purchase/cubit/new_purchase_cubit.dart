@@ -1,3 +1,4 @@
+import 'package:country_picker/country_picker.dart';
 import 'package:dartz/dartz.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -17,6 +18,8 @@ import 'package:salon_template/data/repositories/purchase_repository.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/global.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
+import 'package:three_poles_core_app/data/extensions/country_picker_x.dart';
+import 'package:three_poles_core_app/helper/device_helper.dart';
 
 part 'new_purchase_state.dart';
 
@@ -37,11 +40,14 @@ class NewPurchaseCubit extends Cubit<NewPurchaseState> {
             beneficiaries: <User>[beneficiary],
             purchasedTime: DateTime.now(),
             purchasedDate: DateTime.now(),
+            selectedCountry: Country.parse(
+              DeviceHelper.getCurrentLocale()?.countryCode ?? 'SA',
+            ),
           ),
         );
 
   /// Retrieve the list of suppliers & users
-  Future<bool> initModule() async {
+  Future<bool> initModule({Function(List<Supplier>)? onSuppliersLoaded}) async {
     if (isDemoMode) {
       emit(
         state.copyWith(
@@ -53,31 +59,45 @@ class NewPurchaseCubit extends Cubit<NewPurchaseState> {
       return Future<bool>.value(true);
     } else {
       try {
-        return Future.wait(<Future<Either<ApiException, List<Object>>>>[
-          _purchasesRepository.getSuppliers(),
-          _userRepository.getUsers(),
-        ]).then((List<dynamic> value) {
-          final List<Supplier>? suppliers =
-              (value[0] as Either<ApiException, List<Supplier>>).fold(
-            (ApiException error) => null,
-            (List<Supplier> value) => value,
-          );
-          final List<User>? users =
-              (value[1] as Either<ApiException, List<User>>).fold(
-            (ApiException error) => null,
-            (List<User> value) => value,
-          );
+        List<Supplier> suppliers = <Supplier>[];
+        List<User> users = <User>[];
 
-          emit(
-            state.copyWith(
-              moduleStatus: RequestStatus.success,
-              suppliers: suppliers,
-              users: users,
-            ),
-          );
+        await Future.wait(<Future<Either<ApiException, List<Object>>>>[
+          _purchasesRepository.getSuppliers().then(
+                (Either<ApiException, List<Supplier>> value) => value.fold(
+                  (ApiException error) {
+                    emit(state.copyWith(moduleStatus: RequestStatus.failure));
+                    return Left<ApiException, List<Object>>(error);
+                  },
+                  (List<Supplier> value) {
+                    suppliers = value;
+                    onSuppliersLoaded?.call(value);
+                    return Right<ApiException, List<Object>>(value);
+                  },
+                ),
+              ),
+          _userRepository.getUsers().then(
+                (Either<ApiException, List<User>> value) => value.fold(
+                  (ApiException error) {
+                    emit(state.copyWith(moduleStatus: RequestStatus.failure));
+                    return Left<ApiException, List<Object>>(error);
+                  },
+                  (List<User> value) {
+                    users = value;
+                    return Right<ApiException, List<Object>>(value);
+                  },
+                ),
+              ),
+        ]);
 
-          return true;
-        });
+        emit(
+          state.copyWith(
+            moduleStatus: RequestStatus.success,
+            suppliers: suppliers,
+            users: users,
+          ),
+        );
+        return true;
       } catch (e) {
         logger.e(e);
         emit(state.copyWith(moduleStatus: RequestStatus.failure));
@@ -92,6 +112,7 @@ class NewPurchaseCubit extends Cubit<NewPurchaseState> {
         state.copyWith(
           selectedSupplier: Supplier(
             name: name ?? '',
+            dialCode: state.selectedCountry.countryCode,
             phoneNumber: state.selectedSupplier?.phoneNumber ?? '',
           ),
         ),
@@ -101,8 +122,15 @@ class NewPurchaseCubit extends Cubit<NewPurchaseState> {
         state.copyWith(
           selectedSupplier: Supplier(
             name: state.selectedSupplier?.name ?? '',
+            dialCode: state.selectedCountry.countryCode,
             phoneNumber: phoneNumber ?? '',
           ),
+        ),
+      );
+
+  void setSupplierDialCode(Country country) => emit(
+        state.copyWith(
+          selectedCountry: country,
         ),
       );
 
@@ -173,9 +201,6 @@ class NewPurchaseCubit extends Cubit<NewPurchaseState> {
   void updateCash(double cash) => emit(state.copyWith(cash: cash));
 
   void updateCredit(double credit) => emit(state.copyWith(credit: credit));
-
-  void setSupplierPhoneNumberValidation(bool isValid) =>
-      emit(state.copyWith(isSupplierPhoneNumberValid: isValid));
 
   Future<Either<ApiException, Purchase>> createPurchase({
     required String userId,

@@ -1494,19 +1494,24 @@ class _NewReservationViewState extends State<NewReservationView> {
                                           onEditingComplete: () =>
                                               clientPhoneFocusNode
                                                   .requestFocus(),
-                                          onChanged: (String value) => context
-                                              .read<NewReservationCubit>()
-                                              .updateClient(
-                                                state.client?.copyWith(
-                                                      name: value,
-                                                    ) ??
-                                                    Client(
-                                                      name: value,
-                                                      phoneNumber:
-                                                          clientPhoneController
-                                                              .text,
-                                                    ),
-                                              ),
+                                          onChanged: (String value) {
+                                            if (!state
+                                                .requestStatus.isLoading) {
+                                              context
+                                                  .read<NewReservationCubit>()
+                                                  .updateClient(
+                                                    state.client?.copyWith(
+                                                          name: value,
+                                                        ) ??
+                                                        Client(
+                                                          name: value,
+                                                          phoneNumber:
+                                                              clientPhoneController
+                                                                  .text,
+                                                        ),
+                                                  );
+                                            }
+                                          },
                                           labelWidget: RichText(
                                             text: TextSpan(
                                               text: LocaleKeys.client_name.tr(),
@@ -1521,23 +1526,26 @@ class _NewReservationViewState extends State<NewReservationView> {
                                                   false
                                               ? GestureDetector(
                                                   onTap: () {
-                                                    clientNameController
-                                                        .clear();
-                                                    context
-                                                        .read<
-                                                            NewReservationCubit>()
-                                                        .updateClient(
-                                                          state.client
-                                                                  ?.copyWith(
-                                                                name: '',
-                                                              ) ??
-                                                              Client(
-                                                                name: '',
-                                                                phoneNumber:
-                                                                    clientPhoneController
-                                                                        .text,
-                                                              ),
-                                                        );
+                                                    if (!state.requestStatus
+                                                        .isLoading) {
+                                                      clientNameController
+                                                          .clear();
+                                                      context
+                                                          .read<
+                                                              NewReservationCubit>()
+                                                          .updateClient(
+                                                            state.client
+                                                                    ?.copyWith(
+                                                                  name: '',
+                                                                ) ??
+                                                                Client(
+                                                                  name: '',
+                                                                  phoneNumber:
+                                                                      clientPhoneController
+                                                                          .text,
+                                                                ),
+                                                          );
+                                                    }
                                                   },
                                                   child: const ClearWidget(),
                                                 )
@@ -1560,21 +1568,26 @@ class _NewReservationViewState extends State<NewReservationView> {
                                             maxLength: 9,
                                             inputFormatters:
                                                 kPhoneNumberFormatter,
-                                            onChanged: (String value) => context
-                                                .read<NewReservationCubit>()
-                                                .updateClient(
-                                                  state.client?.copyWith(
-                                                        phoneNumber:
-                                                            '+966$value',
-                                                      ) ??
-                                                      Client(
-                                                        name:
-                                                            clientNameController
-                                                                .text,
-                                                        phoneNumber:
-                                                            '+966$value',
-                                                      ),
-                                                ),
+                                            onChanged: (String value) {
+                                              if (!state
+                                                  .requestStatus.isLoading) {
+                                                context
+                                                    .read<NewReservationCubit>()
+                                                    .updateClient(
+                                                      state.client?.copyWith(
+                                                            phoneNumber:
+                                                                '+966$value',
+                                                          ) ??
+                                                          Client(
+                                                            name:
+                                                                clientNameController
+                                                                    .text,
+                                                            phoneNumber:
+                                                                '+966$value',
+                                                          ),
+                                                    );
+                                              }
+                                            },
                                             labelWidget: RichText(
                                               text: TextSpan(
                                                 text: LocaleKeys.phone_number
@@ -1601,25 +1614,27 @@ class _NewReservationViewState extends State<NewReservationView> {
                                                     false
                                                 ? GestureDetector(
                                                     onTap: () {
-                                                      clientPhoneController
-                                                          .clear();
-                                                      context
-                                                          .read<
-                                                              NewReservationCubit>()
-                                                          .updateClient(
-                                                            state.client
-                                                                    ?.copyWith(
-                                                                  phoneNumber:
-                                                                      '',
-                                                                ) ??
-                                                                Client(
-                                                                  name:
-                                                                      clientNameController
-                                                                          .text,
-                                                                  phoneNumber:
-                                                                      '',
-                                                                ),
-                                                          );
+                                                      if (!state.requestStatus
+                                                          .isLoading) {
+                                                        clientPhoneController
+                                                            .clear();
+                                                        context
+                                                            .read<
+                                                                NewReservationCubit>()
+                                                            .updateClient(
+                                                              state.client
+                                                                      ?.copyWith(
+                                                                    phoneNumber:
+                                                                        '',
+                                                                  ) ??
+                                                                  Client(
+                                                                    name: clientNameController
+                                                                        .text,
+                                                                    phoneNumber:
+                                                                        '',
+                                                                  ),
+                                                            );
+                                                      }
                                                     },
                                                     child: const ClearWidget(),
                                                   )
@@ -1705,6 +1720,10 @@ class _NewReservationViewState extends State<NewReservationView> {
                                 ? LocaleKeys.saving_changes.tr()
                                 : LocaleKeys.confirming.tr(),
                             onPressed: () async {
+                              if (state.requestStatus.isLoading) {
+                                return;
+                              }
+
                               if (!isFunctionActionAccessible(context)) {
                                 return;
                               }
