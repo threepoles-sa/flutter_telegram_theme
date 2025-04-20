@@ -760,5 +760,6 @@
   "pick_the_place": "إختر المكان",
   "manual": "يدوي",
   "reservation_not_completed": "لم يتم إكمال الحجز",
-  "there_are_no_changes_to_save": "لا توجد تغييرات لحفظها"
+  "there_are_no_changes_to_save": "لا توجد تغييرات لحفظها",
+  "you_should_select_service_or_package": "يجب عليك اختيار خدمة أو باقة للمتابعة"
 }

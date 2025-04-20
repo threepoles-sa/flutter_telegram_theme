@@ -226,9 +226,6 @@ extension ReservationListX on List<Reservation> {
               a.totalPrice.compareTo(b.totalPrice),
         );
         break;
-
-      default:
-        break;
     }
   }
 }

@@ -60,8 +60,7 @@ class _ReservationManagementViewState extends State<ReservationManagementView> {
 
   final EasyRefreshController easyRefreshController = EasyRefreshController();
   final ScrollController scrollController = ScrollController();
-  final TextEditingController selectedYear =
-                                      TextEditingController();
+  final TextEditingController selectedYear = TextEditingController();
 
   bool isFunctionActionAccessible({
     FunctionAction action = FunctionAction.other,
@@ -120,7 +119,6 @@ class _ReservationManagementViewState extends State<ReservationManagementView> {
     final StackRouter appRouter = context.appRouter;
     final ButtonStyle? elevatedButtonStyle =
         context.appTheme.elevatedButtonTheme.style;
-
 
     return Container(
       decoration: kLinearGradientDecoration,
@@ -224,7 +222,7 @@ class _ReservationManagementViewState extends State<ReservationManagementView> {
                                   child: GestureDetector(
                                     onTap: () {
                                       localFilterData = FilterData(
-                                        sortBy: SortBy.oldest,
+                                        sortBy: SortBy.newest,
                                         specialistsIds: user.role.isSpecialist
                                             ? <String>[user.id ?? '']
                                             : <String>[],
@@ -290,133 +288,55 @@ class _ReservationManagementViewState extends State<ReservationManagementView> {
                                           ),
                                           kVerticalSpace,
 
-                                          // Oldest
-                                          GestureDetector(
-                                            behavior: HitTestBehavior.opaque,
-                                            onTap: () {
-                                              sortBy = sortBy == null ||
-                                                      !sortBy!.isOldest
-                                                  ? SortBy.oldest
-                                                  : null;
-                                              setState(() {});
-                                            },
-                                            child: ListTile(
-                                              horizontalTitleGap: 0,
-                                              shape: InputBorder.none,
-                                              title: Text(
-                                                LocaleKeys.oldest.tr(),
-                                                style: textTheme.bodyLarge,
-                                              ),
-                                              leading: Checkbox(
-                                                value:
-                                                    sortBy?.isOldest ?? false,
-                                                onChanged: (
-                                                  bool? value,
-                                                ) {
-                                                  sortBy = (value ?? false)
-                                                      ? SortBy.oldest
-                                                      : null;
-                                                  setState(() {});
-                                                },
-                                              ),
+                                          // Newer
+                                          RadioListTile<SortBy>(
+                                            value: SortBy.newest,
+                                            groupValue: sortBy,
+                                            shape: InputBorder.none,
+                                            onChanged: (SortBy? value) =>
+                                                setState(() => sortBy = value),
+                                            title: Text(
+                                              LocaleKeys.newest.tr(),
+                                              style: textTheme.bodyLarge,
                                             ),
                                           ),
 
-                                          // Newer
-                                          GestureDetector(
-                                            behavior: HitTestBehavior.opaque,
-                                            onTap: () {
-                                              sortBy = sortBy == null ||
-                                                      !sortBy!.isNewest
-                                                  ? SortBy.newest
-                                                  : null;
-                                              setState(() {});
-                                            },
-                                            child: ListTile(
-                                              horizontalTitleGap: 0,
-                                              shape: InputBorder.none,
-                                              title: Text(
-                                                LocaleKeys.newest.tr(),
-                                                style: textTheme.bodyLarge,
-                                              ),
-                                              leading: Checkbox(
-                                                value:
-                                                    sortBy?.isNewest ?? false,
-                                                onChanged: (
-                                                  bool? value,
-                                                ) {
-                                                  sortBy = (value ?? false)
-                                                      ? SortBy.newest
-                                                      : null;
-                                                  setState(() {});
-                                                },
-                                              ),
+                                          // Oldest
+                                          RadioListTile<SortBy>(
+                                            value: SortBy.oldest,
+                                            groupValue: sortBy,
+                                            shape: InputBorder.none,
+                                            onChanged: (SortBy? value) =>
+                                                setState(() => sortBy = value),
+                                            title: Text(
+                                              LocaleKeys.oldest.tr(),
+                                              style: textTheme.bodyLarge,
                                             ),
                                           ),
 
                                           // High price
-                                          GestureDetector(
-                                            behavior: HitTestBehavior.opaque,
-                                            onTap: () {
-                                              sortBy = sortBy == null ||
-                                                      !(sortBy?.isHighest ??
-                                                          true)
-                                                  ? SortBy.highest
-                                                  : null;
-                                              setState(() {});
-                                            },
-                                            child: ListTile(
-                                              horizontalTitleGap: 0,
-                                              shape: InputBorder.none,
-                                              title: Text(
-                                                LocaleKeys.the_highest_cost
-                                                    .tr(),
-                                                style: textTheme.bodyLarge,
-                                              ),
-                                              leading: Checkbox(
-                                                value:
-                                                    sortBy?.isHighest ?? false,
-                                                onChanged: (
-                                                  bool? value,
-                                                ) {
-                                                  sortBy = (value ?? false)
-                                                      ? SortBy.highest
-                                                      : null;
-                                                  setState(() {});
-                                                },
-                                              ),
+                                          RadioListTile<SortBy>(
+                                            value: SortBy.highest,
+                                            groupValue: sortBy,
+                                            shape: InputBorder.none,
+                                            onChanged: (SortBy? value) =>
+                                                setState(() => sortBy = value),
+                                            title: Text(
+                                              LocaleKeys.the_highest_cost.tr(),
+                                              style: textTheme.bodyLarge,
                                             ),
                                           ),
 
                                           // Low price
-                                          GestureDetector(
-                                            behavior: HitTestBehavior.opaque,
-                                            onTap: () {
-                                              sortBy = sortBy == null ||
-                                                      !sortBy!.isLowest
-                                                  ? SortBy.lowest
-                                                  : null;
-                                              setState(() {});
-                                            },
-                                            child: ListTile(
-                                              horizontalTitleGap: 0,
-                                              shape: InputBorder.none,
-                                              title: Text(
-                                                LocaleKeys.the_lowest_cost.tr(),
-                                                style: textTheme.bodyLarge,
-                                              ),
-                                              leading: Checkbox(
-                                                value:
-                                                    sortBy?.isLowest ?? false,
-                                                onChanged: (
-                                                  bool? value,
-                                                ) {
-                                                  sortBy = (value ?? false)
-                                                      ? SortBy.lowest
-                                                      : null;
-                                                  setState(() {});
-                                                },
-                                              ),
+                                          RadioListTile<SortBy>(
+                                            value: SortBy.lowest,
+                                            groupValue: sortBy,
+                                            shape: InputBorder.none,
+                                            onChanged: (SortBy? value) =>
+                                                setState(() => sortBy = value),
+                                            title: Text(
+                                              LocaleKeys.the_lowest_cost.tr(),
+                                              style: textTheme.bodyLarge,
                                             ),
                                           ),
                                           const Spacer(),
@@ -455,11 +375,10 @@ class _ReservationManagementViewState extends State<ReservationManagementView> {
                                               Expanded(
                                                 flex: 2,
                                                 child: ElevatedButton(
-                                                  onPressed: () {
-                                                    setState(() {
-                                                      sortBy = SortBy.newest;
-                                                    });
-                                                  },
+                                                  onPressed: () => setState(
+                                                    () =>
+                                                        sortBy = SortBy.newest,
+                                                  ),
                                                   style:
                                                       kElevatedOutlinedButtonTheme,
                                                   child: Text(
@@ -903,7 +822,6 @@ class _ReservationManagementViewState extends State<ReservationManagementView> {
                                       PageController(
                                     initialPage: isDateFilterFixed ? 1 : 0,
                                   );
-
 
                                   CustomBottomSheet.show(
                                     context,
@@ -1521,7 +1439,6 @@ class _ReservationManagementViewState extends State<ReservationManagementView> {
                                                           );
                                                         }
                                                       },
-
                                                     ),
                                                   );
                                                 },

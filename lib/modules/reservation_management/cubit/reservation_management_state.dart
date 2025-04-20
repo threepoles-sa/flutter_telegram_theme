@@ -20,7 +20,7 @@ class ReservationManagementState extends Equatable {
     this.specialists = const <User>[],
     this.filterData = const FilterData(
       statuses: <ElementStatus>[],
-      sortBy: SortBy.oldest,
+      sortBy: SortBy.newest,
     ),
   });
 
