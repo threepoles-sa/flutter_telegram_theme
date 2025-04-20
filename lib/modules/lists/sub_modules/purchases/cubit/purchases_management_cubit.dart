@@ -40,7 +40,7 @@ class PurchasesManagementCubit extends Cubit<PurchasesManagementState> {
             requestStatus: RequestStatus.loading,
             filterData: PurchaseDataFilter(
               statuses: const <ElementStatus>[],
-              sortBy: SortBy.oldest,
+              sortBy: SortBy.newest,
               specialistsIds: currentUser.role.isSpecialist
                   ? <String>[currentUser.id ?? '']
                   : <String>[],
