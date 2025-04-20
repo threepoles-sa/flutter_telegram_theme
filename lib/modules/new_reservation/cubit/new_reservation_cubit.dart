@@ -1,3 +1,4 @@
+import 'package:country_picker/country_picker.dart';
 import 'package:dartz/dartz.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -20,6 +21,7 @@ import 'package:sharik_app_core/data/models/service.dart';
 import 'package:sharik_app_core/data/models/services_package.dart';
 import 'package:sharik_app_core/data/models/user.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
+import 'package:three_poles_core_app/helper/device_helper.dart';
 
 part 'new_reservation_state.dart';
 
@@ -57,6 +59,11 @@ class NewReservationCubit extends Cubit<NewReservationState> {
             availableServices: availableServices,
             availableServicesPackages: availableServicesPackages,
             availableUsers: availableUsers,
+            selectedCountry:
+                CountryParser.tryParsePhoneCode(client?.dialCode ?? '') ??
+                    Country.parse(
+                      DeviceHelper.getCurrentLocale()?.countryCode ?? 'SA',
+                    ),
           ),
         );
 
@@ -113,9 +120,6 @@ class NewReservationCubit extends Cubit<NewReservationState> {
             ),
       ]);
     }
-    logger.i(
-      'Reservation: ${reservationId != null && fetchedReservation != null}',
-    );
 
     if (!isClosed) {
       emit(
@@ -213,9 +217,7 @@ class NewReservationCubit extends Cubit<NewReservationState> {
       );
 
   /// Update [state.client] with the given [client].
-  void updateClient(Client client) {
-    logger.i('Client: $client');
-    validateForm(
+  void updateClient(Client client) => validateForm(
       state.copyWith(
         client: Client(
           name: client.name,
@@ -223,6 +225,16 @@ class NewReservationCubit extends Cubit<NewReservationState> {
         ),
       ),
     );
+
+  void setClientDialCode(Country? country) {
+    if (country != null) {
+      validateForm(
+        state.copyWith(
+          selectedCountry: country,
+          client: state.client?.copyWith(dialCode: country.phoneCode),
+        ),
+      );
+    }
   }
 
   /// Validate the form.

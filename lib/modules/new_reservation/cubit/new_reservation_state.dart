@@ -10,6 +10,8 @@ class NewReservationState extends Equatable {
   final bool isClintDataEnabled;
   final Client? client;
 
+  final Country selectedCountry;
+
   /// Is the reservation done or not yet.
   final bool isDone;
 
@@ -19,9 +21,9 @@ class NewReservationState extends Equatable {
 
   final List<User> availableUsers;
   final Reservation? reservation;
-
   const NewReservationState({
     required this.selectedTime,
+    required this.selectedCountry,
     this.moduleStatus = RequestStatus.initial,
     this.requestStatus = RequestStatus.initial,
     this.selectedSpecialistId,
@@ -50,6 +52,7 @@ class NewReservationState extends Equatable {
     List<User>? availableUsers,
     bool? isClintDataEnabled,
     Reservation? reservation,
+    Country? selectedCountry,
   }) =>
       NewReservationState(
         moduleStatus: moduleStatus ?? this.moduleStatus,
@@ -67,6 +70,7 @@ class NewReservationState extends Equatable {
         availableUsers: availableUsers ?? this.availableUsers,
         isClintDataEnabled: isClintDataEnabled ?? this.isClintDataEnabled,
         reservation: reservation ?? this.reservation,
+        selectedCountry: selectedCountry ?? this.selectedCountry,
       );
 
   @override
@@ -84,5 +88,6 @@ class NewReservationState extends Equatable {
         availableServicesPackages,
         availableUsers,
         reservation,
+        selectedCountry,
       ];
 }
