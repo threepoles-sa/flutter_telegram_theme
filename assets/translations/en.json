@@ -762,5 +762,11 @@
   "manual": "Manual",
   "reservation_not_completed": "Reservation not completed",
   "there_are_no_changes_to_save": "There are no changes to save",
-  "you_should_select_service_or_package": "You should select service or package to continue"
+  "you_should_select_service_or_package": "You should select service or package to continue",
+  "subscription": "Subscription",
+  "days": "Days",
+  "type": "Type",
+  "subscription_status": "Subscription status",
+  "expired": "Expired",
+  "end_date": "End date"
 }

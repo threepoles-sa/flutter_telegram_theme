@@ -9,8 +9,11 @@ import 'package:get_it/get_it.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/constants/app_strings.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
+import 'package:salon_template/data/extensions/date_time_x.dart';
 import 'package:salon_template/data/extensions/string_extension.dart';
 import 'package:salon_template/data/models/app_services.dart';
+import 'package:salon_template/widgets/info_card.dart';
+import 'package:salon_template/widgets/simple_table_row.dart';
 import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
 import 'package:sharik_app_core/data/models/on_initialized.dart';
 import 'package:sharik_app_core/data/models/salon.dart';
@@ -136,6 +139,7 @@ class ListsView extends StatelessWidget {
             final ListsCubit cubit = ListsCubit(
               user: user,
               salon: salon,
+              apiBaseHelper: GetIt.I<ApiBaseHelper>(),
             );
 
             // Check setup status
@@ -166,6 +170,7 @@ class ListsView extends StatelessWidget {
             builder: (BuildContext context, ListsState state) {
               final User user = state.user;
               final Salon salon = state.salon;
+              final SubscriptionRecord? subscriptionRecord = salon.subscription;
 
               return ListView(
                 padding: const EdgeInsets.only(bottom: 60),
@@ -241,6 +246,56 @@ class ListsView extends StatelessWidget {
                     ),
                   ),
 
+                  // 5- Subscription status
+                  if (subscriptionRecord != null)
+                    Container(
+                      decoration: kContainerDecoration,
+                      clipBehavior: Clip.hardEdge,
+                      // margin: const EdgeInsets.symmetric(
+                      //   vertical: 14,
+                      //   horizontal: 16,
+                      // ),
+                      margin: const EdgeInsets.fromLTRB(16, 14, 16, 0),
+                      child: Column(
+                        children: <Widget>[
+                          // Subscription status
+                          SimpleTableRow(
+                            title: LocaleKeys.subscription_status.tr(),
+                            value: subscriptionRecord.isActive
+                                ? LocaleKeys.active.tr()
+                                : LocaleKeys.expired.tr(),
+                          ),
+
+                          // Subscription type
+                          SimpleTableRow(
+                            title: LocaleKeys.type.tr(),
+                            value: subscriptionRecord.subscriptionType,
+                            isDark: true,
+                          ),
+
+                          // Duration
+                          SimpleTableRow(
+                            title: LocaleKeys.duration.tr(),
+                            value:
+                                '${subscriptionRecord.duration} ${LocaleKeys.days.tr()}',
+                          ),
+
+                          // Start date
+                          SimpleTableRow(
+                            title: LocaleKeys.start_date.tr(),
+                            value: subscriptionRecord.startDate.formatDate(),
+                            isDark: true,
+                          ),
+
+                          // End date
+                          SimpleTableRow(
+                            title: LocaleKeys.end_date.tr(),
+                            value: subscriptionRecord.endDate.formatDate(),
+                          ),
+                        ],
+                      ),
+                    ),
+
                   Padding(
                     padding: const EdgeInsets.all(16),
                     child: StatefulBuilder(
@@ -286,6 +341,9 @@ class ListsView extends StatelessWidget {
                                     );
                                   },
                                   (SubscriptionRecord subscriptionRecord) {
+                                    context
+                                        .read<ListsCubit>()
+                                        .refreshUserData();
                                     CustomSnackBar.successful(
                                       context,
                                       message: LocaleKeys
@@ -870,6 +928,54 @@ class ListsView extends StatelessWidget {
                           icon: Icons.logout_outlined,
                         ),
                       ],
+                    ),
+                  ),
+
+                  Directionality(
+                    textDirection: TextDirection.ltr,
+                    child: Padding(
+                      padding: const EdgeInsets.all(16),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'User Data: ',
+                            style: textTheme.titleLarge,
+                          ),
+                          kVerticalSpace,
+                          SelectableText(
+                            user
+                                .toJson()
+                                .entries
+                                .map(
+                                  (MapEntry<String, dynamic> e) =>
+                                      '${e.key}: ${e.value}',
+                                )
+                                .join('\n'),
+                            textDirection: TextDirection.ltr,
+                            style: textTheme.titleMedium,
+                          ),
+                          kVerticalSpace,
+                          kVerticalSpace,
+                          Text(
+                            'Salon Data: ',
+                            style: textTheme.titleLarge,
+                          ),
+                          kVerticalSpace,
+                          SelectableText(
+                            salon
+                                .toJson()
+                                .entries
+                                .map(
+                                  (MapEntry<String, dynamic> e) =>
+                                      '${e.key}: ${e.value}',
+                                )
+                                .join('\n'),
+                            textDirection: TextDirection.ltr,
+                            style: textTheme.titleMedium,
+                          )
+                        ],
+                      ),
                     ),
                   ),
                 ],

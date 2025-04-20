@@ -766,5 +766,11 @@ abstract class  LocaleKeys {
   static const reservation_not_completed = 'reservation_not_completed';
   static const there_are_no_changes_to_save = 'there_are_no_changes_to_save';
   static const you_should_select_service_or_package = 'you_should_select_service_or_package';
+  static const subscription = 'subscription';
+  static const days = 'days';
+  static const type = 'type';
+  static const subscription_status = 'subscription_status';
+  static const expired = 'expired';
+  static const end_date = 'end_date';
 
 }
