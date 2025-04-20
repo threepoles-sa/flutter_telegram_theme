@@ -14,20 +14,11 @@ import 'package:overflow_view/overflow_view.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/extensions/date_time_x.dart';
-import 'package:three_poles_core_app/helper/form_validator.dart';
 import 'package:salon_template/data/extensions/list_extension.dart';
 import 'package:salon_template/data/extensions/services_list_x.dart';
 import 'package:salon_template/data/extensions/services_packages_list_x.dart';
 import 'package:salon_template/data/extensions/string_extension.dart';
 import 'package:salon_template/data/models/app_services.dart';
-import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
-import 'package:sharik_app_core/data/models/client.dart';
-import 'package:sharik_app_core/data/models/dummy_data.dart';
-import 'package:sharik_app_core/data/models/filter_data.dart';
-import 'package:sharik_app_core/data/models/reservation.dart';
-import 'package:sharik_app_core/data/models/service.dart';
-import 'package:sharik_app_core/data/models/services_package.dart';
-import 'package:sharik_app_core/data/models/user.dart';
 import 'package:salon_template/data/repositories/reservation_repository.dart';
 import 'package:salon_template/data/repositories/services_repository.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
@@ -46,8 +37,17 @@ import 'package:salon_template/widgets/outline_radio_button.dart';
 import 'package:salon_template/widgets/simple_table_row.dart';
 import 'package:salon_template/widgets/small_specialist_card.dart';
 import 'package:salon_template/widgets/toggle_option.dart';
+import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
+import 'package:sharik_app_core/data/models/client.dart';
+import 'package:sharik_app_core/data/models/dummy_data.dart';
+import 'package:sharik_app_core/data/models/filter_data.dart';
+import 'package:sharik_app_core/data/models/reservation.dart';
+import 'package:sharik_app_core/data/models/service.dart';
+import 'package:sharik_app_core/data/models/services_package.dart';
+import 'package:sharik_app_core/data/models/user.dart';
 import 'package:sharik_app_core/helper/custom_snack_bar.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
+import 'package:three_poles_core_app/helper/form_validator.dart';
 
 @RoutePage()
 class NewReservationView extends StatefulWidget {
@@ -74,15 +74,11 @@ class _NewReservationViewState extends State<NewReservationView> {
     text: (widget.initReservation?.startTime ?? DateTime.now()).formatDate(),
   );
 
-  late final TextEditingController clientNameController = TextEditingController(
-    text: widget.initReservation?.client?.name,
-  );
+  late final TextEditingController clientNameController =
+      TextEditingController(text: widget.initReservation?.client?.name);
 
   late final TextEditingController clientPhoneController =
-      TextEditingController(
-    // Without the country code '966'
-    text: widget.initReservation?.client?.phoneNumber?.substring(4),
-  );
+      TextEditingController(text: widget.initReservation?.client?.phoneNumber);
 
   final FocusNode clientPhoneFocusNode = FocusNode();
 
@@ -149,8 +145,13 @@ class _NewReservationViewState extends State<NewReservationView> {
     final bool isClientPhoneMissing =
         state.isClintDataEnabled && clientPhoneController.text.isEmpty;
 
-    if (isServiceSelectionInvalid ||
-        isSpecialistNotSelected ||
+    if (isServiceSelectionInvalid) {
+      return context.showWarningSnackBar(
+        message: LocaleKeys.you_should_select_service_or_package.tr(),
+      );
+    }
+
+    if (isSpecialistNotSelected ||
         isServiceRequiredButNotSelected ||
         isClientPhoneMissing) {
       return context.showWarningSnackBar(

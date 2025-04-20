@@ -10,15 +10,15 @@ import 'package:responsive_grid_list/responsive_grid_list.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/extensions/date_time_x.dart';
+import 'package:sharik_app_core/data/models/client.dart';
+import 'package:three_poles_core_app/data/extensions/string_extension.dart';
 import 'package:three_poles_core_app/helper/form_validator.dart';
 import 'package:salon_template/data/extensions/num_x.dart';
 import 'package:salon_template/data/extensions/services_list_x.dart';
 import 'package:salon_template/data/extensions/services_packages_list_x.dart';
-import 'package:salon_template/data/extensions/string_extension.dart';
 import 'package:sharik_app_core/data/models/abstracts/abstract_service.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
-import 'package:sharik_app_core/data/models/client.dart';
 import 'package:sharik_app_core/data/models/filter_data.dart';
 import 'package:sharik_app_core/data/models/reservation.dart';
 import 'package:sharik_app_core/data/models/service.dart';
@@ -47,10 +47,9 @@ class ReservationDetailsView extends StatefulWidget {
   final List<ServicesPackage> servicesPackages;
   final User specialist;
   final User createdBy;
-  final Client? client;
   final Function(Reservation reservation)? onReservationUpdated;
 
-  ReservationDetailsView({
+  const ReservationDetailsView({
     required this.reservation,
     required this.specialist,
     required this.createdBy,
@@ -58,7 +57,7 @@ class ReservationDetailsView extends StatefulWidget {
     required this.servicesPackages,
     this.onReservationUpdated,
     super.key,
-  }) : client = reservation.client;
+  });
 
   @override
   State<ReservationDetailsView> createState() => _ReservationDetailsViewState();
@@ -186,6 +185,21 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
     final ReservationDetailsState state = cubit.state;
 
     final Reservation reservation = state.reservation.copyWith();
+
+    // Check if the reservation is already has services or services packages
+    // If no, then the user should route to the edit reservation page to add the services
+    if (reservation.services.isEmpty && reservation.servicesPackage.isEmpty) {
+      context.appRouter.push(
+        NewReservationRoute(
+          initReservation: reservation,
+          onReservationCreated: (Reservation reservation) {
+            cubit.setReservation(reservation);
+            widget.onReservationUpdated?.call(reservation);
+          },
+        ),
+      );
+      return;
+    }
 
     final double totalServicesPrice = reservation.services.getTotalPrice;
     final double totalServicesPackagePrice =
@@ -696,6 +710,7 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
                   builder:
                       (BuildContext context, ReservationDetailsState state) {
                     final Reservation reservation = state.reservation;
+                    final Client? client = reservation.client;
                     final bool isCash = reservation.paymentMethod.isCash;
                     final bool isCredit = reservation.paymentMethod.isCredit;
                     final bool isCashCredit =
@@ -833,30 +848,30 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
                         kVerticalSpace,
 
                         // Clint details (if available)
-                        if (widget.client != null)
+                        if (client != null)
                           InfoCard(
                             bodyPadding: EdgeInsets.zero,
                             title: Text(LocaleKeys.clint.tr()),
                             body: Column(
                               children: <Widget>[
                                 // Reservation number
-                                if (widget.client?.name != null)
+                                if (client.name != null)
                                   SimpleTableRow(
                                     title: LocaleKeys.name.tr(),
-                                    value: '${widget.client?.name}',
+                                    value: '${client.name}',
                                   ),
 
                                 // Reservation date and time
-                                if (widget.client?.phoneNumber != null)
+                                if (client.phoneNumber != null)
                                   SimpleTableRow(
                                     title: LocaleKeys.phone_number.tr(),
                                     valueWidget: Text(
-                                      widget.client?.phoneNumber
+                                      client.phoneNumber
                                               ?.formatPhoneNumber ??
                                           '',
                                       textDirection: TextDirection.ltr,
                                     ),
-                                    isDark: widget.client?.name != null,
+                                    isDark: client.name != null,
                                   ),
                               ],
                             ),
