@@ -38,7 +38,10 @@ const double kAppbarHeight = 80;
 const double kProfileAppbarHeight = 150;
 const double kNavBarHeight = 56.0;
 const double kSlideWidgetHeight = 110.0;
+const Duration kSlowTransitionDuration = Duration(milliseconds: 500);
 const Duration kTransitionDuration = Duration(milliseconds: 400);
+const Duration kAnimationDuration = Duration(milliseconds: 250);
+const Duration kFastAnimationDuration = Duration(milliseconds: 150);
 
 // Locales
 const Locale kEnLocale = Locale('en');
