@@ -770,5 +770,8 @@
   "end_date": "End date",
   "currency": "Currency",
   "max_selections_reached": "Max selections reached",
-  "select_currency": "Select currency"
+  "select_currency": "Select currency",
+  "create_new_service": "Create new service",
+  "creating_service": "Creating service...",
+  "creating_package": "Creating package..."
 }

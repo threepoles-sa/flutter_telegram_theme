@@ -774,5 +774,8 @@ abstract class  LocaleKeys {
   static const currency = 'currency';
   static const max_selections_reached = 'max_selections_reached';
   static const select_currency = 'select_currency';
+  static const create_new_service = 'create_new_service';
+  static const creating_service = 'creating_service';
+  static const creating_package = 'creating_package';
 
 }

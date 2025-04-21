@@ -250,13 +250,13 @@ class _ServicesPackageEditingViewState
               price: widget.servicesPackage?.price,
               isActive: widget.servicesPackage?.isActive ?? true,
             ),
-            child: Stack(
+            child: Column(
               children: <Widget>[
-                SingleChildScrollView(
-                  padding: const EdgeInsets.only(bottom: 120),
+                Expanded(
                   child: Form(
                     key: formKey,
-                    child: Column(
+                    child: ListView(
+                      padding: const EdgeInsets.only(bottom: 120),
                       children: <Widget>[
                         // 1- Service image
                         Padding(
@@ -766,8 +766,12 @@ class _ServicesPackageEditingViewState
                     child: IndicatorButton(
                       alignment: Alignment.bottomCenter,
                       isLoading: state.requestStatus.isLoading,
-                      onLoadingText: LocaleKeys.saving_changes.tr(),
-                      text: LocaleKeys.save_changes.tr(),
+                      text: isNewServicesPackage
+                          ? LocaleKeys.create_new_package.tr()
+                          : LocaleKeys.save_changes.tr(),
+                      onLoadingText: isNewServicesPackage
+                          ? LocaleKeys.creating_package.tr()
+                          : LocaleKeys.saving_changes.tr(),
                       onPressed: () async {
                         if (!isFunctionActionAccessible()) {
                           return;

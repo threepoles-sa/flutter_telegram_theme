@@ -12,21 +12,21 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
-import 'package:three_poles_core_app/data/extensions/file_picker_x.dart';
-import 'package:three_poles_core_app/helper/form_validator.dart';
 import 'package:salon_template/data/extensions/string_extension.dart';
 import 'package:salon_template/data/models/app_services.dart';
-import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
-import 'package:sharik_app_core/data/models/service.dart';
 import 'package:salon_template/data/repositories/services_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/price_input_formatter.dart';
 import 'package:salon_template/modules/lists/sub_modules/services_management/sub_module/service_editing/cubit/service_editing_cubit.dart';
 import 'package:salon_template/widgets/borderless_test_field/borderless_text_field.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
+import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
+import 'package:sharik_app_core/data/models/service.dart';
 import 'package:sharik_app_core/helper/custom_snack_bar.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
+import 'package:three_poles_core_app/data/extensions/file_picker_x.dart';
 import 'package:three_poles_core_app/helper/device_helper.dart';
+import 'package:three_poles_core_app/helper/form_validator.dart';
 
 @RoutePage()
 class ServiceEditingView extends StatefulWidget {
@@ -47,6 +47,7 @@ class ServiceEditingView extends StatefulWidget {
 }
 
 class _ServiceEditingViewState extends State<ServiceEditingView> {
+  late final bool isNewService = widget.isNewService;
   PlatformFile? serviceImage;
   late final TextEditingController arNameController;
   late final TextEditingController priceController;
@@ -397,8 +398,12 @@ class _ServiceEditingViewState extends State<ServiceEditingView> {
                     child: IndicatorButton(
                       alignment: Alignment.bottomCenter,
                       isLoading: state.requestStatus.isLoading,
-                      onLoadingText: LocaleKeys.saving_changes.tr(),
-                      text: LocaleKeys.save_changes.tr(),
+                      onLoadingText: isNewService
+                          ? LocaleKeys.creating_service.tr()
+                          : LocaleKeys.saving_changes.tr(),
+                      text: isNewService
+                          ? LocaleKeys.create_new_service.tr()
+                          : LocaleKeys.save_changes.tr(),
                       onPressed: () async {
                         if (!isFunctionActionAccessible()) {
                           return;

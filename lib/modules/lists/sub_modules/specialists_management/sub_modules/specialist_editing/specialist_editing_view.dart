@@ -83,13 +83,11 @@ class _SpecialistEditingViewState extends State<SpecialistEditingView> {
       text: widget.specialist?.aveTime,
     );
     emailController = TextEditingController(text: widget.specialist?.email);
-  }
 
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    nationalityController.text =
-        widget.specialist?.getNationality(context) ?? '';
+    WidgetsBinding.instance.addPostFrameCallback(
+      (_) => nationalityController.text =
+          widget.specialist?.getNationality(context) ?? '',
+    );
   }
 
   @override
@@ -176,14 +174,14 @@ class _SpecialistEditingViewState extends State<SpecialistEditingView> {
               horizontal: 16,
               vertical: 20,
             ),
-            child: Stack(
+            child: Column(
               children: <Widget>[
-                SingleChildScrollView(
-                  physics: const BouncingScrollPhysics(),
-                  padding: const EdgeInsets.only(bottom: 100),
+                Expanded(
                   child: Form(
                     key: formKey,
-                    child: Column(
+                    child: ListView(
+                      physics: const BouncingScrollPhysics(),
+                      padding: const EdgeInsets.only(bottom: 100),
                       children: <Widget>[
                         // 1- Image
                         Center(
@@ -746,7 +744,6 @@ class _SpecialistEditingViewState extends State<SpecialistEditingView> {
                       text: widget.isEditing
                           ? LocaleKeys.update.tr()
                           : LocaleKeys.confirm_adding.tr(),
-                      alignment: Alignment.bottomCenter,
                       isLoading: state.requestStatus.isLoading,
                       onLoadingText: LocaleKeys.confirming.tr(),
                       onPressed: () async {
@@ -787,6 +784,9 @@ class _SpecialistEditingViewState extends State<SpecialistEditingView> {
                                     message:
                                         LocaleKeys.updated_successfully.tr(),
                                   );
+
+                                  // Close the screen
+                                  appRouter.maybePop();
                                 },
                               );
                             });
@@ -814,6 +814,10 @@ class _SpecialistEditingViewState extends State<SpecialistEditingView> {
                                   ),
                                   (User user) async {
                                     widget.onSpecialistAdded?.call(user);
+
+                                    await appRouter.maybePop();
+
+                                    // Show success message
                                     await CustomBottomSheet.show(
                                       context,
                                       height: 350,
