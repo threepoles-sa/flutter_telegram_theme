@@ -1,20 +1,20 @@
 import 'package:cached_network_image/cached_network_image.dart';
-import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/extensions/num_x.dart';
 import 'package:salon_template/data/extensions/string_extension.dart';
 import 'package:sharik_app_core/data/models/abstracts/abstract_service.dart';
-import 'package:salon_template/data/translations/locale_keys.g.dart';
 
 class ServiceListTile extends StatelessWidget {
   final Function()? onTap;
   final AbstractService service;
   final bool isSelected;
+  final String currency;
 
   const ServiceListTile({
     required this.service,
+    required this.currency,
     this.onTap,
     this.isSelected = false,
     super.key,
@@ -76,7 +76,7 @@ class ServiceListTile extends StatelessWidget {
           ),
         ),
         trailing: Text(
-          '${service.price.toCurrency} ${LocaleKeys.sar.tr()}',
+          '${service.price.toCurrency} $currency',
           style: textTheme.bodyLarge,
         ),
       ),

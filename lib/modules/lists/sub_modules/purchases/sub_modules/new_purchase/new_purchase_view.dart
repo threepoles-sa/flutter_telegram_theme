@@ -69,6 +69,8 @@ class _NewPurchaseViewState extends State<NewPurchaseView> {
   late final Salon salon = appServices.salon!;
 
   late final User currentUser = appServices.user!;
+  
+  late final String currency = appServices.salonSettings?.currency ?? '';
 
   late final User salonOwner = User(
     name: salon.name,
@@ -275,6 +277,7 @@ class _NewPurchaseViewState extends State<NewPurchaseView> {
 
                       // 2.2. Products.
                       Products(
+                        currency: currency,
                         onNext: () {
                           context.read<NewPurchaseCubit>().setActiveIndex(2);
                           final NewPurchaseState state =
@@ -303,6 +306,7 @@ class _NewPurchaseViewState extends State<NewPurchaseView> {
                         creditNode: creditNode,
                         costForm: costForm,
                         onPurchaseAdded: widget.onPurchaseAdded,
+                        currency: currency,
                       ),
                     ],
                   ),

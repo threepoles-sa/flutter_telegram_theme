@@ -42,6 +42,7 @@ class SalonRepository extends AbstractRepository {
     required String phoneNumber,
     required String password,
     required String name,
+    required String currency,
     PlaceGeometry? placeGeometry,
     MultipartFile? salonLogo,
     MultipartFile? commercialRegister,

@@ -94,7 +94,6 @@
   "settings": "Settings",
   "salon_data": "Salon data",
   "year": "year",
-  "sar": "SAR",
   "completed": "Completed",
   "cancelled": "Cancelled",
   "canceled": "Cancelled",
@@ -768,5 +767,8 @@
   "type": "Type",
   "subscription_status": "Subscription status",
   "expired": "Expired",
-  "end_date": "End date"
+  "end_date": "End date",
+  "currency": "Currency",
+  "max_selections_reached": "Max selections reached",
+  "select_currency": "Select currency"
 }

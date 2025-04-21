@@ -51,6 +51,8 @@ class _PurchasesManagementViewState extends State<PurchasesManagementView> {
   final ApiBaseHelper apiBaseHelper = GetIt.I<ApiBaseHelper>();
   late Salon salon;
   late User user;
+
+  late final String currency;
   final EdgeInsetsGeometry filterBoxMargin =
       const EdgeInsets.symmetric(horizontal: 4);
   final ScrollController scrollController = ScrollController();
@@ -62,6 +64,7 @@ class _PurchasesManagementViewState extends State<PurchasesManagementView> {
     super.initState();
     salon = appServices.salon!;
     user = appServices.user!;
+    currency = appServices.salonSettings?.currency ?? '';
   }
 
   @override
@@ -1730,6 +1733,7 @@ class _PurchasesManagementViewState extends State<PurchasesManagementView> {
                                             final Purchase purchase =
                                                 dailyPurchases[dayIndex]![i];
                                             return PurchaseCard(
+                                              currency: currency,
                                               purchase: purchase,
                                               user: state.specialists
                                                       .where(

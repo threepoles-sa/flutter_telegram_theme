@@ -5,10 +5,12 @@ import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:get_it/get_it.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/extensions/num_x.dart';
 import 'package:salon_template/data/extensions/string_extension.dart';
+import 'package:salon_template/data/models/app_services.dart';
 import 'package:sharik_app_core/data/models/financial_report.dart';
 import 'package:sharik_app_core/data/models/user.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
@@ -29,6 +31,9 @@ class ReportsView extends StatefulWidget {
 
 class _ReportsViewState extends State<ReportsView>
     with TickerProviderStateMixin {
+  final AppServices appServices = GetIt.I<AppServices>();
+  late final String currency = appServices.salonSettings?.currency ?? '';
+
   late TabController tabController = TabController(length: 3, vsync: this);
 
   BarChartGroupData generateGroupData(
@@ -50,88 +55,77 @@ class _ReportsViewState extends State<ReportsView>
         ],
       );
 
+  Widget getItem({
+    required TextTheme textTheme,
+    required String title,
+    required String value,
+    required bool isLeft,
+  }) =>
+      Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment:
+            isLeft ? CrossAxisAlignment.end : CrossAxisAlignment.start,
+        children: <Widget>[
+          Text(
+            title,
+            style: textTheme.bodyMedium?.copyWith(
+              color: kDarkWhiteColor400,
+            ),
+          ),
+          Text(
+            value,
+            style: textTheme.bodyLarge,
+          ),
+        ],
+      );
+
+  TabBar tabBar(BuildContext context, int index) => TabBar(
+        isScrollable: false,
+        controller: tabController,
+        indicatorSize: TabBarIndicatorSize.tab,
+        splashFactory: NoSplash.splashFactory,
+        overlayColor: WidgetStateProperty.all<Color>(kPrimaryColor100),
+        labelStyle: context.textTheme.titleMedium?.copyWith(
+          fontWeight: FontWeight.w400,
+        ),
+        unselectedLabelColor: kGrayColor,
+        indicatorColor: kGrayColor,
+        labelColor: kWhiteColor,
+        indicator: kContainerDecoration.copyWith(
+          color: kPrimaryColor,
+          borderRadius: context.isRtl
+              ? BorderRadius.horizontal(
+                  left:
+                      index == 2 ? const Radius.circular(kRadius) : Radius.zero,
+                  right:
+                      index == 0 ? const Radius.circular(kRadius) : Radius.zero,
+                )
+              : BorderRadius.horizontal(
+                  left:
+                      index == 0 ? const Radius.circular(kRadius) : Radius.zero,
+                  right:
+                      index == 2 ? const Radius.circular(kRadius) : Radius.zero,
+                ),
+        ),
+        dividerColor: kPrimaryColor100,
+        tabs: <Widget>[
+          Tab(text: LocaleKeys.general_reports.tr()),
+          Tab(text: LocaleKeys.purchases.tr()),
+          Tab(text: LocaleKeys.financial_management.tr()),
+        ],
+      );
+
   @override
   Widget build(BuildContext context) {
     final TextTheme textTheme = context.textTheme;
-    final Size size = MediaQuery.of(context).size;
-    final PageController pageController = PageController(initialPage: 0);
     final String languageCode = context.languageCode;
     final bool isRtl = context.isRtl;
-
-    const EdgeInsets cardPadding =
-        EdgeInsets.symmetric(vertical: 8, horizontal: 12);
     const EdgeInsetsGeometry horizontalPadding =
         EdgeInsets.symmetric(horizontal: 12);
     final TextStyle? chartsTextStyle = textTheme.bodyMedium?.copyWith(
       color: kDarkWhiteColor500,
     );
     final TextDirection textDirection = context.direction;
-
-    void animatedJumpToPage(int page) => pageController.animateToPage(
-          page,
-          duration: kThemeAnimationDuration,
-          curve: Curves.easeInOut,
-        );
-
-    Widget getItem({
-      required String title,
-      required String value,
-      required bool isLeft,
-    }) =>
-        Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment:
-              isLeft ? CrossAxisAlignment.end : CrossAxisAlignment.start,
-          children: <Widget>[
-            Text(
-              title,
-              style: textTheme.bodyMedium?.copyWith(
-                color: kDarkWhiteColor400,
-              ),
-            ),
-            Text(value, style: textTheme.bodyLarge),
-          ],
-        );
-
-    TabBar tabBar(int index) => TabBar(
-          isScrollable: false,
-          controller: tabController,
-          indicatorSize: TabBarIndicatorSize.tab,
-          splashFactory: NoSplash.splashFactory,
-          overlayColor: WidgetStateProperty.all<Color>(kPrimaryColor100),
-          labelStyle: context.textTheme.titleMedium?.copyWith(
-            fontWeight: FontWeight.w400,
-          ),
-          unselectedLabelColor: kGrayColor,
-          indicatorColor: kGrayColor,
-          labelColor: kWhiteColor,
-          indicator: kContainerDecoration.copyWith(
-            color: kPrimaryColor,
-            borderRadius: isRtl
-                ? BorderRadius.horizontal(
-                    left: index == 2
-                        ? const Radius.circular(kRadius)
-                        : Radius.zero,
-                    right: index == 0
-                        ? const Radius.circular(kRadius)
-                        : Radius.zero,
-                  )
-                : BorderRadius.horizontal(
-                    left: index == 0
-                        ? const Radius.circular(kRadius)
-                        : Radius.zero,
-                    right: index == 2
-                        ? const Radius.circular(kRadius)
-                        : Radius.zero,
-                  ),
-          ),
-          dividerColor: kPrimaryColor100,
-          tabs: <Widget>[
-            Tab(text: LocaleKeys.general_reports.tr()),
-            Tab(text: LocaleKeys.purchases.tr()),
-            Tab(text: LocaleKeys.financial_management.tr()),
-          ],
-        );
 
     return Container(
       decoration: kLinearGradientDecoration,
@@ -150,7 +144,7 @@ class _ReportsViewState extends State<ReportsView>
           appBar: AppBar(
             title: Text(LocaleKeys.the_reports.tr()),
             bottom: PreferredSize(
-              preferredSize: tabBar(0).preferredSize,
+              preferredSize: tabBar(context, 0).preferredSize,
               child: BlocBuilder<ReportsCubit, ReportsState>(
                 buildWhen: (
                   ReportsState previous,
@@ -163,7 +157,7 @@ class _ReportsViewState extends State<ReportsView>
                   decoration: kContainerDecoration.copyWith(
                     color: kWhiteColor,
                   ),
-                  child: tabBar(state.tabIndex),
+                  child: tabBar(context, state.tabIndex),
                 ),
               ),
             ),
@@ -199,12 +193,14 @@ class _ReportsViewState extends State<ReportsView>
                                     // Purchases summary
                                     SimpleTableRow(
                                       titleWidget: getItem(
+                                        textTheme: textTheme,
                                         isLeft: false,
                                         title: LocaleKeys.total_purchases.tr(),
                                         value:
-                                            '${report.totalPurchases.toCurrency} ${LocaleKeys.sar.tr()}',
+                                            '${report.totalPurchases.toCurrency} $currency',
                                       ),
                                       valueWidget: getItem(
+                                        textTheme: textTheme,
                                         isLeft: true,
                                         title: LocaleKeys.highest_buying_months
                                             .tr(),
@@ -214,11 +210,13 @@ class _ReportsViewState extends State<ReportsView>
                                     SimpleTableRow(
                                       isDark: true,
                                       titleWidget: getItem(
+                                        textTheme: textTheme,
                                         isLeft: false,
                                         title: LocaleKeys.invoices_number.tr(),
                                         value: '${report.totalReservations}',
                                       ),
                                       valueWidget: getItem(
+                                        textTheme: textTheme,
                                         isLeft: true,
                                         title: LocaleKeys.services_number.tr(),
                                         value: '${report.totalServices}',
@@ -240,46 +238,52 @@ class _ReportsViewState extends State<ReportsView>
                                   children: <Widget>[
                                     SimpleTableRow(
                                       titleWidget: getItem(
+                                        textTheme: textTheme,
                                         isLeft: false,
                                         title: LocaleKeys.total_income.tr(),
                                         value:
-                                            '${report.totalIncome.toCurrency} ${LocaleKeys.sar.tr()}',
+                                            '${report.totalIncome.toCurrency} $currency',
                                       ),
                                       valueWidget: getItem(
+                                        textTheme: textTheme,
                                         isLeft: true,
                                         title:
                                             LocaleKeys.total_percentages.tr(),
                                         value:
-                                            '${report.totalPercentagesOfIncome.toCurrency} ${LocaleKeys.sar.tr()}',
+                                            '${report.totalPercentagesOfIncome.toCurrency} $currency',
                                       ),
                                     ),
                                     SimpleTableRow(
                                       isDark: true,
                                       titleWidget: getItem(
+                                        textTheme: textTheme,
                                         isLeft: false,
                                         title: LocaleKeys.total_incentives.tr(),
                                         value:
-                                            '${report.totalIncentives.toCurrency} ${LocaleKeys.sar.tr()}',
+                                            '${report.totalIncentives.toCurrency} $currency',
                                       ),
                                       valueWidget: getItem(
+                                        textTheme: textTheme,
                                         isLeft: true,
                                         title: LocaleKeys.total_deductions.tr(),
                                         value:
-                                            '${report.totalIncentives.toCurrency} ${LocaleKeys.sar.tr()}',
+                                            '${report.totalIncentives.toCurrency} $currency',
                                       ),
                                     ),
                                     SimpleTableRow(
                                       titleWidget: getItem(
+                                        textTheme: textTheme,
                                         isLeft: false,
                                         title: LocaleKeys.total_purchases.tr(),
                                         value:
-                                            '${report.totalPurchases.toCurrency} ${LocaleKeys.sar.tr()}',
+                                            '${report.totalPurchases.toCurrency} $currency',
                                       ),
                                       valueWidget: getItem(
+                                        textTheme: textTheme,
                                         isLeft: true,
                                         title: LocaleKeys.total_salaries.tr(),
                                         value:
-                                            '${report.totalSalaries.toCurrency} ${LocaleKeys.sar.tr()}',
+                                            '${report.totalSalaries.toCurrency} $currency',
                                       ),
                                     ),
 
@@ -301,7 +305,7 @@ class _ReportsViewState extends State<ReportsView>
                                         style: textTheme.titleMedium,
                                       ),
                                       valueWidget: Text(
-                                        '${report.netIncome.toCurrency} ${LocaleKeys.sar.tr()}',
+                                        '${report.netIncome.toCurrency} $currency',
                                         style: textTheme.titleMedium,
                                       ),
                                     ),
@@ -481,7 +485,7 @@ class _ReportsViewState extends State<ReportsView>
                                                     int rodIndex,
                                                   ) =>
                                                       BarTooltipItem(
-                                                    '${rod.toY.toCurrency} ${LocaleKeys.sar.tr()}',
+                                                    '${rod.toY.toCurrency} $currency',
                                                     textTheme.titleSmall!
                                                         .copyWith(
                                                       color: kDarkWhiteColor500,
@@ -593,57 +597,63 @@ class _ReportsViewState extends State<ReportsView>
                                                     children: <Widget>[
                                                       SimpleTableRow(
                                                         titleWidget: getItem(
+                                                          textTheme: textTheme,
                                                           isLeft: false,
                                                           title: LocaleKeys
                                                               .total_income
                                                               .tr(),
                                                           value:
-                                                              '${report.totalIncome.toCurrency} ${LocaleKeys.sar.tr()}',
+                                                              '${report.totalIncome.toCurrency} $currency',
                                                         ),
                                                         valueWidget: getItem(
+                                                          textTheme: textTheme,
                                                           isLeft: true,
                                                           title: LocaleKeys
                                                               .total_percentages
                                                               .tr(),
                                                           value:
-                                                              '${report.totalPercentagesOfIncome.toCurrency} ${LocaleKeys.sar.tr()}',
+                                                              '${report.totalPercentagesOfIncome.toCurrency} $currency',
                                                         ),
                                                       ),
                                                       SimpleTableRow(
                                                         isDark: true,
                                                         titleWidget: getItem(
+                                                          textTheme: textTheme,
                                                           isLeft: false,
                                                           title: LocaleKeys
                                                               .total_incentives
                                                               .tr(),
                                                           value:
-                                                              '${report.totalIncentives.toCurrency} ${LocaleKeys.sar.tr()}',
+                                                              '${report.totalIncentives.toCurrency} $currency',
                                                         ),
                                                         valueWidget: getItem(
+                                                          textTheme: textTheme,
                                                           isLeft: true,
                                                           title: LocaleKeys
                                                               .total_deductions
                                                               .tr(),
                                                           value:
-                                                              '${report.totalIncentives.toCurrency} ${LocaleKeys.sar.tr()}',
+                                                              '${report.totalIncentives.toCurrency} $currency',
                                                         ),
                                                       ),
                                                       SimpleTableRow(
                                                         titleWidget: getItem(
+                                                          textTheme: textTheme,
                                                           isLeft: false,
                                                           title: LocaleKeys
                                                               .total_purchases
                                                               .tr(),
                                                           value:
-                                                              '${report.totalPurchases.toCurrency} ${LocaleKeys.sar.tr()}',
+                                                              '${report.totalPurchases.toCurrency} $currency',
                                                         ),
                                                         valueWidget: getItem(
+                                                          textTheme: textTheme,
                                                           isLeft: true,
                                                           title: LocaleKeys
                                                               .total_salaries
                                                               .tr(),
                                                           value:
-                                                              '${report.totalSalaries.toCurrency} ${LocaleKeys.sar.tr()}',
+                                                              '${report.totalSalaries.toCurrency} $currency',
                                                         ),
                                                       ),
 
@@ -673,7 +683,7 @@ class _ReportsViewState extends State<ReportsView>
                                                               .titleMedium,
                                                         ),
                                                         valueWidget: Text(
-                                                          '${report.netIncome.toCurrency} ${LocaleKeys.sar.tr()}',
+                                                          '${report.netIncome.toCurrency} $currency',
                                                           style: textTheme
                                                               .titleMedium,
                                                         ),
@@ -872,7 +882,7 @@ class _ReportsViewState extends State<ReportsView>
                                                     int rodIndex,
                                                   ) =>
                                                       BarTooltipItem(
-                                                    '${rod.toY.toCurrency} ${LocaleKeys.sar.tr()}',
+                                                    '${rod.toY.toCurrency} $currency',
                                                     textTheme.titleSmall!
                                                         .copyWith(
                                                       color: kDarkWhiteColor500,

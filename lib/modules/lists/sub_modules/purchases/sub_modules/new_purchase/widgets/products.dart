@@ -2,8 +2,9 @@ part of '../new_purchase_view.dart';
 
 class Products extends StatefulWidget {
   final VoidCallback onNext;
+  final String currency;
 
-  const Products({required this.onNext, super.key});
+  const Products({required this.currency, required this.onNext, super.key});
 
   @override
   State<Products> createState() => _ProductsState();
@@ -432,6 +433,7 @@ class _ProductsState extends State<Products> {
                               ) =>
                                   ProductCard(
                                 product: product,
+                                currency: widget.currency,
                                 onRemove: () {
                                   if (!state.requestStatus.isLoading) {
                                     context

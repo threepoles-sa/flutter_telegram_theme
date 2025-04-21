@@ -10,6 +10,7 @@ import 'package:salon_template/routes/observer/global_navigation_observer.dart';
 import 'package:salon_template/themes/app_theme.dart';
 import 'package:sentry_flutter/sentry_flutter.dart';
 import 'package:three_poles_core_app/helper/snack_bar_helper.dart';
+import 'package:world_countries/world_countries.dart';
 
 /// The Widget that configures your application.
 class MyApp extends StatelessWidget {
@@ -50,7 +51,7 @@ class MyApp extends StatelessWidget {
         // returns to the app after it has been killed while running in the
         // background.
         restorationScopeId: 'app',
-        localizationsDelegates: localizationDelegate,
+        localizationsDelegates: localizationDelegate..add(const TypedLocaleDelegate()),
         supportedLocales: context.supportedLocales,
         locale: context.locale,
         debugShowCheckedModeBanner: false,

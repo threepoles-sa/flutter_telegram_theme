@@ -447,8 +447,6 @@ class AppServicesImplementation extends AppServices {
           CustomBottomSheet.showDemoBottomSheet(context);
         }
         break;
-      default:
-        break;
     }
 
     return isActionAccessible;

@@ -49,6 +49,7 @@ import 'package:sharik_app_core/data/models/user.dart';
 import 'package:sharik_app_core/helper/custom_snack_bar.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:three_poles_core_app/data/extensions/country_picker_x.dart';
+import 'package:three_poles_core_app/data/extensions/num_x.dart';
 import 'package:three_poles_core_app/helper/form_validator.dart';
 import 'package:three_poles_core_app/widgets/dial_picker.dart';
 
@@ -91,6 +92,7 @@ class _NewReservationViewState extends State<NewReservationView> {
 
   late final User user = appServices.user ?? kNullUser;
 
+  late final String currency = appServices.salonSettings?.currency ?? '';
   late final bool isDemoMode = appServices.salon?.status.isDemo ?? false;
 
   final GlobalKey<FormState> clientFormKey = GlobalKey<FormState>();
@@ -332,13 +334,13 @@ class _NewReservationViewState extends State<NewReservationView> {
                       SimpleTableRow(
                         title: LocaleKeys.discount.tr(),
                         value:
-                            '${actualPrice - (cash + credit == 0 ? actualPrice : (cash + credit))} ${LocaleKeys.sar.tr()}',
+                            '${(actualPrice - (cash + credit == 0 ? actualPrice : (cash + credit))).toCurrency} $currency',
                       ),
 
                       // Total amount
                       SimpleTableRow(
                         title: LocaleKeys.actual_price.tr(),
-                        value: '$actualPrice ${LocaleKeys.sar.tr()}',
+                        value: '${actualPrice.toCurrency} $currency',
                         isDark: true,
                       ),
                     ],
@@ -371,7 +373,7 @@ class _NewReservationViewState extends State<NewReservationView> {
                                 ),
                               ),
                               suffixWidget: Text(
-                                LocaleKeys.sar.tr(),
+                                currency,
                                 style: textTheme.titleMedium?.copyWith(
                                   color: kDarkWhiteColor500,
                                 ),
@@ -436,7 +438,7 @@ class _NewReservationViewState extends State<NewReservationView> {
                                 ),
                               ),
                               suffixWidget: Text(
-                                LocaleKeys.sar.tr(),
+                                currency,
                                 style: textTheme.titleMedium?.copyWith(
                                   color: kDarkWhiteColor500,
                                 ),
@@ -510,7 +512,7 @@ class _NewReservationViewState extends State<NewReservationView> {
                           decimal: true,
                         ),
                         suffixWidget: Text(
-                          LocaleKeys.sar.tr(),
+                          currency,
                           style: textTheme.titleMedium?.copyWith(
                             color: kDarkWhiteColor500,
                           ),
@@ -1230,6 +1232,8 @@ class _NewReservationViewState extends State<NewReservationView> {
                                                           for (Service service
                                                               in foundedServices)
                                                             ServiceListTile(
+                                                              currency:
+                                                                  currency,
                                                               service: service,
                                                               isSelected:
                                                                   selectedService
@@ -1253,6 +1257,8 @@ class _NewReservationViewState extends State<NewReservationView> {
                                                           for (ServicesPackage servicePackage
                                                               in foundedServicesPackages)
                                                             ServiceListTile(
+                                                              currency:
+                                                                  currency,
                                                               service:
                                                                   servicePackage,
                                                               isSelected:

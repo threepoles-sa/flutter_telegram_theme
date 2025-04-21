@@ -1201,6 +1201,31 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "6.9.4"
+  l10n_countries:
+    dependency: transitive
+    description:
+      path: "packages/l10n_countries"
+      ref: HEAD
+      resolved-ref: efe3ba46a9a3ebe6b5b3c1f3f9037ae6250162c3
+      url: "https://github.com/AHED200/sealed_world.git"
+    source: git
+    version: "1.0.0"
+  l10n_currencies:
+    dependency: transitive
+    description:
+      name: l10n_currencies
+      sha256: "2e3d1d7be7bc12a37ef4bcc53805a0ce218f25ea959b3386779cb220d1181340"
+      url: "https://pub.dev"
+    source: hosted
+    version: "1.0.0"
+  l10n_languages:
+    dependency: transitive
+    description:
+      name: l10n_languages
+      sha256: "324e115dbc4d20e9bb504930e843848c233648ecbba40da59af4d6a0fc24bcfa"
+      url: "https://pub.dev"
+    source: hosted
+    version: "1.0.0"
   leak_tracker:
     dependency: transitive
     description:
@@ -1329,6 +1354,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "0.0.9+1"
+  multi_dropdown:
+    dependency: transitive
+    description:
+      name: multi_dropdown
+      sha256: da25f6defdc62aaf8ce0842d31ff7875fad29aeb13f5b2de9e157a06d53f4b74
+      url: "https://pub.dev"
+    source: hosted
+    version: "3.0.1"
   nested:
     dependency: transitive
     description:
@@ -1702,6 +1735,31 @@ packages:
     description:
       name: sanitize_html
       sha256: "12669c4a913688a26555323fb9cec373d8f9fbe091f2d01c40c723b33caa8989"
+      url: "https://pub.dev"
+    source: hosted
+    version: "2.1.0"
+  sealed_countries:
+    dependency: transitive
+    description:
+      path: "packages/sealed_countries"
+      ref: HEAD
+      resolved-ref: efe3ba46a9a3ebe6b5b3c1f3f9037ae6250162c3
+      url: "https://github.com/AHED200/sealed_world.git"
+    source: git
+    version: "2.1.0"
+  sealed_currencies:
+    dependency: "direct overridden"
+    description:
+      name: sealed_currencies
+      sha256: ad767afcd3355fa6ef1a0d7bf393b6c0f8f682e4e7219dcd12fe55d5ca90b5bc
+      url: "https://pub.dev"
+    source: hosted
+    version: "2.1.0"
+  sealed_languages:
+    dependency: transitive
+    description:
+      name: sealed_languages
+      sha256: "07dc4f463eed36a208dcf251a26cdb301ecad1d3f2a178081a78524145fd60d4"
       url: "https://pub.dev"
     source: hosted
     version: "2.1.0"
@@ -2243,6 +2301,24 @@ packages:
       sha256: "6f1b564492d0147b330dd794fee8f512cec4977957f310f9951b5f9d83618dae"
       url: "https://pub.dev"
     source: hosted
+    version: "2.1.0"
+  world_countries:
+    dependency: "direct main"
+    description:
+      path: "packages/world_countries"
+      ref: efe3ba4
+      resolved-ref: efe3ba46a9a3ebe6b5b3c1f3f9037ae6250162c3
+      url: "https://github.com/AHED200/sealed_world.git"
+    source: git
+    version: "3.2.0"
+  world_flags:
+    dependency: transitive
+    description:
+      path: "packages/world_flags"
+      ref: HEAD
+      resolved-ref: efe3ba46a9a3ebe6b5b3c1f3f9037ae6250162c3
+      url: "https://github.com/AHED200/sealed_world.git"
+    source: git
     version: "2.1.0"
   xdg_directories:
     dependency: transitive

@@ -96,7 +96,6 @@
   "settings": "الإعدادات",
   "salon_data": "معلومات الصالون",
   "year": "سنة",
-  "sar": "ر.س",
   "completed": "مكتمل",
   "cancelled": "ملغي",
   "canceled": "ملغي",
@@ -767,5 +766,8 @@
   "type": "النوع",
   "subscription_status": "حالة الاشتراك",
   "expired": "منتهي",
-  "end_date": "تاريخ الانتهاء"
+  "end_date": "تاريخ الانتهاء",
+  "currency": "العملة",
+  "max_selections_reached": "تم الوصول إلى الحد الأقصى من الاختيارات",
+  "select_currency": "اختر العملة"
 }

@@ -14,11 +14,6 @@ import 'package:salon_template/data/extensions/date_time_x.dart';
 import 'package:salon_template/data/extensions/num_x.dart';
 import 'package:salon_template/data/extensions/string_extension.dart';
 import 'package:salon_template/data/models/app_services.dart';
-import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
-import 'package:sharik_app_core/data/models/contract.dart';
-import 'package:sharik_app_core/data/models/incentive.dart';
-import 'package:sharik_app_core/data/models/salon.dart';
-import 'package:sharik_app_core/data/models/user.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
@@ -29,6 +24,11 @@ import 'package:salon_template/widgets/incentive_card.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
 import 'package:salon_template/widgets/info_card.dart';
 import 'package:salon_template/widgets/simple_table_row.dart';
+import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
+import 'package:sharik_app_core/data/models/contract.dart';
+import 'package:sharik_app_core/data/models/incentive.dart';
+import 'package:sharik_app_core/data/models/salon.dart';
+import 'package:sharik_app_core/data/models/user.dart';
 import 'package:sharik_app_core/helper/custom_snack_bar.dart';
 import 'package:sharik_app_core/widgets/contract_record.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
@@ -58,6 +58,7 @@ class SpecialistDetailsView extends StatefulWidget {
 
 class _SpecialistDetailsViewState extends State<SpecialistDetailsView> {
   final AppServices appServices = GetIt.I<AppServices>();
+  late final String currency = appServices.salonSettings?.currency ?? '';
   late Salon salon;
   late User currentUser;
   bool isFunctionActionAccessible() => appServices.isFunctionAccessible(
@@ -602,7 +603,7 @@ class _SpecialistDetailsViewState extends State<SpecialistDetailsView> {
                                                 SimpleTableRow(
                                                   title: LocaleKeys.salary.tr(),
                                                   value:
-                                                      '${latestContract?.salary.toCurrency} ${LocaleKeys.sar.tr()}',
+                                                      '${latestContract?.salary.toCurrency} $currency',
                                                   isDark: true,
                                                 ),
 
@@ -696,6 +697,7 @@ class _SpecialistDetailsViewState extends State<SpecialistDetailsView> {
                                           (Incentive incentive) =>
                                               IncentiveCard(
                                             incentive: incentive,
+                                            currency: currency,
                                             trailing:
                                                 currentUser.role.isAdmin &&
                                                         !incentive.isCancelled
@@ -996,8 +998,7 @@ class _SpecialistDetailsViewState extends State<SpecialistDetailsView> {
                                             ...contracts
                                                 .map((Contract contract) {
                                               final Contract? previousContract =
-                                                  contracts
-                                                      .getNext(contract);
+                                                  contracts.getNext(contract);
 
                                               return ContractRecord(
                                                 contract: contract,
@@ -1013,7 +1014,7 @@ class _SpecialistDetailsViewState extends State<SpecialistDetailsView> {
                                                 ),
                                                 contractTextPadding:
                                                     contractTextPadding,
-                                                textTheme: textTheme,
+                                                currency: currency,
                                               );
                                             }),
 

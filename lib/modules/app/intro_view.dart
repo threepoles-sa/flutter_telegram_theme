@@ -282,7 +282,7 @@ class _IntroViewState extends State<IntroView> {
                       return false;
                     },
                     (SalonSettings r) {
-                      salonSettings = r;
+                      salonSettings = r.copyWith(currency: 'USD');
                       return true;
                     },
                   ),

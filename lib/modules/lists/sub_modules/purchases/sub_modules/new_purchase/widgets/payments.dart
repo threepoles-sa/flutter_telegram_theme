@@ -6,12 +6,14 @@ class Payments extends StatelessWidget {
   final TextEditingController cashController;
   final TextEditingController creditController;
   final FocusNode creditNode;
+  final String currency;
 
   const Payments({
     required this.costForm,
     required this.cashController,
     required this.creditController,
     required this.creditNode,
+    required this.currency,
     this.onPurchaseAdded,
     super.key,
   });
@@ -153,7 +155,7 @@ class Payments extends StatelessWidget {
                                   ),
                                 ),
                                 Text(
-                                  '${state.cost.toCurrency} ${LocaleKeys.sar.tr()}',
+                                  '${state.cost.toCurrency} $currency',
                                   style: textTheme.bodyLarge?.copyWith(
                                     color: kDarkWhiteColor500,
                                   ),
@@ -172,7 +174,7 @@ class Payments extends StatelessWidget {
                                   ),
                                 ),
                                 Text(
-                                  '${(state.cost - (cash + credit == 0 ? state.cost : (cash + credit))).toCurrency} ${LocaleKeys.sar.tr()}',
+                                  '${(state.cost - (cash + credit == 0 ? state.cost : (cash + credit))).toCurrency} $currency',
                                   style: textTheme.bodyLarge?.copyWith(
                                     color: kDarkWhiteColor500,
                                   ),
@@ -228,7 +230,7 @@ class Payments extends StatelessWidget {
                                               ),
                                             ),
                                             suffixWidget: Text(
-                                              LocaleKeys.sar.tr(),
+                                              currency,
                                               style: textTheme.titleMedium
                                                   ?.copyWith(
                                                 color: kDarkWhiteColor500,
@@ -304,7 +306,7 @@ class Payments extends StatelessWidget {
                                               ),
                                             ),
                                             suffixWidget: Text(
-                                              LocaleKeys.sar.tr(),
+                                              currency,
                                               style: textTheme.titleMedium
                                                   ?.copyWith(
                                                 color: kDarkWhiteColor500,
@@ -403,7 +405,7 @@ class Payments extends StatelessWidget {
                                         decimal: true,
                                       ),
                                       suffixWidget: Text(
-                                        LocaleKeys.sar.tr(),
+                                        currency,
                                         style: textTheme.titleMedium?.copyWith(
                                           color: kDarkWhiteColor500,
                                         ),

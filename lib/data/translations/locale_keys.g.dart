@@ -100,7 +100,6 @@ abstract class  LocaleKeys {
   static const settings = 'settings';
   static const salon_data = 'salon_data';
   static const year = 'year';
-  static const sar = 'sar';
   static const completed = 'completed';
   static const cancelled = 'cancelled';
   static const canceled = 'canceled';
@@ -772,5 +771,8 @@ abstract class  LocaleKeys {
   static const subscription_status = 'subscription_status';
   static const expired = 'expired';
   static const end_date = 'end_date';
+  static const currency = 'currency';
+  static const max_selections_reached = 'max_selections_reached';
+  static const select_currency = 'select_currency';
 
 }

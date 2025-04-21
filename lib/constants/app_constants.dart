@@ -51,33 +51,57 @@ const List<Color> kFontColorPallets = <Color>[
 ];
 
 // Colors
+
+// White shades
 const Color kWhiteColor = Color(0xFFFFFFFF);
 const Color kWhiteColor50 = Color(0xFFFBFBFB);
 const Color kWhiteColor100 = Color(0xFFF8F8F8);
 const Color kWhiteColor200 = Color(0xFFEEEEEE);
 const Color kWhiteColor300 = Color(0xFFD6D6D6);
-const Color kDarkWhiteColor500 = Color(0xFF666666);
+
+// Dark White shades
 const Color kDarkWhiteColor = Color(0xFFA5A5A5);
 const Color kDarkWhiteColor400 = Color(0xFFA5A5A5);
+const Color kDarkWhiteColor500 = Color(0xFF666666);
+
+// Gray shades
 const Color kGrayColor = Color(0xFF989898);
 const Color kGrayColor500 = Color(0xFF727272);
+const Color kLightGrayColor = Color(0xFFC8C7C7);
+const Color kLighterGrayColor = Color(0xFFEFEFF0);
+
+// Black shades
 const Color kBlackColor = Color(0xFF333333);
+const Color kBlackColor900 = Color(0xFF565656);
+const Color kBlackColor800 = Color(0xFF7E7E7E);
+const Color kBlackColor750 = Color(0xFFCDCDCD);
+const Color kBlackColor700 = Color(0xFFD9D9D9);
+const Color kBlackColor600 = Color(0xFFE6E6E6);
+const Color kBlackColor500 = Color(0xFFF7F7F7);
+
+// Green shades
 const Color kGreenColor = Color(0xFF2BC761);
 const Color kGreenColor100 = Color(0xFFEAF9EF);
 const Color kLightGreenColor = Color.fromARGB(255, 89, 160, 150);
+
+// Red shades
 const Color kRedColor = Color(0xFFFF3D35);
 const Color kRedBrighter = Color(0xB0FFB6B6);
 const Color kRed300 = Color(0xFFFF9490);
 const Color kRed100 = Color(0xFFFFECEB);
+
+// Orange shades
 const Color kOrangeColor = Color(0xFFFF9526);
 const Color kOrangeColor100 = Color(0xFFFFF4E9);
+
+// Pink shades
 const Color kPinkColor = Color(0xFFDA0C81);
-const Color kLightGrayColor = Color(0xFFC8C7C7);
-const Color kLighterGrayColor = Color(0xFFEFEFF0);
-const Color kItemBackgroundColor = Color(0XFFF4F4F4);
-const Color kCardBorderColor = Color(0xFFEEEDED);
+
+// Yellow shades
 const Color kYellow = Color(0xFFFEBF21);
 const Color kLightYellow = Color(0xFFFFFFD0);
+
+// Primary colors
 const Color kPrimaryColor = kLightGreenColor;
 const Color kPrimaryColor50 = Color(0xFFFBFBFB);
 const Color kPrimaryColor100 = Color(0xFFF7FBFA);
@@ -86,13 +110,25 @@ const Color kPrimaryColor300 = Color(0xFFD3E7E4);
 const Color kPrimaryColorBrighterOld = Color(0xFFE3F6FA);
 const Color kPrimaryColorBrighter = kLightGreenColor;
 const Color kPrimaryColorDark = Color(0xFFAFFFCE);
+
+// Secondary colors
 const Color kSecondaryColor = kDarkWhiteColor;
+
+// Brown shades
 const Color kBrownColor = Color(0xFF3F2305);
 const Color kBrownColorBrighter = Color(0xFFF2EAD3);
+
+// Blue shades
 const Color kBlueColor = Color(0xFF00A9FF);
+
+// Purple shades
 const Color kPurpleColor = Color(0xFF5756D2);
+
+// Miscellaneous
 const Color kTransparent = Colors.transparent;
 const Color kInputBackgroundColor = Color(0xFFF9F9F9);
+const Color kItemBackgroundColor = Color(0XFFF4F4F4);
+const Color kCardBorderColor = Color(0xFFEEEDED);
 
 const ColorScheme kColorScheme = ColorScheme(
   brightness: Brightness.light,
@@ -199,17 +235,32 @@ const InputDecorationTheme kInputDecorationTheme = InputDecorationTheme(
   // contentPadding: EdgeInsets.symmetric(vertical: 10.0, horizontal: 20.0),
   border: OutlineInputBorder(
     borderRadius: BorderRadius.all(Radius.circular(kBorderRadius)),
+    borderSide: BorderSide(
+      color: kWhiteColor200,
+    ),
   ),
-  enabledBorder: OutlineInputBorder(
-    borderRadius: BorderRadius.all(Radius.circular(kBorderRadius)),
-  ),
-  focusedBorder: OutlineInputBorder(
-    borderRadius: BorderRadius.all(Radius.circular(kBorderRadius)),
+  outlineBorder: BorderSide(
+    color: kWhiteColor200,
   ),
   // fillColor: Color.fromRGBO(246, 246, 246, 1),
   labelStyle: TextStyle(color: kBlackColor),
-);
 
+  hintStyle: TextStyle(
+    color: kWhiteColor200,
+  ),
+  enabledBorder: OutlineInputBorder(
+    borderSide: BorderSide(
+      color: kWhiteColor200,
+    ),
+    borderRadius: BorderRadius.all(Radius.circular(kBorderRadius)),
+  ),
+  focusedBorder: OutlineInputBorder(
+    borderSide: BorderSide(
+      color: kWhiteColor200,
+    ),
+    borderRadius: BorderRadius.all(Radius.circular(kBorderRadius)),
+  ),
+);
 const IconThemeData kIconTheme = IconThemeData(
   color: kPrimaryColor,
 );

@@ -19,6 +19,7 @@ class ReservationCard extends StatelessWidget {
   final List<Service> services;
   final List<ServicesPackage> servicesPackages;
   final User specialist;
+  final String currency;
   final Function()? onPress;
 
   const ReservationCard({
@@ -26,6 +27,7 @@ class ReservationCard extends StatelessWidget {
     required this.specialist,
     required this.services,
     required this.servicesPackages,
+    required this.currency,
     super.key,
     this.onPress,
   });
@@ -273,7 +275,7 @@ class ReservationCard extends StatelessWidget {
                             Padding(
                               padding: const EdgeInsets.all(8.0),
                               child: Text(
-                                '${reservation.totalPrice.toCurrency} ${LocaleKeys.sar.tr()}',
+                                '${reservation.totalPrice.toCurrency} $currency',
                                 style: textTheme.titleMedium
                                     ?.copyWith(fontWeight: FontWeight.bold),
                               ),

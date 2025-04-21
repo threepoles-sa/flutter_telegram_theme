@@ -25,8 +25,12 @@ import 'package:salon_template/widgets/custom_tooltip.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
 import 'package:salon_template/widgets/toggle_option.dart';
 import 'package:sharik_app_core/helper/custom_snack_bar.dart';
+import 'package:sharik_app_core/widgets/multi_select_dropdown.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
+import 'package:three_poles_core_app/data/extensions/list_extension.dart';
+import 'package:three_poles_core_app/data/extensions/string_extension.dart';
 import 'package:three_poles_core_app/helper/bio_auth.dart';
+import 'package:world_countries/world_countries.dart';
 
 @RoutePage()
 class AppSettingsView extends StatefulWidget {
@@ -59,9 +63,25 @@ class _AppSettingsViewState extends State<AppSettingsView> {
   late final TextEditingController taxPercentageController =
       TextEditingController(text: (salonSettings.tax * 100).toString());
 
+  final MultiSelectController<Currency> currencyController =
+      MultiSelectController<Currency>();
+
   final BiometricAuthHelper bioAuth = BiometricAuthHelper();
 
   final ApiBaseHelper apiBaseHelper = GetIt.I.get<ApiBaseHelper>();
+
+  @override
+  void initState() {
+    super.initState();
+
+    // Set the initial value of the currency controller to the current currency
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final String currentCurrencyCode = salonSettings.currency;
+      currencyController.selectWhere(
+        (DropdownItem<Currency> currency) => currency.value.code == currentCurrencyCode,
+      );
+    });
+  }
 
   @override
   void dispose() {
@@ -343,6 +363,106 @@ class _AppSettingsViewState extends State<AppSettingsView> {
                                 ],
                               ),
                             ),
+
+                            // 1.8 Currency
+                            if (!isUserSpecialist)
+                              getSettingItem(
+                                title: LocaleKeys.currency.tr(),
+                                trailing: SizedBox(
+                                  width: 200,
+                                  child: MultiSelectDropdown<Currency>(
+                                    controller: currencyController,
+                                    searchEnabled: true,
+                                    singleSelect: true,
+                                    preventUnselect: true,
+                                    suffixWidget: const Icon(
+                                      Icons.expand_more_outlined,
+                                      color: kBlackColor800,
+                                    ),
+                                    hint: LocaleKeys.select_currency.tr(),
+                                    options: FiatCurrency.list
+                                        .map(
+                                          (
+                                            Currency currency,
+                                          ) =>
+                                              DropdownItem<Currency>(
+                                            value: currency,
+                                            label:
+                                                '${currency.code} ${context.maybeLocale?.currencyTranslations[currency] ?? ''}',
+                                          ),
+                                        )
+                                        .toList(),
+                                    optionsBuilder: (
+                                      DropdownItem<Currency> item,
+                                      bool isSelected,
+                                    ) =>
+                                        Row(
+                                      spacing: 8,
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: <Widget>[
+                                        Text(
+                                          item.value.symbol.isNotBlank
+                                              ? item.value.symbol ??
+                                                  item.value.code
+                                              : item.value.code,
+                                          style: textTheme.bodyLarge?.copyWith(
+                                            fontWeight: FontWeight.bold,
+                                            color: isSelected
+                                                ? kWhiteColor
+                                                : kBlackColor,
+                                          ),
+                                          locale: kEnLocale,
+                                        ),
+                                        Text(
+                                          context.maybeLocale
+                                                      ?.currencyTranslations[
+                                                  item.value] ??
+                                              '',
+                                          style: textTheme.bodyLarge?.copyWith(
+                                            color: isSelected
+                                                ? kWhiteColor
+                                                : kBlackColor,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                    selectedItemBuilder: (
+                                      DropdownItem<Currency> item,
+                                    ) =>
+                                        RichText(
+                                      text: TextSpan(
+                                        children: <InlineSpan>[
+                                          TextSpan(
+                                            text: item.value.symbol.isNotBlank
+                                                ? item.value.symbol ??
+                                                    item.value.code
+                                                : item.value.code,
+                                            style:
+                                                textTheme.bodyLarge?.copyWith(
+                                              fontWeight: FontWeight.bold,
+                                            ),
+                                          ),
+                                          TextSpan(
+                                            text:
+                                                ' ${context.maybeLocale?.currencyTranslations[item.value] ?? ''}',
+                                            style: textTheme.bodyLarge,
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                    onSelectionChange: (
+                                      List<Currency> value,
+                                    ) {},
+                                    validator: (
+                                      List<DropdownItem<Currency>>?
+                                          selectedOptions,
+                                    ) =>
+                                        selectedOptions.isBlank
+                                            ? LocaleKeys.select_currency.tr()
+                                            : null,
+                                  ),
+                                ),
+                              ),
                           ],
                         ),
                       ),

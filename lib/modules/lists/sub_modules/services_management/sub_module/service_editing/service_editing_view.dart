@@ -3,7 +3,7 @@ import 'dart:io';
 import 'package:auto_route/auto_route.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:dartz/dartz.dart' hide State;
-import 'package:easy_localization/easy_localization.dart';
+import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -53,6 +53,7 @@ class _ServiceEditingViewState extends State<ServiceEditingView> {
   final AppServices appServices = GetIt.I<AppServices>();
   final GlobalKey<FormState> formKey = GlobalKey<FormState>();
   final FocusNode priceFocusNode = FocusNode();
+  late final String currency;
 
   bool isFunctionActionAccessible() => appServices.isFunctionAccessible(
         action: FunctionAction.other,
@@ -64,9 +65,9 @@ class _ServiceEditingViewState extends State<ServiceEditingView> {
   void initState() {
     super.initState();
     arNameController = TextEditingController(text: widget.service?.name);
-    priceController = TextEditingController(
-      text: widget.service?.price.toString(),
-    );
+    priceController =
+        TextEditingController(text: widget.service?.price.toString());
+    currency = appServices.salonSettings?.currency ?? '';
   }
 
   @override
@@ -317,7 +318,7 @@ class _ServiceEditingViewState extends State<ServiceEditingView> {
                                   end: 12.0,
                                 ),
                                 child: Text(
-                                  LocaleKeys.sar.tr(),
+                                  currency,
                                   style: textTheme.titleMedium?.copyWith(
                                     fontWeight: FontWeight.w400,
                                   ),

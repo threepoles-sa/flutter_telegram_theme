@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'dart:typed_data';
 
+import 'package:collection/collection.dart';
 import 'package:country_picker/country_picker.dart';
 import 'package:dartz/dartz.dart';
 import 'package:easy_localization/easy_localization.dart';
@@ -23,6 +24,7 @@ import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:three_poles_core_app/data/extensions/country_picker_x.dart';
 import 'package:three_poles_core_app/data/extensions/file_picker_x.dart';
 import 'package:three_poles_core_app/helper/device_helper.dart';
+import 'package:world_countries/world_countries.dart' hide Country;
 
 part 'register_state.dart';
 
@@ -181,6 +183,12 @@ class RegisterCubit extends Cubit<RegisterState> {
               ),
       ]);
 
+      // Extract currency by country code
+      final String? countryCode = state.selectedCountry.countryCode;
+      final WorldCountry? fiatCountry =
+          WorldCountry.fromCodeShort(countryCode ?? 'SA');
+      final Currency? currency = fiatCountry?.currencies?.firstOrNull;
+
       await _salonRepository
           .register(
             phoneNumber: state.phoneNumber ?? '',
@@ -189,6 +197,7 @@ class RegisterCubit extends Cubit<RegisterState> {
             placeGeometry: state.placeGeometry,
             salonLogo: salonLogo,
             commercialRegister: commercialRegister,
+            currency: currency?.code ?? 'USD',
           )
           .then(
             (Either<ApiException, bool> value) => value.fold((ApiException l) {

@@ -56,6 +56,8 @@ class _ReservationManagementViewState extends State<ReservationManagementView> {
   final ApiBaseHelper apiBaseHelper = GetIt.I<ApiBaseHelper>();
   late final Salon salon = appServices.salon ?? kNullSalon;
   late final User user = appServices.user ?? kNullUser;
+  late final String currency = appServices.salonSettings?.currency ?? '';
+
   FilterData? localFilterData;
 
   final EasyRefreshController easyRefreshController = EasyRefreshController();
@@ -1673,6 +1675,7 @@ class _ReservationManagementViewState extends State<ReservationManagementView> {
                                                         for (Service service
                                                             in foundedServices)
                                                           ServiceListTile(
+                                                            currency: currency,
                                                             service: service,
                                                             isSelected:
                                                                 selectedService
@@ -1697,6 +1700,7 @@ class _ReservationManagementViewState extends State<ReservationManagementView> {
                                                         for (ServicesPackage servicePackage
                                                             in foundedServicesPackages)
                                                           ServiceListTile(
+                                                            currency: currency,
                                                             service:
                                                                 servicePackage,
                                                             isSelected:
@@ -2159,6 +2163,7 @@ class _ReservationManagementViewState extends State<ReservationManagementView> {
                                                 servicesPackages =
                                                 reservation.servicesPackage;
                                             return ReservationCard(
+                                              currency: currency,
                                               reservation: reservation,
                                               specialist: specialist,
                                               services: services,
