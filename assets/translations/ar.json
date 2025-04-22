@@ -96,7 +96,6 @@
   "settings": "الإعدادات",
   "salon_data": "معلومات الصالون",
   "year": "سنة",
-  "sar": "ر.س",
   "completed": "مكتمل",
   "cancelled": "ملغي",
   "canceled": "ملغي",
@@ -759,5 +758,19 @@
   "reservation_created_successfully": "تم إنشاء الحجز بنجاح",
   "pick_the_place": "إختر المكان",
   "manual": "يدوي",
-  "reservation_not_completed": "لم يتم إكمال الحجز"
+  "reservation_not_completed": "لم يتم إكمال الحجز",
+  "there_are_no_changes_to_save": "لا توجد تغييرات لحفظها",
+  "you_should_select_service_or_package": "يجب عليك اختيار خدمة أو باقة للمتابعة",
+  "subscription": "الاشتراك",
+  "days": "أيام",
+  "type": "النوع",
+  "subscription_status": "حالة الاشتراك",
+  "expired": "منتهي",
+  "end_date": "تاريخ الانتهاء",
+  "currency": "العملة",
+  "max_selections_reached": "تم الوصول إلى الحد الأقصى من الاختيارات",
+  "select_currency": "اختر العملة",
+  "create_new_service": "إنشاء خدمة جديدة",
+  "creating_service": "جاري إنشاء الخدمة...",
+  "creating_package": "جاري إنشاء الباقة..."
 }

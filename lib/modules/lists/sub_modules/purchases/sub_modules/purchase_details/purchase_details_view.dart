@@ -62,11 +62,14 @@ class _PurchaseDetailsViewState extends State<PurchaseDetailsView> {
   late bool isCredit;
   late bool isCashCredit;
 
+  late final String currency;
+
   late PurchasesRepository purchasesRepository;
 
   @override
   void initState() {
     super.initState();
+    currency = appServices.salonSettings?.currency ?? '';
     currentUser = appServices.user ?? kNullUser;
     salon = appServices.salon ?? kNullSalon;
     isCash = widget.purchase.paymentMethod.isCash;
@@ -315,36 +318,32 @@ class _PurchaseDetailsViewState extends State<PurchaseDetailsView> {
                           SimpleTableRow(
                             title: LocaleKeys.credit.tr(),
                             value:
-                                '${purchase.totalPriceCredit.toCurrency} ${LocaleKeys.sar.tr()}',
+                                '${purchase.totalPriceCredit.toCurrency} $currency',
                             isDark: true,
                           ),
                         if (isCashCredit || isCash)
                           SimpleTableRow(
                             title: LocaleKeys.cash.tr(),
                             value:
-                                '${purchase.totalPriceCash.toCurrency} ${LocaleKeys.sar.tr()}',
-
-                            // isDark if credit row is not available
+                                '${purchase.totalPriceCash.toCurrency} $currency',
                             isDark: !(isCredit || isCashCredit),
                           ),
                         if (purchase.discount > 0) ...<Widget>[
                           SimpleTableRow(
                             title: LocaleKeys.actual_price.tr(),
                             value:
-                                '${purchase.actualPrice.toCurrency} ${LocaleKeys.sar.tr()}',
+                                '${purchase.actualPrice.toCurrency} $currency',
                             isDark: isCashCredit,
                           ),
                           SimpleTableRow(
                             title: LocaleKeys.discount.tr(),
-                            value:
-                                '${purchase.discount.toCurrency} ${LocaleKeys.sar.tr()}',
+                            value: '${purchase.discount.toCurrency} $currency',
                             isDark: !isCashCredit,
                           ),
                         ],
                         SimpleTableRow(
                           title: LocaleKeys.total.tr(),
-                          value:
-                              '${purchase.totalPrice.toCurrency} ${LocaleKeys.sar.tr()}',
+                          value: '${purchase.totalPrice.toCurrency} $currency',
                           isDark: isCashCredit,
                         ),
                       ],
@@ -362,7 +361,10 @@ class _PurchaseDetailsViewState extends State<PurchaseDetailsView> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: <Widget>[
                         for (final Product product in purchase.products)
-                          ProductCard(product: product),
+                          ProductCard(
+                            product: product,
+                            currency: currency,
+                          ),
                       ],
                     ),
                   ),

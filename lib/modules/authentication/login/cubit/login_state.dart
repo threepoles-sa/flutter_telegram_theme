@@ -4,17 +4,17 @@ class LoginState extends Equatable {
   final RequestStatus loginStatus;
   final UserRole userRole;
   final String phoneNumber;
+  final Country selectedCountry;
 
   bool get isLoading => loginStatus == RequestStatus.loading;
-
   const LoginState({
     required this.userRole,
     required this.phoneNumber,
-    this.loginStatus = RequestStatus.initial,
+    required this.selectedCountry, this.loginStatus = RequestStatus.initial,
   });
 
   const LoginState.empty({
-    this.loginStatus = RequestStatus.initial,
+    required this.selectedCountry, this.loginStatus = RequestStatus.initial,
     this.userRole = UserRole.admin,
     this.phoneNumber = '',
   });
@@ -23,11 +23,13 @@ class LoginState extends Equatable {
     RequestStatus? loginStatus,
     UserRole? userRole,
     String? phoneNumber,
+    Country? selectedCountry,
   }) =>
       LoginState(
         loginStatus: loginStatus ?? this.loginStatus,
         userRole: userRole ?? this.userRole,
         phoneNumber: phoneNumber ?? this.phoneNumber,
+        selectedCountry: selectedCountry ?? this.selectedCountry,
       );
 
   @override
@@ -35,5 +37,6 @@ class LoginState extends Equatable {
         loginStatus,
         userRole,
         phoneNumber,
+        selectedCountry,
       ];
 }

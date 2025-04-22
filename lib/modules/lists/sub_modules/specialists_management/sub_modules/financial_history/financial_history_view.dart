@@ -1,6 +1,6 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:dartz/dartz.dart' hide State;
-import 'package:easy_localization/easy_localization.dart';
+import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:easy_refresh/easy_refresh.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -14,33 +14,32 @@ import 'package:salon_template/data/extensions/contract_list_x.dart';
 import 'package:salon_template/data/extensions/date_time_x.dart';
 import 'package:salon_template/data/extensions/num_x.dart';
 import 'package:salon_template/data/models/app_services.dart';
-import 'package:sharik_app_core/data/models/contract.dart';
-import 'package:sharik_app_core/data/models/incentive.dart';
-import 'package:sharik_app_core/data/models/query_list.dart';
-import 'package:sharik_app_core/data/models/user.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
 import 'package:salon_template/modules/lists/sub_modules/specialists_management/sub_modules/financial_history/cubit/financial_history_cubit.dart';
-import 'package:three_poles_core_app/helper/date_time_utils.dart';
-
 import 'package:salon_template/widgets/borderless_test_field/borderless_text_field.dart';
 import 'package:salon_template/widgets/incentive_card.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
 import 'package:salon_template/widgets/info_card.dart';
 import 'package:salon_template/widgets/toggle_option.dart';
+import 'package:sharik_app_core/data/models/contract.dart';
+import 'package:sharik_app_core/data/models/incentive.dart';
+import 'package:sharik_app_core/data/models/query_list.dart';
+import 'package:sharik_app_core/data/models/user.dart';
 import 'package:sharik_app_core/helper/custom_snack_bar.dart';
 import 'package:syncfusion_flutter_datepicker/datepicker.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
+import 'package:three_poles_core_app/helper/date_time_utils.dart';
 
 @RoutePage()
 class FinancialHistoryView extends StatefulWidget {
   final String specialistId;
-  QueryList<Contract>? initQueryContracts;
-  QueryList<Incentive>? initQueryIncentives;
+  final QueryList<Contract>? initQueryContracts;
+  final QueryList<Incentive>? initQueryIncentives;
   final Function(Incentive incentive)? onIncentiveUpdated;
 
-  FinancialHistoryView({
+  const FinancialHistoryView({
     @PathParam('id') required this.specialistId,
     this.initQueryContracts,
     this.initQueryIncentives,
@@ -55,6 +54,7 @@ class FinancialHistoryView extends StatefulWidget {
 class _FinancialHistoryViewState extends State<FinancialHistoryView> {
   final AppServices appServices = GetIt.I<AppServices>();
   late final User currentUser;
+  late final String currency;
   final PageController pageController = PageController();
   PickerDateRange? localDateRange;
   final EasyRefreshController easyRefreshController = EasyRefreshController();
@@ -70,6 +70,7 @@ class _FinancialHistoryViewState extends State<FinancialHistoryView> {
   void initState() {
     super.initState();
     currentUser = appServices.user!;
+    currency = appServices.salonSettings?.currency ?? '';
   }
 
   @override
@@ -1023,7 +1024,7 @@ class _FinancialHistoryViewState extends State<FinancialHistoryView> {
                                                                           contractTextPadding,
                                                                       child:
                                                                           Text(
-                                                                        '${previousContract.salary.toCurrency} ${LocaleKeys.sar.tr()}',
+                                                                        '${previousContract.salary.toCurrency} $currency',
                                                                         style: textTheme
                                                                             .titleSmall
                                                                             ?.copyWith(
@@ -1095,7 +1096,7 @@ class _FinancialHistoryViewState extends State<FinancialHistoryView> {
                                                             padding:
                                                                 contractTextPadding,
                                                             child: Text(
-                                                              '${contract.salary.toCurrency} ${LocaleKeys.sar.tr()}',
+                                                              '${contract.salary.toCurrency} $currency',
                                                               style: textTheme
                                                                   .titleSmall
                                                                   ?.copyWith(
@@ -1368,6 +1369,7 @@ class _FinancialHistoryViewState extends State<FinancialHistoryView> {
                                                 incentives[index];
 
                                             return IncentiveCard(
+                                              currency: currency,
                                               incentive: incentive,
                                               padding: EdgeInsets.zero,
                                               trailing:

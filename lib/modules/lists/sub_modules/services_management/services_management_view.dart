@@ -2,7 +2,7 @@ import 'dart:ui';
 
 import 'package:auto_route/auto_route.dart';
 import 'package:cached_network_image/cached_network_image.dart';
-import 'package:easy_localization/easy_localization.dart';
+import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -14,17 +14,17 @@ import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/extensions/num_x.dart';
 import 'package:salon_template/data/extensions/string_extension.dart';
 import 'package:salon_template/data/models/app_services.dart';
+import 'package:salon_template/data/repositories/services_repository.dart';
+import 'package:salon_template/data/translations/locale_keys.g.dart';
+import 'package:salon_template/modules/lists/sub_modules/services_management/cubit/services_management_cubit.dart';
+import 'package:salon_template/routes/app_router.dart';
+import 'package:salon_template/widgets/CustomListTile.dart';
 import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
 import 'package:sharik_app_core/data/models/salon.dart';
 import 'package:sharik_app_core/data/models/service.dart';
 import 'package:sharik_app_core/data/models/services_package.dart';
 import 'package:sharik_app_core/data/models/user.dart';
 import 'package:sharik_app_core/data/models/user_preferences.dart';
-import 'package:salon_template/data/repositories/services_repository.dart';
-import 'package:salon_template/data/translations/locale_keys.g.dart';
-import 'package:salon_template/modules/lists/sub_modules/services_management/cubit/services_management_cubit.dart';
-import 'package:salon_template/routes/app_router.dart';
-import 'package:salon_template/widgets/CustomListTile.dart';
 import 'package:shimmer/shimmer.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 
@@ -52,6 +52,7 @@ class _ServicesManagementViewState extends State<ServicesManagementView>
   late Salon salon;
   late User user;
   late bool isUserSpecialist;
+  late final String currency;
   final EdgeInsets cardPadding =
       const EdgeInsets.symmetric(vertical: 8, horizontal: 12);
   final EdgeInsetsGeometry horizontalPadding =
@@ -64,6 +65,7 @@ class _ServicesManagementViewState extends State<ServicesManagementView>
     salon = appServices.salon ?? kNullSalon;
     user = appServices.user ?? kNullUser;
     isUserSpecialist = !user.role.isAdmin;
+    currency = appServices.salonSettings?.currency ?? '';
   }
 
   Widget reorderLines(int index) => ReorderableDragStartListener(
@@ -155,24 +157,24 @@ class _ServicesManagementViewState extends State<ServicesManagementView>
       );
 
   Widget loadingWidget() => ListView.builder(
-    itemCount: 10,
-    itemBuilder: (BuildContext context, int index) => CustomListTile(
-      selectable: false,
-      padding: cardPadding,
-      title: getShimmerBox(),
-      subTitle1: getShimmerBox(),
-      trailingWidth: 60,
-      trailingHeight: 40,
-      leadingHeight: 80,
-      leadingWidth: 80,
-      leading: // Specialist image
-          getShimmerBox(
-        width: 70,
-        height: 70,
-        radius: BorderRadius.circular(200),
-      ),
-    ),
-  );
+        itemCount: 10,
+        itemBuilder: (BuildContext context, int index) => CustomListTile(
+          selectable: false,
+          padding: cardPadding,
+          title: getShimmerBox(),
+          subTitle1: getShimmerBox(),
+          trailingWidth: 60,
+          trailingHeight: 40,
+          leadingHeight: 80,
+          leadingWidth: 80,
+          leading: // Specialist image
+              getShimmerBox(
+            width: 70,
+            height: 70,
+            radius: BorderRadius.circular(200),
+          ),
+        ),
+      );
 
   @override
   Widget build(BuildContext context) {
@@ -374,15 +376,21 @@ class _ServicesManagementViewState extends State<ServicesManagementView>
                                                                 .titleMedium,
                                                           ),
                                                         ),
-                                                        subTitle1: Text(
-                                                          '${service.price.toCurrency} ${LocaleKeys.sar.tr()}',
-                                                          style: textTheme
-                                                              .titleMedium
-                                                              ?.copyWith(
-                                                            color:
-                                                                kDarkWhiteColor400,
-                                                            fontWeight:
-                                                                FontWeight.w400,
+                                                        subTitle1: Align(
+                                                          alignment:
+                                                              AlignmentDirectional
+                                                                  .centerStart,
+                                                          child: Text(
+                                                            '${service.price.toCurrency} $currency',
+                                                            style: textTheme
+                                                                .titleMedium
+                                                                ?.copyWith(
+                                                              color:
+                                                                  kDarkWhiteColor400,
+                                                              fontWeight:
+                                                                  FontWeight
+                                                                      .w400,
+                                                            ),
                                                           ),
                                                         ),
                                                         trailing:
@@ -582,16 +590,21 @@ class _ServicesManagementViewState extends State<ServicesManagementView>
                                                                   .titleMedium,
                                                             ),
                                                           ),
-                                                          subTitle1: Text(
-                                                            '${servicePackage.price.toCurrency} ${LocaleKeys.sar.tr()}',
-                                                            style: textTheme
-                                                                .titleMedium
-                                                                ?.copyWith(
-                                                              color:
-                                                                  kDarkWhiteColor400,
-                                                              fontWeight:
-                                                                  FontWeight
-                                                                      .w400,
+                                                          subTitle1: Align(
+                                                            alignment:
+                                                                AlignmentDirectional
+                                                                    .centerStart,
+                                                            child: Text(
+                                                              '${servicePackage.price.toCurrency} $currency',
+                                                              style: textTheme
+                                                                  .titleMedium
+                                                                  ?.copyWith(
+                                                                color:
+                                                                    kDarkWhiteColor400,
+                                                                fontWeight:
+                                                                    FontWeight
+                                                                        .w400,
+                                                              ),
                                                             ),
                                                           ),
                                                           trailing:

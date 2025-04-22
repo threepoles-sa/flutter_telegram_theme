@@ -1,15 +1,18 @@
+import 'package:country_picker/country_picker.dart';
 import 'package:dartz/dartz.dart';
-import 'package:easy_localization/easy_localization.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
-import 'package:salon_template/constants/app_strings.dart';
 import 'package:salon_template/data/extensions/date_time_x.dart';
 import 'package:salon_template/data/extensions/list_extension.dart';
 import 'package:salon_template/data/extensions/services_list_x.dart';
 import 'package:salon_template/data/extensions/services_packages_list_x.dart';
 import 'package:salon_template/data/extensions/user_list.dart';
 import 'package:salon_template/data/models/app_services.dart';
+import 'package:salon_template/data/repositories/reservation_repository.dart';
+import 'package:salon_template/data/repositories/services_repository.dart';
+import 'package:salon_template/data/repositories/user_repository.dart';
+import 'package:salon_template/global.dart';
 import 'package:sharik_app_core/data/models/client.dart';
 import 'package:sharik_app_core/data/models/referenceable_order_item.dart';
 import 'package:sharik_app_core/data/models/request_status.dart';
@@ -17,14 +20,8 @@ import 'package:sharik_app_core/data/models/reservation.dart';
 import 'package:sharik_app_core/data/models/service.dart';
 import 'package:sharik_app_core/data/models/services_package.dart';
 import 'package:sharik_app_core/data/models/user.dart';
-import 'package:salon_template/data/repositories/reservation_repository.dart';
-import 'package:salon_template/data/repositories/services_repository.dart';
-import 'package:salon_template/data/repositories/user_repository.dart';
-import 'package:salon_template/data/translations/locale_keys.g.dart';
-import 'package:salon_template/global.dart';
-import 'package:salon_template/routes/deep_links.dart';
-import 'package:salon_template/services/app_notification/app_notification.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
+import 'package:three_poles_core_app/helper/device_helper.dart';
 
 part 'new_reservation_state.dart';
 
@@ -62,6 +59,11 @@ class NewReservationCubit extends Cubit<NewReservationState> {
             availableServices: availableServices,
             availableServicesPackages: availableServicesPackages,
             availableUsers: availableUsers,
+            selectedCountry:
+                CountryParser.tryParsePhoneCode(client?.dialCode ?? '') ??
+                    Country.parse(
+                      DeviceHelper.getCurrentLocale()?.countryCode ?? 'SA',
+                    ),
           ),
         );
 
@@ -118,9 +120,6 @@ class NewReservationCubit extends Cubit<NewReservationState> {
             ),
       ]);
     }
-    logger.i(
-      'Reservation: ${reservationId != null && fetchedReservation != null}',
-    );
 
     if (!isClosed) {
       emit(
@@ -218,9 +217,7 @@ class NewReservationCubit extends Cubit<NewReservationState> {
       );
 
   /// Update [state.client] with the given [client].
-  void updateClient(Client client) {
-    logger.i('Client: $client');
-    validateForm(
+  void updateClient(Client client) => validateForm(
       state.copyWith(
         client: Client(
           name: client.name,
@@ -228,6 +225,16 @@ class NewReservationCubit extends Cubit<NewReservationState> {
         ),
       ),
     );
+
+  void setClientDialCode(Country? country) {
+    if (country != null) {
+      validateForm(
+        state.copyWith(
+          selectedCountry: country,
+          client: state.client?.copyWith(dialCode: country.phoneCode),
+        ),
+      );
+    }
   }
 
   /// Validate the form.
@@ -303,7 +310,6 @@ class NewReservationCubit extends Cubit<NewReservationState> {
                 return Left<String, Reservation>(l.message);
               },
               (Reservation r) async {
-                await _createLocalNotification(r);
                 emit(state.copyWith(requestStatus: RequestStatus.success));
 
                 return Right<String, Reservation>(
@@ -327,7 +333,11 @@ class NewReservationCubit extends Cubit<NewReservationState> {
     emit(state.copyWith(requestStatus: RequestStatus.loading));
     return _reservationRepository
         .updateReservation(
-          reservation: reservation,
+          clearClient: !state.isClintDataEnabled,
+          reservation: reservation.copyWith(
+            client: state.isClintDataEnabled ? state.client : null,
+            clearClient: !state.isClintDataEnabled,
+          ),
           // If clint id is null, then create a new client.
           newClient: state.isClintDataEnabled && state.client?.id == null
               ? state.client
@@ -348,16 +358,6 @@ class NewReservationCubit extends Cubit<NewReservationState> {
               return Left<String, Reservation>(l.message);
             },
             (Reservation r) async {
-              // Check if the reservation is completed & there is a notification close it.
-              if (r.status.isCompleted || r.status.isCanceled) {
-                await AppNotificationsServices.cancelNotification(
-                  r.notificationId,
-                );
-              } else {
-                // It will update or create a new notification for the reservation.
-                await _createLocalNotification(r);
-              }
-
               emit(state.copyWith(requestStatus: RequestStatus.success));
               return Right<String, Reservation>(
                 r.copyWith(
@@ -368,57 +368,5 @@ class NewReservationCubit extends Cubit<NewReservationState> {
             },
           ),
         );
-  }
-
-  // Create local notification for the reservation.
-  // If the reservation is not active and the reservation is not late
-  // then create a notification to remind the user to confirm the reservation.
-  Future<void> _createLocalNotification(Reservation reservation) async {
-    try {
-      if (reservation.status.isActive && !reservation.isLate()) {
-        await AppNotificationsServices.showNotification(
-          id: reservation.notificationId,
-          channelKey: NotificationChannels.reservationChannelKey,
-          groupKey: NotificationChannels.reservationGroupKey,
-          notificationLayout: NotificationLayout.Default,
-          schedule: NotificationCalendar(
-            timeZone: await AwesomeNotifications().getLocalTimeZoneIdentifier(),
-            repeats: false,
-            day: reservation.startTime.day,
-            month: reservation.startTime.month,
-            year: reservation.startTime.year,
-            hour: reservation.startTime.hour,
-            minute: reservation.startTime.minute,
-            second: reservation.startTime.second,
-            weekday: reservation.startTime.weekday,
-            allowWhileIdle: true,
-          ),
-          localizations: ReadyNotificationLocalization.confirmReservation,
-          payload: <String, String>{
-            AppStrings.reservationIdKey: reservation.id,
-            AppStrings.routeKey:
-                '${DeepLinks.newReservation}/${reservation.id}',
-          },
-          actionButtons: <NotificationActionButton>[
-            NotificationActionButton(
-              key: 'later',
-              label: LocaleKeys.later.tr(),
-              actionType: ActionType.DismissAction,
-            ),
-            NotificationActionButton(
-              key: 'confirm',
-              label: LocaleKeys.confirm.tr(),
-              actionType: ActionType.Default,
-            ),
-          ],
-        );
-      }
-    } catch (e, s) {
-      logger.e(
-        'Error while creating local notification',
-        error: e,
-        stackTrace: s,
-      );
-    }
   }
 }

@@ -40,7 +40,7 @@ class PurchasesManagementCubit extends Cubit<PurchasesManagementState> {
             requestStatus: RequestStatus.loading,
             filterData: PurchaseDataFilter(
               statuses: const <ElementStatus>[],
-              sortBy: SortBy.oldest,
+              sortBy: SortBy.newest,
               specialistsIds: currentUser.role.isSpecialist
                   ? <String>[currentUser.id ?? '']
                   : <String>[],
@@ -48,9 +48,13 @@ class PurchasesManagementCubit extends Cubit<PurchasesManagementState> {
           ),
         );
 
-  Future<Either<String, void>> updatePurchases({
-    PurchaseDataFilter? filterData,
-  }) async {
+  void setFilterData(PurchaseDataFilter filterData) => emit(
+        state.copyWith(
+          filterData: filterData,
+        ),
+      );
+
+  Future<Either<String, void>> updatePurchases() async {
     try {
       List<User> specialists = <User>[];
       List<Supplier> suppliers = <Supplier>[];
@@ -62,7 +66,7 @@ class PurchasesManagementCubit extends Cubit<PurchasesManagementState> {
         // Retrieve purchases from cache.
         final List<Purchase> purchases = _appSettingsCache
             .getPurchasesList()
-            .filterBy(filterData: filterData ?? state.filterData);
+            .filterBy(filterData: state.filterData);
 
         if (!isClosed) {
           emit(
@@ -73,7 +77,7 @@ class PurchasesManagementCubit extends Cubit<PurchasesManagementState> {
                 state.filterData.sortBy ?? SortBy.newest,
               ),
               specialists: specialists,
-              filterData: filterData ?? state.filterData,
+              filterData: state.filterData,
             ),
           );
         }
@@ -89,9 +93,7 @@ class PurchasesManagementCubit extends Cubit<PurchasesManagementState> {
                   (List<Supplier> value) => suppliers = value,
                 ),
               ),
-          _purchasesRepository
-              .getPurchases(filterData: filterData ?? state.filterData)
-              .then(
+          _purchasesRepository.getPurchases(filterData: state.filterData).then(
                 (Either<ApiException, QueryList<Purchase>> value) => value.fold(
                   (ApiException error) => errorMessage = error.message,
                   (QueryList<Purchase> value) => purchases = value,
@@ -134,7 +136,7 @@ class PurchasesManagementCubit extends Cubit<PurchasesManagementState> {
                     state.filterData.sortBy ?? SortBy.newest,
                   ),
                   specialists: specialists,
-                  filterData: filterData ?? state.filterData,
+                  filterData: state.filterData,
                   suppliers: suppliers,
                 ),
               );

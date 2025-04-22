@@ -1,8 +1,7 @@
 import 'package:auto_route/auto_route.dart';
-import 'package:country_picker/country_picker.dart' as country_picker;
+import 'package:country_picker/country_picker.dart';
 import 'package:dartz/dartz.dart' hide State;
 import 'package:easy_localization/easy_localization.dart' hide TextDirection;
-import 'package:flag/flag_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
@@ -12,12 +11,12 @@ import 'package:salon_template/data/extensions/locale_x.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:sharik_app_core/data/models/auth_settings.dart';
 import 'package:sharik_app_core/data/models/user.dart';
+import 'package:intl_phone_field/countries.dart' as intl_countries;
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/auth_helper.dart';
 import 'package:salon_template/helper/language_helper.dart';
 import 'package:salon_template/modules/authentication/login/cubit/login_cubit.dart';
-import 'package:salon_template/modules/authentication/otp/otp_view.dart';
 import 'package:salon_template/routes/app_router.dart';
 import 'package:salon_template/widgets/borderless_test_field/borderless_text_field.dart';
 import 'package:salon_template/widgets/clear_widget.dart';
@@ -26,7 +25,11 @@ import 'package:salon_template/widgets/toggle_option.dart';
 import 'package:sharik_app_core/data/models/verification_purpose.dart';
 import 'package:sharik_app_core/helper/custom_snack_bar.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
+import 'package:three_poles_core_app/data/extensions/country_picker_x.dart';
+import 'package:three_poles_core_app/helper/form_validator.dart';
 import 'package:three_poles_core_app/helper/bio_auth.dart';
+import 'package:three_poles_core_app/helper/device_helper.dart';
+import 'package:three_poles_core_app/widgets/dial_picker.dart';
 
 @RoutePage()
 class LoginView extends StatefulWidget {
@@ -37,25 +40,18 @@ class LoginView extends StatefulWidget {
 }
 
 class _LoginViewState extends State<LoginView> {
-  String phoneNumber = '';
   final TextEditingController _phoneNumberController = TextEditingController();
   final GlobalKey<FormState> formKey = GlobalKey<FormState>();
   final AppServices appServices = GetIt.I<AppServices>();
   late final AuthSettings? authSettings = appServices.authSettings;
   final BiometricAuthHelper biometricAuthHelper = BiometricAuthHelper();
-
-  void validatePhoneNumber(BuildContext context, String value) {
-    phoneNumber = '+966$value';
-    context.read<LoginCubit>().validatePhoneNumber(phoneNumber);
-  }
-
+  late Locale currentLocale = context.locale;
   @override
   Widget build(BuildContext context) {
     final ThemeData appTheme = context.appTheme;
     final TextTheme textTheme = appTheme.textTheme;
     final Size size = context.mediaQuery.size;
     final StackRouter appRouter = context.appRouter;
-    Locale currentLocale = context.locale;
 
     return Scaffold(
       resizeToAvoidBottomInset: false,
@@ -63,6 +59,8 @@ class _LoginViewState extends State<LoginView> {
         padding: kScaffoldPadding,
         child: BlocProvider<LoginCubit>(
           create: (BuildContext context) => LoginCubit(
+            currentCountryCode:
+                DeviceHelper.getCurrentLocale()?.countryCode ?? 'SA',
             userRepository: UserRepository(
               apiBaseHelper: GetIt.I<ApiBaseHelper>(),
               userId: '0',
@@ -135,98 +133,106 @@ class _LoginViewState extends State<LoginView> {
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 10),
                 child: BlocBuilder<LoginCubit, LoginState>(
-                  builder: (BuildContext context, LoginState state) =>
-                      Directionality(
-                    textDirection: TextDirection.ltr,
-                    child: Form(
-                      key: formKey,
-                      child: BorderlessTextField(
-                        controller: _phoneNumberController,
-                        keyboardType: TextInputType.phone,
-                        maxLength: 9,
-                        inputFormatters: kPhoneNumberFormatter,
-                        labelWidget: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: <Widget>[
-                            // Red asterisk
-                            const Text(
-                              '* ',
-                              style: TextStyle(
-                                color: kRedColor,
-                                fontSize: 16,
-                              ),
-                            ),
-                            Text(
-                              LocaleKeys.phone_number.tr(),
-                              style: textTheme.bodyLarge?.copyWith(
-                                color: kGrayColor,
-                              ),
-                            ),
-                          ],
-                        ),
-                        prefixWidget: Padding(
-                          padding: const EdgeInsets.fromLTRB(0, 8, 8, 8),
-                          child: IntrinsicHeight(
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: <Widget>[
-                                const Padding(
-                                  padding: EdgeInsets.only(left: 6.0),
-                                  child: Flag.fromString(
-                                    'SA',
-                                    height: 16,
-                                    width: 24,
-                                    fit: BoxFit.fill,
-                                  ),
+                  builder: (BuildContext context, LoginState state) {
+                    final intl_countries.Country? selectedCountrySettings =
+                        state.selectedCountry.intlCountry;
+
+                    return Directionality(
+                      textDirection: TextDirection.ltr,
+                      child: Form(
+                        key: formKey,
+                        child: BorderlessTextField(
+                          controller: _phoneNumberController,
+                          keyboardType: TextInputType.phone,
+                          maxLength: selectedCountrySettings?.maxLength ?? 0,
+                          inputFormatters: kPhoneNumberFormatter,
+                          labelWidget: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: <Widget>[
+                              // Red asterisk
+                              const Text(
+                                '* ',
+                                style: TextStyle(
+                                  color: kRedColor,
+                                  fontSize: 16,
                                 ),
-                                Padding(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 8.0,
-                                  ),
-                                  child: Text(
-                                    '+966',
-                                    style: textTheme.labelLarge?.copyWith(
-                                      color: kBlackColor,
+                              ),
+                              Text(
+                                LocaleKeys.phone_number.tr(),
+                                style: textTheme.bodyLarge?.copyWith(
+                                  color: kGrayColor,
+                                ),
+                              ),
+                            ],
+                          ),
+                          prefixWidget: Padding(
+                            padding: const EdgeInsets.fromLTRB(0, 8, 8, 8),
+                            child: IntrinsicHeight(
+                              child: Row(
+                                spacing: 6,
+                                crossAxisAlignment: CrossAxisAlignment.center,
+                                children: <Widget>[
+                                  // Dial code
+                                  BlocBuilder<LoginCubit, LoginState>(
+                                    buildWhen: (
+                                      LoginState previous,
+                                      LoginState current,
+                                    ) =>
+                                        previous.selectedCountry !=
+                                        current.selectedCountry,
+                                    builder: (
+                                      BuildContext context,
+                                      LoginState state,
+                                    ) =>
+                                        DialPicker(
+                                      selectedCountry: state.selectedCountry,
+                                      onSelectCountry: (Country country) =>
+                                          context
+                                              .read<LoginCubit>()
+                                              .setSelectedCountry(
+                                                country,
+                                              ),
                                     ),
                                   ),
-                                ),
-                                const VerticalDivider(
-                                  width: 3,
-                                  endIndent: 0,
-                                  indent: 8,
-                                  color: kBlackColor,
-                                ),
-                              ],
+
+                                  // Divider
+                                  const VerticalDivider(
+                                    width: 3,
+                                    endIndent: 2,
+                                    indent: 2,
+                                    color: kBlackColor,
+                                  ),
+                                ],
+                              ),
                             ),
                           ),
-                        ),
-                        suffixWidget: state.phoneNumber.isNotEmpty
-                            ? GestureDetector(
-                                onTap: () {
-                                  _phoneNumberController.clear();
-                                  validatePhoneNumber(
-                                    context,
-                                    _phoneNumberController.text,
-                                  );
-                                },
-                                child: const ClearWidget(),
-                              )
-                            : kEmptyIcon,
-                        onChanged: (String value) =>
-                            validatePhoneNumber(context, value),
-                        validator: (String? value) {
-                          if (value == null ||
-                              value.isEmpty ||
-                              value.length < 9) {
-                            return LocaleKeys
+                          suffixWidget: state.phoneNumber.isNotEmpty
+                              ? GestureDetector(
+                                  onTap: () {
+                                    _phoneNumberController.clear();
+
+                                    context
+                                        .read<LoginCubit>()
+                                        .validatePhoneNumber('');
+                                  },
+                                  child: const ClearWidget(),
+                                )
+                              : kEmptyIcon,
+                          onChanged: (String value) => context
+                              .read<LoginCubit>()
+                              .validatePhoneNumber(value),
+                          validator: (String? value) =>
+                              FormValidator.phoneNumber(
+                            value: value,
+                            length: selectedCountrySettings?.maxLength ?? 0,
+                            message: LocaleKeys
                                 .you_must_enter_the_phone_number_correctly
-                                .tr();
-                          }
-                          return null;
-                        },
+                                .tr(),
+                          ),
+                        ),
                       ),
-                    ),
-                  ),
+                    );
+                  },
                 ),
               ),
 
@@ -267,10 +273,14 @@ class _LoginViewState extends State<LoginView> {
                             }
                             await AuthHelper.startAuthProcess(
                               context: context,
-                              phoneNumber: phoneNumber,
+                              phoneNumber: _phoneNumberController.text,
                               isPasswordExist: isUserHasPassword ?? false,
                               isUserOwner: state.userRole.isAdmin,
                               authSettings: authSettings,
+                              onCancel: (_) => context.mounted &&
+                                      !context.read<LoginCubit>().isClosed
+                                  ? context.read<LoginCubit>().endLoginProcess()
+                                  : null,
                               onMoveToOTP: () async {
                                 final String? otpCode = await context
                                     .read<LoginCubit>()
@@ -278,23 +288,33 @@ class _LoginViewState extends State<LoginView> {
                                 if (!context.mounted) {
                                   return;
                                 }
-                                context.read<LoginCubit>().endLoginProcess();
 
                                 if (otpCode != null) {
                                   // If validateUserInfo returns true, navigate to OTP screen.
-
-                                  context.appRouter.push(
-                                    OtpRoute(
-                                      userRole: context
-                                          .read<LoginCubit>()
-                                          .state
-                                          .userRole,
-                                      verificationPurpose:
-                                          VerificationPurpose.login,
-                                      phoneNumber: phoneNumber,
-                                      otp: otpCode,
-                                    ),
-                                  );
+                                  context.appRouter
+                                      .push(
+                                        OtpRoute(
+                                          userRole: context
+                                              .read<LoginCubit>()
+                                              .state
+                                              .userRole,
+                                          verificationPurpose:
+                                              VerificationPurpose.login,
+                                          phoneNumber:
+                                              _phoneNumberController.text,
+                                          otp: otpCode,
+                                        ),
+                                      )
+                                      .whenComplete(
+                                        () => context.mounted &&
+                                                !context
+                                                    .read<LoginCubit>()
+                                                    .isClosed
+                                            ? context
+                                                .read<LoginCubit>()
+                                                .endLoginProcess()
+                                            : null,
+                                      );
                                 }
                               },
                               onSubmitForm: (
@@ -349,8 +369,8 @@ class _LoginViewState extends State<LoginView> {
 
                     // Locale icon
                     Text(
-                      country_picker.Country.parse(
-                        currentLocale.reversedLocale.isArabic ? 'SA' : 'US',
+                      Country.parse(
+                        currentLocale.reversedLocale.isArabic ? 'SA' : 'SA',
                       ).flagEmoji,
                       style: const TextStyle(
                         fontSize: 20,

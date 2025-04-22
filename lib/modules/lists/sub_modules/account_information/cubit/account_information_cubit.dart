@@ -1,3 +1,4 @@
+import 'package:country_picker/country_picker.dart';
 import 'package:dartz/dartz.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:equatable/equatable.dart';
@@ -6,7 +7,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:geocoding/geocoding.dart';
 import 'package:get_it/get_it.dart';
-import 'package:salon_template/data/extensions/file_picker_x.dart';
+import 'package:three_poles_core_app/data/extensions/country_picker_x.dart';
+import 'package:three_poles_core_app/data/extensions/file_picker_x.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:sharik_app_core/data/models/place_geometry.dart';
 import 'package:sharik_app_core/data/models/request_status.dart';
@@ -17,6 +19,9 @@ import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/global.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
+import 'package:three_poles_core_app/data/extensions/string_extension.dart';
+import 'package:three_poles_core_app/helper/device_helper.dart';
+import 'package:intl_phone_field/countries.dart' as intl_countries;
 
 part 'account_information_state.dart';
 
@@ -37,6 +42,16 @@ class AccountInformationCubit extends Cubit<AccountInformationState> {
           AccountInformationState(
             user: user,
             salon: salon,
+            name: user.role.isAdmin ? salon?.name ?? '' : user.name,
+            phoneNumber: user.phoneNumber,
+            email: user.email,
+            placeGeometry: user.role.isAdmin ? salon?.placeGeometry : null,
+            requestStatus: RequestStatus.initial,
+            selectedCountry:
+                CountryParser.tryParsePhoneCode(user.dialCode ?? '') ??
+                    Country.parse(
+                      DeviceHelper.getCurrentLocale()?.countryCode ?? 'SA',
+                    ),
           ),
         );
 
@@ -58,16 +73,23 @@ class AccountInformationCubit extends Cubit<AccountInformationState> {
         ),
       );
 
-  void validatePhoneNumber(String? phoneNumber) {
-    if (phoneNumber == null || phoneNumber.length < 12) {
+  /// If the phone number is valid, the button will be enabled, otherwise it will be disabled.
+  void setPhoneNumber(String? phoneNumber) {
+    final int phoneNumberLength =
+        state.selectedCountry.intlCountry?.maxLength ?? 0;
+
+    final String? input = phoneNumber?.trim(); // Trim input
+    if (input == null || input.length != phoneNumberLength) {
       emit(
         state.copyWith(
+          phoneNumber: input,
           requestStatus: RequestStatus.initial,
         ),
       );
     } else {
       emit(
         state.copyWith(
+          phoneNumber: input,
           requestStatus: RequestStatus.ready,
         ),
       );
@@ -75,25 +97,21 @@ class AccountInformationCubit extends Cubit<AccountInformationState> {
   }
 
   /// Validate email address
-  void validateEmail(String? email) {
-    if (email == null ||
-        !RegExp(r"(?:[a-z0-9!#$%&'*+/=?^_`{|}~-]+(?:\.[a-z0-9!#$%&'"
-                r'*+/=?^_`{|}~-]+)*|"(?:[\x01-\x08\x0b\x0c\x0e-\x1f\x21\x23-\x5b\x5d-'
-                r'\x7f]|\\[\x01-\x09\x0b\x0c\x0e-\x7f])*")@(?:(?:[a-z0-9](?:[a-z0-9-]*'
-                r'[a-z0-9])?\.)+[a-z0-9](?:[a-z0-9-]*[a-z0-9])?|\[(?:(?:(2(5[0-5]|[0-4]'
-                r'[0-9])|1[0-9][0-9]|[1-9]?[0-9]))\.){3}(?:(2(5[0-5]|[0-4][0-9])|1[0-9]'
-                r'[0-9]|[1-9]?[0-9])|[a-z0-9-]*[a-z0-9]:(?:[\x01-\x08\x0b\x0c\x0e-\x1f\'
-                r'x21-\x5a\x53-\x7f]|\\[\x01-\x09\x0b\x0c\x0e-\x7f])+)\])')
-            .hasMatch(email)) {
+  void setEmail(String? email) {
+    final String input = email?.trim() ?? '';
+
+    if (input.isEmail) {
       emit(
         state.copyWith(
-          requestStatus: RequestStatus.initial,
+          requestStatus: RequestStatus.ready,
+          email: input,
         ),
       );
     } else {
       emit(
         state.copyWith(
-          requestStatus: RequestStatus.ready,
+          requestStatus: RequestStatus.initial,
+          email: input,
         ),
       );
     }
@@ -131,7 +149,9 @@ class AccountInformationCubit extends Cubit<AccountInformationState> {
   ///
   /// param: commercialRegister
   void commercialRegisterChanged(
-          commercialRegister, bool isPickedRegisterPhoto) =>
+    PlatformFile? commercialRegister,
+    bool isPickedRegisterPhoto,
+  ) =>
       emit(
         state.copyWith(
           clearCommercialRegister: commercialRegister == null,
@@ -143,17 +163,27 @@ class AccountInformationCubit extends Cubit<AccountInformationState> {
 
   /// Load image
   ///
-  void imageChanged(image) => emit(
+  void imageChanged(PlatformFile? image) => emit(
         state.copyWith(
           image: image,
           requestStatus: RequestStatus.ready,
         ),
       );
 
-  // If there is changes in the form before, then this method will not emit a new state.
-  void onFormChange() => state.requestStatus.isReady
-      ? null
-      : emit(state.copyWith(requestStatus: RequestStatus.ready));
+  void setSelectedCountry(Country? country) =>
+      emit(state.copyWith(selectedCountry: country));
+
+  void setName(String? name) => emit(
+        state.copyWith(
+          name: name?.trim(),
+          requestStatus: RequestStatus.ready,
+        ),
+      );
+
+  // // If there is changes in the form before, then this method will not emit a new state.
+  // void onFormChange() => state.requestStatus.isReady
+  //     ? null
+  //     : emit(state.copyWith(requestStatus: RequestStatus.ready));
 
   Future<Either<String, Salon>> updateSalonInformation({
     String? salonName,

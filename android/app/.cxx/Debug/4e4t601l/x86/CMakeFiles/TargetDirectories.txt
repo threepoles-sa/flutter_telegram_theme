@@ -1,2 +1,0 @@
-D:/Development/Three/ShareekMobile/android/app/.cxx/Debug/4e4t601l/x86/CMakeFiles/edit_cache.dir
-D:/Development/Three/ShareekMobile/android/app/.cxx/Debug/4e4t601l/x86/CMakeFiles/rebuild_cache.dir

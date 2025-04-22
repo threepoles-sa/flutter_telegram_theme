@@ -1,4 +1,4 @@
-import 'package:easy_localization/easy_localization.dart';
+import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:flutter/material.dart';
 import 'package:salon_template/data/extensions/num_x.dart';
 import 'package:sharik_app_core/data/models/reservation.dart';
@@ -11,11 +11,13 @@ class ReservationDetails extends StatelessWidget {
   final Reservation reservation;
   final List<Service> services;
   final List<ServicesPackage> servicesPackages;
+  final String currency;
 
   const ReservationDetails({
     required this.reservation,
     required this.services,
     required this.servicesPackages,
+    required this.currency,
     super.key,
   });
 
@@ -101,17 +103,35 @@ class ReservationDetails extends StatelessWidget {
             style: textTitleStyle,
           ),
           verticalSpace,
-          Text(
-            '${LocaleKeys.total.tr()}: ${reservation.totalPrice.toCurrency} ${LocaleKeys.sar.tr()}',
-            style: textBodyStyle,
+          Row(
+            mainAxisAlignment: MainAxisAlignment.start,
+            children: <Widget>[
+              Text(
+                '${LocaleKeys.total.tr()}:',
+                style: textBodyStyle,
+              ),
+              Text(
+                '${reservation.totalPrice.toCurrency} $currency',
+                style: textBodyStyle,
+              ),
+            ],
           ),
           verticalSpace,
           if (reservation.discount > 0)
             Column(
               children: <Widget>[
-                Text(
-                  '${LocaleKeys.discount.tr()}: ${reservation.discount.toCurrency} ${LocaleKeys.sar.tr()}',
-                  style: textBodyStyle,
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.start,
+                  children: <Widget>[
+                    Text(
+                      '${LocaleKeys.discount.tr()}:',
+                      style: textBodyStyle,
+                    ),
+                    Text(
+                      '${reservation.discount.toCurrency} $currency',
+                      style: textBodyStyle,
+                    ),
+                  ],
                 ),
                 verticalSpace,
               ],

@@ -383,25 +383,7 @@ final class AppTheme {
             ), //text (and icon)
           ),
         ),
-        inputDecorationTheme: kInputDecorationTheme.copyWith(
-          fillColor: kDarkWhiteColor500,
-          hintStyle: kInputDecorationTheme.hintStyle?.copyWith(
-            color: kLightGrayColor,
-          ),
-          labelStyle: kInputDecorationTheme.labelStyle?.copyWith(
-            color: kLightGrayColor,
-          ),
-          enabledBorder: kInputDecorationTheme.enabledBorder?.copyWith(
-            borderSide: const BorderSide(
-              color: kLightGrayColor,
-            ),
-          ),
-          focusedBorder: kInputDecorationTheme.focusedBorder?.copyWith(
-            borderSide: const BorderSide(
-              color: kLightGrayColor,
-            ),
-          ),
-        ),
+        inputDecorationTheme: kInputDecorationTheme,
 
         textTheme: TextTheme(
           /*

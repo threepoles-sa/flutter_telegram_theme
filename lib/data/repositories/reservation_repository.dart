@@ -335,6 +335,7 @@ class ReservationRepository extends AbstractRepository {
     List<Service>? removedServices,
     List<ServicesPackage>? removedServicesPackages,
     Client? newClient,
+    bool clearClient = false,
   }) async {
     try {
       String? newClientId;
@@ -377,7 +378,7 @@ class ReservationRepository extends AbstractRepository {
             'reservation_id': reservation.id,
             'user_id': reservation.specialistId,
             'created_by_id': reservation.createdBy,
-            if (newClientId != null) 'customer_id': newClientId,
+            if (newClientId != null || clearClient) 'customer_id': newClientId,
             'amount': reservation.totalPrice,
             'payment_method': reservation.paymentMethod.name,
             'start_time': reservation.startTime.toServerDateTimeOnlyFormat,

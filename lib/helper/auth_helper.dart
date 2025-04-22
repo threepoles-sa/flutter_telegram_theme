@@ -33,6 +33,7 @@ class AuthHelper {
     /// - [String?] password: The entered password.
     required Future<void> Function(String? password, bool isViaQuickLogin)
         onSubmitForm,
+    dynamic Function(BuildContext context)? onCancel,
     AuthSettings? authSettings,
   }) async {
     final TextTheme textTheme = context.textTheme;
@@ -48,6 +49,9 @@ class AuthHelper {
       await CustomBottomSheet.show(
         context,
         height: 350,
+        isDismissible: false,
+        enableDrag: false,
+        onCancel: onCancel,
         margin: const EdgeInsets.only(top: 16),
         widget: (BuildContext sheetContext) => StatefulBuilder(
           builder: (BuildContext _, setState) => Column(
@@ -168,6 +172,7 @@ class AuthHelper {
         context: context,
         onMoveToOTP: onMoveToOTP,
         onSubmitForm: onSubmitForm,
+        onCancel: onCancel,
       );
     } else {
       await onMoveToOTP.call();
@@ -181,6 +186,7 @@ class AuthHelper {
     /// This function will be called after the user successfully logged in using the quick login feature or the password.
     required Future<void> Function(String? password, bool isViaQuickLogin)
         onSubmitForm,
+    dynamic Function(BuildContext context)? onCancel,
   }) async {
     final TextTheme textTheme = context.textTheme;
     final StackRouter appRouter = context.router;
@@ -193,6 +199,15 @@ class AuthHelper {
 
     bool isPasswordVisible = false;
 
+    void onConfirm() {
+      // Validate form
+      if (formKey.currentState?.validate() ?? false) {
+        // Verify password and switch account
+        // Start loading
+        requestStatus = RequestStatus.loading;
+      }
+    }
+
     if (!context.mounted) {
       return;
     }
@@ -200,6 +215,9 @@ class AuthHelper {
       context,
       title: LocaleKeys.login_by_password.tr(),
       height: 300,
+      isDismissible: false,
+      enableDrag: false,
+      onCancel: onCancel,
       widget: (BuildContext sheetContext) => Center(
         child: StatefulBuilder(
           builder: (
@@ -253,6 +271,24 @@ class AuthHelper {
                         return LocaleKeys.please_enter_account_password.tr();
                       }
                       return null;
+                    },
+                    onEditingComplete: () async {
+                      // Validate form
+                      if (formKey.currentState?.validate() ?? false) {
+                        // Verify password and switch account
+                        // Start loading
+                        setState(() => requestStatus = RequestStatus.loading);
+
+                        await onSubmitForm.call(
+                          passwordController.text,
+                          false,
+                        );
+
+                        // Stop loading
+                        if (context.mounted) {
+                          setState(() => requestStatus = RequestStatus.success);
+                        }
+                      }
                     },
                   ),
                 ),
