@@ -2,8 +2,9 @@ part of '../new_purchase_view.dart';
 
 class Products extends StatefulWidget {
   final VoidCallback onNext;
+  final String currency;
 
-  const Products({required this.onNext, super.key});
+  const Products({required this.currency, required this.onNext, super.key});
 
   @override
   State<Products> createState() => _ProductsState();
@@ -432,21 +433,26 @@ class _ProductsState extends State<Products> {
                               ) =>
                                   ProductCard(
                                 product: product,
-                                onRemove: () => context
-                                    .read<NewPurchaseCubit>()
-                                    .removeProduct(
-                                      product,
-                                    ),
-                                onPress: () => newProductSheet(
-                                  context: context,
-                                  index: state.products.indexOf(
-                                    product,
-                                  ),
-                                  product: product,
-                                  initProductName: product.name,
-                                  productPrice: product.cost,
-                                  productQuantity: product.quantity,
-                                ),
+                                currency: widget.currency,
+                                onRemove: () {
+                                  if (!state.requestStatus.isLoading) {
+                                    context
+                                        .read<NewPurchaseCubit>()
+                                        .removeProduct(product);
+                                  }
+                                },
+                                onPress: () {
+                                  if (!state.requestStatus.isLoading) {
+                                    newProductSheet(
+                                      context: context,
+                                      index: state.products.indexOf(product),
+                                      product: product,
+                                      initProductName: product.name,
+                                      productPrice: product.cost,
+                                      productQuantity: product.quantity,
+                                    );
+                                  }
+                                },
                               ),
                             )
                             .toList(),
@@ -469,9 +475,11 @@ class _ProductsState extends State<Products> {
                         NewPurchaseState state,
                       ) =>
                           GestureDetector(
-                        onTap: () => newProductSheet(
-                          context: context,
-                        ),
+                        onTap: () {
+                          if (!state.requestStatus.isLoading) {
+                            newProductSheet(context: context);
+                          }
+                        },
                         child: DottedBorder(
                           borderType: BorderType.RRect,
                           radius: const Radius.circular(

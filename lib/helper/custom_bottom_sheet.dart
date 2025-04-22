@@ -46,6 +46,7 @@ class CustomBottomSheet {
     RouteSettings? settings,
     Color? backgroundColor,
     bool? isScrollControlled,
+    bool enableDrag = true,
     double? height,
     EdgeInsetsGeometry? margin,
   }) async {
@@ -62,8 +63,8 @@ class CustomBottomSheet {
       elevation: 0,
       useSafeArea: true,
       context: context,
-      enableDrag: true,
-      isScrollControlled: true,
+      enableDrag: enableDrag,
+      isScrollControlled: isScrollControlled ?? true,
       routeSettings: settings,
       builder: (BuildContext context) => Container(
         margin: EdgeInsets.fromLTRB(

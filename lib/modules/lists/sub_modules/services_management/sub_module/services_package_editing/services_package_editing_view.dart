@@ -4,7 +4,7 @@ import 'package:auto_route/auto_route.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:dartz/dartz.dart' hide State;
 import 'package:dashed_line/dashed_line.dart';
-import 'package:easy_localization/easy_localization.dart';
+import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -14,17 +14,10 @@ import 'package:get_it/get_it.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/extensions/abstract_service_x.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
-import 'package:salon_template/data/extensions/file_picker_x.dart';
-import 'package:salon_template/data/extensions/form_validator.dart';
 import 'package:salon_template/data/extensions/list_extension.dart';
 import 'package:salon_template/data/extensions/services_list_x.dart';
 import 'package:salon_template/data/extensions/string_extension.dart';
 import 'package:salon_template/data/models/app_services.dart';
-import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
-import 'package:sharik_app_core/data/models/salon.dart';
-import 'package:sharik_app_core/data/models/service.dart';
-import 'package:sharik_app_core/data/models/services_package.dart';
-import 'package:sharik_app_core/data/models/user.dart';
 import 'package:salon_template/data/repositories/services_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
@@ -33,9 +26,17 @@ import 'package:salon_template/helper/price_input_formatter.dart';
 import 'package:salon_template/modules/lists/sub_modules/services_management/sub_module/services_package_editing/cubit/services_package_editing_cubit.dart';
 import 'package:salon_template/widgets/borderless_test_field/borderless_text_field.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
+import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
+import 'package:sharik_app_core/data/models/salon.dart';
+import 'package:sharik_app_core/data/models/service.dart';
+import 'package:sharik_app_core/data/models/services_package.dart';
+import 'package:sharik_app_core/data/models/user.dart';
 import 'package:sharik_app_core/helper/custom_snack_bar.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
+import 'package:three_poles_core_app/data/extensions/file_picker_x.dart';
+import 'package:three_poles_core_app/data/extensions/num_x.dart';
 import 'package:three_poles_core_app/helper/device_helper.dart';
+import 'package:three_poles_core_app/helper/form_validator.dart';
 
 @RoutePage()
 class ServicesPackageEditingView extends StatefulWidget {
@@ -66,6 +67,7 @@ class _ServicesPackageEditingViewState
   late final AppServices appServices;
   late final User user;
   late final Salon salon;
+  late final String currency;
   bool isNewServicesPackage = false;
 
   PlatformFile? serviceImage;
@@ -98,6 +100,7 @@ class _ServicesPackageEditingViewState
     user = appServices.user!;
     salon = appServices.salon!;
     isNewServicesPackage = widget.servicesPackage == null;
+    currency = appServices.salonSettings?.currency ?? '';
     priceController = TextEditingController(
       text: widget.servicesPackage?.price.toString(),
     );
@@ -160,7 +163,7 @@ class _ServicesPackageEditingViewState
                         style: textTheme.titleMedium,
                       ),
                       subtitle: Text(
-                        '${LocaleKeys.sar.tr()} ${service.price}',
+                        '${service.price.toCurrency} $currency',
                         style: textTheme.titleMedium?.copyWith(
                           color: kDarkWhiteColor400,
                           fontWeight: FontWeight.w400,
@@ -247,13 +250,13 @@ class _ServicesPackageEditingViewState
               price: widget.servicesPackage?.price,
               isActive: widget.servicesPackage?.isActive ?? true,
             ),
-            child: Stack(
+            child: Column(
               children: <Widget>[
-                SingleChildScrollView(
-                  padding: const EdgeInsets.only(bottom: 120),
+                Expanded(
                   child: Form(
                     key: formKey,
-                    child: Column(
+                    child: ListView(
+                      padding: const EdgeInsets.only(bottom: 120),
                       children: <Widget>[
                         // 1- Service image
                         Padding(
@@ -512,7 +515,7 @@ class _ServicesPackageEditingViewState
                                                         textTheme.titleMedium,
                                                   ),
                                                   subtitle: Text(
-                                                    service.price.toString(),
+                                                    '${service.price.toCurrency} $currency',
                                                     style: textTheme.titleMedium
                                                         ?.copyWith(
                                                       color: kDarkWhiteColor400,
@@ -574,7 +577,7 @@ class _ServicesPackageEditingViewState
                                       style: tableBodyTextStyle,
                                     ),
                                     Text(
-                                      '${state.services?.getTotalPrice ?? '0.0'} ${LocaleKeys.sar.tr()}',
+                                      '${(state.services?.getTotalPrice ?? 0).toCurrency} $currency',
                                       style: tableBodyTextStyle,
                                     ),
                                   ],
@@ -588,7 +591,7 @@ class _ServicesPackageEditingViewState
                                       style: tableBodyTextStyle,
                                     ),
                                     Text(
-                                      '${(state.services?.getTotalPrice ?? 0) - (state.price ?? 0)} ${LocaleKeys.sar.tr()}',
+                                      '${((state.services?.getTotalPrice ?? 0) - (state.price ?? 0)).toCurrency} $currency',
                                       style: tableBodyTextStyle,
                                     ),
                                   ],
@@ -616,7 +619,7 @@ class _ServicesPackageEditingViewState
                                       ),
                                     ),
                                     Text(
-                                      ' ${state.price ?? 0} ${LocaleKeys.sar.tr()}',
+                                      '${(state.price ?? 0).toCurrency} $currency',
                                       style: textTheme.titleLarge?.copyWith(
                                         fontWeight: FontWeight.w500,
                                       ),
@@ -678,7 +681,7 @@ class _ServicesPackageEditingViewState
                                   end: 12.0,
                                 ),
                                 child: Text(
-                                  LocaleKeys.sar.tr(),
+                                  currency,
                                   style: textTheme.titleMedium?.copyWith(
                                     fontWeight: FontWeight.w400,
                                   ),
@@ -763,8 +766,12 @@ class _ServicesPackageEditingViewState
                     child: IndicatorButton(
                       alignment: Alignment.bottomCenter,
                       isLoading: state.requestStatus.isLoading,
-                      onLoadingText: LocaleKeys.saving_changes.tr(),
-                      text: LocaleKeys.save_changes.tr(),
+                      text: isNewServicesPackage
+                          ? LocaleKeys.create_new_package.tr()
+                          : LocaleKeys.save_changes.tr(),
+                      onLoadingText: isNewServicesPackage
+                          ? LocaleKeys.creating_package.tr()
+                          : LocaleKeys.saving_changes.tr(),
                       onPressed: () async {
                         if (!isFunctionActionAccessible()) {
                           return;
@@ -799,6 +806,7 @@ class _ServicesPackageEditingViewState
                                       showSuccessfulSnackBar();
                                       isNewServicesPackage = false;
                                       widget.onPackageCreated?.call(r);
+                                      context.appRouter.maybePop();
                                     },
                                   ),
                                 );
@@ -836,6 +844,7 @@ class _ServicesPackageEditingViewState
                                     (ServicesPackage r) {
                                       showSuccessfulSnackBar();
                                       widget.onPackageUpdated?.call(r);
+                                      context.appRouter.maybePop();
                                     },
                                   ),
                                 );

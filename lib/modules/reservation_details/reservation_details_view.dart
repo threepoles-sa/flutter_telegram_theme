@@ -10,20 +10,10 @@ import 'package:responsive_grid_list/responsive_grid_list.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/extensions/date_time_x.dart';
-import 'package:salon_template/data/extensions/form_validator.dart';
 import 'package:salon_template/data/extensions/num_x.dart';
 import 'package:salon_template/data/extensions/services_list_x.dart';
 import 'package:salon_template/data/extensions/services_packages_list_x.dart';
-import 'package:salon_template/data/extensions/string_extension.dart';
-import 'package:sharik_app_core/data/models/abstracts/abstract_service.dart';
 import 'package:salon_template/data/models/app_services.dart';
-import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
-import 'package:sharik_app_core/data/models/client.dart';
-import 'package:sharik_app_core/data/models/filter_data.dart';
-import 'package:sharik_app_core/data/models/reservation.dart';
-import 'package:sharik_app_core/data/models/service.dart';
-import 'package:sharik_app_core/data/models/services_package.dart';
-import 'package:sharik_app_core/data/models/user.dart';
 import 'package:salon_template/data/repositories/reservation_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
@@ -37,8 +27,18 @@ import 'package:salon_template/widgets/indicator_button.dart';
 import 'package:salon_template/widgets/info_card.dart';
 import 'package:salon_template/widgets/outline_radio_button.dart';
 import 'package:salon_template/widgets/simple_table_row.dart';
+import 'package:sharik_app_core/data/models/abstracts/abstract_service.dart';
+import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
+import 'package:sharik_app_core/data/models/client.dart';
+import 'package:sharik_app_core/data/models/filter_data.dart';
+import 'package:sharik_app_core/data/models/reservation.dart';
+import 'package:sharik_app_core/data/models/service.dart';
+import 'package:sharik_app_core/data/models/services_package.dart';
+import 'package:sharik_app_core/data/models/user.dart';
 import 'package:sharik_app_core/helper/custom_snack_bar.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
+import 'package:three_poles_core_app/data/extensions/string_extension.dart';
+import 'package:three_poles_core_app/helper/form_validator.dart';
 
 @RoutePage()
 class ReservationDetailsView extends StatefulWidget {
@@ -47,10 +47,9 @@ class ReservationDetailsView extends StatefulWidget {
   final List<ServicesPackage> servicesPackages;
   final User specialist;
   final User createdBy;
-  final Client? client;
   final Function(Reservation reservation)? onReservationUpdated;
 
-  ReservationDetailsView({
+  const ReservationDetailsView({
     required this.reservation,
     required this.specialist,
     required this.createdBy,
@@ -58,7 +57,7 @@ class ReservationDetailsView extends StatefulWidget {
     required this.servicesPackages,
     this.onReservationUpdated,
     super.key,
-  }) : client = reservation.client;
+  });
 
   @override
   State<ReservationDetailsView> createState() => _ReservationDetailsViewState();
@@ -67,6 +66,7 @@ class ReservationDetailsView extends StatefulWidget {
 class _ReservationDetailsViewState extends State<ReservationDetailsView> {
   final ApiBaseHelper apiBaseHelper = GetIt.I<ApiBaseHelper>();
   final AppServices appServices = GetIt.I<AppServices>();
+  late final String currency = appServices.salonSettings?.currency ?? '';
   late final User currentUser;
 
   @override
@@ -186,6 +186,21 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
     final ReservationDetailsState state = cubit.state;
 
     final Reservation reservation = state.reservation.copyWith();
+
+    // Check if the reservation is already has services or services packages
+    // If no, then the user should route to the edit reservation page to add the services
+    if (reservation.services.isEmpty && reservation.servicesPackage.isEmpty) {
+      context.appRouter.push(
+        NewReservationRoute(
+          initReservation: reservation,
+          onReservationCreated: (Reservation reservation) {
+            cubit.setReservation(reservation);
+            widget.onReservationUpdated?.call(reservation);
+          },
+        ),
+      );
+      return;
+    }
 
     final double totalServicesPrice = reservation.services.getTotalPrice;
     final double totalServicesPackagePrice =
@@ -323,13 +338,13 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
                         SimpleTableRow(
                           title: LocaleKeys.discount.tr(),
                           value:
-                              '${actualPrice - (cash + credit == 0 ? actualPrice : (cash + credit))} ${LocaleKeys.sar.tr()}',
+                              '${(actualPrice - (cash + credit == 0 ? actualPrice : (cash + credit))).toCurrency} $currency',
                         ),
 
                         // Total amount
                         SimpleTableRow(
                           title: LocaleKeys.actual_price.tr(),
-                          value: '$actualPrice ${LocaleKeys.sar.tr()}',
+                          value: '${actualPrice.toCurrency} $currency',
                           isDark: true,
                         ),
                       ],
@@ -382,7 +397,7 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
                                   ),
                                 ),
                                 suffixWidget: Text(
-                                  LocaleKeys.sar.tr(),
+                                  '$currency',
                                   style: textTheme.titleMedium?.copyWith(
                                     color: kDarkWhiteColor500,
                                   ),
@@ -440,7 +455,7 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
                                   ),
                                 ),
                                 suffixWidget: Text(
-                                  LocaleKeys.sar.tr(),
+                                  '$currency',
                                   style: textTheme.titleMedium?.copyWith(
                                     color: kDarkWhiteColor500,
                                   ),
@@ -504,7 +519,7 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
                             decimal: true,
                           ),
                           suffixWidget: Text(
-                            LocaleKeys.sar.tr(),
+                            '$currency',
                             style: textTheme.titleMedium?.copyWith(
                               color: kDarkWhiteColor500,
                             ),
@@ -578,46 +593,47 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
     );
   }
 
+  bool isFunctionActionAccessible() => appServices.isFunctionAccessible(
+        action: FunctionAction.other,
+        showSheet: true,
+        context: context,
+      );
+
+  Widget getServiceCard(TextTheme textTheme, AbstractService service) =>
+      CustomListTile(
+        selectable: false,
+        padding: EdgeInsets.zero,
+        elevation: 0,
+        leadingHeight: 80,
+        imageWidget: CircleAvatar(
+          radius: 24,
+          backgroundColor: kWhiteColor200,
+          backgroundImage: service.imgUrl != null
+              ? CachedNetworkImageProvider(service.imgUrl ?? '')
+              : kServicePlaceholder.image,
+        ),
+        title: Text(
+          service.name,
+          textAlign: TextAlign.start,
+          softWrap: true,
+          overflow: TextOverflow.ellipsis,
+          maxLines: 2,
+          style: textTheme.titleMedium,
+        ),
+        subTitle1: Text(
+          '${service.price.toCurrency} $currency',
+          style: textTheme.titleMedium?.copyWith(
+            color: kDarkWhiteColor400,
+            fontWeight: FontWeight.w400,
+          ),
+        ),
+      );
+
   @override
   Widget build(BuildContext context) {
     final TextTheme textTheme = context.textTheme;
     final String languageCode = context.languageCode;
     final StackRouter appRouter = context.appRouter;
-
-    bool isFunctionActionAccessible() => appServices.isFunctionAccessible(
-          action: FunctionAction.other,
-          showSheet: true,
-          context: context,
-        );
-
-    Widget getServiceCard(AbstractService service) => CustomListTile(
-          selectable: false,
-          padding: const EdgeInsets.all(12),
-          elevation: 0,
-          leadingHeight: 80,
-          imageWidget: CircleAvatar(
-            radius: 24,
-            backgroundColor: kWhiteColor200,
-            backgroundImage: service.imgUrl != null
-                ? CachedNetworkImageProvider(service.imgUrl ?? '')
-                : kServicePlaceholder.image,
-          ),
-          title: Text(
-            service.name,
-            textAlign: TextAlign.start,
-            softWrap: true,
-            overflow: TextOverflow.ellipsis,
-            maxLines: 2,
-            style: textTheme.titleMedium,
-          ),
-          subTitle1: Text(
-            '${service.price.toCurrency} ${LocaleKeys.sar.tr()}',
-            style: textTheme.titleMedium?.copyWith(
-              color: kDarkWhiteColor400,
-              fontWeight: FontWeight.w400,
-            ),
-          ),
-        );
 
     return Container(
       decoration: kLinearGradientDecoration,
@@ -696,6 +712,7 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
                   builder:
                       (BuildContext context, ReservationDetailsState state) {
                     final Reservation reservation = state.reservation;
+                    final Client? client = reservation.client;
                     final bool isCash = reservation.paymentMethod.isCash;
                     final bool isCredit = reservation.paymentMethod.isCredit;
                     final bool isCashCredit =
@@ -833,30 +850,29 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
                         kVerticalSpace,
 
                         // Clint details (if available)
-                        if (widget.client != null)
+                        if (client != null)
                           InfoCard(
                             bodyPadding: EdgeInsets.zero,
                             title: Text(LocaleKeys.clint.tr()),
                             body: Column(
                               children: <Widget>[
                                 // Reservation number
-                                if (widget.client?.name != null)
+                                if (client.name != null)
                                   SimpleTableRow(
                                     title: LocaleKeys.name.tr(),
-                                    value: '${widget.client?.name}',
+                                    value: '${client.name}',
                                   ),
 
                                 // Reservation date and time
-                                if (widget.client?.phoneNumber != null)
+                                if (client.phoneNumber != null)
                                   SimpleTableRow(
                                     title: LocaleKeys.phone_number.tr(),
                                     valueWidget: Text(
-                                      widget.client?.phoneNumber
-                                              ?.formatPhoneNumber ??
+                                      client.phoneNumber?.formatPhoneNumber ??
                                           '',
                                       textDirection: TextDirection.ltr,
                                     ),
-                                    isDark: widget.client?.name != null,
+                                    isDark: client.name != null,
                                   ),
                               ],
                             ),
@@ -871,16 +887,17 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
                             listViewBuilderOptions: kStaticListViewOptionsRGL,
                             minItemWidth: kMinItemWidthRGL,
                             maxItemsPerRow: kMaxItemsPerRowRGL,
-                            verticalGridSpacing: kVerticalGridSpacingRGL + 10,
+                            verticalGridSpacing: kVerticalGridSpacingRGL,
                             verticalGridMargin: kVerticalGridMargin,
-                            horizontalGridMargin: 5,
+                            horizontalGridMargin: kHorizontalGridSpacingRGL,
                             children: <Widget>[
                               ...reservation.servicesPackage.map(
                                 (ServicesPackage service) =>
-                                    getServiceCard(service),
+                                    getServiceCard(textTheme, service),
                               ),
                               ...reservation.services.map(
-                                (Service service) => getServiceCard(service),
+                                (Service service) =>
+                                    getServiceCard(textTheme, service),
                               ),
                             ],
                           ),
@@ -915,34 +932,34 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
                                       SimpleTableRow(
                                         title: LocaleKeys.credit.tr(),
                                         value:
-                                            '${reservation.totalPriceCredit.toCurrency} ${LocaleKeys.sar.tr()}',
+                                            '${reservation.totalPriceCredit.toCurrency} $currency',
                                         isDark: true,
                                       ),
                                     if (isCash || isCashCredit)
                                       SimpleTableRow(
                                         title: LocaleKeys.cash.tr(),
                                         value:
-                                            '${reservation.totalPriceCash.toCurrency} ${LocaleKeys.sar.tr()}',
+                                            '${reservation.totalPriceCash.toCurrency} $currency',
                                         isDark: !(isCredit || isCashCredit),
                                       ),
                                     if (reservation.discount > 0) ...<Widget>[
                                       SimpleTableRow(
                                         title: LocaleKeys.actual_price.tr(),
                                         value:
-                                            '${reservation.paidPrice.toCurrency} ${LocaleKeys.sar.tr()}',
+                                            '${reservation.paidPrice.toCurrency} $currency',
                                         isDark: isCashCredit,
                                       ),
                                       SimpleTableRow(
                                         title: LocaleKeys.discount.tr(),
                                         value:
-                                            '${reservation.discount.toCurrency} ${LocaleKeys.sar.tr()}',
+                                            '${reservation.discount.toCurrency} $currency',
                                         isDark: !isCashCredit,
                                       ),
                                     ],
                                     SimpleTableRow(
                                       title: LocaleKeys.total_amount.tr(),
                                       value:
-                                          '${reservation.totalPrice.toCurrency} ${LocaleKeys.sar.tr()}',
+                                          '${reservation.totalPrice.toCurrency} $currency',
                                       isDark: isCashCredit,
                                     ),
                                   ],

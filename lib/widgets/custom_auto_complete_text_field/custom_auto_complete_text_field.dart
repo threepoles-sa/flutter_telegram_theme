@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
+import 'package:salon_template/global.dart';
 
 class CustomAutoCompleteTextField<T> extends StatelessWidget {
   final TextEditingController? controller;
@@ -100,112 +101,119 @@ class CustomAutoCompleteTextField<T> extends StatelessWidget {
   Widget build(BuildContext context) {
     final bool isSuffixHided = !isFocused && autoHideSuffix;
 
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.center,
-      children: <Widget>[
-        GestureDetector(
-          onTap: onTap,
-          behavior: HitTestBehavior.opaque,
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 8.0),
-            decoration: BoxDecoration(
-              color: kInputBackgroundColor,
-              borderRadius: kDefaultRadius,
-              border: Border.all(
-                color: kWhiteColor200,
+    return FormField<String>(
+      validator: validator,
+      builder: (FormFieldState<String> fieldState) => Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: <Widget>[
+          GestureDetector(
+            onTap: onTap,
+            behavior: HitTestBehavior.opaque,
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 8.0),
+              decoration: BoxDecoration(
+                color: kInputBackgroundColor,
+                borderRadius: kDefaultRadius,
+                border: Border.all(
+                  color: kWhiteColor200,
+                ),
               ),
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: <Widget>[
-                // Prefix
-                if (prefixWidget != null) prefixWidget!,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  // Prefix
+                  if (prefixWidget != null) prefixWidget!,
 
-                Flexible(
-                  child: Focus(
-                    onFocusChange: (bool hasFocus) {
-                      onFocus?.call();
-                    },
-                    child: AutoCompleteTextField<T>(
-                      key: autoCompleteFieldKey,
-                      controller: controller,
-                      suggestions: suggestions,
-                      clearOnSubmit: false,
-                      textChanged: textChanged,
-                      focusNode: focusNode,
-                      textInputAction: TextInputAction.next,
-                      keyboardType: TextInputType.phone,
-                      inputFormatters: kPhoneNumberFormatter,
-                      itemSorter: itemSorter,
-                      itemSubmitted: itemSubmitted,
-                      itemFilter: itemFilter,
-                      itemBuilder: itemBuilder,
-                      autofocus: autofocus,
-                      cursorColor: kSecondaryColor,
-                      style: style,
-                      decoration: InputDecoration(
-                        label: labelWidget != null
-                            ? DefaultTextStyle(
-                                style: context.textTheme.labelLarge?.copyWith(
-                                      color: kDarkWhiteColor400,
-                                      fontSize: 16,
-                                      fontWeight: FontWeight.w400,
-                                    ) ??
-                                    const TextStyle(
-                                      fontSize: 16,
-                                      color: kDarkWhiteColor400,
-                                      fontWeight: FontWeight.w400,
-                                    ),
-                                child: labelWidget!,
-                              )
-                            : null,
-                        border: InputBorder.none,
-                        focusedBorder: InputBorder.none,
-                        enabledBorder: InputBorder.none,
-                        focusedErrorBorder: InputBorder.none,
-                        errorBorder: InputBorder.none,
-                        disabledBorder: InputBorder.none,
+                  Flexible(
+                    child: Focus(
+                      onFocusChange: (bool hasFocus) {
+                        onFocus?.call();
+                      },
+                      child: AutoCompleteTextField<T>(
+                        key: autoCompleteFieldKey,
+                        controller: controller,
+                        suggestions: suggestions,
+                        clearOnSubmit: false,
+                        textChanged: (String value) {
+                          logger.d('Text changed: $value');
+                          textChanged(value);
+                          fieldState.didChange(value);
+                        },
+                        focusNode: focusNode,
+                        textInputAction: TextInputAction.next,
+                        keyboardType: TextInputType.phone,
+                        inputFormatters: kPhoneNumberFormatter,
+                        itemSorter: itemSorter,
+                        itemSubmitted: itemSubmitted,
+                        itemFilter: itemFilter,
+                        itemBuilder: itemBuilder,
+                        autofocus: autofocus,
+                        cursorColor: kSecondaryColor,
+                        style: style,
+                        decoration: InputDecoration(
+                          label: labelWidget != null
+                              ? DefaultTextStyle(
+                                  style: context.textTheme.labelLarge?.copyWith(
+                                        color: kDarkWhiteColor400,
+                                        fontSize: 16,
+                                        fontWeight: FontWeight.w400,
+                                      ) ??
+                                      const TextStyle(
+                                        fontSize: 16,
+                                        color: kDarkWhiteColor400,
+                                        fontWeight: FontWeight.w400,
+                                      ),
+                                  child: labelWidget!,
+                                )
+                              : null,
+                          border: InputBorder.none,
+                          focusedBorder: InputBorder.none,
+                          enabledBorder: InputBorder.none,
+                          focusedErrorBorder: InputBorder.none,
+                          errorBorder: InputBorder.none,
+                          disabledBorder: InputBorder.none,
+                        ),
                       ),
                     ),
                   ),
-                ),
 
-                // Suffix
-                if (suffixWidget != null)
-                  isSuffixHided ? kEmptyWidget : suffixWidget!,
-              ],
+                  // Suffix
+                  if (suffixWidget != null)
+                    isSuffixHided ? kEmptyWidget : suffixWidget!,
+                ],
+              ),
             ),
           ),
-        ),
 
-        // Error text
-        // if (!state.errorMessage.isBlank)
-        AnimatedSwitcher(
-          duration: kThemeAnimationDuration,
-          child: isValid
-              ? kEmptyWidget
-              : Padding(
-                  padding: const EdgeInsetsDirectional.only(top: 4.0, start: 4),
-                  child: Directionality(
-                    textDirection: errorTextDirection ?? context.direction,
-                    child: Row(
-                      children: <Widget>[
-                        Text(
-                          errorText ?? '',
-                          maxLines: 3,
-                          softWrap: true,
-                          overflow: TextOverflow.ellipsis,
-                          style: context.textTheme.bodySmall?.copyWith(
-                            color: kRedColor,
+          // Error text
+          AnimatedSwitcher(
+            duration: kThemeAnimationDuration,
+            child: fieldState.hasError
+                ? Padding(
+                    padding:
+                        const EdgeInsetsDirectional.only(top: 4.0, start: 4),
+                    child: Directionality(
+                      textDirection: errorTextDirection ?? context.direction,
+                      child: Row(
+                        children: <Widget>[
+                          Text(
+                            fieldState.errorText ?? '',
+                            maxLines: 3,
+                            softWrap: true,
+                            overflow: TextOverflow.ellipsis,
+                            style: context.textTheme.bodySmall?.copyWith(
+                              color: kRedColor,
+                            ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
-                  ),
-                ),
-        ),
-      ],
+                  )
+                : kEmptyWidget,
+          ),
+        ],
+      ),
     );
   }
 }

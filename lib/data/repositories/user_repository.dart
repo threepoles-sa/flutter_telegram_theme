@@ -457,7 +457,7 @@ class UserRepository extends AbstractRepository {
     String? email,
     String? password,
     bool? isActive,
-    int? aveTime,
+    String? aveTime,
     String? nationality,
     MultipartFile? userImage,
   }) async {

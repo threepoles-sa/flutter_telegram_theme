@@ -5,16 +5,19 @@ import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:sharik_app_core/data/models/product.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/widgets/CustomListTile.dart';
+import 'package:three_poles_core_app/data/extensions/num_x.dart';
 
 /// The [ProductCard] widget represents a product card of purchased products.
 class ProductCard extends StatelessWidget {
   final Product product;
+  final String currency;
   final Function()? onPress;
   final Function()? onRemove;
   final EdgeInsetsGeometry margin;
 
   const ProductCard({
     required this.product,
+    required this.currency,
     super.key,
     this.onPress,
     this.onRemove,
@@ -23,9 +26,7 @@ class ProductCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final String languagesCode = context.languageCode;
-
-    final TextTheme appTextTheme = Theme.of(context).textTheme;
+    final TextTheme appTextTheme = context.textTheme;
 
     return CustomListTile(
       selectable: false,
@@ -41,8 +42,7 @@ class ProductCard extends StatelessWidget {
             style: appTextTheme.titleMedium,
           ),
           Text(
-            '${LocaleKeys.price.tr()}: ${product.cost} ${LocaleKeys.sar.tr()} - ${LocaleKeys.quantity.tr()}: ${product.quantity}',
-            textDirection: TextDirection.ltr,
+            '${LocaleKeys.price.tr()}: ${product.cost.toCurrency} $currency - ${LocaleKeys.quantity.tr()}: ${product.quantity}',
             style: appTextTheme.titleSmall?.copyWith(color: kGrayColor),
           ),
         ],
@@ -61,7 +61,7 @@ class ProductCard extends StatelessWidget {
                   ),
           ),
           Text(
-            '${product.totalCost} ${LocaleKeys.sar.tr()}',
+            '${product.totalCost.toCurrency} $currency',
             style:
                 appTextTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
           ),

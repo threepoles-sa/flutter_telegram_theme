@@ -1,7 +1,7 @@
 import 'package:auto_route/auto_route.dart';
+import 'package:country_picker/country_picker.dart';
 import 'package:dartz/dartz.dart' hide State;
 import 'package:easy_localization/easy_localization.dart' hide TextDirection;
-import 'package:flag/flag_widget.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
@@ -10,24 +10,16 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:get_it/get_it.dart';
+import 'package:intl_phone_field/countries.dart' as intl_countries;
 import 'package:overflow_view/overflow_view.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/extensions/date_time_x.dart';
-import 'package:salon_template/data/extensions/form_validator.dart';
 import 'package:salon_template/data/extensions/list_extension.dart';
 import 'package:salon_template/data/extensions/services_list_x.dart';
 import 'package:salon_template/data/extensions/services_packages_list_x.dart';
 import 'package:salon_template/data/extensions/string_extension.dart';
 import 'package:salon_template/data/models/app_services.dart';
-import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
-import 'package:sharik_app_core/data/models/client.dart';
-import 'package:sharik_app_core/data/models/dummy_data.dart';
-import 'package:sharik_app_core/data/models/filter_data.dart';
-import 'package:sharik_app_core/data/models/reservation.dart';
-import 'package:sharik_app_core/data/models/service.dart';
-import 'package:sharik_app_core/data/models/services_package.dart';
-import 'package:sharik_app_core/data/models/user.dart';
 import 'package:salon_template/data/repositories/reservation_repository.dart';
 import 'package:salon_template/data/repositories/services_repository.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
@@ -46,8 +38,20 @@ import 'package:salon_template/widgets/outline_radio_button.dart';
 import 'package:salon_template/widgets/simple_table_row.dart';
 import 'package:salon_template/widgets/small_specialist_card.dart';
 import 'package:salon_template/widgets/toggle_option.dart';
+import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
+import 'package:sharik_app_core/data/models/client.dart';
+import 'package:sharik_app_core/data/models/dummy_data.dart';
+import 'package:sharik_app_core/data/models/filter_data.dart';
+import 'package:sharik_app_core/data/models/reservation.dart';
+import 'package:sharik_app_core/data/models/service.dart';
+import 'package:sharik_app_core/data/models/services_package.dart';
+import 'package:sharik_app_core/data/models/user.dart';
 import 'package:sharik_app_core/helper/custom_snack_bar.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
+import 'package:three_poles_core_app/data/extensions/country_picker_x.dart';
+import 'package:three_poles_core_app/data/extensions/num_x.dart';
+import 'package:three_poles_core_app/helper/form_validator.dart';
+import 'package:three_poles_core_app/widgets/dial_picker.dart';
 
 @RoutePage()
 class NewReservationView extends StatefulWidget {
@@ -74,15 +78,11 @@ class _NewReservationViewState extends State<NewReservationView> {
     text: (widget.initReservation?.startTime ?? DateTime.now()).formatDate(),
   );
 
-  late final TextEditingController clientNameController = TextEditingController(
-    text: widget.initReservation?.client?.name,
-  );
+  late final TextEditingController clientNameController =
+      TextEditingController(text: widget.initReservation?.client?.name);
 
   late final TextEditingController clientPhoneController =
-      TextEditingController(
-    // Without the country code '966'
-    text: widget.initReservation?.client?.phoneNumber?.substring(4),
-  );
+      TextEditingController(text: widget.initReservation?.client?.phoneNumber);
 
   final FocusNode clientPhoneFocusNode = FocusNode();
 
@@ -92,7 +92,10 @@ class _NewReservationViewState extends State<NewReservationView> {
 
   late final User user = appServices.user ?? kNullUser;
 
+  late final String currency = appServices.salonSettings?.currency ?? '';
   late final bool isDemoMode = appServices.salon?.status.isDemo ?? false;
+
+  final GlobalKey<FormState> clientFormKey = GlobalKey<FormState>();
 
   @override
   void dispose() {
@@ -149,8 +152,13 @@ class _NewReservationViewState extends State<NewReservationView> {
     final bool isClientPhoneMissing =
         state.isClintDataEnabled && clientPhoneController.text.isEmpty;
 
-    if (isServiceSelectionInvalid ||
-        isSpecialistNotSelected ||
+    if (isServiceSelectionInvalid) {
+      return context.showWarningSnackBar(
+        message: LocaleKeys.you_should_select_service_or_package.tr(),
+      );
+    }
+
+    if (isSpecialistNotSelected ||
         isServiceRequiredButNotSelected ||
         isClientPhoneMissing) {
       return context.showWarningSnackBar(
@@ -326,13 +334,13 @@ class _NewReservationViewState extends State<NewReservationView> {
                       SimpleTableRow(
                         title: LocaleKeys.discount.tr(),
                         value:
-                            '${actualPrice - (cash + credit == 0 ? actualPrice : (cash + credit))} ${LocaleKeys.sar.tr()}',
+                            '${(actualPrice - (cash + credit == 0 ? actualPrice : (cash + credit))).toCurrency} $currency',
                       ),
 
                       // Total amount
                       SimpleTableRow(
                         title: LocaleKeys.actual_price.tr(),
-                        value: '$actualPrice ${LocaleKeys.sar.tr()}',
+                        value: '${actualPrice.toCurrency} $currency',
                         isDark: true,
                       ),
                     ],
@@ -365,7 +373,7 @@ class _NewReservationViewState extends State<NewReservationView> {
                                 ),
                               ),
                               suffixWidget: Text(
-                                LocaleKeys.sar.tr(),
+                                currency,
                                 style: textTheme.titleMedium?.copyWith(
                                   color: kDarkWhiteColor500,
                                 ),
@@ -430,7 +438,7 @@ class _NewReservationViewState extends State<NewReservationView> {
                                 ),
                               ),
                               suffixWidget: Text(
-                                LocaleKeys.sar.tr(),
+                                currency,
                                 style: textTheme.titleMedium?.copyWith(
                                   color: kDarkWhiteColor500,
                                 ),
@@ -504,7 +512,7 @@ class _NewReservationViewState extends State<NewReservationView> {
                           decimal: true,
                         ),
                         suffixWidget: Text(
-                          LocaleKeys.sar.tr(),
+                          currency,
                           style: textTheme.titleMedium?.copyWith(
                             color: kDarkWhiteColor500,
                           ),
@@ -1224,6 +1232,8 @@ class _NewReservationViewState extends State<NewReservationView> {
                                                           for (Service service
                                                               in foundedServices)
                                                             ServiceListTile(
+                                                              currency:
+                                                                  currency,
                                                               service: service,
                                                               isSelected:
                                                                   selectedService
@@ -1247,6 +1257,8 @@ class _NewReservationViewState extends State<NewReservationView> {
                                                           for (ServicesPackage servicePackage
                                                               in foundedServicesPackages)
                                                             ServiceListTile(
+                                                              currency:
+                                                                  currency,
                                                               service:
                                                                   servicePackage,
                                                               isSelected:
@@ -1441,242 +1453,318 @@ class _NewReservationViewState extends State<NewReservationView> {
                             ),
 
                             // Client
-                            Padding(
-                              padding: widgetPadding,
-                              child: BlocBuilder<NewReservationCubit,
-                                  NewReservationState>(
-                                buildWhen: (
-                                  NewReservationState previous,
-                                  NewReservationState current,
-                                ) =>
-                                    previous.client != current.client ||
-                                    previous.isClintDataEnabled !=
-                                        current.isClintDataEnabled,
-                                builder: (
-                                  BuildContext context,
-                                  NewReservationState state,
-                                ) =>
-                                    Column(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: <Widget>[
-                                    GestureDetector(
-                                      behavior: HitTestBehavior.opaque,
-                                      onTap: () => context
-                                          .read<NewReservationCubit>()
-                                          .updateClintAvailability(),
-                                      child: Row(
-                                        // CheckBox
-                                        children: <Widget>[
-                                          Checkbox(
-                                            value: state.isClintDataEnabled,
-                                            onChanged: (bool? value) => context
-                                                .read<NewReservationCubit>()
-                                                .updateClintAvailability(),
-                                          ),
+                            Form(
+                              key: clientFormKey,
+                              child: Padding(
+                                padding: widgetPadding,
+                                child: BlocBuilder<NewReservationCubit,
+                                    NewReservationState>(
+                                  buildWhen: (
+                                    NewReservationState previous,
+                                    NewReservationState current,
+                                  ) =>
+                                      previous.requestStatus !=
+                                          current.requestStatus ||
+                                      previous.selectedCountry !=
+                                          current.selectedCountry ||
+                                      previous.client != current.client ||
+                                      previous.isClintDataEnabled !=
+                                          current.isClintDataEnabled,
+                                  builder: (
+                                    BuildContext context,
+                                    NewReservationState state,
+                                  ) {
+                                    final intl_countries.Country?
+                                        selectedCountrySettings =
+                                        state.selectedCountry.intlCountry;
+                                    final bool isLoading =
+                                        state.requestStatus.isLoading;
 
-                                          // Title
-                                          Text(
-                                            LocaleKeys.customer_information
-                                                .tr(),
-                                            style: textTheme.titleMedium,
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                    if (state.isClintDataEnabled) ...<Widget>[
-                                      // Client name
-                                      Padding(
-                                        padding:
-                                            const EdgeInsets.only(top: 12.0),
-                                        child: BorderlessTextField(
-                                          controller: clientNameController,
-                                          textInputAction: TextInputAction.next,
-                                          onEditingComplete: () =>
-                                              clientPhoneFocusNode
-                                                  .requestFocus(),
-                                          onChanged: (String value) => context
-                                              .read<NewReservationCubit>()
-                                              .updateClient(
-                                                state.client?.copyWith(
-                                                      name: value,
-                                                    ) ??
-                                                    Client(
-                                                      name: value,
-                                                      phoneNumber:
-                                                          clientPhoneController
-                                                              .text,
-                                                    ),
-                                              ),
-                                          labelWidget: RichText(
-                                            text: TextSpan(
-                                              text: LocaleKeys.client_name.tr(),
-                                              style: textTheme.titleMedium
-                                                  ?.copyWith(
-                                                color: kDarkWhiteColor400,
-                                              ),
-                                            ),
-                                          ),
-                                          suffixWidget: state.client?.name
-                                                      ?.isNotEmpty ??
-                                                  false
-                                              ? GestureDetector(
-                                                  onTap: () {
-                                                    clientNameController
-                                                        .clear();
-                                                    context
+                                    return Column(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: <Widget>[
+                                        GestureDetector(
+                                          behavior: HitTestBehavior.opaque,
+                                          onTap: () => isLoading
+                                              ? null
+                                              : context
+                                                  .read<NewReservationCubit>()
+                                                  .updateClintAvailability(),
+                                          child: Row(
+                                            // CheckBox
+                                            children: <Widget>[
+                                              Checkbox(
+                                                value: state.isClintDataEnabled,
+                                                onChanged: (bool? value) => isLoading
+                                                    ? null
+                                                    : context
                                                         .read<
                                                             NewReservationCubit>()
-                                                        .updateClient(
-                                                          state.client
-                                                                  ?.copyWith(
-                                                                name: '',
-                                                              ) ??
-                                                              Client(
-                                                                name: '',
-                                                                phoneNumber:
-                                                                    clientPhoneController
-                                                                        .text,
-                                                              ),
-                                                        );
-                                                  },
-                                                  child: const ClearWidget(),
-                                                )
-                                              : kEmptyIcon,
-                                        ),
-                                      ),
-
-                                      // Phone number
-                                      Padding(
-                                        padding:
-                                            const EdgeInsets.only(top: 16.0),
-                                        child: Directionality(
-                                          textDirection: TextDirection.ltr,
-                                          child: BorderlessTextField(
-                                            controller: clientPhoneController,
-                                            focusNode: clientPhoneFocusNode,
-                                            textInputAction:
-                                                TextInputAction.done,
-                                            keyboardType: TextInputType.phone,
-                                            maxLength: 9,
-                                            inputFormatters:
-                                                kPhoneNumberFormatter,
-                                            onChanged: (String value) => context
-                                                .read<NewReservationCubit>()
-                                                .updateClient(
-                                                  state.client?.copyWith(
-                                                        phoneNumber:
-                                                            '+966$value',
-                                                      ) ??
-                                                      Client(
-                                                        name:
-                                                            clientNameController
-                                                                .text,
-                                                        phoneNumber:
-                                                            '+966$value',
-                                                      ),
-                                                ),
-                                            labelWidget: RichText(
-                                              text: TextSpan(
-                                                text: LocaleKeys.phone_number
-                                                    .tr(),
-                                                style: textTheme.titleMedium
-                                                    ?.copyWith(
-                                                  color: kDarkWhiteColor400,
-                                                ),
-                                                children: <InlineSpan>[
-                                                  TextSpan(
-                                                    text: ' *',
-                                                    style: textTheme.bodyLarge
-                                                        ?.copyWith(
-                                                      color: kRedColor,
-                                                    ),
-                                                  ),
-                                                ],
+                                                        .updateClintAvailability(),
                                               ),
+
+                                              // Title
+                                              Text(
+                                                LocaleKeys.customer_information
+                                                    .tr(),
+                                                style: textTheme.titleMedium,
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                        if (state
+                                            .isClintDataEnabled) ...<Widget>[
+                                          // Client name
+                                          Padding(
+                                            padding: const EdgeInsets.only(
+                                              top: 12.0,
                                             ),
-                                            suffixWidget: state
-                                                        .client
-                                                        ?.phoneNumber
-                                                        ?.isNotEmpty ??
-                                                    false
-                                                ? GestureDetector(
-                                                    onTap: () {
-                                                      clientPhoneController
-                                                          .clear();
-                                                      context
+                                            child: BorderlessTextField(
+                                              controller: clientNameController,
+                                              enabled: !isLoading,
+                                              textInputAction:
+                                                  TextInputAction.next,
+                                              onEditingComplete: () =>
+                                                  clientPhoneFocusNode
+                                                      .requestFocus(),
+                                              onChanged: (String value) =>
+                                                  isLoading
+                                                      ? null
+                                                      : context
                                                           .read<
                                                               NewReservationCubit>()
                                                           .updateClient(
                                                             state.client
                                                                     ?.copyWith(
-                                                                  phoneNumber:
-                                                                      '',
+                                                                  name: value,
                                                                 ) ??
                                                                 Client(
-                                                                  name:
-                                                                      clientNameController
-                                                                          .text,
+                                                                  name: value,
                                                                   phoneNumber:
-                                                                      '',
+                                                                      clientPhoneController
+                                                                          .text,
                                                                 ),
-                                                          );
-                                                    },
-                                                    child: const ClearWidget(),
-                                                  )
-                                                : kEmptyIcon,
-                                            prefixWidget: Padding(
-                                              padding:
-                                                  const EdgeInsets.fromLTRB(
-                                                0,
-                                                8,
-                                                8,
-                                                8,
+                                                          ),
+                                              labelWidget: RichText(
+                                                text: TextSpan(
+                                                  text: LocaleKeys.client_name
+                                                      .tr(),
+                                                  style: textTheme.titleMedium
+                                                      ?.copyWith(
+                                                    color: kDarkWhiteColor400,
+                                                  ),
+                                                ),
                                               ),
-                                              child: IntrinsicHeight(
-                                                child: Row(
-                                                  mainAxisSize:
-                                                      MainAxisSize.min,
-                                                  children: <Widget>[
-                                                    const Padding(
-                                                      padding: EdgeInsets.only(
-                                                        left: 6.0,
-                                                      ),
-                                                      child: Flag.fromString(
-                                                        'SA',
-                                                        height: 16,
-                                                        width: 24,
-                                                        fit: BoxFit.fill,
-                                                      ),
+                                              suffixWidget: state.client?.name
+                                                          ?.isNotEmpty ??
+                                                      false
+                                                  ? GestureDetector(
+                                                      onTap: () {
+                                                        if (!state.requestStatus
+                                                            .isLoading) {
+                                                          clientNameController
+                                                              .clear();
+                                                          context
+                                                              .read<
+                                                                  NewReservationCubit>()
+                                                              .updateClient(
+                                                                state.client
+                                                                        ?.copyWith(
+                                                                      name: '',
+                                                                    ) ??
+                                                                    Client(
+                                                                      name: '',
+                                                                      phoneNumber:
+                                                                          clientPhoneController
+                                                                              .text,
+                                                                    ),
+                                                              );
+                                                        }
+                                                      },
+                                                      child:
+                                                          const ClearWidget(),
+                                                    )
+                                                  : kEmptyIcon,
+                                            ),
+                                          ),
+
+                                          // Phone number
+                                          Padding(
+                                            padding: const EdgeInsets.only(
+                                              top: 16.0,
+                                            ),
+                                            child: Directionality(
+                                              textDirection: TextDirection.ltr,
+                                              child: BorderlessTextField(
+                                                controller:
+                                                    clientPhoneController,
+                                                focusNode: clientPhoneFocusNode,
+                                                textInputAction:
+                                                    TextInputAction.done,
+                                                enabled: !isLoading,
+                                                keyboardType:
+                                                    TextInputType.phone,
+                                                maxLength:
+                                                    selectedCountrySettings
+                                                        ?.maxLength,
+                                                inputFormatters:
+                                                    kPhoneNumberFormatter,
+                                                validator: (String? value) =>
+                                                    FormValidator.phoneNumber(
+                                                  value: value,
+                                                  length:
+                                                      selectedCountrySettings
+                                                              ?.maxLength ??
+                                                          0,
+                                                  message: LocaleKeys
+                                                      .you_must_enter_the_phone_number_correctly
+                                                      .tr(),
+                                                ),
+                                                onChanged: (String value) =>
+                                                    isLoading
+                                                        ? null
+                                                        : context
+                                                            .read<
+                                                                NewReservationCubit>()
+                                                            .updateClient(
+                                                              state.client
+                                                                      ?.copyWith(
+                                                                    phoneNumber:
+                                                                        value,
+                                                                  ) ??
+                                                                  Client(
+                                                                    name: clientNameController
+                                                                        .text,
+                                                                    dialCode: state
+                                                                        .selectedCountry
+                                                                        .phoneCode,
+                                                                    phoneNumber:
+                                                                        value,
+                                                                  ),
+                                                            ),
+                                                labelWidget: RichText(
+                                                  text: TextSpan(
+                                                    text: LocaleKeys
+                                                        .phone_number
+                                                        .tr(),
+                                                    style: textTheme.titleMedium
+                                                        ?.copyWith(
+                                                      color: kDarkWhiteColor400,
                                                     ),
-                                                    Padding(
-                                                      padding: const EdgeInsets
-                                                          .symmetric(
-                                                        horizontal: 8.0,
-                                                      ),
-                                                      child: Text(
-                                                        '+966',
+                                                    children: <InlineSpan>[
+                                                      TextSpan(
+                                                        text: ' *',
                                                         style: textTheme
-                                                            .labelLarge
+                                                            .bodyLarge
                                                             ?.copyWith(
-                                                          color: kBlackColor,
+                                                          color: kRedColor,
                                                         ),
                                                       ),
+                                                    ],
+                                                  ),
+                                                ),
+                                                suffixWidget: state
+                                                            .client
+                                                            ?.phoneNumber
+                                                            ?.isNotEmpty ??
+                                                        false
+                                                    ? GestureDetector(
+                                                        onTap: () {
+                                                          if (!state
+                                                              .requestStatus
+                                                              .isLoading) {
+                                                            clientPhoneController
+                                                                .clear();
+                                                            context
+                                                                .read<
+                                                                    NewReservationCubit>()
+                                                                .updateClient(
+                                                                  state.client
+                                                                          ?.copyWith(
+                                                                        phoneNumber:
+                                                                            '',
+                                                                      ) ??
+                                                                      Client(
+                                                                        name: clientNameController
+                                                                            .text,
+                                                                        phoneNumber:
+                                                                            '',
+                                                                      ),
+                                                                );
+                                                          }
+                                                        },
+                                                        child:
+                                                            const ClearWidget(),
+                                                      )
+                                                    : kEmptyIcon,
+                                                prefixWidget: Padding(
+                                                  padding:
+                                                      const EdgeInsets.fromLTRB(
+                                                    0,
+                                                    8,
+                                                    8,
+                                                    8,
+                                                  ),
+                                                  child: IntrinsicHeight(
+                                                    child: Row(
+                                                      spacing: 6,
+                                                      crossAxisAlignment:
+                                                          CrossAxisAlignment
+                                                              .center,
+                                                      children: <Widget>[
+                                                        // Dial code
+                                                        BlocBuilder<
+                                                            NewReservationCubit,
+                                                            NewReservationState>(
+                                                          buildWhen: (
+                                                            NewReservationState
+                                                                previous,
+                                                            NewReservationState
+                                                                current,
+                                                          ) =>
+                                                              previous
+                                                                  .selectedCountry !=
+                                                              current
+                                                                  .selectedCountry,
+                                                          builder: (
+                                                            BuildContext
+                                                                context,
+                                                            NewReservationState
+                                                                state,
+                                                          ) =>
+                                                              DialPicker(
+                                                            selectedCountry: state
+                                                                .selectedCountry,
+                                                            onSelectCountry: (
+                                                              Country country,
+                                                            ) =>
+                                                                context
+                                                                    .read<
+                                                                        NewReservationCubit>()
+                                                                    .setClientDialCode(
+                                                                      country,
+                                                                    ),
+                                                          ),
+                                                        ),
+
+                                                        // Divider
+                                                        const VerticalDivider(
+                                                          width: 3,
+                                                          endIndent: 2,
+                                                          indent: 2,
+                                                          color: kBlackColor,
+                                                        ),
+                                                      ],
                                                     ),
-                                                    const VerticalDivider(
-                                                      width: 3,
-                                                      endIndent: 0,
-                                                      indent: 8,
-                                                      color: kBlackColor,
-                                                    ),
-                                                  ],
+                                                  ),
                                                 ),
                                               ),
                                             ),
                                           ),
-                                        ),
-                                      ),
-                                    ],
-                                  ],
+                                        ],
+                                      ],
+                                    );
+                                  },
                                 ),
                               ),
                             ),
@@ -1705,11 +1793,21 @@ class _NewReservationViewState extends State<NewReservationView> {
                                 ? LocaleKeys.saving_changes.tr()
                                 : LocaleKeys.confirming.tr(),
                             onPressed: () async {
+                              if (state.requestStatus.isLoading) {
+                                return;
+                              }
+
                               if (!isFunctionActionAccessible(context)) {
                                 return;
                               }
 
                               if (!state.requestStatus.isLoading) {
+                                // Check if the client data is enabled and validate the form
+                                if (state.isClintDataEnabled) {
+                                  if (!clientFormKey.currentState!.validate()) {
+                                    return;
+                                  }
+                                }
                                 onConfirm(context);
                               }
                             },

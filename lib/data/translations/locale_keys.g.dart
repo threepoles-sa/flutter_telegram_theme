@@ -100,7 +100,6 @@ abstract class  LocaleKeys {
   static const settings = 'settings';
   static const salon_data = 'salon_data';
   static const year = 'year';
-  static const sar = 'sar';
   static const completed = 'completed';
   static const cancelled = 'cancelled';
   static const canceled = 'canceled';
@@ -764,5 +763,19 @@ abstract class  LocaleKeys {
   static const pick_the_place = 'pick_the_place';
   static const manual = 'manual';
   static const reservation_not_completed = 'reservation_not_completed';
+  static const there_are_no_changes_to_save = 'there_are_no_changes_to_save';
+  static const you_should_select_service_or_package = 'you_should_select_service_or_package';
+  static const subscription = 'subscription';
+  static const days = 'days';
+  static const type = 'type';
+  static const subscription_status = 'subscription_status';
+  static const expired = 'expired';
+  static const end_date = 'end_date';
+  static const currency = 'currency';
+  static const max_selections_reached = 'max_selections_reached';
+  static const select_currency = 'select_currency';
+  static const create_new_service = 'create_new_service';
+  static const creating_service = 'creating_service';
+  static const creating_package = 'creating_package';
 
 }

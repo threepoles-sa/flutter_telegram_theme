@@ -1,6 +1,6 @@
 import 'package:auto_route/annotations.dart';
 import 'package:cached_network_image/cached_network_image.dart';
-import 'package:easy_localization/easy_localization.dart';
+import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -52,6 +52,7 @@ class ReservationConfirmView extends StatefulWidget {
 
 class _ReservationConfirmViewState extends State<ReservationConfirmView> {
   final AppServices appServices = GetIt.I.get<AppServices>();
+  late final String currency = appServices.salonSettings?.currency ?? '';
 
   late final SalonSettings? salonSettings;
   final TextEditingController cashController = TextEditingController();
@@ -202,7 +203,7 @@ class _ReservationConfirmViewState extends State<ReservationConfirmView> {
                                     ),
                                   ),
                                   Text(
-                                    '${widget.reservation.paidPrice.toCurrency} ${LocaleKeys.sar.tr()}',
+                                    '${widget.reservation.paidPrice.toCurrency} $currency',
                                     style: textTheme.bodyLarge?.copyWith(
                                       color: kGrayColor500,
                                       fontWeight: FontWeight.bold,
@@ -319,7 +320,7 @@ class _ReservationConfirmViewState extends State<ReservationConfirmView> {
                                             style: textTheme.titleMedium,
                                           ),
                                           Text(
-                                            '${service.price.toCurrency} ${LocaleKeys.sar.tr()}',
+                                            '${service.price.toCurrency} $currency',
                                             style:
                                                 textTheme.titleMedium?.copyWith(
                                               color: kGrayColor500,
@@ -485,14 +486,14 @@ class _ReservationConfirmViewState extends State<ReservationConfirmView> {
                                           SimpleTableRow(
                                             title: LocaleKeys.discount.tr(),
                                             value:
-                                                '${actualPrice - (credit + cash)} ${LocaleKeys.sar.tr()}',
+                                                '${(actualPrice - (credit + cash)).toCurrency} $currency',
                                           ),
 
                                           // Total amount
                                           SimpleTableRow(
                                             title: LocaleKeys.actual_price.tr(),
                                             value:
-                                                '$actualPrice ${LocaleKeys.sar.tr()}',
+                                                '${actualPrice.toCurrency} $currency',
                                             isDark: true,
                                           ),
                                         ],
@@ -527,7 +528,7 @@ class _ReservationConfirmViewState extends State<ReservationConfirmView> {
                                                   ),
                                                 ),
                                                 suffixWidget: Text(
-                                                  LocaleKeys.sar.tr(),
+                                                  currency,
                                                   style: textTheme.titleMedium
                                                       ?.copyWith(
                                                     color: kDarkWhiteColor500,
@@ -603,7 +604,7 @@ class _ReservationConfirmViewState extends State<ReservationConfirmView> {
                                                   ),
                                                 ),
                                                 suffixWidget: Text(
-                                                  LocaleKeys.sar.tr(),
+                                                  currency,
                                                   style: textTheme.titleMedium
                                                       ?.copyWith(
                                                     color: kDarkWhiteColor500,
@@ -689,7 +690,7 @@ class _ReservationConfirmViewState extends State<ReservationConfirmView> {
                                             decimal: true,
                                           ),
                                           suffixWidget: Text(
-                                            LocaleKeys.sar.tr(),
+                                            currency,
                                             style:
                                                 textTheme.titleMedium?.copyWith(
                                               color: kDarkWhiteColor500,

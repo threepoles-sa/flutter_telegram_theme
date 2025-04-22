@@ -16,11 +16,13 @@ import 'package:salon_template/data/translations/locale_keys.g.dart';
 class PurchaseCard extends StatelessWidget {
   final Purchase purchase;
   final User user;
+  final String currency; // Added currency variable
   final Function()? onTap;
 
   const PurchaseCard({
     required this.purchase,
     required this.user,
+    required this.currency, // Marked as required
     super.key,
     this.onTap,
   });
@@ -238,7 +240,7 @@ class PurchaseCard extends StatelessWidget {
                             Padding(
                               padding: const EdgeInsets.all(8.0),
                               child: Text(
-                                '${purchase.totalPrice.toCurrency} ${LocaleKeys.sar.tr()}',
+                                '${purchase.totalPrice.toCurrency} $currency',
                                 style: textTheme.titleMedium
                                     ?.copyWith(fontWeight: FontWeight.bold),
                               ),

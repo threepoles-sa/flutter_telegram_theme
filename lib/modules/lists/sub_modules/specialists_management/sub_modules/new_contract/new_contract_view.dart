@@ -1,6 +1,6 @@
 import 'package:auto_route/annotations.dart';
 import 'package:dartz/dartz.dart' hide State;
-import 'package:easy_localization/easy_localization.dart';
+import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -8,13 +8,13 @@ import 'package:get_it/get_it.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/models/app_services.dart';
-import 'package:sharik_app_core/data/models/contract.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/modules/lists/sub_modules/specialists_management/sub_modules/new_contract/cubit/new_contract_cubit.dart';
 import 'package:salon_template/widgets/borderless_test_field/borderless_text_field.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
 import 'package:salon_template/widgets/toggle_option.dart';
+import 'package:sharik_app_core/data/models/contract.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 
 @RoutePage()
@@ -39,10 +39,12 @@ class _NewContractViewState extends State<NewContractView> {
   late final TextEditingController salaryController;
   late final TextEditingController percentageController;
   final AppServices appServices = GetIt.I<AppServices>();
+  late final String currency;
 
   @override
   void initState() {
     super.initState();
+    currency = appServices.salonSettings?.currency ?? '';
     salaryController = TextEditingController(
       text: widget.latestContract?.salary.toString(),
     );
@@ -202,7 +204,7 @@ class _NewContractViewState extends State<NewContractView> {
                               padding:
                                   const EdgeInsetsDirectional.only(end: 8.0),
                               child: Text(
-                                LocaleKeys.sar.tr(),
+                                currency,
                                 style: textTheme.titleMedium?.copyWith(
                                   color: kDarkWhiteColor400,
                                 ),

@@ -43,7 +43,7 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
           ReservationManagementState(
             requestStatus: RequestStatus.loading,
             filterData: FilterData(
-              sortBy: SortBy.oldest,
+              sortBy: SortBy.newest,
               specialistsIds: currentUser.role.isSpecialist
                   ? <String>[currentUser.id ?? '']
                   : <String>[],
@@ -51,13 +51,16 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
           ),
         );
 
+  void setFilterData(FilterData filterData) => emit(
+      state.copyWith(
+        filterData: filterData,
+      ),
+    );
+
   /// Update the reservation group.
-  /// [filterData] is the filter data to be used to retrieve the reservations.
   ///
   /// Returns a [Future] of [bool] indicating the success of the operation.
-  Future<bool> updateReservationGroup({
-    FilterData? filterData,
-  }) async {
+  Future<bool> updateReservationGroup() async {
     try {
       List<User> specialists = <User>[];
       List<Service> services = <Service>[];
@@ -72,19 +75,19 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
         // Retrieve reservations from cache.
         final List<Reservation> reservations = _appSettingsCache
             .getReservationList()
-            .filterReservation(filterData ?? state.filterData);
+            .filterReservation(state.filterData);
         if (!isClosed) {
           emit(
             state.copyWith(
               reservations: QueryList<Reservation>(data: reservations),
               dailyReservations: reservations.groupIntoDays(
-                state.filterData.sortBy ?? SortBy.oldest,
+                state.filterData.sortBy ?? SortBy.newest,
               ),
               allServicesPackages: servicesPackages,
               allServices: services,
               specialists: specialists,
               requestStatus: RequestStatus.success,
-              filterData: filterData ?? state.filterData,
+              filterData: state.filterData,
             ),
           );
         }
@@ -105,7 +108,7 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
 
         // Retrieve reservations.
         final bool result = await _reservationRepository
-            .getReservations(filterData: filterData ?? state.filterData)
+            .getReservations(filterData: state.filterData)
             .then(
               (Either<ApiException, QueryList<Reservation>> value) =>
                   value.fold(
@@ -142,7 +145,7 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
                       value.copyWith(data: newReservationList);
                   final Map<String, List<Reservation>> newDailyReservations =
                       newReservationList.toList().groupIntoDays(
-                            state.filterData.sortBy ?? SortBy.oldest,
+                            state.filterData.sortBy ?? SortBy.newest,
                           );
 
                   if (!isClosed) {
@@ -154,7 +157,7 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
                         allServices: services,
                         specialists: specialists,
                         requestStatus: RequestStatus.success,
-                        filterData: filterData ?? state.filterData,
+                        filterData:  state.filterData,
                       ),
                     );
                   }
@@ -223,7 +226,7 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
                     state.copyWith(
                       reservations: value.copyWith(data: reservations),
                       dailyReservations: reservations.groupIntoDays(
-                        state.filterData.sortBy ?? SortBy.oldest,
+                        state.filterData.sortBy ?? SortBy.newest,
                       ),
                     ),
                   );
@@ -282,7 +285,7 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
     emit(
       state.copyWith(
         dailyReservations: allReservations.groupIntoDays(
-          sortBy ?? SortBy.oldest,
+          sortBy ?? SortBy.newest,
         ),
         reservations: state.reservations.copyWith(data: allReservations),
         filterData: state.filterData.copyWith(
@@ -305,7 +308,7 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
         state.copyWith(
           reservations: state.reservations.copyWith(data: allReservations),
           dailyReservations: allReservations.groupIntoDays(
-            state.filterData.sortBy ?? SortBy.oldest,
+            state.filterData.sortBy ?? SortBy.newest,
           ),
         ),
       );
@@ -325,7 +328,7 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
         state.copyWith(
           reservations: state.reservations.copyWith(data: allReservations),
           dailyReservations: allReservations.groupIntoDays(
-            state.filterData.sortBy ?? SortBy.oldest,
+            state.filterData.sortBy ?? SortBy.newest,
           ),
         ),
       );
