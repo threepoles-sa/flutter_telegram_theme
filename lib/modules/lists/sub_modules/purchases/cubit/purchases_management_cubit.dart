@@ -54,10 +54,12 @@ class PurchasesManagementCubit extends Cubit<PurchasesManagementState> {
         ),
       );
 
-  Future<Either<String, void>> updatePurchases() async {
+  Future<Either<String, void>> updatePurchases({
+    bool reloadAllData = false,
+  }) async {
     try {
-      List<User> specialists = <User>[];
-      List<Supplier> suppliers = <Supplier>[];
+      List<User> specialists = List<User>.from(state.specialists);
+      List<Supplier> suppliers = List<Supplier>.from(state.suppliers);
 
       if (isDemoMode) {
         // Retrieve base data.
@@ -86,25 +88,28 @@ class PurchasesManagementCubit extends Cubit<PurchasesManagementState> {
         QueryList<Purchase> purchases =
             const QueryList<Purchase>(data: <Purchase>[]);
         String? errorMessage;
-        await Future.wait(<Future<Object>>[
-          _purchasesRepository.getSuppliers().then(
-                (Either<ApiException, List<Supplier>> value) => value.fold(
-                  (ApiException error) => errorMessage = error.message,
-                  (List<Supplier> value) => suppliers = value,
-                ),
-              ),
+        await Future.wait(<Future<void>>[
           _purchasesRepository.getPurchases(filterData: state.filterData).then(
                 (Either<ApiException, QueryList<Purchase>> value) => value.fold(
                   (ApiException error) => errorMessage = error.message,
                   (QueryList<Purchase> value) => purchases = value,
                 ),
               ),
-          _userRepository.getUsers().then(
-                (Either<ApiException, List<User>> value) => value.fold(
-                  (ApiException error) => errorMessage = error.message,
-                  (List<User> value) => specialists = value,
+              
+          if (reloadAllData) ...<Future<void>>[
+            _purchasesRepository.getSuppliers().then(
+                  (Either<ApiException, List<Supplier>> value) => value.fold(
+                    (ApiException error) => errorMessage = error.message,
+                    (List<Supplier> value) => suppliers = value,
+                  ),
                 ),
-              ),
+            _userRepository.getUsers().then(
+                  (Either<ApiException, List<User>> value) => value.fold(
+                    (ApiException error) => errorMessage = error.message,
+                    (List<User> value) => specialists = value,
+                  ),
+                ),
+          ],
         ]).then(
           (List<void> value) {
             // Attach suppliers to purchases.
@@ -232,29 +237,6 @@ class PurchasesManagementCubit extends Cubit<PurchasesManagementState> {
         filterData: state.filterData.copyWith(
           sortBy: sortBy,
           removeSortBy: sortBy == null,
-        ),
-      ),
-    );
-  }
-
-  /// Add new purchase.
-  void addNewPurchase(Purchase purchase) {
-    final List<Purchase> purchases = state.purchases.data.toList();
-    purchases.add(purchase);
-
-    // Add supplier to the list if it's not already there.
-    final List<Supplier> suppliers = state.suppliers.toList();
-    if (!state.suppliers.any(
-      (Supplier element) => element.id == purchase.supplier?.id,
-    )) {
-      suppliers.add(purchase.supplier!);
-    }
-
-    emit(
-      state.copyWith(
-        purchases: state.purchases.copyWith(data: purchases),
-        dailyPurchases: purchases.groupIntoDays(
-          state.filterData.sortBy ?? SortBy.newest,
         ),
       ),
     );

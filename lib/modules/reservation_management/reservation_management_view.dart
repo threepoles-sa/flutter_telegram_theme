@@ -1,7 +1,7 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:collection/collection.dart';
 import 'package:dartz/dartz.dart' hide State;
-import 'package:easy_localization/easy_localization.dart';
+import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:easy_refresh/easy_refresh.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -40,9 +40,7 @@ import 'package:sharik_app_core/data/models/service.dart';
 import 'package:sharik_app_core/data/models/services_package.dart';
 import 'package:sharik_app_core/data/models/user.dart';
 import 'package:sharik_app_core/data/models/user_preferences.dart';
-import 'package:syncfusion_flutter_datepicker/datepicker.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
-import 'package:three_poles_core_app/helper/date_time_utils.dart';
 import 'package:three_poles_core_app/widgets/animated_sliding_switcher.dart';
 
 part 'widgets/filter_section.dart';
@@ -227,7 +225,10 @@ class _ReservationManagementViewState extends State<ReservationManagementView> {
                           onRefresh: () async {
                             final bool isSuccess = await context
                                 .read<ReservationManagementCubit>()
-                                .updateReservationGroup(userPreferences);
+                                .updateReservationGroup(
+                                  userPreferences: userPreferences,
+                                  reloadAllData: true,
+                                );
 
                             if (isSuccess) {
                               return IndicatorResult.success;
@@ -456,7 +457,7 @@ class _ReservationManagementViewState extends State<ReservationManagementView> {
                                                                         Reservation
                                                                             value,
                                                                       ) =>
-                                                                          context.read<ReservationManagementCubit>().isClosed ? null : context.read<ReservationManagementCubit>().addReservation(value),
+                                                                          context.read<ReservationManagementCubit>().isClosed ? null : context.read<ReservationManagementCubit>().updateReservationGroup(),
                                                                     ),
                                                                   )
                                                                 : null,
@@ -538,10 +539,33 @@ class _ReservationManagementViewState extends State<ReservationManagementView> {
                                                                   '${firstReservation.startTime.getHijriDate(dateFormat: dateFormat, languageCode: languageCode)} ${LocaleKeys.hijri.tr()}',
                                                             ),
 
+                                                            const TextSpan(
+                                                              text: ' - ',
+                                                            ),
+
                                                             // Gregorian date
+                                                            WidgetSpan(
+                                                              child: Text(
+                                                                firstReservation
+                                                                    .startTime
+                                                                    .formatDate(
+                                                                  dateFormat:
+                                                                      dateFormat,
+                                                                ),
+                                                                style: textTheme
+                                                                    .bodyLarge
+                                                                    ?.copyWith(
+                                                                  color:
+                                                                      kGrayColor500,
+                                                                ),
+                                                                textDirection:
+                                                                    TextDirection
+                                                                        .ltr,
+                                                              ),
+                                                            ),
                                                             TextSpan(
                                                               text:
-                                                                  ' - ${firstReservation.startTime.formatDate(dateFormat: dateFormat)} ${LocaleKeys.gregorian.tr()}',
+                                                                  ' ${LocaleKeys.gregorian.tr()}',
                                                             ),
                                                           ],
                                                         ),

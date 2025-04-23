@@ -1,6 +1,6 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:dartz/dartz.dart' hide State;
-import 'package:easy_localization/easy_localization.dart';
+import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:easy_refresh/easy_refresh.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -21,20 +21,16 @@ import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
 import 'package:salon_template/modules/lists/sub_modules/purchases/cubit/purchases_management_cubit.dart';
 import 'package:salon_template/routes/app_router.dart';
-import 'package:salon_template/widgets/borderless_test_field/borderless_text_field.dart';
 import 'package:salon_template/widgets/filter_box.dart';
 import 'package:salon_template/widgets/purchase_card.dart';
 import 'package:salon_template/widgets/reservation_purchase_shimmer_card.dart';
-import 'package:salon_template/widgets/toggle_option.dart';
 import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
 import 'package:sharik_app_core/data/models/filter_data.dart';
 import 'package:sharik_app_core/data/models/purchase.dart';
 import 'package:sharik_app_core/data/models/purchase_data_filter.dart';
 import 'package:sharik_app_core/data/models/salon.dart';
 import 'package:sharik_app_core/data/models/user.dart';
-import 'package:syncfusion_flutter_datepicker/datepicker.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
-import 'package:three_poles_core_app/helper/date_time_utils.dart';
 import 'package:three_poles_core_app/widgets/animated_sliding_switcher.dart';
 
 part 'widgets/filter_section.dart';
@@ -88,8 +84,6 @@ class _PurchasesManagementViewState extends State<PurchasesManagementView> {
     final Size size = context.mediaQuery.size;
     final String languageCode = context.languageCode;
     final StackRouter appRouter = context.router;
-    final ButtonStyle? elevatedButtonStyle =
-        context.appTheme.elevatedButtonTheme.style;
 
     return Container(
       decoration: kLinearGradientDecoration,
@@ -98,7 +92,7 @@ class _PurchasesManagementViewState extends State<PurchasesManagementView> {
           title: Text(LocaleKeys.purchases.tr()),
         ),
         body: MultiBlocProvider(
-          providers: [
+          providers: <BlocProvider>[
             BlocProvider<PurchasesManagementCubit>(
               create: (BuildContext context) => PurchasesManagementCubit(
                 PurchasesRepository(
@@ -174,7 +168,7 @@ class _PurchasesManagementViewState extends State<PurchasesManagementView> {
                               const BouncingScrollBehavior(),
                           onRefresh: () async => context
                               .read<PurchasesManagementCubit>()
-                              .updatePurchases()
+                              .updatePurchases(reloadAllData: true)
                               .then(
                                 (Either<String, void> value) => value.fold(
                                   (String message) {
@@ -402,17 +396,10 @@ class _PurchasesManagementViewState extends State<PurchasesManagementView> {
                                                                 ? appRouter
                                                                     .push(
                                                                     NewPurchaseRoute(
-                                                                      onPurchaseAdded:
-                                                                          (
-                                                                        Purchase
-                                                                            purchase,
-                                                                      ) {
-                                                                        context
-                                                                            .read<PurchasesManagementCubit>()
-                                                                            .addNewPurchase(
-                                                                              purchase,
-                                                                            );
-                                                                      },
+                                                                      onPurchaseAdded: (Purchase purchase) => context
+                                                                          .read<
+                                                                              PurchasesManagementCubit>()
+                                                                          .updatePurchases(),
                                                                     ),
                                                                   )
                                                                 : null,
@@ -499,10 +486,33 @@ class _PurchasesManagementViewState extends State<PurchasesManagementView> {
                                                               )} ${LocaleKeys.hijri.tr()}',
                                                             ),
 
+                                                            const TextSpan(
+                                                              text: ' - ',
+                                                            ),
+
                                                             // Gregorian date
+                                                            WidgetSpan(
+                                                              child: Text(
+                                                                firstPurchase
+                                                                    .boughtAt
+                                                                    .formatDate(
+                                                                  dateFormat:
+                                                                      dateFormat,
+                                                                ),
+                                                                style: textTheme
+                                                                    .bodyLarge
+                                                                    ?.copyWith(
+                                                                  color:
+                                                                      kGrayColor500,
+                                                                ),
+                                                                textDirection:
+                                                                    TextDirection
+                                                                        .ltr,
+                                                              ),
+                                                            ),
                                                             TextSpan(
                                                               text:
-                                                                  ' - ${firstPurchase.boughtAt.formatDate(dateFormat: dateFormat)} ${LocaleKeys.gregorian.tr()}',
+                                                                  ' ${LocaleKeys.gregorian.tr()}',
                                                             ),
                                                           ],
                                                         ),
@@ -631,12 +641,10 @@ class _PurchasesManagementViewState extends State<PurchasesManagementView> {
                                           ? appRouter.push(
                                               NewPurchaseRoute(
                                                 onPurchaseAdded:
-                                                    (Purchase purchase) {
-                                                  context
+                                                    (Purchase purchase) => context
                                                       .read<
                                                           PurchasesManagementCubit>()
-                                                      .addNewPurchase(purchase);
-                                                },
+                                                      .updatePurchases(),
                                               ),
                                             )
                                           : null,

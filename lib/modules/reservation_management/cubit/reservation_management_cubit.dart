@@ -5,6 +5,10 @@ import 'package:salon_template/data/cache/app_settings_cache.dart';
 import 'package:salon_template/data/extensions/reservation_list_x.dart';
 import 'package:salon_template/data/extensions/services_list_x.dart';
 import 'package:salon_template/data/extensions/services_packages_list_x.dart';
+import 'package:salon_template/data/repositories/reservation_repository.dart';
+import 'package:salon_template/data/repositories/services_repository.dart';
+import 'package:salon_template/data/repositories/user_repository.dart';
+import 'package:salon_template/global.dart';
 import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
 import 'package:sharik_app_core/data/models/client.dart';
 import 'package:sharik_app_core/data/models/dummy_data.dart';
@@ -16,10 +20,6 @@ import 'package:sharik_app_core/data/models/reservation.dart';
 import 'package:sharik_app_core/data/models/service.dart';
 import 'package:sharik_app_core/data/models/services_package.dart';
 import 'package:sharik_app_core/data/models/user.dart';
-import 'package:salon_template/data/repositories/reservation_repository.dart';
-import 'package:salon_template/data/repositories/services_repository.dart';
-import 'package:salon_template/data/repositories/user_repository.dart';
-import 'package:salon_template/global.dart';
 import 'package:sharik_app_core/data/models/user_preferences.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 
@@ -53,19 +53,23 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
         );
 
   void setFilterData(FilterData filterData) => emit(
-      state.copyWith(
-        filterData: filterData,
-      ),
-    );
+        state.copyWith(
+          filterData: filterData,
+        ),
+      );
 
   /// Update the reservation group.
   ///
   /// Returns a [Future] of [bool] indicating the success of the operation.
-  Future<bool> updateReservationGroup(UserPreferences userPreferences) async {
+  Future<bool> updateReservationGroup({
+    UserPreferences? userPreferences,
+    bool reloadAllData = false,
+  }) async {
     try {
-      List<User> specialists = <User>[];
-      List<Service> services = <Service>[];
-      List<ServicesPackage> servicesPackages = <ServicesPackage>[];
+      List<User> specialists = List<User>.from(state.specialists);
+      List<Service> services = List<Service>.from(state.allServices);
+      List<ServicesPackage> servicesPackages =
+          List<ServicesPackage>.from(state.allServicesPackages);
 
       if (isDemoMode) {
         // Retrieve base data.
@@ -96,16 +100,21 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
         return true;
       } else {
         // Retrieve base data.
-        await Future.wait(<Future<void>>[
-          getUsers()
-              .then((List<User>? value) => specialists = value ?? <User>[]),
-          getServices(userPreferences)
-              .then((List<Service>? value) => services = value ?? <Service>[]),
-          getServicesPackages(userPreferences).then(
-            (List<ServicesPackage>? value) =>
-                servicesPackages = value ?? <ServicesPackage>[],
-          ),
-        ]);
+        if (reloadAllData) {
+          await Future.wait(<Future<void>>[
+            getUsers()
+                .then((List<User>? value) => specialists = value ?? <User>[]),
+            if (userPreferences != null) ...<Future<void>>[
+              getServices(userPreferences).then(
+                (List<Service>? value) => services = value ?? <Service>[],
+              ),
+              getServicesPackages(userPreferences).then(
+                (List<ServicesPackage>? value) =>
+                    servicesPackages = value ?? <ServicesPackage>[],
+              ),
+            ],
+          ]);
+        }
 
         // Retrieve reservations.
         final bool result = await _reservationRepository
@@ -158,7 +167,7 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
                         allServices: services,
                         specialists: specialists,
                         requestStatus: RequestStatus.success,
-                        filterData:  state.filterData,
+                        filterData: state.filterData,
                       ),
                     );
                   }
@@ -268,8 +277,12 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
           );
 
   /// Retrieve all services packages.
-  Future<List<ServicesPackage>?> getServicesPackages(UserPreferences userPreferences) async =>
-      _servicesRepository.getAllServicesPackages(userPreferences: userPreferences).then(
+  Future<List<ServicesPackage>?> getServicesPackages(
+    UserPreferences userPreferences,
+  ) async =>
+      _servicesRepository
+          .getAllServicesPackages(userPreferences: userPreferences)
+          .then(
             (Either<ApiException, List<ServicesPackage>> value) => value.fold(
               (ApiException error) {
                 logger.e('Get services packages error: $error');
@@ -295,25 +308,6 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
         ),
       ),
     );
-  }
-
-  /// Add a new reservation to the list.
-  /// [reservation] is the reservation to be added.
-  ///
-  void addReservation(Reservation reservation) {
-    final List<Reservation> allReservations = state.reservations.data.toList();
-    allReservations.add(reservation);
-
-    if (!isClosed) {
-      emit(
-        state.copyWith(
-          reservations: state.reservations.copyWith(data: allReservations),
-          dailyReservations: allReservations.groupIntoDays(
-            state.filterData.sortBy ?? SortBy.newest,
-          ),
-        ),
-      );
-    }
   }
 
   /// Update reservation object.

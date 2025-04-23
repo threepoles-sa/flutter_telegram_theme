@@ -15,7 +15,7 @@ import 'package:salon_template/widgets/sheet_header.dart';
 import 'package:salon_template/widgets/toggle_option.dart';
 import 'package:sharik_app_core/data/models/user_preferences.dart';
 
-abstract class LanguageHelper {
+final class LanguageHelper {
   LanguageHelper._();
 
   /// Update the app language.
