@@ -5,7 +5,11 @@ import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/constants/app_strings.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
+import 'package:salon_template/utilities/date_time_utils.dart';
+import 'package:salon_template/widgets/borderless_test_field/borderless_text_field.dart';
 import 'package:salon_template/widgets/sheet_header.dart';
+import 'package:salon_template/widgets/toggle_option.dart';
+import 'package:syncfusion_flutter_datepicker/datepicker.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 /// A custom bottom sheet widget that can be shown as a modal bottom sheet.
@@ -278,6 +282,425 @@ class CustomBottomSheet {
               ),
             ),
             const Spacer(),
+          ],
+        ),
+      ),
+    );
+  }
+
+
+  static Future<dynamic> filterDatePicker({
+    required BuildContext context,
+    bool isDateFilterFixed = false,
+    bool isAllMonthsSelected = true,
+    DateTime? maxDate,
+    DateTime? startDate,
+    DateTime? endDate,
+    Function(
+      DateTime? startDate,
+      DateTime? endDate,
+      bool isDateFilterFixed,
+      bool isAllMonthsSelected,
+    )? onConfirm,
+  }) async {
+    PickerDateRange? dateRange = PickerDateRange(startDate, endDate);
+
+    bool currentIsDateFilterFixed = isDateFilterFixed;
+    bool currentIsAllMonthsSelected = isAllMonthsSelected;
+    final TextTheme textTheme = context.textTheme;
+
+    final DateRangePickerController dateRangeController =
+        DateRangePickerController();
+    final TextEditingController selectedYear = TextEditingController(
+      text: (dateRange.startDate ?? DateTime.now()).year.toString(),
+    );
+
+    final PageController pageController = PageController(
+      initialPage: currentIsDateFilterFixed ? 1 : 0,
+    );
+
+    CustomBottomSheet.show(
+      context,
+      title: LocaleKeys.date.tr(),
+      height: 500,
+      widget: (BuildContext sheetContext) => StatefulBuilder(
+        builder: (
+          BuildContext setStateContext,
+          setState,
+        ) =>
+            Column(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: <Widget>[
+            kVerticalSpace,
+
+            // Toggle date range or filter by month
+            Center(
+              child: ToggleButtons(
+                isSelected: <bool>[
+                  !currentIsDateFilterFixed,
+                  currentIsDateFilterFixed,
+                ],
+                onPressed: (int index) {
+                  setState(() {
+                    currentIsDateFilterFixed = index == 1;
+                  });
+                  pageController.animateToPage(
+                    index,
+                    duration: kThemeAnimationDuration,
+                    curve: Curves.easeInOut,
+                  );
+                },
+                children: <Widget>[
+                  ToggleOption(
+                    title: LocaleKeys.range.tr(),
+                    isSelected: !currentIsDateFilterFixed,
+                    minWidth: 120,
+                  ),
+                  ToggleOption(
+                    title: LocaleKeys.months.tr(),
+                    isSelected: currentIsDateFilterFixed,
+                    minWidth: 120,
+                  ),
+                ],
+              ),
+            ),
+
+            Expanded(
+              child: PageView(
+                controller: pageController,
+                physics: const NeverScrollableScrollPhysics(),
+                children: <Widget>[
+                  // Date range
+                  SizedBox(
+                    height: 480,
+                    child: SfDateRangePicker(
+                      controller: dateRangeController,
+                      selectionMode: DateRangePickerSelectionMode.range,
+                      view: DateRangePickerView.month,
+                      initialSelectedRange: dateRange,
+                      showActionButtons: false,
+                      toggleDaySelection: true,
+                      showTodayButton: false,
+                      showNavigationArrow: true,
+                      backgroundColor: kTransparent,
+                      headerHeight: 90,
+                      headerStyle: DateRangePickerHeaderStyle(
+                        textAlign: TextAlign.center,
+                        textStyle: textTheme.titleLarge,
+                        backgroundColor: kTransparent,
+                      ),
+                      maxDate: maxDate,
+                      onSubmit: (Object? value) {
+                        if (value is PickerDateRange) {
+                          dateRange = value;
+                        }
+                      },
+                      onSelectionChanged: (
+                        DateRangePickerSelectionChangedArgs args,
+                      ) =>
+                          args.value is PickerDateRange
+                              ? dateRange = args.value
+                              : null,
+                    ),
+                  ),
+
+                  // Fixed month
+                  Column(
+                    children: <Widget>[
+                      // Year field
+                      Padding(
+                        padding: const EdgeInsets.symmetric(
+                          vertical: 12.0,
+                        ),
+                        child: BorderlessTextField(
+                          controller: selectedYear,
+                          readOnly: true,
+                          suffixWidget: const Icon(
+                            Icons.calendar_today_outlined,
+                            color: kBlackColor,
+                          ),
+                          onTap: () async => CustomBottomSheet.show(
+                            setStateContext,
+                            height: 350,
+                            confirmText: LocaleKeys.choose.tr(),
+                            onConfirm: (
+                              BuildContext context,
+                            ) {
+                              Navigator.of(
+                                context,
+                              ).maybePop();
+                            },
+                            widget: (
+                              BuildContext sheetContext,
+                            ) =>
+                                SfDateRangePicker(
+                              selectionMode:
+                                  DateRangePickerSelectionMode.single,
+                              view: DateRangePickerView.decade,
+                              confirmText: LocaleKeys.choose.tr(),
+                              cancelText: LocaleKeys.cancel.tr(),
+                              showActionButtons: false,
+                              initialSelectedDate: dateRange?.startDate,
+                              allowViewNavigation: false,
+                              onSelectionChanged: (
+                                DateRangePickerSelectionChangedArgs?
+                                    dateTimeRange,
+                              ) {
+                                if (dateTimeRange != null) {
+                                  final int year =
+                                      (dateTimeRange.value as DateTime).year;
+                                  selectedYear.text = year.toString();
+                                  dateRange = PickerDateRange(
+                                    dateRange?.startDate?.copyWith(
+                                      year: year,
+                                    ),
+                                    dateRange?.endDate?.copyWith(
+                                      year: year,
+                                    ),
+                                  );
+                                  Navigator.of(
+                                    setStateContext,
+                                  ).maybePop();
+                                }
+                              },
+                              onCancel: () {
+                                Navigator.of(
+                                  setStateContext,
+                                ).maybePop();
+                              },
+                              rangeTextStyle: textTheme.bodyMedium,
+                              maxDate: DateTime.now(),
+                            ),
+                          ),
+                        ),
+                      ),
+
+                      // Months selector
+                      // Months
+                      GridView.builder(
+                        shrinkWrap: true,
+                        physics: const NeverScrollableScrollPhysics(),
+                        itemCount: 12,
+                        gridDelegate:
+                            const SliverGridDelegateWithFixedCrossAxisCount(
+                          crossAxisCount: 4,
+                          mainAxisSpacing: 1,
+                          crossAxisSpacing: 8,
+                          childAspectRatio: 16 / 9,
+                        ),
+                        itemBuilder: (
+                          BuildContext context,
+                          int index,
+                        ) {
+                          final String month = DateTimeUtils.months[index];
+                          final bool isCurrentMonth =
+                              DateTime.now().month == index + 1;
+                          final bool isSelected =
+                              dateRange?.startDate?.month == index + 1 &&
+                                  !currentIsAllMonthsSelected;
+
+                          return GestureDetector(
+                            onTap: () {
+                              dateRange = PickerDateRange(
+                                DateTime.now().copyWith(
+                                  month: index + 1,
+                                  day: 1,
+                                  year: int.parse(
+                                    selectedYear.text,
+                                  ),
+                                ),
+                                DateTime.now().copyWith(
+                                  month: index + 1,
+                                  day: 30,
+                                  year: int.parse(
+                                    selectedYear.text,
+                                  ),
+                                ),
+                              );
+
+                              currentIsAllMonthsSelected = false;
+                              setState(() {});
+                            },
+                            child: Center(
+                              child: Container(
+                                width: double.maxFinite,
+                                decoration: isSelected
+                                    ? BoxDecoration(
+                                        borderRadius: BorderRadius.circular(
+                                          kBorderRadius,
+                                        ),
+                                        color: kPrimaryColor,
+                                        border: Border.all(
+                                          color: kPrimaryColor,
+                                        ),
+                                      )
+                                    : BoxDecoration(
+                                        borderRadius: BorderRadius.circular(
+                                          kBorderRadius,
+                                        ),
+                                        color: kWhiteColor100,
+                                        border: isCurrentMonth
+                                            ? Border.all(
+                                                color: kPrimaryColor,
+                                              )
+                                            : null,
+                                      ),
+                                child: Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                    vertical: 8.0,
+                                    horizontal: 15,
+                                  ),
+                                  child: Text(
+                                    month.tr(),
+                                    softWrap: false,
+                                    textAlign: TextAlign.center,
+                                    style: textTheme.titleSmall?.copyWith(
+                                      fontWeight: FontWeight.w500,
+                                      color: isSelected
+                                          ? kWhiteColor
+                                          : isCurrentMonth
+                                              ? kPrimaryColor
+                                              : kDarkWhiteColor500,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          );
+                        },
+                      ),
+
+                      //Select all months option
+                      Center(
+                        child: Container(
+                          decoration: currentIsAllMonthsSelected
+                              ? BoxDecoration(
+                                  borderRadius: const BorderRadius.all(
+                                    Radius.circular(
+                                      kBorderRadius,
+                                    ),
+                                  ),
+                                  color: kPrimaryColor,
+                                  border: Border.all(
+                                    color: currentIsAllMonthsSelected
+                                        ? kPrimaryColor
+                                        : kBlackColor.withOpacity(
+                                            0.8,
+                                          ),
+                                  ),
+                                )
+                              : BoxDecoration(
+                                  borderRadius: BorderRadius.circular(
+                                    kBorderRadius,
+                                  ),
+                                  color: kWhiteColor100,
+                                ),
+                          child: GestureDetector(
+                            onTap: () {
+                              final int year = int.parse(
+                                selectedYear.text,
+                              );
+                              setState(() {
+                                dateRange = PickerDateRange(
+                                  DateTime(
+                                    year,
+                                    1,
+                                    1,
+                                  ),
+                                  DateTime(
+                                    year,
+                                    12,
+                                    31,
+                                  ),
+                                );
+                                currentIsAllMonthsSelected =
+                                    !currentIsAllMonthsSelected;
+                              });
+                            },
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(
+                                vertical: 8.0,
+                                horizontal: 18,
+                              ),
+                              child: Text(
+                                LocaleKeys.all_months.tr(),
+                                style: textTheme.titleSmall?.copyWith(
+                                  fontWeight: FontWeight.w500,
+                                  color: currentIsAllMonthsSelected
+                                      ? kWhiteColor
+                                      : kDarkWhiteColor500,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+
+            // Buttons
+            Row(
+              children: <Widget>[
+                // Apply button
+                Expanded(
+                  flex: 4,
+                  child: ElevatedButton(
+                    onPressed: () async {
+                      await context.appRouter.maybePop();
+                      if (onConfirm != null) {
+                        DateTime? startDate =
+                            dateRangeController.selectedRange?.startDate;
+                        DateTime? endDate =
+                            dateRangeController.selectedRange?.endDate;
+
+                        // if (startDate == null && endDate != null) {
+                        //   startDate = endDate.add(const Duration(days: 1));
+                        // } else if (startDate != null && endDate == null) {
+                        //   endDate = startDate.subtract(const Duration(days: 1));
+                        // }
+
+                        onConfirm.call(
+                          startDate,
+                          endDate,
+                          currentIsDateFilterFixed,
+                          currentIsAllMonthsSelected,
+                        );
+                      }
+                    },
+                    child: Text(
+                      LocaleKeys.show_results.tr(),
+                    ),
+                  ),
+                ),
+                kHorizontalSpace,
+
+                // Reset button
+                Expanded(
+                  flex: 2,
+                  child: ElevatedButton(
+                    onPressed: () => setState(() {
+                      dateRange = null;
+                      dateRangeController.selectedRange = null;
+                    }),
+                    style: kElevatedOutlinedButtonTheme,
+                    child: Text(
+                      LocaleKeys.reset.tr(),
+                      style:
+                          context.appTheme.elevatedButtonTheme.style?.textStyle
+                              ?.resolve(
+                                WidgetState.values.toSet(),
+                              )
+                              ?.copyWith(
+                                color: kDarkWhiteColor500,
+                              ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ],
         ),
       ),
