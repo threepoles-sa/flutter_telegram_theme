@@ -119,8 +119,7 @@ class FilterSection extends StatelessWidget {
                 children: <Widget>[
                   // Sort by
                   FilterBox(
-                    title: state.filterData.sortBy?.name.tr() ??
-                        LocaleKeys.sort.tr(),
+                    title: LocaleKeys.sort.tr(),
                     margin: filterBoxMargin,
                     isEnabled: state.filterData.sortBy != null,
                     onTap: () {
@@ -260,444 +259,39 @@ class FilterSection extends StatelessWidget {
 
                   // Date
                   FilterBox(
-                    title: state.filterData.startDate != null
-                        ? LocaleKeys.custom.tr()
-                        : LocaleKeys.date.tr(),
+                    title: LocaleKeys.date.tr(),
                     margin: filterBoxMargin,
-                    isEnabled: state.filterData.startDate != null,
+                    isEnabled: state.filterData.startDate != null ||
+                        state.filterData.endDate != null,
                     onTap: () {
                       if (!isFunctionActionAccessible(
                         action: FunctionAction.localAction,
                       )) {
                         return;
                       }
-                      PickerDateRange? dateRange = PickerDateRange(
-                        state.filterData.startDate,
-                        state.filterData.endDate,
-                      );
-                      final DateRangePickerController dateRangeController =
-                          DateRangePickerController();
-
-                      bool isDateFilterFixed =
-                          state.filterData.isDateFilterFixed;
-                      bool isAllMonthsSelected =
-                          state.filterData.isAllMonthsSelected;
-                      selectedYear.text =
-                          (dateRange.startDate ?? DateTime.now())
-                              .year
-                              .toString();
-                      final PageController pageController = PageController(
-                        initialPage: isDateFilterFixed ? 1 : 0,
-                      );
-
-                      CustomBottomSheet.show(
-                        context,
-                        title: LocaleKeys.date.tr(),
-                        height: 500,
-                        widget: (BuildContext sheetContext) => StatefulBuilder(
-                          builder: (
-                            BuildContext setStateContext,
-                            setState,
-                          ) =>
-                              Column(
-                            crossAxisAlignment: CrossAxisAlignment.center,
-                            children: <Widget>[
-                              kVerticalSpace,
-
-                              // Toggle date range or filter by month
-                              Center(
-                                child: ToggleButtons(
-                                  isSelected: <bool>[
-                                    !isDateFilterFixed,
-                                    isDateFilterFixed,
-                                  ],
-                                  onPressed: (int index) {
-                                    setState(() {
-                                      isDateFilterFixed = index == 1;
-                                    });
-                                    pageController.animateToPage(
-                                      index,
-                                      duration: kThemeAnimationDuration,
-                                      curve: Curves.easeInOut,
-                                    );
-                                  },
-                                  children: <Widget>[
-                                    ToggleOption(
-                                      title: LocaleKeys.range.tr(),
-                                      isSelected: !isDateFilterFixed,
-                                      minWidth: 120,
-                                    ),
-                                    ToggleOption(
-                                      title: LocaleKeys.months.tr(),
-                                      isSelected: isDateFilterFixed,
-                                      minWidth: 120,
-                                    ),
-                                  ],
-                                ),
-                              ),
-
-                              Expanded(
-                                child: PageView(
-                                  controller: pageController,
-                                  physics: const NeverScrollableScrollPhysics(),
-                                  children: <Widget>[
-                                    // Date range
-                                    SizedBox(
-                                      height: 480,
-                                      child: SfDateRangePicker(
-                                        controller: dateRangeController,
-                                        selectionMode:
-                                            DateRangePickerSelectionMode.range,
-                                        view: DateRangePickerView.month,
-                                        initialSelectedRange: dateRange,
-                                        showActionButtons: false,
-                                        toggleDaySelection: true,
-                                        showTodayButton: true,
-                                        showNavigationArrow: true,
-                                        maxDate: DateTime.now(),
-                                        headerHeight: 90,
-                                        onSubmit: (Object? value) {
-                                          if (value is PickerDateRange) {
-                                            dateRange = value;
-                                          }
-                                        },
-                                        onSelectionChanged: (
-                                          DateRangePickerSelectionChangedArgs
-                                              args,
-                                        ) =>
-                                            args.value is PickerDateRange
-                                                ? dateRange = args.value
-                                                : null,
-                                        headerStyle: DateRangePickerHeaderStyle(
-                                          textAlign: TextAlign.center,
-                                          textStyle: textTheme.titleLarge,
-                                        ),
-                                      ),
-                                    ),
-
-                                    // Fixed month
-                                    Column(
-                                      children: <Widget>[
-                                        // Year field
-                                        Padding(
-                                          padding: const EdgeInsets.symmetric(
-                                            vertical: 12.0,
-                                          ),
-                                          child: BorderlessTextField(
-                                            controller: selectedYear,
-                                            readOnly: true,
-                                            suffixWidget: const Icon(
-                                              Icons.calendar_today_outlined,
-                                              color: kBlackColor,
-                                            ),
-                                            onTap: () async =>
-                                                CustomBottomSheet.show(
-                                              setStateContext,
-                                              height: 350,
-                                              confirmText:
-                                                  LocaleKeys.choose.tr(),
-                                              onConfirm: (
-                                                BuildContext context,
-                                              ) {
-                                                Navigator.of(
-                                                  context,
-                                                ).maybePop();
-                                              },
-                                              widget: (
-                                                BuildContext sheetContext,
-                                              ) =>
-                                                  SfDateRangePicker(
-                                                selectionMode:
-                                                    DateRangePickerSelectionMode
-                                                        .single,
-                                                view:
-                                                    DateRangePickerView.decade,
-                                                confirmText:
-                                                    LocaleKeys.choose.tr(),
-                                                cancelText:
-                                                    LocaleKeys.cancel.tr(),
-                                                showActionButtons: false,
-                                                initialSelectedDate:
-                                                    dateRange?.startDate,
-                                                allowViewNavigation: false,
-                                                onSelectionChanged: (
-                                                  DateRangePickerSelectionChangedArgs?
-                                                      dateTimeRange,
-                                                ) {
-                                                  if (dateTimeRange != null) {
-                                                    final int year =
-                                                        (dateTimeRange.value
-                                                                as DateTime)
-                                                            .year;
-                                                    selectedYear.text =
-                                                        year.toString();
-                                                    dateRange = PickerDateRange(
-                                                      dateRange?.startDate
-                                                          ?.copyWith(
-                                                        year: year,
-                                                      ),
-                                                      dateRange?.endDate
-                                                          ?.copyWith(
-                                                        year: year,
-                                                      ),
-                                                    );
-                                                    Navigator.of(
-                                                      setStateContext,
-                                                    ).maybePop();
-                                                  }
-                                                },
-                                                onCancel: () {
-                                                  Navigator.of(
-                                                    setStateContext,
-                                                  ).maybePop();
-                                                },
-                                                rangeTextStyle:
-                                                    textTheme.bodyMedium,
-                                                maxDate: DateTime.now(),
-                                              ),
-                                            ),
-                                          ),
-                                        ),
-
-                                        // Months selector
-                                        // Months
-                                        GridView.builder(
-                                          shrinkWrap: true,
-                                          physics:
-                                              const NeverScrollableScrollPhysics(),
-                                          itemCount: 12,
-                                          gridDelegate:
-                                              const SliverGridDelegateWithFixedCrossAxisCount(
-                                            crossAxisCount: 4,
-                                            mainAxisSpacing: 1,
-                                            crossAxisSpacing: 8,
-                                            childAspectRatio: 16 / 9,
-                                          ),
-                                          itemBuilder: (
-                                            BuildContext context,
-                                            int index,
-                                          ) {
-                                            final String month =
-                                                DateTimeUtils.months[index];
-                                            final bool isCurrentMonth =
-                                                DateTime.now().month ==
-                                                    index + 1;
-                                            final bool isSelected =
-                                                dateRange?.startDate?.month ==
-                                                        index + 1 &&
-                                                    !isAllMonthsSelected;
-
-                                            return GestureDetector(
-                                              onTap: () {
-                                                dateRange = PickerDateRange(
-                                                  DateTime.now().copyWith(
-                                                    month: index + 1,
-                                                    day: 1,
-                                                    year: int.parse(
-                                                      selectedYear.text,
-                                                    ),
-                                                  ),
-                                                  DateTime.now().copyWith(
-                                                    month: index + 1,
-                                                    day: 30,
-                                                    year: int.parse(
-                                                      selectedYear.text,
-                                                    ),
-                                                  ),
-                                                );
-
-                                                isAllMonthsSelected = false;
-                                                setState(() {});
-                                              },
-                                              child: Center(
-                                                child: Container(
-                                                  width: double.maxFinite,
-                                                  decoration: isSelected
-                                                      ? BoxDecoration(
-                                                          borderRadius:
-                                                              BorderRadius
-                                                                  .circular(
-                                                            kBorderRadius,
-                                                          ),
-                                                          color: kPrimaryColor,
-                                                          border: Border.all(
-                                                            color:
-                                                                kPrimaryColor,
-                                                          ),
-                                                        )
-                                                      : BoxDecoration(
-                                                          borderRadius:
-                                                              BorderRadius
-                                                                  .circular(
-                                                            kBorderRadius,
-                                                          ),
-                                                          color: kWhiteColor100,
-                                                          border: isCurrentMonth
-                                                              ? Border.all(
-                                                                  color:
-                                                                      kPrimaryColor,
-                                                                )
-                                                              : null,
-                                                        ),
-                                                  child: Padding(
-                                                    padding: const EdgeInsets
-                                                        .symmetric(
-                                                      vertical: 8.0,
-                                                      horizontal: 15,
-                                                    ),
-                                                    child: Text(
-                                                      month.tr(),
-                                                      softWrap: false,
-                                                      textAlign:
-                                                          TextAlign.center,
-                                                      style: textTheme
-                                                          .titleSmall
-                                                          ?.copyWith(
-                                                        fontWeight:
-                                                            FontWeight.w500,
-                                                        color: isSelected
-                                                            ? kWhiteColor
-                                                            : isCurrentMonth
-                                                                ? kPrimaryColor
-                                                                : kDarkWhiteColor500,
-                                                      ),
-                                                    ),
-                                                  ),
-                                                ),
-                                              ),
-                                            );
-                                          },
-                                        ),
-
-                                        //Select all months option
-                                        Center(
-                                          child: Container(
-                                            decoration: isAllMonthsSelected
-                                                ? BoxDecoration(
-                                                    borderRadius:
-                                                        const BorderRadius.all(
-                                                      Radius.circular(
-                                                        kBorderRadius,
-                                                      ),
-                                                    ),
-                                                    color: kPrimaryColor,
-                                                    border: Border.all(
-                                                      color: isAllMonthsSelected
-                                                          ? kPrimaryColor
-                                                          : kBlackColor
-                                                              .withOpacity(
-                                                              0.8,
-                                                            ),
-                                                    ),
-                                                  )
-                                                : BoxDecoration(
-                                                    borderRadius:
-                                                        BorderRadius.circular(
-                                                      kBorderRadius,
-                                                    ),
-                                                    color: kWhiteColor100,
-                                                  ),
-                                            child: GestureDetector(
-                                              onTap: () {
-                                                final int year = int.parse(
-                                                  selectedYear.text,
-                                                );
-                                                setState(() {
-                                                  dateRange = PickerDateRange(
-                                                    DateTime(
-                                                      year,
-                                                      1,
-                                                      1,
-                                                    ),
-                                                    DateTime(
-                                                      year,
-                                                      12,
-                                                      31,
-                                                    ),
-                                                  );
-                                                  isAllMonthsSelected =
-                                                      !isAllMonthsSelected;
-                                                });
-                                              },
-                                              child: Padding(
-                                                padding:
-                                                    const EdgeInsets.symmetric(
-                                                  vertical: 8.0,
-                                                  horizontal: 18,
-                                                ),
-                                                child: Text(
-                                                  LocaleKeys.all_months.tr(),
-                                                  style: textTheme.titleSmall
-                                                      ?.copyWith(
-                                                    fontWeight: FontWeight.w500,
-                                                    color: isAllMonthsSelected
-                                                        ? kWhiteColor
-                                                        : kDarkWhiteColor500,
-                                                  ),
-                                                ),
-                                              ),
-                                            ),
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ],
-                                ),
-                              ),
-
-                              // Buttons
-                              Row(
-                                children: <Widget>[
-                                  // Apply button
-                                  Expanded(
-                                    flex: 4,
-                                    child: ElevatedButton(
-                                      onPressed: () {
-                                        appRouter.maybePop();
-                                        updateFilter(
-                                          context,
-                                          state.filterData.copyWith(
-                                            startDate: dateRange?.startDate,
-                                            endDate: dateRange?.endDate,
-                                            isDateFilterFixed:
-                                                isDateFilterFixed,
-                                            isAllMonthsSelected:
-                                                isAllMonthsSelected,
-                                          ),
-                                        );
-                                      },
-                                      child: Text(
-                                        LocaleKeys.show_results.tr(),
-                                      ),
-                                    ),
-                                  ),
-                                  kHorizontalSpace,
-
-                                  // Reset button
-                                  Expanded(
-                                    flex: 2,
-                                    child: ElevatedButton(
-                                      onPressed: () => setState(() {
-                                        dateRange = null;
-                                        dateRangeController.selectedRange =
-                                            null;
-                                      }),
-                                      style: kElevatedOutlinedButtonTheme,
-                                      child: Text(
-                                        LocaleKeys.reset.tr(),
-                                        style: elevatedButtonStyle?.textStyle
-                                            ?.resolve(
-                                              WidgetState.values.toSet(),
-                                            )
-                                            ?.copyWith(
-                                              color: kDarkWhiteColor500,
-                                            ),
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ],
+                      CustomBottomSheet.filterDatePicker(
+                        context: context,
+                        startDate: state.filterData.startDate,
+                        endDate: state.filterData.endDate,
+                        maxDate: DateTime.now(),
+                        isAllMonthsSelected:
+                            state.filterData.isAllMonthsSelected,
+                        isDateFilterFixed: state.filterData.isDateFilterFixed,
+                        onConfirm: (
+                          DateTime? startDate,
+                          DateTime? endDate,
+                          bool isDateFilterFixed,
+                          bool isAllMonthsSelected,
+                        ) =>
+                            updateFilter(
+                          context,
+                          state.filterData.copyWith(
+                            startDate: startDate,
+                            endDate: endDate,
+                            clearStartDate: startDate == null,
+                            clearEndDate: endDate == null,
+                            isDateFilterFixed: isDateFilterFixed,
+                            isAllMonthsSelected: isAllMonthsSelected,
                           ),
                         ),
                       );
@@ -706,14 +300,8 @@ class FilterSection extends StatelessWidget {
 
                   // Purchase category
                   FilterBox(
-                    title: state.filterData.categories.isNotEmpty
-                        ? state.filterData.categories
-                            .map(
-                              (String category) => category.tr(),
-                            )
-                            .join(', ')
-                        : LocaleKeys.invoice_category.tr(),
-                    isEnabled: state.filterData.categories.isNotEmpty,
+                    title: LocaleKeys.invoice_category.tr(),
+                    appliedFiltersCount: state.filterData.categories.length,
                     margin: filterBoxMargin,
                     onTap: () {
                       if (!isFunctionActionAccessible(
@@ -831,19 +419,9 @@ class FilterSection extends StatelessWidget {
                   // Specialist
                   if (user.role.isNotSpecialist)
                     FilterBox(
-                      title: state.filterData.specialistsIds.isNotEmpty
-                          ? state.filterData.specialistsIds
-                              .map(
-                                (String specialistId) => state.specialists
-                                    .firstWhere(
-                                      (User specialist) =>
-                                          specialist.id == specialistId,
-                                    )
-                                    .name,
-                              )
-                              .join(', ')
-                          : LocaleKeys.specialist.tr(),
-                      isEnabled: state.filterData.specialistsIds.isNotEmpty,
+                      title: LocaleKeys.specialist.tr(),
+                      appliedFiltersCount:
+                          state.filterData.specialistsIds.length,
                       margin: filterBoxMargin,
                       onTap: () {
                         if (!isFunctionActionAccessible(
@@ -966,16 +544,9 @@ class FilterSection extends StatelessWidget {
 
                   // Payment method
                   FilterBox(
-                    title: state.filterData.paymentMethods.isNotEmpty
-                        ? state.filterData.paymentMethods
-                            .map(
-                              (PaymentMethod paymentMethod) =>
-                                  paymentMethod.name.tr(),
-                            )
-                            .join(', ')
-                        : LocaleKeys.payment_method.tr(),
+                    title: LocaleKeys.payment_method.tr(),
                     margin: filterBoxMargin,
-                    isEnabled: state.filterData.paymentMethods.isNotEmpty,
+                    appliedFiltersCount: state.filterData.paymentMethods.length,
                     onTap: () {
                       if (!isFunctionActionAccessible(
                         action: FunctionAction.localAction,

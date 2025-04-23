@@ -13,10 +13,12 @@ class IncentiveCard extends StatelessWidget {
   final Widget? trailing;
   final EdgeInsetsGeometry padding;
   final String currency;
+  final String dateFormat;
 
   const IncentiveCard({
     required this.incentive,
     required this.currency,
+    required this.dateFormat,
     this.trailing,
     this.padding = const EdgeInsets.symmetric(vertical: 12),
     super.key,
@@ -88,7 +90,7 @@ class IncentiveCard extends StatelessWidget {
               ),
             ),
             TextSpan(
-              text: incentive.exchangeDate.formatDate(),
+              text: incentive.exchangeDate.formatDate(dateFormat: dateFormat),
               style: textTheme.bodyLarge?.copyWith(
                 color: kDarkWhiteColor500,
                 fontWeight: FontWeight.w400,

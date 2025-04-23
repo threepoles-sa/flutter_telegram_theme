@@ -13,6 +13,7 @@ import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
 import 'package:get_it/get_it.dart';
 import 'package:intl_phone_field/countries.dart' as intl_countries;
 import 'package:responsive_grid_list/responsive_grid_list.dart';
+import 'package:salon_template/bloc/user_settings/user_settings_cubit.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/constants/app_strings.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
@@ -69,8 +70,6 @@ class _NewPurchaseViewState extends State<NewPurchaseView> {
   late final Salon salon = appServices.salon!;
 
   late final User currentUser = appServices.user!;
-  
-  late final String currency = appServices.salonSettings?.currency ?? '';
 
   late final User salonOwner = User(
     name: salon.name,
@@ -160,159 +159,190 @@ class _NewPurchaseViewState extends State<NewPurchaseView> {
         appBar: AppBar(
           title: Text(LocaleKeys.adding_purchase.tr()),
         ),
-        body: BlocProvider<NewPurchaseCubit>(
-          create: (BuildContext context) {
-            final NewPurchaseCubit cubit = NewPurchaseCubit(
-              PurchasesRepository(
-                userId: currentUser.id,
-                salonId: salon.id,
-                apiBaseHelper: apiBaseHelper,
-              ),
-              UserRepository(
-                userId: currentUser.id,
-                salonId: salon.id,
-                apiBaseHelper: apiBaseHelper,
-              ),
-              isDemoMode: salon.status.isDemo,
-              beneficiary: currentUser,
-            )..initModule(
-                onSuppliersLoaded: (List<Supplier> suppliers) =>
-                    autoCompleteFieldKey.currentState
-                        ?.updateSuggestions(suppliers),
-              );
-            return cubit;
-          },
-          child: Column(
-            children: <Widget>[
-              // 1. Step indicator.
-              Padding(
-                padding: const EdgeInsets.only(top: 16, bottom: 30),
-                child: BlocBuilder<NewPurchaseCubit, NewPurchaseState>(
-                  buildWhen:
-                      (NewPurchaseState previous, NewPurchaseState current) =>
-                          previous.activeIndex != current.activeIndex,
-                  builder: (BuildContext context, NewPurchaseState state) =>
-                      PopScope(
-                    canPop: state.activeIndex == 0,
-                    onPopInvoked: (bool value) {
-                      if (value) {
-                        appRouter.maybePop();
-                      } else {
-                        context
-                            .read<NewPurchaseCubit>()
-                            .setActiveIndex(state.activeIndex - 1);
-                        animatedJumpToPage(state.activeIndex - 1);
-                      }
-                    },
-                    child: AnotherStepper(
-                      stepperDirection: Axis.horizontal,
-                      activeIndex: state.activeIndex,
-                      activeBarColor: kPrimaryColor,
-                      inverted: true,
-                      inActiveBarColor: kWhiteColor300,
-                      stepperList: <StepperData>[
-                        StepperData(
-                          title: StepperText(
-                            LocaleKeys.invoice_data.tr(),
-                            textStyle: textTheme.titleSmall
-                                ?.copyWith(fontWeight: FontWeight.w400),
-                          ),
-                          iconWidget: getStepIndicator(
-                            state.activeIndex >= 0,
-                          ),
-                        ),
-                        StepperData(
-                          title: StepperText(
-                            LocaleKeys.products.tr(),
-                            textStyle: textTheme.titleSmall
-                                ?.copyWith(fontWeight: FontWeight.w400),
-                          ),
-                          iconWidget: getStepIndicator(
-                            state.activeIndex >= 1,
-                          ),
-                        ),
-                        StepperData(
-                          title: StepperText(
-                            LocaleKeys.the_pay.tr(),
-                            textStyle: textTheme.titleSmall
-                                ?.copyWith(fontWeight: FontWeight.w400),
-                          ),
-                          iconWidget: getStepIndicator(
-                            state.activeIndex == 2,
-                          ),
-                        ),
-                      ],
-                    ),
+        body: MultiBlocProvider(
+          providers: [
+            BlocProvider<NewPurchaseCubit>(
+              create: (BuildContext context) {
+                final NewPurchaseCubit cubit = NewPurchaseCubit(
+                  PurchasesRepository(
+                    userId: currentUser.id,
+                    salonId: salon.id,
+                    apiBaseHelper: apiBaseHelper,
                   ),
-                ),
-              ),
+                  UserRepository(
+                    userId: currentUser.id,
+                    salonId: salon.id,
+                    apiBaseHelper: apiBaseHelper,
+                  ),
+                  isDemoMode: salon.status.isDemo,
+                  beneficiary: currentUser,
+                )..initModule(
+                    onSuppliersLoaded: (List<Supplier> suppliers) =>
+                        autoCompleteFieldKey.currentState
+                            ?.updateSuggestions(suppliers),
+                  );
+                return cubit;
+              },
+            ),
+            BlocProvider<UserSettingsCubit>.value(
+              value: GetIt.I<UserSettingsCubit>(),
+            ),
+          ],
+          child: BlocSelector<UserSettingsCubit, UserSettingsState,
+              Tuple3<String, String, String>>(
+            selector: (UserSettingsState state) =>
+                Tuple3<String, String, String>(
+              state.userPreferences.timeFormat,
+              state.userPreferences.dateFormat,
+              state.salonSettings?.currency ?? '',
+            ),
+            builder: (
+              BuildContext context,
+              Tuple3<String, String, String> settings,
+            ) {
+              final String timeFormat = settings.value1;
+              final String dateFormat = settings.value2;
+              final String currency = settings.value3;
 
-              // 2. Page view.
-              Expanded(
-                child: BlocBuilder<NewPurchaseCubit, NewPurchaseState>(
-                  buildWhen:
-                      (NewPurchaseState previous, NewPurchaseState current) =>
+              return Column(
+                children: <Widget>[
+                  // 1. Step indicator.
+                  Padding(
+                    padding: const EdgeInsets.only(top: 16, bottom: 30),
+                    child: BlocBuilder<NewPurchaseCubit, NewPurchaseState>(
+                      buildWhen: (NewPurchaseState previous,
+                              NewPurchaseState current) =>
                           previous.activeIndex != current.activeIndex,
-                  builder: (BuildContext context, NewPurchaseState state) =>
-                      PageView(
-                    controller: pageController,
-                    physics: const NeverScrollableScrollPhysics(),
-                    children: <Widget>[
-                      // 2.1. Invoice data.
-                      InvoiceData(
-                        supplierNameController: supplierNameController,
-                        supplierPhoneController: supplierPhoneController,
-                        invoiceNumberController: invoiceNumberController,
-                        supplierNameFocusNode: supplierNameFocusNode,
-                        supplierPhoneFocusNode: supplierPhoneFocusNode,
-                        invoiceNumberFocusNode: invoiceNumberFocusNode,
-                        autoCompleteFieldKey: autoCompleteFieldKey,
-                        invoiceFrom: invoiceFrom,
-                        allPurchaseCategories: allPurchaseCategories,
-                        onNext: () {
-                          context.read<NewPurchaseCubit>().setActiveIndex(1);
-                          animatedJumpToPage(1);
-                        },
-                      ),
-
-                      // 2.2. Products.
-                      Products(
-                        currency: currency,
-                        onNext: () {
-                          context.read<NewPurchaseCubit>().setActiveIndex(2);
-                          final NewPurchaseState state =
-                              context.read<NewPurchaseCubit>().state;
-
-                          // Set total cost to credit controller as a default value.
-                          if (creditController.text.isEmpty &&
-                              state.paymentMethod.isCredit) {
-                            final double totalCost = state.cost;
+                      builder: (BuildContext context, NewPurchaseState state) =>
+                          PopScope(
+                        canPop: state.activeIndex == 0,
+                        onPopInvoked: (bool value) {
+                          if (value) {
+                            appRouter.maybePop();
+                          } else {
                             context
                                 .read<NewPurchaseCubit>()
-                                .updateCredit(totalCost);
-
-                            creditController.text =
-                                totalCost.toStringAsFixed(2);
+                                .setActiveIndex(state.activeIndex - 1);
+                            animatedJumpToPage(state.activeIndex - 1);
                           }
-
-                          animatedJumpToPage(2);
                         },
+                        child: AnotherStepper(
+                          stepperDirection: Axis.horizontal,
+                          activeIndex: state.activeIndex,
+                          activeBarColor: kPrimaryColor,
+                          inverted: true,
+                          inActiveBarColor: kWhiteColor300,
+                          stepperList: <StepperData>[
+                            StepperData(
+                              title: StepperText(
+                                LocaleKeys.invoice_data.tr(),
+                                textStyle: textTheme.titleSmall
+                                    ?.copyWith(fontWeight: FontWeight.w400),
+                              ),
+                              iconWidget: getStepIndicator(
+                                state.activeIndex >= 0,
+                              ),
+                            ),
+                            StepperData(
+                              title: StepperText(
+                                LocaleKeys.products.tr(),
+                                textStyle: textTheme.titleSmall
+                                    ?.copyWith(fontWeight: FontWeight.w400),
+                              ),
+                              iconWidget: getStepIndicator(
+                                state.activeIndex >= 1,
+                              ),
+                            ),
+                            StepperData(
+                              title: StepperText(
+                                LocaleKeys.the_pay.tr(),
+                                textStyle: textTheme.titleSmall
+                                    ?.copyWith(fontWeight: FontWeight.w400),
+                              ),
+                              iconWidget: getStepIndicator(
+                                state.activeIndex == 2,
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
-
-                      // 2.3. The payments.
-                      Payments(
-                        cashController: cashController,
-                        creditController: creditController,
-                        creditNode: creditNode,
-                        costForm: costForm,
-                        onPurchaseAdded: widget.onPurchaseAdded,
-                        currency: currency,
-                      ),
-                    ],
+                    ),
                   ),
-                ),
-              ),
-            ],
+
+                  // 2. Page view.
+                  Expanded(
+                    child: BlocBuilder<NewPurchaseCubit, NewPurchaseState>(
+                      buildWhen: (NewPurchaseState previous,
+                              NewPurchaseState current) =>
+                          previous.activeIndex != current.activeIndex,
+                      builder: (BuildContext context, NewPurchaseState state) =>
+                          PageView(
+                        controller: pageController,
+                        physics: const NeverScrollableScrollPhysics(),
+                        children: <Widget>[
+                          // 2.1. Invoice data.
+                          InvoiceData(
+                            supplierNameController: supplierNameController,
+                            supplierPhoneController: supplierPhoneController,
+                            invoiceNumberController: invoiceNumberController,
+                            supplierNameFocusNode: supplierNameFocusNode,
+                            supplierPhoneFocusNode: supplierPhoneFocusNode,
+                            invoiceNumberFocusNode: invoiceNumberFocusNode,
+                            autoCompleteFieldKey: autoCompleteFieldKey,
+                            invoiceFrom: invoiceFrom,
+                            allPurchaseCategories: allPurchaseCategories,
+                            dateFormat: dateFormat,
+                            timeFormat: timeFormat,
+                            onNext: () {
+                              context
+                                  .read<NewPurchaseCubit>()
+                                  .setActiveIndex(1);
+                              animatedJumpToPage(1);
+                            },
+                          ),
+
+                          // 2.2. Products.
+                          Products(
+                            currency: currency,
+                            onNext: () {
+                              context
+                                  .read<NewPurchaseCubit>()
+                                  .setActiveIndex(2);
+                              final NewPurchaseState state =
+                                  context.read<NewPurchaseCubit>().state;
+
+                              // Set total cost to credit controller as a default value.
+                              if (creditController.text.isEmpty &&
+                                  state.paymentMethod.isCredit) {
+                                final double totalCost = state.cost;
+                                context
+                                    .read<NewPurchaseCubit>()
+                                    .updateCredit(totalCost);
+
+                                creditController.text =
+                                    totalCost.toStringAsFixed(2);
+                              }
+
+                              animatedJumpToPage(2);
+                            },
+                          ),
+
+                          // 2.3. The payments.
+                          Payments(
+                            cashController: cashController,
+                            creditController: creditController,
+                            creditNode: creditNode,
+                            costForm: costForm,
+                            onPurchaseAdded: widget.onPurchaseAdded,
+                            currency: currency,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              );
+            },
           ),
         ),
       ),

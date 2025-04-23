@@ -10,6 +10,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
+import 'package:salon_template/bloc/user_settings/user_settings_cubit.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/extensions/string_extension.dart';
@@ -54,7 +55,6 @@ class _ServiceEditingViewState extends State<ServiceEditingView> {
   final AppServices appServices = GetIt.I<AppServices>();
   final GlobalKey<FormState> formKey = GlobalKey<FormState>();
   final FocusNode priceFocusNode = FocusNode();
-  late final String currency;
 
   bool isFunctionActionAccessible() => appServices.isFunctionAccessible(
         action: FunctionAction.other,
@@ -68,7 +68,6 @@ class _ServiceEditingViewState extends State<ServiceEditingView> {
     arNameController = TextEditingController(text: widget.service?.name);
     priceController =
         TextEditingController(text: widget.service?.price.toString());
-    currency = appServices.salonSettings?.currency ?? '';
   }
 
   @override
@@ -95,17 +94,24 @@ class _ServiceEditingViewState extends State<ServiceEditingView> {
         ),
         body: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 12),
-          child: BlocProvider<ServiceEditingCubit>(
-            create: (BuildContext context) => ServiceEditingCubit(
-              ServicesRepository(
-                salonId: appServices.salon?.id ?? '',
-                userId: appServices.user?.id ?? '',
-                apiBaseHelper: GetIt.I<ApiBaseHelper>(),
+          child: MultiBlocProvider(
+            providers: [
+              BlocProvider<ServiceEditingCubit>(
+                create: (BuildContext context) => ServiceEditingCubit(
+                  ServicesRepository(
+                    salonId: appServices.salon?.id ?? '',
+                    userId: appServices.user?.id ?? '',
+                    apiBaseHelper: GetIt.I<ApiBaseHelper>(),
+                  ),
+                  serviceType: widget.service?.name,
+                  price: widget.service?.price,
+                  isActive: widget.service?.isActive ?? true,
+                ),
               ),
-              serviceType: widget.service?.name,
-              price: widget.service?.price,
-              isActive: widget.service?.isActive ?? true,
-            ),
+              BlocProvider<UserSettingsCubit>.value(
+                value: GetIt.I<UserSettingsCubit>(),
+              ),
+            ],
             child: Stack(
               children: <Widget>[
                 SingleChildScrollView(
@@ -318,10 +324,17 @@ class _ServiceEditingViewState extends State<ServiceEditingView> {
                                 padding: const EdgeInsetsDirectional.only(
                                   end: 12.0,
                                 ),
-                                child: Text(
-                                  currency,
-                                  style: textTheme.titleMedium?.copyWith(
-                                    fontWeight: FontWeight.w400,
+                                child: BlocSelector<UserSettingsCubit,
+                                    UserSettingsState, String>(
+                                  selector: (UserSettingsState state) =>
+                                      state.salonSettings?.currency ?? '',
+                                  builder:
+                                      (BuildContext context, String currency) =>
+                                          Text(
+                                    currency,
+                                    style: textTheme.titleMedium?.copyWith(
+                                      fontWeight: FontWeight.w400,
+                                    ),
                                   ),
                                 ),
                               ),

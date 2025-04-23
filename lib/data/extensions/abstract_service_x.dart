@@ -8,19 +8,20 @@ extension AbstractServiceListX on List<AbstractService> {
   /// If the [ServicesOrderOption] is not [ServicesOrderOption.custom], sort the list based on the order count.
   /// If the [ServicesOrderOption] is [ServicesOrderOption.mostSelling], sort the list in descending order of order count.
   ///
-  void customSort(UserPreferences userPreferences) {
+  List<AbstractService> customSort(UserPreferences userPreferences) {
     if (userPreferences.servicesOrderOption == ServicesOrderOption.custom) {
       if (userPreferences.serviceOrder.isEmpty) {
         // Sorting based on the salon services arrangement saved on the database
-        sort((AbstractService a, AbstractService b) => a.order - b.order);
+        return [...this]
+          ..sort((AbstractService a, AbstractService b) => a.order - b.order);
       } else {
         // Sorting based on the saved arrangement in local storage
-        sort((AbstractService a, AbstractService b) {
-          final int aOrder = userPreferences.serviceOrder[a.id] ?? 0;
-          final int bOrder = userPreferences.serviceOrder[b.id] ?? 0;
+        return [...this]..sort((AbstractService a, AbstractService b) {
+            final int aOrder = userPreferences.serviceOrder[a.id] ?? 0;
+            final int bOrder = userPreferences.serviceOrder[b.id] ?? 0;
 
-          return aOrder - bOrder;
-        });
+            return aOrder - bOrder;
+          });
       }
     } else {
       // Create two separate lists to hold items with counter > 0 and counter <= 0
@@ -36,11 +37,19 @@ extension AbstractServiceListX on List<AbstractService> {
         }
       }
 
-      // Sort the list with counter > 0 in descending order of counter
+      // Sort the list with counter from highest to lowest
       greaterThanZero.sort(
         (AbstractService a, AbstractService b) =>
             b.orderCount.compareTo(a.orderCount),
       );
+
+      // Sort the list with counter <= 0 in ascending order of id
+      lessThanOrEqualZero.sort(
+        (AbstractService a, AbstractService b) => a.id.compareTo(b.id),
+      );
+
+      // Combine the two lists and return the result
+      return [...greaterThanZero, ...lessThanOrEqualZero];
     }
   }
 

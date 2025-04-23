@@ -6,6 +6,7 @@ import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
+import 'package:salon_template/bloc/user_settings/user_settings_cubit.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/extensions/num_x.dart';
@@ -32,7 +33,6 @@ class ReportsView extends StatefulWidget {
 class _ReportsViewState extends State<ReportsView>
     with TickerProviderStateMixin {
   final AppServices appServices = GetIt.I<AppServices>();
-  late final String currency = appServices.salonSettings?.currency ?? '';
 
   late TabController tabController = TabController(length: 3, vsync: this);
 
@@ -129,17 +129,24 @@ class _ReportsViewState extends State<ReportsView>
 
     return Container(
       decoration: kLinearGradientDecoration,
-      child: BlocProvider<ReportsCubit>(
-        create: (_) {
-          final ReportsCubit cubit = ReportsCubit();
-          tabController.animation!.addListener(() {
-            if (tabController.animation != null) {
-              cubit.onTabChanged((tabController.animation!.value).round());
-            }
-          });
+      child: MultiBlocProvider(
+        providers: [
+          BlocProvider<ReportsCubit>(
+            create: (_) {
+              final ReportsCubit cubit = ReportsCubit();
+              tabController.animation!.addListener(() {
+                if (tabController.animation != null) {
+                  cubit.onTabChanged((tabController.animation!.value).round());
+                }
+              });
 
-          return cubit;
-        },
+              return cubit;
+            },
+          ),
+          BlocProvider<UserSettingsCubit>.value(
+            value: GetIt.I<UserSettingsCubit>(),
+          ),
+        ],
         child: Scaffold(
           appBar: AppBar(
             title: Text(LocaleKeys.the_reports.tr()),
@@ -162,779 +169,814 @@ class _ReportsViewState extends State<ReportsView>
               ),
             ),
           ),
-          body: BlocBuilder<ReportsCubit, ReportsState>(
-            buildWhen: (ReportsState previous, ReportsState current) =>
-                previous.modelStatus != current.modelStatus,
-            builder: (BuildContext context, ReportsState state) {
-              final FinancialReport report = state.financialReport;
+          body: BlocSelector<UserSettingsCubit, UserSettingsState, String>(
+            selector: (UserSettingsState state) =>
+                state.salonSettings?.currency ?? '',
+            builder: (BuildContext context, String currency) =>
+                BlocBuilder<ReportsCubit, ReportsState>(
+              buildWhen: (ReportsState previous, ReportsState current) =>
+                  previous.modelStatus != current.modelStatus,
+              builder: (BuildContext context, ReportsState state) {
+                final FinancialReport report = state.financialReport;
 
-              return state.modelStatus.isLoading
-                  ? const Center(
-                      child: CircularProgressIndicator(),
-                    )
-                  : Padding(
-                      padding: const EdgeInsets.only(top: 16.0),
-                      child: TabBarView(
-                        controller: tabController,
-                        children: <Widget>[
-                          // Global reports
-                          ListView(
-                            padding: horizontalPadding,
-                            children: <Widget>[
-                              // Purchases summary
-                              InfoCard(
-                                bodyPadding: EdgeInsets.zero,
-                                title: Text(
-                                  LocaleKeys.purchases.tr(),
-                                  style: textTheme.titleMedium,
-                                ),
-                                body: Column(
-                                  children: <Widget>[
-                                    // Purchases summary
-                                    SimpleTableRow(
-                                      titleWidget: getItem(
-                                        textTheme: textTheme,
-                                        isLeft: false,
-                                        title: LocaleKeys.total_purchases.tr(),
-                                        value:
-                                            '${report.totalPurchases.toCurrency} $currency',
+                return state.modelStatus.isLoading
+                    ? const Center(
+                        child: CircularProgressIndicator(),
+                      )
+                    : Padding(
+                        padding: const EdgeInsets.only(top: 16.0),
+                        child: TabBarView(
+                          controller: tabController,
+                          children: <Widget>[
+                            // Global reports
+                            ListView(
+                              padding: horizontalPadding,
+                              children: <Widget>[
+                                // Purchases summary
+                                InfoCard(
+                                  bodyPadding: EdgeInsets.zero,
+                                  title: Text(
+                                    LocaleKeys.purchases.tr(),
+                                    style: textTheme.titleMedium,
+                                  ),
+                                  body: Column(
+                                    children: <Widget>[
+                                      // Purchases summary
+                                      SimpleTableRow(
+                                        titleWidget: getItem(
+                                          textTheme: textTheme,
+                                          isLeft: false,
+                                          title:
+                                              LocaleKeys.total_purchases.tr(),
+                                          value:
+                                              '${report.totalPurchases.toCurrency} $currency',
+                                        ),
+                                        valueWidget: getItem(
+                                          textTheme: textTheme,
+                                          isLeft: true,
+                                          title: LocaleKeys
+                                              .highest_buying_months
+                                              .tr(),
+                                          value: report.higherMonths.join(', '),
+                                        ),
                                       ),
-                                      valueWidget: getItem(
-                                        textTheme: textTheme,
-                                        isLeft: true,
-                                        title: LocaleKeys.highest_buying_months
-                                            .tr(),
-                                        value: report.higherMonths.join(', '),
+                                      SimpleTableRow(
+                                        isDark: true,
+                                        titleWidget: getItem(
+                                          textTheme: textTheme,
+                                          isLeft: false,
+                                          title:
+                                              LocaleKeys.invoices_number.tr(),
+                                          value: '${report.totalReservations}',
+                                        ),
+                                        valueWidget: getItem(
+                                          textTheme: textTheme,
+                                          isLeft: true,
+                                          title:
+                                              LocaleKeys.services_number.tr(),
+                                          value: '${report.totalServices}',
+                                        ),
                                       ),
-                                    ),
-                                    SimpleTableRow(
-                                      isDark: true,
-                                      titleWidget: getItem(
-                                        textTheme: textTheme,
-                                        isLeft: false,
-                                        title: LocaleKeys.invoices_number.tr(),
-                                        value: '${report.totalReservations}',
-                                      ),
-                                      valueWidget: getItem(
-                                        textTheme: textTheme,
-                                        isLeft: true,
-                                        title: LocaleKeys.services_number.tr(),
-                                        value: '${report.totalServices}',
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                              kVerticalSpace,
-
-                              // Financial management
-                              InfoCard(
-                                bodyPadding: EdgeInsets.zero,
-                                title: Text(
-                                  LocaleKeys.financial_management.tr(),
-                                  style: textTheme.titleMedium,
-                                ),
-                                body: Column(
-                                  children: <Widget>[
-                                    SimpleTableRow(
-                                      titleWidget: getItem(
-                                        textTheme: textTheme,
-                                        isLeft: false,
-                                        title: LocaleKeys.total_income.tr(),
-                                        value:
-                                            '${report.totalIncome.toCurrency} $currency',
-                                      ),
-                                      valueWidget: getItem(
-                                        textTheme: textTheme,
-                                        isLeft: true,
-                                        title:
-                                            LocaleKeys.total_percentages.tr(),
-                                        value:
-                                            '${report.totalPercentagesOfIncome.toCurrency} $currency',
-                                      ),
-                                    ),
-                                    SimpleTableRow(
-                                      isDark: true,
-                                      titleWidget: getItem(
-                                        textTheme: textTheme,
-                                        isLeft: false,
-                                        title: LocaleKeys.total_incentives.tr(),
-                                        value:
-                                            '${report.totalIncentives.toCurrency} $currency',
-                                      ),
-                                      valueWidget: getItem(
-                                        textTheme: textTheme,
-                                        isLeft: true,
-                                        title: LocaleKeys.total_deductions.tr(),
-                                        value:
-                                            '${report.totalIncentives.toCurrency} $currency',
-                                      ),
-                                    ),
-                                    SimpleTableRow(
-                                      titleWidget: getItem(
-                                        textTheme: textTheme,
-                                        isLeft: false,
-                                        title: LocaleKeys.total_purchases.tr(),
-                                        value:
-                                            '${report.totalPurchases.toCurrency} $currency',
-                                      ),
-                                      valueWidget: getItem(
-                                        textTheme: textTheme,
-                                        isLeft: true,
-                                        title: LocaleKeys.total_salaries.tr(),
-                                        value:
-                                            '${report.totalSalaries.toCurrency} $currency',
-                                      ),
-                                    ),
-
-                                    // Horizontal divider dashed line
-                                    Padding(
-                                      padding: const EdgeInsets.symmetric(
-                                        vertical: 8.0,
-                                      ),
-                                      child: DashedLine(
-                                        path: Path()..lineTo(500, -1),
-                                        color: kWhiteColor200,
-                                      ),
-                                    ),
-
-                                    // Net income
-                                    SimpleTableRow(
-                                      titleWidget: Text(
-                                        LocaleKeys.net_income.tr(),
-                                        style: textTheme.titleMedium,
-                                      ),
-                                      valueWidget: Text(
-                                        '${report.netIncome.toCurrency} $currency',
-                                        style: textTheme.titleMedium,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ],
-                          ),
-
-                          // Purchases
-                          Column(
-                            children: <Widget>[
-                              // History filter
-                              ListTile(
-                                shape: InputBorder.none,
-                                tileColor: kPrimaryColor100,
-                                contentPadding: horizontalPadding,
-                                title: Text(
-                                  LocaleKeys.highest_buying_months.tr(),
-                                  style: textTheme.titleMedium,
-                                ),
-                                subtitle: Text(
-                                  LocaleKeys
-                                      .months_with_highest_highest_purchase_rate
-                                      .tr(),
-                                  style: textTheme.bodyLarge?.copyWith(
-                                    color: kDarkWhiteColor400,
+                                    ],
                                   ),
                                 ),
-                                trailing: FilterBox(
-                                  title: LocaleKeys.date.tr(),
-                                ),
-                              ),
+                                kVerticalSpace,
 
-                              Expanded(
-                                child: ListView(
-                                  padding: const EdgeInsets.fromLTRB(
-                                    12,
-                                    60,
-                                    12,
-                                    80,
+                                // Financial management
+                                InfoCard(
+                                  bodyPadding: EdgeInsets.zero,
+                                  title: Text(
+                                    LocaleKeys.financial_management.tr(),
+                                    style: textTheme.titleMedium,
                                   ),
-                                  children: <Widget>[
-                                    // Chart
-                                    SizedBox(
-                                      height: 250,
-                                      child: BlocBuilder<ReportsCubit,
-                                          ReportsState>(
-                                        buildWhen: (
-                                          ReportsState previous,
-                                          ReportsState current,
-                                        ) =>
-                                            previous.showingPurchaseTooltip !=
-                                            current.showingPurchaseTooltip,
-                                        builder: (
-                                          BuildContext context,
-                                          ReportsState state,
-                                        ) {
-                                          final int showingTooltip =
-                                              state.showingPurchaseTooltip;
+                                  body: Column(
+                                    children: <Widget>[
+                                      SimpleTableRow(
+                                        titleWidget: getItem(
+                                          textTheme: textTheme,
+                                          isLeft: false,
+                                          title: LocaleKeys.total_income.tr(),
+                                          value:
+                                              '${report.totalIncome.toCurrency} $currency',
+                                        ),
+                                        valueWidget: getItem(
+                                          textTheme: textTheme,
+                                          isLeft: true,
+                                          title:
+                                              LocaleKeys.total_percentages.tr(),
+                                          value:
+                                              '${report.totalPercentagesOfIncome.toCurrency} $currency',
+                                        ),
+                                      ),
+                                      SimpleTableRow(
+                                        isDark: true,
+                                        titleWidget: getItem(
+                                          textTheme: textTheme,
+                                          isLeft: false,
+                                          title:
+                                              LocaleKeys.total_incentives.tr(),
+                                          value:
+                                              '${report.totalIncentives.toCurrency} $currency',
+                                        ),
+                                        valueWidget: getItem(
+                                          textTheme: textTheme,
+                                          isLeft: true,
+                                          title:
+                                              LocaleKeys.total_deductions.tr(),
+                                          value:
+                                              '${report.totalIncentives.toCurrency} $currency',
+                                        ),
+                                      ),
+                                      SimpleTableRow(
+                                        titleWidget: getItem(
+                                          textTheme: textTheme,
+                                          isLeft: false,
+                                          title:
+                                              LocaleKeys.total_purchases.tr(),
+                                          value:
+                                              '${report.totalPurchases.toCurrency} $currency',
+                                        ),
+                                        valueWidget: getItem(
+                                          textTheme: textTheme,
+                                          isLeft: true,
+                                          title: LocaleKeys.total_salaries.tr(),
+                                          value:
+                                              '${report.totalSalaries.toCurrency} $currency',
+                                        ),
+                                      ),
 
-                                          return BarChart(
-                                            BarChartData(
-                                              maxY: 400,
-                                              extraLinesData: ExtraLinesData(
-                                                horizontalLines: <HorizontalLine>[
-                                                  HorizontalLine(
-                                                    y: 0,
+                                      // Horizontal divider dashed line
+                                      Padding(
+                                        padding: const EdgeInsets.symmetric(
+                                          vertical: 8.0,
+                                        ),
+                                        child: DashedLine(
+                                          path: Path()..lineTo(500, -1),
+                                          color: kWhiteColor200,
+                                        ),
+                                      ),
+
+                                      // Net income
+                                      SimpleTableRow(
+                                        titleWidget: Text(
+                                          LocaleKeys.net_income.tr(),
+                                          style: textTheme.titleMedium,
+                                        ),
+                                        valueWidget: Text(
+                                          '${report.netIncome.toCurrency} $currency',
+                                          style: textTheme.titleMedium,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ],
+                            ),
+
+                            // Purchases
+                            Column(
+                              children: <Widget>[
+                                // History filter
+                                ListTile(
+                                  shape: InputBorder.none,
+                                  tileColor: kPrimaryColor100,
+                                  contentPadding: horizontalPadding,
+                                  title: Text(
+                                    LocaleKeys.highest_buying_months.tr(),
+                                    style: textTheme.titleMedium,
+                                  ),
+                                  subtitle: Text(
+                                    LocaleKeys
+                                        .months_with_highest_highest_purchase_rate
+                                        .tr(),
+                                    style: textTheme.bodyLarge?.copyWith(
+                                      color: kDarkWhiteColor400,
+                                    ),
+                                  ),
+                                  trailing: FilterBox(
+                                    title: LocaleKeys.date.tr(),
+                                  ),
+                                ),
+
+                                Expanded(
+                                  child: ListView(
+                                    padding: const EdgeInsets.fromLTRB(
+                                      12,
+                                      60,
+                                      12,
+                                      80,
+                                    ),
+                                    children: <Widget>[
+                                      // Chart
+                                      SizedBox(
+                                        height: 250,
+                                        child: BlocBuilder<ReportsCubit,
+                                            ReportsState>(
+                                          buildWhen: (
+                                            ReportsState previous,
+                                            ReportsState current,
+                                          ) =>
+                                              previous.showingPurchaseTooltip !=
+                                              current.showingPurchaseTooltip,
+                                          builder: (
+                                            BuildContext context,
+                                            ReportsState state,
+                                          ) {
+                                            final int showingTooltip =
+                                                state.showingPurchaseTooltip;
+
+                                            return BarChart(
+                                              BarChartData(
+                                                maxY: 400,
+                                                extraLinesData: ExtraLinesData(
+                                                  horizontalLines: <HorizontalLine>[
+                                                    HorizontalLine(
+                                                      y: 0,
+                                                      color: kWhiteColor200,
+                                                      strokeWidth: 1,
+                                                    ),
+                                                    HorizontalLine(
+                                                      y: 400,
+                                                      color: kWhiteColor200,
+                                                      strokeWidth: 1,
+                                                    ),
+                                                  ],
+                                                ),
+                                                borderData: FlBorderData(
+                                                  show: false,
+                                                ),
+                                                gridData: FlGridData(
+                                                  show: true,
+                                                  drawHorizontalLine: true,
+                                                  drawVerticalLine: false,
+                                                  getDrawingHorizontalLine:
+                                                      (double value) =>
+                                                          const FlLine(
                                                     color: kWhiteColor200,
                                                     strokeWidth: 1,
                                                   ),
-                                                  HorizontalLine(
-                                                    y: 400,
-                                                    color: kWhiteColor200,
-                                                    strokeWidth: 1,
-                                                  ),
-                                                ],
-                                              ),
-                                              borderData: FlBorderData(
-                                                show: false,
-                                              ),
-                                              gridData: FlGridData(
-                                                show: true,
-                                                drawHorizontalLine: true,
-                                                drawVerticalLine: false,
-                                                getDrawingHorizontalLine:
-                                                    (double value) =>
-                                                        const FlLine(
-                                                  color: kWhiteColor200,
-                                                  strokeWidth: 1,
                                                 ),
-                                              ),
-                                              titlesData: FlTitlesData(
-                                                topTitles: kEmptyAxisTitles,
-                                                leftTitles: kEmptyAxisTitles,
-                                                rightTitles: AxisTitles(
-                                                  sideTitles: SideTitles(
-                                                    showTitles: true,
-                                                    reservedSize: 28,
-                                                    getTitlesWidget: (
-                                                      double value,
-                                                      TitleMeta meta,
-                                                    ) =>
-                                                        Text(
-                                                      value.round().toString(),
-                                                      style: chartsTextStyle,
-                                                    ),
-                                                  ),
-                                                ),
-                                                bottomTitles: AxisTitles(
-                                                  sideTitles: SideTitles(
-                                                    showTitles: true,
-                                                    reservedSize: 28,
-                                                    getTitlesWidget: (
-                                                      double value,
-                                                      TitleMeta meta,
-                                                    ) =>
-                                                        Text(
-                                                      DateTimeUtils
-                                                              .getMonthNameFromIndex(
-                                                            month:
-                                                                value.round(),
-                                                            languageCode:
-                                                                languageCode,
-                                                          ) ??
-                                                          '',
-                                                      style: chartsTextStyle,
-                                                    ),
-                                                  ),
-                                                ),
-                                              ),
-                                              barGroups: <BarChartGroupData>[
-                                                generateGroupData(
-                                                  0,
-                                                  100,
-                                                  showingTooltip,
-                                                ),
-                                                generateGroupData(
-                                                  1,
-                                                  180,
-                                                  showingTooltip,
-                                                ),
-                                                generateGroupData(
-                                                  2,
-                                                  180,
-                                                  showingTooltip,
-                                                ),
-                                                generateGroupData(
-                                                  3,
-                                                  280,
-                                                  showingTooltip,
-                                                ),
-                                                generateGroupData(
-                                                  4,
-                                                  400,
-                                                  showingTooltip,
-                                                ),
-                                              ],
-                                              barTouchData: BarTouchData(
-                                                enabled: true,
-                                                touchTooltipData:
-                                                    BarTouchTooltipData(
-                                                  getTooltipColor: (
-                                                    BarChartGroupData group,
-                                                  ) =>
-                                                      kPrimaryColor200,
-                                                  tooltipPadding:
-                                                      const EdgeInsets
-                                                          .symmetric(
-                                                    vertical: 8,
-                                                    horizontal: 20,
-                                                  ),
-                                                  getTooltipItem: (
-                                                    BarChartGroupData group,
-                                                    int groupIndex,
-                                                    BarChartRodData rod,
-                                                    int rodIndex,
-                                                  ) =>
-                                                      BarTooltipItem(
-                                                    '${rod.toY.toCurrency} $currency',
-                                                    textTheme.titleSmall!
-                                                        .copyWith(
-                                                      color: kDarkWhiteColor500,
-                                                    ),
-                                                    textDirection:
-                                                        textDirection,
-                                                  ),
-                                                ),
-                                                touchCallback: (
-                                                  FlTouchEvent event,
-                                                  BarTouchResponse? response,
-                                                ) {
-                                                  if (response != null &&
-                                                      response.spot != null &&
-                                                      event is FlTapUpEvent) {
-                                                    final int x = response.spot!
-                                                        .touchedBarGroup.x;
-
-                                                    context
-                                                        .read<ReportsCubit>()
-                                                        .updateShowingPurchaseTooltip(
-                                                          showingTooltip == x
-                                                              ? -1
-                                                              : x,
-                                                        );
-                                                  }
-                                                },
-                                                mouseCursorResolver: (
-                                                  FlTouchEvent event,
-                                                  BarTouchResponse? response,
-                                                ) =>
-                                                    response == null ||
-                                                            response.spot ==
-                                                                null
-                                                        ? MouseCursor.defer
-                                                        : SystemMouseCursors
-                                                            .click,
-                                              ),
-                                            ),
-                                          );
-                                        },
-                                      ),
-                                    ),
-
-                                    // Most purchasing specialists
-                                    InfoCard(
-                                      title: Text(
-                                        LocaleKeys.most_purchasing_specialists
-                                            .tr(),
-                                      ),
-                                      body: Column(
-                                        children: state.mostSpecialistsPurchases
-                                            .map(
-                                              (User specialist) => Padding(
-                                                padding: EdgeInsets.only(
-                                                  top:
-                                                      state.mostSpecialistsPurchases
-                                                                  .first ==
-                                                              specialist
-                                                          ? 0
-                                                          : 12.0,
-                                                ),
-                                                child: InfoCard(
-                                                  bodyPadding: EdgeInsets.zero,
-                                                  titlePadding: const EdgeInsets
-                                                      .symmetric(
-                                                    horizontal: 12,
-                                                  ),
-                                                  title: ListTile(
-                                                    contentPadding:
-                                                        EdgeInsets.zero,
-                                                    leading: CircleAvatar(
-                                                      backgroundColor:
-                                                          kWhiteColor200,
-                                                      backgroundImage: specialist
-                                                              .imgUrl.isBlank
-                                                          ? kPersonPlaceholder
-                                                              .image
-                                                          : CachedNetworkImageProvider(
-                                                              specialist
-                                                                  .imgUrl!,
-                                                            ),
-                                                    ),
-                                                    title: Text(
-                                                      specialist.name,
-                                                      style: textTheme.bodyLarge
-                                                          ?.copyWith(
-                                                        fontWeight:
-                                                            FontWeight.w500,
+                                                titlesData: FlTitlesData(
+                                                  topTitles: kEmptyAxisTitles,
+                                                  leftTitles: kEmptyAxisTitles,
+                                                  rightTitles: AxisTitles(
+                                                    sideTitles: SideTitles(
+                                                      showTitles: true,
+                                                      reservedSize: 28,
+                                                      getTitlesWidget: (
+                                                        double value,
+                                                        TitleMeta meta,
+                                                      ) =>
+                                                          Text(
+                                                        value
+                                                            .round()
+                                                            .toString(),
+                                                        style: chartsTextStyle,
                                                       ),
                                                     ),
-                                                    subtitle: Text(
-                                                      specialist
-                                                              .role.isSupervisor
-                                                          ? LocaleKeys
-                                                              .supervisor
-                                                              .tr()
-                                                          : LocaleKeys
-                                                              .specialist
-                                                              .tr(),
-                                                      style: textTheme.bodyLarge
-                                                          ?.copyWith(
+                                                  ),
+                                                  bottomTitles: AxisTitles(
+                                                    sideTitles: SideTitles(
+                                                      showTitles: true,
+                                                      reservedSize: 28,
+                                                      getTitlesWidget: (
+                                                        double value,
+                                                        TitleMeta meta,
+                                                      ) =>
+                                                          Text(
+                                                        DateTimeUtils
+                                                                .getMonthNameFromIndex(
+                                                              month:
+                                                                  value.round(),
+                                                              languageCode:
+                                                                  languageCode,
+                                                            ) ??
+                                                            '',
+                                                        style: chartsTextStyle,
+                                                      ),
+                                                    ),
+                                                  ),
+                                                ),
+                                                barGroups: <BarChartGroupData>[
+                                                  generateGroupData(
+                                                    0,
+                                                    100,
+                                                    showingTooltip,
+                                                  ),
+                                                  generateGroupData(
+                                                    1,
+                                                    180,
+                                                    showingTooltip,
+                                                  ),
+                                                  generateGroupData(
+                                                    2,
+                                                    180,
+                                                    showingTooltip,
+                                                  ),
+                                                  generateGroupData(
+                                                    3,
+                                                    280,
+                                                    showingTooltip,
+                                                  ),
+                                                  generateGroupData(
+                                                    4,
+                                                    400,
+                                                    showingTooltip,
+                                                  ),
+                                                ],
+                                                barTouchData: BarTouchData(
+                                                  enabled: true,
+                                                  touchTooltipData:
+                                                      BarTouchTooltipData(
+                                                    getTooltipColor: (
+                                                      BarChartGroupData group,
+                                                    ) =>
+                                                        kPrimaryColor200,
+                                                    tooltipPadding:
+                                                        const EdgeInsets
+                                                            .symmetric(
+                                                      vertical: 8,
+                                                      horizontal: 20,
+                                                    ),
+                                                    getTooltipItem: (
+                                                      BarChartGroupData group,
+                                                      int groupIndex,
+                                                      BarChartRodData rod,
+                                                      int rodIndex,
+                                                    ) =>
+                                                        BarTooltipItem(
+                                                      '${rod.toY.toCurrency} $currency',
+                                                      textTheme.titleSmall!
+                                                          .copyWith(
                                                         color:
-                                                            kDarkWhiteColor400,
+                                                            kDarkWhiteColor500,
                                                       ),
+                                                      textDirection:
+                                                          textDirection,
                                                     ),
                                                   ),
-                                                  body: Column(
-                                                    children: <Widget>[
-                                                      SimpleTableRow(
-                                                        titleWidget: getItem(
-                                                          textTheme: textTheme,
-                                                          isLeft: false,
-                                                          title: LocaleKeys
-                                                              .total_income
-                                                              .tr(),
-                                                          value:
-                                                              '${report.totalIncome.toCurrency} $currency',
-                                                        ),
-                                                        valueWidget: getItem(
-                                                          textTheme: textTheme,
-                                                          isLeft: true,
-                                                          title: LocaleKeys
-                                                              .total_percentages
-                                                              .tr(),
-                                                          value:
-                                                              '${report.totalPercentagesOfIncome.toCurrency} $currency',
-                                                        ),
-                                                      ),
-                                                      SimpleTableRow(
-                                                        isDark: true,
-                                                        titleWidget: getItem(
-                                                          textTheme: textTheme,
-                                                          isLeft: false,
-                                                          title: LocaleKeys
-                                                              .total_incentives
-                                                              .tr(),
-                                                          value:
-                                                              '${report.totalIncentives.toCurrency} $currency',
-                                                        ),
-                                                        valueWidget: getItem(
-                                                          textTheme: textTheme,
-                                                          isLeft: true,
-                                                          title: LocaleKeys
-                                                              .total_deductions
-                                                              .tr(),
-                                                          value:
-                                                              '${report.totalIncentives.toCurrency} $currency',
-                                                        ),
-                                                      ),
-                                                      SimpleTableRow(
-                                                        titleWidget: getItem(
-                                                          textTheme: textTheme,
-                                                          isLeft: false,
-                                                          title: LocaleKeys
-                                                              .total_purchases
-                                                              .tr(),
-                                                          value:
-                                                              '${report.totalPurchases.toCurrency} $currency',
-                                                        ),
-                                                        valueWidget: getItem(
-                                                          textTheme: textTheme,
-                                                          isLeft: true,
-                                                          title: LocaleKeys
-                                                              .total_salaries
-                                                              .tr(),
-                                                          value:
-                                                              '${report.totalSalaries.toCurrency} $currency',
-                                                        ),
-                                                      ),
+                                                  touchCallback: (
+                                                    FlTouchEvent event,
+                                                    BarTouchResponse? response,
+                                                  ) {
+                                                    if (response != null &&
+                                                        response.spot != null &&
+                                                        event is FlTapUpEvent) {
+                                                      final int x = response
+                                                          .spot!
+                                                          .touchedBarGroup
+                                                          .x;
 
-                                                      // Horizontal divider dashed line
-                                                      Padding(
-                                                        padding:
-                                                            const EdgeInsets
-                                                                .symmetric(
-                                                          vertical: 8.0,
-                                                        ),
-                                                        child: DashedLine(
-                                                          path: Path()
-                                                            ..lineTo(
-                                                              500,
-                                                              -1,
-                                                            ),
-                                                          color: kWhiteColor200,
-                                                        ),
-                                                      ),
-
-                                                      // Net income
-                                                      SimpleTableRow(
-                                                        titleWidget: Text(
-                                                          LocaleKeys.net_income
-                                                              .tr(),
-                                                          style: textTheme
-                                                              .titleMedium,
-                                                        ),
-                                                        valueWidget: Text(
-                                                          '${report.netIncome.toCurrency} $currency',
-                                                          style: textTheme
-                                                              .titleMedium,
-                                                        ),
-                                                      ),
-                                                    ],
-                                                  ),
+                                                      context
+                                                          .read<ReportsCubit>()
+                                                          .updateShowingPurchaseTooltip(
+                                                            showingTooltip == x
+                                                                ? -1
+                                                                : x,
+                                                          );
+                                                    }
+                                                  },
+                                                  mouseCursorResolver: (
+                                                    FlTouchEvent event,
+                                                    BarTouchResponse? response,
+                                                  ) =>
+                                                      response == null ||
+                                                              response.spot ==
+                                                                  null
+                                                          ? MouseCursor.defer
+                                                          : SystemMouseCursors
+                                                              .click,
                                                 ),
                                               ),
-                                            )
-                                            .toList(),
+                                            );
+                                          },
+                                        ),
                                       ),
+
+                                      // Most purchasing specialists
+                                      InfoCard(
+                                        title: Text(
+                                          LocaleKeys.most_purchasing_specialists
+                                              .tr(),
+                                        ),
+                                        body: Column(
+                                          children: state
+                                              .mostSpecialistsPurchases
+                                              .map(
+                                                (User specialist) => Padding(
+                                                  padding: EdgeInsets.only(
+                                                    top:
+                                                        state.mostSpecialistsPurchases
+                                                                    .first ==
+                                                                specialist
+                                                            ? 0
+                                                            : 12.0,
+                                                  ),
+                                                  child: InfoCard(
+                                                    bodyPadding:
+                                                        EdgeInsets.zero,
+                                                    titlePadding:
+                                                        const EdgeInsets
+                                                            .symmetric(
+                                                      horizontal: 12,
+                                                    ),
+                                                    title: ListTile(
+                                                      contentPadding:
+                                                          EdgeInsets.zero,
+                                                      leading: CircleAvatar(
+                                                        backgroundColor:
+                                                            kWhiteColor200,
+                                                        backgroundImage: specialist
+                                                                .imgUrl.isBlank
+                                                            ? kPersonPlaceholder
+                                                                .image
+                                                            : CachedNetworkImageProvider(
+                                                                specialist
+                                                                    .imgUrl!,
+                                                              ),
+                                                      ),
+                                                      title: Text(
+                                                        specialist.name,
+                                                        style: textTheme
+                                                            .bodyLarge
+                                                            ?.copyWith(
+                                                          fontWeight:
+                                                              FontWeight.w500,
+                                                        ),
+                                                      ),
+                                                      subtitle: Text(
+                                                        specialist.role
+                                                                .isSupervisor
+                                                            ? LocaleKeys
+                                                                .supervisor
+                                                                .tr()
+                                                            : LocaleKeys
+                                                                .specialist
+                                                                .tr(),
+                                                        style: textTheme
+                                                            .bodyLarge
+                                                            ?.copyWith(
+                                                          color:
+                                                              kDarkWhiteColor400,
+                                                        ),
+                                                      ),
+                                                    ),
+                                                    body: Column(
+                                                      children: <Widget>[
+                                                        SimpleTableRow(
+                                                          titleWidget: getItem(
+                                                            textTheme:
+                                                                textTheme,
+                                                            isLeft: false,
+                                                            title: LocaleKeys
+                                                                .total_income
+                                                                .tr(),
+                                                            value:
+                                                                '${report.totalIncome.toCurrency} $currency',
+                                                          ),
+                                                          valueWidget: getItem(
+                                                            textTheme:
+                                                                textTheme,
+                                                            isLeft: true,
+                                                            title: LocaleKeys
+                                                                .total_percentages
+                                                                .tr(),
+                                                            value:
+                                                                '${report.totalPercentagesOfIncome.toCurrency} $currency',
+                                                          ),
+                                                        ),
+                                                        SimpleTableRow(
+                                                          isDark: true,
+                                                          titleWidget: getItem(
+                                                            textTheme:
+                                                                textTheme,
+                                                            isLeft: false,
+                                                            title: LocaleKeys
+                                                                .total_incentives
+                                                                .tr(),
+                                                            value:
+                                                                '${report.totalIncentives.toCurrency} $currency',
+                                                          ),
+                                                          valueWidget: getItem(
+                                                            textTheme:
+                                                                textTheme,
+                                                            isLeft: true,
+                                                            title: LocaleKeys
+                                                                .total_deductions
+                                                                .tr(),
+                                                            value:
+                                                                '${report.totalIncentives.toCurrency} $currency',
+                                                          ),
+                                                        ),
+                                                        SimpleTableRow(
+                                                          titleWidget: getItem(
+                                                            textTheme:
+                                                                textTheme,
+                                                            isLeft: false,
+                                                            title: LocaleKeys
+                                                                .total_purchases
+                                                                .tr(),
+                                                            value:
+                                                                '${report.totalPurchases.toCurrency} $currency',
+                                                          ),
+                                                          valueWidget: getItem(
+                                                            textTheme:
+                                                                textTheme,
+                                                            isLeft: true,
+                                                            title: LocaleKeys
+                                                                .total_salaries
+                                                                .tr(),
+                                                            value:
+                                                                '${report.totalSalaries.toCurrency} $currency',
+                                                          ),
+                                                        ),
+
+                                                        // Horizontal divider dashed line
+                                                        Padding(
+                                                          padding:
+                                                              const EdgeInsets
+                                                                  .symmetric(
+                                                            vertical: 8.0,
+                                                          ),
+                                                          child: DashedLine(
+                                                            path: Path()
+                                                              ..lineTo(
+                                                                500,
+                                                                -1,
+                                                              ),
+                                                            color:
+                                                                kWhiteColor200,
+                                                          ),
+                                                        ),
+
+                                                        // Net income
+                                                        SimpleTableRow(
+                                                          titleWidget: Text(
+                                                            LocaleKeys
+                                                                .net_income
+                                                                .tr(),
+                                                            style: textTheme
+                                                                .titleMedium,
+                                                          ),
+                                                          valueWidget: Text(
+                                                            '${report.netIncome.toCurrency} $currency',
+                                                            style: textTheme
+                                                                .titleMedium,
+                                                          ),
+                                                        ),
+                                                      ],
+                                                    ),
+                                                  ),
+                                                ),
+                                              )
+                                              .toList(),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ],
+                            ),
+
+                            // Financial management
+                            Column(
+                              children: <Widget>[
+                                // History filter
+                                ListTile(
+                                  shape: InputBorder.none,
+                                  tileColor: kPrimaryColor100,
+                                  contentPadding: horizontalPadding,
+                                  title: Text(
+                                    LocaleKeys.highest_buying_months.tr(),
+                                    style: textTheme.titleMedium,
+                                  ),
+                                  subtitle: Text(
+                                    LocaleKeys
+                                        .months_with_highest_highest_purchase_rate
+                                        .tr(),
+                                    style: textTheme.bodyLarge?.copyWith(
+                                      color: kDarkWhiteColor400,
                                     ),
-                                  ],
-                                ),
-                              ),
-                            ],
-                          ),
-
-                          // Financial management
-                          Column(
-                            children: <Widget>[
-                              // History filter
-                              ListTile(
-                                shape: InputBorder.none,
-                                tileColor: kPrimaryColor100,
-                                contentPadding: horizontalPadding,
-                                title: Text(
-                                  LocaleKeys.highest_buying_months.tr(),
-                                  style: textTheme.titleMedium,
-                                ),
-                                subtitle: Text(
-                                  LocaleKeys
-                                      .months_with_highest_highest_purchase_rate
-                                      .tr(),
-                                  style: textTheme.bodyLarge?.copyWith(
-                                    color: kDarkWhiteColor400,
+                                  ),
+                                  trailing: FilterBox(
+                                    title: LocaleKeys.date.tr(),
                                   ),
                                 ),
-                                trailing: FilterBox(
-                                  title: LocaleKeys.date.tr(),
-                                ),
-                              ),
 
-                              Expanded(
-                                child: ListView(
-                                  padding: const EdgeInsets.fromLTRB(
-                                    12,
-                                    20,
-                                    12,
-                                    80,
-                                  ),
-                                  children: <Widget>[
-                                    // Chart
-                                    SizedBox(
-                                      height: 250,
-                                      child: BlocBuilder<ReportsCubit,
-                                          ReportsState>(
-                                        buildWhen: (
-                                          ReportsState previous,
-                                          ReportsState current,
-                                        ) =>
-                                            previous.showingProfitTooltip !=
-                                            current.showingProfitTooltip,
-                                        builder: (
-                                          BuildContext context,
-                                          ReportsState state,
-                                        ) {
-                                          final int showingTooltip =
-                                              state.showingProfitTooltip;
+                                Expanded(
+                                  child: ListView(
+                                    padding: const EdgeInsets.fromLTRB(
+                                      12,
+                                      20,
+                                      12,
+                                      80,
+                                    ),
+                                    children: <Widget>[
+                                      // Chart
+                                      SizedBox(
+                                        height: 250,
+                                        child: BlocBuilder<ReportsCubit,
+                                            ReportsState>(
+                                          buildWhen: (
+                                            ReportsState previous,
+                                            ReportsState current,
+                                          ) =>
+                                              previous.showingProfitTooltip !=
+                                              current.showingProfitTooltip,
+                                          builder: (
+                                            BuildContext context,
+                                            ReportsState state,
+                                          ) {
+                                            final int showingTooltip =
+                                                state.showingProfitTooltip;
 
-                                          return BarChart(
-                                            BarChartData(
-                                              maxY: 500,
-                                              extraLinesData: ExtraLinesData(
-                                                horizontalLines: <HorizontalLine>[
-                                                  HorizontalLine(
-                                                    y: 0,
+                                            return BarChart(
+                                              BarChartData(
+                                                maxY: 500,
+                                                extraLinesData: ExtraLinesData(
+                                                  horizontalLines: <HorizontalLine>[
+                                                    HorizontalLine(
+                                                      y: 0,
+                                                      color: kWhiteColor200,
+                                                      strokeWidth: 1,
+                                                    ),
+                                                    HorizontalLine(
+                                                      y: 500,
+                                                      color: kWhiteColor200,
+                                                      strokeWidth: 1,
+                                                    ),
+                                                  ],
+                                                ),
+                                                borderData: FlBorderData(
+                                                  show: false,
+                                                ),
+                                                gridData: FlGridData(
+                                                  show: true,
+                                                  drawHorizontalLine: true,
+                                                  drawVerticalLine: false,
+                                                  getDrawingHorizontalLine:
+                                                      (double value) =>
+                                                          const FlLine(
                                                     color: kWhiteColor200,
                                                     strokeWidth: 1,
                                                   ),
-                                                  HorizontalLine(
-                                                    y: 500,
-                                                    color: kWhiteColor200,
-                                                    strokeWidth: 1,
-                                                  ),
-                                                ],
-                                              ),
-                                              borderData: FlBorderData(
-                                                show: false,
-                                              ),
-                                              gridData: FlGridData(
-                                                show: true,
-                                                drawHorizontalLine: true,
-                                                drawVerticalLine: false,
-                                                getDrawingHorizontalLine:
-                                                    (double value) =>
-                                                        const FlLine(
-                                                  color: kWhiteColor200,
-                                                  strokeWidth: 1,
                                                 ),
-                                              ),
-                                              titlesData: FlTitlesData(
-                                                topTitles: kEmptyAxisTitles,
-                                                leftTitles: kEmptyAxisTitles,
-                                                rightTitles: AxisTitles(
-                                                  sideTitles: SideTitles(
-                                                    showTitles: true,
-                                                    reservedSize: 28,
-                                                    getTitlesWidget: (
-                                                      double value,
-                                                      TitleMeta meta,
+                                                titlesData: FlTitlesData(
+                                                  topTitles: kEmptyAxisTitles,
+                                                  leftTitles: kEmptyAxisTitles,
+                                                  rightTitles: AxisTitles(
+                                                    sideTitles: SideTitles(
+                                                      showTitles: true,
+                                                      reservedSize: 28,
+                                                      getTitlesWidget: (
+                                                        double value,
+                                                        TitleMeta meta,
+                                                      ) =>
+                                                          Text(
+                                                        value
+                                                            .round()
+                                                            .toString(),
+                                                        style: chartsTextStyle,
+                                                      ),
+                                                    ),
+                                                  ),
+                                                  bottomTitles: AxisTitles(
+                                                    sideTitles: SideTitles(
+                                                      showTitles: true,
+                                                      reservedSize: 28,
+                                                      getTitlesWidget: (
+                                                        double value,
+                                                        TitleMeta meta,
+                                                      ) =>
+                                                          Text(
+                                                        DateTimeUtils
+                                                                .getWeekDayNameFromIndex(
+                                                              weekDay:
+                                                                  value.round(),
+                                                              languageCode:
+                                                                  languageCode,
+                                                            ) ??
+                                                            '',
+                                                        style: chartsTextStyle,
+                                                      ),
+                                                    ),
+                                                  ),
+                                                ),
+                                                barGroups: <BarChartGroupData>[
+                                                  generateGroupData(
+                                                    0,
+                                                    100,
+                                                    showingTooltip,
+                                                  ),
+                                                  generateGroupData(
+                                                    1,
+                                                    180,
+                                                    showingTooltip,
+                                                  ),
+                                                  generateGroupData(
+                                                    2,
+                                                    180,
+                                                    showingTooltip,
+                                                  ),
+                                                  generateGroupData(
+                                                    3,
+                                                    280,
+                                                    showingTooltip,
+                                                  ),
+                                                  generateGroupData(
+                                                    4,
+                                                    400,
+                                                    showingTooltip,
+                                                  ),
+                                                  generateGroupData(
+                                                    5,
+                                                    430,
+                                                    showingTooltip,
+                                                  ),
+                                                  generateGroupData(
+                                                    6,
+                                                    480,
+                                                    showingTooltip,
+                                                  ),
+                                                ].reversed.toList(),
+                                                barTouchData: BarTouchData(
+                                                  enabled: true,
+                                                  touchTooltipData:
+                                                      BarTouchTooltipData(
+                                                    getTooltipColor: (
+                                                      BarChartGroupData group,
                                                     ) =>
-                                                        Text(
-                                                      value.round().toString(),
-                                                      style: chartsTextStyle,
+                                                        kPrimaryColor200,
+                                                    tooltipPadding:
+                                                        const EdgeInsets
+                                                            .symmetric(
+                                                      vertical: 8,
+                                                      horizontal: 20,
                                                     ),
-                                                  ),
-                                                ),
-                                                bottomTitles: AxisTitles(
-                                                  sideTitles: SideTitles(
-                                                    showTitles: true,
-                                                    reservedSize: 28,
-                                                    getTitlesWidget: (
-                                                      double value,
-                                                      TitleMeta meta,
+                                                    getTooltipItem: (
+                                                      BarChartGroupData group,
+                                                      int groupIndex,
+                                                      BarChartRodData rod,
+                                                      int rodIndex,
                                                     ) =>
-                                                        Text(
-                                                      DateTimeUtils
-                                                              .getWeekDayNameFromIndex(
-                                                            weekDay:
-                                                                value.round(),
-                                                            languageCode:
-                                                                languageCode,
-                                                          ) ??
-                                                          '',
-                                                      style: chartsTextStyle,
+                                                        BarTooltipItem(
+                                                      '${rod.toY.toCurrency} $currency',
+                                                      textTheme.titleSmall!
+                                                          .copyWith(
+                                                        color:
+                                                            kDarkWhiteColor500,
+                                                      ),
+                                                      textDirection:
+                                                          textDirection,
                                                     ),
                                                   ),
-                                                ),
-                                              ),
-                                              barGroups: <BarChartGroupData>[
-                                                generateGroupData(
-                                                  0,
-                                                  100,
-                                                  showingTooltip,
-                                                ),
-                                                generateGroupData(
-                                                  1,
-                                                  180,
-                                                  showingTooltip,
-                                                ),
-                                                generateGroupData(
-                                                  2,
-                                                  180,
-                                                  showingTooltip,
-                                                ),
-                                                generateGroupData(
-                                                  3,
-                                                  280,
-                                                  showingTooltip,
-                                                ),
-                                                generateGroupData(
-                                                  4,
-                                                  400,
-                                                  showingTooltip,
-                                                ),
-                                                generateGroupData(
-                                                  5,
-                                                  430,
-                                                  showingTooltip,
-                                                ),
-                                                generateGroupData(
-                                                  6,
-                                                  480,
-                                                  showingTooltip,
-                                                ),
-                                              ].reversed.toList(),
-                                              barTouchData: BarTouchData(
-                                                enabled: true,
-                                                touchTooltipData:
-                                                    BarTouchTooltipData(
-                                                  getTooltipColor: (
-                                                    BarChartGroupData group,
-                                                  ) =>
-                                                      kPrimaryColor200,
-                                                  tooltipPadding:
-                                                      const EdgeInsets
-                                                          .symmetric(
-                                                    vertical: 8,
-                                                    horizontal: 20,
-                                                  ),
-                                                  getTooltipItem: (
-                                                    BarChartGroupData group,
-                                                    int groupIndex,
-                                                    BarChartRodData rod,
-                                                    int rodIndex,
-                                                  ) =>
-                                                      BarTooltipItem(
-                                                    '${rod.toY.toCurrency} $currency',
-                                                    textTheme.titleSmall!
-                                                        .copyWith(
-                                                      color: kDarkWhiteColor500,
-                                                    ),
-                                                    textDirection:
-                                                        textDirection,
-                                                  ),
-                                                ),
-                                                touchCallback: (
-                                                  FlTouchEvent event,
-                                                  BarTouchResponse? response,
-                                                ) {
-                                                  if (response != null &&
-                                                      response.spot != null &&
-                                                      event is FlTapUpEvent) {
-                                                    final int x = response.spot!
-                                                        .touchedBarGroup.x;
+                                                  touchCallback: (
+                                                    FlTouchEvent event,
+                                                    BarTouchResponse? response,
+                                                  ) {
+                                                    if (response != null &&
+                                                        response.spot != null &&
+                                                        event is FlTapUpEvent) {
+                                                      final int x = response
+                                                          .spot!
+                                                          .touchedBarGroup
+                                                          .x;
 
-                                                    context
-                                                        .read<ReportsCubit>()
-                                                        .updateShowingProfitTooltip(
-                                                          showingTooltip == x
-                                                              ? -1
-                                                              : x,
-                                                        );
-                                                  }
-                                                },
-                                                mouseCursorResolver: (
-                                                  FlTouchEvent event,
-                                                  BarTouchResponse? response,
-                                                ) =>
-                                                    response == null ||
-                                                            response.spot ==
-                                                                null
-                                                        ? MouseCursor.defer
-                                                        : SystemMouseCursors
-                                                            .click,
+                                                      context
+                                                          .read<ReportsCubit>()
+                                                          .updateShowingProfitTooltip(
+                                                            showingTooltip == x
+                                                                ? -1
+                                                                : x,
+                                                          );
+                                                    }
+                                                  },
+                                                  mouseCursorResolver: (
+                                                    FlTouchEvent event,
+                                                    BarTouchResponse? response,
+                                                  ) =>
+                                                      response == null ||
+                                                              response.spot ==
+                                                                  null
+                                                          ? MouseCursor.defer
+                                                          : SystemMouseCursors
+                                                              .click,
+                                                ),
                                               ),
-                                            ),
-                                          );
-                                        },
+                                            );
+                                          },
+                                        ),
                                       ),
-                                    ),
-                                  ],
+                                    ],
+                                  ),
                                 ),
-                              ),
-                            ],
-                          ),
-                        ],
-                      ),
-                    );
-            },
+                              ],
+                            ),
+                          ],
+                        ),
+                      );
+              },
+            ),
           ),
         ),
       ),

@@ -2,14 +2,15 @@ import 'dart:convert';
 
 import 'package:dartz/dartz.dart';
 import 'package:get_it/get_it.dart';
+import 'package:salon_template/bloc/user_settings/user_settings_cubit.dart';
 import 'package:salon_template/constants/endpoints.dart';
 import 'package:salon_template/data/extensions/abstract_service_x.dart';
 import 'package:salon_template/data/extensions/list_extension.dart';
-import 'package:salon_template/data/models/app_services.dart';
 import 'package:sharik_app_core/data/models/abstracts/abstract_repository.dart';
 import 'package:sharik_app_core/data/models/service.dart';
 import 'package:sharik_app_core/data/models/service_type.dart';
 import 'package:sharik_app_core/data/models/services_package.dart';
+import 'package:sharik_app_core/data/models/user_preferences.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:three_poles_core_app/global.dart';
 
@@ -134,18 +135,16 @@ class ServicesRepository extends AbstractRepository {
   /// Get all salon services.
   /// - [includesDeleted] is the flag to get all services includes deleted services.
   Future<Either<ApiException, List<Service>>> getAllServices({
+    required UserPreferences userPreferences,
     bool includesDeleted = false,
     bool onlyActive = false,
   }) async {
     try {
-      final List<Service> services = <Service>[];
+      List<Service> services = <Service>[];
 
       final Map<String, dynamic> response = await apiBaseHelper
           .get(
             endpoint: servicesEndpoint,
-            // queryParameters: <String, dynamic>{
-            //   'includes_deleted': includesDeleted,
-            // },
           )
           .then(
             (Response<dynamic> value) => value.data ?? <String, dynamic>{},
@@ -153,12 +152,18 @@ class ServicesRepository extends AbstractRepository {
 
       if (response['services'] != null) {
         for (final Map<String, dynamic> item in response['services']) {
-          services.add(Service.fromResponse(item));
+          services.add(
+            Service.fromResponse(item).copyWith(
+              order: userPreferences.serviceOrder[item['id'].toString()] ?? 0,
+              orderCount:
+                  userPreferences.serviceCounter[item['id'].toString()] ?? 0,
+            ),
+          );
         }
       }
 
       // Sort the services based on the order count or the order.
-      services.customSort(GetIt.I<AppServices>().userPreferences);
+      services = services.customSort(userPreferences).cast<Service>();
 
       // Remove the inactive services.
       if (onlyActive) {
@@ -179,11 +184,12 @@ class ServicesRepository extends AbstractRepository {
   /// Get all salon services packages.
   /// - [includesDeleted] is the flag to get all services packages includes deleted services packages.
   Future<Either<ApiException, List<ServicesPackage>>> getAllServicesPackages({
+    required UserPreferences userPreferences,
     bool includesDeleted = false,
     bool onlyActive = false,
   }) async {
     try {
-      final List<ServicesPackage> services = <ServicesPackage>[];
+      List<ServicesPackage> services = <ServicesPackage>[];
 
       final Map<String, dynamic> response = await apiBaseHelper
           .get(
@@ -198,12 +204,18 @@ class ServicesRepository extends AbstractRepository {
 
       if (response['data'] != null) {
         for (final Map<String, dynamic> item in response['data']) {
-          services.add(ServicesPackage.fromResponse(item));
+          services.add(ServicesPackage.fromResponse(item).copyWith(
+            order: userPreferences.servicePackageOrder[item['id'].toString()] ?? 0,
+            orderCount:
+                userPreferences.servicePackageCounter[item['id'].toString()] ?? 0,
+          ));
         }
       }
 
       // Sort the services packages based on the order count or the order.
-      services.customSort(GetIt.I<AppServices>().userPreferences);
+      services = services
+          .customSort(GetIt.I<UserSettingsCubit>().state.userPreferences)
+          .cast<ServicesPackage>();
 
       // Remove the inactive services packages.
       if (onlyActive) {
@@ -526,7 +538,7 @@ class ServicesRepository extends AbstractRepository {
           );
 
       if (response['data'] != null) {
-        return  Right<ApiException, Map<String, dynamic>>(response['data']);
+        return Right<ApiException, Map<String, dynamic>>(response['data']);
       } else {
         return Left<ApiException, Map<String, dynamic>>(
           UnknownException(

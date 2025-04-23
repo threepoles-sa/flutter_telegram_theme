@@ -57,7 +57,7 @@ final class NotificationController {
             onReservationCreated: (Reservation reservation) {
               if (GetIt.I.isRegistered<ReservationManagementCubit>()) {
                 GetIt.I<ReservationManagementCubit>()
-                    .addReservation(reservation);
+                    .updateReservationGroup();
               }
             },
           ),
@@ -75,7 +75,7 @@ final class NotificationController {
                   onReservationCreated: (Reservation reservation) {
                     if (GetIt.I.isRegistered<ReservationManagementCubit>()) {
                       GetIt.I<ReservationManagementCubit>()
-                          .addReservation(reservation);
+                          .updateReservationGroup();
                     }
                   },
                 ),

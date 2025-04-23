@@ -10,6 +10,7 @@ import 'package:flutter_udid/flutter_udid.dart';
 import 'package:get_it/get_it.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:path_provider/path_provider.dart';
+import 'package:salon_template/bloc/user_settings/user_settings_cubit.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/constants/app_strings.dart';
 import 'package:salon_template/constants/env.dart';
@@ -332,7 +333,7 @@ class _IntroViewState extends State<IntroView> {
         context.appRouter.replaceNamed(widget.routeTo!);
       } else {
         final User? user = appServices?.user;
-        final AppSettings appSettings = GetIt.I<AppServices>().appSettings;
+        final AppSettings appSettings = GetIt.I<UserSettingsCubit>().state.appSettings;
 
         // Show password sheet if the user not have a password.
         if (!(user?.hasPassword ?? true) && !appSettings.isPasswordSheetShown) {

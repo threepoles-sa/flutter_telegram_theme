@@ -5,6 +5,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
+import 'package:nested/nested.dart';
+import 'package:salon_template/bloc/user_settings/user_settings_cubit.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/models/app_services.dart';
@@ -39,12 +41,10 @@ class _NewContractViewState extends State<NewContractView> {
   late final TextEditingController salaryController;
   late final TextEditingController percentageController;
   final AppServices appServices = GetIt.I<AppServices>();
-  late final String currency;
 
   @override
   void initState() {
     super.initState();
-    currency = appServices.salonSettings?.currency ?? '';
     salaryController = TextEditingController(
       text: widget.latestContract?.salary.toString(),
     );
@@ -78,15 +78,22 @@ class _NewContractViewState extends State<NewContractView> {
                 : LocaleKeys.adding_contract.tr(),
           ),
         ),
-        body: BlocProvider<NewContractCubit>(
-          create: (BuildContext context) => NewContractCubit(
-            UserRepository(
-              userId: appServices.user?.id,
-              salonId: appServices.salon?.id,
-              apiBaseHelper: GetIt.I<ApiBaseHelper>(),
+        body: MultiBlocProvider(
+          providers: <SingleChildWidget>[
+            BlocProvider<NewContractCubit>(
+              create: (BuildContext context) => NewContractCubit(
+                UserRepository(
+                  userId: appServices.user?.id,
+                  salonId: appServices.salon?.id,
+                  apiBaseHelper: GetIt.I<ApiBaseHelper>(),
+                ),
+                currentContract: widget.latestContract,
+              ),
             ),
-            currentContract: widget.latestContract,
-          ),
+            BlocProvider<UserSettingsCubit>.value(
+              value: GetIt.I<UserSettingsCubit>(),
+            ),
+          ],
           child: Padding(
             padding: kScaffoldPadding,
             child: BlocBuilder<NewContractCubit, NewContractState>(
@@ -200,13 +207,20 @@ class _NewContractViewState extends State<NewContractView> {
                                 ],
                               ),
                             ),
-                            prefixWidget: Padding(
-                              padding:
-                                  const EdgeInsetsDirectional.only(end: 8.0),
-                              child: Text(
-                                currency,
-                                style: textTheme.titleMedium?.copyWith(
-                                  color: kDarkWhiteColor400,
+                            prefixWidget: BlocSelector<UserSettingsCubit,
+                                UserSettingsState, String>(
+                              selector: (UserSettingsState state) =>
+                                  state.salonSettings?.currency ?? '',
+                              builder:
+                                  (BuildContext context, String currency) =>
+                                      Padding(
+                                padding:
+                                    const EdgeInsetsDirectional.only(end: 8.0),
+                                child: Text(
+                                  currency,
+                                  style: textTheme.titleMedium?.copyWith(
+                                    color: kDarkWhiteColor400,
+                                  ),
                                 ),
                               ),
                             ),
