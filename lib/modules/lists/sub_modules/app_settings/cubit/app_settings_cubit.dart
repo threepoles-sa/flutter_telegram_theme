@@ -5,6 +5,7 @@ import 'package:equatable/equatable.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
+import 'package:salon_template/bloc/user_settings/user_settings_cubit.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/extensions/string_extension.dart';
 import 'package:salon_template/data/models/app_services.dart';
@@ -169,12 +170,22 @@ class AppSettingsCubit extends Cubit<AppSettingsState> {
   Future<void> submit({required BuildContext context}) async {
     final AppServices appServices = GetIt.I.get<AppServices>();
 
+    final UserSettingsCubit userSettingsCubit =
+        GetIt.I.get<UserSettingsCubit>();
+
+    late final UserPreferences userPreferences =
+        userSettingsCubit.state.userPreferences;
+
+    late final AppSettings appSettings = userSettingsCubit.state.appSettings;
+
+    late final SalonSettings salonSettings =
+        userSettingsCubit.state.salonSettings ?? const SalonSettings();
+
     try {
       emit(state.copyWith(requestStatus: RequestStatus.loading));
 
       // Update app locale, if there is any change.
-      if (appServices.userPreferences.language !=
-              state.userPreferences.language ||
+      if (userPreferences.language != state.userPreferences.language ||
           context.languageCode != state.userPreferences.language) {
         await LanguageHelper.updateLanguage(
           context: context,
@@ -184,12 +195,12 @@ class AppSettingsCubit extends Cubit<AppSettingsState> {
       }
 
       // Update font size, if there is any change.
-      if (appServices.userPreferences.extraFontSize !=
+      if (userPreferences.extraFontSize !=
           state.userPreferences.extraFontSize) {}
 
       await Future.wait<String?>(<Future<String?>>[
         // Update the [AppSettings], if there is any change.
-        if (appServices.appSettings != state.appSettings)
+        if (appSettings != state.appSettings)
           GetIt.I<AppServices>().updateAppSettings(state.appSettings).then(
             (value) => null,
             onError: (error, stackTrace) {
@@ -203,7 +214,7 @@ class AppSettingsCubit extends Cubit<AppSettingsState> {
           ),
 
         // Update the [UserPreferences], if there is any change.
-        if (appServices.userPreferences != state.userPreferences)
+        if (userPreferences != state.userPreferences)
           GetIt.I<AppServices>()
               .updateUserPreferences(state.userPreferences)
               .then(
@@ -252,7 +263,7 @@ class AppSettingsCubit extends Cubit<AppSettingsState> {
         ],
 
         // Update the [SalonSettings], if there is any change.
-        if (appServices.salonSettings != state.salonSettings &&
+        if (salonSettings != state.salonSettings &&
             !state.user.role.isSpecialist)
           _salonRepository.updateSalonSettings(state.salonSettings).then(
                 (Either<ApiException, void> value) => value.fold(
@@ -262,7 +273,7 @@ class AppSettingsCubit extends Cubit<AppSettingsState> {
                   },
                   (r) {
                     // Update local data
-                    GetIt.I<AppServices>().salonSettings = state.salonSettings;
+                    userSettingsCubit.updateSalonSettings(state.salonSettings);
                     return null;
                   },
                 ),

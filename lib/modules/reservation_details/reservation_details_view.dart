@@ -6,8 +6,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
+import 'package:nested/nested.dart';
 import 'package:responsive_grid_list/responsive_grid_list.dart';
 import 'package:salon_template/constants/app_constants.dart';
+import 'package:salon_template/bloc/user_settings/user_settings_cubit.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/extensions/date_time_x.dart';
 import 'package:salon_template/data/extensions/num_x.dart';
@@ -66,7 +68,6 @@ class ReservationDetailsView extends StatefulWidget {
 class _ReservationDetailsViewState extends State<ReservationDetailsView> {
   final ApiBaseHelper apiBaseHelper = GetIt.I<ApiBaseHelper>();
   final AppServices appServices = GetIt.I<AppServices>();
-  late final String currency = appServices.salonSettings?.currency ?? '';
   late final User currentUser;
 
   @override
@@ -184,6 +185,8 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
     final ReservationDetailsCubit cubit =
         context.read<ReservationDetailsCubit>();
     final ReservationDetailsState state = cubit.state;
+    final String currency =
+        context.read<UserSettingsCubit>().state.salonSettings?.currency ?? '';
 
     final Reservation reservation = state.reservation.copyWith();
 
@@ -599,7 +602,11 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
         context: context,
       );
 
-  Widget getServiceCard(TextTheme textTheme, AbstractService service) =>
+  Widget getServiceCard(
+    TextTheme textTheme,
+    AbstractService service,
+    String currency,
+  ) =>
       CustomListTile(
         selectable: false,
         padding: EdgeInsets.zero,
@@ -637,17 +644,24 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
 
     return Container(
       decoration: kLinearGradientDecoration,
-      child: BlocProvider<ReservationDetailsCubit>(
-        create: (_) => ReservationDetailsCubit(
-          ReservationRepository(
-            salonId: appServices.salon?.id,
-            userId: appServices.user?.id,
-            apiBaseHelper: apiBaseHelper,
+      child: MultiBlocProvider(
+        providers: <SingleChildWidget>[
+          BlocProvider<ReservationDetailsCubit>(
+            create: (_) => ReservationDetailsCubit(
+              ReservationRepository(
+                salonId: appServices.salon?.id,
+                userId: appServices.user?.id,
+                apiBaseHelper: apiBaseHelper,
+              ),
+              reservation: widget.reservation,
+              specialist: widget.specialist,
+              createdBy: widget.createdBy,
+            ),
           ),
-          reservation: widget.reservation,
-          specialist: widget.specialist,
-          createdBy: widget.createdBy,
-        ),
+          BlocProvider<UserSettingsCubit>.value(
+            value: GetIt.I<UserSettingsCubit>(),
+          ),
+        ],
         child: Scaffold(
           appBar: AppBar(
             title: Text(
@@ -742,230 +756,262 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
                       }
                     }
 
-                    return ListView(
-                      padding: const EdgeInsets.fromLTRB(14, 14, 14, 110),
-                      children: <Widget>[
-                        // Reservation details
-                        InfoCard(
-                          bodyPadding: EdgeInsets.zero,
-                          title: Text(LocaleKeys.reservation_details.tr()),
-                          body: Column(
-                            children: <Widget>[
-                              // Reservation number
-                              SimpleTableRow(
-                                title: LocaleKeys.reservation_number.tr(),
-                                value: '${reservation.id}#',
-                              ),
+                    return BlocSelector<UserSettingsCubit, UserSettingsState,
+                        Tuple3<String, String, String>>(
+                      selector: (UserSettingsState state) =>
+                          Tuple3<String, String, String>(
+                        state.userPreferences.timeFormat,
+                        state.userPreferences.dateFormat,
+                        state.salonSettings?.currency ?? '',
+                      ),
+                      builder: (
+                        BuildContext context,
+                        Tuple3<String, String, String> settings,
+                      ) {
+                        final String timeFormat = settings.value1;
+                        final String dateFormat = settings.value2;
+                        final String currency = settings.value3;
 
-                              // Reservation date and time
-                              SimpleTableRow(
-                                title: LocaleKeys.reservation_date.tr(),
-                                value:
-                                    '${reservation.startTime.getDayName(languageCode)} ${reservation.startTime.formatDate()} | ${reservation.startTime.formatDateToTime()}',
-                                isDark: true,
-                              ),
+                        return ListView(
+                          padding: const EdgeInsets.fromLTRB(14, 14, 14, 110),
+                          children: <Widget>[
+                            // Reservation details
+                            InfoCard(
+                              bodyPadding: EdgeInsets.zero,
+                              title: Text(LocaleKeys.reservation_details.tr()),
+                              body: Column(
+                                children: <Widget>[
+                                  // Reservation number
+                                  SimpleTableRow(
+                                    title: LocaleKeys.reservation_number.tr(),
+                                    value: '${reservation.id}#',
+                                  ),
 
-                              // Created at
-                              SimpleTableRow(
-                                title: LocaleKeys.created_at.tr(),
-                                value:
-                                    '${reservation.startTime.getDayName(languageCode)} ${reservation.timeCreated.formatDate()} | ${reservation.timeCreated.formatDateToTime()}',
-                              ),
+                                  // Reservation date and time
+                                  SimpleTableRow(
+                                    title: LocaleKeys.reservation_date.tr(),
+                                    value:
+                                        '${reservation.startTime.getDayName(languageCode)} ${reservation.startTime.formatDate(dateFormat: dateFormat)} | ${reservation.startTime.formatDateToTime(timeFormat: timeFormat)}',
+                                    isDark: true,
+                                  ),
 
-                              // Reservation status
-                              SimpleTableRow(
-                                title: LocaleKeys.reservation_status.tr(),
-                                valueWidget: Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: <Widget>[
-                                    // Status badge
-                                    Container(
-                                      padding: const EdgeInsets.symmetric(
-                                        horizontal: 8.0,
-                                        vertical: 4.0,
-                                      ),
-                                      width: 12,
-                                      decoration: BoxDecoration(
-                                        color: badgeColor,
-                                        shape: BoxShape.circle,
-                                      ),
+                                  // Created at
+                                  SimpleTableRow(
+                                    title: LocaleKeys.created_at.tr(),
+                                    value:
+                                        '${reservation.startTime.getDayName(languageCode)} ${reservation.timeCreated.formatDate(dateFormat: dateFormat)} | ${reservation.timeCreated.formatDateToTime(timeFormat: timeFormat)}',
+                                  ),
+
+                                  // Reservation status
+                                  SimpleTableRow(
+                                    title: LocaleKeys.reservation_status.tr(),
+                                    valueWidget: Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: <Widget>[
+                                        // Status badge
+                                        Container(
+                                          padding: const EdgeInsets.symmetric(
+                                            horizontal: 8.0,
+                                            vertical: 4.0,
+                                          ),
+                                          width: 12,
+                                          decoration: BoxDecoration(
+                                            color: badgeColor,
+                                            shape: BoxShape.circle,
+                                          ),
+                                        ),
+
+                                        // Status text
+                                        Padding(
+                                          padding:
+                                              const EdgeInsetsDirectional.only(
+                                            start: 6,
+                                          ),
+                                          child: Text(
+                                            badgeString,
+                                            style: textTheme.titleSmall!,
+                                          ),
+                                        ),
+                                      ],
                                     ),
+                                    isDark: true,
+                                  ),
 
-                                    // Status text
-                                    Padding(
-                                      padding: const EdgeInsetsDirectional.only(
-                                        start: 6,
+                                  // Created by
+                                  SimpleTableRow(
+                                    title: LocaleKeys.created_by.tr(),
+                                    value: state.createdBy.name,
+                                  ),
+                                ],
+                              ),
+                            ),
+                            kVerticalSpace,
+
+                            // Specialist details
+                            InfoCard(
+                              bodyPadding: EdgeInsets.zero,
+                              title: Text(LocaleKeys.specialist_details.tr()),
+                              body: ListTile(
+                                leading: CircleAvatar(
+                                  radius: 24,
+                                  backgroundColor: kWhiteColor200,
+                                  backgroundImage:
+                                      state.specialist.imgUrl != null
+                                          ? CachedNetworkImageProvider(
+                                              state.specialist.imgUrl ?? '',
+                                            )
+                                          : kPersonPlaceholder.image,
+                                ),
+                                title: Text(
+                                  state.specialist.name,
+                                  style: textTheme.titleLarge!.copyWith(
+                                    color: kBlackColor,
+                                  ),
+                                ),
+                                subtitle: Text(
+                                  state.specialist.role.isSupervisor
+                                      ? LocaleKeys.supervisor.tr()
+                                      : LocaleKeys.specialist.tr(),
+                                  style: textTheme.titleMedium!.copyWith(
+                                    color: kDarkWhiteColor400,
+                                    fontWeight: FontWeight.w400,
+                                  ),
+                                ),
+                              ),
+                            ),
+                            kVerticalSpace,
+
+                            // Clint details (if available)
+                            if (client != null)
+                              InfoCard(
+                                bodyPadding: EdgeInsets.zero,
+                                title: Text(LocaleKeys.clint.tr()),
+                                body: Column(
+                                  children: <Widget>[
+                                    // Reservation number
+                                    if (client.name != null)
+                                      SimpleTableRow(
+                                        title: LocaleKeys.name.tr(),
+                                        value: '${client.name}',
                                       ),
+
+                                    // Reservation date and time
+                                    if (client.phoneNumber != null)
+                                      SimpleTableRow(
+                                        title: LocaleKeys.phone_number.tr(),
+                                        valueWidget: Text(
+                                          client.phoneNumber
+                                                  ?.formatPhoneNumber ??
+                                              '',
+                                          textDirection: TextDirection.ltr,
+                                        ),
+                                        isDark: client.name != null,
+                                      ),
+                                  ],
+                                ),
+                              ),
+                            kVerticalSpace,
+
+                            // Services
+                            InfoCard(
+                              bodyPadding: EdgeInsets.zero,
+                              title: Text(LocaleKeys.services.tr()),
+                              body: ResponsiveGridList(
+                                listViewBuilderOptions:
+                                    kStaticListViewOptionsRGL,
+                                minItemWidth: kMinItemWidthRGL,
+                                maxItemsPerRow: kMaxItemsPerRowRGL,
+                                verticalGridSpacing: kVerticalGridSpacingRGL,
+                                verticalGridMargin: kVerticalGridMargin,
+                                horizontalGridMargin: kHorizontalGridSpacingRGL,
+                                children: <Widget>[
+                                  ...reservation.servicesPackage.map(
+                                    (ServicesPackage service) => getServiceCard(
+                                      textTheme,
+                                      service,
+                                      currency,
+                                    ),
+                                  ),
+                                  ...reservation.services.map(
+                                    (Service service) => getServiceCard(
+                                      textTheme,
+                                      service,
+                                      currency,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            kVerticalSpace,
+
+                            // Payments and discounts
+                            InfoCard(
+                              bodyPadding: EdgeInsets.zero,
+                              title: Text(
+                                LocaleKeys.payments.tr(),
+                                style: textTheme.titleMedium,
+                              ),
+                              body: !reservation.status.isCompleted
+                                  ? Padding(
+                                      padding: kScaffoldPadding,
                                       child: Text(
-                                        badgeString,
-                                        style: textTheme.titleSmall!,
+                                        LocaleKeys.reservation_not_completed
+                                            .tr(),
+                                        style: textTheme.titleMedium?.copyWith(
+                                          color: kDarkWhiteColor500,
+                                        ),
                                       ),
-                                    ),
-                                  ],
-                                ),
-                                isDark: true,
-                              ),
-
-                              // Created by
-                              SimpleTableRow(
-                                title: LocaleKeys.created_by.tr(),
-                                value: state.createdBy.name,
-                              ),
-                            ],
-                          ),
-                        ),
-                        kVerticalSpace,
-
-                        // Specialist details
-                        InfoCard(
-                          bodyPadding: EdgeInsets.zero,
-                          title: Text(LocaleKeys.specialist_details.tr()),
-                          body: ListTile(
-                            leading: CircleAvatar(
-                              radius: 24,
-                              backgroundColor: kWhiteColor200,
-                              backgroundImage: state.specialist.imgUrl != null
-                                  ? CachedNetworkImageProvider(
-                                      state.specialist.imgUrl ?? '',
                                     )
-                                  : kPersonPlaceholder.image,
-                            ),
-                            title: Text(
-                              state.specialist.name,
-                              style: textTheme.titleLarge!.copyWith(
-                                color: kBlackColor,
-                              ),
-                            ),
-                            subtitle: Text(
-                              state.specialist.role.isSupervisor
-                                  ? LocaleKeys.supervisor.tr()
-                                  : LocaleKeys.specialist.tr(),
-                              style: textTheme.titleMedium!.copyWith(
-                                color: kDarkWhiteColor400,
-                                fontWeight: FontWeight.w400,
-                              ),
-                            ),
-                          ),
-                        ),
-                        kVerticalSpace,
-
-                        // Clint details (if available)
-                        if (client != null)
-                          InfoCard(
-                            bodyPadding: EdgeInsets.zero,
-                            title: Text(LocaleKeys.clint.tr()),
-                            body: Column(
-                              children: <Widget>[
-                                // Reservation number
-                                if (client.name != null)
-                                  SimpleTableRow(
-                                    title: LocaleKeys.name.tr(),
-                                    value: '${client.name}',
-                                  ),
-
-                                // Reservation date and time
-                                if (client.phoneNumber != null)
-                                  SimpleTableRow(
-                                    title: LocaleKeys.phone_number.tr(),
-                                    valueWidget: Text(
-                                      client.phoneNumber?.formatPhoneNumber ??
-                                          '',
-                                      textDirection: TextDirection.ltr,
+                                  : Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: <Widget>[
+                                        SimpleTableRow(
+                                          title: LocaleKeys.payment_method.tr(),
+                                          value: reservation.paymentMethod.name
+                                              .tr(),
+                                        ),
+                                        if (isCredit || isCashCredit)
+                                          SimpleTableRow(
+                                            title: LocaleKeys.credit.tr(),
+                                            value:
+                                                '${reservation.totalPriceCredit.toCurrency} $currency',
+                                            isDark: true,
+                                          ),
+                                        if (isCash || isCashCredit)
+                                          SimpleTableRow(
+                                            title: LocaleKeys.cash.tr(),
+                                            value:
+                                                '${reservation.totalPriceCash.toCurrency} $currency',
+                                            isDark: !(isCredit || isCashCredit),
+                                          ),
+                                        if (reservation.discount >
+                                            0) ...<Widget>[
+                                          SimpleTableRow(
+                                            title: LocaleKeys.actual_price.tr(),
+                                            value:
+                                                '${reservation.paidPrice.toCurrency} $currency',
+                                            isDark: isCashCredit,
+                                          ),
+                                          SimpleTableRow(
+                                            title: LocaleKeys.discount.tr(),
+                                            value:
+                                                '${reservation.discount.toCurrency} $currency',
+                                            isDark: !isCashCredit,
+                                          ),
+                                        ],
+                                        SimpleTableRow(
+                                          title: LocaleKeys.total_amount.tr(),
+                                          value:
+                                              '${reservation.totalPrice.toCurrency} $currency',
+                                          isDark: isCashCredit,
+                                        ),
+                                      ],
                                     ),
-                                    isDark: client.name != null,
-                                  ),
-                              ],
                             ),
-                          ),
-                        kVerticalSpace,
-
-                        // Services
-                        InfoCard(
-                          bodyPadding: EdgeInsets.zero,
-                          title: Text(LocaleKeys.services.tr()),
-                          body: ResponsiveGridList(
-                            listViewBuilderOptions: kStaticListViewOptionsRGL,
-                            minItemWidth: kMinItemWidthRGL,
-                            maxItemsPerRow: kMaxItemsPerRowRGL,
-                            verticalGridSpacing: kVerticalGridSpacingRGL,
-                            verticalGridMargin: kVerticalGridMargin,
-                            horizontalGridMargin: kHorizontalGridSpacingRGL,
-                            children: <Widget>[
-                              ...reservation.servicesPackage.map(
-                                (ServicesPackage service) =>
-                                    getServiceCard(textTheme, service),
-                              ),
-                              ...reservation.services.map(
-                                (Service service) =>
-                                    getServiceCard(textTheme, service),
-                              ),
-                            ],
-                          ),
-                        ),
-                        kVerticalSpace,
-
-                        // Payments and discounts
-                        InfoCard(
-                          bodyPadding: EdgeInsets.zero,
-                          title: Text(
-                            LocaleKeys.payments.tr(),
-                            style: textTheme.titleMedium,
-                          ),
-                          body: !reservation.status.isCompleted
-                              ? Padding(
-                                  padding: kScaffoldPadding,
-                                  child: Text(
-                                    LocaleKeys.reservation_not_completed.tr(),
-                                    style: textTheme.titleMedium
-                                        ?.copyWith(color: kDarkWhiteColor500),
-                                  ),
-                                )
-                              : Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: <Widget>[
-                                    SimpleTableRow(
-                                      title: LocaleKeys.payment_method.tr(),
-                                      value:
-                                          reservation.paymentMethod.name.tr(),
-                                    ),
-                                    if (isCredit || isCashCredit)
-                                      SimpleTableRow(
-                                        title: LocaleKeys.credit.tr(),
-                                        value:
-                                            '${reservation.totalPriceCredit.toCurrency} $currency',
-                                        isDark: true,
-                                      ),
-                                    if (isCash || isCashCredit)
-                                      SimpleTableRow(
-                                        title: LocaleKeys.cash.tr(),
-                                        value:
-                                            '${reservation.totalPriceCash.toCurrency} $currency',
-                                        isDark: !(isCredit || isCashCredit),
-                                      ),
-                                    if (reservation.discount > 0) ...<Widget>[
-                                      SimpleTableRow(
-                                        title: LocaleKeys.actual_price.tr(),
-                                        value:
-                                            '${reservation.paidPrice.toCurrency} $currency',
-                                        isDark: isCashCredit,
-                                      ),
-                                      SimpleTableRow(
-                                        title: LocaleKeys.discount.tr(),
-                                        value:
-                                            '${reservation.discount.toCurrency} $currency',
-                                        isDark: !isCashCredit,
-                                      ),
-                                    ],
-                                    SimpleTableRow(
-                                      title: LocaleKeys.total_amount.tr(),
-                                      value:
-                                          '${reservation.totalPrice.toCurrency} $currency',
-                                      isDark: isCashCredit,
-                                    ),
-                                  ],
-                                ),
-                        ),
-                      ],
+                          ],
+                        );
+                      },
                     );
                   },
                 ),

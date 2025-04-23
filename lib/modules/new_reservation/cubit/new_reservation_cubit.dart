@@ -20,6 +20,7 @@ import 'package:sharik_app_core/data/models/reservation.dart';
 import 'package:sharik_app_core/data/models/service.dart';
 import 'package:sharik_app_core/data/models/services_package.dart';
 import 'package:sharik_app_core/data/models/user.dart';
+import 'package:sharik_app_core/data/models/user_preferences.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:three_poles_core_app/helper/device_helper.dart';
 
@@ -73,6 +74,7 @@ class NewReservationCubit extends Cubit<NewReservationState> {
   /// - [currentSpecialistId] the current specialist id. If it's null, then it will get all the specialists,
   /// otherwise, it will set the current specialist id as a selected specialist.
   Future<Either<String, Reservation?>> insertSalonData({
+    required UserPreferences userPreferences,
     String? currentSpecialistId,
   }) async {
     if (isDemoMode) {
@@ -85,13 +87,21 @@ class NewReservationCubit extends Cubit<NewReservationState> {
 
     // Retrieve all the services, packages and specialists
     await Future.wait(<Future<void>>[
-      _servicesRepository.getAllServices(onlyActive: true).then(
+      _servicesRepository
+          .getAllServices(
+            onlyActive: true,
+            userPreferences: userPreferences,
+          )
+          .then(
             (Either<ApiException, List<Service>> value) => value.fold(
               (ApiException l) => logger.e('Get services error: ${l.message}'),
               (List<Service> r) => services.addAll(r),
             ),
           ),
-      _servicesRepository.getAllServicesPackages(onlyActive: true).then(
+      _servicesRepository
+          .getAllServicesPackages(
+              userPreferences: userPreferences, onlyActive: true)
+          .then(
             (Either<ApiException, List<ServicesPackage>> value) => value.fold(
               (ApiException l) =>
                   logger.e('Get services packages error: ${l.message}'),
@@ -218,13 +228,13 @@ class NewReservationCubit extends Cubit<NewReservationState> {
 
   /// Update [state.client] with the given [client].
   void updateClient(Client client) => validateForm(
-      state.copyWith(
-        client: Client(
-          name: client.name,
-          phoneNumber: client.phoneNumber,
+        state.copyWith(
+          client: Client(
+            name: client.name,
+            phoneNumber: client.phoneNumber,
+          ),
         ),
-      ),
-    );
+      );
 
   void setClientDialCode(Country? country) {
     if (country != null) {

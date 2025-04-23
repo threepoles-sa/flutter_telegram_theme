@@ -17,6 +17,9 @@ class InvoiceData extends StatelessWidget {
   final GlobalKey<AutoCompleteTextFieldState<Supplier?>> autoCompleteFieldKey;
   final List<String> allPurchaseCategories;
 
+  final String timeFormat;
+  final String dateFormat;
+
   const InvoiceData({
     required this.onNext,
     required this.invoiceFrom,
@@ -28,6 +31,8 @@ class InvoiceData extends StatelessWidget {
     required this.invoiceNumberFocusNode,
     required this.autoCompleteFieldKey,
     required this.allPurchaseCategories,
+    required this.timeFormat,
+    required this.dateFormat,
     super.key,
   });
 
@@ -76,8 +81,9 @@ class InvoiceData extends StatelessWidget {
                             Expanded(
                               child: BorderlessTextField(
                                 enabled: false,
-                                initialValue:
-                                    state.purchasedDate?.formatDate() ?? '',
+                                initialValue: state.purchasedDate
+                                        ?.formatDate(dateFormat: dateFormat) ??
+                                    '',
                                 onTap: () async {
                                   if (!state.requestStatus.isLoading) {
                                     final DateTime? pickedDate =
@@ -124,9 +130,10 @@ class InvoiceData extends StatelessWidget {
                             Expanded(
                               child: BorderlessTextField(
                                 enabled: false,
-                                initialValue:
-                                    state.purchasedTime?.formatDateToTime() ??
-                                        '',
+                                initialValue: state.purchasedTime
+                                        ?.formatDateToTime(
+                                            timeFormat: timeFormat) ??
+                                    '',
                                 onTap: () async {
                                   if (!state.requestStatus.isLoading) {
                                     final DateTime? pickedTime =
@@ -270,14 +277,14 @@ class InvoiceData extends StatelessWidget {
                               textInputAction: TextInputAction.next,
                               keyboardType: TextInputType.phone,
                               inputFormatters: kPhoneNumberFormatter,
-                              validator: (String? value) => FormValidator.phoneNumber(
-                                  length:
-                                      selectedCountrySettings?.maxLength ?? 0,
-                                  value: supplierPhoneController.text,
-                                  message: LocaleKeys
-                                      .you_must_enter_the_phone_number_correctly
-                                      .tr(),
-                                ),
+                              validator: (String? value) =>
+                                  FormValidator.phoneNumber(
+                                length: selectedCountrySettings?.maxLength ?? 0,
+                                value: supplierPhoneController.text,
+                                message: LocaleKeys
+                                    .you_must_enter_the_phone_number_correctly
+                                    .tr(),
+                              ),
                               itemSorter: (
                                 Supplier? a,
                                 Supplier? b,

@@ -4,6 +4,7 @@ import 'package:collection/collection.dart';
 import 'package:dartz/dartz.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:get_it/get_it.dart';
+import 'package:salon_template/bloc/user_settings/user_settings_cubit.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/constants/app_strings.dart';
 import 'package:salon_template/constants/endpoints.dart';
@@ -442,11 +443,17 @@ class ReservationRepository extends AbstractRepository {
   }) async {
     try {
       // Variables to update services & packages order count.
-      final AppServices appServices = GetIt.I.get<AppServices>();
+      final UserSettingsCubit? userSettingsCubit =
+          GetIt.I.isRegistered<UserSettingsCubit>()
+              ? GetIt.I<UserSettingsCubit>()
+              : null;
+
       final Map<String, int> serviceCounter =
-          appServices.userPreferences.serviceCounter;
+          userSettingsCubit?.state.userPreferences.serviceCounter ??
+              <String, int>{};
       final Map<String, int> servicePackageCounter =
-          appServices.userPreferences.servicePackageCounter;
+          userSettingsCubit?.state.userPreferences.servicePackageCounter ??
+              <String, int>{};
 
       // Update services order count.
       for (final String serviceId in servicesIds) {
@@ -472,12 +479,13 @@ class ReservationRepository extends AbstractRepository {
         ),
 
         // Update services & packages order count in the cache.
-        appServices.updateUserPreferences(
-          appServices.userPreferences.copyWith(
-            serviceCounter: serviceCounter,
-            servicePackageCounter: servicePackageCounter,
+        if (GetIt.I.isRegistered<AppServices>() && userSettingsCubit != null)
+          GetIt.I<AppServices>().updateUserPreferences(
+            userSettingsCubit.state.userPreferences.copyWith(
+              serviceCounter: serviceCounter,
+              servicePackageCounter: servicePackageCounter,
+            ),
           ),
-        ),
       ]);
 
       return const Right<ApiException, void>(null);

@@ -8,17 +8,8 @@ import 'package:salon_template/constants/app_strings.dart';
 import 'package:salon_template/data/base/cache_base.dart';
 import 'package:salon_template/data/cache/app_settings_cache.dart';
 import 'package:salon_template/data/cache/auth_cache.dart';
+import 'package:salon_template/bloc/user_settings/user_settings_cubit.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
-import 'package:sharik_app_core/data/models/app_settings.dart';
-import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
-import 'package:sharik_app_core/data/models/auth_settings.dart';
-import 'package:sharik_app_core/data/models/salon.dart';
-import 'package:sharik_app_core/data/models/salon_settings.dart';
-import 'package:sharik_app_core/data/models/temp_cache.dart';
-import 'package:sharik_app_core/data/models/user.dart';
-import 'package:sharik_app_core/data/models/verification_purpose.dart';
-import 'package:sharik_app_core/data/models/user_preferences.dart';
-import 'package:sharik_app_core/data/models/user_token.dart';
 import 'package:salon_template/data/repositories/salon_repository.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
@@ -26,6 +17,16 @@ import 'package:salon_template/global.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
 import 'package:salon_template/helper/language_helper.dart';
 import 'package:salon_template/services/one_signal_service.dart';
+import 'package:sharik_app_core/data/models/app_settings.dart';
+import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
+import 'package:sharik_app_core/data/models/auth_settings.dart';
+import 'package:sharik_app_core/data/models/salon.dart';
+import 'package:sharik_app_core/data/models/salon_settings.dart';
+import 'package:sharik_app_core/data/models/temp_cache.dart';
+import 'package:sharik_app_core/data/models/user.dart';
+import 'package:sharik_app_core/data/models/user_preferences.dart';
+import 'package:sharik_app_core/data/models/user_token.dart';
+import 'package:sharik_app_core/data/models/verification_purpose.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:three_poles_core_app/helper/snack_bar_helper.dart';
 
@@ -35,16 +36,9 @@ import 'package:three_poles_core_app/helper/snack_bar_helper.dart';
 abstract class AppServices {
   User? user;
   Salon? _salon; // Private property
-  SalonSettings? salonSettings;
   AuthSettings? authSettings;
   String? deviceId;
   late AppSettingsCache appSettingsCache;
-  UserPreferences userPreferences = const UserPreferences();
-  AppSettings appSettings = const AppSettings(
-    isSpecialistsCompleted: true,
-    isServicesCompleted: true,
-    isWorkingHoursCompleted: true,
-  );
 
   /// Getter for salon
   Salon? get salon;
@@ -143,12 +137,13 @@ abstract class AppServices {
 
   @override
   String toString() =>
-      'AppServices{user: $user, currentSalon: $_salon,  appSettingsCache: $appSettingsCache, appSettings: $appSettings, userPreferences: $userPreferences, salonSettings: $salonSettings}';
+      'AppServices{user: $user, currentSalon: $_salon,  appSettingsCache: $appSettingsCache}';
 }
 
 /// The concrete implementation of `AppServices`.
 class AppServicesImplementation extends AppServices {
   final AuthCache _authCache = const AuthCache();
+  final UserSettingsCubit userSettingsCubit;
 
   AppServicesImplementation({
     required CacheBase cacheBase,
@@ -157,16 +152,22 @@ class AppServicesImplementation extends AppServices {
     Salon? salon,
     AuthSettings? authSettings,
     SalonSettings? salonSettings,
-  }) {
+  }) : userSettingsCubit = UserSettingsCubit(
+          userPreferences: AppSettingsCache(cacheBase, userId: user?.id ?? '')
+              .getUserPreferences(userId: user?.id),
+          salonSettings: salonSettings,
+          appSettings: AppSettingsCache(cacheBase, userId: user?.id ?? '')
+              .getAppSettings(userId: user?.id),
+        ) {
     super.deviceId = deviceId;
     super.user = user;
     super._salon = salon;
     super.authSettings = authSettings;
-    super.salonSettings = salonSettings;
 
     appSettingsCache = AppSettingsCache(cacheBase, userId: user?.id ?? '');
-    appSettings = appSettingsCache.getAppSettings(userId: user?.id);
-    userPreferences = appSettingsCache.getUserPreferences(userId: user?.id);
+
+    // Inject UserSettingsCubit into the service locator
+    GetIt.I.registerSingleton<UserSettingsCubit>(userSettingsCubit);
   }
 
   @override
@@ -191,8 +192,11 @@ class AppServicesImplementation extends AppServices {
     appSettingsCache = appSettingsCache.copyWith(userId: user.id ?? '0');
 
     // Get user preferences
-    userPreferences = appSettingsCache.getUserPreferences(userId: user.id);
-    appSettings = appSettingsCache.getAppSettings(userId: user.id);
+    final UserPreferences userPreferences =
+        appSettingsCache.getUserPreferences(userId: user.id);
+    userSettingsCubit.updateUserPreferences(userPreferences);
+    userSettingsCubit
+        .updateAppSettings(appSettingsCache.getAppSettings(userId: user.id));
 
     // Update language if the current language is different from the user language
     logger.i('userPreferences.language: ${userPreferences.language}\n'
@@ -240,7 +244,7 @@ class AppServicesImplementation extends AppServices {
                 return false;
               },
               (SalonSettings r) {
-                salonSettings = r;
+                userSettingsCubit.updateSalonSettings(r);
                 return true;
               },
             ),
@@ -334,16 +338,13 @@ class AppServicesImplementation extends AppServices {
 
   @override
   Future<void> updateAppSettings(AppSettings newAppSettings) async {
-    // Updating in locale
-    appSettings = newAppSettings;
-
-    // Updating in cache
-    await appSettingsCache.putAppSettings(appSettings);
+    userSettingsCubit.updateAppSettings(newAppSettings);
+    await appSettingsCache.putAppSettings(newAppSettings);
   }
 
   @override
   Future<void> updateUserPreferences(UserPreferences userPreferences) async {
-    this.userPreferences = userPreferences;
+    userSettingsCubit.updateUserPreferences(userPreferences);
     await appSettingsCache.putUserPreferences(userPreferences);
   }
 
@@ -358,11 +359,12 @@ class AppServicesImplementation extends AppServices {
     bool isSpecialistsCompleted = true,
     bool permanently = false,
   }) async {
-    appSettings =
-        appSettings.copyWith(isSpecialistsCompleted: isSpecialistsCompleted);
+    final AppSettings updatedSettings = userSettingsCubit.state.appSettings
+        .copyWith(isSpecialistsCompleted: isSpecialistsCompleted);
+    userSettingsCubit.updateAppSettings(updatedSettings);
 
     if (permanently) {
-      await updateAppSettings(appSettings);
+      await updateAppSettings(updatedSettings);
     }
   }
 
@@ -371,11 +373,12 @@ class AppServicesImplementation extends AppServices {
     bool isServicesCompleted = true,
     bool permanently = false,
   }) async {
-    appSettings =
-        appSettings.copyWith(isServicesCompleted: isServicesCompleted);
+    final AppSettings updatedSettings = userSettingsCubit.state.appSettings
+        .copyWith(isServicesCompleted: isServicesCompleted);
+    userSettingsCubit.updateAppSettings(updatedSettings);
 
     if (permanently) {
-      await updateAppSettings(appSettings);
+      await updateAppSettings(updatedSettings);
     }
   }
 
@@ -384,11 +387,12 @@ class AppServicesImplementation extends AppServices {
     bool isWorkingHoursCompleted = true,
     bool permanently = false,
   }) async {
-    appSettings =
-        appSettings.copyWith(isWorkingHoursCompleted: isWorkingHoursCompleted);
+    final AppSettings updatedSettings = userSettingsCubit.state.appSettings
+        .copyWith(isWorkingHoursCompleted: isWorkingHoursCompleted);
+    userSettingsCubit.updateAppSettings(updatedSettings);
 
     if (permanently) {
-      await updateAppSettings(appSettings);
+      await updateAppSettings(updatedSettings);
     }
   }
 
@@ -538,10 +542,11 @@ class AppServicesImplementation extends AppServices {
       result.fold(
         (ApiException exception) {
           logger.e(
-              'Error occurred while loading salon settings: ${exception.message}');
+            'Error occurred while loading salon settings: ${exception.message}',
+          );
         },
         (SalonSettings settings) {
-          salonSettings = settings;
+          userSettingsCubit.updateSalonSettings(settings);
         },
       );
     }
@@ -697,5 +702,5 @@ class AppServicesImplementation extends AppServices {
 
   @override
   String toString() =>
-      'AppServices{user: $user, currentSalon: $_salon, appSettingsCache: $appSettingsCache, appSettings: $appSettings, userPreferences: $userPreferences, salonSettings: $salonSettings}';
+      'AppServices{user: $user, currentSalon: $_salon, appSettingsCache: $appSettingsCache}';
 }

@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
+import 'package:salon_template/bloc/user_settings/user_settings_cubit.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/models/app_services.dart';
@@ -44,13 +45,14 @@ class AppSettingsView extends StatefulWidget {
 
 class _AppSettingsViewState extends State<AppSettingsView> {
   final AppServices appServices = GetIt.I.get<AppServices>();
+  final UserSettingsCubit userSettingsCubit = GetIt.I.get<UserSettingsCubit>();
 
-  late final UserPreferences userPreferences = appServices.userPreferences;
+  late final UserPreferences userPreferences = userSettingsCubit.state.userPreferences;
 
-  late final AppSettings appSettings = appServices.appSettings;
+  late final AppSettings appSettings = userSettingsCubit.state.appSettings;
 
   late final SalonSettings salonSettings =
-      appServices.salonSettings ?? const SalonSettings();
+      userSettingsCubit.state.salonSettings ?? const SalonSettings();
 
   late final AuthSettings? authSettings = appServices.authSettings;
 
@@ -78,7 +80,8 @@ class _AppSettingsViewState extends State<AppSettingsView> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final String currentCurrencyCode = salonSettings.currency;
       currencyController.selectWhere(
-        (DropdownItem<Currency> currency) => currency.value.code == currentCurrencyCode,
+        (DropdownItem<Currency> currency) =>
+            currency.value.code == currentCurrencyCode,
       );
     });
   }

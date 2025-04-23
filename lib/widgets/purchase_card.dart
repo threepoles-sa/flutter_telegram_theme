@@ -16,13 +16,15 @@ import 'package:salon_template/data/translations/locale_keys.g.dart';
 class PurchaseCard extends StatelessWidget {
   final Purchase purchase;
   final User user;
-  final String currency; // Added currency variable
+  final String currency;
+  final String timeFormat;
   final Function()? onTap;
 
   const PurchaseCard({
     required this.purchase,
     required this.user,
-    required this.currency, // Marked as required
+    required this.currency,
+    required this.timeFormat,
     super.key,
     this.onTap,
   });
@@ -34,7 +36,6 @@ class PurchaseCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final TextTheme textTheme = context.textTheme;
-    final String languageCode = context.languageCode;
     final Size size = context.mediaQuery.size;
     const BorderRadius radius = BorderRadius.all(Radius.circular(kRadius));
 
@@ -92,7 +93,7 @@ class PurchaseCard extends StatelessWidget {
                                 const TextSpan(text: '#'),
                                 const TextSpan(text: '  -  '),
                                 TextSpan(
-                                  text: purchase.boughtAt.formatDateToTime(),
+                                  text: purchase.boughtAt.formatDateToTime(timeFormat: timeFormat),
                                 ),
                               ],
                             ),

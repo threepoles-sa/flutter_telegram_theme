@@ -1,23 +1,15 @@
 import 'package:easy_localization/easy_localization.dart';
-import 'package:get_it/get_it.dart';
 import 'package:hijri/hijri_calendar.dart';
 import 'package:salon_template/constants/app_constants.dart';
-import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:three_poles_core_app/helper/date_time_utils.dart';
 
-import 'package:three_poles_core_app/helper/date_time_utils.dart';
-
 extension DateTimeX on DateTime {
-  /// Returns time formatted via the user's preferred time format.
-  String formatTime({String languageCode = 'en'}) => DateFormat(
-        GetIt.I<AppServices>().userPreferences.timeFormat,
-        languageCode,
-      ).format(this);
 
   /// Returns date formatted via the user's preferred date format.
-  String formatDate({String languageCode = 'en'}) => DateFormat(
-        GetIt.I<AppServices>().userPreferences.dateFormat,
+  String formatDate({required String dateFormat, String languageCode = 'en'}) =>
+      DateFormat(
+        dateFormat,
         languageCode,
       ).format(this);
 
@@ -25,20 +17,19 @@ extension DateTimeX on DateTime {
   /// If [onlyAr] is `true`, the returned string will be in Arabic.
   /// If [onlyAr] is `false`, the returned string will return value based on current locale.
   String formatDateToTime({
+    required String timeFormat,
     bool onlyAr = false,
     String languageCode = 'en',
-  }) {
-    final String timeFormat = GetIt.I<AppServices>().userPreferences.timeFormat;
-    return onlyAr
-        ? DateFormat(timeFormat, languageCode)
-            .format(this)
-            .replaceFirst('AM', 'ص')
-            .replaceFirst('PM', 'م')
-        : DateFormat(timeFormat, languageCode)
-            .format(this)
-            .replaceFirst('AM', LocaleKeys.am.tr())
-            .replaceFirst('PM', LocaleKeys.pm.tr());
-  }
+  }) =>
+      onlyAr
+          ? DateFormat(timeFormat, languageCode)
+              .format(this)
+              .replaceFirst('AM', 'ص')
+              .replaceFirst('PM', 'م')
+          : DateFormat(timeFormat, languageCode)
+              .format(this)
+              .replaceFirst('AM', LocaleKeys.am.tr())
+              .replaceFirst('PM', LocaleKeys.pm.tr());
 
   /// Formats the [DateTime] to a string with the format of `dd/MM/yyyy`.
   String get formatDateToNumbersType => '$year/$month/$day';
@@ -146,7 +137,7 @@ extension DateTimeX on DateTime {
       DateFormat('EEEE', languageCode).format(this);
 
   /// Format the current [DateTime] to Hijri date format 'yyyy dd MMMM'.
-  String getHijriDate(String? languageCode) {
+  String getHijriDate({required String dateFormat, String? languageCode}) {
     final HijriCalendar date = HijriCalendar.fromDate(this);
 
     // Update language Hijri calendar
@@ -155,7 +146,7 @@ extension DateTimeX on DateTime {
       date.hYear,
       date.hMonth,
       date.hDay,
-      GetIt.I<AppServices>().userPreferences.dateFormat,
+      dateFormat,
     );
   }
 

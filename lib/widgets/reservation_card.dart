@@ -20,6 +20,7 @@ class ReservationCard extends StatelessWidget {
   final List<ServicesPackage> servicesPackages;
   final User specialist;
   final String currency;
+  final String timeFormat;
   final Function()? onPress;
 
   const ReservationCard({
@@ -28,6 +29,7 @@ class ReservationCard extends StatelessWidget {
     required this.services,
     required this.servicesPackages,
     required this.currency,
+    required this.timeFormat,
     super.key,
     this.onPress,
   });
@@ -113,7 +115,7 @@ class ReservationCard extends StatelessWidget {
                                 const TextSpan(text: '  -  '),
                                 TextSpan(
                                   text:
-                                      reservation.startTime.formatDateToTime(),
+                                      reservation.startTime.formatDateToTime(timeFormat: timeFormat),
                                 ),
                               ],
                             ),

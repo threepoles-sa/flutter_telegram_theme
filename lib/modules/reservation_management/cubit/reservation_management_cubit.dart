@@ -20,6 +20,7 @@ import 'package:salon_template/data/repositories/reservation_repository.dart';
 import 'package:salon_template/data/repositories/services_repository.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/global.dart';
+import 'package:sharik_app_core/data/models/user_preferences.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 
 part 'reservation_management_state.dart';
@@ -60,7 +61,7 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
   /// Update the reservation group.
   ///
   /// Returns a [Future] of [bool] indicating the success of the operation.
-  Future<bool> updateReservationGroup() async {
+  Future<bool> updateReservationGroup(UserPreferences userPreferences) async {
     try {
       List<User> specialists = <User>[];
       List<Service> services = <Service>[];
@@ -98,9 +99,9 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
         await Future.wait(<Future<void>>[
           getUsers()
               .then((List<User>? value) => specialists = value ?? <User>[]),
-          getServices()
+          getServices(userPreferences)
               .then((List<Service>? value) => services = value ?? <Service>[]),
-          getServicesPackages().then(
+          getServicesPackages(userPreferences).then(
             (List<ServicesPackage>? value) =>
                 servicesPackages = value ?? <ServicesPackage>[],
           ),
@@ -255,8 +256,8 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
       );
 
   /// Retrieve all services.
-  Future<List<Service>?> getServices() async =>
-      _servicesRepository.getAllServices().then(
+  Future<List<Service>?> getServices(UserPreferences userPreferences) async =>
+      _servicesRepository.getAllServices(userPreferences: userPreferences).then(
             (Either<ApiException, List<Service>> value) => value.fold(
               (ApiException error) {
                 logger.e('Get services error: $error');
@@ -267,8 +268,8 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
           );
 
   /// Retrieve all services packages.
-  Future<List<ServicesPackage>?> getServicesPackages() async =>
-      _servicesRepository.getAllServicesPackages().then(
+  Future<List<ServicesPackage>?> getServicesPackages(UserPreferences userPreferences) async =>
+      _servicesRepository.getAllServicesPackages(userPreferences: userPreferences).then(
             (Either<ApiException, List<ServicesPackage>> value) => value.fold(
               (ApiException error) {
                 logger.e('Get services packages error: $error');

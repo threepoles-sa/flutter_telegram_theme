@@ -1,10 +1,12 @@
 import 'package:dartz/dartz.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:salon_template/bloc/user_settings/user_settings_cubit.dart';
 import 'package:salon_template/data/cache/app_settings_cache.dart';
 import 'package:salon_template/data/extensions/services_list_x.dart';
 import 'package:salon_template/data/extensions/services_packages_list_x.dart';
 import 'package:salon_template/data/models/app_services.dart';
+import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:sharik_app_core/data/models/dummy_data.dart';
 import 'package:sharik_app_core/data/models/request_status.dart';
 import 'package:sharik_app_core/data/models/service.dart';
@@ -17,26 +19,26 @@ import 'package:three_poles_core_app/data/base/api_base.dart';
 part 'services_management_state.dart';
 
 class ServicesManagementCubit extends Cubit<ServicesManagementState> {
-  final AppServices _appServices;
+  final UserSettingsCubit _userSettingsCubit;
   final ServicesRepository _servicesRepository;
   final AppSettingsCache _appSettingsCache;
   final bool isDemoMode;
 
   ServicesManagementCubit({
-    required AppServices appServices,
+    required UserSettingsCubit userSettingsCubit,
     required ServicesRepository servicesRepository,
     required AppSettingsCache appSettingsCache,
     required this.isDemoMode,
-  })  : _appServices = appServices,
+  })  : _userSettingsCubit = userSettingsCubit,
         _appSettingsCache = appSettingsCache,
         _servicesRepository = servicesRepository,
         super(const ServicesManagementState());
 
-  Future<void> init() async {
-    await getAllServices();
+  Future<void> init(UserPreferences userPreferences) async {
+    await getAllServices(userPreferences);
   }
 
-  Future<void> getAllServices() async {
+  Future<void> getAllServices(UserPreferences userPreferences) async {
     if (isDemoMode) {
       emit(
         state.copyWith(
@@ -54,13 +56,13 @@ class ServicesManagementCubit extends Cubit<ServicesManagementState> {
 
         // Get all services and service packages
         await Future.wait(<Future<List<Object>?>>[
-          _servicesRepository.getAllServices().then(
+          _servicesRepository.getAllServices(userPreferences: userPreferences).then(
                 (Either<ApiException, List<Service>> value) => value.fold(
                   (ApiException l) => null,
                   (List<Service> r) => services = r,
                 ),
               ),
-          _servicesRepository.getAllServicesPackages().then(
+          _servicesRepository.getAllServicesPackages(userPreferences: userPreferences).then(
                 (Either<ApiException, List<ServicesPackage>> value) =>
                     value.fold(
                   (ApiException l) => null,
@@ -133,57 +135,56 @@ class ServicesManagementCubit extends Cubit<ServicesManagementState> {
   }
 
   Future<void> onReorderServices(int oldIndex, int newIndex) async {
-    final int index = newIndex < oldIndex ? newIndex : newIndex - 1;
+    try {
+      final int index = newIndex < oldIndex ? newIndex : newIndex - 1;
 
-    final List<Service> newSelectedServices = state.selectedServices.toList();
+      final List<Service> newSelectedServices = state.selectedServices.toList();
 
-    final Service service = newSelectedServices.removeAt(oldIndex);
-    newSelectedServices.insert(index, service);
+      final Service service = newSelectedServices.removeAt(oldIndex);
+      newSelectedServices.insert(index, service);
 
-    final UserPreferences newAppSettings = _appServices.userPreferences
-        .copyWith(serviceOrder: newSelectedServices.getOrderMap());
+      final UserPreferences newAppSettings = _userSettingsCubit
+          .state.userPreferences
+          .copyWith(serviceOrder: newSelectedServices.getOrderMap());
 
-    emit(state.copyWith(selectedServices: newSelectedServices));
+      emit(state.copyWith(selectedServices: newSelectedServices));
 
-    // Update current app settings
-    _appServices.userPreferences = newAppSettings;
+      // Update current app settings
+      _userSettingsCubit.updateUserPreferences(newAppSettings);
 
-    // Save new setting to cache
-    await _appSettingsCache.putUserPreferences(newAppSettings);
-
-    // Save new arrangement in the Firestore if the user is the owner
-    // if (!isUserSpecialist) {
-    //   saveServicesOrderInFirestore();
-    // }
+      // Save new setting to cache
+      await _appSettingsCache.putUserPreferences(newAppSettings);
+    } catch (e) {
+      logger.e('Error reordering services: $e');
+    }
   }
 
   Future<void> onReorderServicesPackages(int oldIndex, int newIndex) async {
-    final int index = newIndex < oldIndex ? newIndex : newIndex - 1;
+    try {
+      final int index = newIndex < oldIndex ? newIndex : newIndex - 1;
 
-    final List<ServicesPackage> newSelectedServicePackages =
-        state.selectedServicePackages.toList();
+      final List<ServicesPackage> newSelectedServicePackages =
+          state.selectedServicePackages.toList();
 
-    final ServicesPackage servicePackage =
-        newSelectedServicePackages.removeAt(oldIndex);
-    newSelectedServicePackages.insert(index, servicePackage);
+      final ServicesPackage servicePackage =
+          newSelectedServicePackages.removeAt(oldIndex);
+      newSelectedServicePackages.insert(index, servicePackage);
 
-    final UserPreferences newAppSettings =
-        _appServices.userPreferences.copyWith(
-      servicePackageOrder: newSelectedServicePackages.getOrderMap(),
-    );
+      final UserPreferences newAppSettings =
+          _userSettingsCubit.state.userPreferences.copyWith(
+        servicePackageOrder: newSelectedServicePackages.getOrderMap(),
+      );
 
-    emit(state.copyWith(selectedServicePackages: newSelectedServicePackages));
+      emit(state.copyWith(selectedServicePackages: newSelectedServicePackages));
 
-    // Update current app settings
-    _appServices.userPreferences = newAppSettings;
+      // Update current app settings
+      _userSettingsCubit.updateUserPreferences(newAppSettings);
 
-    // Save new setting to cache
-    await _appSettingsCache.putUserPreferences(newAppSettings);
-
-    // Save new arrangement in the Firestore if the user is the owner
-    // if (!isUserSpecialist) {
-    //   saveServicesGroupsOrderInFirestore();
-    // }
+      // Save new setting to cache
+      await _appSettingsCache.putUserPreferences(newAppSettings);
+    } catch (e) {
+      logger.e('Error reordering service packages: $e');
+    }
   }
 
   void addNewService(Service service) {

@@ -2,6 +2,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 import 'package:hijri/hijri_calendar.dart';
+import 'package:salon_template/bloc/user_settings/user_settings_cubit.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/models/app_services.dart';
@@ -12,6 +13,7 @@ import 'package:salon_template/services/one_signal_service.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
 import 'package:salon_template/widgets/sheet_header.dart';
 import 'package:salon_template/widgets/toggle_option.dart';
+import 'package:sharik_app_core/data/models/user_preferences.dart';
 
 abstract class LanguageHelper {
   LanguageHelper._();
@@ -37,10 +39,18 @@ abstract class LanguageHelper {
 
     if (updateWithCache) {
       // Update language in app and cache.
-      final AppServices appServices = GetIt.I<AppServices>();
-      await appServices.updateUserPreferences(
-        appServices.userPreferences.copyWith(language: languageCode),
-      );
+      final AppServices? appServices =
+          GetIt.I.isRegistered<AppServices>() ? GetIt.I<AppServices>() : null;
+      final UserPreferences? userPreferences =
+          GetIt.I.isRegistered<UserSettingsCubit>()
+              ? GetIt.I<UserSettingsCubit>().state.userPreferences
+              : null;
+
+      if (appServices != null && userPreferences != null) {
+        await appServices.updateUserPreferences(
+          userPreferences.copyWith(language: languageCode),
+        );
+      }
     }
 
     // await setLocaleIdentifier(languageCode);
