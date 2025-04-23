@@ -70,7 +70,7 @@ class SpecialistEditingState extends Equatable {
     // 'specialist.aveTime: ${specialist?.aveTime} || averageServiceTime: $averageServiceTime\n'
     // 'selectedCountry.intlCountry?.code: ${selectedCountry.intlCountry?.code} || specialist.dialCode: ${specialist?.dialCode}\n'
     // 'isSupervisor: $isSupervisor\n'
-    
+
     // ''
     // );
 
@@ -78,12 +78,14 @@ class SpecialistEditingState extends Equatable {
       return true;
     }
 
-    if (selectedCountry.intlCountry?.code != specialist?.dialCode ||
+    if (
+      selectedCountry.phoneCode != specialist?.dialCode ||
         specialist?.phoneNumber != phoneNumber ||
         specialist?.email != email ||
         specialist?.name != name ||
         specialist?.aveTime != averageServiceTime ||
-        specialist?.role.isSupervisor != isSupervisor ) {
+        specialist?.role.isSupervisor != isSupervisor ||
+        specialist?.nationality != national ) {
       return true;
     }
 

@@ -368,7 +368,10 @@ class UserRepository extends AbstractRepository {
         users.removeWhere((User user) => user.role == UserRole.admin);
       }
 
-      return Right<ApiException, List<User>>(users);
+      final List<User> users2 =
+          users.map((User user) => user.copyWith(dialCode: '966')).toList();
+
+      return Right<ApiException, List<User>>(users2);
     } on ApiException catch (error, stackTrace) {
       logger.e('Error ApiException', error: error, stackTrace: stackTrace);
 
@@ -473,7 +476,7 @@ class UserRepository extends AbstractRepository {
               if (isActive != null) 'status': isActive ? 'active' : 'inactive',
               if (aveTime != null) 'avgTime': aveTime,
               if (password != null) 'password': password,
-              if (nationality!=null) 'nationality': nationality,
+              if (nationality != null) 'nationality': nationality,
 
               // Files
               if (userImage != null) 'image': userImage,
