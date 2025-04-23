@@ -1,0 +1,887 @@
+import 'dart:io';
+
+import 'package:auto_route/auto_route.dart';
+import 'package:cached_network_image/cached_network_image.dart';
+import 'package:dartz/dartz.dart' hide State;
+import 'package:dashed_line/dashed_line.dart';
+import 'package:easy_localization/easy_localization.dart' hide TextDirection;
+import 'package:file_picker/file_picker.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:get_it/get_it.dart';
+import 'package:nested/nested.dart';
+import 'package:salon_template/bloc/user_settings/user_settings_cubit.dart';
+import 'package:salon_template/constants/app_constants.dart';
+import 'package:salon_template/data/extensions/abstract_service_x.dart';
+import 'package:salon_template/data/extensions/build_context_x.dart';
+import 'package:salon_template/data/extensions/list_extension.dart';
+import 'package:salon_template/data/extensions/services_list_x.dart';
+import 'package:salon_template/data/extensions/string_extension.dart';
+import 'package:salon_template/data/models/app_services.dart';
+import 'package:salon_template/data/repositories/services_repository.dart';
+import 'package:salon_template/data/translations/locale_keys.g.dart';
+import 'package:salon_template/helper/custom_bottom_sheet.dart';
+import 'package:salon_template/helper/numerical_range_formatter.dart';
+import 'package:salon_template/helper/price_input_formatter.dart';
+import 'package:salon_template/modules/lists/sub_modules/services_management/sub_module/services_package_editing/cubit/services_package_editing_cubit.dart';
+import 'package:salon_template/widgets/borderless_test_field/borderless_text_field.dart';
+import 'package:salon_template/widgets/indicator_button.dart';
+import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
+import 'package:sharik_app_core/data/models/salon.dart';
+import 'package:sharik_app_core/data/models/service.dart';
+import 'package:sharik_app_core/data/models/services_package.dart';
+import 'package:sharik_app_core/data/models/user.dart';
+import 'package:sharik_app_core/helper/custom_snack_bar.dart';
+import 'package:three_poles_core_app/data/base/api_base.dart';
+import 'package:three_poles_core_app/data/extensions/file_picker_x.dart';
+import 'package:three_poles_core_app/data/extensions/num_x.dart';
+import 'package:three_poles_core_app/helper/device_helper.dart';
+import 'package:three_poles_core_app/helper/form_validator.dart';
+
+@RoutePage()
+class ServicesPackageEditingView extends StatefulWidget {
+  final ServicesPackage? servicesPackage;
+  final List<Service> availableServices;
+
+  /// Old package's services' ids.
+  final List<String>? oldServices;
+
+  final Function(ServicesPackage)? onPackageCreated;
+  final Function(ServicesPackage)? onPackageUpdated;
+
+  ServicesPackageEditingView({
+    required this.availableServices,
+    super.key,
+    this.servicesPackage,
+    this.onPackageCreated,
+    this.onPackageUpdated,
+  }) : oldServices = servicesPackage?.services.ids;
+
+  @override
+  State<ServicesPackageEditingView> createState() =>
+      _ServicesPackageEditingViewState();
+}
+
+class _ServicesPackageEditingViewState
+    extends State<ServicesPackageEditingView> {
+  late final AppServices appServices;
+  late final User user;
+  late final Salon salon;
+  bool isNewServicesPackage = false;
+
+  PlatformFile? serviceImage;
+  late final TextEditingController priceController;
+  late final TextEditingController nameController;
+  // final TextEditingController enNameController = TextEditingController(
+  //   text: servicesPackage?.nameEn,
+  // );
+
+  final GlobalKey<FormState> formKey = GlobalKey<FormState>();
+  final FocusNode enNameFocusNode = FocusNode();
+  final FocusNode priceFocusNode = FocusNode();
+
+  bool isFunctionActionAccessible() => appServices.isFunctionAccessible(
+        action: FunctionAction.other,
+        showSheet: true,
+        context: context,
+      );
+  void showSuccessfulSnackBar() => CustomSnackBar.successful(
+        context,
+        message: isNewServicesPackage
+            ? LocaleKeys.services_package_created_successfully.tr()
+            : LocaleKeys.the_services_updated_successfully.tr(),
+      );
+
+  @override
+  void initState() {
+    super.initState();
+    appServices = GetIt.I<AppServices>();
+    user = appServices.user!;
+    salon = appServices.salon!;
+    isNewServicesPackage = widget.servicesPackage == null;
+    priceController = TextEditingController(
+      text: widget.servicesPackage?.price.toString(),
+    );
+    nameController = TextEditingController(
+      text: widget.servicesPackage?.name,
+    );
+  }
+
+  @override
+  void dispose() {
+    priceController.dispose();
+    nameController.dispose();
+    super.dispose();
+  }
+
+  Future<void> openServicesPicker({
+    required BuildContext context,
+    required ServicesPackageEditingState state,
+    required String currency,
+    Function()? onCompleted,
+  }) async {
+    final TextTheme textTheme = context.textTheme;
+    final Size size = MediaQuery.of(context).size;
+
+    final List<Service> selectedServices =
+        state.services?.toList() ?? <Service>[];
+    await CustomBottomSheet.show(
+      context,
+      title: LocaleKeys.all_services.tr(),
+      height: size.height * 0.8,
+      confirmText: LocaleKeys.confirm_adding.tr(),
+      onConfirm: (BuildContext sheetContext) {
+        context
+            .read<ServicesPackageEditingCubit>()
+            .setServices(selectedServices);
+        Navigator.pop(sheetContext);
+        onCompleted?.call();
+      },
+      widget: (BuildContext sheetContext) => SizedBox(
+        height: size.height * 0.8,
+        child: StatefulBuilder(
+          builder: (
+            BuildContext context,
+            setState,
+          ) =>
+              ListView(
+            padding: const EdgeInsets.only(
+              top: 20,
+              bottom: 120,
+            ),
+            shrinkWrap: true,
+            children: widget.availableServices
+                .map(
+                  (Service service) => Padding(
+                    padding: const EdgeInsets.symmetric(
+                      vertical: 8.0,
+                    ),
+                    child: ListTile(
+                      title: Text(
+                        service.name,
+                        style: textTheme.titleMedium,
+                      ),
+                      subtitle: Text(
+                        '${service.price.toCurrency} $currency',
+                        style: textTheme.titleMedium?.copyWith(
+                          color: kDarkWhiteColor400,
+                          fontWeight: FontWeight.w400,
+                        ),
+                      ),
+                      leading: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: <Widget>[
+                          Checkbox(
+                            value: selectedServices.contains(
+                              service,
+                            ),
+                            onChanged: (
+                              bool? value,
+                            ) {
+                              setState(() {
+                                if (value == true) {
+                                  selectedServices.add(
+                                    service,
+                                  );
+                                } else {
+                                  selectedServices.remove(
+                                    service,
+                                  );
+                                }
+                              });
+                            },
+                          ),
+                          CircleAvatar(
+                            radius: 20,
+                            backgroundColor: kWhiteColor200,
+                            backgroundImage: service.imgUrl == null
+                                ? kServicePlaceholder.image
+                                : CachedNetworkImageProvider(
+                                    service.imgUrl!,
+                                  ),
+                          ),
+                        ],
+                      ),
+                      onTap: () => setState(() {
+                        selectedServices.onSelect(
+                          service,
+                        );
+                      }),
+                    ),
+                  ),
+                )
+                .toList(),
+          ),
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final TextTheme textTheme = context.textTheme;
+
+    final TextStyle? tableBodyTextStyle = textTheme.titleMedium?.copyWith(
+      color: kDarkWhiteColor500,
+      fontWeight: FontWeight.w400,
+    );
+    return Container(
+      decoration: kLinearGradientDecoration,
+      child: Scaffold(
+        appBar: AppBar(
+          title: Text(
+            isNewServicesPackage
+                ? LocaleKeys.add_new_services_package.tr()
+                : LocaleKeys.edit_services_package.tr(),
+          ),
+        ),
+        body: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12),
+          child: MultiBlocProvider(
+            providers: <BlocProvider>[
+              BlocProvider<ServicesPackageEditingCubit>(
+                create: (BuildContext context) => ServicesPackageEditingCubit(
+                  ServicesRepository(
+                    userId: user.id,
+                    salonId: salon.id,
+                    apiBaseHelper: GetIt.I<ApiBaseHelper>(),
+                  ),
+                  name: widget.servicesPackage?.name,
+                  services: widget.servicesPackage?.services,
+                  price: widget.servicesPackage?.price,
+                  isActive: widget.servicesPackage?.isActive ?? true,
+                ),
+              ),
+              BlocProvider<UserSettingsCubit>.value(
+                value: GetIt.I<UserSettingsCubit>(),
+              ),
+            ],
+            child: BlocSelector<UserSettingsCubit, UserSettingsState, String>(
+              selector: (UserSettingsState state) =>
+                  state.salonSettings?.currency ?? '',
+              builder: (BuildContext context, String currency) => Column(
+                children: <Widget>[
+                  Expanded(
+                    child: Form(
+                      key: formKey,
+                      child: ListView(
+                        padding: const EdgeInsets.only(bottom: 120),
+                        children: <Widget>[
+                          // 1- Service image
+                          Padding(
+                            padding:
+                                const EdgeInsets.only(top: 20.0, bottom: 30),
+                            child: BlocBuilder<ServicesPackageEditingCubit,
+                                ServicesPackageEditingState>(
+                              buildWhen: (
+                                ServicesPackageEditingState previous,
+                                ServicesPackageEditingState current,
+                              ) =>
+                                  previous.image != current.image,
+                              builder: (
+                                BuildContext context,
+                                ServicesPackageEditingState state,
+                              ) =>
+                                  GestureDetector(
+                                onTap: () async =>
+                                    DeviceHelper.pickImage().then(
+                                  (
+                                    Either<String, FilePickerResult?> value,
+                                  ) =>
+                                      value.fold(
+                                    (String l) => CustomSnackBar.error(
+                                      context,
+                                      message: l,
+                                    ),
+                                    (FilePickerResult? result) async {
+                                      final PlatformFile? pickedFile =
+                                          result?.files.first;
+
+                                      if (pickedFile != null) {
+                                        serviceImage = pickedFile;
+                                        final MultipartFile image =
+                                            await pickedFile
+                                                .createMultipartFile();
+                                        if (context.mounted) {
+                                          context
+                                              .read<
+                                                  ServicesPackageEditingCubit>()
+                                              .setImage(image);
+                                        }
+                                      }
+                                    },
+                                  ),
+                                ),
+                                child: Stack(
+                                  children: <Widget>[
+                                    CircleAvatar(
+                                      radius: 40,
+                                      backgroundColor: kWhiteColor200,
+                                      backgroundImage: serviceImage == null
+                                          ? widget.servicesPackage?.imgUrl
+                                                      ?.isNotBlank ??
+                                                  false
+                                              ? CachedNetworkImageProvider(
+                                                  widget.servicesPackage
+                                                          ?.imgUrl ??
+                                                      '',
+                                                )
+                                              : null
+                                          : kIsWeb
+                                              ? MemoryImage(
+                                                  serviceImage!.bytes!,
+                                                )
+                                              : Image.file(
+                                                  File(serviceImage!.path!),
+                                                ).image,
+                                      child: (widget.servicesPackage?.imgUrl
+                                                      .isBlank ??
+                                                  true) &&
+                                              serviceImage == null
+                                          ? const Icon(
+                                              Icons
+                                                  .add_photo_alternate_outlined,
+                                              color: kDarkWhiteColor500,
+                                            )
+                                          : null,
+                                    ),
+
+                                    // Edit image icon
+                                    Positioned(
+                                      bottom: 0,
+                                      right: 0,
+                                      child: Container(
+                                        padding: const EdgeInsets.all(4),
+                                        decoration: const BoxDecoration(
+                                          color: kPrimaryColor,
+                                          shape: BoxShape.circle,
+                                        ),
+                                        child: const Icon(
+                                          Icons.edit_outlined,
+                                          color: kBlackColor,
+                                          size: 18,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ),
+
+                          // 2- Service name
+                          Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 8.0),
+                            child: BlocBuilder<ServicesPackageEditingCubit,
+                                ServicesPackageEditingState>(
+                              buildWhen: (
+                                ServicesPackageEditingState previous,
+                                ServicesPackageEditingState current,
+                              ) =>
+                                  previous.name != current.name,
+                              builder: (
+                                BuildContext context,
+                                ServicesPackageEditingState state,
+                              ) =>
+                                  BorderlessTextField(
+                                controller: nameController,
+                                textInputAction: TextInputAction.next,
+                                style: textTheme.titleMedium?.copyWith(
+                                  fontWeight: FontWeight.w400,
+                                ),
+                                labelWidget: RichText(
+                                  text: TextSpan(
+                                    text: LocaleKeys.package_name.tr(),
+                                    style: textTheme.bodyLarge?.copyWith(
+                                      color: kDarkWhiteColor400,
+                                    ),
+                                    children: <TextSpan>[
+                                      TextSpan(
+                                        text: ' *',
+                                        style: textTheme.titleMedium?.copyWith(
+                                          color: kRedColor,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                onEditingComplete: () => FocusScope.of(context)
+                                    .requestFocus(enNameFocusNode),
+                                onChanged: (String value) => context
+                                    .read<ServicesPackageEditingCubit>()
+                                    .setName(value),
+                                suffixWidget: nameController.text.isNotEmpty
+                                    ? GestureDetector(
+                                        onTap: () {
+                                          nameController.clear();
+                                          context
+                                              .read<
+                                                  ServicesPackageEditingCubit>()
+                                              .setName('');
+                                        },
+                                        child: const Icon(
+                                          Icons.close,
+                                          color: kBlackColor,
+                                        ),
+                                      )
+                                    : null,
+                                validator: (String? value) =>
+                                    nameController.text.isEmpty
+                                        ? FormValidator.required(
+                                            value,
+                                            LocaleKeys.enter_package_name.tr(),
+                                          )
+                                        : null,
+                              ),
+                            ),
+                          ),
+
+                          // 3- Selected service
+                          Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 16.0),
+                            child: BlocBuilder<ServicesPackageEditingCubit,
+                                ServicesPackageEditingState>(
+                              buildWhen: (
+                                ServicesPackageEditingState previous,
+                                ServicesPackageEditingState current,
+                              ) =>
+                                  previous.services != current.services,
+                              builder: (
+                                BuildContext context,
+                                ServicesPackageEditingState state,
+                              ) =>
+                                  Column(
+                                children: <Widget>[
+                                  // 4.1- Title and New service button
+                                  Row(
+                                    mainAxisAlignment:
+                                        MainAxisAlignment.spaceBetween,
+                                    children: <Widget>[
+                                      Text(
+                                        LocaleKeys.the_services.tr(),
+                                        style: textTheme.titleLarge,
+                                      ),
+
+                                      // New service button
+                                      GestureDetector(
+                                        onTap: () => openServicesPicker(
+                                          context: context,
+                                          state: state,
+                                          currency: currency,
+                                          onCompleted: () {
+                                            priceController.clear();
+                                            context
+                                                .read<
+                                                    ServicesPackageEditingCubit>()
+                                                .setPrice(0);
+                                          },
+                                        ),
+                                        child: RichText(
+                                          text: TextSpan(
+                                            style:
+                                                textTheme.titleLarge?.copyWith(
+                                              color: kPrimaryColor,
+                                            ),
+                                            children: <InlineSpan>[
+                                              const WidgetSpan(
+                                                child: Padding(
+                                                  padding: EdgeInsetsDirectional
+                                                      .only(
+                                                    end: 6.0,
+                                                  ),
+                                                  child: Icon(
+                                                    Icons.add,
+                                                    color: kPrimaryColor,
+                                                    size: 20,
+                                                  ),
+                                                ),
+                                              ),
+                                              TextSpan(
+                                                text: LocaleKeys.adding_service
+                                                    .tr(),
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+
+                                  if (state.services != null &&
+                                      (state.services?.isNotEmpty ?? false))
+                                    SizedBox(
+                                      height: 80,
+                                      child: ListView(
+                                        scrollDirection: Axis.horizontal,
+                                        padding: const EdgeInsets.only(top: 12),
+                                        children: state.services!
+                                            .map(
+                                              (Service service) => Padding(
+                                                padding:
+                                                    const EdgeInsets.symmetric(
+                                                  horizontal: 6,
+                                                ),
+                                                child: SizedBox(
+                                                  width: 210,
+                                                  height: 80,
+                                                  child: ListTile(
+                                                    title: Text(
+                                                      service.name,
+                                                      style:
+                                                          textTheme.titleMedium,
+                                                    ),
+                                                    subtitle: Text(
+                                                      '${service.price.toCurrency} $currency',
+                                                      style: textTheme
+                                                          .titleMedium
+                                                          ?.copyWith(
+                                                        color:
+                                                            kDarkWhiteColor400,
+                                                        fontWeight:
+                                                            FontWeight.w400,
+                                                      ),
+                                                    ),
+                                                    isThreeLine: false,
+                                                    leading: CircleAvatar(
+                                                      radius: 20,
+                                                      backgroundColor:
+                                                          kWhiteColor200,
+                                                      backgroundImage: service
+                                                                  .imgUrl ==
+                                                              null
+                                                          ? kServicePlaceholder
+                                                              .image
+                                                          : CachedNetworkImageProvider(
+                                                              service.imgUrl!,
+                                                            ),
+                                                    ),
+                                                  ),
+                                                ),
+                                              ),
+                                            )
+                                            .toList(),
+                                      ),
+                                    ),
+                                ],
+                              ),
+                            ),
+                          ),
+
+                          // 4- Financial summary table
+                          Container(
+                            margin: const EdgeInsets.symmetric(vertical: 14.0),
+                            padding: const EdgeInsets.all(12.0),
+                            decoration: kContainerDecoration,
+                            child: BlocBuilder<ServicesPackageEditingCubit,
+                                ServicesPackageEditingState>(
+                              buildWhen: (
+                                ServicesPackageEditingState previous,
+                                ServicesPackageEditingState current,
+                              ) =>
+                                  previous.services != current.services ||
+                                  previous.price != current.price,
+                              builder: (
+                                BuildContext context,
+                                ServicesPackageEditingState state,
+                              ) =>
+                                  Column(
+                                children: <Widget>[
+                                  Row(
+                                    mainAxisAlignment:
+                                        MainAxisAlignment.spaceBetween,
+                                    children: <Widget>[
+                                      Text(
+                                        LocaleKeys.basic_service_cost.tr(),
+                                        style: tableBodyTextStyle,
+                                      ),
+                                      Text(
+                                        '${(state.services?.getTotalPrice ?? 0).toCurrency} $currency',
+                                        style: tableBodyTextStyle,
+                                      ),
+                                    ],
+                                  ),
+                                  Row(
+                                    mainAxisAlignment:
+                                        MainAxisAlignment.spaceBetween,
+                                    children: <Widget>[
+                                      Text(
+                                        LocaleKeys.discount.tr(),
+                                        style: tableBodyTextStyle,
+                                      ),
+                                      Text(
+                                        '${((state.services?.getTotalPrice ?? 0) - (state.price ?? 0)).toCurrency} $currency',
+                                        style: tableBodyTextStyle,
+                                      ),
+                                    ],
+                                  ),
+
+                                  // Horizontal divider dashed line
+                                  Padding(
+                                    padding: const EdgeInsets.symmetric(
+                                      vertical: 8.0,
+                                    ),
+                                    child: DashedLine(
+                                      path: Path()..lineTo(500, -1),
+                                      color: kWhiteColor200,
+                                    ),
+                                  ),
+
+                                  Row(
+                                    mainAxisAlignment:
+                                        MainAxisAlignment.spaceBetween,
+                                    children: <Widget>[
+                                      Text(
+                                        LocaleKeys.total_value.tr(),
+                                        style: textTheme.titleLarge?.copyWith(
+                                          fontWeight: FontWeight.w500,
+                                        ),
+                                      ),
+                                      Text(
+                                        '${(state.price ?? 0).toCurrency} $currency',
+                                        style: textTheme.titleLarge?.copyWith(
+                                          fontWeight: FontWeight.w500,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+
+                          // 5- Price
+                          Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 8.0),
+                            child: BlocBuilder<ServicesPackageEditingCubit,
+                                ServicesPackageEditingState>(
+                              buildWhen: (
+                                ServicesPackageEditingState previous,
+                                ServicesPackageEditingState current,
+                              ) =>
+                                  previous.price != current.price ||
+                                  previous.services != current.services,
+                              builder: (
+                                BuildContext context,
+                                ServicesPackageEditingState state,
+                              ) =>
+                                  BorderlessTextField(
+                                controller: priceController,
+                                focusNode: priceFocusNode,
+                                style: textTheme.titleMedium?.copyWith(
+                                  fontWeight: FontWeight.w400,
+                                ),
+                                labelWidget: RichText(
+                                  text: TextSpan(
+                                    text: LocaleKeys.price_including_tax.tr(),
+                                    style: textTheme.bodyLarge?.copyWith(
+                                      color: kDarkWhiteColor400,
+                                    ),
+                                    children: <TextSpan>[
+                                      TextSpan(
+                                        text: ' *',
+                                        style: textTheme.titleMedium?.copyWith(
+                                          color: kRedColor,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                keyboardType: TextInputType.number,
+                                inputFormatters: <TextInputFormatter>[
+                                  PriceInputFormatter(),
+                                  NumericalRangeFormatter(
+                                    min: 0,
+                                    max: state.services?.getTotalPrice ?? 0,
+                                  ),
+                                ],
+                                prefixWidget: Padding(
+                                  padding: const EdgeInsetsDirectional.only(
+                                    end: 12.0,
+                                  ),
+                                  child: Text(
+                                    currency,
+                                    style: textTheme.titleMedium?.copyWith(
+                                      fontWeight: FontWeight.w400,
+                                    ),
+                                  ),
+                                ),
+                                suffixWidget: priceController.text.isNotEmpty
+                                    ? GestureDetector(
+                                        onTap: () {
+                                          priceController.clear();
+                                          context
+                                              .read<
+                                                  ServicesPackageEditingCubit>()
+                                              .setPrice(0);
+                                        },
+                                        child: const Icon(
+                                          Icons.close,
+                                          color: kBlackColor,
+                                        ),
+                                      )
+                                    : null,
+                                onChanged: (String value) => context
+                                    .read<ServicesPackageEditingCubit>()
+                                    .setPrice(double.tryParse(value) ?? 0),
+                                validator: (String? value) =>
+                                    FormValidator.required(
+                                  value,
+                                  LocaleKeys.enter_total_group_services_price
+                                      .tr(),
+                                ),
+                              ),
+                            ),
+                          ),
+
+                          // 6- Status
+                          BlocBuilder<ServicesPackageEditingCubit,
+                              ServicesPackageEditingState>(
+                            buildWhen: (
+                              ServicesPackageEditingState previous,
+                              ServicesPackageEditingState current,
+                            ) =>
+                                previous.isActive != current.isActive,
+                            builder: (
+                              BuildContext context,
+                              ServicesPackageEditingState state,
+                            ) =>
+                                Padding(
+                              padding: const EdgeInsets.only(top: 8.0),
+                              child: Row(
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
+                                children: <Widget>[
+                                  Text(
+                                    LocaleKeys.service_status.tr(),
+                                    style: textTheme.titleMedium?.copyWith(
+                                      fontWeight: FontWeight.w400,
+                                    ),
+                                  ),
+
+                                  // Switch
+                                  Switch(
+                                    value: state.isActive,
+                                    onChanged: (bool value) => context
+                                        .read<ServicesPackageEditingCubit>()
+                                        .setServiceStatus(value),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+
+                  // 7- Save button
+                  BlocBuilder<ServicesPackageEditingCubit,
+                      ServicesPackageEditingState>(
+                    builder: (
+                      BuildContext context,
+                      ServicesPackageEditingState state,
+                    ) =>
+                        Padding(
+                      padding: const EdgeInsets.only(bottom: 16.0),
+                      child: IndicatorButton(
+                        alignment: Alignment.bottomCenter,
+                        isLoading: state.requestStatus.isLoading,
+                        text: isNewServicesPackage
+                            ? LocaleKeys.create_new_package.tr()
+                            : LocaleKeys.save_changes.tr(),
+                        onLoadingText: isNewServicesPackage
+                            ? LocaleKeys.creating_package.tr()
+                            : LocaleKeys.saving_changes.tr(),
+                        onPressed: () async {
+                          if (!isFunctionActionAccessible()) {
+                            return;
+                          }
+                          if (formKey.currentState!.validate()) {
+                            if (state.services?.isEmpty ?? true) {
+                              CustomSnackBar.warning(
+                                context,
+                                message:
+                                    LocaleKeys.you_should_select_service.tr(),
+                              );
+
+                              return null;
+                            }
+
+                            if (isNewServicesPackage) {
+                              return context
+                                  .read<ServicesPackageEditingCubit>()
+                                  .createNewPackage()
+                                  .then(
+                                    (
+                                      Either<String, ServicesPackage> value,
+                                    ) =>
+                                        value.fold(
+                                      (String l) {
+                                        CustomSnackBar.error(
+                                          context,
+                                          message: l,
+                                        );
+                                      },
+                                      (ServicesPackage r) {
+                                        showSuccessfulSnackBar();
+                                        isNewServicesPackage = false;
+                                        widget.onPackageCreated?.call(r);
+                                        context.appRouter.maybePop();
+                                      },
+                                    ),
+                                  );
+                            } else {
+                              return context
+                                  .read<ServicesPackageEditingCubit>()
+                                  .updatePackage(
+                                    newServicesIds:
+                                        state.services?.ids.getDifference(
+                                      widget.oldServices ?? <String>[],
+                                    ),
+                                    removedServicesIds:
+                                        widget.oldServices?.getDifference(
+                                      state.services?.ids ?? <String>[],
+                                    ),
+                                    servicesPackage:
+                                        widget.servicesPackage!.copyWith(
+                                      name: state.name,
+                                      price: state.price,
+                                      services: state.services,
+                                      isActive: state.isActive,
+                                    ),
+                                  )
+                                  .then(
+                                    (
+                                      Either<String, ServicesPackage> value,
+                                    ) =>
+                                        value.fold(
+                                      (String l) {
+                                        CustomSnackBar.error(
+                                          context,
+                                          message: l,
+                                        );
+                                      },
+                                      (ServicesPackage r) {
+                                        showSuccessfulSnackBar();
+                                        widget.onPackageUpdated?.call(r);
+                                        context.appRouter.maybePop();
+                                      },
+                                    ),
+                                  );
+                            }
+                          }
+                        },
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

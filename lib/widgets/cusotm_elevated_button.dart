@@ -10,6 +10,7 @@ class CustomElevatedButton extends StatelessWidget {
   final Color textColor;
   final double width;
   final double height;
+  final bool isEnabled;
 
   const CustomElevatedButton({
     required this.onPressed,
@@ -18,23 +19,36 @@ class CustomElevatedButton extends StatelessWidget {
     this.width = double.infinity,
     this.height = 50,
     this.textColor = Colors.white,
+    this.isEnabled = true,
   });
 
   @override
-  Widget build(BuildContext context) => ElevatedButton(
-        onPressed: onPressed,
-        style: ElevatedButton.styleFrom(
-          backgroundColor: kPrimaryColor,
-          shape: const RoundedRectangleBorder(
-            borderRadius: kDefaultRadius,
-          ),
-          minimumSize: Size(width, height),
+  Widget build(BuildContext context) {
+    final double width = MediaQuery.of(context).size.width * 0.8;
+    return Center(
+      child: AnimatedContainer(
+        duration: kThemeAnimationDuration,
+        width: width,
+        constraints: BoxConstraints(
+          minHeight: height,
         ),
-        child: Text(
-          text,
-          style: context.textTheme.bodyMedium?.copyWith(
-            color: textColor,
+        child: ElevatedButton(
+          onPressed: onPressed,
+          style: context.appTheme.elevatedButtonTheme.style?.copyWith(
+            backgroundColor: WidgetStatePropertyAll<Color>(
+              isEnabled ? kPrimaryColor : kWhiteColor100,
+            ),
+          ),
+          child: Text(
+            text,
+            style: TextStyle(
+              fontSize: 17,
+              fontWeight: FontWeight.w500,
+              color: isEnabled ? textColor : kDarkWhiteColor400,
+            ),
           ),
         ),
-      );
+      ),
+    );
+  }
 }

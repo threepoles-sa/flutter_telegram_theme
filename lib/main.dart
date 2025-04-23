@@ -1,21 +1,20 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_native_splash/flutter_native_splash.dart';
-import 'package:get_it/get_it.dart';
-import 'package:nested/nested.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/constants/env.dart';
-import 'package:salon_template/data/base/api_base.dart';
-import 'package:salon_template/data/base/cache_base.dart';
-import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/helper/bloc_observer.dart';
 import 'package:salon_template/modules/app/app.dart';
 import 'package:salon_template/routes/app_router.dart';
 import 'package:salon_template/services/app_notification/src/app_notification_services.dart';
 import 'package:salon_template/services/one_signal_service.dart';
 import 'package:sentry_flutter/sentry_flutter.dart';
+
+// declare your route as a global variable
+AppRouter globalAppRouter = AppRouter();
 
 /// The main entry point of the application.
 /// Initializes the necessary dependencies, sets up the app router,
@@ -24,24 +23,25 @@ import 'package:sentry_flutter/sentry_flutter.dart';
 void main() async {
   WidgetsBinding widgetsBinding = WidgetsFlutterBinding.ensureInitialized();
   FlutterNativeSplash.preserve(widgetsBinding: widgetsBinding);
-  await EasyLocalization.ensureInitialized();
-  await AppNotificationsServices.init();
+  await Future.wait(
+    <Future<void>>[
+      EasyLocalization.ensureInitialized(),
+      AppNotificationsServices.init(),
+    ],
+  );
 
   /* Initializing OneSignal */
-  await OneSignalService.init();
+  if (!kIsWeb) {
+    await OneSignalService.init();
+  }
 
   // Set up observer for [Bloc] events.
   Bloc.observer = SimpleBlocObserver();
 
-  // Initializing base classes.
-  // These classes are used by the Repository class.
-  final ApiBaseHelper apiBaseHelper = await ApiBaseHelper.instance();
-  final CacheBase cacheBase = await CacheBase.getInstance();
-  final AppRouter appRouter = AppRouter();
+  final AppRouter appRouter = globalAppRouter = AppRouter();
 
-  // Set up [AppServices] singleton instance.
-  GetIt.I.registerSingleton<AppServices>(
-    AppServicesImplementation(cacheBase),
+  SystemChrome.setSystemUIOverlayStyle(
+    const SystemUiOverlayStyle(systemNavigationBarColor: Colors.white),
   );
 
   void startApp() => runApp(
@@ -51,18 +51,8 @@ void main() async {
             supportedLocales: const <Locale>[kArLocale, kEnLocale],
             fallbackLocale: kEnLocale,
             path: 'assets/translations',
-            child: MultiRepositoryProvider(
-              providers: <SingleChildWidget>[
-                RepositoryProvider<ApiBaseHelper>(
-                  create: (BuildContext context) => apiBaseHelper,
-                ),
-                RepositoryProvider<CacheBase>(
-                  create: (BuildContext context) => cacheBase,
-                ),
-              ],
-              child: MyApp(
-                appRouter: appRouter,
-              ),
+            child: MyApp(
+              appRouter: appRouter,
             ),
           ),
         ),

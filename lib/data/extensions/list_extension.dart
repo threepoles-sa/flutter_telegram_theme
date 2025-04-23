@@ -25,4 +25,38 @@ extension ListExtension<T> on List<T> {
   /// If the list is empty, returns -1.
   ///
   int get lastIndex => isEmpty ? -1 : length - 1;
+
+  /// Deep compare two lists.
+  bool deepEquals(List<T> other) {
+    if (identical(this, other)) {
+      return true;
+    }
+    if (length != other.length) {
+      return false;
+    }
+    for (int i = 0; i < length; i++) {
+      if (this[i] != other[i]) {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  /// Check if the list is null or empty.
+  bool get isBlank => isBlankList(this);
+
+  /// Check if the list is not null and not empty.
+  bool get isNotBlank => !isBlank;
 }
+
+/// Nullable extension for List
+extension NullableListExtension<T> on List<T>? {
+  /// Check if the list is null or empty.
+  bool get isBlank => isBlankList(this);
+
+  /// Check if the list is not null and not empty.
+  bool get isNotBlank => !isBlank;
+}
+
+/// Check if the list is null or empty.
+bool isBlankList<T>(List<T>? list) => list == null || list.isEmpty;

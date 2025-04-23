@@ -1,4 +1,4 @@
-import 'package:salon_template/data/models/product.dart';
+import 'package:sharik_app_core/data/models/product.dart';
 
 extension ProductsList on List<Product> {
   /// Return the total cost of all products.

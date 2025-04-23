@@ -1,4 +1,4 @@
-<manifest xmlns:tools="http://schemas.android.com/tools" xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <uses-sdk
             android:maxSdkVersion="34"
             android:minSdkVersion="24"/>
@@ -14,11 +14,17 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM"/>
     <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT"/>
+    <uses-permission android:name="android.permission.USE_BIOMETRIC"/>
+    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE"/>
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE"/>
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>
 
     <application
-            android:label="salon_template"
+            android:label="@string/appName"
             android:name="${applicationName}"
-            android:icon="@mipmap/ic_launcher">
+            android:icon="@mipmap/ic_launcher"
+            android:requestLegacyExternalStorage="true">
         <activity
                 android:name=".MainActivity"
                 android:exported="true"
@@ -26,6 +32,8 @@
                 android:theme="@style/LaunchTheme"
                 android:configChanges="orientation|keyboardHidden|keyboard|screenSize|smallestScreenSize|locale|layoutDirection|fontScale|screenLayout|density|uiMode"
                 android:hardwareAccelerated="true"
+                android:icon="@mipmap/ic_launcher"
+                android:turnScreenOn="true"
                 android:windowSoftInputMode="adjustResize">
             <!-- Specifies an Android theme to apply to this Activity as soon as
                  the Android process has started. This theme is visible to the user
@@ -40,14 +48,14 @@
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
 
-            <!--            <meta-data android:name="flutter_deeplinking_enabled" android:value="true"/>-->
-            <!--            <intent-filter android:autoVerify="true">-->
-            <!--                <action android:name="android.intent.action.VIEW"/>-->
-            <!--                <category android:name="android.intent.category.DEFAULT"/>-->
-            <!--                <category android:name="android.intent.category.BROWSABLE"/>-->
-            <!--                <data android:scheme="pc" android:host="192.168.1.100"/>-->
-            <!--                <data android:scheme="https"/>-->
-            <!--            </intent-filter>-->
+            <meta-data android:name="flutter_deeplinking_enabled" android:value="true"/>
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <category android:name="android.intent.category.BROWSABLE"/>
+                <data android:scheme="http" android:host="shariktech.com"/>
+                <data android:scheme="https"/>
+            </intent-filter>
 
         </activity>
         <!-- Don't delete the meta-data below.
@@ -55,5 +63,9 @@
         <meta-data
                 android:name="flutterEmbedding"
                 android:value="2"/>
+
+
+        <meta-data android:name="com.google.android.geo.API_KEY"
+                   android:value="AIzaSyBvw3sZY8TmMDCi-kx8mmIZy-D1UvKmBGE"/>
     </application>
 </manifest>

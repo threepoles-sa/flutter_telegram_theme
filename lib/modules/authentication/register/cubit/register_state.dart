@@ -1,10 +1,110 @@
 part of 'register_cubit.dart';
 
-abstract class RegisterState extends Equatable {
-  const RegisterState();
-}
+class RegisterState extends Equatable {
+  final RequestStatus requestStatus;
+  final String? salonName;
+  final String? phoneNumber;
+  final String? password;
+  final Placemark? address;
+  final PlaceGeometry? placeGeometry;
+  final PlatformFile? salonLogo;
+  final PlatformFile? commercialRegister;
+  final bool isPasswordObscure;
 
-class RegisterInitial extends RegisterState {
+  final Country selectedCountry;
+
+  /// Is salon name valid.
+  final bool isSalonNameValid;
+
+  // /// Is phone number valid.
+  final bool isPhoneNumberValid;
+
+  /// Is password valid.
+  final bool isPasswordValid;
+
+  /// Current focus node.
+  /// Is the identifier of the currently focused node.
+  final String? currentFocusNode;
+
+  const RegisterState({
+    required this.selectedCountry,
+    this.requestStatus = RequestStatus.initial,
+    this.salonName,
+    this.phoneNumber,
+    this.password,
+    this.address,
+    this.placeGeometry,
+    this.salonLogo,
+    this.commercialRegister,
+    this.isSalonNameValid = true,
+    this.isPhoneNumberValid = true,
+    this.isPasswordValid = true,
+    this.isPasswordObscure = true,
+    this.currentFocusNode,
+  });
+
+  RegisterState copyWith({
+    RequestStatus? requestStatus,
+    String? salonName,
+    String? phoneNumber,
+    String? password,
+    Placemark? address,
+    PlaceGeometry? placeGeometry,
+    PlatformFile? salonLogo,
+    PlatformFile? commercialRegister,
+    bool? isPasswordVisible,
+    bool? isSalonNameValid,
+    bool? isPhoneNumberValid,
+    bool? isPasswordValid,
+    String? currentFocusNode,
+    bool clearCommercialRegister = false,
+    bool clearCurrentFocusNode = false,
+    Uint8List? commercialRegisterByte,
+    Country? selectedCountry,
+  }) =>
+      RegisterState(
+        requestStatus: requestStatus ?? this.requestStatus,
+        salonName: salonName ?? this.salonName,
+        phoneNumber: phoneNumber ?? this.phoneNumber,
+        password: password ?? this.password,
+        address: address ?? this.address,
+        placeGeometry: placeGeometry ?? this.placeGeometry,
+        salonLogo: salonLogo ?? this.salonLogo,
+        isPasswordObscure: isPasswordVisible ?? isPasswordObscure,
+        isSalonNameValid: isSalonNameValid ?? this.isSalonNameValid,
+        isPhoneNumberValid: isPhoneNumberValid ?? this.isPhoneNumberValid,
+        isPasswordValid: isPasswordValid ?? this.isPasswordValid,
+        commercialRegister: clearCommercialRegister
+            ? null
+            : commercialRegister ?? this.commercialRegister,
+        currentFocusNode: currentFocusNode == null && clearCurrentFocusNode
+            ? null
+            : currentFocusNode ?? this.currentFocusNode,
+        selectedCountry: selectedCountry ?? this.selectedCountry,
+      );
+
+  /// Is form valid.
+  /// Validate [salonName], [phoneNumber] and [password].
+  /// Returns true if the form is valid, otherwise returns false.
+  ///
+  bool get isFormValid =>
+      isSalonNameValid && isPhoneNumberValid && isPasswordValid && commercialRegister != null;
+
   @override
-  List<Object> get props => [];
+  List<Object?> get props => <Object?>[
+        requestStatus,
+        salonName,
+        phoneNumber,
+        password,
+        address,
+        placeGeometry,
+        salonLogo,
+        commercialRegister,
+        isPasswordObscure,
+        isSalonNameValid,
+        isPhoneNumberValid,
+        isPasswordValid,
+        selectedCountry,
+        currentFocusNode,
+      ];
 }

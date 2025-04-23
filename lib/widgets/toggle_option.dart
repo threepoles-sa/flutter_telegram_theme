@@ -3,42 +3,48 @@ import 'package:flutter/material.dart';
 import 'package:salon_template/constants/app_constants.dart';
 
 class ToggleOption extends StatelessWidget {
-  final String option;
-  final bool selected;
+  final String title;
+  final bool isSelected;
   final double? minWidth;
-  final Color? color;
+  final Color? activeColor;
+  final Color? inactiveColor;
+  final Color activeTextColor;
+  final Color inactiveTextColor;
   final bool enableBorder;
   final BorderRadius? borderRadius;
 
   const ToggleOption({
-    required this.option,
-    required this.selected,
+    required this.title,
+    this.isSelected = false,
     super.key,
-    this.color,
+    this.activeColor = kPrimaryColor,
+    this.inactiveColor = kWhiteColor,
     this.minWidth,
     this.enableBorder = false,
     this.borderRadius,
+    this.activeTextColor = kWhiteColor,
+    this.inactiveTextColor = kDarkWhiteColor500,
   });
 
   @override
-  Widget build(BuildContext context) => Container(
-        constraints: BoxConstraints(minWidth: minWidth ?? 0, minHeight: 45),
+  Widget build(BuildContext context) => AnimatedContainer(
+        constraints: BoxConstraints(minWidth: minWidth ?? 0, minHeight: 20),
         padding: const EdgeInsets.symmetric(horizontal: 8.0),
+        duration: kThemeAnimationDuration,
         decoration: BoxDecoration(
-          color: color ?? (selected ? kPrimaryColor : Colors.white),
-          borderRadius:
-              borderRadius ?? const BorderRadius.all(Radius.circular(10)),
+          color: isSelected ? activeColor : inactiveColor,
+          borderRadius: borderRadius,
           border: enableBorder
-              ? Border.all(color: selected ? kPrimaryColor : kLightGrayColor)
+              ? Border.all(color: isSelected ? kPrimaryColor : kLightGrayColor)
               : null,
         ),
         child: Center(
           child: Text(
-            option,
-            textAlign: TextAlign.center,
+            title,
             style: TextStyle(
-              color: selected ? Colors.white : kBlackColor,
+              color: isSelected ? activeTextColor : inactiveTextColor,
               fontSize: 14,
+              fontWeight: FontWeight.w500,
             ),
           ),
         ),

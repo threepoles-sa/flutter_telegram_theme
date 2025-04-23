@@ -1,60 +1,77 @@
-import 'package:auto_route/annotations.dart';
-import 'package:easy_localization/easy_localization.dart';
+import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:salon_template/data/translations/locale_keys.g.dart';
-import 'package:salon_template/modules/home_view/home_view.dart';
-import 'package:salon_template/modules/navigation_bar/bloc/navigation_bloc.dart';
-import 'package:salon_template/modules/order_management/order_management_view.dart';
+import 'package:salon_template/constants/app_constants.dart';
+import 'package:salon_template/data/extensions/build_context_x.dart';
+import 'package:salon_template/modules/navigation_bar/cubit/navigation_cubit.dart';
+import 'package:salon_template/modules/navigation_bar/custom_navbar_widget.dart';
+import 'package:salon_template/routes/app_router.dart';
 
 @RoutePage()
-class NavigationBarView extends StatelessWidget {
-  const NavigationBarView({super.key});
+class NavigationBarView extends StatefulWidget {
+  final Function()? onInit;
+
+  const NavigationBarView({
+    super.key,
+    this.onInit,
+  });
 
   @override
-  Widget build(BuildContext context) => BlocProvider(
-        create: (BuildContext context) => NavigationBarBloc(),
-        child: Scaffold(
-          body: BlocBuilder<NavigationBarBloc, NavigationBarState>(
-            builder: (BuildContext context, NavigationBarState state) =>
-                PageView(
-              physics: const NeverScrollableScrollPhysics(),
-              padEnds: true,
-              controller: context.read<NavigationBarBloc>().pageController,
-              children: const <Widget>[
-                HomeView(),
-                OrderManagementView(),
-              ],
-              onPageChanged: (int index) =>
-                  context.read<NavigationBarBloc>().add(
-                        NavigateToPageEvent(
-                          page: index,
-                        ),
+  State<NavigationBarView> createState() => _NavigationBarViewState();
+}
+
+class _NavigationBarViewState extends State<NavigationBarView> {
+  @override
+  Widget build(BuildContext context) => BlocProvider<NavigationCubit>(
+        create: (BuildContext context) => NavigationCubit(),
+        child: AutoTabsRouter.pageView(
+          homeIndex: 0,
+          physics: const NeverScrollableScrollPhysics(),
+          routes:  <PageRouteInfo>[
+            const ReservationManagementBaseRoute(),
+            const StoreRoute(),
+            const ReportsRoute(),
+            ListsRoute(),
+          ],
+          builder: (
+            BuildContext context,
+            Widget child,
+            PageController pageController,
+          ) {
+            final TabsRouter tabsRouter = AutoTabsRouter.of(context);
+            final int index = tabsRouter.activeIndex;
+
+            return PopScope(
+              canPop: true,
+              onPopInvoked: (bool value) =>
+                  context.read<NavigationCubit>().onPop(
+                        context: context,
+                        page: tabsRouter.pageCount,
                       ),
-            ),
-          ),
-          bottomNavigationBar:
-              BlocBuilder<NavigationBarBloc, NavigationBarState>(
-            builder: (BuildContext context, NavigationBarState state) =>
-                BottomNavigationBar(
-              currentIndex: state.currentPage,
-              items: <BottomNavigationBarItem>[
-                BottomNavigationBarItem(
-                  icon: const Icon(Icons.home),
-                  label: LocaleKeys.history.tr(),
-                ),
-                BottomNavigationBarItem(
-                  icon: const Icon(Icons.settings),
-                  label: LocaleKeys.settings.tr(),
-                ),
-              ],
-              onTap: (int index) => context.read<NavigationBarBloc>().add(
-                    NavigateToPageEvent(
-                      page: index,
-                    ),
+              child: Scaffold(
+                body: child,
+                bottomNavigationBar: Theme(
+                  data: context.appTheme.copyWith(
+                    splashColor: kTransparent,
                   ),
-            ),
-          ),
+                  child: CustomSalonNavBarWidget(
+                    currentIndex: index > 1 ? index + 1 : index,
+                    pageController: tabsRouter,
+                    onChanged: (int newIndex) =>
+                        context.read<NavigationCubit>().changePage(newIndex),
+                  ),
+                ),
+              ),
+            );
+          },
         ),
       );
+
+  @override
+  void initState() {
+    super.initState();
+    Future<void>.delayed(const Duration(milliseconds: 100), () {
+      widget.onInit?.call();
+    });
+  }
 }

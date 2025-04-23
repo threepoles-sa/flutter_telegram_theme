@@ -2,38 +2,41 @@ part of 'login_cubit.dart';
 
 class LoginState extends Equatable {
   final RequestStatus loginStatus;
-  final bool isUserSpecialist;
+  final UserRole userRole;
   final String phoneNumber;
+  final Country selectedCountry;
 
   bool get isLoading => loginStatus == RequestStatus.loading;
-
   const LoginState({
-    required this.isUserSpecialist,
+    required this.userRole,
     required this.phoneNumber,
-    this.loginStatus = RequestStatus.initial,
+    required this.selectedCountry, this.loginStatus = RequestStatus.initial,
   });
 
   const LoginState.empty({
-    this.loginStatus = RequestStatus.initial,
-    this.isUserSpecialist = false,
+    required this.selectedCountry, this.loginStatus = RequestStatus.initial,
+    this.userRole = UserRole.admin,
     this.phoneNumber = '',
   });
 
   LoginState copyWith({
     RequestStatus? loginStatus,
-    bool? isUserSpecialist,
+    UserRole? userRole,
     String? phoneNumber,
+    Country? selectedCountry,
   }) =>
       LoginState(
         loginStatus: loginStatus ?? this.loginStatus,
-        isUserSpecialist: isUserSpecialist ?? this.isUserSpecialist,
+        userRole: userRole ?? this.userRole,
         phoneNumber: phoneNumber ?? this.phoneNumber,
+        selectedCountry: selectedCountry ?? this.selectedCountry,
       );
 
   @override
   List<Object?> get props => <Object?>[
         loginStatus,
-        isUserSpecialist,
+        userRole,
         phoneNumber,
+        selectedCountry,
       ];
 }

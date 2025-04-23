@@ -1,0 +1,337 @@
+import 'package:dartz/dartz.dart';
+import 'package:equatable/equatable.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:salon_template/data/cache/app_settings_cache.dart';
+import 'package:salon_template/data/extensions/reservation_list_x.dart';
+import 'package:salon_template/data/extensions/services_list_x.dart';
+import 'package:salon_template/data/extensions/services_packages_list_x.dart';
+import 'package:salon_template/data/repositories/reservation_repository.dart';
+import 'package:salon_template/data/repositories/services_repository.dart';
+import 'package:salon_template/data/repositories/user_repository.dart';
+import 'package:salon_template/global.dart';
+import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
+import 'package:sharik_app_core/data/models/client.dart';
+import 'package:sharik_app_core/data/models/dummy_data.dart';
+import 'package:sharik_app_core/data/models/filter_data.dart';
+import 'package:sharik_app_core/data/models/query_list.dart';
+import 'package:sharik_app_core/data/models/referenceable_order_item.dart';
+import 'package:sharik_app_core/data/models/request_status.dart';
+import 'package:sharik_app_core/data/models/reservation.dart';
+import 'package:sharik_app_core/data/models/service.dart';
+import 'package:sharik_app_core/data/models/services_package.dart';
+import 'package:sharik_app_core/data/models/user.dart';
+import 'package:sharik_app_core/data/models/user_preferences.dart';
+import 'package:three_poles_core_app/data/base/api_base.dart';
+
+part 'reservation_management_state.dart';
+
+class ReservationManagementCubit extends Cubit<ReservationManagementState> {
+  final ReservationRepository _reservationRepository;
+  final ServicesRepository _servicesRepository;
+  final UserRepository _userRepository;
+  final AppSettingsCache _appSettingsCache;
+  final User currentUser;
+  final bool isDemoMode;
+
+  ReservationManagementCubit(
+    this._reservationRepository,
+    this._servicesRepository,
+    this._userRepository,
+    this._appSettingsCache, {
+    required this.isDemoMode,
+    required this.currentUser,
+  }) : super(
+          ReservationManagementState(
+            requestStatus: RequestStatus.loading,
+            filterData: FilterData(
+              sortBy: SortBy.newest,
+              specialistsIds: currentUser.role.isSpecialist
+                  ? <String>[currentUser.id ?? '']
+                  : <String>[],
+            ),
+          ),
+        );
+
+  void setFilterData(FilterData filterData) => emit(
+        state.copyWith(
+          filterData: filterData,
+        ),
+      );
+
+  /// Update the reservation group.
+  ///
+  /// Returns a [Future] of [bool] indicating the success of the operation.
+  Future<bool> updateReservationGroup({
+    UserPreferences? userPreferences,
+    bool reloadAllData = false,
+  }) async {
+    try {
+      List<User> specialists = List<User>.from(state.specialists);
+      List<Service> services = List<Service>.from(state.allServices);
+      List<ServicesPackage> servicesPackages =
+          List<ServicesPackage>.from(state.allServicesPackages);
+
+      if (isDemoMode) {
+        // Retrieve base data.
+        specialists = DummyData.usersWithoutAdmin;
+        services = DummyData.services;
+        servicesPackages = DummyData.servicesPackages;
+
+        // Retrieve reservations from cache.
+        final List<Reservation> reservations = _appSettingsCache
+            .getReservationList()
+            .filterReservation(state.filterData);
+        if (!isClosed) {
+          emit(
+            state.copyWith(
+              reservations: QueryList<Reservation>(data: reservations),
+              dailyReservations: reservations.groupIntoDays(
+                state.filterData.sortBy ?? SortBy.newest,
+              ),
+              allServicesPackages: servicesPackages,
+              allServices: services,
+              specialists: specialists,
+              requestStatus: RequestStatus.success,
+              filterData: state.filterData,
+            ),
+          );
+        }
+
+        return true;
+      } else {
+        // Retrieve base data.
+        if (reloadAllData) {
+          await Future.wait(<Future<void>>[
+            getUsers()
+                .then((List<User>? value) => specialists = value ?? <User>[]),
+            if (userPreferences != null) ...<Future<void>>[
+              getServices(userPreferences).then(
+                (List<Service>? value) => services = value ?? <Service>[],
+              ),
+              getServicesPackages(userPreferences).then(
+                (List<ServicesPackage>? value) =>
+                    servicesPackages = value ?? <ServicesPackage>[],
+              ),
+            ],
+          ]);
+        }
+
+        // Retrieve reservations.
+        final bool result = await _reservationRepository
+            .getReservations(filterData: state.filterData)
+            .then(
+              (Either<ApiException, QueryList<Reservation>> value) =>
+                  value.fold(
+                (ApiException error) {
+                  if (!isClosed) {
+                    emit(
+                      state.copyWith(
+                        allServicesPackages: servicesPackages,
+                        allServices: services,
+                        specialists: specialists,
+                        requestStatus: RequestStatus.failure,
+                      ),
+                    );
+                  }
+                  return false;
+                },
+                (QueryList<Reservation> value) {
+                  final List<Reservation> newReservationList = <Reservation>[];
+                  // Assign services & packages to the reservations.
+                  for (final Reservation element in value.data) {
+                    newReservationList.add(
+                      element.copyWith(
+                        services: services
+                            .getServicesByOrderItems(element.orderItems),
+                        servicesPackage:
+                            servicesPackages.getServicesPackagesByOrderItems(
+                          element.orderItems,
+                        ),
+                      ),
+                    );
+                  }
+
+                  final QueryList<Reservation> newQueryList =
+                      value.copyWith(data: newReservationList);
+                  final Map<String, List<Reservation>> newDailyReservations =
+                      newReservationList.toList().groupIntoDays(
+                            state.filterData.sortBy ?? SortBy.newest,
+                          );
+
+                  if (!isClosed) {
+                    emit(
+                      state.copyWith(
+                        reservations: newQueryList,
+                        dailyReservations: newDailyReservations,
+                        allServicesPackages: servicesPackages,
+                        allServices: services,
+                        specialists: specialists,
+                        requestStatus: RequestStatus.success,
+                        filterData: state.filterData,
+                      ),
+                    );
+                  }
+                  return true;
+                },
+              ),
+            );
+
+        return result;
+      }
+    } catch (e, s) {
+      logger.e('Error on updateReservationGroup $e', error: e, stackTrace: s);
+      if (!isClosed) emit(state.copyWith(requestStatus: RequestStatus.failure));
+      return false;
+    }
+  }
+
+  Future<bool> loadMoreReservations() async {
+    try {
+      if (state.reservations.isLastPage) {
+        return false;
+      }
+
+      return await _reservationRepository
+          .getReservations(
+            filterData: state.filterData,
+            oldQueryList: state.reservations,
+          )
+          .then(
+            (Either<ApiException, QueryList<Reservation>> value) => value.fold(
+              (ApiException error) {
+                logger.e('Load more reservations error: $error');
+                return false;
+              },
+              (QueryList<Reservation> value) {
+                final List<Reservation> reservations = <Reservation>[];
+                // Assign services & packages to the reservations.
+                for (final Reservation element in value.data) {
+                  reservations.add(
+                    element.copyWith(
+                      services: state.allServices
+                          .where(
+                            (Service service) => element.orderItems.any(
+                              (ReferenceableOrderItem orderItem) =>
+                                  orderItem.serviceId == service.id &&
+                                  orderItem.type.isService,
+                            ),
+                          )
+                          .toList(),
+                      servicesPackage: state.allServicesPackages
+                          .where(
+                            (ServicesPackage servicesPackage) =>
+                                element.orderItems.any(
+                              (ReferenceableOrderItem orderItem) =>
+                                  orderItem.serviceId == servicesPackage.id &&
+                                  orderItem.type.isServicePackage,
+                            ),
+                          )
+                          .toList(),
+                    ),
+                  );
+                }
+
+                if (!isClosed) {
+                  emit(
+                    state.copyWith(
+                      reservations: value.copyWith(data: reservations),
+                      dailyReservations: reservations.groupIntoDays(
+                        state.filterData.sortBy ?? SortBy.newest,
+                      ),
+                    ),
+                  );
+                }
+
+                return value.isNotLastPage;
+              },
+            ),
+          );
+    } catch (e, s) {
+      logger.e('Error on loadMoreReservations $e', error: e, stackTrace: s);
+      return false;
+    }
+  }
+
+  /// Retrieve all salon specialists.
+  Future<List<User>?> getUsers() async => _userRepository.getUsers().then(
+        (Either<ApiException, List<User>> value) => value.fold(
+          (ApiException error) {
+            logger.e('Get specialists error: $error');
+            return null;
+          },
+          (List<User> value) =>
+              value.where((User user) => !user.role.isAdmin).toList(),
+        ),
+      );
+
+  /// Retrieve all services.
+  Future<List<Service>?> getServices(UserPreferences userPreferences) async =>
+      _servicesRepository.getAllServices(userPreferences: userPreferences).then(
+            (Either<ApiException, List<Service>> value) => value.fold(
+              (ApiException error) {
+                logger.e('Get services error: $error');
+                return null;
+              },
+              (List<Service> value) => value,
+            ),
+          );
+
+  /// Retrieve all services packages.
+  Future<List<ServicesPackage>?> getServicesPackages(
+    UserPreferences userPreferences,
+  ) async =>
+      _servicesRepository
+          .getAllServicesPackages(userPreferences: userPreferences)
+          .then(
+            (Either<ApiException, List<ServicesPackage>> value) => value.fold(
+              (ApiException error) {
+                logger.e('Get services packages error: $error');
+                return null;
+              },
+              (List<ServicesPackage> value) => value,
+            ),
+          );
+
+  /// Resort the reservations.
+  void resortReservations({SortBy? sortBy}) {
+    final List<Reservation> allReservations = state.reservations.data.toList();
+
+    emit(
+      state.copyWith(
+        dailyReservations: allReservations.groupIntoDays(
+          sortBy ?? SortBy.newest,
+        ),
+        reservations: state.reservations.copyWith(data: allReservations),
+        filterData: state.filterData.copyWith(
+          sortBy: sortBy,
+          removeSortBy: sortBy == null,
+        ),
+      ),
+    );
+  }
+
+  /// Update reservation object.
+  /// [reservation] is the reservation to be updated.
+  ///
+  void updateReservation(Reservation reservation) {
+    final List<Reservation> allReservations = state.reservations.data.toList();
+    final int index = allReservations
+        .indexWhere((Reservation element) => element.id == reservation.id);
+    allReservations[index] = reservation;
+    if (!isClosed) {
+      emit(
+        state.copyWith(
+          reservations: state.reservations.copyWith(data: allReservations),
+          dailyReservations: allReservations.groupIntoDays(
+            state.filterData.sortBy ?? SortBy.newest,
+          ),
+        ),
+      );
+    }
+  }
+
+  /// Update filter data.
+  /// [filterData] is the filter data to be updated.
+  void updateFilterData(FilterData filterData) =>
+      emit(state.copyWith(filterData: filterData));
+}

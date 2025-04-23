@@ -1,32 +1,36 @@
-library app_constants;
+library;
 
 import 'package:contained_tab_bar_view/contained_tab_bar_view.dart';
 import 'package:easy_localization/easy_localization.dart';
-import 'package:flutter/foundation.dart';
+import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:intl/intl.dart';
 import 'package:intl_phone_field/countries.dart';
+import 'package:intl_phone_field/intl_phone_field.dart';
 import 'package:pinput/pinput.dart';
 import 'package:responsive_grid_list/responsive_grid_list.dart';
 import 'package:salon_template/constants/app_strings.dart';
-import 'package:salon_template/data/translations/locale_keys.g.dart';
+import 'package:sharik_app_core/data/models/salon.dart';
+import 'package:sharik_app_core/data/models/user.dart';
+import 'package:sharik_app_core/data/models/week_day.dart';
+import 'package:salon_template/helper/price_input_formatter.dart';
 import 'package:salon_template/routes/app_router.dart';
 
-const String kAppFont = 'Cairo';
+const String kAppFont = 'DinNext';
 const String kEmailDomain = '@salon.com';
-const double kBorderRadius = 4.0;
-const double kInputBorderRadius = 4.0;
-const double kRadius = 25.0;
+const double kBorderRadius = 8.0;
+const double kInputBorderRadius = 8.0;
+const double kRadius = 8.0;
 const double kTimeBorderRadius = 10.0;
 const double kSpacing = 16.0;
 const double kBoxCornerRadius = 18.0;
 const double kTextFieldWidth = 100.0;
 const double kDefaultPadding = 20.0;
 const double kMainButtonWidth = 100;
-const double kMainButtonHeight = 120;
-const double kMinCardHeight = 120;
+const double kButtonHeight = 56;
+const double kMinCardHeight = 160;
 const double kMainFontSize = 50;
 const double kFontSize = 25;
 const double kMainButtonFontSize = 32;
@@ -34,11 +38,14 @@ const double kAppbarHeight = 80;
 const double kProfileAppbarHeight = 150;
 const double kNavBarHeight = 56.0;
 const double kSlideWidgetHeight = 110.0;
+const Duration kSlowTransitionDuration = Duration(milliseconds: 500);
 const Duration kTransitionDuration = Duration(milliseconds: 400);
+const Duration kAnimationDuration = Duration(milliseconds: 250);
+const Duration kFastAnimationDuration = Duration(milliseconds: 150);
 
 // Locales
-const Locale kEnLocale = Locale('en', '');
-const Locale kArLocale = Locale('ar', '');
+const Locale kEnLocale = Locale('en');
+const Locale kArLocale = Locale('ar');
 
 const List<Color> kFontColorPallets = <Color>[
   Color.fromRGBO(84, 82, 91, 1),
@@ -47,58 +54,112 @@ const List<Color> kFontColorPallets = <Color>[
 ];
 
 // Colors
+
+// White shades
 const Color kWhiteColor = Color(0xFFFFFFFF);
-const Color kBlackColor = Color(0xFF101010);
-const Color kSecondaryColor = Color(0xFF8B94BC);
-const Color kGreenColor = Color(0xFF51DC6B);
-const Color kLightGreenColor = Color(0xFFAFD3CE);
-const Color kRedColor = Color(0xFFE92E30);
-const Color kRedBrighter = Color(0xB0FFB6B6);
-const Color kPinkColor = Color(0xFFDA0C81);
+const Color kWhiteColor50 = Color(0xFFFBFBFB);
+const Color kWhiteColor100 = Color(0xFFF8F8F8);
+const Color kWhiteColor200 = Color(0xFFEEEEEE);
+const Color kWhiteColor300 = Color(0xFFD6D6D6);
+
+// Dark White shades
+const Color kDarkWhiteColor = Color(0xFFA5A5A5);
+const Color kDarkWhiteColor400 = Color(0xFFA5A5A5);
+const Color kDarkWhiteColor500 = Color(0xFF666666);
+
+// Gray shades
 const Color kGrayColor = Color(0xFF989898);
-const Color kDarkGrayColor = Color(0xFF666666);
+const Color kGrayColor500 = Color(0xFF727272);
 const Color kLightGrayColor = Color(0xFFC8C7C7);
-const Color kItemBackgroundColor = Color(0XFFF4F4F4);
-const Color kCardBorderColor = Color(0xFFEEEDED);
-const Color kInputBorderColor = Color(0x5516677a);
+const Color kLighterGrayColor = Color(0xFFEFEFF0);
+
+// Black shades
+const Color kBlackColor = Color(0xFF333333);
+const Color kBlackColor900 = Color(0xFF565656);
+const Color kBlackColor800 = Color(0xFF7E7E7E);
+const Color kBlackColor750 = Color(0xFFCDCDCD);
+const Color kBlackColor700 = Color(0xFFD9D9D9);
+const Color kBlackColor600 = Color(0xFFE6E6E6);
+const Color kBlackColor500 = Color(0xFFF7F7F7);
+
+// Green shades
+const Color kGreenColor = Color(0xFF2BC761);
+const Color kGreenColor100 = Color(0xFFEAF9EF);
+const Color kLightGreenColor = Color.fromARGB(255, 89, 160, 150);
+
+// Red shades
+const Color kRedColor = Color(0xFFFF3D35);
+const Color kRedBrighter = Color(0xB0FFB6B6);
+const Color kRed300 = Color(0xFFFF9490);
+const Color kRed100 = Color(0xFFFFECEB);
+
+// Orange shades
+const Color kOrangeColor = Color(0xFFFF9526);
+const Color kOrangeColor100 = Color(0xFFFFF4E9);
+
+// Pink shades
+const Color kPinkColor = Color(0xFFDA0C81);
+
+// Yellow shades
 const Color kYellow = Color(0xFFFEBF21);
 const Color kLightYellow = Color(0xFFFFFFD0);
-const Color kPrimaryColor = Color(0xFF16677a);
+
+// Primary colors
+const Color kPrimaryColor = kLightGreenColor;
+const Color kPrimaryColor50 = Color(0xFFFBFBFB);
+const Color kPrimaryColor100 = Color(0xFFF7FBFA);
+const Color kPrimaryColor200 = Color(0xFFDEEDEB);
+const Color kPrimaryColor300 = Color(0xFFD3E7E4);
 const Color kPrimaryColorBrighterOld = Color(0xFFE3F6FA);
-const Color kPrimaryColorBrighter = Color(0xFFEFF5F6);
+const Color kPrimaryColorBrighter = kLightGreenColor;
+const Color kPrimaryColorDark = Color(0xFFAFFFCE);
+
+// Secondary colors
+const Color kSecondaryColor = kDarkWhiteColor;
+
+// Brown shades
 const Color kBrownColor = Color(0xFF3F2305);
 const Color kBrownColorBrighter = Color(0xFFF2EAD3);
+
+// Blue shades
 const Color kBlueColor = Color(0xFF00A9FF);
+
+// Purple shades
 const Color kPurpleColor = Color(0xFF5756D2);
+
+// Miscellaneous
+const Color kTransparent = Colors.transparent;
+const Color kInputBackgroundColor = Color(0xFFF9F9F9);
+const Color kItemBackgroundColor = Color(0XFFF4F4F4);
+const Color kCardBorderColor = Color(0xFFEEEDED);
 
 const ColorScheme kColorScheme = ColorScheme(
   brightness: Brightness.light,
   primary: kPrimaryColor,
-  onPrimary: Colors.white,
+  onPrimary: kWhiteColor,
   secondary: kPrimaryColor,
   onSecondary: kPrimaryColor,
   error: Colors.red,
-  onError: Colors.white,
-  background: Colors.white,
-  onBackground: Colors.transparent,
-  surface: Colors.white,
+  onError: kWhiteColor,
+  surface: kWhiteColor,
   onSurface: Colors.black,
 );
 
 const TabBarViewProperties kTabBarViewProperties = TabBarViewProperties(
   physics: BouncingScrollPhysics(),
 );
-final PinTheme kDefaultPinTheme = PinTheme(
-  width: 56,
+const PinTheme kDefaultPinTheme = PinTheme(
+  width: 250,
   height: 56,
-  textStyle: const TextStyle(
-    fontSize: 20,
-    color: kPrimaryColor,
-    fontWeight: FontWeight.w600,
+  textStyle: TextStyle(
+    fontSize: 16,
+    color: kBlackColor,
   ),
+  margin: EdgeInsets.symmetric(horizontal: 6),
   decoration: BoxDecoration(
-    border: Border.all(color: kGrayColor),
-    borderRadius: BorderRadius.circular(12),
+    // border: Border.all(color: kGrayColor),
+    color: kLighterGrayColor,
+    borderRadius: kDefaultRadius,
   ),
 );
 final PinTheme kSubmittedPinTheme = kDefaultPinTheme.copyWith(
@@ -117,7 +178,7 @@ final TabBarProperties kTabBarProperties = TabBarProperties(
   background: Container(
     decoration: BoxDecoration(
       borderRadius: BorderRadius.circular(12.0),
-      color: Colors.white,
+      color: kWhiteColor,
       boxShadow: <BoxShadow>[
         BoxShadow(
           color: Colors.blueGrey.withOpacity(0.2),
@@ -129,14 +190,14 @@ final TabBarProperties kTabBarProperties = TabBarProperties(
   ),
 );
 final TabBarProperties kMainTabBarProperties = TabBarProperties(
-  // indicatorColor: Colors.white.withOpacity(0.7),
+  // indicatorColor: kWhiteColor.withOpacity(0.7),
   indicatorPadding: const EdgeInsets.only(bottom: 0, right: 16, left: 16),
   labelColor: kPrimaryColor,
-  unselectedLabelColor: Colors.white,
+  unselectedLabelColor: kWhiteColor,
   margin: const EdgeInsets.only(top: 12, left: 12, right: 12, bottom: 4),
   indicator: BoxDecoration(
     borderRadius: const BorderRadius.all(Radius.circular(16)),
-    color: Colors.white.withOpacity(0.8),
+    color: kWhiteColor.withOpacity(0.8),
   ),
 );
 const MaterialColor kPrimarySwatch = MaterialColor(0xFFF04E23, <int, Color>{
@@ -151,16 +212,18 @@ const MaterialColor kPrimarySwatch = MaterialColor(0xFFF04E23, <int, Color>{
   800: Color(0xFF16677a),
   900: Color(0xFF16677a),
 });
-const Color kCanvasColor = Colors.white;
+const Color kCanvasColor = kWhiteColor;
 const AppBarTheme kAppBarTheme = AppBarTheme(
-  backgroundColor: Colors.white,
+  backgroundColor: kPrimaryColor100,
+  elevation: 0,
+  centerTitle: false,
+  surfaceTintColor: kWhiteColor,
   titleTextStyle: TextStyle(
-    color: Colors.black,
+    color: kBlackColor,
     fontSize: kFontSize,
     fontWeight: FontWeight.bold,
+    fontFamily: kAppFont,
   ),
-  elevation: 0,
-  scrolledUnderElevation: 0,
   systemOverlayStyle: SystemUiOverlayStyle(
     statusBarColor: kPrimaryColor,
     statusBarIconBrightness: Brightness.light,
@@ -175,27 +238,48 @@ const InputDecorationTheme kInputDecorationTheme = InputDecorationTheme(
   // contentPadding: EdgeInsets.symmetric(vertical: 10.0, horizontal: 20.0),
   border: OutlineInputBorder(
     borderRadius: BorderRadius.all(Radius.circular(kBorderRadius)),
+    borderSide: BorderSide(
+      color: kWhiteColor200,
+    ),
   ),
-  enabledBorder: OutlineInputBorder(
-    borderRadius: BorderRadius.all(Radius.circular(kBorderRadius)),
-  ),
-  focusedBorder: OutlineInputBorder(
-    borderRadius: BorderRadius.all(Radius.circular(kBorderRadius)),
+  outlineBorder: BorderSide(
+    color: kWhiteColor200,
   ),
   // fillColor: Color.fromRGBO(246, 246, 246, 1),
   labelStyle: TextStyle(color: kBlackColor),
-);
 
+  hintStyle: TextStyle(
+    color: kWhiteColor200,
+  ),
+  enabledBorder: OutlineInputBorder(
+    borderSide: BorderSide(
+      color: kWhiteColor200,
+    ),
+    borderRadius: BorderRadius.all(Radius.circular(kBorderRadius)),
+  ),
+  focusedBorder: OutlineInputBorder(
+    borderSide: BorderSide(
+      color: kWhiteColor200,
+    ),
+    borderRadius: BorderRadius.all(Radius.circular(kBorderRadius)),
+  ),
+);
 const IconThemeData kIconTheme = IconThemeData(
   color: kPrimaryColor,
 );
 
 const BoxDecoration kContainerDecoration = BoxDecoration(
-  borderRadius: BorderRadius.only(
-    topLeft: Radius.circular(12),
-    topRight: Radius.circular(12),
+  borderRadius: kDefaultRadius,
+  border: Border.fromBorderSide(
+    BorderSide(
+      color: kWhiteColor200,
+      width: 1,
+    ),
   ),
-  color: Colors.white,
+  boxShadow: <BoxShadow>[
+    BoxShadow(color: kTransparent),
+  ],
+  color: kWhiteColor,
 );
 
 const BoxDecoration kContainerBrightDecoration = BoxDecoration(
@@ -269,6 +353,8 @@ const InputDecoration kTextFieldDecoration = InputDecoration(
 const InputDecoration kPhoneNumberFieldDecoration = InputDecoration(
   counterText: '',
   contentPadding: EdgeInsets.all(16.0),
+  fillColor: kLighterGrayColor,
+  focusColor: kLighterGrayColor,
   border: OutlineInputBorder(
     borderSide: BorderSide(
       color: kLightGrayColor,
@@ -291,7 +377,30 @@ const InputDecoration kPhoneNumberFieldDecoration = InputDecoration(
   ),
 );
 
-const BoxDecoration kPhoneInputDropDownDecoration = BoxDecoration();
+const BoxDecoration kLinearGradientDecorationBrighter = BoxDecoration(
+  gradient: LinearGradient(
+    begin: Alignment.topCenter,
+    end: Alignment.bottomCenter,
+    stops: <double>[0.1, 1], // Adjust the stop values as needed
+    colors: <Color>[kPrimaryColor100, kWhiteColor],
+  ),
+);
+const BoxDecoration kLinearGradientDecoration = BoxDecoration(
+  gradient: LinearGradient(
+    begin: Alignment.topCenter,
+    end: Alignment.bottomCenter,
+    stops: <double>[0.1, 1], // Adjust the stop values as needed
+    colors: <Color>[kPrimaryColor100, kWhiteColor100],
+  ),
+);
+
+const ShapeDecoration kInputDecoration = ShapeDecoration(
+  color: kInputBackgroundColor,
+  shape: RoundedRectangleBorder(
+    side: BorderSide(width: 1, color: kWhiteColor200),
+    borderRadius: kDefaultRadius,
+  ),
+);
 
 const BoxDecoration kCardTopCornerDecoration = BoxDecoration(
   borderRadius: BorderRadius.only(
@@ -301,11 +410,7 @@ const BoxDecoration kCardTopCornerDecoration = BoxDecoration(
 );
 
 // Currency format
-final NumberFormat kCurrencyFormat = kIsWeb
-    ? NumberFormat.simpleCurrency(name: '', decimalDigits: 0)
-    : NumberFormat.simpleCurrency(
-        name: '',
-      );
+final NumberFormat kCurrencyFormat = NumberFormat('#,##0.00', 'en_US');
 
 const TextStyle kTextButtonStyle = TextStyle(
   color: kPrimaryColor,
@@ -314,7 +419,7 @@ const TextStyle kTextButtonStyle = TextStyle(
 
 const SizedBox kVerticalSpace = SizedBox(height: 20);
 const SizedBox kHorizontalSpace = SizedBox(width: 20);
-const BorderRadius kDefaultRadius = BorderRadius.all(Radius.circular(25));
+const BorderRadius kDefaultRadius = BorderRadius.all(Radius.circular(kRadius));
 
 Widget kFlightShuttleBuilder(
   BuildContext flightContext,
@@ -327,6 +432,65 @@ Widget kFlightShuttleBuilder(
       style: DefaultTextStyle.of(toHeroContext).style,
       child: toHeroContext.widget,
     );
+
+final ButtonStyle kElevatedOutlinedButtonTheme = ButtonStyle(
+  shadowColor: WidgetStateProperty.all(kTransparent),
+  minimumSize: WidgetStateProperty.all<Size>(
+    const Size(double.infinity, kButtonHeight),
+  ),
+  shape: WidgetStateProperty.all<RoundedRectangleBorder>(
+    RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(kRadius),
+      side: const BorderSide(color: kWhiteColor300),
+    ),
+  ),
+  backgroundColor: WidgetStateProperty.all<Color>(
+    kWhiteColor,
+  ),
+  textStyle: WidgetStateProperty.all<TextStyle>(
+    const TextStyle(
+      fontFamily: kAppFont,
+      fontSize: 17,
+      fontWeight: FontWeight.w500,
+      color: kDarkWhiteColor500,
+    ),
+  ),
+
+  // shadowColor: WidgetStateProperty.all(kTransparent),
+  // Text color
+  foregroundColor: WidgetStateProperty.all<Color>(
+    kDarkWhiteColor500,
+  ), //text (and icon)
+);
+
+final ButtonStyle kRedElevatedOutlinedButtonTheme = ButtonStyle(
+  shadowColor: WidgetStateProperty.all(kTransparent),
+  minimumSize: WidgetStateProperty.all<Size>(
+    const Size(double.infinity, kButtonHeight),
+  ),
+  shape: WidgetStateProperty.all<RoundedRectangleBorder>(
+    RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(kRadius),
+      side: const BorderSide(color: kRedColor),
+    ),
+  ),
+  backgroundColor: WidgetStateProperty.all<Color>(
+    kWhiteColor,
+  ),
+  textStyle: WidgetStateProperty.all<TextStyle>(
+    const TextStyle(
+      fontFamily: kAppFont,
+      fontSize: 17,
+      fontWeight: FontWeight.w500,
+      color: kRedColor,
+    ),
+  ),
+  // shadowColor: WidgetStateProperty.all(kTransparent),
+  // Text color
+  foregroundColor: WidgetStateProperty.all<Color>(
+    kRedColor,
+  ), //text (and icon)
+);
 
 /// This list for determining the available countries in [IntlPhoneField]
 const List<Country> kCountries = <Country>[
@@ -355,7 +519,7 @@ const List<Country> kCountries = <Country>[
       'fa': 'عربستان سعودی',
       'yue': '沙地阿拉伯',
     },
-    // flag: "🇸🇦",
+// flag: "🇸🇦",
     flag: '',
     code: 'SA',
     dialCode: '966',
@@ -367,13 +531,24 @@ const List<Country> kCountries = <Country>[
 // RGL is abbreviation of Responsive Grid List
 const double kMinItemWidthRGL = 300.0;
 const int kMaxItemsPerRowRGL = 2;
-const double kVerticalGridSpacingRGL = 5.0;
+const double kVerticalGridSpacingRGL = 14.0;
+const double kHorizontalGridSpacingRGL = 14.0;
+const double kVerticalGridMargin = 14;
 final ListViewBuilderOptions kListViewBuilderOptionsRGL =
     ListViewBuilderOptions(
   shrinkWrap: true,
   physics: const BouncingScrollPhysics(),
   padding: const EdgeInsets.only(bottom: 50, top: 8),
 );
+
+final ListViewBuilderOptions kStaticListViewOptionsRGL = ListViewBuilderOptions(
+  padding: EdgeInsets.zero,
+  shrinkWrap: true,
+  physics: const NeverScrollableScrollPhysics(),
+);
+
+final SliverChildBuilderDelegateOptions kSliverChildBuilderDelegateOptionsRGL =
+    SliverChildBuilderDelegateOptions();
 
 const ColorFilter kImageDecorationColorFilter =
     ColorFilter.mode(kPrimaryColorBrighter, BlendMode.dstATop);
@@ -409,6 +584,17 @@ const IconData kCreditIcon = FontAwesomeIcons.creditCard;
 const String kDefaultLanguage = 'ar';
 const String kDefaultDateTimeFormat = 'yyyy-MM-dd'; // 2023-12-30
 const String kDefaultTimeFormat = 'h:mm a'; // 12:59 PM
+const List<String> kAvailableDateTimeFormats = <String>[
+  'yyyy-MM-dd',
+  'dd-MM-yyyy',
+  'MM-dd-yyyy',
+  'yyyy/MM/dd',
+  'dd/MM/yyyy',
+  'MM/dd/yyyy',
+  'yyyy.MM.dd',
+  'dd.MM.yyyy',
+  'MM.dd.yyyy',
+];
 
 const TextStyle kBodyTitle =
     TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: kBlackColor);
@@ -424,7 +610,7 @@ const TextStyle kTagTextStyle = TextStyle(
 
 const Icon kEmptyIcon = Icon(
   Icons.horizontal_rule,
-  color: kGrayColor,
+  color: kTransparent,
 );
 
 final List<TextInputFormatter> kPhoneNumberFormatter = <TextInputFormatter>[
@@ -432,17 +618,20 @@ final List<TextInputFormatter> kPhoneNumberFormatter = <TextInputFormatter>[
   FilteringTextInputFormatter.digitsOnly,
   LengthLimitingTextInputFormatter(9),
 ];
+final List<TextInputFormatter> kPriceFormatter = <TextInputFormatter>[
+  PriceInputFormatter(),
+];
 
 const EdgeInsets kScaffoldPadding = EdgeInsets.all(14);
 
 /// Map of all showcases in the application
 /// Key is page page name : Value is map of showcase id inside the page and if the user saw it or not
 const Map<String, Map<String, bool>> kShowCases = <String, Map<String, bool>>{
-  // AppointmentsHistory.name: <String, bool>{
-  //   'appointments_date_filter': false,
-  //   'appointments_status_filter': false,
-  // },
-  OrderManagementRoute.name: <String, bool>{
+// ReservationsHistory.name: <String, bool>{
+//   'reservations_date_filter': false,
+//   'reservations_status_filter': false,
+// },
+  ReservationManagementRoute.name: <String, bool>{
     'services_search': false,
     'services_sort': false,
     'services_filter': false,
@@ -454,3 +643,36 @@ const Map<String, Map<String, bool>> kShowCases = <String, Map<String, bool>>{
 
 const SizedBox kEmptyWidget = SizedBox.shrink();
 const Icon kEmptyIconData = Icon(Icons.add, size: 0, color: Colors.transparent);
+const TextSpan kMandatoryField = TextSpan(
+  text: ' *',
+  style: TextStyle(
+    color: kRedColor,
+    fontSize: 14,
+    fontWeight: FontWeight.w400,
+    height: 0,
+  ),
+);
+
+const AxisTitles kEmptyAxisTitles = AxisTitles(
+  sideTitles: SideTitles(
+    showTitles: false,
+  ),
+);
+
+/// Default values for pagination.
+const MapEntry<String, int> kPerPage = MapEntry<String, int>('per_page', 50);
+
+/// Null [User] object.
+const User kNullUser = User(
+  name: AppStrings.nullValue,
+  phoneNumber: '+966000000000',
+);
+
+/// Null [Salon] object.
+const Salon kNullSalon = Salon(
+  name: AppStrings.nullValue,
+  specialists: <String>[],
+  services: <String>[],
+  servicesPackages: <String>[],
+  weekDays: <WeekDay>[],
+);

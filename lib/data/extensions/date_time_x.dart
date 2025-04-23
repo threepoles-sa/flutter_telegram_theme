@@ -1,37 +1,35 @@
 import 'package:easy_localization/easy_localization.dart';
-import 'package:get_it/get_it.dart';
-import 'package:salon_template/data/models/app_services.dart';
+import 'package:hijri/hijri_calendar.dart';
+import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
-import 'package:salon_template/utilities/date_time_utils.dart';
+import 'package:three_poles_core_app/helper/date_time_utils.dart';
 
 extension DateTimeX on DateTime {
-  /// Returns time formatted via the user's preferred time format.
-  String get formatTime =>
-      DateFormat(GetIt.I<AppServices>().userPreferences.timeFormat)
-          .format(this);
 
   /// Returns date formatted via the user's preferred date format.
-  String get formatDate =>
-      DateFormat(GetIt.I<AppServices>().userPreferences.dateFormat)
-          .format(this);
+  String formatDate({required String dateFormat, String languageCode = 'en'}) =>
+      DateFormat(
+        dateFormat,
+        languageCode,
+      ).format(this);
 
   /// Returns date formatted via the user's preferred time format.
   /// If [onlyAr] is `true`, the returned string will be in Arabic.
   /// If [onlyAr] is `false`, the returned string will return value based on current locale.
   String formatDateToTime({
+    required String timeFormat,
     bool onlyAr = false,
-  }) {
-    final String timeFormat = GetIt.I<AppServices>().userPreferences.timeFormat;
-    return onlyAr
-        ? DateFormat(timeFormat)
-            .format(this)
-            .replaceFirst('AM', 'ص')
-            .replaceFirst('PM', 'م')
-        : DateFormat(timeFormat)
-            .format(this)
-            .replaceFirst('AM', LocaleKeys.am.tr())
-            .replaceFirst('PM', LocaleKeys.pm.tr());
-  }
+    String languageCode = 'en',
+  }) =>
+      onlyAr
+          ? DateFormat(timeFormat, languageCode)
+              .format(this)
+              .replaceFirst('AM', 'ص')
+              .replaceFirst('PM', 'م')
+          : DateFormat(timeFormat, languageCode)
+              .format(this)
+              .replaceFirst('AM', LocaleKeys.am.tr())
+              .replaceFirst('PM', LocaleKeys.pm.tr());
 
   /// Formats the [DateTime] to a string with the format of `dd/MM/yyyy`.
   String get formatDateToNumbersType => '$year/$month/$day';
@@ -45,7 +43,7 @@ extension DateTimeX on DateTime {
     final DateTime firstValue = DateTime(
       2022,
       11,
-      DateTimeUtilities.isLateNight(hour: hour) ? 30 : 29,
+      DateTimeUtils.isLateNight(hour: hour) ? 30 : 29,
       hour,
       minute,
       second,
@@ -53,7 +51,7 @@ extension DateTimeX on DateTime {
     final DateTime secondValue = DateTime(
       2022,
       11,
-      DateTimeUtilities.isLateNight(hour: dateTime.hour) ? 30 : 29,
+      DateTimeUtils.isLateNight(hour: dateTime.hour) ? 30 : 29,
       dateTime.hour,
       dateTime.minute,
       dateTime.second,
@@ -84,7 +82,7 @@ extension DateTimeX on DateTime {
     final DateTime firstValue = DateTime(
       2022,
       11,
-      DateTimeUtilities.isLateNight(hour: hour) ? 30 : 29,
+      DateTimeUtils.isLateNight(hour: hour) ? 30 : 29,
       hour,
       minute,
       second,
@@ -92,7 +90,7 @@ extension DateTimeX on DateTime {
     final DateTime secondValue = DateTime(
       2022,
       11,
-      DateTimeUtilities.isLateNight(hour: dateTime.hour) ? 30 : 29,
+      DateTimeUtils.isLateNight(hour: dateTime.hour) ? 30 : 29,
       dateTime.hour,
       dateTime.minute,
       dateTime.second,
@@ -117,7 +115,7 @@ extension DateTimeX on DateTime {
     final DateTime firstValue = DateTime(
       2022,
       11,
-      DateTimeUtilities.isLateNight(hour: hour) ? 30 : 29,
+      DateTimeUtils.isLateNight(hour: hour) ? 30 : 29,
       hour,
       minute - ignoreMinutes,
       second,
@@ -125,7 +123,7 @@ extension DateTimeX on DateTime {
     final DateTime secondValue = DateTime(
       2022,
       11,
-      DateTimeUtilities.isLateNight(hour: dateTime.hour) ? 30 : 29,
+      DateTimeUtils.isLateNight(hour: dateTime.hour) ? 30 : 29,
       dateTime.hour,
       dateTime.minute,
       dateTime.second,
@@ -133,4 +131,40 @@ extension DateTimeX on DateTime {
 
     return firstValue.isBefore(secondValue);
   }
+
+  /// Returns day name of the current [DateTime].
+  String getDayName(String? languageCode) =>
+      DateFormat('EEEE', languageCode).format(this);
+
+  /// Format the current [DateTime] to Hijri date format 'yyyy dd MMMM'.
+  String getHijriDate({required String dateFormat, String? languageCode}) {
+    final HijriCalendar date = HijriCalendar.fromDate(this);
+
+    // Update language Hijri calendar
+    HijriCalendar.setLocal(languageCode ?? 'ar');
+    return date.format(
+      date.hYear,
+      date.hMonth,
+      date.hDay,
+      dateFormat,
+    );
+  }
+
+  /// Returns `true` if the current [DateTime] is in the past.
+  bool get isPast => isBeforeInTime(DateTime.now());
+
+  /// Get the time in hours and minutes.
+  /// For example, if the current [DateTime] is `12:00 PM`, the method will return `12:00`.
+  String get toHoursMinutes =>
+      DateFormat('HH:mm', kEnLocale.languageCode).format(this);
+
+  /// Returns the date in the format of `yyyy-MM-dd`.
+  /// For example, if the current [DateTime] is `2022-11-29 12:00:00`, the method will return `2022-11-29`.
+  String get toServerDateOnlyFormat =>
+      DateFormat('yyyy-MM-dd', kEnLocale.languageCode).format(toUtc());
+
+  /// Returns the date in the format of `yyyy-MM-dd HH:mm:ss`.
+  /// For example, if the current [DateTime] is `2022-11-29 12:00:00`, the method will return `2022-11-29 12:00:00`.
+  String get toServerDateTimeOnlyFormat =>
+      DateFormat('yyyy-MM-dd HH:mm:ss', kEnLocale.languageCode).format(toUtc());
 }

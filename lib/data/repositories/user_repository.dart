@@ -1,35 +1,561 @@
-import 'package:salon_template/data/models/abstracts/abstract_repository.dart';
-import 'package:salon_template/data/models/user.dart';
+import 'package:collection/collection.dart';
+import 'package:dartz/dartz.dart';
+import 'package:easy_localization/easy_localization.dart';
+import 'package:get_it/get_it.dart';
+import 'package:salon_template/constants/app_strings.dart';
+import 'package:salon_template/constants/endpoints.dart';
+import 'package:salon_template/data/extensions/contract_list_x.dart';
+import 'package:salon_template/data/extensions/date_time_x.dart';
+import 'package:salon_template/data/extensions/raw_contracts_list_x.dart';
+import 'package:salon_template/data/extensions/response_x.dart';
+import 'package:salon_template/data/extensions/string_extension.dart';
+import 'package:salon_template/data/models/app_services.dart';
+import 'package:salon_template/data/translations/locale_keys.g.dart';
+import 'package:salon_template/global.dart';
+import 'package:sharik_app_core/data/models/abstracts/abstract_repository.dart';
+import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
+import 'package:sharik_app_core/data/models/auth_settings.dart';
+import 'package:sharik_app_core/data/models/contract.dart';
+import 'package:sharik_app_core/data/models/incentive.dart';
+import 'package:sharik_app_core/data/models/query_list.dart';
+import 'package:sharik_app_core/data/models/raw_contract.dart';
+import 'package:sharik_app_core/data/models/salon.dart';
+import 'package:sharik_app_core/data/models/user.dart';
+import 'package:sharik_app_core/data/models/user_token.dart';
+import 'package:syncfusion_flutter_datepicker/datepicker.dart';
+import 'package:three_poles_core_app/data/base/api_base.dart';
+
+enum VerifyVia {
+  phone,
+  password,
+  device;
+
+  bool get isViaPhone => this == VerifyVia.phone;
+
+  bool get isViaPassword => this == VerifyVia.password;
+
+  bool get isViaDevice => this == VerifyVia.device;
+}
 
 class UserRepository extends AbstractRepository {
-  final String authEndpoint = Endpoints.authentication;
-  final String userEndpoint = Endpoints.user;
+  final String _usersEndpoint = Endpoints.users;
+  final String _contractEndpoint = Endpoints.contract;
+  final String _incentiveEndpoint = Endpoints.incentive;
+  final String _registerDeviceEndpoint = Endpoints.registerDevice;
+  final String _checkPasswordEndpoint = Endpoints.checkPassword;
 
   UserRepository({
     required super.apiBaseHelper,
+    required super.userId,
+    required super.salonId,
   });
 
-  /// Login user.
-  /// - [phoneNumber] is the phone number of the user.
-  Future<Either<ApiException, User>> login(String phoneNumber) async {
+  /// Refresh the user token.
+  ///
+  /// Returns the new token.
+  Future<Either<ApiException, String>> refreshToken() async {
     try {
-      final Map<String, dynamic> response = await apiBaseHelper.post(
-        endpoint: authEndpoint,
+      final Response<Map<String, dynamic>> response = await apiBaseHelper.get(
+        endpoint: Endpoints.refreshToken,
+      );
+      return Right<ApiException, String>(
+        response.data?['data']['attributes']['jwt'],
+      );
+    } on ApiException catch (error, stackTrace) {
+      logger.e('Error ApiException', error: error, stackTrace: stackTrace);
+      return Left<ApiException, String>(error);
+    } catch (error, stackTrace) {
+      logger.e('Error', error: error, stackTrace: stackTrace);
+      return Left<ApiException, String>(
+        UnknownException(
+          message: error.toString(),
+          url: Endpoints.refreshToken,
+        ),
+      );
+    }
+  }
+
+  /// Login user. This method is used to send OTP to the user.
+  ///
+  /// params:
+  /// - [phoneNumber] is the phone number of the user. with the country code, e.g. +966123456789
+  /// - [userRole] is the role of the user.
+  ///
+  /// returns:
+  /// String containing the OTP code.
+  Future<Either<ApiException, String>> sendOtp({
+    required String phoneNumber,
+    required UserRole userRole,
+  }) async {
+    const String sendOtpEndpoint = Endpoints.sendOtp;
+    try {
+      final Response<Map<String, dynamic>> response = await apiBaseHelper.post(
+        endpoint: sendOtpEndpoint,
         body: <String, dynamic>{
-          'phone_number': phoneNumber,
+          'username': phoneNumber,
+          'type': userRole.isAdmin ? userRole.value : UserRole.specialist.value,
         },
-      ).then(
-        (Response<Map<String, dynamic>> value) =>
-            value.data ?? <String, dynamic>{},
       );
 
+      final Map<String, dynamic> data = response.data ?? <String, dynamic>{};
+
+      final String? code = data['code'];
+
+      if (code != null) {
+        return Right<ApiException, String>(code);
+      } else {
+        return Left<ApiException, String>(
+          UnknownException(
+            message: response.statusMessage ?? LocaleKeys.error_happend.tr(),
+            url: sendOtpEndpoint,
+          ),
+        );
+      }
+    } on ApiException catch (error) {
+      return Left<ApiException, String>(error);
+    } catch (error) {
+      return Left<ApiException, String>(
+        UnknownException(message: error.toString(), url: sendOtpEndpoint),
+      );
+    }
+  }
+
+  /// Login user. This method is used to send OTP to the user.
+  ///
+  /// params:
+  /// - [phoneNumber] is the phone number of the user. with the country code, e.g. +966123456789
+  /// - [userRole] is the role of the user.
+  /// - [verifyVia] is the verification method.
+  /// - [verifyValue] is the value to be verified.
+  ///
+  /// returns:
+  /// String containing the OTP code.
+  Future<Either<ApiException, Map<String, dynamic>>> login({
+    required String phoneNumber,
+    required UserRole userRole,
+    required VerifyVia verifyVia,
+    String? verifyValue,
+  }) async {
+    const String sendOtpEndpoint = Endpoints.sendOtp;
+    try {
+      final Response<Map<String, dynamic>> response = await apiBaseHelper.post(
+        endpoint: sendOtpEndpoint,
+        body: <String, dynamic>{
+          'username': phoneNumber,
+          'type': userRole.isAdmin ? userRole.value : UserRole.specialist.value,
+          (verifyVia.isViaPhone
+              ? 'code'
+              : (verifyVia.isViaPassword ? 'password' : 'device')): verifyValue,
+        },
+      );
+
+      final Map<String, dynamic> data = (response.data ?? <String, dynamic>{});
+
+      if (data['data'] != null) {
+        return Right<ApiException, Map<String, dynamic>>(data);
+      } else {
+        return Left<ApiException, Map<String, dynamic>>(
+          UnknownException(
+            message: response.statusMessage ?? LocaleKeys.error_happend.tr(),
+            url: sendOtpEndpoint,
+          ),
+        );
+      }
+    } on ApiException catch (error) {
+      return Left<ApiException, Map<String, dynamic>>(error);
+    } catch (error) {
+      return Left<ApiException, Map<String, dynamic>>(
+        UnknownException(message: error.toString(), url: sendOtpEndpoint),
+      );
+    }
+  }
+
+  /// Verify user.
+  ///
+  /// params:
+  /// - [phoneNumber] is the phone number of the user.
+  /// - [verifyValue] is the OTP sent to the user.
+  /// - [userRole] is the role of the user.
+  /// - [verifyVia] is the verification method.
+  ///
+  /// returns:
+  /// Map<String, dynamic> containing the user data & token.
+  Future<Either<ApiException, Map<String, dynamic>>> verify({
+    required String phoneNumber,
+    required UserRole userRole,
+    required String verifyValue,
+    required VerifyVia verifyVia,
+  }) async {
+    const String verifyEndpoint = Endpoints.verifyOtp;
+    try {
+      final Response<Map<String, dynamic>> response = await apiBaseHelper.post(
+        endpoint: verifyEndpoint,
+        body: <String, dynamic>{
+          'username': phoneNumber,
+          'type': userRole.isAdmin ? userRole.value : UserRole.specialist.value,
+          'via': verifyVia.name,
+          (verifyVia.isViaPhone
+              ? 'code'
+              : (verifyVia.isViaPassword ? 'password' : 'device')): verifyValue,
+        },
+      );
+
+      if (response.isSuccessful) {
+        return Right<ApiException, Map<String, dynamic>>(
+          response.data ?? <String, dynamic>{},
+        );
+      } else {
+        return Left<ApiException, Map<String, dynamic>>(
+          UnknownException(
+            message: response.data?['message'] ?? LocaleKeys.error_happend.tr(),
+            url: verifyEndpoint,
+          ),
+        );
+      }
+    } on ApiException catch (error) {
+      return Left<ApiException, Map<String, dynamic>>(error);
+    } catch (error) {
+      return Left<ApiException, Map<String, dynamic>>(
+        UnknownException(message: error.toString(), url: verifyEndpoint),
+      );
+    }
+  }
+
+  /// Update device id.
+  /// - [deviceId] is the device id to be updated.
+  ///
+  /// Returns [bool] if the request is successful.
+  Future<Either<ApiException, bool>> updateDeviceId({
+    String? deviceId,
+  }) async {
+    try {
+      final Response<Map<String, dynamic>> response = await apiBaseHelper.post(
+        endpoint: _registerDeviceEndpoint,
+        body: <String, dynamic>{
+          'device': deviceId,
+          'action': deviceId == null ? 'unregister' : 'register',
+        },
+      );
+
+      if (response.isSuccessful) {
+        return const Right<ApiException, bool>(true);
+      } else {
+        return Left<ApiException, bool>(
+          UnknownException(
+            message: response.data?['message'] ?? LocaleKeys.error_happend.tr(),
+            url: _registerDeviceEndpoint,
+          ),
+        );
+      }
+    } on ApiException catch (error) {
+      return Left<ApiException, bool>(error);
+    } catch (error) {
+      return Left<ApiException, bool>(
+        UnknownException(
+          message: error.toString(),
+          url: _registerDeviceEndpoint,
+        ),
+      );
+    }
+  }
+
+  /// Get current user.
+  ///
+  /// Returns the current user & salon data.
+  ///
+  Future<Either<ApiException, Map<String, dynamic>>> getCurrentUser() async {
+    try {
+      final Response<Map<String, dynamic>> result = await apiBaseHelper.get(
+        endpoint: Endpoints.me,
+      );
+      // .then(
+      //   (Response<Map<String, dynamic>> value) =>
+      //       value.data ?? <String, dynamic>{},
+      // );
+      final Map<String, dynamic> response = result.data ?? <String, dynamic>{};
+
       if (response['data'] != null) {
-        return Right<ApiException, User>(User.fromJson(response['data']));
+        /// Data is map containing the user data & salon data.
+        /// The user data is under the key 'included'.
+        /// The salon data is under the key 'data'.
+        ///
+        final String userId =
+            response['data']['attributes']['auth']['id'].toString();
+        final Map<String, dynamic> userData =
+            (response['included'] as List<dynamic>)
+                .where((element) => element['type'] == 'users')
+                .toList()
+                .firstWhere((element) => element['id'].toString() == userId);
+        logger.i('User data: $userData');
+
+        return Right<ApiException, Map<String, dynamic>>(<String, dynamic>{
+          'user': User.fromResponse(userData),
+          'salon': Salon.fromResponse(response),
+        });
+      } else {
+        return Left<ApiException, Map<String, dynamic>>(
+          UnknownException(
+            message: 'No user found with id $userId',
+            url: _usersEndpoint,
+          ),
+        );
+      }
+    } on ApiException catch (error) {
+      logger.e('Error: $error');
+      return Left<ApiException, Map<String, dynamic>>(error);
+    } catch (error) {
+      logger.e('Error: $error');
+      return Left<ApiException, Map<String, dynamic>>(
+        UnknownException(message: error.toString(), url: _usersEndpoint),
+      );
+    }
+  }
+
+  /// Get all users(Specialists).
+  ///
+  /// params:
+  /// - [forSwitchAccount] is a flag to get the users for switch account, if true & the [AuthSettings.activeToken] is empty, it will put any token from the cache.
+  ///
+  Future<Either<ApiException, List<User>>> getUsers({
+    bool forSwitchAccount = false,
+    bool withoutAdmin = false,
+  }) async {
+    try {
+      // Check if the token is empty, if empty will get the token from the cache.
+      if (forSwitchAccount) {
+        final AppServices appServices = GetIt.I<AppServices>();
+        if (appServices.authSettings?.getActiveUser?.token.isBlank ?? true) {
+          final Map<String, UserToken>? loggedUsers =
+              appServices.authSettings?.loggedUserData;
+          apiBaseHelper.updateToken(
+            AppStrings.tokenKey(
+              loggedUsers?.entries
+                      .firstWhereOrNull(
+                        (MapEntry<String, UserToken> element) =>
+                            element.value.salonId ==
+                            (appServices.authSettings?.activeSalonId ?? ''),
+                      )
+                      ?.value
+                      .token ??
+                  '',
+            ),
+          );
+          GetIt.I<ApiBaseHelper>().updateToken(
+            AppStrings.tokenKey(
+              appServices
+                      .authSettings?.loggedUserData.entries.last.value.token ??
+                  '',
+            ),
+          );
+        }
+      }
+
+      final List<User> users = <User>[];
+      final Map<String, dynamic> response = await apiBaseHelper
+          .get(
+            endpoint: _usersEndpoint,
+          )
+          .then(
+            (Response<dynamic> value) => value.data ?? <String, dynamic>{},
+          );
+
+      if (response['data'] != null) {
+        for (final Map<String, dynamic> item in response['data']) {
+          users.add(User.fromResponse(item));
+        }
+      }
+      if (withoutAdmin) {
+        users.removeWhere((User user) => user.role == UserRole.admin);
+      }
+
+      final List<User> users2 =
+          users.map((User user) => user.copyWith(dialCode: '966')).toList();
+
+      return Right<ApiException, List<User>>(users2);
+    } on ApiException catch (error, stackTrace) {
+      logger.e('Error ApiException', error: error, stackTrace: stackTrace);
+
+      return Left<ApiException, List<User>>(error);
+    } catch (error, stackTrace) {
+      logger.e('Error', error: error, stackTrace: stackTrace);
+      return Left<ApiException, List<User>>(
+        UnknownException(message: error.toString(), url: _usersEndpoint),
+      );
+    }
+  }
+
+  /// Create new user.
+  /// - [user] is the user to be created.
+  ///
+  /// Returns the id of the user.
+  Future<Either<ApiException, User>> createUser({
+    required User user,
+    MultipartFile? image,
+  }) async {
+    try {
+      return await apiBaseHelper
+          .post(
+        endpoint: _usersEndpoint,
+        body: FormData.fromMap(<String, dynamic>{
+          'name': user.name,
+          'phone': user.phoneNumber,
+          if (user.email.isNotBlank) 'email': user.email,
+          'nationality': user.nationality,
+          'avgTime': user.aveTime,
+          'status': ElementStatus.active.name,
+          if (image != null) 'img': image,
+        }),
+      )
+          .then(
+        (Response<dynamic> response) async {
+          logger.i('Response: ${response.data}');
+          User newUser =
+              User.fromResponse(response.data?['data'] ?? <String, dynamic>{});
+
+          // Change upgrade user role if the created user is a supervisor.
+          if (user.role.isSupervisor) {
+            await changeRole(userId: newUser.id ?? '', isUpgrade: true)
+                .then((Either<ApiException, void> value) {
+              value.fold(
+                (ApiException l) =>
+                    logger.e('Error on changing user role ${l.message}'),
+                (r) => newUser = newUser.copyWith(role: UserRole.supervisor),
+              );
+            });
+          }
+
+          return response.isSuccessful
+              ? Right<ApiException, User>(newUser)
+              : Left<ApiException, User>(
+                  UnknownException(
+                    message: response.data?['message'],
+                    url: _usersEndpoint,
+                  ),
+                );
+        },
+      );
+    } on ApiException catch (error) {
+      logger.e('Error ApiException: $error');
+      return Left<ApiException, User>(error);
+    } catch (error) {
+      logger.e('Error: $error');
+      return Left<ApiException, User>(
+        UnknownException(message: error.toString(), url: _usersEndpoint),
+      );
+    }
+  }
+
+  /// Update user.
+  /// - [userId] is the id of the user to be updated.
+  /// - [name] is the new name.
+  /// - [phoneNumber] is the new phone number.
+  /// - [email] is the new email.
+  /// - [nationality] is
+  /// - [userImage] is the new user image.
+  ///
+  Future<Either<ApiException, User>> updateUser({
+    required String userId,
+    String? phoneNumber,
+    String? name,
+    String? email,
+    String? password,
+    bool? isActive,
+    String? aveTime,
+    String? nationality,
+    MultipartFile? userImage,
+  }) async {
+    try {
+      final Map<String, dynamic> response = await apiBaseHelper
+          .post(
+            endpoint: '$_usersEndpoint/$userId',
+            queryParameters: <String, dynamic>{'_method': 'PUT'},
+            body: FormData.fromMap(<String, dynamic>{
+              if (phoneNumber.isNotBlank) 'phone': phoneNumber,
+              if (name.isNotBlank) 'name': name,
+              if (email.isNotBlank) 'email': email,
+              if (isActive != null) 'status': isActive ? 'active' : 'inactive',
+              if (aveTime != null) 'avgTime': aveTime,
+              if (password != null) 'password': password,
+              if (nationality != null) 'nationality': nationality,
+
+              // Files
+              if (userImage != null) 'image': userImage,
+            }),
+          )
+          .then(
+            (Response<dynamic> value) => value.data ?? <String, dynamic>{},
+          );
+
+      if (response['data'] != null) {
+        return Right<ApiException, User>(User.fromResponse(response['data']));
       } else {
         return Left<ApiException, User>(
           UnknownException(
-            message: response['message'],
-            url: authEndpoint,
+            message: 'No user found with id $userId',
+            url: _usersEndpoint,
+          ),
+        );
+      }
+    } on ApiException catch (error, stackTrace) {
+      logger.e('Error ApiException', error: error, stackTrace: stackTrace);
+      return Left<ApiException, User>(error);
+    } catch (error, stackTrace) {
+      logger.e('Error', error: error, stackTrace: stackTrace);
+      return Left<ApiException, User>(
+        UnknownException(
+          message: error.toString(),
+          url: '$_usersEndpoint/$userId',
+        ),
+      );
+    }
+  }
+
+  /// Delete user.
+  /// - [userId] is the id of the user to be deleted.
+  Future<Either<ApiException, void>> deleteUser(
+    String userId,
+  ) async {
+    try {
+      await apiBaseHelper.delete(
+        endpoint: _usersEndpoint,
+        body: <String, dynamic>{
+          'user_id': userId,
+        },
+      );
+      return const Right<ApiException, void>(null);
+    } on ApiException catch (error) {
+      return Left<ApiException, void>(error);
+    } catch (error) {
+      return Left<ApiException, void>(
+        UnknownException(message: error.toString(), url: _usersEndpoint),
+      );
+    }
+  }
+
+  /// Get user by id.
+  /// - [userId] is the id of the user to be fetched.
+  Future<Either<ApiException, User>> getUserById(
+    String userId,
+  ) async {
+    try {
+      final Map<String, dynamic> response = await apiBaseHelper.get(
+        endpoint: _usersEndpoint,
+        queryParameters: <String, dynamic>{
+          'user_id': userId,
+        },
+      ).then(
+        (Response<dynamic> value) => value.data ?? <String, dynamic>{},
+      );
+
+      if (response['data'] != null) {
+        return Right<ApiException, User>(
+          User.fromJson(response['data']),
+        );
+      } else {
+        return Left<ApiException, User>(
+          UnknownException(
+            message: 'No user found with id $userId',
+            url: _usersEndpoint,
           ),
         );
       }
@@ -37,7 +563,476 @@ class UserRepository extends AbstractRepository {
       return Left<ApiException, User>(error);
     } catch (error) {
       return Left<ApiException, User>(
-        UnknownException(message: error.toString(), url: authEndpoint),
+        UnknownException(message: error.toString(), url: _usersEndpoint),
+      );
+    }
+  }
+
+  /// Check if the user has a password.
+  /// - [phoneNumber] is the phone number of the user.
+  /// - [userRole] is the role of the user.
+  ///
+  /// Returns [bool] if the user has a password.
+  Future<Either<ApiException, bool>> isHasPassword({
+    required String phoneNumber,
+    required UserRole userRole,
+  }) async {
+    try {
+      final Map<String, dynamic> response = await apiBaseHelper.post(
+        endpoint: _checkPasswordEndpoint,
+        body: <String, dynamic>{
+          'username': phoneNumber,
+          'type': userRole.value,
+        },
+      ).then(
+        (Response<dynamic> value) => value.data ?? <String, dynamic>{},
+      );
+
+      if (response.isNotEmpty) {
+        return Right<ApiException, bool>(response['has_password'] ?? false);
+      } else {
+        return Left<ApiException, bool>(
+          NotFoundException(
+            message: LocaleKeys.there_is_no_user_registered.tr(),
+            url: _checkPasswordEndpoint,
+          ),
+        );
+      }
+    } on ApiException catch (error) {
+      return Left<ApiException, bool>(error);
+    } catch (error) {
+      return Left<ApiException, bool>(
+        UnknownException(
+          message: error.toString(),
+          url: _checkPasswordEndpoint,
+        ),
+      );
+    }
+  }
+
+  /// Get user by phone number.
+  /// - [phoneNumber] is the phone number of the user to be fetched.
+  /// - [userRole] is the role of the user to be fetched.
+  // Future<Either<ApiException, User>> getUserByPhoneNumber({
+  //   required String phoneNumber,
+  //   required UserRole userRole,
+  // }) async {
+  //   try {
+  //     final Map<String, dynamic> response = await apiBaseHelper
+  //         .get(endpoint:
+  //           '$_findUserEndpoint/$phoneNumber',
+  //         )
+  //         .then(
+  //           (Response<dynamic> value) =>
+  //               value.data ?? <String, dynamic>{},
+  //         );
+  //
+  //     logger.i('Data: ${response['data']}');
+  //
+  //     if (response['data'] != null) {
+  //       // final Map<String, dynamic>? user =
+  //       //     (response['data'] as List<dynamic>).firstWhereOrNull(
+  //       //           (element) => element['attributes']['phone'] == phoneNumber,
+  //       //         ) ??
+  //       //         <String, dynamic>{};
+  //       //
+  //       // final Map<String, dynamic>? userAttributes = user?['attributes'];
+  //       // User? userObj;
+  //
+  //       // if (userAttributes != null) {
+  //       return Right<ApiException, User>(User.fromResponse(response['data']));
+  //     } else {
+  //       return Left<ApiException, User>(
+  //         NotFoundException(
+  //           message: LocaleKeys.there_is_no_user_registered.tr(),
+  //           url: _usersEndpoint,
+  //         ),
+  //       );
+  //     }
+  //   } on ApiException catch (error) {
+  //     return Left<ApiException, User>(error);
+  //   } catch (error, stackTrace) {
+  //     logger.e(
+  //       'Error on getUserByPhoneNumber',
+  //       error: error,
+  //       stackTrace: stackTrace,
+  //     );
+  //     return Left<ApiException, User>(
+  //       UnknownException(message: error.toString(), url: _usersEndpoint),
+  //     );
+  //   }
+  // }
+
+  /// Check if user is exist.
+  /// - [phoneNumber] is the phone number of the user.
+  Future<Either<ApiException, bool>> isUserExist(
+    String phoneNumber,
+  ) async {
+    try {
+      final Map<String, dynamic> response = await apiBaseHelper.get(
+        endpoint: _usersEndpoint,
+        queryParameters: <String, dynamic>{
+          'phone_number': phoneNumber,
+        },
+      ).then(
+        (Response<dynamic> value) => value.data ?? <String, dynamic>{},
+      );
+
+      if (response['data'] != null) {
+        return const Right<ApiException, bool>(true);
+      } else {
+        return const Right<ApiException, bool>(false);
+      }
+    } on ApiException catch (error) {
+      return Left<ApiException, bool>(error);
+    } catch (error) {
+      return Left<ApiException, bool>(
+        UnknownException(message: error.toString(), url: _usersEndpoint),
+      );
+    }
+  }
+
+  /// Update account password.
+  /// - [userId] is the id of the user to be updated. If null, the current user id will be used.
+  /// - [password] is the new password.
+  Future<Either<ApiException, void>> updateAccountPassword({
+    required String password,
+    String? userId,
+  }) async {
+    try {
+      await apiBaseHelper.put(
+        endpoint: _usersEndpoint,
+        body: <String, dynamic>{
+          'user_id': userId ?? this.userId,
+          'password': password,
+        },
+      );
+      return const Right<ApiException, void>(null);
+    } on ApiException catch (error) {
+      return Left<ApiException, void>(error);
+    } catch (error) {
+      return Left<ApiException, void>(
+        UnknownException(message: error.toString(), url: _usersEndpoint),
+      );
+    }
+  }
+
+  /// Update account availability status.
+  /// - [userId] is the id of the user to be updated. If null, the current user id will be used.
+  /// - [isAvailable] is the new availability status.
+  Future<Either<ApiException, void>> updateAccountAvailability({
+    required bool isAvailable,
+    String? userId,
+  }) async {
+    try {
+      await apiBaseHelper.put(
+        endpoint: _usersEndpoint,
+        body: <String, dynamic>{
+          'user_id': userId ?? this.userId,
+          'is_available': isAvailable,
+        },
+      );
+      return const Right<ApiException, void>(null);
+    } on ApiException catch (error) {
+      return Left<ApiException, void>(error);
+    } catch (error) {
+      return Left<ApiException, void>(
+        UnknownException(message: error.toString(), url: _usersEndpoint),
+      );
+    }
+  }
+
+  /// Change user role.
+  /// - [userId] is the id of the user to be updated.
+  /// - [isUpgrade] is user upgrade to supervisor or downgrade to specialist.
+  Future<Either<ApiException, void>> changeRole({
+    required String userId,
+    required bool isUpgrade,
+  }) async {
+    try {
+      await apiBaseHelper.post(
+        endpoint: '${Endpoints.upgradeUser}/$userId',
+        body: FormData.fromMap(<String, String>{
+          'action': isUpgrade ? 'upgrade' : 'downgrade',
+        }),
+      );
+      return const Right<ApiException, void>(null);
+    } on ApiException catch (error) {
+      return Left<ApiException, void>(error);
+    } catch (error) {
+      return Left<ApiException, void>(
+        UnknownException(message: error.toString(), url: _usersEndpoint),
+      );
+    }
+  }
+
+  /*
+  * All contracts & incentives methods
+  * */
+
+  /// Get all contracts of the user.
+  /// - [userId] is the id of the user to be fetched. If null, the current user id will be used.
+  Future<Either<ApiException, QueryList<Contract>>> getUserContracts({
+    required String userId,
+    QueryList<Contract>? oldQueryList,
+    PickerDateRange? pickedDateRange,
+  }) async {
+    try {
+      final List<RawContract> rawContracts = <RawContract>[];
+      QueryList<Contract> newQueryList =
+          oldQueryList ?? const QueryList<Contract>();
+
+      final Map<String, dynamic> response = await apiBaseHelper.get(
+        endpoint: _contractEndpoint,
+        queryParameters: <String, dynamic>{
+          if (oldQueryList?.isNotLastPage ?? false)
+            AppStrings.page: (oldQueryList?.currentPage ?? 0) + 1,
+          'specialist[0]': userId,
+          if (pickedDateRange?.startDate != null &&
+              pickedDateRange?.endDate != null)
+            'createAt':
+                '${pickedDateRange?.startDate?.toServerDateOnlyFormat},${pickedDateRange?.endDate?.toServerDateOnlyFormat}',
+        },
+      ).then(
+        (Response<dynamic> value) => value.data ?? <String, dynamic>{},
+      );
+
+      if (response['data'] != null) {
+        for (final Map<String, dynamic> item in response['data']) {
+          rawContracts.add(RawContract.fromResponse(item));
+        }
+
+        final Map<String, dynamic> pagination = response['meta']['pagination'];
+
+        newQueryList = oldQueryList == null
+            ? QueryList<Contract>(
+                data: rawContracts.toContracts,
+                currentPage: pagination['currentPage'],
+                lastPage: pagination['totalPages'],
+              )
+            : oldQueryList.nextPage(
+                json: response,
+                newData: rawContracts.toContracts,
+              );
+      }
+      return Right<ApiException, QueryList<Contract>>(newQueryList);
+    } on ApiException catch (error, stackTrace) {
+      logger.e('Error ApiException', error: error, stackTrace: stackTrace);
+      return Left<ApiException, QueryList<Contract>>(error);
+    } catch (error, stackTrace) {
+      logger.e(
+        'Error while get contracts',
+        error: error,
+        stackTrace: stackTrace,
+      );
+      return Left<ApiException, QueryList<Contract>>(
+        UnknownException(message: error.toString(), url: _contractEndpoint),
+      );
+    }
+  }
+
+  /// Get all incentives of the user.
+  /// - [userId] is the id of the user to be fetched. If null, the current user id will be used.
+  Future<Either<ApiException, QueryList<Incentive>>> getIncentives({
+    required String userId,
+    QueryList<Incentive>? oldQueryList,
+    PickerDateRange? pickedDateRange,
+  }) async {
+    try {
+      QueryList<Incentive> newQueryList =
+          oldQueryList ?? const QueryList<Incentive>();
+
+      final Map<String, dynamic> response = await apiBaseHelper.get(
+        endpoint: _incentiveEndpoint,
+        queryParameters: <String, dynamic>{
+          if (oldQueryList?.isNotLastPage ?? false)
+            AppStrings.page: (oldQueryList?.currentPage ?? 0) + 1,
+          'specialist[0]': userId,
+          if (pickedDateRange?.startDate != null &&
+              pickedDateRange?.endDate != null)
+            'createAt':
+                '${pickedDateRange?.startDate?.toServerDateOnlyFormat},${pickedDateRange?.endDate?.toServerDateOnlyFormat}',
+        },
+      ).then(
+        (Response<dynamic> value) => value.data ?? <String, dynamic>{},
+      );
+
+      if (response['data'] != null) {
+        newQueryList = oldQueryList == null
+            ? QueryList<Incentive>.fromResponse(
+                response,
+                (Map<String, dynamic> p0) => Incentive.fromResponse(p0),
+              )
+            : oldQueryList.nextPage(
+                json: response,
+                fromJson: (Map<String, dynamic> p0) =>
+                    Incentive.fromResponse(p0),
+              );
+      }
+      return Right<ApiException, QueryList<Incentive>>(newQueryList);
+    } on ApiException catch (error, stackTrace) {
+      logger.e('Error ApiException', error: error, stackTrace: stackTrace);
+      return Left<ApiException, QueryList<Incentive>>(error);
+    } catch (error, stackTrace) {
+      logger.e('Error', error: error, stackTrace: stackTrace);
+      return Left<ApiException, QueryList<Incentive>>(
+        UnknownException(message: error.toString(), url: _incentiveEndpoint),
+      );
+    }
+  }
+
+  /// Create new incentives.
+  /// - [incentive] is the incentives to be created.
+  ///
+  /// Returns the id of the incentive.
+  Future<Either<ApiException, Incentive>> createIncentive(
+    Incentive incentive,
+  ) async {
+    try {
+      final Map<String, dynamic> response = await apiBaseHelper
+          .post(
+            endpoint: _incentiveEndpoint,
+            body: FormData.fromMap(
+              incentive.isIncentive
+                  ? <String, dynamic>{
+                      'user_id': incentive.specialistId,
+                      'bouns_amount': incentive.amount,
+                      'bouns_date': incentive.exchangeDate,
+                      if (incentive.note.isNotBlank)
+                        'bouns_reason': incentive.note,
+                    }
+                  : <String, dynamic>{
+                      'user_id': incentive.specialistId,
+                      'discount_amount': incentive.amount,
+                      'discount_date': incentive.exchangeDate,
+                      if (incentive.note.isNotBlank)
+                        'discount_reason': incentive.note,
+                    },
+            ),
+          )
+          .then(
+            (Response<dynamic> value) => value.data ?? <String, dynamic>{},
+          );
+
+      if (response['data'] != null) {
+        return Right<ApiException, Incentive>(
+          Incentive.fromResponse(response['data']),
+        );
+      }
+      return Left<ApiException, Incentive>(
+        UnknownException(
+          message: response['message'],
+          url: _incentiveEndpoint,
+        ),
+      );
+    } on ApiException catch (error, stackTrace) {
+      logger.e('Error ApiException', error: error, stackTrace: stackTrace);
+      return Left<ApiException, Incentive>(error);
+    } catch (error, stackTrace) {
+      logger.e('Error', error: error, stackTrace: stackTrace);
+      return Left<ApiException, Incentive>(
+        UnknownException(message: error.toString(), url: _incentiveEndpoint),
+      );
+    }
+  }
+
+  /// Create new contract.
+  /// - [contract] is the contract to be created.
+  ///
+  /// Returns the id of the contract.
+  Future<Either<ApiException, Contract>> createContract(
+    Contract contract,
+  ) async {
+    try {
+      final Response<Map<String, dynamic>> response = await apiBaseHelper.post(
+        endpoint: _contractEndpoint,
+        body: FormData.fromMap(<String, dynamic>{
+          'user_id': contract.specialistId,
+          if (!contract.type.isPercentageOnly) 'salary_amount': contract.salary,
+          if (!contract.type.isSalaryOnly)
+            'percentage_amount': contract.percentage,
+        }),
+      );
+
+      if (response.data?['data'] != null) {
+        // Send get contract request to get the new contracts.
+        Contract? newContract;
+        await getUserContracts(userId: contract.specialistId)
+            .then((Either<ApiException, QueryList<Contract>> value) {
+          value.fold(
+            (ApiException l) =>
+                logger.e('Error on getting contracts ${l.message}'),
+            (QueryList<Contract> r) {
+              newContract = r.data.getActive;
+            },
+          );
+        });
+
+        return newContract != null
+            ? Right<ApiException, Contract>(newContract!)
+            : Left<ApiException, Contract>(
+                UnknownException(
+                  message: LocaleKeys.error_happend.tr(),
+                  url: _contractEndpoint,
+                ),
+              );
+      }
+      return Left<ApiException, Contract>(
+        UnknownException(
+          message: LocaleKeys.error_happend.tr(),
+          url: _contractEndpoint,
+        ),
+      );
+    } on ApiException catch (error, stackTrace) {
+      logger.e('Error ApiException', error: error, stackTrace: stackTrace);
+      return Left<ApiException, Contract>(error);
+    } catch (error, stackTrace) {
+      logger.e('Error', error: error, stackTrace: stackTrace);
+      return Left<ApiException, Contract>(
+        UnknownException(message: error.toString(), url: _contractEndpoint),
+      );
+    }
+  }
+
+  /// Cancel contract.
+  /// - [contractId] is the id of the contract to be cancelled.
+  Future<Either<ApiException, void>> cancelContract(
+    String contractId,
+  ) async {
+    try {
+      await apiBaseHelper.delete(
+        endpoint: _contractEndpoint,
+        body: <String, dynamic>{
+          'contract_id': contractId,
+        },
+      );
+
+      return const Right<ApiException, void>(null);
+    } on ApiException catch (error) {
+      return Left<ApiException, void>(error);
+    } catch (error) {
+      return Left<ApiException, void>(
+        UnknownException(message: error.toString(), url: _contractEndpoint),
+      );
+    }
+  }
+
+  /// Cancel incentive.
+  /// - [incentiveId] is the id of the incentive to be cancelled.
+  Future<Either<ApiException, void>> cancelIncentive(
+    String incentiveId,
+  ) async {
+    try {
+      await apiBaseHelper.delete(
+        endpoint: '$_incentiveEndpoint/$incentiveId',
+      );
+
+      return const Right<ApiException, void>(null);
+    } on ApiException catch (error) {
+      return Left<ApiException, void>(error);
+    } catch (error) {
+      return Left<ApiException, void>(
+        UnknownException(message: error.toString(), url: _incentiveEndpoint),
       );
     }
   }

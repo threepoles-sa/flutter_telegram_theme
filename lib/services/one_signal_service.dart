@@ -16,7 +16,7 @@ final class OneSignalService {
     OneSignal.initialize(Env.oneSignalKey);
 
     // The promptForPushNotificationsWithUserResponse function will show the iOS or Android push notification prompt. We recommend removing the following code and instead using an In-App Message to prompt for notification permission
-    notificationManager.requestPermission(true);
+    await notificationManager.requestPermission(true);
 
     if (kDebugMode) {
       await OneSignal.Debug.setLogLevel(OSLogLevel.debug);

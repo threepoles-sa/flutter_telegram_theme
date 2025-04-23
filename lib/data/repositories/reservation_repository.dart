@@ -1,0 +1,713 @@
+import 'dart:convert';
+
+import 'package:collection/collection.dart';
+import 'package:dartz/dartz.dart';
+import 'package:easy_localization/easy_localization.dart';
+import 'package:get_it/get_it.dart';
+import 'package:salon_template/bloc/user_settings/user_settings_cubit.dart';
+import 'package:salon_template/constants/app_constants.dart';
+import 'package:salon_template/constants/app_strings.dart';
+import 'package:salon_template/constants/endpoints.dart';
+import 'package:salon_template/data/extensions/abstract_service_x.dart';
+import 'package:salon_template/data/extensions/date_time_x.dart';
+import 'package:salon_template/data/extensions/response_x.dart';
+import 'package:sharik_app_core/data/models/abstracts/abstract_repository.dart';
+import 'package:salon_template/data/models/app_services.dart';
+import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
+import 'package:sharik_app_core/data/models/client.dart';
+import 'package:sharik_app_core/data/models/filter_data.dart';
+import 'package:sharik_app_core/data/models/query_list.dart';
+import 'package:sharik_app_core/data/models/reservation.dart';
+import 'package:sharik_app_core/data/models/service.dart';
+import 'package:sharik_app_core/data/models/services_package.dart';
+import 'package:salon_template/data/translations/locale_keys.g.dart';
+import 'package:salon_template/global.dart';
+import 'package:three_poles_core_app/data/base/api_base.dart';
+
+class ReservationRepository extends AbstractRepository {
+  final String ordersEndpoint = Endpoints.orders;
+  final String ordersAttach = '${Endpoints.orders}/attach';
+  final String ordersDetach = '${Endpoints.orders}/detach';
+  final String ordersCancel = '${Endpoints.orders}/cancel';
+  final String ordersConfirm = '${Endpoints.orders}/confirm';
+
+  ReservationRepository({
+    required super.apiBaseHelper,
+    required super.userId,
+    required super.salonId,
+  });
+
+  /// Returns a list of reservations for the current user either is a specialist or a user.
+  /// - [oldQueryList] is an optional parameter to get the next page of the reservations.
+  /// - [filterData] is an optional parameter to filter the reservations.
+  ///
+  Future<Either<ApiException, QueryList<Reservation>>> getReservations({
+    QueryList<Reservation>? oldQueryList,
+    FilterData? filterData,
+  }) async {
+    try {
+      QueryList<Reservation> newQueryList =
+          oldQueryList ?? const QueryList<Reservation>(data: <Reservation>[]);
+      final Map<String, dynamic> response = await apiBaseHelper
+          .get(
+            endpoint: ordersEndpoint,
+            queryParameters: <String, dynamic>{
+              if (oldQueryList?.isNotLastPage ?? false)
+                AppStrings.page: (oldQueryList?.currentPage ?? 0) + 1,
+              if (filterData?.isDateFilterNotEmpty ?? false)
+                'createAt':
+                    '${(filterData?.startDate ?? DateTime.now()).toServerDateOnlyFormat},${(filterData?.endDate?.add(const Duration(days: 1)) ?? DateTime.now()).toServerDateOnlyFormat}',
+            }
+              ..addEntries(<MapEntry<String, dynamic>>[
+                kPerPage,
+              ])
+              ..addEntries(
+                filterData?.paymentMethods
+                        .mapIndexed(
+                          (int index, PaymentMethod paymentMethod) =>
+                              MapEntry<String, dynamic>(
+                            'payment[$index]',
+                            paymentMethod.name,
+                          ),
+                        )
+                        .toList() ??
+                    <MapEntry<String, dynamic>>[],
+              )
+              ..addEntries(
+                filterData?.specialistsIds
+                        .mapIndexed(
+                          (int index, String specialistId) =>
+                              MapEntry<String, dynamic>(
+                            'specialist[$index]',
+                            specialistId,
+                          ),
+                        )
+                        .toList() ??
+                    <MapEntry<String, dynamic>>[],
+              )
+              ..addEntries(
+                filterData?.servicesIds
+                        .mapIndexed(
+                          (int index, String serviceId) =>
+                              MapEntry<String, dynamic>(
+                            'service[$index]',
+                            serviceId,
+                          ),
+                        )
+                        .toList() ??
+                    <MapEntry<String, dynamic>>[],
+              )
+              ..addEntries(
+                filterData?.servicesPackageIds
+                        .mapIndexed(
+                          (int index, String servicePackageId) =>
+                              MapEntry<String, dynamic>(
+                            'package[$index]',
+                            servicePackageId,
+                          ),
+                        )
+                        .toList() ??
+                    <MapEntry<String, dynamic>>[],
+              )
+              ..addEntries(
+                filterData?.statuses
+                        .mapIndexed(
+                          (int index, ElementStatus status) =>
+                              MapEntry<String, dynamic>(
+                            'status[$index]',
+                            status.isCanceled
+                                ? 'cancelled'
+                                : status.isCompleted
+                                    ? 'paid'
+                                    : 'pending',
+                          ),
+                        )
+                        .toList() ??
+                    <MapEntry<String, dynamic>>[],
+              ),
+          )
+          .then(
+            (Response<dynamic> value) => value.data ?? <String, dynamic>{},
+          );
+
+      if (response['data'] != null) {
+        newQueryList = oldQueryList == null
+            ? QueryList<Reservation>.fromResponse(
+                response,
+                (Map<String, dynamic> p0) => Reservation.fromResponse(p0),
+              )
+            : oldQueryList.nextPage(
+                json: response,
+                fromJson: (Map<String, dynamic> p0) =>
+                    Reservation.fromResponse(p0),
+              );
+      }
+      return Right<ApiException, QueryList<Reservation>>(newQueryList);
+    } on ApiException catch (error, stackTrace) {
+      logger.e(
+        'Get reservation error: $error',
+        error: error,
+        stackTrace: stackTrace,
+      );
+      return Left<ApiException, QueryList<Reservation>>(error);
+    } catch (error, stackTrace) {
+      logger.e(
+        'Get reservation error: $error',
+        error: error,
+        stackTrace: stackTrace,
+      );
+      return Left<ApiException, QueryList<Reservation>>(
+        UnknownException(message: error.toString(), url: ordersEndpoint),
+      );
+    }
+  }
+
+  /// Get reservation by id.
+  /// - [reservationId] is the id of the reservation.
+  Future<Either<ApiException, Reservation>> getReservation(
+    String reservationId,
+  ) async {
+    try {
+      final Map<String, dynamic> response = await apiBaseHelper
+          .get(
+            endpoint: '$ordersEndpoint/$reservationId',
+          )
+          .then(
+            (Response<dynamic> value) => value.data ?? <String, dynamic>{},
+          );
+
+      if (response['data'] != null) {
+        return Right<ApiException, Reservation>(
+          Reservation.fromResponse(response['data']),
+        );
+      }
+
+      return Left<ApiException, Reservation>(
+        NotFoundException(
+          message: 'Reservation not found',
+          url: '$ordersEndpoint/$reservationId',
+        ),
+      );
+    } on ApiException catch (error) {
+      return Left<ApiException, Reservation>(error);
+    } catch (error) {
+      return Left<ApiException, Reservation>(
+        UnknownException(
+          message: error.toString(),
+          url: '$ordersEndpoint/$reservationId',
+        ),
+      );
+    }
+  }
+
+  /// Book new reservation.
+  /// - [reservation] is the reservation to be booked.
+  ///
+  /// Returns the id of the reservation.
+
+  Future<Either<ApiException, Reservation>> createReservation({
+    required Reservation reservation,
+    Client? client,
+  }) async {
+    Client? newClient;
+    Reservation? newReservation;
+
+    try {
+      // First check if the client exists. if there is no client with the same phone number, create a new client.
+      if (client != null) {
+        await createClient(client).then(
+          (Either<ApiException, Client> value) => value.fold(
+            (ApiException l) => null,
+            (Client r) => newClient = r,
+          ),
+        );
+      }
+      logger.i(
+        'Start time: ${reservation.startTime.toServerDateTimeOnlyFormat}\nEnd time: ${reservation.finishTime.toServerDateTimeOnlyFormat}',
+      );
+
+      // return Left(ApiException(
+      //   'Error',
+      //   '400',
+      //   ordersEndpoint,
+      // ));
+
+      final dynamic response = await apiBaseHelper
+          .post(
+        endpoint: ordersEndpoint,
+        body: FormData.fromMap(
+          reservation.status.isCompleted
+              ? <String, dynamic>{
+                  // 'status': reservation.status.name,
+                  'created_by_id': reservation.createdBy,
+                  'user_id': reservation.specialistId,
+                  'customer_id': newClient?.id,
+                  'total': reservation.paidPrice,
+                  'amount': reservation.totalPrice,
+                  'payment_method': reservation.paymentMethod.name,
+                  'start_time':
+                      reservation.startTime.toServerDateTimeOnlyFormat,
+                  'end_time': reservation.finishTime.toServerDateTimeOnlyFormat,
+                  'CardPaymentTotal': reservation.totalPriceCredit,
+                  'CashPaymentTotal': reservation.totalPriceCash,
+                }
+              : <String, dynamic>{
+                  // 'status': reservation.status.name,
+                  'created_by_id': reservation.createdBy,
+                  'user_id': reservation.specialistId,
+                  'customer_id': newClient?.id,
+                  'payment_method': reservation.paymentMethod.name,
+                  'start_time':
+                      reservation.startTime.toServerDateTimeOnlyFormat,
+                  'end_time': reservation.finishTime.toServerDateTimeOnlyFormat,
+                  'CardPaymentTotal': reservation.totalPriceCredit,
+                  'CashPaymentTotal': reservation.totalPriceCash,
+                },
+        ),
+      )
+          .then(
+        (Response<dynamic> value) {
+          // If the reservation is created successfully, update the reservation with the id.
+          if (value.isSuccessful) {
+            newReservation = Reservation.fromResponse(value.data?['data']);
+            logger.i('Reservation created: $newReservation');
+          }
+          return value.data;
+        },
+      );
+
+      if (response['data'] != null) {
+        await Future.wait(<Future<Object?>>[
+          // Add services and packages to the reservation.
+          addServicesToReservation(
+            reservationId: newReservation?.id.toString() ?? '',
+            servicesIds: reservation.services.ids,
+            servicesPackagesIds: reservation.servicesPackage.ids,
+          ),
+
+          // Confirm reservation if it's completed.
+          if (reservation.status.isCompleted)
+            confirmReservation(newReservation?.id.toString() ?? '').then(
+              (Either<ApiException, void> value) => value.fold(
+                (ApiException l) => null,
+                (r) => newReservation = newReservation?.copyWith(
+                  status: ElementStatus.completed,
+                ),
+              ),
+            ),
+        ]).then((List<Object?> value) async {
+          // Retrieve the reservation again to get the updated data.
+          await getReservation(newReservation?.id.toString() ?? '').then(
+            (Either<ApiException, Reservation> value) => value.fold(
+              (ApiException l) => null,
+              (Reservation r) => newReservation = r,
+            ),
+          );
+        });
+      }
+
+      return Right<ApiException, Reservation>(newReservation!);
+    } on ApiException catch (error, stackTrace) {
+      logger.e(
+        'Create reservation error',
+        error: error,
+        stackTrace: stackTrace,
+      );
+      return Left<ApiException, Reservation>(error);
+    } catch (error, stackTrace) {
+      logger.e(
+        'Create reservation error',
+        error: error,
+        stackTrace: stackTrace,
+      );
+      return Left<ApiException, Reservation>(
+        UnknownException(message: error.toString(), url: ordersEndpoint),
+      );
+    }
+  }
+
+  /// Update reservation.
+  /// - [reservation] is the reservation to be updated.
+  ///
+  Future<Either<ApiException, Reservation>> updateReservation({
+    required Reservation reservation,
+    List<Service>? newServices,
+    List<ServicesPackage>? newServicesPackages,
+    List<Service>? removedServices,
+    List<ServicesPackage>? removedServicesPackages,
+    Client? newClient,
+    bool clearClient = false,
+  }) async {
+    try {
+      String? newClientId;
+      Reservation? newReservation;
+
+      // Create new client if it is exist & confirm reservation, if it's completed.
+      await Future.wait(<Future<void>>[
+        if (newClient != null)
+          createClient(newClient).then(
+            (Either<ApiException, Client> value) => value.fold(
+              (ApiException l) => null,
+              (Client r) => newClientId = r.id,
+            ),
+          ),
+      ]);
+
+      await Future.wait(<Future<Object>>[
+        // Add services and packages to the reservation.
+        if ((newServices?.isNotEmpty ?? false) ||
+            (newServicesPackages?.isNotEmpty ?? false))
+          addServicesToReservation(
+            reservationId: reservation.id,
+            servicesIds: newServices?.ids ?? <String>[],
+            servicesPackagesIds: newServicesPackages?.ids ?? <String>[],
+          ),
+
+        // Remove services and packages from the reservation.
+        if ((removedServices?.isNotEmpty ?? false) ||
+            (removedServicesPackages?.isNotEmpty ?? false))
+          addServicesToReservation(
+            reservationId: reservation.id,
+            servicesIds: removedServices?.ids ?? <String>[],
+            servicesPackagesIds: removedServicesPackages?.ids ?? <String>[],
+          ),
+
+        apiBaseHelper.post(
+          endpoint: '$ordersEndpoint/${reservation.id}',
+          queryParameters: <String, dynamic>{'_method': 'PUT'},
+          body: <String, dynamic>{
+            'reservation_id': reservation.id,
+            'user_id': reservation.specialistId,
+            'created_by_id': reservation.createdBy,
+            if (newClientId != null || clearClient) 'customer_id': newClientId,
+            'amount': reservation.totalPrice,
+            'payment_method': reservation.paymentMethod.name,
+            'start_time': reservation.startTime.toServerDateTimeOnlyFormat,
+            'end_time': reservation.finishTime.toServerDateTimeOnlyFormat,
+            'CardPaymentTotal': reservation.totalPriceCredit,
+            'CashPaymentTotal': reservation.totalPriceCash,
+          },
+        ).then(
+          (Response<dynamic> value) =>
+              newReservation = Reservation.fromResponse(value.data?['data']),
+        ),
+      ]).then((List<Object> value) async {
+        // Confirm reservation if it's completed.
+        if (reservation.status.isCompleted) {
+          await confirmReservation(reservation.id).then(
+            (Either<ApiException, void> value) => value.fold(
+              (ApiException l) => null,
+              (r) => newReservation =
+                  newReservation!.copyWith(status: ElementStatus.completed),
+            ),
+          );
+        }
+      });
+
+      return Right<ApiException, Reservation>(
+        newReservation!.copyWith(
+          client: newClient?.copyWith(id: newClientId),
+        ),
+      );
+    } on ApiException catch (error, stackTrace) {
+      logger.e(
+        'Update reservation error',
+        error: error,
+        stackTrace: stackTrace,
+      );
+      return Left<ApiException, Reservation>(error);
+    } catch (error, stackTrace) {
+      logger.e(
+        'Update reservation error',
+        error: error,
+        stackTrace: stackTrace,
+      );
+      return Left<ApiException, Reservation>(
+        UnknownException(
+          message: error.toString(),
+          url: '$ordersEndpoint/${reservation.id}',
+        ),
+      );
+    }
+  }
+
+  /// Add services & packages to the reservation.
+  /// - [reservationId] is the id of the reservation.
+  /// - [servicesIds] is the list of services ids to be added to the reservation.
+  /// - [servicesPackagesIds] is the list of services packages ids to be added to the reservation.
+  ///
+  Future<Either<ApiException, void>> addServicesToReservation({
+    required String reservationId,
+    required List<String> servicesIds,
+    required List<String> servicesPackagesIds,
+  }) async {
+    try {
+      // Variables to update services & packages order count.
+      final UserSettingsCubit? userSettingsCubit =
+          GetIt.I.isRegistered<UserSettingsCubit>()
+              ? GetIt.I<UserSettingsCubit>()
+              : null;
+
+      final Map<String, int> serviceCounter =
+          userSettingsCubit?.state.userPreferences.serviceCounter ??
+              <String, int>{};
+      final Map<String, int> servicePackageCounter =
+          userSettingsCubit?.state.userPreferences.servicePackageCounter ??
+              <String, int>{};
+
+      // Update services order count.
+      for (final String serviceId in servicesIds) {
+        serviceCounter[serviceId] = (serviceCounter[serviceId] ?? 0) + 1;
+      }
+
+      // Update services packages order count.
+      for (final String servicePackageId in servicesPackagesIds) {
+        servicePackageCounter[servicePackageId] =
+            (servicePackageCounter[servicePackageId] ?? 0) + 1;
+      }
+
+      await Future.wait(<Future<void>>[
+        apiBaseHelper.post(
+          endpoint: ordersAttach,
+          body: jsonEncode(
+            <String, dynamic>{
+              'order': reservationId,
+              'serviceIds': servicesIds,
+              'packageIds': servicesPackagesIds,
+            },
+          ),
+        ),
+
+        // Update services & packages order count in the cache.
+        if (GetIt.I.isRegistered<AppServices>() && userSettingsCubit != null)
+          GetIt.I<AppServices>().updateUserPreferences(
+            userSettingsCubit.state.userPreferences.copyWith(
+              serviceCounter: serviceCounter,
+              servicePackageCounter: servicePackageCounter,
+            ),
+          ),
+      ]);
+
+      return const Right<ApiException, void>(null);
+    } on ApiException catch (error) {
+      return Left<ApiException, void>(error);
+    } catch (error) {
+      return Left<ApiException, void>(
+        UnknownException(message: error.toString(), url: ordersAttach),
+      );
+    }
+  }
+
+  /// Cancel reservation.
+  /// - [reservationId] is the id of the reservation to be cancelled.
+  Future<Either<ApiException, void>> cancelReservation(
+    String reservationId,
+  ) async {
+    try {
+      final Response<Map<String, dynamic>> result = await apiBaseHelper.post(
+        endpoint: '$ordersCancel/$reservationId',
+      );
+      return result.isSuccessful
+          ? const Right<ApiException, void>(null)
+          : Left<ApiException, void>(
+              UnknownException(
+                message: LocaleKeys.error_happend.tr(),
+                url: '$ordersCancel/$reservationId',
+              ),
+            );
+    } on ApiException catch (error) {
+      return Left<ApiException, void>(error);
+    } catch (error) {
+      return Left<ApiException, void>(
+        UnknownException(message: error.toString(), url: ordersEndpoint),
+      );
+    }
+  }
+
+  /// Confirm reservation.
+  /// - [reservationId] is the id of the reservation to be confirmed.
+  Future<Either<ApiException, void>> confirmReservation(
+    String reservationId,
+  ) async {
+    try {
+      return await apiBaseHelper
+          .post(
+            endpoint: '$ordersConfirm/$reservationId',
+          )
+          .then(
+            (Response<dynamic> value) => value.isSuccessful
+                ? const Right<ApiException, void>(null)
+                : Left<ApiException, void>(
+                    UnknownException(
+                      message: 'Failed to confirm reservation',
+                      url: '$ordersConfirm/$reservationId',
+                    ),
+                  ),
+          );
+    } on ApiException catch (error) {
+      return Left<ApiException, void>(error);
+    } catch (error) {
+      return Left<ApiException, void>(
+        UnknownException(
+          message: error.toString(),
+          url: '$ordersConfirm/$reservationId',
+        ),
+      );
+    }
+  }
+
+  /// Create new client.
+  /// - [client] is the client to be created.
+  ///
+  /// Returns new instance of the client with the id.
+  Future<Either<ApiException, Client>> createClient(Client client) async {
+    try {
+      final Map<String, dynamic> response = await apiBaseHelper
+          .post(
+            endpoint: Endpoints.customers,
+            body: FormData.fromMap(<String, dynamic>{
+              'first_name': client.name,
+              'phone_number': client.phoneNumber,
+            }),
+          )
+          .then(
+            (Response<dynamic> value) => value.data ?? <String, dynamic>{},
+          );
+
+      if (response['data'] != null) {
+        return Right<ApiException, Client>(
+          Client.fromResponse(response['data']),
+        );
+      }
+
+      return Left<ApiException, Client>(
+        UnknownException(
+          message: 'Failed to create client',
+          url: ordersEndpoint,
+        ),
+      );
+    } on ApiException catch (error, stackTrace) {
+      logger.e(
+        'Create client error',
+        error: error,
+        stackTrace: stackTrace,
+      );
+      return Left<ApiException, Client>(error);
+    } catch (error, stackTrace) {
+      logger.e(
+        'Create client error',
+        error: error,
+        stackTrace: stackTrace,
+      );
+      return Left<ApiException, Client>(
+        UnknownException(message: error.toString(), url: ordersEndpoint),
+      );
+    }
+  }
+
+  /// Get all clients.
+  Future<Either<ApiException, List<Client>>> getClients({
+    String? userId,
+  }) async {
+    try {
+      final List<Client> clients = <Client>[];
+      final Map<String, dynamic> response = await apiBaseHelper.get(
+        endpoint: userId == null
+            ? Endpoints.customers
+            : '${Endpoints.customers}/$userId',
+        queryParameters: <String, dynamic>{
+          AppStrings.perPage: '500',
+        },
+      ).then(
+        (Response<dynamic> value) => value.data ?? <String, dynamic>{},
+      );
+
+      if (response['data'] != null) {
+        final QueryList<Client> queryList = QueryList<Client>.fromResponse(
+          response,
+          (Map<String, dynamic> p0) => Client.fromAttributesResponse(p0),
+        );
+
+        // Get all clients, if the response is not the last page.
+        // Using Future.wait to get all clients.
+        if (queryList.isNotLastPage) {
+          final List<Future<void>> futures = <Future<void>>[];
+          for (int i = queryList.currentPage + 1;
+              i <= queryList.lastPage;
+              i++) {
+            futures.add(
+              apiBaseHelper.get(
+                endpoint: Endpoints.customers,
+                queryParameters: <String, dynamic>{
+                  AppStrings.page: i,
+                  AppStrings.perPage: '500',
+                },
+              ).then(
+                (Response<dynamic> value) {
+                  final QueryList<Client> newQueryList =
+                      QueryList<Client>.fromResponse(
+                    value.data ?? <String, dynamic>{},
+                    (Map<String, dynamic> p0) =>
+                        Client.fromAttributesResponse(p0),
+                  );
+                  queryList.data.addAll(newQueryList.data);
+                },
+              ),
+            );
+          }
+          await Future.wait(futures)
+              .then((List<void> value) => clients.addAll(queryList.data));
+        }
+      }
+      return Right<ApiException, List<Client>>(clients);
+    } on ApiException catch (error, stackTrace) {
+      logger.e(
+        'Get clients error',
+        error: error,
+        stackTrace: stackTrace,
+      );
+      return Left<ApiException, List<Client>>(error);
+    } catch (error, stackTrace) {
+      logger.e(
+        'Get clients error',
+        error: error,
+        stackTrace: stackTrace,
+      );
+      return Left<ApiException, List<Client>>(
+        UnknownException(message: error.toString(), url: ordersEndpoint),
+      );
+    }
+  }
+
+  /// Get clint name by phone number.
+  /// - [phoneNumber] is the phone number of the client.
+  Future<Either<ApiException, Client>> getClient(String phoneNumber) async {
+    try {
+      final Map<String, dynamic> response = await apiBaseHelper.get(
+        endpoint: Endpoints.customers,
+        queryParameters: <String, dynamic>{
+          'phone_number': phoneNumber,
+        },
+      ).then(
+        (Response<dynamic> value) => value.data ?? <String, dynamic>{},
+      );
+
+      if (response['data'] != null) {
+        return Right<ApiException, Client>(Client.fromResponse(response));
+      } else {
+        return Left<ApiException, Client>(
+          NotFoundException(
+            message: 'Client not found',
+            url: ordersEndpoint,
+          ),
+        );
+      }
+    } on ApiException catch (error) {
+      return Left<ApiException, Client>(error);
+    } catch (error) {
+      return Left<ApiException, Client>(
+        UnknownException(message: error.toString(), url: ordersEndpoint),
+      );
+    }
+  }
+}

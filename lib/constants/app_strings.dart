@@ -1,15 +1,25 @@
 final class AppStrings {
   AppStrings._();
 
-  static const String appId = 'com.example.salon_template';
+  static const String appId = 'com.threepoles.sharik';
+  static const String whatsappContactUrl = 'https://wa.me/966542585793';
   static const String sunday = 'Sunday';
   static const String monday = 'Monday';
   static const String tuesday = 'Tuesday';
   static const String wednesday = 'Wednesday';
   static const String thursday = 'Thursday';
   static const String saturday = 'Saturday';
+  static const String deviceIdKey = 'device_id';
+  static const String percentage = 'percentage';
+  static const String salary = 'salary';
+  static const String nullValue = 'null';
+  static const String perPage = 'per_page';
+  static const String page = 'page';
 
-  // Assets
+  /*
+  * Assets paths
+  * */
+  static const String appLogo = 'assets/images/light_logo.png';
   static const String personPlaceholder =
       'assets/images/person_placeholder.png';
   static const String salonPlaceholder = 'assets/images/salon_placeholder.png';
@@ -17,17 +27,149 @@ final class AppStrings {
       'assets/images/salon_black_placeholder.png';
   static const String servicePlaceholder =
       'assets/images/service_placeholder.png';
-
-  // Salon settings keys
-  static const String disableCustomerInfoInputKey =
-      'disable_customer_info_input';
-  static const String bookWithoutServiceKey = 'book_without_service';
-
+  static const String calenderImage = 'assets/images/calender.png';
+  static const String onlineShop = 'assets/images/online_shop.png';
+  static const String offlineShop = 'assets/images/offline_shop.png';
+  static const String crown = 'assets/images/crown.png';
+  static const String errorImage = 'assets/images/error.png';
+  static const String warningImage = 'assets/images/warning.png';
+  static const String warningSignImage = 'assets/images/warning-sign.png';
+  static const String successImage = 'assets/images/success.png';
+  static const String ownerIcon = 'assets/images/owner_icon.png';
+  static const String supervisorIcon = 'assets/images/supervisor_icon.png';
+  static const String specialistIcon = 'assets/images/specialist_icon.png';
+  static const String contractImage = 'assets/images/contract.png';
+  static const String incentivesImage = 'assets/images/incentives.png';
+  static const String contractChangesImage =
+      'assets/images/contract_changes.png';
+  static const String emptyBoxImage = 'assets/images/empty_box.png';
+  static const String doubleArrowImage = 'assets/images/double_arrow.png';
+  static const String successfulAddingImage =
+      'assets/images/successful_adding.png';
+  static const String fingerprintImage = 'assets/images/fingerprint.png';
+  static const String googleMapBGImage = 'assets/images/google_maps.png';
   static const String almaraiFontPath =
       'assets/fonts/Almarai/Almarai-Regular.ttf';
   static const String almaraiBoldFontPath =
       'assets/fonts/Almarai/Almarai-Bold.ttf';
   static const String almaraiExtraBoldFontPath =
       'assets/fonts/Almarai/Almarai-ExtraBold.ttf';
-  static const String deviceIdKey = 'device_id';
+
+  /*
+  * Salon settings keys
+  * */
+  static const String disableCustomerInfoInputKey =
+      'disable_customer_info_input';
+  static const String bookWithoutServiceKey = 'book_without_service';
+
+  /*
+  * Notifications strings
+  * */
+  static const String reservationIdKey = 'reservation_id';
+  static const String routeKey = 'route';
+
+  static const List<String> productsCategories = <String>[
+    'service',
+    'shampoos_and_conditioners',
+    'styling_products',
+    'hair_color_products',
+    'hair_treatments',
+    'hair_tools',
+    'perming_and_straightening_products',
+    'accessories',
+    'specialty_products',
+    'salon_equipment',
+  ];
+
+  static const List<String> servicesTypes = <String>[
+    'beard_shaving',
+    'cheeks_wax',
+    'detox_for_hair_and_scalp',
+    'dye_long_hair',
+    'dye_med_hair',
+    'dye_short_hair',
+    'face_mask',
+    'face_moroccan_soap',
+    'face_scrub',
+    'full_beard_dye',
+    'full_face_wax',
+    'goatee_dye',
+    'hair_cutting',
+    'hair_cutting_with_a_razor',
+    'hair_cutting_with_machine',
+    'hair_dry',
+    'hair_trimmer',
+    'mustache_dye',
+    'nose_patch',
+    'straightening_hair_with_protein',
+  ];
+
+  static const Map<String, String> arServicesType = <String, String>{
+    'beard_shaving': 'حلاقة الذقن',
+    'cheeks_wax': 'شمع وجه - الخدين',
+    'detox_for_hair_and_scalp': 'ديتوكس الشعر وفروة الرأس',
+    'dye_long_hair': 'صبغة الشعر الطويل',
+    'dye_med_hair': 'صبغة الشعر الوسط',
+    'dye_short_hair': 'صبغة الشعر القصير',
+    'face_mask': 'قناع الوجه',
+    'face_moroccan_soap': 'غسول الصابون المغربي',
+    'face_scrub': 'صنفرة الوجه',
+    'full_beard_dye': 'صبغة الذقن',
+    'full_face_wax': 'شمع الوجه',
+    'goatee_dye': 'صبغة السكسوكة',
+    'hair_cutting': 'حلاقة شعر',
+    'hair_cutting_with_a_razor': 'حلاقة شعر موس',
+    'hair_cutting_with_machine': 'حلاقة شعر ماكينة',
+    'hair_dry': 'سيشوار الشعر',
+    'hair_trimmer': 'تحديد الشعر',
+    'mustache_dye': 'صبغة الشنب',
+    'nose_patch': 'فرد الشعر بالبروتين',
+    'straightening_hair_with_protein': 'تقويس الشعر بالبروتين',
+  };
+
+  static const Map<String, String> enServicesType = <String, String>{
+    'beard_shaving': 'Beard shaving',
+    'cheeks_wax': 'Cheeks wax',
+    'detox_for_hair_and_scalp': 'Detox for hair and scalp',
+    'dye_long_hair': 'Dye - Long Hair',
+    'dye_med_hair': 'Dye - medium hair',
+    'dye_short_hair': 'Dye - short hair',
+    'face_mask': 'Face mask',
+    'face_moroccan_soap': 'Face Moroccan soap',
+    'face_scrub': 'Face scrub',
+    'full_beard_dye': 'Full beard dye',
+    'full_face_wax': 'Full face wax',
+    'goatee_dye': 'Goatee dye',
+    'hair_cutting': 'Hair cutting',
+    'hair_cutting_with_a_razor': 'Hair cutting with a razor',
+    'hair_cutting_with_machine': 'Hair cutting with machine',
+    'hair_dry': 'Hair dry',
+    'hair_trimmer': 'Hair trimmer',
+    'mustache_dye': 'Mustache dye',
+    'nose_patch': 'Nose patch',
+    'straightening_hair_with_protein': 'Straightening hair with protein',
+  };
+
+  static const List<String> purchaseCategories = <String>[
+    'general',
+    'water',
+    'electricity',
+    'rent',
+    'salon_supplies',
+    'maintenance',
+    'other_k',
+  ];
+
+  /*
+  * Cache keys
+  * */
+
+  static String reservationList(String userId) => '${userId}_reservation_list';
+
+  static String purchasesList(String userId) => '${userId}_purchases_list';
+
+  /*
+  * API
+  * */
+  static String tokenKey(String token) => 'Bearer $token';
 }

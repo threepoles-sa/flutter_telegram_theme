@@ -50,17 +50,29 @@ final class CacheBase {
 
   /// Retrieves a map value from the cache using the specified [key]. Returns an empty map if the key is not found.
   Map<String, dynamic> getMap(String key) =>
-      jsonDecode(_prefs?.getString(key) ?? '{}');
+      json.decode(_prefs?.getString(key) ?? '{}');
 
   /// Stores a map [value] in the cache with the specified [key].
   Future<void> putMap(String key, Map<String, dynamic> value) async =>
-      await _prefs?.setString(key, value.toString());
+      await _prefs?.setString(key, json.encode(value));
 
   /// Checks if the cache contains the specified [key].
   bool isKeyExist(String key) => _prefs?.containsKey(key) ?? false;
 
   /// Removes the specified [key] from the cache.
   Future<void> removeKey(String key) async => await _prefs?.remove(key);
+
+  /// Save list of string to cache.
+  /// [key] is the key to save the list.
+  /// [list] is the list of string to save.
+  Future<bool?> putStringList(String key, List<String> list) async =>
+      await _prefs?.setStringList(key, list);
+
+  /// Retrieves a list of string from the cache using the specified [key]. Returns an empty list if the key is not found.
+  /// [key] is the key to get the list.
+  /// Returns a list of string.
+  List<String> getStringList(String key) =>
+      _prefs?.getStringList(key) ?? <String>[];
 
   /// Clear all key.
   /// Expect quick_login_settings.
@@ -69,17 +81,14 @@ final class CacheBase {
   Future<void> removeAllCacheData() async {
     /*
     * Except key:
-    * quick_login_settings
     * deviceIdKey
     * */
-    final String quickLoginSettings = getString('quick_login_settings');
     final String deviceId = getString(AppStrings.deviceIdKey);
 
     // Clear all key
     await _prefs?.clear();
 
     // Put back quick_login_settings and deviceIdKey
-    await putString('quick_login_settings', quickLoginSettings);
     await putString(AppStrings.deviceIdKey, deviceId);
   }
 }

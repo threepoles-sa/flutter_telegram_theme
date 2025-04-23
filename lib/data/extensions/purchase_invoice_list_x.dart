@@ -1,21 +1,22 @@
 import 'package:collection/collection.dart';
-import 'package:salon_template/data/models/order_filter.dart';
-import 'package:salon_template/data/models/purchase.dart';
-import 'package:salon_template/data/models/salon.dart';
-import 'package:salon_template/data/models/specialist.dart';
-import 'package:salon_template/utilities/date_time_utils.dart';
+import 'package:sharik_app_core/data/models/filter_data.dart';
+import 'package:sharik_app_core/data/models/purchase.dart';
+import 'package:sharik_app_core/data/models/purchase_data_filter.dart';
+import 'package:sharik_app_core/data/models/salon.dart';
+import 'package:sharik_app_core/data/models/user.dart';
+import 'package:three_poles_core_app/helper/date_time_utils.dart';
 
 extension PurchasesInvoiceListX on List<Purchase> {
   /// This method responsible to return list separated based on their start time.
   /// Key => String of day
   /// Value => purchase starts in this day
-  Map<String, List<Purchase>> groupIntoDays() {
+  Map<String, List<Purchase>> groupIntoDays(SortBy sortBy) {
     Map<String, List<Purchase>> daysGroups = <String, List<Purchase>>{};
 
     for (int index = 0; index < length; index++) {
       final Purchase currentPurchase = this[(length - 1) - index];
       final String currentDay =
-          DateTimeUtilities.formatDate(currentPurchase.boughtAt);
+          DateTimeUtils.formatDate(currentPurchase.boughtAt);
 
       // Insert purchase to their start time
       if (daysGroups.containsKey(currentDay)) {
@@ -25,27 +26,37 @@ extension PurchasesInvoiceListX on List<Purchase> {
       }
     }
 
-    // Returning map sorted by start date
-    return Map<String, List<Purchase>>.fromEntries(
+    // Sort map values based on the [sortBy] type.
+    daysGroups = daysGroups
+      ..forEach(
+        (String key, List<Purchase> value) => value.sortPurchases(sortBy),
+      );
+
+    // Sort map entries based on the [sortBy] type.
+    daysGroups = Map<String, List<Purchase>>.fromEntries(
       daysGroups.entries.toList()
         ..sort(
           (
-            MapEntry<String, List<Purchase>> purchase1,
-            MapEntry<String, List<Purchase>> purchase2,
+            MapEntry<String, List<Purchase>> a,
+            MapEntry<String, List<Purchase>> b,
           ) =>
-              purchase2.key.compareTo(purchase1.key),
+              sortBy.isNewest
+                  ? b.value.first.createdAt.compareTo(a.value.first.createdAt)
+                  : a.value.first.createdAt.compareTo(b.value.first.createdAt),
         ),
     );
+
+    return daysGroups;
   }
 
   /// Filter list based on payment method
   List<Purchase> paymentMethodsFilter(
-    List<OrderFilterPaymentMethod> paymentMethods,
+    List<PaymentMethod> paymentMethods,
   ) =>
       where(
         (Purchase purchase) => paymentMethods
             .where(
-              (OrderFilterPaymentMethod paymentMethod) =>
+              (PaymentMethod paymentMethod) =>
                   paymentMethod.name == purchase.paymentMethod,
             )
             .isNotEmpty,
@@ -58,15 +69,16 @@ extension PurchasesInvoiceListX on List<Purchase> {
   }) =>
       where(
         (Purchase purchase) =>
-            specialistsIds.any((String id) => id == purchase.forWhoId) ||
-            purchase.forWhoId == salonId,
+            specialistsIds
+                .any((String id) => id == purchase.beneficiariesIds) ||
+            purchase.beneficiariesIds == salonId,
       ).toList();
 
   /// Get details of total income of specialists
   /// Key is the specialist
   /// In the inner map the key is the type of income either cash or credit, and the total of them
   Map<dynamic, Map<String, double>> getSpecialistsSpendsDetails({
-    required List<Specialist> specialistList,
+    required List<User> specialistList,
     required Salon salon,
   }) {
     Map<dynamic, Map<String, double>> specialistDetails =
@@ -74,11 +86,11 @@ extension PurchasesInvoiceListX on List<Purchase> {
 
     isNotEmpty
         ? forEach((Purchase purchase) {
-            if (!purchase.isCanceled) {
+            if (!purchase.status.isCanceled) {
               // Get the specialist of the purchase
               final dynamic user = specialistList.firstWhereOrNull(
-                    (Specialist specialist) =>
-                        specialist.id == purchase.forWhoId,
+                    (User specialist) =>
+                        specialist.id == purchase.beneficiariesIds,
                   ) ??
                   salon;
 
@@ -109,7 +121,7 @@ extension PurchasesInvoiceListX on List<Purchase> {
             }
           })
         : specialistList.forEach(
-            (Specialist specialist) =>
+            (User specialist) =>
                 //If the purchase filter is empty, will insert all specialist with 0 income
                 specialistDetails[specialist] = <String, double>{
               'total': 0,
@@ -120,10 +132,13 @@ extension PurchasesInvoiceListX on List<Purchase> {
 
     // Add specialists who didn't have any purchases in the purchase list
     specialistList
-        .where((Specialist element) => !specialistDetails.containsKey(element))
+        .where((User element) => !specialistDetails.containsKey(element))
         .forEach(
-          (Specialist specialist) => specialistDetails[specialist] =
-              <String, double>{'total': 0, 'credit': 0, 'cash': 0},
+          (User specialist) => specialistDetails[specialist] = <String, double>{
+            'total': 0,
+            'credit': 0,
+            'cash': 0,
+          },
         );
 
     /*
@@ -140,5 +155,62 @@ extension PurchasesInvoiceListX on List<Purchase> {
     );
 
     return Map<dynamic, Map<String, double>>.fromEntries(values);
+  }
+
+  /// Filter purchases list by [filterData].
+  /// It returns list of purchases that match the filter data.
+  /// The relation between the filters is AND.
+  ///
+  List<Purchase> filterBy({
+    required PurchaseDataFilter filterData,
+  }) =>
+      where(
+        (Purchase purchase) =>
+            (filterData.statuses.isEmpty ||
+                filterData.statuses.contains(purchase.status)) &&
+            (filterData.paymentMethods.isEmpty ||
+                filterData.paymentMethods.contains(purchase.paymentMethod)) &&
+            (filterData.specialistsIds.isEmpty ||
+                filterData.specialistsIds.any(
+                  (String id) => purchase.beneficiariesIds.contains(id),
+                )) &&
+            (filterData.categories.isEmpty ||
+                filterData.categories.contains(purchase.category)) &&
+            (filterData.startDate == null && filterData.endDate == null ||
+                purchase.boughtAt.isAfter(
+                      filterData.startDate!.subtract(const Duration(days: 1)),
+                    ) &&
+                    purchase.boughtAt.isBefore(
+                      filterData.endDate!.add(const Duration(days: 1)),
+                    )),
+      ).toList();
+
+  /// Sort the purchases based on the [SortBy] type.
+  void sortPurchases(SortBy sortBy) {
+    switch (sortBy) {
+      case SortBy.newest:
+        sort(
+          (Purchase a, Purchase b) => b.createdAt.compareTo(a.createdAt),
+        );
+        break;
+      case SortBy.oldest:
+        sort(
+          (Purchase a, Purchase b) => a.createdAt.compareTo(b.createdAt),
+        );
+        break;
+      case SortBy.highest:
+        sort(
+          (Purchase a, Purchase b) => b.totalPrice.compareTo(a.totalPrice),
+        );
+        break;
+      case SortBy.lowest:
+        sort(
+          (Purchase a, Purchase b) => a.totalPrice.compareTo(b.totalPrice),
+        );
+        break;
+
+      default:
+        break;
+    }
   }
 }

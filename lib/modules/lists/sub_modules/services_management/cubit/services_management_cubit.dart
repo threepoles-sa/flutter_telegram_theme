@@ -1,0 +1,228 @@
+import 'package:dartz/dartz.dart';
+import 'package:equatable/equatable.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:salon_template/bloc/user_settings/user_settings_cubit.dart';
+import 'package:salon_template/data/cache/app_settings_cache.dart';
+import 'package:salon_template/data/extensions/services_list_x.dart';
+import 'package:salon_template/data/extensions/services_packages_list_x.dart';
+import 'package:salon_template/data/models/app_services.dart';
+import 'package:salon_template/data/repositories/user_repository.dart';
+import 'package:sharik_app_core/data/models/dummy_data.dart';
+import 'package:sharik_app_core/data/models/request_status.dart';
+import 'package:sharik_app_core/data/models/service.dart';
+import 'package:sharik_app_core/data/models/services_package.dart';
+import 'package:sharik_app_core/data/models/user_preferences.dart';
+import 'package:salon_template/data/repositories/services_repository.dart';
+import 'package:salon_template/global.dart';
+import 'package:three_poles_core_app/data/base/api_base.dart';
+
+part 'services_management_state.dart';
+
+class ServicesManagementCubit extends Cubit<ServicesManagementState> {
+  final UserSettingsCubit _userSettingsCubit;
+  final ServicesRepository _servicesRepository;
+  final AppSettingsCache _appSettingsCache;
+  final bool isDemoMode;
+
+  ServicesManagementCubit({
+    required UserSettingsCubit userSettingsCubit,
+    required ServicesRepository servicesRepository,
+    required AppSettingsCache appSettingsCache,
+    required this.isDemoMode,
+  })  : _userSettingsCubit = userSettingsCubit,
+        _appSettingsCache = appSettingsCache,
+        _servicesRepository = servicesRepository,
+        super(const ServicesManagementState());
+
+  Future<void> init(UserPreferences userPreferences) async {
+    await getAllServices(userPreferences);
+  }
+
+  Future<void> getAllServices(UserPreferences userPreferences) async {
+    if (isDemoMode) {
+      emit(
+        state.copyWith(
+          moduleStatus: RequestStatus.success,
+          selectedServices: DummyData.services,
+          selectedServicePackages: DummyData.servicesPackages,
+        ),
+      );
+    } else {
+      emit(state.copyWith(moduleStatus: RequestStatus.loading));
+
+      try {
+        List<Service> services = <Service>[];
+        List<ServicesPackage> servicesPackages = <ServicesPackage>[];
+
+        // Get all services and service packages
+        await Future.wait(<Future<List<Object>?>>[
+          _servicesRepository.getAllServices(userPreferences: userPreferences).then(
+                (Either<ApiException, List<Service>> value) => value.fold(
+                  (ApiException l) => null,
+                  (List<Service> r) => services = r,
+                ),
+              ),
+          _servicesRepository.getAllServicesPackages(userPreferences: userPreferences).then(
+                (Either<ApiException, List<ServicesPackage>> value) =>
+                    value.fold(
+                  (ApiException l) => null,
+                  (List<ServicesPackage> r) => servicesPackages = r,
+                ),
+              ),
+        ]);
+
+        if (!isClosed) {
+          emit(
+            state.copyWith(
+              moduleStatus: RequestStatus.success,
+              selectedServices: services,
+              selectedServicePackages: servicesPackages,
+            ),
+          );
+        }
+      } catch (e) {
+        logger.e('Error getting services: $e');
+        emit(state.copyWith(moduleStatus: RequestStatus.failure));
+      }
+    }
+  }
+
+  void onTabChanged(int index) => emit(state.copyWith(tabIndex: index));
+
+  void setServiceStatus(Service service, bool isActive) {
+    final Service newService = service.copyWith(isActive: isActive);
+
+    // Update the state
+    updateService(newService);
+
+    _servicesRepository
+        .updateService(
+          serviceId: service.id,
+          isActive: isActive,
+        )
+        .then(
+          (Either<ApiException, void> value) => value.fold(
+            (ApiException l) {
+              // Revert the change
+              updateService(service);
+            },
+            (r) => null,
+          ),
+        );
+  }
+
+  void setServicePackageStatus(ServicesPackage servicePackage, bool isActive) {
+    final ServicesPackage newServicePackage =
+        servicePackage.copyWith(isActive: isActive);
+
+    // Update the state
+    updateServicePackage(newServicePackage);
+
+    _servicesRepository
+        .updateServicesPackage(
+          servicesPackageId: servicePackage.id,
+          isActive: isActive,
+        )
+        .then(
+          (Either<ApiException, void> value) => value.fold(
+            (ApiException l) {
+              // Revert the change
+              updateServicePackage(servicePackage);
+            },
+            (r) => null,
+          ),
+        );
+  }
+
+  Future<void> onReorderServices(int oldIndex, int newIndex) async {
+    try {
+      final int index = newIndex < oldIndex ? newIndex : newIndex - 1;
+
+      final List<Service> newSelectedServices = state.selectedServices.toList();
+
+      final Service service = newSelectedServices.removeAt(oldIndex);
+      newSelectedServices.insert(index, service);
+
+      final UserPreferences newAppSettings = _userSettingsCubit
+          .state.userPreferences
+          .copyWith(serviceOrder: newSelectedServices.getOrderMap());
+
+      emit(state.copyWith(selectedServices: newSelectedServices));
+
+      // Update current app settings
+      _userSettingsCubit.updateUserPreferences(newAppSettings);
+
+      // Save new setting to cache
+      await _appSettingsCache.putUserPreferences(newAppSettings);
+    } catch (e) {
+      logger.e('Error reordering services: $e');
+    }
+  }
+
+  Future<void> onReorderServicesPackages(int oldIndex, int newIndex) async {
+    try {
+      final int index = newIndex < oldIndex ? newIndex : newIndex - 1;
+
+      final List<ServicesPackage> newSelectedServicePackages =
+          state.selectedServicePackages.toList();
+
+      final ServicesPackage servicePackage =
+          newSelectedServicePackages.removeAt(oldIndex);
+      newSelectedServicePackages.insert(index, servicePackage);
+
+      final UserPreferences newAppSettings =
+          _userSettingsCubit.state.userPreferences.copyWith(
+        servicePackageOrder: newSelectedServicePackages.getOrderMap(),
+      );
+
+      emit(state.copyWith(selectedServicePackages: newSelectedServicePackages));
+
+      // Update current app settings
+      _userSettingsCubit.updateUserPreferences(newAppSettings);
+
+      // Save new setting to cache
+      await _appSettingsCache.putUserPreferences(newAppSettings);
+    } catch (e) {
+      logger.e('Error reordering service packages: $e');
+    }
+  }
+
+  void addNewService(Service service) {
+    final List<Service> newSelectedServices = state.selectedServices.toList();
+    newSelectedServices.add(service);
+
+    emit(state.copyWith(selectedServices: newSelectedServices));
+  }
+
+  void addNewServicePackage(ServicesPackage servicePackage) {
+    final List<ServicesPackage> newSelectedServicePackages =
+        state.selectedServicePackages.toList();
+    newSelectedServicePackages.add(servicePackage);
+
+    emit(state.copyWith(selectedServicePackages: newSelectedServicePackages));
+  }
+
+  void updateService(Service service) {
+    final int serviceIndex = state.selectedServices
+        .indexWhere((Service element) => element.id == service.id);
+    final List<Service> newSelectedServices = state.selectedServices.toList();
+    newSelectedServices
+      ..removeAt(serviceIndex)
+      ..insert(serviceIndex, service);
+
+    emit(state.copyWith(selectedServices: newSelectedServices));
+  }
+
+  void updateServicePackage(ServicesPackage servicePackage) {
+    final int servicePackageIndex = state.selectedServicePackages.indexWhere(
+      (ServicesPackage element) => element.id == servicePackage.id,
+    );
+    final List<ServicesPackage> newSelectedServicePackages =
+        state.selectedServicePackages.toList();
+    newSelectedServicePackages
+      ..removeAt(servicePackageIndex)
+      ..insert(servicePackageIndex, servicePackage);
+
+    emit(state.copyWith(selectedServicePackages: newSelectedServicePackages));
+  }
+}

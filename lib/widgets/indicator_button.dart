@@ -9,37 +9,43 @@ class IndicatorButton extends StatelessWidget {
   final Function() onPressed;
   final bool isLoading;
   final String text;
-  final String? onLoadingText;
-  final Alignment? alignment;
-  final bool isEnabled;
+  final String onLoadingText;
+  final Alignment alignment;
 
+  /// If true, the button will change button color
+  final bool isEnabled;
   final double buttonRadius;
 
   final bool disableProgressIndicator;
+  final double maxWidth;
+  final Color bgColor;
 
-  const IndicatorButton({
+  IndicatorButton({
     required this.onPressed,
     required this.isLoading,
     required this.text,
     super.key,
-    this.alignment,
+    this.alignment = Alignment.bottomCenter,
     this.isEnabled = true,
     this.buttonRadius = kBorderRadius,
-    this.onLoadingText,
-  }) : disableProgressIndicator = onLoadingText != null;
+    this.onLoadingText = '',
+    this.maxWidth = double.maxFinite,
+    this.bgColor = kLightGreenColor,
+  }) : disableProgressIndicator = onLoadingText.isNotEmpty;
 
   @override
   Widget build(BuildContext context) {
     final TextStyle textStyle = context.textTheme.titleMedium!.copyWith(
       color: kWhiteColor,
-      fontWeight: FontWeight.bold,
+      fontWeight: FontWeight.w500,
     );
 
     return Align(
-      alignment: alignment ?? Alignment.center,
+      alignment: alignment,
       child: Theme(
         data: ThemeData(
           shadowColor: Colors.transparent,
+          splashColor: Colors.transparent,
         ),
         child: ProgressButton(
           progressIndicatorAlignment: MainAxisAlignment.center,
@@ -60,22 +66,25 @@ class IndicatorButton extends StatelessWidget {
               ),
             ),
             ButtonState.success: Text(
-              onLoadingText!,
+              onLoadingText,
               style: textStyle,
             ),
           },
           stateColors: <ButtonState, Color>{
-            ButtonState.idle: kLightGreenColor,
-            ButtonState.loading: kLightGreenColor,
-            ButtonState.fail: kLightGrayColor.withOpacity(.2),
-            ButtonState.success: kLightGreenColor,
+            ButtonState.idle: bgColor,
+            ButtonState.loading: bgColor,
+            ButtonState.fail: kWhiteColor100,
+            ButtonState.success: bgColor,
           },
-          maxWidth: isLoading && !disableProgressIndicator ? 50 : 400,
+          maxWidth: isLoading && !disableProgressIndicator ? 50 : maxWidth,
           minWidth: 50,
-          height: 50,
+          height: kButtonHeight,
           animationDuration: const Duration(milliseconds: 150),
           radius: isLoading && !disableProgressIndicator ? 100 : buttonRadius,
           onPressed: onPressed,
+          // if the button is enabled and the loading is true, the button will be in loading state
+          // if the button is enabled and the loading is false, the button will be in idle state
+          // if the button is disabled, the button will be in fail state
           state: isEnabled
               ? (isLoading
                   ? disableProgressIndicator

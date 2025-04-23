@@ -15,8 +15,11 @@ class AppFunctions {
     required double long,
     required double lat,
   }) async {
-    List<Placemark> placemarks =
-        await placemarkFromCoordinates(lat, long, localeIdentifier: 'en');
+    List<Placemark> placemarks = await placemarkFromCoordinates(
+      lat,
+      long,
+      // localeIdentifier: 'en',
+    );
     return placemarks[0].locality!;
   }
 
@@ -50,5 +53,15 @@ class AppFunctions {
       return phoneNumberErrorMessage;
     }
     return null;
+  }
+
+  /// Get random integer
+  static int extractNumbersFromString(String input) {
+    RegExp regExp = RegExp(r'\d+'); // Match one or more digits
+    Iterable<Match> matches = regExp.allMatches(input);
+
+    String concatenatedNumbers =
+        matches.map((Match match) => match.group(0)).join();
+    return BigInt.tryParse(concatenatedNumbers)?.toInt() ?? 0;
   }
 }

@@ -1,14 +1,13 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
-import 'package:salon_template/data/extensions/date_time_x.dart';
-import 'package:salon_template/data/models/appointment_period.dart';
-import 'package:salon_template/data/models/booked_appointment.dart';
-import 'package:salon_template/data/models/user_preferences.dart';
+import 'package:sharik_app_core/data/models/period.dart';
+import 'package:sharik_app_core/data/models/reservation_period.dart';
+import 'package:sharik_app_core/data/models/user_preferences.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 
 /// Class for handling date and time related operations
-final class DateTimeUtilities {
-  DateTimeUtilities._();
+final class DateTimeUtils {
+  DateTimeUtils._();
 
   static const UserPreferences userPreferences = UserPreferences();
   static DateFormat timeFormat = DateFormat(userPreferences.timeFormat);
@@ -62,36 +61,36 @@ final class DateTimeUtilities {
     return date;
   }
 
-  /// Generates booked timeslots based on the given appointments and interval
-  static List<String> generateBookedTimeslots(
-    List<BookedAppointment> appointments,
-    int interval,
-  ) {
-    List<String> timeslots = <String>[];
-    for (int i = 0; i < appointments.length; i++) {
-      if (i < appointments.length - 1) {
-        if (appointments[i + 1].startTime!.getDifferenceInMinutes(
-                  appointments[i].finishTime!,
-                ) <
-            interval) {
-          timeslots.add(formatDateToHoursMinutes(appointments[i].finishTime!));
-          timeslots
-              .add(formatDateToHoursMinutes(appointments[i + 1].startTime!));
-        }
-      } else {
-        timeslots.add(formatDateToHoursMinutes(appointments.last.startTime!));
-      }
-    }
-    return timeslots;
-  }
+  // /// Generates booked timeslots based on the given reservations and interval
+  // static List<String> generateBookedTimeslots(
+  //   List<BookedReservation> reservations,
+  //   int interval,
+  // ) {
+  //   List<String> timeslots = <String>[];
+  //   for (int i = 0; i < reservations.length; i++) {
+  //     if (i < reservations.length - 1) {
+  //       if (reservations[i + 1].startTime!.getDifferenceInMinutes(
+  //                 reservations[i].finishTime!,
+  //               ) <
+  //           interval) {
+  //         timeslots.add(formatDateToHoursMinutes(reservations[i].finishTime!));
+  //         timeslots
+  //             .add(formatDateToHoursMinutes(reservations[i + 1].startTime!));
+  //       }
+  //     } else {
+  //       timeslots.add(formatDateToHoursMinutes(reservations.last.startTime!));
+  //     }
+  //   }
+  //   return timeslots;
+  // }
 
-  /// Generates AppointmentPeriod objects based on the given timeSlots
-  static List<AppointmentPeriod> getSpacesPeriods(List<String> timeSlots) {
-    List<AppointmentPeriod> periods = <AppointmentPeriod>[];
+  /// Generates ReservationPeriod objects based on the given timeSlots
+  static List<ReservationPeriod> getSpacesPeriods(List<String> timeSlots) {
+    List<ReservationPeriod> periods = <ReservationPeriod>[];
     for (int i = 0; i < timeSlots.length; i++) {
       if (i < timeSlots.length - 1) {
         periods.add(
-          AppointmentPeriod(
+          ReservationPeriod(
             from: convertStringToDate(timeSlots[i]),
             to: convertStringToDate(timeSlots[i + 1]),
           ),
@@ -101,16 +100,16 @@ final class DateTimeUtilities {
     return periods;
   }
 
-  /// Sorts the list of booked appointments by date
-  static List<BookedAppointment> sortBookedAppointmentsByDate(
-    List<BookedAppointment> booked,
-  ) {
-    booked.sort(
-      (BookedAppointment a, BookedAppointment b) =>
-          a.startTime!.compareTo(b.startTime!),
-    );
-    return booked;
-  }
+  // /// Sorts the list of booked reservations by date
+  // static List<BookedReservation> sortBookedReservationsByDate(
+  //   List<BookedReservation> booked,
+  // ) {
+  //   booked.sort(
+  //     (BookedReservation a, BookedReservation b) =>
+  //         a.startTime!.compareTo(b.startTime!),
+  //   );
+  //   return booked;
+  // }
 
   /// Converts a string to TimeOfDay
   static TimeOfDay convertStringToTimeofDay(String value) {
@@ -163,9 +162,48 @@ final class DateTimeUtilities {
           .replaceFirst('AM', LocaleKeys.am.tr())
           .replaceFirst('PM', LocaleKeys.pm.tr());
 
+  /// Formats DateTime to time string with AM/PM translated based on the given locale with date.
+  /// param:
+  /// - [value] the value of the time HHmm, example: 2200
+  static DateTime parseGoogleMapsPeriod(String value) =>
+      DateTime.now().copyWith(
+        hour: int.parse(value.substring(0, 2)),
+        minute: int.parse(value.substring(2)),
+      );
+
+  /// Returns seconds from the given seconds as an [int]
+  /// - [seconds] the seconds to convert
+  ///
+  /// Example:
+  /// 100 => 1:40
+  ///
+  static String formatIntToTime(int seconds) {
+    final int minutes = seconds ~/ 60;
+    final int remainingSeconds = seconds % 60;
+
+    final String minutesStr = minutes.toString().padLeft(2, '0');
+    final String secondsStr = remainingSeconds.toString().padLeft(2, '0');
+
+    return '$minutesStr:$secondsStr';
+  }
+
+  /// Get [Period] from the given [String] day.
+  /// example: '09:00-13:00' => [DateTime] 09:00, [DateTime] 13:00
+  ///
+  static Period getPeriodFromString(String day) {
+    final List<String> periods = day.split('-');
+    return Period(
+      from: convertStringToDate(periods[0]),
+      to: convertStringToDate(periods[1]),
+    );
+  }
+
   /// Returns the month name based on the given locale and month string
-  static String? getMonthName({required String local, required String month}) =>
-      local == 'ar' ? arMonths[month] : enMonths[month];
+  static String? getMonthName({
+    required String languageCode,
+    required String month,
+  }) =>
+      languageCode == 'ar' ? arMonths[month] : enMonths[month];
 
   static String? getMonthNameFromIndex({
     required int month,
@@ -178,6 +216,14 @@ final class DateTimeUtilities {
             ? arMonths.values.toList()[monthIndex]
             : enMonths.values.toList()[monthIndex];
   }
+
+  /// Parsing date time from server.
+  /// It converts the given date time string to a [DateTime] object, then converts it to local time.
+  ///
+  /// - [dateTimeString] the date time string to parse
+  ///
+  static DateTime parseServerDateTime(String dateTimeString) =>
+      DateTime.tryParse('$dateTimeString.000000Z')?.toLocal() ?? DateTime.now();
 
   static final Map<String, String> arMonths = <String, String>{
     'January': 'يناير',
@@ -207,5 +253,71 @@ final class DateTimeUtilities {
     'October': 'October',
     'November': 'November',
     'December': 'December',
+  };
+
+  static const List<String> months = <String>[
+    'january',
+    'february',
+    'march',
+    'april',
+    'may',
+    'june',
+    'july',
+    'august',
+    'september',
+    'october',
+    'november',
+    'december',
+  ];
+
+  static String? getWeekDayName({
+    required String languageCode,
+    required String weekDay,
+  }) =>
+      languageCode == 'ar' ? arWeekDays[weekDay] : enWeekDays[weekDay];
+
+  /// Returns the week day name based on the given locale and week day string
+  /// - [languageCode] the language code to use for translation
+  /// - [weekDay] the index of the week day, Sunday = 0, Monday = 1, Tuesday = 2, ...
+  static String? getWeekDayNameFromIndex({
+    required int weekDay,
+    String? languageCode,
+  }) =>
+      weekDay > 6
+          ? enWeekDays.keys.last.tr()
+          : languageCode == null
+              ? enWeekDays.values.toList()[weekDay].tr()
+              : languageCode == 'ar'
+                  ? arWeekDays.values.toList()[weekDay]
+                  : enWeekDays.values.toList()[weekDay];
+
+  static const Map<String, String> enWeekDays = <String, String>{
+    'Sunday': 'Sunday',
+    'Monday': 'Monday',
+    'Tuesday': 'Tuesday',
+    'Wednesday': 'Wednesday',
+    'Thursday': 'Thursday',
+    'Friday': 'Friday',
+    'Saturday': 'Saturday',
+  };
+
+  static const List<String> weekDays = <String>[
+    'sunday',
+    'monday',
+    'tuesday',
+    'wednesday',
+    'thursday',
+    'friday',
+    'saturday',
+  ];
+
+  static const Map<String, String> arWeekDays = <String, String>{
+    'Sunday': 'الأحد',
+    'Monday': 'الإثنين',
+    'Tuesday': 'الثلاثاء',
+    'Wednesday': 'الأربعاء',
+    'Thursday': 'الخميس',
+    'Friday': 'الجمعة',
+    'Saturday': 'السبت',
   };
 }

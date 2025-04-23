@@ -1,7 +1,10 @@
 import 'dart:io';
 
-import 'package:salon_template/data/models/abstracts/abstract_repository.dart';
+import 'package:dartz/dartz.dart';
+import 'package:salon_template/constants/endpoints.dart';
+import 'package:sharik_app_core/data/models/abstracts/abstract_repository.dart';
 import 'package:salon_template/global.dart';
+import 'package:three_poles_core_app/data/base/api_base.dart';
 
 class StorageRepository extends AbstractRepository {
   final String storageEndpoint = Endpoints.storage;
@@ -10,8 +13,7 @@ class StorageRepository extends AbstractRepository {
   StorageRepository({
     required super.apiBaseHelper,
     required super.salonId,
-    required super.specialistId,
-    required super.isUserSpecialist,
+    required super.userId,
   });
 
   /// Update salon image.
@@ -79,7 +81,7 @@ class StorageRepository extends AbstractRepository {
         endpoint: uploadImage,
         body: FormData.fromMap(<String, dynamic>{
           'image': await _getMultiPartFile(image),
-          'specialist_id': specialistId ?? this.specialistId,
+          'user_id': userId,
         }),
       );
 

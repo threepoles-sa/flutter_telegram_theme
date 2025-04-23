@@ -1,0 +1,33 @@
+import 'dart:convert';
+
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:salon_template/data/extensions/string_extension.dart';
+import 'package:sharik_app_core/data/models/auth_settings.dart';
+
+class AuthCache {
+  // TODO: Implement iOS options
+  final FlutterSecureStorage _secureStorage = const FlutterSecureStorage(
+    aOptions: AndroidOptions(
+      encryptedSharedPreferences: true,
+      storageCipherAlgorithm: StorageCipherAlgorithm.AES_CBC_PKCS7Padding,
+    ),
+  );
+
+  const AuthCache();
+
+  Future<AuthSettings?> get getAuthSettings async {
+    String? value = await _secureStorage.read(key: 'auth_settings');
+
+    return value.isNotBlank
+        ? AuthSettings.fromJson(jsonDecode(value ?? ''))
+        : null;
+  }
+
+  Future<void> putAuthSettings(
+    AuthSettings authSettings,
+  ) async =>
+      _secureStorage.write(
+        key: 'auth_settings',
+        value: jsonEncode(authSettings.toJson()),
+      );
+}

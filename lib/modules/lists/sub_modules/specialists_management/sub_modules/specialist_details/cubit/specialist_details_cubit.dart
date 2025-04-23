@@ -1,0 +1,187 @@
+import 'package:dartz/dartz.dart';
+import 'package:easy_localization/easy_localization.dart';
+import 'package:equatable/equatable.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:salon_template/data/repositories/user_repository.dart';
+import 'package:salon_template/data/translations/locale_keys.g.dart';
+import 'package:sharik_app_core/data/models/contract.dart';
+import 'package:sharik_app_core/data/models/dummy_data.dart';
+import 'package:sharik_app_core/data/models/incentive.dart';
+import 'package:sharik_app_core/data/models/query_list.dart';
+import 'package:sharik_app_core/data/models/request_status.dart';
+import 'package:sharik_app_core/data/models/user.dart';
+import 'package:three_poles_core_app/data/base/api_base.dart';
+
+part 'specialist_details_state.dart';
+
+class SpecialistDetailsCubit extends Cubit<SpecialistDetailsState> {
+  final UserRepository _userRepository;
+  final bool isDemoMode;
+
+  SpecialistDetailsCubit(
+    this._userRepository, {
+    required User specialist,
+    required this.isDemoMode,
+  }) : super(
+          SpecialistDetailsState(specialist: specialist),
+        ) {
+    initData();
+  }
+
+  Future<void> initData() async {
+    if (isDemoMode) {
+      emit(
+        state.copyWith(
+          queryContracts: QueryList<Contract>(data: DummyData.contracts),
+          queryIncentives: QueryList<Incentive>(data: DummyData.incentives),
+        ),
+      );
+    } else {
+      await Future.wait(<Future<void>>[
+        getContracts(),
+        getIncentives(),
+      ]);
+    }
+  }
+
+  Future<Either<ApiException, User>> changeSupervisorStatus({
+    required bool isSupervisor,
+  }) async {
+    final User specialist = state.specialist.copyWith(
+      role: isSupervisor ? UserRole.supervisor : UserRole.specialist,
+    );
+    emit(
+      state.copyWith(
+        specialist: specialist,
+      ),
+    );
+
+    return _userRepository
+        .changeRole(
+          userId: specialist.id ?? '',
+          isUpgrade: isSupervisor,
+        )
+        .then(
+          (Either<ApiException, void> value) => value.fold(
+            (ApiException l) {
+              emit(
+                state.copyWith(
+                  specialist: state.specialist.copyWith(
+                    role: UserRole.specialist,
+                  ),
+                ),
+              );
+              return Left<ApiException, User>(l);
+            },
+            (r) => Right<ApiException, User>(state.specialist),
+          ),
+        );
+  }
+
+  Future<Either<String, Incentive>> cancelIncentive(Incentive incentive) async {
+    try {
+      return await _userRepository.cancelIncentive(incentive.id ?? '').then(
+            (Either<ApiException, void> value) => value.fold(
+              (ApiException l) => Left<String, Incentive>(l.message),
+              (r) {
+                updateIncentive(incentive);
+                return Right<String, Incentive>(
+                  incentive.copyWith(deletedAt: DateTime.now()),
+                );
+              },
+            ),
+          );
+    } catch (e) {
+      emit(state.copyWith(moduleStatus: RequestStatus.failure));
+      return Left<String, Incentive>(LocaleKeys.error_happend.tr());
+    }
+  }
+
+  void updateIncentive(Incentive incentive) {
+    final List<Incentive> incentives = state.queryIncentives.data.toList();
+    final int index =
+        incentives.indexWhere((Incentive e) => e.id == incentive.id);
+    incentives[index] = incentive;
+    emit(
+      state.copyWith(
+        queryIncentives: state.queryIncentives.copyWith(data: incentives),
+      ),
+    );
+  }
+
+  Future<void> getContracts() async {
+    emit(state.copyWith(requestStatus: RequestStatus.loading));
+    try {
+      await _userRepository
+          .getUserContracts(userId: state.specialist.id ?? '')
+          .then(
+            (Either<ApiException, QueryList<Contract>> value) => value.fold(
+              (ApiException l) => emit(
+                state.copyWith(),
+              ),
+              (QueryList<Contract> r) => emit(
+                state.copyWith(
+                  queryContracts: r,
+                ),
+              ),
+            ),
+          );
+    } catch (e) {
+      emit(state.copyWith(moduleStatus: RequestStatus.failure));
+    }
+  }
+
+  Future<void> getIncentives() async {
+    emit(state.copyWith(requestStatus: RequestStatus.loading));
+    try {
+      await _userRepository
+          .getIncentives(userId: state.specialist.id ?? '')
+          .then(
+            (Either<ApiException, QueryList<Incentive>> value) => value.fold(
+              (ApiException l) => emit(
+                state.copyWith(),
+              ),
+              (QueryList<Incentive> r) => emit(
+                state.copyWith(
+                  queryIncentives: r,
+                ),
+              ),
+            ),
+          );
+    } catch (e) {
+      emit(state.copyWith(moduleStatus: RequestStatus.failure));
+    }
+  }
+
+  void updateSpecialist({
+    required User specialist,
+  }) {
+    emit(
+      state.copyWith(
+        specialist: specialist,
+      ),
+    );
+  }
+
+  /// Add new contract in the first index of the list
+  void addContract(Contract contract) {
+    final List<Contract> contracts = state.queryContracts.data.toList();
+    contracts.insert(0, contract);
+    emit(
+      state.copyWith(
+        queryContracts: state.queryContracts.copyWith(data: contracts),
+      ),
+    );
+  }
+
+  /// Add new incentive in the first index of the list
+  void addIncentive(Incentive incentive) {
+    final List<Incentive> incentives = state.queryIncentives.data.toList();
+    incentives.insert(0, incentive);
+    emit(
+      state.copyWith(
+        queryIncentives: state.queryIncentives.copyWith(data: incentives),
+      ),
+    );
+  }
+}

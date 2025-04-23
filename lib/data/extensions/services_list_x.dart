@@ -1,6 +1,5 @@
-import 'package:salon_template/data/models/app_settings.dart';
-import 'package:salon_template/data/models/app_settings_enumerate.dart';
-import 'package:salon_template/data/models/service.dart';
+import 'package:sharik_app_core/data/models/referenceable_order_item.dart';
+import 'package:sharik_app_core/data/models/service.dart';
 
 extension ServicesListX on List<Service> {
   /// Check if the list contains the [service].
@@ -15,55 +14,12 @@ extension ServicesListX on List<Service> {
   }
 
   /// Return the total price of all services.
-  double getTotalPrice() {
+  double get getTotalPrice {
     double total = 0;
     for (Service service in this) {
       total += service.price;
     }
     return total;
-  }
-
-  /// Sorting service based on most order.
-  /// If the [ServicesOrderOption] is [ServicesOrderOption.custom], sort the list based on the saved arrangement.
-  /// If the [ServicesOrderOption] is not [ServicesOrderOption.custom], sort the list based on the order count.
-  /// If the [ServicesOrderOption] is [ServicesOrderOption.mostSelling], sort the list in descending order of order count.
-  ///
-  List<Service> customSort(AppSettings appSettings) {
-    if (appSettings.servicesOrderOption == ServicesOrderOption.custom) {
-      if (appSettings.serviceOrder.isEmpty) {
-        // Sorting based on the salon services arrangement saved on the database
-        sort((Service a, Service b) => a.order - b.order);
-      } else {
-        // Sorting based on the saved arrangement in local storage
-        sort((Service a, Service b) {
-          final int aOrder = appSettings.serviceOrder[a.id] ?? 0;
-          final int bOrder = appSettings.serviceOrder[b.id] ?? 0;
-
-          return aOrder - bOrder;
-        });
-      }
-      return this;
-    } else {
-      // Create two separate lists to hold items with counter > 0 and counter <= 0
-      List<Service> greaterThanZero = <Service>[];
-      List<Service> lessThanOrEqualZero = <Service>[];
-
-      // Separate items based on counter value
-      for (Service item in this) {
-        if (item.orderCount > 0) {
-          greaterThanZero.add(item);
-        } else {
-          lessThanOrEqualZero.add(item);
-        }
-      }
-
-      // Sort the list with counter > 0 in descending order of counter
-      greaterThanZero
-          .sort((Service a, Service b) => b.orderCount.compareTo(a.orderCount));
-
-      // Merge the lists to get the final ordered list
-      return <Service>[...greaterThanZero, ...lessThanOrEqualZero];
-    }
   }
 
   /// Get the order of each service.
@@ -82,8 +38,38 @@ extension ServicesListX on List<Service> {
   List<Service> getActive({List<String>? exceptIds}) => (exceptIds != null
           ? where(
               (Service service) =>
-                  service.enabled || exceptIds.contains(service.id),
+                  service.isActive || exceptIds.contains(service.id),
             )
-          : where((Service service) => service.enabled))
+          : where((Service service) => service.isActive))
       .toList();
+
+  /// Search services by name either in English or Arabic.
+  List<Service> search(String query) => query.isEmpty
+      ? this
+      : where((Service service) {
+          final String name = service.name.toLowerCase();
+          final String queryLower = query.toLowerCase();
+
+          return name.contains(queryLower);
+        }).toList();
+
+  /// Get [Service]s by ids.
+  ///
+  List<Service> getByIds(List<String> ids) =>
+      where((Service service) => ids.contains(service.id)).toList();
+
+  /// Get list of services by ids.
+  List<Service> getServicesByIds(List<String> ids) =>
+      where((Service service) => ids.contains(service.id)).toList();
+
+  /// Get list of services by [ReferenceableOrderItem]s list.
+  List<Service> getServicesByOrderItems(
+    List<ReferenceableOrderItem> orderItems,
+  ) =>
+      where(
+        (Service service) => orderItems.any(
+          (ReferenceableOrderItem orderItem) =>
+              orderItem.type.isService && orderItem.serviceId == service.id,
+        ),
+      ).toList();
 }

@@ -1,50 +1,73 @@
-import 'package:salon_template/data/models/abstracts/abstract_repository.dart';
-import 'package:salon_template/data/models/service.dart';
-import 'package:salon_template/data/models/service_type.dart';
-import 'package:salon_template/data/models/services_package.dart';
+import 'dart:convert';
+
+import 'package:dartz/dartz.dart';
+import 'package:get_it/get_it.dart';
+import 'package:salon_template/bloc/user_settings/user_settings_cubit.dart';
+import 'package:salon_template/constants/endpoints.dart';
+import 'package:salon_template/data/extensions/abstract_service_x.dart';
+import 'package:salon_template/data/extensions/list_extension.dart';
+import 'package:sharik_app_core/data/models/abstracts/abstract_repository.dart';
+import 'package:sharik_app_core/data/models/service.dart';
+import 'package:sharik_app_core/data/models/service_type.dart';
+import 'package:sharik_app_core/data/models/services_package.dart';
+import 'package:sharik_app_core/data/models/user_preferences.dart';
+import 'package:three_poles_core_app/data/base/api_base.dart';
+import 'package:three_poles_core_app/global.dart';
 
 class ServicesRepository extends AbstractRepository {
-  final String serviceEndpoint = Endpoints.services;
-  final String servicesPackageEndpoint = Endpoints.servicesPackage;
+  final String servicesEndpoint = Endpoints.services;
+  final String packagesEndpoint = Endpoints.packages;
+  final String packageServicesEndpoint = Endpoints.packageServices;
 
   ServicesRepository({
     required super.apiBaseHelper,
     required super.salonId,
-    required super.specialistId,
-    required super.isUserSpecialist,
+    required super.userId,
   });
 
   /// Create new service.
   /// - [service] is the service to be created.
   ///
   /// Returns the id of the service created.
-  Future<Either<ApiException, int>> createService(Service service) async {
+  Future<Either<ApiException, Service>> createService({
+    required Service service,
+    MultipartFile? image,
+  }) async {
     try {
       final Map<String, dynamic> response = await apiBaseHelper
           .post(
-            endpoint: serviceEndpoint,
-            body: service.toMap(),
+            endpoint: servicesEndpoint,
+            body: FormData.fromMap(<String, dynamic>{
+              'salon_id': salonId,
+              'name': service.name,
+              'price': service.price,
+              'avg_time': service.time,
+              'status': service.isActive ? 'active' : 'inactive',
+              'desc': 'desc',
+              if (image != null) 'image': image,
+            }),
           )
           .then(
-            (Response<Map<String, dynamic>> value) =>
-                value.data ?? <String, dynamic>{},
+            (Response<dynamic> value) => value.data ?? <String, dynamic>{},
           );
 
       if (response['data'] != null) {
-        return Right<ApiException, int>(response['data']['id']);
+        return Right<ApiException, Service>(
+          Service.fromResponse2(response['data']),
+        );
       } else {
-        return Left<ApiException, int>(
+        return Left<ApiException, Service>(
           UnknownException(
             message: response['message'],
-            url: serviceEndpoint,
+            url: servicesEndpoint,
           ),
         );
       }
     } on ApiException catch (error) {
-      return Left<ApiException, int>(error);
+      return Left<ApiException, Service>(error);
     } catch (error) {
-      return Left<ApiException, int>(
-        UnknownException(message: error.toString(), url: serviceEndpoint),
+      return Left<ApiException, Service>(
+        UnknownException(message: error.toString(), url: servicesEndpoint),
       );
     }
   }
@@ -53,37 +76,57 @@ class ServicesRepository extends AbstractRepository {
   /// - [servicePackage] is the service package to be created.
   ///
   /// Returns the id of the services package created.
-  Future<Either<ApiException, int>> createServicePackage(
-    ServicesPackage servicePackage,
-  ) async {
+  Future<Either<ApiException, ServicesPackage>> createServicePackage({
+    required ServicesPackage servicePackage,
+    MultipartFile? image,
+  }) async {
     try {
       final Map<String, dynamic> response = await apiBaseHelper
           .post(
-            endpoint: servicesPackageEndpoint,
-            body: servicePackage.toMap(),
+            endpoint: packagesEndpoint,
+            body: FormData.fromMap(<String, dynamic>{
+              'salon_id': salonId,
+              'name': servicePackage.name,
+              'packages_price': servicePackage.price,
+              'status': 'active',
+              'desc': 'desc',
+              if (image != null) 'image': image,
+            }),
           )
           .then(
-            (Response<Map<String, dynamic>> value) =>
-                value.data ?? <String, dynamic>{},
+            (Response<dynamic> value) => value.data ?? <String, dynamic>{},
           );
 
       if (response['data'] != null) {
-        return Right<ApiException, int>(response['data']['id']);
+        // After creating the package, add the services to the package.
+        await addServicesToPackage(
+          servicesIds: servicePackage.getServicesIds,
+          servicesPackageId: response['data']['id'],
+        ).then(
+          (Either<ApiException, Map<String, dynamic>> value) => value.fold(
+            (ApiException l) => null,
+            (Map<String, dynamic> r) => response['data'] = r,
+          ),
+        );
+
+        return Right<ApiException, ServicesPackage>(
+          ServicesPackage.fromResponse(response['data']),
+        );
       } else {
-        return Left<ApiException, int>(
+        return Left<ApiException, ServicesPackage>(
           UnknownException(
             message: response['message'],
-            url: servicesPackageEndpoint,
+            url: packagesEndpoint,
           ),
         );
       }
     } on ApiException catch (error) {
-      return Left<ApiException, int>(error);
+      return Left<ApiException, ServicesPackage>(error);
     } catch (error) {
-      return Left<ApiException, int>(
+      return Left<ApiException, ServicesPackage>(
         UnknownException(
           message: error.toString(),
-          url: servicesPackageEndpoint,
+          url: packagesEndpoint,
         ),
       );
     }
@@ -92,32 +135,48 @@ class ServicesRepository extends AbstractRepository {
   /// Get all salon services.
   /// - [includesDeleted] is the flag to get all services includes deleted services.
   Future<Either<ApiException, List<Service>>> getAllServices({
+    required UserPreferences userPreferences,
     bool includesDeleted = false,
+    bool onlyActive = false,
   }) async {
     try {
-      final List<Service> services = <Service>[];
+      List<Service> services = <Service>[];
 
-      final Map<String, dynamic> response = await apiBaseHelper.get(
-        '$serviceEndpoint/$salonId',
-        queryParameters: <String, dynamic>{
-          'includes_deleted': includesDeleted,
-        },
-      ).then(
-        (Response<Map<String, dynamic>> value) =>
-            value.data ?? <String, dynamic>{},
-      );
+      final Map<String, dynamic> response = await apiBaseHelper
+          .get(
+            endpoint: servicesEndpoint,
+          )
+          .then(
+            (Response<dynamic> value) => value.data ?? <String, dynamic>{},
+          );
 
-      if (response['data'] != null) {
-        for (final Map<String, dynamic> item in response['data']) {
-          services.add(Service.fromMap(item));
+      if (response['services'] != null) {
+        for (final Map<String, dynamic> item in response['services']) {
+          services.add(
+            Service.fromResponse(item).copyWith(
+              order: userPreferences.serviceOrder[item['id'].toString()] ?? 0,
+              orderCount:
+                  userPreferences.serviceCounter[item['id'].toString()] ?? 0,
+            ),
+          );
         }
       }
+
+      // Sort the services based on the order count or the order.
+      services = services.customSort(userPreferences).cast<Service>();
+
+      // Remove the inactive services.
+      if (onlyActive) {
+        services.removeWhere((Service element) => !element.isActive);
+      }
+
       return Right<ApiException, List<Service>>(services);
     } on ApiException catch (error) {
       return Left<ApiException, List<Service>>(error);
     } catch (error) {
+      logger.e('error: $error');
       return Left<ApiException, List<Service>>(
-        UnknownException(message: error.toString(), url: serviceEndpoint),
+        UnknownException(message: error.toString(), url: servicesEndpoint),
       );
     }
   }
@@ -125,34 +184,62 @@ class ServicesRepository extends AbstractRepository {
   /// Get all salon services packages.
   /// - [includesDeleted] is the flag to get all services packages includes deleted services packages.
   Future<Either<ApiException, List<ServicesPackage>>> getAllServicesPackages({
+    required UserPreferences userPreferences,
     bool includesDeleted = false,
+    bool onlyActive = false,
   }) async {
     try {
-      final List<ServicesPackage> services = <ServicesPackage>[];
+      List<ServicesPackage> services = <ServicesPackage>[];
 
-      final Map<String, dynamic> response = await apiBaseHelper.get(
-        '$servicesPackageEndpoint/$salonId',
-        queryParameters: <String, dynamic>{
-          'includes_deleted': includesDeleted,
-        },
-      ).then(
-        (Response<Map<String, dynamic>> value) =>
-            value.data ?? <String, dynamic>{},
-      );
+      final Map<String, dynamic> response = await apiBaseHelper
+          .get(
+            endpoint: packagesEndpoint,
+            // queryParameters: <String, dynamic>{
+            //   'includes_deleted': includesDeleted,
+            // },
+          )
+          .then(
+            (Response<dynamic> value) => value.data ?? <String, dynamic>{},
+          );
 
       if (response['data'] != null) {
         for (final Map<String, dynamic> item in response['data']) {
-          services.add(ServicesPackage.fromMap(item));
+          services.add(ServicesPackage.fromResponse(item).copyWith(
+            order: userPreferences.servicePackageOrder[item['id'].toString()] ?? 0,
+            orderCount:
+                userPreferences.servicePackageCounter[item['id'].toString()] ?? 0,
+          ));
         }
       }
+
+      // Sort the services packages based on the order count or the order.
+      services = services
+          .customSort(GetIt.I<UserSettingsCubit>().state.userPreferences)
+          .cast<ServicesPackage>();
+
+      // Remove the inactive services packages.
+      if (onlyActive) {
+        services.removeWhere((ServicesPackage element) => !element.isActive);
+      }
+
       return Right<ApiException, List<ServicesPackage>>(services);
-    } on ApiException catch (error) {
+    } on ApiException catch (error, stackTrace) {
+      logger.e(
+        'Error while getting services packages',
+        error: error,
+        stackTrace: stackTrace,
+      );
       return Left<ApiException, List<ServicesPackage>>(error);
-    } catch (error) {
+    } catch (error, stackTrace) {
+      logger.e(
+        'Error while getting services packages',
+        error: error,
+        stackTrace: stackTrace,
+      );
       return Left<ApiException, List<ServicesPackage>>(
         UnknownException(
           message: error.toString(),
-          url: servicesPackageEndpoint,
+          url: packagesEndpoint,
         ),
       );
     }
@@ -160,73 +247,147 @@ class ServicesRepository extends AbstractRepository {
 
   /// Update service.
   /// - [service] is the service to be updated.
-  Future<Either<ApiException, void>> updateService(Service service) async {
+  Future<Either<ApiException, Service>> updateService({
+    required String serviceId,
+    String? name,
+    double? price,
+    bool? isActive,
+    MultipartFile? image,
+  }) async {
     try {
       final Map<String, dynamic> response = await apiBaseHelper
-          .put(
-            endpoint: '$serviceEndpoint/${service.id}',
-            body: service.toMap(),
+          .post(
+            endpoint: '$servicesEndpoint/$serviceId',
+            queryParameters: <String, dynamic>{'_method': 'PUT'},
+            body: FormData.fromMap(<String, dynamic>{
+              if (name != null) 'name': name,
+              if (price != null) 'price': price,
+              if (isActive != null) 'status': isActive ? 'active' : 'inactive',
+              if (image != null) 'image': image,
+            }),
           )
           .then(
-            (Response<Map<String, dynamic>> value) =>
-                value.data ?? <String, dynamic>{},
+            (Response<dynamic> value) => value.data ?? <String, dynamic>{},
           );
 
       if (response['data'] != null) {
-        return const Right<ApiException, void>(null);
+        return Right<ApiException, Service>(
+          Service.fromResponse2(response['data']),
+        );
       } else {
-        return Left<ApiException, void>(
+        return Left<ApiException, Service>(
           UnknownException(
             message: response['message'],
-            url: '$serviceEndpoint/${service.id}',
+            url: '$servicesEndpoint/$serviceId',
           ),
         );
       }
-    } on ApiException catch (error) {
-      return Left<ApiException, void>(error);
-    } catch (error) {
-      return Left<ApiException, void>(
+    } on ApiException catch (error, stackTrace) {
+      logger.e(
+        'Error while updating service',
+        error: error,
+        stackTrace: stackTrace,
+      );
+      return Left<ApiException, Service>(error);
+    } catch (error, stackTrace) {
+      logger.e(
+        'Error while updating service',
+        error: error,
+        stackTrace: stackTrace,
+      );
+      return Left<ApiException, Service>(
         UnknownException(
           message: error.toString(),
-          url: '$serviceEndpoint/${service.id}',
+          url: '$servicesEndpoint/$serviceId',
         ),
       );
     }
   }
 
   /// Update services package.
-  /// - [servicesPackage] is the services package to be updated.
-  Future<Either<ApiException, void>> updateServicesPackage(
-    ServicesPackage servicesPackage,
-  ) async {
+  /// - [newServicesIds] is the ids of the new services to be added to the package.
+  /// - [removedServicesIds] is the ids of the services to be removed from the package.
+  ///
+  Future<Either<ApiException, ServicesPackage>> updateServicesPackage({
+    required String servicesPackageId,
+    String? name,
+    double? price,
+    bool? isActive,
+    List<String>? newServicesIds,
+    List<String>? removedServicesIds,
+    MultipartFile? image,
+  }) async {
     try {
-      final Map<String, dynamic> response = await apiBaseHelper
-          .put(
-            endpoint: '$servicesPackageEndpoint/${servicesPackage.id}',
-            body: servicesPackage.toMap(),
-          )
-          .then(
-            (Response<Map<String, dynamic>> value) =>
-                value.data ?? <String, dynamic>{},
-          );
+      final Map<String, dynamic> response = await apiBaseHelper.post(
+        queryParameters: <String, dynamic>{'_method': 'PUT'},
+        endpoint: '$packagesEndpoint/$servicesPackageId',
+        body: FormData.fromMap(<String, dynamic>{
+          if (name != null) 'name': name,
+          if (price != null) 'packages_price': price,
+          if (isActive != null) 'status': isActive ? 'active' : 'inactive',
+          if (image != null) 'image': image,
+        }),
+      ).then(
+        (Response<dynamic> value) => value.data ?? <String, dynamic>{},
+      );
 
       if (response['data'] != null) {
-        return const Right<ApiException, void>(null);
+        // After updating the package, add the new services to the package.
+        // If there are new services to be added.
+        if (newServicesIds.isNotBlank) {
+          await addServicesToPackage(
+            servicesIds: newServicesIds ?? <String>[],
+            servicesPackageId: servicesPackageId,
+          ).then(
+            (Either<ApiException, void> value) => value.fold(
+              (ApiException l) => null,
+              (void r) => null,
+            ),
+          );
+        }
+
+        // After updating the package, remove the services from the package.
+        // If there are services to be removed.
+        if (removedServicesIds.isNotBlank) {
+          await removeServicesFromPackage(
+            servicesIds: removedServicesIds ?? <String>[],
+            servicesPackageId: servicesPackageId,
+          ).then(
+            (Either<ApiException, void> value) => value.fold(
+              (ApiException l) => null,
+              (void r) => null,
+            ),
+          );
+        }
+
+        return Right<ApiException, ServicesPackage>(
+          ServicesPackage.fromResponse(response['data']),
+        );
       } else {
-        return Left<ApiException, void>(
+        return Left<ApiException, ServicesPackage>(
           UnknownException(
             message: response['message'],
-            url: '$servicesPackageEndpoint/${servicesPackage.id}',
+            url: '$packagesEndpoint/$servicesPackageId',
           ),
         );
       }
-    } on ApiException catch (error) {
-      return Left<ApiException, void>(error);
-    } catch (error) {
-      return Left<ApiException, void>(
+    } on ApiException catch (error, stackTrace) {
+      logger.e(
+        'Error while updating services package',
+        error: error,
+        stackTrace: stackTrace,
+      );
+      return Left<ApiException, ServicesPackage>(error);
+    } catch (error, stackTrace) {
+      logger.e(
+        'Error while updating services package',
+        error: error,
+        stackTrace: stackTrace,
+      );
+      return Left<ApiException, ServicesPackage>(
         UnknownException(
           message: error.toString(),
-          url: '$servicesPackageEndpoint/${servicesPackage.id}',
+          url: '$packagesEndpoint/$servicesPackageId',
         ),
       );
     }
@@ -239,11 +400,10 @@ class ServicesRepository extends AbstractRepository {
     try {
       final Map<String, dynamic> response = await apiBaseHelper
           .delete(
-            endpoint: '$serviceEndpoint/$serviceId',
+            endpoint: '$servicesEndpoint/$serviceId',
           )
           .then(
-            (Response<Map<String, dynamic>> value) =>
-                value.data ?? <String, dynamic>{},
+            (Response<dynamic> value) => value.data ?? <String, dynamic>{},
           );
 
       if (response['data'] != null) {
@@ -252,17 +412,27 @@ class ServicesRepository extends AbstractRepository {
         return Left<ApiException, void>(
           UnknownException(
             message: response['message'],
-            url: '$serviceEndpoint/$serviceId',
+            url: '$servicesEndpoint/$serviceId',
           ),
         );
       }
-    } on ApiException catch (error) {
+    } on ApiException catch (error, stackTrace) {
+      logger.e(
+        'Error while deleting service',
+        error: error,
+        stackTrace: stackTrace,
+      );
       return Left<ApiException, void>(error);
-    } catch (error) {
+    } catch (error, stackTrace) {
+      logger.e(
+        'Error while deleting service',
+        error: error,
+        stackTrace: stackTrace,
+      );
       return Left<ApiException, void>(
         UnknownException(
           message: error.toString(),
-          url: '$serviceEndpoint/$serviceId',
+          url: '$servicesEndpoint/$serviceId',
         ),
       );
     }
@@ -277,11 +447,10 @@ class ServicesRepository extends AbstractRepository {
     try {
       final Map<String, dynamic> response = await apiBaseHelper
           .delete(
-            endpoint: '$servicesPackageEndpoint/$servicesPackageId',
+            endpoint: '$packagesEndpoint/$servicesPackageId',
           )
           .then(
-            (Response<Map<String, dynamic>> value) =>
-                value.data ?? <String, dynamic>{},
+            (Response<dynamic> value) => value.data ?? <String, dynamic>{},
           );
 
       if (response['data'] != null) {
@@ -290,7 +459,7 @@ class ServicesRepository extends AbstractRepository {
         return Left<ApiException, void>(
           UnknownException(
             message: response['message'],
-            url: '$servicesPackageEndpoint/$servicesPackageId',
+            url: '$packagesEndpoint/$servicesPackageId',
           ),
         );
       }
@@ -300,7 +469,7 @@ class ServicesRepository extends AbstractRepository {
       return Left<ApiException, void>(
         UnknownException(
           message: error.toString(),
-          url: '$servicesPackageEndpoint/$servicesPackageId',
+          url: '$packagesEndpoint/$servicesPackageId',
         ),
       );
     }
@@ -314,11 +483,10 @@ class ServicesRepository extends AbstractRepository {
 
       final Map<String, dynamic> response = await apiBaseHelper
           .get(
-            Endpoints.serviceTypes,
+            endpoint: Endpoints.serviceTypes,
           )
           .then(
-            (Response<Map<String, dynamic>> value) =>
-                value.data ?? <String, dynamic>{},
+            (Response<dynamic> value) => value.data ?? <String, dynamic>{},
           );
 
       if (response['data'] != null) {
@@ -327,13 +495,127 @@ class ServicesRepository extends AbstractRepository {
         }
       }
       return Right<ApiException, List<ServiceType>>(serviceTypes);
-    } on ApiException catch (error) {
+    } on ApiException catch (error, stackTrace) {
+      logger.e(
+        'Error while getting service types',
+        error: error,
+        stackTrace: stackTrace,
+      );
       return Left<ApiException, List<ServiceType>>(error);
-    } catch (error) {
+    } catch (error, stackTrace) {
+      logger.e(
+        'Error while getting service types',
+        error: error,
+        stackTrace: stackTrace,
+      );
       return Left<ApiException, List<ServiceType>>(
         UnknownException(
           message: error.toString(),
           url: Endpoints.serviceTypes,
+        ),
+      );
+    }
+  }
+
+  /// Add services to package.
+  /// - [servicesIds] is the ids of the services to be added to the package.
+  /// - [servicesPackageId] is the id of the package to add the services to.
+  Future<Either<ApiException, Map<String, dynamic>>> addServicesToPackage({
+    required List<String> servicesIds,
+    required String servicesPackageId,
+  }) async {
+    try {
+      final Map<String, dynamic> response = await apiBaseHelper
+          .post(
+            endpoint: packageServicesEndpoint,
+            body: jsonEncode(<String, dynamic>{
+              'packageId': servicesPackageId,
+              'serviceIds': servicesIds,
+            }),
+          )
+          .then(
+            (Response<dynamic> value) => value.data ?? <String, dynamic>{},
+          );
+
+      if (response['data'] != null) {
+        return Right<ApiException, Map<String, dynamic>>(response['data']);
+      } else {
+        return Left<ApiException, Map<String, dynamic>>(
+          UnknownException(
+            message: response['message'],
+            url: packageServicesEndpoint,
+          ),
+        );
+      }
+    } on ApiException catch (error, stackTrace) {
+      logger.e(
+        'Error while adding services to package',
+        error: error,
+        stackTrace: stackTrace,
+      );
+      return Left<ApiException, Map<String, dynamic>>(error);
+    } catch (error, stackTrace) {
+      logger.e(
+        'Error while adding services to package',
+        error: error,
+        stackTrace: stackTrace,
+      );
+      return Left<ApiException, Map<String, dynamic>>(
+        UnknownException(
+          message: error.toString(),
+          url: packageServicesEndpoint,
+        ),
+      );
+    }
+  }
+
+  /// Remove services from package.
+  /// - [servicesIds] is the ids of the services to be removed from the package.
+  /// - [servicesPackageId] is the id of the package to remove the services from.
+  Future<Either<ApiException, void>> removeServicesFromPackage({
+    required List<String> servicesIds,
+    required String servicesPackageId,
+  }) async {
+    try {
+      final Map<String, dynamic> response = await apiBaseHelper
+          .post(
+            endpoint: packageServicesEndpoint,
+            body: jsonEncode(<String, dynamic>{
+              'packageId': servicesPackageId,
+              'serviceIds': servicesIds,
+            }),
+          )
+          .then(
+            (Response<dynamic> value) => value.data ?? <String, dynamic>{},
+          );
+
+      if (response['data'] != null) {
+        return const Right<ApiException, void>(null);
+      } else {
+        return Left<ApiException, void>(
+          UnknownException(
+            message: response['message'],
+            url: packageServicesEndpoint,
+          ),
+        );
+      }
+    } on ApiException catch (error, stackTrace) {
+      logger.e(
+        'Error while removing services from package',
+        error: error,
+        stackTrace: stackTrace,
+      );
+      return Left<ApiException, void>(error);
+    } catch (error, stackTrace) {
+      logger.e(
+        'Error while removing services from package',
+        error: error,
+        stackTrace: stackTrace,
+      );
+      return Left<ApiException, void>(
+        UnknownException(
+          message: error.toString(),
+          url: packageServicesEndpoint,
         ),
       );
     }

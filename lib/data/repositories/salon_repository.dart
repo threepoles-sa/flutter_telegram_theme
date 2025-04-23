@@ -1,48 +1,96 @@
-import 'package:salon_template/data/models/abstracts/abstract_repository.dart';
-import 'package:salon_template/data/models/salon.dart';
-import 'package:salon_template/data/models/stage_settings.dart';
+import 'dart:convert';
+
+import 'package:dartz/dartz.dart';
+import 'package:easy_localization/easy_localization.dart';
+import 'package:salon_template/constants/endpoints.dart';
+import 'package:salon_template/data/extensions/date_time_x.dart';
+import 'package:salon_template/data/extensions/response_x.dart';
+import 'package:sharik_app_core/data/models/abstracts/abstract_repository.dart';
+import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
+import 'package:sharik_app_core/data/models/period.dart';
+import 'package:sharik_app_core/data/models/place_geometry.dart';
+import 'package:sharik_app_core/data/models/salon.dart';
+import 'package:sharik_app_core/data/models/salon_settings.dart';
+import 'package:sharik_app_core/data/models/stage_settings.dart';
+import 'package:sharik_app_core/data/models/week_day.dart';
+import 'package:salon_template/data/translations/locale_keys.g.dart';
+import 'package:salon_template/global.dart';
+import 'package:three_poles_core_app/data/base/api_base.dart';
 
 class SalonRepository extends AbstractRepository {
-  final String salonEndpoint = Endpoints.salons;
+  final String salonsEndpoint = Endpoints.salons;
 
   SalonRepository({
     required super.apiBaseHelper,
     required super.salonId,
-    required super.specialistId,
-    required super.isUserSpecialist,
+    required super.userId,
   });
 
-  /// Create new salon account.
-  /// - [salon] is the salon to be created.
+  /// Register new salon.
   ///
-  /// Returns the id of the salon created.
-  Future<Either<ApiException, int>> createSalon(Salon salon) async {
+  /// params:
+  /// - [phoneNumber] is the phone number of the user. (required)
+  /// - [password] is the password of the user. (required)
+  /// - [name] name of the salon. (required)
+  /// - [placeGeometry] is the location of the salon. (optional)
+  /// - [salonLogo] is the logo of the salon. (optional)
+  /// - [commercialRegister] is the commercial register of the salon. (optional)
+  ///
+  /// returns:
+  /// - [bool] value indicating whether the user is registered or not.
+  Future<Either<ApiException, bool>> register({
+    required String phoneNumber,
+    required String password,
+    required String name,
+    required String currency,
+    PlaceGeometry? placeGeometry,
+    MultipartFile? salonLogo,
+    MultipartFile? commercialRegister,
+  }) async {
+    const String registerEndpoint = Endpoints.register;
     try {
-      final Map<String, dynamic> response = await apiBaseHelper
-          .post(
-            endpoint: salonEndpoint,
-            body: salon.toJson(),
-          )
-          .then(
-            (Response<Map<String, dynamic>> value) =>
-                value.data ?? <String, dynamic>{},
-          );
+      //Log all image data
+      logger.i('Imgaes: ${salonLogo?.filename}7\n $commercialRegister');
+      logger.i('Address: $placeGeometry');
+      logger.i('phone: $phoneNumber, password: $password, name: $name');
 
-      if (response['data'] != null) {
-        return Right<ApiException, int>(response['data']['id']);
+      final Response<Map<String, dynamic>> response = await apiBaseHelper.post(
+        endpoint: registerEndpoint,
+        body: FormData.fromMap(<String, dynamic>{
+          'phone': phoneNumber,
+          'password': password,
+          'name': name,
+          'salon': name,
+
+          // Salon location parameters
+          if (placeGeometry != null)
+            'location':
+                '${placeGeometry.latitude},${placeGeometry.longitude},${placeGeometry.geohash},${placeGeometry.countryCode},${placeGeometry.cityCode},${placeGeometry.addressAr}',
+
+          // Files
+          if (salonLogo != null) 'image': salonLogo,
+
+          if (commercialRegister != null)
+            'commercial_register': commercialRegister,
+        }),
+      );
+
+      if (response.isSuccessful) {
+        logger.i('All: $response');
+        return const Right<ApiException, bool>(true);
       } else {
-        return Left<ApiException, int>(
+        return Left<ApiException, bool>(
           UnknownException(
-            message: response['message'],
-            url: salonEndpoint,
+            message: response.data?['message'] ?? LocaleKeys.error_happend.tr(),
+            url: registerEndpoint,
           ),
         );
       }
     } on ApiException catch (error) {
-      return Left<ApiException, int>(error);
+      return Left<ApiException, bool>(error);
     } catch (error) {
-      return Left<ApiException, int>(
-        UnknownException(message: error.toString(), url: salonEndpoint),
+      return Left<ApiException, bool>(
+        UnknownException(message: error.toString(), url: registerEndpoint),
       );
     }
   }
@@ -55,11 +103,10 @@ class SalonRepository extends AbstractRepository {
     try {
       final Map<String, dynamic> response = await apiBaseHelper
           .get(
-            '$salonEndpoint/$salonId',
+            endpoint: '$salonsEndpoint/$salonId',
           )
           .then(
-            (Response<Map<String, dynamic>> value) =>
-                value.data ?? <String, dynamic>{},
+            (Response<dynamic> value) => value.data ?? <String, dynamic>{},
           );
 
       if (response['data'] != null) {
@@ -68,7 +115,7 @@ class SalonRepository extends AbstractRepository {
         return Left<ApiException, Salon>(
           UnknownException(
             message: response['message'],
-            url: '$salonEndpoint/$salonId',
+            url: '$salonsEndpoint/$salonId',
           ),
         );
       }
@@ -78,44 +125,73 @@ class SalonRepository extends AbstractRepository {
       return Left<ApiException, Salon>(
         UnknownException(
           message: error.toString(),
-          url: '$salonEndpoint/$salonId',
+          url: '$salonsEndpoint/$salonId',
         ),
       );
     }
   }
 
   /// Update salon data.
-  /// - [salon] is the salon to be updated.
+  /// - [salonId] is the id of the salon to be updated.
+  /// - [phoneNumber] is the phone number of the salon to be updated.
+  /// - [password] is the password of the salon to be updated.
+  /// - [name] is the name of the salon to be updated.
+  /// - [placeGeometry] is the location of the salon to be updated.
+  /// - [salonLogo] is the logo of the salon to be updated.
+  /// - [commercialRegister] is the commercial register of the salon to be updated.
   ///
-  Future<Either<ApiException, void>> updateSalon(Salon salon) async {
+  Future<Either<ApiException, Salon>> updateSalon({
+    required String salonId,
+    String? phoneNumber,
+    String? password,
+    String? name,
+    PlaceGeometry? placeGeometry,
+    MultipartFile? salonLogo,
+    MultipartFile? commercialRegister,
+  }) async {
     try {
       final Map<String, dynamic> response = await apiBaseHelper
-          .put(
-            endpoint: '$salonEndpoint/${salon.id}',
-            body: salon.toJson(),
+          .post(
+            endpoint: '$salonsEndpoint/$salonId',
+            queryParameters: <String, dynamic>{'_method': 'PUT'},
+            body: FormData.fromMap(<String, dynamic>{
+              if (phoneNumber != null) 'phone': phoneNumber,
+              if (password != null) 'password': password,
+              if (name != null) 'name': name,
+
+              // Salon location parameters
+              if (placeGeometry != null)
+                'location':
+                    '${placeGeometry.latitude},${placeGeometry.longitude},${placeGeometry.geohash},${placeGeometry.countryCode},${placeGeometry.cityCode},${placeGeometry.addressAr}',
+
+              // Files
+              if (salonLogo != null) 'image': salonLogo,
+
+              if (commercialRegister != null)
+                'commercial_register': commercialRegister,
+            }),
           )
           .then(
-            (Response<Map<String, dynamic>> value) =>
-                value.data ?? <String, dynamic>{},
+            (Response<dynamic> value) => value.data ?? <String, dynamic>{},
           );
 
       if (response['data'] != null) {
-        return const Right<ApiException, void>(null);
+        return Right<ApiException, Salon>(Salon.fromResponse(response));
       } else {
-        return Left<ApiException, void>(
+        return Left<ApiException, Salon>(
           UnknownException(
             message: response['message'],
-            url: '$salonEndpoint/${salon.id}',
+            url: '$salonsEndpoint/$salonId',
           ),
         );
       }
     } on ApiException catch (error) {
-      return Left<ApiException, void>(error);
+      return Left<ApiException, Salon>(error);
     } catch (error) {
-      return Left<ApiException, void>(
+      return Left<ApiException, Salon>(
         UnknownException(
           message: error.toString(),
-          url: '$salonEndpoint/${salon.id}',
+          url: '$salonsEndpoint/$salonId',
         ),
       );
     }
@@ -129,11 +205,10 @@ class SalonRepository extends AbstractRepository {
     try {
       final Map<String, dynamic> response = await apiBaseHelper
           .get(
-            '$salonEndpoint/phone_number/$phoneNumber',
+            endpoint: '$salonsEndpoint/phone_number/$phoneNumber',
           )
           .then(
-            (Response<Map<String, dynamic>> value) =>
-                value.data ?? <String, dynamic>{},
+            (Response<dynamic> value) => value.data ?? <String, dynamic>{},
           );
 
       if (response['data'] != null) {
@@ -142,7 +217,7 @@ class SalonRepository extends AbstractRepository {
         return Left<ApiException, int>(
           UnknownException(
             message: response['message'],
-            url: '$salonEndpoint/phone_number/$phoneNumber',
+            url: '$salonsEndpoint/phone_number/$phoneNumber',
           ),
         );
       }
@@ -152,7 +227,7 @@ class SalonRepository extends AbstractRepository {
       return Left<ApiException, int>(
         UnknownException(
           message: error.toString(),
-          url: '$salonEndpoint/phone_number/$phoneNumber',
+          url: '$salonsEndpoint/phone_number/$phoneNumber',
         ),
       );
     }
@@ -163,11 +238,10 @@ class SalonRepository extends AbstractRepository {
     try {
       final Map<String, dynamic> response = await apiBaseHelper
           .get(
-            Endpoints.stageSettings,
+            endpoint: Endpoints.stageSettings,
           )
           .then(
-            (Response<Map<String, dynamic>> value) =>
-                value.data ?? <String, dynamic>{},
+            (Response<dynamic> value) => value.data ?? <String, dynamic>{},
           );
 
       if (response['data'] != null) {
@@ -200,7 +274,7 @@ class SalonRepository extends AbstractRepository {
   ) async {
     try {
       await apiBaseHelper.put(
-        endpoint: '$salonEndpoint/$salonId',
+        endpoint: '$salonsEndpoint/$salonId',
         body: <String, dynamic>{
           'is_available': isAvailable,
         },
@@ -212,7 +286,167 @@ class SalonRepository extends AbstractRepository {
       return Left<ApiException, void>(
         UnknownException(
           message: error.toString(),
-          url: '$salonEndpoint/$salonId',
+          url: '$salonsEndpoint/$salonId',
+        ),
+      );
+    }
+  }
+
+  /// Update opening hours.
+  /// - [weekDays] is the list of [WeekDay] to be updated.
+  ///
+  Future<Either<ApiException, void>> updateOpeningHours(
+    List<WeekDay> weekDays,
+  ) async {
+    try {
+      await apiBaseHelper.post(
+        endpoint: Endpoints.workingHours,
+        body: jsonEncode(<String, Map<String, dynamic>>{
+          'opening_days': <String, bool>{
+            for (final WeekDay day in weekDays) day.name: day.isOpen,
+          },
+          'opening_hours': <String, List<String>>{
+            for (final WeekDay day in weekDays)
+              day.name: <String>[
+                for (final Period period in day.periods)
+                  '${period.from.toHoursMinutes}-${period.to.toHoursMinutes}',
+              ],
+          },
+        }),
+      );
+      return const Right<ApiException, void>(null);
+    } on ApiException catch (error) {
+      return Left<ApiException, void>(error);
+    } catch (error) {
+      return Left<ApiException, void>(
+        UnknownException(
+          message: error.toString(),
+          url: Endpoints.workingHours,
+        ),
+      );
+    }
+  }
+
+  /// Get [SalonSettings] data.
+  Future<Either<ApiException, SalonSettings>> getSalonSettings() async {
+    try {
+      final Map<String, dynamic> response =
+          await apiBaseHelper.get(endpoint: Endpoints.settings).then(
+                (Response<dynamic> value) => value.data ?? <String, dynamic>{},
+              );
+
+      bool isAvailable = true;
+      bool enableBookWithoutService = false;
+      bool autoCheckTax = false;
+      ServicesOrderOption servicesOrderOption = ServicesOrderOption.mostSelling;
+      double tax = 0;
+
+      if (response['settings'] != null) {
+        for (final dynamic element in (response['settings'] as List<dynamic>)) {
+          final Map<String, dynamic> map = (element as Map<String, dynamic>);
+
+          switch (map['name']) {
+            case 'is_available':
+              isAvailable = map['val'] == 'true';
+              break;
+            case 'booking_way':
+              enableBookWithoutService = map['val'] == 'true';
+              break;
+            case 'check_auto_tax':
+              autoCheckTax = map['val'] == 'true';
+              break;
+            case 'sort':
+              servicesOrderOption = map['val'] == 'most_popular'
+                  ? ServicesOrderOption.mostSelling
+                  : ServicesOrderOption.custom;
+              break;
+            case 'tax':
+              tax = double.tryParse(map['val']) ?? 0.0;
+              break;
+          }
+        }
+        return Right<ApiException, SalonSettings>(
+          SalonSettings(
+            tax: tax,
+            autoCheckTax: autoCheckTax,
+            enableBookWithoutService: enableBookWithoutService,
+            isAvailable: isAvailable,
+            servicesOrderOption: servicesOrderOption,
+          ),
+        );
+      } else {
+        return Left<ApiException, SalonSettings>(
+          UnknownException(
+            message: response['message'],
+            url: Endpoints.settings,
+          ),
+        );
+      }
+    } on ApiException catch (error) {
+      logger.e('ApiException: $error');
+      return Left<ApiException, SalonSettings>(error);
+    } catch (error) {
+      logger.e('UnknownException: $error');
+      return Left<ApiException, SalonSettings>(
+        UnknownException(
+          message: error.toString(),
+          url: Endpoints.settings,
+        ),
+      );
+    }
+  }
+
+  /// Update [SalonSettings] data.
+  ///
+  Future<Either<ApiException, void>> updateSalonSettings(
+    SalonSettings salonSettings,
+  ) async {
+    try {
+      await apiBaseHelper.post(
+        endpoint: Endpoints.settings,
+        queryParameters: <String, dynamic>{
+          '_method': 'PATCH',
+        },
+        body: FormData.fromMap(<String, dynamic>{
+          'is_available': salonSettings.isAvailable,
+          'booking_way': salonSettings.enableBookWithoutService,
+          'check_auto_tax': salonSettings.autoCheckTax,
+          'sort': salonSettings.servicesOrderOption.isMostSelling
+              ? 'most_popular'
+              : 'custom',
+          'tax': salonSettings.tax.toString(),
+        }),
+      );
+      return const Right<ApiException, void>(null);
+    } on ApiException catch (error) {
+      logger.e('ApiException: $error');
+      return Left<ApiException, void>(error);
+    } catch (error) {
+      logger.e('UnknownException: $error');
+      return Left<ApiException, void>(
+        UnknownException(
+          message: error.toString(),
+          url: Endpoints.settings,
+        ),
+      );
+    }
+  }
+
+  /// Delete salon.
+  ///
+  Future<Either<ApiException, void>> deleteSalon() async {
+    try {
+      await apiBaseHelper.delete(
+        endpoint: '$salonsEndpoint/$salonId',
+      );
+      return const Right<ApiException, void>(null);
+    } on ApiException catch (error) {
+      return Left<ApiException, void>(error);
+    } catch (error) {
+      return Left<ApiException, void>(
+        UnknownException(
+          message: error.toString(),
+          url: '$salonsEndpoint/$salonId',
         ),
       );
     }

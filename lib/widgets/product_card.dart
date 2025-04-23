@@ -2,46 +2,70 @@ import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:flutter/material.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
-import 'package:salon_template/data/models/product.dart';
+import 'package:sharik_app_core/data/models/product.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/widgets/CustomListTile.dart';
+import 'package:three_poles_core_app/data/extensions/num_x.dart';
 
 /// The [ProductCard] widget represents a product card of purchased products.
 class ProductCard extends StatelessWidget {
   final Product product;
+  final String currency;
   final Function()? onPress;
+  final Function()? onRemove;
+  final EdgeInsetsGeometry margin;
 
-  const ProductCard({required this.product, super.key, this.onPress});
+  const ProductCard({
+    required this.product,
+    required this.currency,
+    super.key,
+    this.onPress,
+    this.onRemove,
+    this.margin = const EdgeInsets.symmetric(vertical: 8),
+  });
 
   @override
   Widget build(BuildContext context) {
-    final String languagesCode = context.languageCode;
-
-    final TextTheme appTextTheme = Theme.of(context).textTheme;
+    final TextTheme appTextTheme = context.textTheme;
 
     return CustomListTile(
       selectable: false,
-      leadingHeight: 70,
+      leadingHeight: 100,
       onPress: onPress,
-      padding: const EdgeInsets.symmetric(vertical: 8),
+      padding: margin,
       title: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisAlignment: MainAxisAlignment.center,
         children: <Widget>[
           Text(
-            product.name(languagesCode),
+            product.name,
             style: appTextTheme.titleMedium,
           ),
           Text(
-            '${product.quantity} x ${product.cost}',
-            textDirection: TextDirection.ltr,
+            '${LocaleKeys.price.tr()}: ${product.cost.toCurrency} $currency - ${LocaleKeys.quantity.tr()}: ${product.quantity}',
             style: appTextTheme.titleSmall?.copyWith(color: kGrayColor),
           ),
         ],
       ),
-      trailing: Text(
-        '${product.totalCost} ${LocaleKeys.sar.tr()}',
-        style: appTextTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
+      trailing: Column(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        crossAxisAlignment: CrossAxisAlignment.end,
+        children: <Widget>[
+          GestureDetector(
+            onTap: onRemove,
+            child: onRemove == null
+                ? kEmptyIcon
+                : const Icon(
+                    Icons.delete_outline,
+                    color: kDarkWhiteColor400,
+                  ),
+          ),
+          Text(
+            '${product.totalCost.toCurrency} $currency',
+            style:
+                appTextTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
+          ),
+        ],
       ),
     );
   }

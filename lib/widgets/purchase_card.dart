@@ -1,158 +1,262 @@
-import 'package:easy_localization/easy_localization.dart';
+import 'package:cached_network_image/cached_network_image.dart';
+import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:flutter/material.dart';
+import 'package:overflow_view/overflow_view.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
+import 'package:salon_template/data/extensions/date_time_x.dart';
+import 'package:salon_template/data/extensions/num_x.dart';
 import 'package:salon_template/data/extensions/string_extension.dart';
-import 'package:salon_template/data/models/purchase.dart';
+import 'package:sharik_app_core/data/models/product.dart';
+import 'package:sharik_app_core/data/models/purchase.dart';
+import 'package:sharik_app_core/data/models/user.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
-import 'package:salon_template/widgets/CustomListTile.dart';
 
 /// The [PurchaseCard] widget represents a purchase card of a purchased invoice.
 class PurchaseCard extends StatelessWidget {
   final Purchase purchase;
-  final Function()? onPress;
+  final User user;
+  final String currency;
+  final String timeFormat;
+  final Function()? onTap;
 
-  const PurchaseCard({required this.purchase, super.key, this.onPress});
+  const PurchaseCard({
+    required this.purchase,
+    required this.user,
+    required this.currency,
+    required this.timeFormat,
+    super.key,
+    this.onTap,
+  });
+
+  final EdgeInsets horizontalPadding =
+      const EdgeInsets.symmetric(horizontal: 8.0);
+  final EdgeInsets defaultPadding = const EdgeInsets.all(8.0);
 
   @override
   Widget build(BuildContext context) {
-    final TextTheme appTextTheme = Theme.of(context).textTheme;
+    final TextTheme textTheme = context.textTheme;
+    final Size size = context.mediaQuery.size;
+    const BorderRadius radius = BorderRadius.all(Radius.circular(kRadius));
 
-    final String languageCode = context.languageCode;
+    // badge variables
+    Color badgeColor = kLightGreenColor;
+    String badgeString = LocaleKeys.confirmed.tr();
 
-    /*
-    * Build card title
-    * */
-    String result = '';
-    int servicesCounter = 0;
-
-    if (purchase.products.isNotEmpty) {
-      for (int index = 0; index < purchase.products.length; index++) {
-        index == 0
-            ? result = purchase.products[index]?.name(languageCode) ?? ''
-            : servicesCounter++;
-      }
-    } else {
-      result = LocaleKeys.invoice.tr();
+    // Check the purchase status
+    if (purchase.status.isCanceled) {
+      badgeColor = kRed300;
+      badgeString = LocaleKeys.cancelled.tr();
     }
 
-    return Stack(
-      alignment: AlignmentDirectional.topStart,
-      children: <Widget>[
-        CustomListTile(
-          selectable: false,
-          leadingHeight: 85,
-          onPress: onPress,
-          padding: const EdgeInsets.symmetric(vertical: 6),
-          titlePadding: const EdgeInsets.only(left: 14, top: 30, right: 14),
-          title: Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: <Widget>[
-                const Spacer(
-                  flex: 1,
-                ),
-                Expanded(
-                  flex: 5,
+    return GestureDetector(
+      onTap: onTap ?? () {},
+      child: Material(
+        // color: kItemBackgroundColor,
+        elevation: 0,
+        shape: const RoundedRectangleBorder(
+          borderRadius: radius,
+          side: BorderSide(color: kCardBorderColor, width: 1),
+        ),
+        child: Container(
+          constraints: BoxConstraints(
+            minHeight: kMinCardHeight,
+            maxHeight: kMinCardHeight,
+            maxWidth: size.width - 16,
+          ),
+          child: Column(
+            children: <Widget>[
+              // Header
+              Expanded(
+                flex: 2,
+                child: Container(
+                  color: kWhiteColor100,
+                  padding: const EdgeInsets.all(12),
                   child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisAlignment: MainAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: <Widget>[
-                      Flexible(
-                        child: Text(
-                          result,
-                          overflow: TextOverflow.ellipsis,
-                          softWrap: false,
-                          style: appTextTheme.bodyMedium
-                              ?.copyWith(fontWeight: FontWeight.bold),
-                        ),
-                      ),
-                      if (servicesCounter != 0)
-                        Flexible(
-                          child: FittedBox(
-                            fit: BoxFit.scaleDown,
-                            child: Text(
-                              ' (+$servicesCounter ${LocaleKeys.products.tr()})',
-                              overflow: TextOverflow.ellipsis,
-                              softWrap: false,
-                              style: appTextTheme.bodyMedium?.copyWith(
-                                color: kBlackColor.withOpacity(0.6),
-                              ),
+                      // Purchase number and time
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: <Widget>[
+                          // Purchase number
+
+                          RichText(
+                            text: TextSpan(
+                              style: textTheme.titleLarge!,
+                              children: <InlineSpan>[
+                                TextSpan(
+                                  text: purchase.id,
+                                ),
+                                const TextSpan(text: '#'),
+                                const TextSpan(text: '  -  '),
+                                TextSpan(
+                                  text: purchase.boughtAt.formatDateToTime(timeFormat: timeFormat),
+                                ),
+                              ],
                             ),
                           ),
-                        ),
+                        ],
+                      ),
+
+                      // Purchase status
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: <Widget>[
+                          // Status badge
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8.0,
+                              vertical: 4.0,
+                            ),
+                            width: 12,
+                            decoration: BoxDecoration(
+                              color: badgeColor,
+                              shape: BoxShape.circle,
+                            ),
+                          ),
+
+                          // Status text
+                          Padding(
+                            padding: const EdgeInsetsDirectional.only(start: 6),
+                            child: Text(
+                              badgeString,
+                              style: textTheme.titleSmall!,
+                            ),
+                          ),
+                        ],
+                      ),
                     ],
                   ),
                 ),
-                const Spacer(
-                  flex: 1,
-                ),
-                if (purchase.supplier != null) ...<Widget>[
-                  Expanded(
-                    flex: 8,
-                    child: Text(
-                      '${purchase.supplier!.name}${purchase.supplier!.phoneNumber.isNotEmpty && purchase.supplier!.name.isNotEmpty ? ' | ' : ''}${purchase.supplier!.phoneNumber.isNotEmpty ? purchase.supplier!.phoneNumber.formatPhoneNumber : ''}',
-                      style:
-                          appTextTheme.titleSmall?.copyWith(color: kGrayColor),
-                    ),
+              ),
+
+              // Body
+              Expanded(
+                flex: 4,
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(12.0, 0, 12.0, 8.0),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisAlignment: MainAxisAlignment.end,
+                    children: <Widget>[
+                      // Services title
+                      SizedBox(
+                        width: size.width * 0.7,
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.start,
+                          children: <Widget>[
+                            Flexible(
+                              child: OverflowView.flexible(
+                                spacing: 6,
+                                direction: Axis.horizontal,
+                                children: <Widget>[
+                                  for (Product product in purchase.products)
+                                    Container(
+                                      padding: const EdgeInsets.all(4),
+                                      decoration: BoxDecoration(
+                                        color: kWhiteColor50,
+                                        borderRadius: BorderRadius.circular(50),
+                                      ),
+                                      child: Text(
+                                        product.name,
+                                        style: textTheme.labelLarge!
+                                            .copyWith(color: kGrayColor500),
+                                      ),
+                                    ),
+                                ],
+                                builder: (
+                                  BuildContext context,
+                                  int remainingItemCount,
+                                ) =>
+                                    Container(
+                                  padding: const EdgeInsets.all(4),
+                                  decoration: BoxDecoration(
+                                    color: kWhiteColor,
+                                    shape: BoxShape.circle,
+                                    border: Border.all(
+                                      color: kCardBorderColor,
+                                      width: 1,
+                                    ),
+                                  ),
+                                  child: Text(
+                                    '+$remainingItemCount',
+                                    style: textTheme.labelLarge!
+                                        .copyWith(color: kGrayColor500),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+
+                      // Specialist name
+                      Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 4.0),
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.end,
+                          mainAxisAlignment: MainAxisAlignment.end,
+                          children: <Widget>[
+                            // Specialist image
+                            Padding(
+                              padding: horizontalPadding,
+                              child: CircleAvatar(
+                                radius: 20,
+                                backgroundColor: kWhiteColor100,
+                                backgroundImage: user.imgUrl.isBlank
+                                    ? kPersonPlaceholder.image
+                                    : CachedNetworkImageProvider(
+                                        user.imgUrl!,
+                                      ),
+                              ),
+                            ),
+
+                            // Specialist data
+                            Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: <Widget>[
+                                Text(
+                                  user.name,
+                                  style: textTheme.bodyLarge,
+                                ),
+
+                                // Specialist position
+                                Text(
+                                  (user.phoneNumber ?? '966000000000')
+                                      .formatPhoneNumber,
+                                  textDirection: TextDirection.ltr,
+                                  style: textTheme.bodyLarge?.copyWith(
+                                    color: kGrayColor500,
+                                    fontWeight: FontWeight.w300,
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const Spacer(),
+
+                            // Total price
+                            Padding(
+                              padding: const EdgeInsets.all(8.0),
+                              child: Text(
+                                '${purchase.totalPrice.toCurrency} $currency',
+                                style: textTheme.titleMedium
+                                    ?.copyWith(fontWeight: FontWeight.bold),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
                   ),
-                ],
-              ],
-            ),
-          ),
-          trailing: Text(
-            '${purchase.totalPrice} ${LocaleKeys.sar.tr()}',
-            style:
-                appTextTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
-          ),
-        ),
-
-        // Purchase local id
-        Container(
-          decoration: const BoxDecoration(
-            color: kPrimaryColor,
-            borderRadius: BorderRadius.all(Radius.circular(50)),
-          ),
-          margin: const EdgeInsets.symmetric(vertical: 9, horizontal: 4),
-          width: 30,
-          height: 30,
-          padding: const EdgeInsets.all(6),
-          child: FittedBox(
-            fit: BoxFit.scaleDown,
-            child: Text(
-              purchase.localInvoiceId.toString(),
-              textAlign: TextAlign.center,
-              style: appTextTheme.bodySmall?.copyWith(color: Colors.white),
-            ),
-          ),
-        ),
-
-        // Purchases status
-        Align(
-          alignment: AlignmentDirectional.topEnd,
-          child: Container(
-            padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 13),
-            margin: const EdgeInsets.symmetric(vertical: 13, horizontal: 6),
-            decoration: BoxDecoration(
-              color: purchase.isCanceled ? kRedBrighter : kPrimaryColorBrighter,
-              borderRadius: const BorderRadius.all(Radius.circular(40)),
-            ),
-            child: FittedBox(
-              fit: BoxFit.scaleDown,
-              child: Text(
-                purchase.isCanceled
-                    ? LocaleKeys.cancelled.tr()
-                    : LocaleKeys.confirmed.tr(),
-                style: kTagTextStyle.copyWith(
-                  color: purchase.isCanceled ? kRedColor : kPrimaryColor,
                 ),
               ),
-            ),
+            ],
           ),
         ),
-      ],
+      ),
     );
   }
 }

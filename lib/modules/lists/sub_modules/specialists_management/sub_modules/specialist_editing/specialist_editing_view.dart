@@ -1,0 +1,966 @@
+import 'dart:io';
+
+import 'package:auto_route/auto_route.dart';
+import 'package:cached_network_image/cached_network_image.dart';
+import 'package:country_picker/country_picker.dart';
+import 'package:dartz/dartz.dart' hide State;
+import 'package:easy_localization/easy_localization.dart' hide TextDirection;
+import 'package:file_picker/file_picker.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:get_it/get_it.dart';
+import 'package:intl_phone_field/countries.dart' as intl_countries;
+import 'package:salon_template/constants/app_constants.dart';
+import 'package:salon_template/constants/app_strings.dart';
+import 'package:salon_template/data/extensions/build_context_x.dart';
+import 'package:salon_template/data/extensions/string_extension.dart';
+import 'package:salon_template/data/models/app_services.dart';
+import 'package:salon_template/data/repositories/user_repository.dart';
+import 'package:salon_template/data/translations/locale_keys.g.dart';
+import 'package:salon_template/helper/custom_bottom_sheet.dart';
+import 'package:salon_template/modules/lists/sub_modules/specialists_management/sub_modules/specialist_editing/cubit/specialist_editing_cubit.dart';
+import 'package:salon_template/routes/app_router.dart';
+import 'package:salon_template/widgets/borderless_test_field/borderless_text_field.dart';
+import 'package:salon_template/widgets/clear_widget.dart';
+import 'package:salon_template/widgets/indicator_button.dart';
+import 'package:sharik_app_core/data/models/user.dart';
+import 'package:sharik_app_core/helper/custom_snack_bar.dart';
+import 'package:three_poles_core_app/data/base/api_base.dart';
+import 'package:three_poles_core_app/data/extensions/country_picker_x.dart';
+import 'package:three_poles_core_app/helper/device_helper.dart';
+import 'package:three_poles_core_app/helper/form_validator.dart';
+import 'package:three_poles_core_app/widgets/dial_picker.dart';
+
+@RoutePage()
+class SpecialistEditingView extends StatefulWidget {
+  final User? specialist;
+  final bool isEditing;
+
+  final void Function(User)? onSpecialistAdded;
+  final void Function(User)? onSpecialistUpdated;
+
+  const SpecialistEditingView({
+    this.specialist,
+    super.key,
+    this.onSpecialistAdded,
+    this.onSpecialistUpdated,
+  }) : isEditing = specialist != null;
+
+  @override
+  State<SpecialistEditingView> createState() => _SpecialistEditingViewState();
+}
+
+class _SpecialistEditingViewState extends State<SpecialistEditingView> {
+  final AppServices appServices = GetIt.I.get<AppServices>();
+  final ApiBaseHelper apiHelper = GetIt.I.get<ApiBaseHelper>();
+  late TextEditingController nameController;
+  late TextEditingController phoneController;
+  late TextEditingController nationalityController;
+  late TextEditingController serviceTimeController;
+  late TextEditingController emailController;
+
+  final FocusNode nameFocusNode = FocusNode();
+  final FocusNode phoneFocusNode = FocusNode();
+  final FocusNode serviceTimeFocusNode = FocusNode();
+  final FocusNode emailFocusNode = FocusNode();
+  PlatformFile? pickedImage;
+  final EdgeInsets itemPadding = const EdgeInsets.symmetric(vertical: 8);
+  final GlobalKey<FormState> formKey = GlobalKey<FormState>();
+
+  @override
+  void initState() {
+    super.initState();
+    nameController = TextEditingController(
+      text: widget.specialist?.name,
+    );
+    phoneController = TextEditingController(
+      text: widget.specialist?.phoneNumber,
+    );
+    nationalityController = TextEditingController();
+    serviceTimeController = TextEditingController(
+      text: widget.specialist?.aveTime,
+    );
+    emailController = TextEditingController(text: widget.specialist?.email);
+
+    WidgetsBinding.instance.addPostFrameCallback(
+      (_) => nationalityController.text =
+          widget.specialist?.getNationality(context) ?? '',
+    );
+  }
+
+  @override
+  void dispose() {
+    nameController.dispose();
+    phoneController.dispose();
+    nationalityController.dispose();
+    serviceTimeController.dispose();
+    emailController.dispose();
+    nameFocusNode.dispose();
+    phoneFocusNode.dispose();
+    serviceTimeFocusNode.dispose();
+    emailFocusNode.dispose();
+    super.dispose();
+  }
+
+  void openCountryPicker(BuildContext context) {
+    showCountryPicker(
+      context: context,
+      countryListTheme: CountryListThemeData(
+        flagSize: 25,
+        backgroundColor: Colors.white,
+        bottomSheetHeight: 500,
+        // Optional. Country list modal height
+        //Optional. Sets the border radius for the bottomsheet.
+        borderRadius: const BorderRadius.only(
+          topLeft: Radius.circular(kRadius),
+          topRight: Radius.circular(kRadius),
+        ),
+        //Optional. Styles the search field.
+        inputDecoration: InputDecoration(
+          labelText: LocaleKeys.search.tr(),
+          prefixIcon: const Icon(Icons.search),
+          border: const OutlineInputBorder(
+            borderSide: BorderSide(
+              color: kWhiteColor300,
+            ),
+          ),
+        ),
+      ),
+      onSelect: (Country value) async {
+        nationalityController.text =
+            value.getTranslatedName(context) ?? value.name;
+        context
+            .read<SpecialistEditingCubit>()
+            .onChangeNationality(value.countryCode);
+        serviceTimeFocusNode.requestFocus();
+      },
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final ThemeData appTheme = context.appTheme;
+    final TextTheme textTheme = appTheme.textTheme;
+    final StackRouter appRouter = context.appRouter;
+    final ButtonStyle? elevatedButtonStyle =
+        context.appTheme.elevatedButtonTheme.style;
+    final bool isRtl = context.isRtl;
+
+    return Container(
+      decoration: kLinearGradientDecoration,
+      child: Scaffold(
+        appBar: AppBar(
+          title: Text(
+            widget.isEditing
+                ? LocaleKeys.edit_specialist_info.tr()
+                : LocaleKeys.adding_new_specialist.tr(),
+          ),
+        ),
+        body: BlocProvider<SpecialistEditingCubit>(
+          create: (BuildContext context) => SpecialistEditingCubit(
+            UserRepository(
+              userId: appServices.user?.id ?? '',
+              salonId: appServices.salon?.id ?? '',
+              apiBaseHelper: apiHelper,
+            ),
+            isSupervisor: widget.specialist?.role.isSupervisor ?? false,
+            national: widget.specialist?.nationality,
+            specialist: widget.specialist,
+          ),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: 16,
+              vertical: 20,
+            ),
+            child: Column(
+              children: <Widget>[
+                Expanded(
+                  child: Form(
+                    key: formKey,
+                    child: ListView(
+                      physics: const BouncingScrollPhysics(),
+                      padding: const EdgeInsets.only(bottom: 100),
+                      children: <Widget>[
+                        // 1- Image
+                        Center(
+                          child: BlocBuilder<SpecialistEditingCubit,
+                              SpecialistEditingState>(
+                            buildWhen: (
+                              SpecialistEditingState previous,
+                              SpecialistEditingState current,
+                            ) =>
+                                previous.requestStatus !=
+                                    current.requestStatus ||
+                                previous.image != current.image,
+                            builder: (
+                              BuildContext context,
+                              SpecialistEditingState state,
+                            ) =>
+                                GestureDetector(
+                              onTap: () async => state.requestStatus.isLoading
+                                  ? null
+                                  : DeviceHelper.pickImage().then(
+                                      (
+                                        Either<String, FilePickerResult?> value,
+                                      ) =>
+                                          value.fold(
+                                        (String l) => CustomSnackBar.error(
+                                          context,
+                                          message: l,
+                                        ),
+                                        (FilePickerResult? result) {
+                                          final PlatformFile? pickedFile =
+                                              result?.files.first;
+
+                                          if (pickedFile != null) {
+                                            pickedImage = pickedFile;
+                                            context
+                                                .read<SpecialistEditingCubit>()
+                                                .imageChanged(pickedFile);
+                                          }
+                                        },
+                                      ),
+                                    ),
+                              child: Stack(
+                                children: <Widget>[
+                                  // 1.1- Image
+                                  CircleAvatar(
+                                    radius: 36,
+                                    backgroundColor: kWhiteColor200,
+                                    backgroundImage: state.image == null
+                                        ? widget.specialist?.imgUrl == null
+                                            ? kPersonPlaceholder.image
+                                            : CachedNetworkImageProvider(
+                                                widget.specialist?.imgUrl ?? '',
+                                              )
+                                        : kIsWeb
+                                            ? MemoryImage(pickedImage!.bytes!)
+                                            : Image.file(
+                                                File(pickedImage!.path!),
+                                              ).image,
+                                  ),
+
+                                  // 1.2- Edit button
+                                  Positioned(
+                                    bottom: 0,
+                                    right: 0,
+                                    child: Container(
+                                      padding: const EdgeInsets.all(4),
+                                      decoration: const BoxDecoration(
+                                        color: kPrimaryColor,
+                                        shape: BoxShape.circle,
+                                      ),
+                                      child: const Icon(
+                                        Icons.edit_outlined,
+                                        color: kBlackColor,
+                                        size: 18,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+
+                        // 3- Name field
+                        Padding(
+                          padding: itemPadding.copyWith(top: 20),
+                          child: BlocBuilder<SpecialistEditingCubit,
+                              SpecialistEditingState>(
+                            buildWhen: (
+                              SpecialistEditingState previous,
+                              SpecialistEditingState current,
+                            ) =>
+                                previous.requestStatus !=
+                                    current.requestStatus ||
+                                previous.currentFocusNode !=
+                                    current.currentFocusNode,
+                            builder: (
+                              BuildContext context,
+                              SpecialistEditingState state,
+                            ) =>
+                                BorderlessTextField(
+                              controller: nameController,
+                              textInputAction: TextInputAction.next,
+                              enabled: !state.requestStatus.isLoading,
+                              focusNode: nameFocusNode,
+                              autoHideSuffix: true,
+                              isFocused: state.currentFocusNode == 'name',
+                              onEditingComplete: () {
+                                nameFocusNode.unfocus();
+                                openCountryPicker(context);
+                              },
+                              labelWidget: RichText(
+                                text: TextSpan(
+                                  text: LocaleKeys.name.tr(),
+                                  style: textTheme.bodyMedium?.copyWith(
+                                    color: kDarkWhiteColor400,
+                                  ),
+                                  children: <TextSpan>[
+                                    TextSpan(
+                                      text: ' *',
+                                      style: textTheme.bodyMedium?.copyWith(
+                                        color: kRedColor,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              suffixWidget: Center(
+                                child: nameController.text.isNotEmpty
+                                    ? GestureDetector(
+                                        onTap: () {
+                                          if (state.requestStatus.isLoading) {
+                                            return;
+                                          }
+                                          nameController.clear();
+                                          context
+                                              .read<SpecialistEditingCubit>()
+                                              .setName('');
+                                        },
+                                        child: const ClearWidget(),
+                                      )
+                                    : kEmptyIcon,
+                              ),
+                              onChanged: (String value) => context
+                                  .read<SpecialistEditingCubit>()
+                                  .setName(value),
+                              onFocus: () {
+                                if (nameFocusNode.hasPrimaryFocus) {
+                                  context
+                                      .read<SpecialistEditingCubit>()
+                                      .updateCurrentFocusNode('name');
+                                }
+                              },
+                              validator: (String? value) =>
+                                  FormValidator.required(
+                                value,
+                                LocaleKeys.enter_specialist_name.tr(),
+                              ),
+                            ),
+                          ),
+                        ),
+
+                        // 4- Nationality field
+                        Padding(
+                          padding: itemPadding,
+                          child: BlocBuilder<SpecialistEditingCubit,
+                              SpecialistEditingState>(
+                            buildWhen: (
+                              SpecialistEditingState previous,
+                              SpecialistEditingState current,
+                            ) =>
+                                previous.requestStatus !=
+                                    current.requestStatus ||
+                                previous.national != current.national,
+                            builder: (
+                              BuildContext context,
+                              SpecialistEditingState state,
+                            ) =>
+                                BorderlessTextField(
+                              readOnly: true,
+                              controller: nationalityController,
+                              textInputAction: TextInputAction.next,
+                              enabled: !state.requestStatus.isLoading,
+                              onEditingComplete: () =>
+                                  serviceTimeFocusNode.requestFocus(),
+                              onTap: () => state.requestStatus.isLoading
+                                  ? null
+                                  : openCountryPicker(context),
+                              suffixWidget: const Icon(
+                                Icons.keyboard_arrow_down,
+                                color: kBlackColor,
+                              ),
+                              labelWidget: RichText(
+                                text: TextSpan(
+                                  text: LocaleKeys.nationality.tr(),
+                                  style: textTheme.bodyMedium?.copyWith(
+                                    color: kDarkWhiteColor400,
+                                  ),
+                                  children: <TextSpan>[
+                                    TextSpan(
+                                      text: ' *',
+                                      style: textTheme.bodyMedium?.copyWith(
+                                        color: kRedColor,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              validator: (String? value) =>
+                                  FormValidator.required(
+                                value,
+                                LocaleKeys.select_specialist_nationality.tr(),
+                              ),
+                            ),
+                          ),
+                        ),
+
+                        // 5- Service time field
+                        Padding(
+                          padding: itemPadding,
+                          child: BlocBuilder<SpecialistEditingCubit,
+                              SpecialistEditingState>(
+                            buildWhen: (
+                              SpecialistEditingState previous,
+                              SpecialistEditingState current,
+                            ) =>
+                                previous.requestStatus !=
+                                    current.requestStatus ||
+                                previous.currentFocusNode !=
+                                    current.currentFocusNode,
+                            builder: (
+                              BuildContext context,
+                              SpecialistEditingState state,
+                            ) =>
+                                BorderlessTextField(
+                              controller: serviceTimeController,
+                              focusNode: serviceTimeFocusNode,
+                              textInputAction: TextInputAction.next,
+                              enabled: !state.requestStatus.isLoading,
+                              keyboardType: TextInputType.number,
+                              inputFormatters: <TextInputFormatter>[
+                                FilteringTextInputFormatter.digitsOnly,
+                              ],
+                              autoHideSuffix: true,
+                              isFocused:
+                                  state.currentFocusNode == 'serviceTime',
+                              onEditingComplete: () =>
+                                  phoneFocusNode.requestFocus(),
+                              labelWidget: RichText(
+                                text: TextSpan(
+                                  text: LocaleKeys.ave_service_time.tr(),
+                                  style: textTheme.bodyMedium?.copyWith(
+                                    color: kDarkWhiteColor400,
+                                  ),
+                                  children: <TextSpan>[
+                                    TextSpan(
+                                      text: ' *',
+                                      style: textTheme.bodyMedium?.copyWith(
+                                        color: kRedColor,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              suffixWidget: Center(
+                                child: serviceTimeController.text.isNotEmpty
+                                    ? GestureDetector(
+                                        onTap: () {
+                                          if (state.requestStatus.isLoading) {
+                                            return;
+                                          }
+                                          serviceTimeController.clear();
+                                          context
+                                              .read<SpecialistEditingCubit>()
+                                              .setPhoneNumber(null);
+                                        },
+                                        child: const ClearWidget(),
+                                      )
+                                    : kEmptyIcon,
+                              ),
+                              onChanged: (String value) => context
+                                  .read<SpecialistEditingCubit>()
+                                  .setAverageServiceTime(value),
+                              onFocus: () {
+                                if (serviceTimeFocusNode.hasPrimaryFocus) {
+                                  context
+                                      .read<SpecialistEditingCubit>()
+                                      .updateCurrentFocusNode('serviceTime');
+                                }
+                              },
+                              validator: (String? value) =>
+                                  FormValidator.required(
+                                value,
+                                LocaleKeys.enter_service_average_time.tr(),
+                              ),
+                            ),
+                          ),
+                        ),
+
+                        // 6- Phone number
+                        Padding(
+                          padding: itemPadding,
+                          child: BlocBuilder<SpecialistEditingCubit,
+                              SpecialistEditingState>(
+                            buildWhen: (
+                              SpecialistEditingState previous,
+                              SpecialistEditingState current,
+                            ) =>
+                                previous.requestStatus !=
+                                    current.requestStatus ||
+                                previous.selectedCountry !=
+                                    current.selectedCountry ||
+                                previous.currentFocusNode !=
+                                    current.currentFocusNode,
+                            builder: (
+                              BuildContext context,
+                              SpecialistEditingState state,
+                            ) {
+                              final intl_countries.Country?
+                                  selectedCountrySettings =
+                                  state.selectedCountry.intlCountry;
+                              return Directionality(
+                                textDirection: TextDirection.ltr,
+                                child: BorderlessTextField(
+                                  focusNode: phoneFocusNode,
+                                  controller: phoneController,
+                                  textInputAction: TextInputAction.next,
+                                  keyboardType: TextInputType.phone,
+                                  maxLength:
+                                      selectedCountrySettings?.maxLength ?? 0,
+                                  autoHideSuffix: true,
+                                  inputFormatters: kPhoneNumberFormatter,
+                                  isFocused: state.currentFocusNode == 'phone',
+                                  errorText: LocaleKeys
+                                      .you_must_enter_the_phone_number_correctly
+                                      .tr(),
+                                  onFocus: () {
+                                    if (phoneFocusNode.hasPrimaryFocus) {
+                                      context
+                                          .read<SpecialistEditingCubit>()
+                                          .updateCurrentFocusNode('phone');
+                                    }
+                                  },
+                                  errorTextDirection:
+                                      isRtl ? TextDirection.rtl : null,
+                                  labelWidget: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: <Widget>[
+                                      // Red asterisk
+                                      const Text(
+                                        '* ',
+                                        style: TextStyle(
+                                          color: kRedColor,
+                                          fontSize: 16,
+                                        ),
+                                      ),
+                                      Text(
+                                        LocaleKeys.phone_number.tr(),
+                                        style: textTheme.bodyLarge?.copyWith(
+                                          color: kGrayColor,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                  prefixWidget: Padding(
+                                    padding:
+                                        const EdgeInsets.fromLTRB(0, 8, 8, 8),
+                                    child: IntrinsicHeight(
+                                      child: Row(
+                                        spacing: 6,
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.center,
+                                        children: <Widget>[
+                                          // Dial code
+                                          BlocBuilder<SpecialistEditingCubit,
+                                              SpecialistEditingState>(
+                                            buildWhen: (
+                                              SpecialistEditingState previous,
+                                              SpecialistEditingState current,
+                                            ) =>
+                                                previous.selectedCountry !=
+                                                current.selectedCountry,
+                                            builder: (
+                                              BuildContext context,
+                                              SpecialistEditingState state,
+                                            ) =>
+                                                DialPicker(
+                                              selectedCountry:
+                                                  state.selectedCountry,
+                                              onSelectCountry:
+                                                  (Country country) => context
+                                                      .read<
+                                                          SpecialistEditingCubit>()
+                                                      .setSelectedCountry(
+                                                        country,
+                                                      ),
+                                            ),
+                                          ),
+
+                                          // Divider
+                                          const VerticalDivider(
+                                            width: 3,
+                                            endIndent: 2,
+                                            indent: 2,
+                                            color: kBlackColor,
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ),
+                                  suffixWidget: Center(
+                                    child: phoneController.text.isNotEmpty
+                                        ? GestureDetector(
+                                            onTap: () {
+                                              phoneController.clear();
+                                              context
+                                                  .read<
+                                                      SpecialistEditingCubit>()
+                                                  .setPhoneNumber('');
+                                            },
+                                            child: const ClearWidget(),
+                                          )
+                                        : kEmptyIcon,
+                                  ),
+                                  onChanged: (String value) => context
+                                      .read<SpecialistEditingCubit>()
+                                      .setPhoneNumber(value),
+                                  validator: (String? value) =>
+                                      FormValidator.phoneNumber(
+                                    value: value,
+                                    length:
+                                        selectedCountrySettings?.maxLength ?? 0,
+                                    message: LocaleKeys
+                                        .you_must_enter_the_phone_number_correctly
+                                        .tr(),
+                                  ),
+                                ),
+                              );
+                            },
+                          ),
+                        ),
+
+                        // 7- Email
+                        Padding(
+                          padding: itemPadding,
+                          child: Directionality(
+                            textDirection: TextDirection.ltr,
+                            child: BlocBuilder<SpecialistEditingCubit,
+                                SpecialistEditingState>(
+                              buildWhen: (
+                                SpecialistEditingState previous,
+                                SpecialistEditingState current,
+                              ) =>
+                                  previous.requestStatus !=
+                                      current.requestStatus ||
+                                  previous.currentFocusNode !=
+                                      current.currentFocusNode,
+                              builder: (
+                                BuildContext context,
+                                SpecialistEditingState state,
+                              ) =>
+                                  BorderlessTextField(
+                                focusNode: emailFocusNode,
+                                controller: emailController,
+                                textInputAction: TextInputAction.done,
+                                enabled: !state.requestStatus.isLoading,
+                                keyboardType: TextInputType.emailAddress,
+                                isFocused: state.currentFocusNode == 'email',
+                                errorText: LocaleKeys
+                                    .you_must_enter_the_email_address_correctly
+                                    .tr(),
+                                errorTextDirection:
+                                    isRtl ? TextDirection.rtl : null,
+                                prefixWidget: const Padding(
+                                  padding:
+                                      EdgeInsetsDirectional.only(end: 12.0),
+                                  child: Icon(
+                                    Icons.email_outlined,
+                                    color: kBlackColor,
+                                  ),
+                                ),
+                                labelWidget: Text(
+                                  LocaleKeys.email.tr(),
+                                  style: textTheme.bodyMedium?.copyWith(
+                                    color: kDarkWhiteColor400,
+                                  ),
+                                ),
+                                onChanged: (String value) => context
+                                    .read<SpecialistEditingCubit>()
+                                    .setEmail(value),
+                                validator: (String? value) => value.isBlank
+                                    ? null
+                                    : FormValidator.email(
+                                        value,
+                                        LocaleKeys
+                                            .you_must_enter_the_email_address_correctly
+                                            .tr(),
+                                      ),
+                              ),
+                            ),
+                          ),
+                        ),
+
+                        // 8- Supervision status
+                        Padding(
+                          padding: itemPadding,
+                          child: BlocBuilder<SpecialistEditingCubit,
+                              SpecialistEditingState>(
+                            buildWhen: (
+                              SpecialistEditingState previous,
+                              SpecialistEditingState current,
+                            ) =>
+                                previous.requestStatus !=
+                                    current.requestStatus ||
+                                previous.isSupervisor != current.isSupervisor,
+                            builder: (
+                              BuildContext context,
+                              SpecialistEditingState state,
+                            ) =>
+                                ListTile(
+                              tileColor: kTransparent,
+                              shape: InputBorder.none,
+                              leading: Image.asset(
+                                AppStrings.crown,
+                              ),
+                              title: Text(
+                                LocaleKeys.supervisor.tr(),
+                                style: textTheme.titleMedium,
+                              ),
+                              subtitle: Text(
+                                LocaleKeys.what_is_supervision.tr(),
+                                style: textTheme.bodyLarge
+                                    ?.copyWith(color: kDarkWhiteColor500),
+                              ),
+                              trailing: Switch(
+                                value: state.isSupervisor,
+                                onChanged: (bool value) =>
+                                    state.requestStatus.isLoading
+                                        ? null
+                                        : context
+                                            .read<SpecialistEditingCubit>()
+                                            .changeSupervisorStatus(value),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+
+                // 9- Confirm button
+                Padding(
+                  padding: itemPadding,
+                  child: BlocBuilder<SpecialistEditingCubit,
+                      SpecialistEditingState>(
+                    builder:
+                        (BuildContext context, SpecialistEditingState state) =>
+                            IndicatorButton(
+                      text: widget.isEditing
+                          ? LocaleKeys.update.tr()
+                          : LocaleKeys.confirm_adding.tr(),
+                      isLoading: state.requestStatus.isLoading,
+                      onLoadingText: LocaleKeys.confirming.tr(),
+                      onPressed: () async {
+                        if (state.requestStatus.isLoading) {
+                          return;
+                        }
+
+                        if (!state.isThereAnyChanges) {
+                          context.showErrorSnackBar(
+                            message:
+                                LocaleKeys.there_are_no_changes_to_save.tr(),
+                          );
+                          return;
+                        }
+
+                        if (formKey.currentState!.validate()) {
+                          if (widget.isEditing) {
+                            await context
+                                .read<SpecialistEditingCubit>()
+                                .updateSpecialist(
+                                  image: pickedImage,
+                                  specialist: widget.specialist!.copyWith(
+                                    name: nameController.text,
+                                    phoneNumber: phoneController.text,
+                                    aveTime: serviceTimeController.text,
+                                    nationality: state.national,
+                                    email: emailController.text,
+                                  ),
+                                )
+                                .then((Either<ApiException, User> value) {
+                              value.fold(
+                                (ApiException l) => context.showErrorSnackBar(
+                                  message: l.message,
+                                ),
+                                (User r) {
+                                  widget.onSpecialistUpdated?.call(r);
+                                  context.showSuccessSnackBar(
+                                    message:
+                                        LocaleKeys.updated_successfully.tr(),
+                                  );
+
+                                  // Close the screen
+                                  appRouter.maybePop();
+                                },
+                              );
+                            });
+                          } else {
+                            await context
+                                .read<SpecialistEditingCubit>()
+                                .createSpecialist(
+                                  image: pickedImage,
+                                  specialist: User(
+                                    name: nameController.text,
+                                    phoneNumber: phoneController.text,
+                                    aveTime: serviceTimeController.text,
+                                    nationality: state.national,
+                                    role: state.isSupervisor
+                                        ? UserRole.supervisor
+                                        : UserRole.specialist,
+                                    email: emailController.text,
+                                  ),
+                                )
+                                .then(
+                              (Either<ApiException, User> value) {
+                                value.fold(
+                                  (ApiException l) => context.showErrorSnackBar(
+                                    message: l.message,
+                                  ),
+                                  (User user) async {
+                                    widget.onSpecialistAdded?.call(user);
+
+                                    await appRouter.maybePop();
+
+                                    // Show success message
+                                    await CustomBottomSheet.show(
+                                      context,
+                                      height: 350,
+                                      widget: (BuildContext sheetContext) =>
+                                          Column(
+                                        children: <Widget>[
+                                          const Spacer(),
+                                          // New item asset image
+                                          Image.asset(
+                                            AppStrings.successfulAddingImage,
+                                            height: 130,
+                                            width: 130,
+                                          ),
+                                          kVerticalSpace,
+
+                                          // Title
+                                          Text(
+                                            LocaleKeys
+                                                .congratulations_added_successfully
+                                                .tr(),
+                                            style: textTheme.headlineMedium
+                                                ?.copyWith(
+                                              fontWeight: FontWeight.w500,
+                                            ),
+                                          ),
+
+                                          // Description
+                                          Padding(
+                                            padding: const EdgeInsets.only(
+                                              top: 8.0,
+                                            ),
+                                            child: Text(
+                                              LocaleKeys
+                                                  .a_new_specialist_has_been_added_you_can_add_contract
+                                                  .tr(),
+                                              style: textTheme.titleMedium
+                                                  ?.copyWith(
+                                                color: kGrayColor500,
+                                                fontWeight: FontWeight.w400,
+                                              ),
+                                            ),
+                                          ),
+                                          const Spacer(),
+
+                                          // Buttons
+                                          Padding(
+                                            padding: const EdgeInsets.only(
+                                              top: 12.0,
+                                            ),
+                                            child: Row(
+                                              mainAxisAlignment:
+                                                  MainAxisAlignment
+                                                      .spaceBetween,
+                                              children: <Widget>[
+                                                // Move to new contract view
+                                                Expanded(
+                                                  child: ElevatedButton(
+                                                    onPressed: () {
+                                                      appRouter.replace(
+                                                        NewContractRoute(
+                                                          specialistId:
+                                                              user.id ?? '',
+                                                        ),
+                                                      );
+                                                    },
+                                                    child: Text(
+                                                      LocaleKeys.adding_contract
+                                                          .tr(),
+                                                    ),
+                                                  ),
+                                                ),
+                                                kHorizontalSpace,
+
+                                                // Not now button
+                                                Expanded(
+                                                  child: ElevatedButton(
+                                                    onPressed: () {
+                                                      appRouter
+                                                          .popUntilRouteWithName(
+                                                        SpecialistsManagementRoute
+                                                            .name,
+                                                      );
+                                                    },
+                                                    style: elevatedButtonStyle
+                                                        ?.copyWith(
+                                                      shape: WidgetStateProperty
+                                                          .all(
+                                                        RoundedRectangleBorder(
+                                                          borderRadius:
+                                                              BorderRadius
+                                                                  .circular(
+                                                            kRadius,
+                                                          ),
+                                                          side:
+                                                              const BorderSide(
+                                                            color:
+                                                                kWhiteColor300,
+                                                          ),
+                                                        ),
+                                                      ),
+                                                      backgroundColor:
+                                                          WidgetStateProperty
+                                                              .all(
+                                                        kTransparent,
+                                                      ),
+                                                    ),
+                                                    child: Text(
+                                                      LocaleKeys.not_now.tr(),
+                                                      style: elevatedButtonStyle
+                                                          ?.textStyle
+                                                          ?.resolve(
+                                                            WidgetState.values
+                                                                .toSet(),
+                                                          )
+                                                          ?.copyWith(
+                                                            color:
+                                                                kDarkWhiteColor500,
+                                                          ),
+                                                    ),
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                          ),
+                                          kVerticalSpace,
+                                        ],
+                                      ),
+                                    );
+                                  },
+                                );
+                              },
+                            );
+                          }
+                        }
+                      },
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

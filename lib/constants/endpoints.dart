@@ -2,25 +2,37 @@
 final class Endpoints {
   Endpoints._();
 
-  static const String login = 'login';
-  static const String register = 'register';
-  static const String appointments = 'appointments';
-  static const String services = 'services';
-  static const String servicesPackage = 'services_package';
-  static const String servicesGroup = 'services_group';
-  static const String stageSettings = 'stage_settings';
-  static const String serviceTypes = 'service_types';
-  static const String specialists = 'specialists';
-  static const String purchases = 'purchases';
-  static const String suppliers = 'suppliers';
-  static const String purchasesCategories = 'purchases_categories';
-  static const String salons = 'salons';
-  static const String clients = 'clients';
-  static const String contract = 'contract';
-  static const String incentive = 'incentive';
-  static const String authentication = 'authentication';
-  static const String user = 'user';
-  static const String subscription = 'subscription';
-  static const String subscriptionDiscount = 'subscription_discount';
-  static const String storage = 'storage';
+  static const String orders = '/orders';
+  static const String services = '/services';
+  static const String packages = '/packages';
+  static const String packageServices = '/package_services';
+  static const String stageSettings = '/stage_settings';
+  static const String serviceTypes = '/service_types';
+  static const String specialists = '/specialists';
+  static const String purchases = '/purchases';
+  static const String product = '/product';
+  static const String suppliers = '/suppliers';
+  static const String purchasesCategories = '/purchases_categories';
+  static const String salons = '/salons';
+  static const String customers = '/customers';
+  static const String contract = '/salon_contracts';
+  static const String incentive = '/bouns';
+  static const String users = '/users';
+  static const String upgradeUser = '$users/upgrade';
+  static const String subscriptionDiscount = '/subscription_discount';
+  static const String storage = '/storage';
+
+  static const String authentication = '/auth';
+  static const String workingHours = '$salons/workingHours';
+  static const String sendOtp = '$authentication/send';
+  static const String verifyOtp = '$authentication/verify';
+  static const String resendOtp = '$authentication/resend';
+  static const String register = '$authentication/register';
+  static const String registerDevice = '$register/device';
+  static const String me = '$authentication/me';
+  static const String refreshToken = '$authentication/refresh';
+  static const String findUser = '$authentication/find';
+  static const String checkPassword = '$authentication/checkPassword';
+  static const String subscription = '$authentication/subscription';
+  static const String settings = '/Settings';
 }
