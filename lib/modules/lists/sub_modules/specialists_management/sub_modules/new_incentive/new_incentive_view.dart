@@ -123,21 +123,21 @@ class _NewIncentiveViewState extends State<NewIncentiveView> {
               value: GetIt.I<UserSettingsCubit>(),
             ),
           ],
-          child:BlocSelector<UserSettingsCubit, UserSettingsState,
-                        Tuple3<String, String, String>>(
-                      selector: (UserSettingsState state) =>
-                          Tuple3<String, String, String>(
-                        state.userPreferences.timeFormat,
-                        state.userPreferences.dateFormat,
-                        state.salonSettings?.currency ?? '',
-                      ),
-                      builder: (
-                        BuildContext context,
-                        Tuple3<String, String, String> settings,
-                      ) {
-                        final String timeFormat = settings.value1;
-                        final String dateFormat = settings.value2;
-                        final String currency = settings.value3;
+          child: BlocSelector<UserSettingsCubit, UserSettingsState,
+              Tuple3<String, String, String>>(
+            selector: (UserSettingsState state) =>
+                Tuple3<String, String, String>(
+              state.userPreferences.timeFormat,
+              state.userPreferences.dateFormat,
+              state.salonSettings?.currency ?? '',
+            ),
+            builder: (
+              BuildContext context,
+              Tuple3<String, String, String> settings,
+            ) {
+              final String timeFormat = settings.value1;
+              final String dateFormat = settings.value2;
+              final String currency = settings.value3;
 
               return Column(
                 mainAxisAlignment: MainAxisAlignment.start,
@@ -423,12 +423,14 @@ class _NewIncentiveViewState extends State<NewIncentiveView> {
                                         .setIncentiveValue(
                                           double.tryParse(value) ?? 0,
                                         ),
-                                    validator: (String? value) {
-                                      if (value.isBlank) {
-                                        return LocaleKeys.enter_the_amount.tr();
-                                      }
-                                      return null;
-                                    },
+                                    validator: (String? value) => value.isBlank
+                                        ? LocaleKeys.enter_the_amount.tr()
+                                        : (double.tryParse(value ?? '') ?? 0) <
+                                                1
+                                            ? LocaleKeys
+                                                .add_value_greater_than_zero
+                                                .tr()
+                                            : null,
                                   ),
                                 ),
                                 verticalSpace,

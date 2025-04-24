@@ -777,5 +777,6 @@ abstract class  LocaleKeys {
   static const create_new_service = 'create_new_service';
   static const creating_service = 'creating_service';
   static const creating_package = 'creating_package';
+  static const add_value_greater_than_zero = 'add_value_greater_than_zero';
 
 }

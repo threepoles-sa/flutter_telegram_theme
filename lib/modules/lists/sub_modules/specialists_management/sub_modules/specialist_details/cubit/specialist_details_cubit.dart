@@ -84,10 +84,11 @@ class SpecialistDetailsCubit extends Cubit<SpecialistDetailsState> {
             (Either<ApiException, void> value) => value.fold(
               (ApiException l) => Left<String, Incentive>(l.message),
               (r) {
-                updateIncentive(incentive);
-                return Right<String, Incentive>(
-                  incentive.copyWith(deletedAt: DateTime.now()),
-                );
+                final Incentive updatedIncentive =
+                    incentive.copyWith(deletedAt: DateTime.now());
+
+                updateIncentive(updatedIncentive);
+                return Right<String, Incentive>(updatedIncentive);
               },
             ),
           );
