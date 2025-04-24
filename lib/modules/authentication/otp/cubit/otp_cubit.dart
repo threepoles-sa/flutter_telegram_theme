@@ -10,7 +10,6 @@ import 'package:sharik_app_core/data/models/request_status.dart';
 import 'package:sharik_app_core/data/models/user.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/global.dart';
-import 'package:salon_template/modules/authentication/otp/otp_view.dart';
 import 'package:sharik_app_core/data/models/verification_purpose.dart';
 import 'package:sharik_app_core/helper/custom_snack_bar.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
@@ -90,21 +89,26 @@ class OtpCubit extends Cubit<OtpState> {
   }
 
   /// Resend the OTP code.
-  Future<void> resendOtp({
+  Future<bool> resendOtp({
     required BuildContext context,
     required String phoneNumber,
     required UserRole userRole,
   }) async {
     try {
-      await _userRepository
+      emit(state.copyWith(newOtpStatus: RequestStatus.loading));
+
+      return await _userRepository
           .sendOtp(
         userRole: userRole,
         phoneNumber: phoneNumber,
       )
           .then((Either<ApiException, String> value) {
-        value.fold((ApiException l) {
+        emit(state.copyWith(newOtpStatus: RequestStatus.ready));
+
+        return value.fold((ApiException l) {
           logger.e(l);
           CustomSnackBar.error(context, message: l.message);
+          return false;
         }, (String r) {
           logger.i(r);
 
@@ -116,11 +120,15 @@ class OtpCubit extends Cubit<OtpState> {
 
           // TODO: Remove this line in production.
           // Show the OTP code in the snackbar.
-          // CustomSnackBar.successful(context, message: r);
+          CustomSnackBar.successful(context, message: r);
+          return true;
         });
       });
     } catch (error) {
       logger.e(error);
+      emit(state.copyWith(newOtpStatus: RequestStatus.failure));
+
+      return false;
     }
   }
 
@@ -148,7 +156,11 @@ class OtpCubit extends Cubit<OtpState> {
 
   @override
   Future<void> close() async {
-    timer.cancel();
+    // Cancel the timer if it is still running
+    if (timer.isActive) {
+      timer.cancel();
+    }
+    
     return super.close();
   }
 }
