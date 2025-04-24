@@ -20,9 +20,13 @@ part 'otp_state.dart';
 class OtpCubit extends Cubit<OtpState> {
   final UserRepository _userRepository;
   late Timer timer;
+  final VerificationPurpose verificationPurpose;
 
-  OtpCubit(this._userRepository, {required String otpCode})
-      : super(
+  OtpCubit(
+    this._userRepository, {
+    required this.verificationPurpose,
+    required String otpCode,
+  }) : super(
           OtpState(sentOtpCode: otpCode),
         );
 
@@ -92,33 +96,53 @@ class OtpCubit extends Cubit<OtpState> {
   /// Resend the OTP code.
   Future<void> resendOtp({
     required BuildContext context,
+    required String dialCode,
     required String phoneNumber,
     required UserRole userRole,
   }) async {
     try {
-      await _userRepository
-          .sendOtp(
-        userRole: userRole,
-        phoneNumber: phoneNumber,
-      )
-          .then((Either<ApiException, String> value) {
-        value.fold((ApiException l) {
-          logger.e(l);
-          CustomSnackBar.error(context, message: l.message);
-        }, (String r) {
-          logger.i(r);
+      if (verificationPurpose.isUpdateAccount) {
+        await _userRepository
+            .updatePhoneNumber(dialCode, phoneNumber)
+            .then((Either<ApiException, Map<String, dynamic>> value) {
+          value.fold((ApiException l) {
+            logger.e(l);
+            CustomSnackBar.error(context, message: l.message);
+          }, (Map<String, dynamic> r) {
+            logger.i(r);
 
-          // Update state with new OTP code
-          emit(state.copyWith(sentOtpCode: r));
+            // Update state with new OTP code
+            emit(state.copyWith(sentOtpCode: r['otp']));
 
-          // Start timer again
-          startTimer();
-
-          // TODO: Remove this line in production.
-          // Show the OTP code in the snackbar.
-          // CustomSnackBar.successful(context, message: r);
+            // Start timer again
+            startTimer();
+          });
         });
-      });
+      } else {
+        await _userRepository
+            .sendOtp(
+          userRole: userRole,
+          phoneNumber: phoneNumber,
+        )
+            .then((Either<ApiException, String> value) {
+          value.fold((ApiException l) {
+            logger.e(l);
+            CustomSnackBar.error(context, message: l.message);
+          }, (String r) {
+            logger.i(r);
+
+            // Update state with new OTP code
+            emit(state.copyWith(sentOtpCode: r));
+
+            // Start timer again
+            startTimer();
+
+            // TODO: Remove this line in production.
+            // Show the OTP code in the snackbar.
+            // CustomSnackBar.successful(context, message: r);
+          });
+        });
+      }
     } catch (error) {
       logger.e(error);
     }

@@ -645,7 +645,7 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
     return Container(
       decoration: kLinearGradientDecoration,
       child: MultiBlocProvider(
-        providers: <SingleChildWidget>[
+        providers: <BlocProvider<dynamic>>[
           BlocProvider<ReservationDetailsCubit>(
             create: (_) => ReservationDetailsCubit(
               ReservationRepository(

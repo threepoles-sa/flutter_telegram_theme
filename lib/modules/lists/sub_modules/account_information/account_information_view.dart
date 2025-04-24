@@ -2,7 +2,6 @@ import 'dart:io';
 
 import 'package:auto_route/auto_route.dart';
 import 'package:cached_network_image/cached_network_image.dart';
-import 'package:country_picker/country_picker.dart';
 import 'package:dartz/dartz.dart' hide State;
 import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:file_picker/file_picker.dart';
@@ -11,7 +10,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:geocoding/geocoding.dart';
 import 'package:get_it/get_it.dart';
-import 'package:intl_phone_field/countries.dart' as intl_countries;
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/constants/app_strings.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
@@ -25,7 +23,6 @@ import 'package:salon_template/helper/custom_bottom_sheet.dart';
 import 'package:salon_template/modules/lists/sub_modules/account_information/cubit/account_information_cubit.dart';
 import 'package:salon_template/routes/app_router.dart';
 import 'package:salon_template/widgets/borderless_test_field/borderless_text_field.dart';
-import 'package:salon_template/widgets/clear_widget.dart';
 import 'package:salon_template/widgets/hero_dialog_dialog.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
 import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
@@ -37,10 +34,8 @@ import 'package:sharik_app_core/data/models/verification_purpose.dart';
 import 'package:sharik_app_core/helper/custom_snack_bar.dart';
 import 'package:syncfusion_flutter_pdfviewer/pdfviewer.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
-import 'package:three_poles_core_app/data/extensions/country_picker_x.dart';
 import 'package:three_poles_core_app/helper/device_helper.dart';
 import 'package:three_poles_core_app/helper/form_validator.dart';
-import 'package:three_poles_core_app/widgets/dial_picker.dart';
 
 @RoutePage()
 class AccountInformationView extends StatefulWidget {
@@ -70,7 +65,7 @@ class _AccountInformationViewState extends State<AccountInformationView> {
   );
 
   late final TextEditingController phoneController = TextEditingController(
-    text: (widget.user.phoneNumber),
+    text: (widget.user.dialCode ?? '') + (widget.user.phoneNumber ?? ''),
   );
 
   late final TextEditingController emailController = TextEditingController(
@@ -89,8 +84,6 @@ class _AccountInformationViewState extends State<AccountInformationView> {
   final ApiBaseHelper apiHelper = GetIt.I.get<ApiBaseHelper>();
 
   final GlobalKey<FormState> formKey = GlobalKey<FormState>();
-
-  final FocusNode phoneFocusNode = FocusNode();
 
   final FocusNode emailFocusNode = FocusNode();
 
@@ -116,7 +109,6 @@ class _AccountInformationViewState extends State<AccountInformationView> {
     commercialRegisterNameController.dispose();
     newPasswordController.dispose();
     confirmPasswordController.dispose();
-    phoneFocusNode.dispose();
     emailFocusNode.dispose();
     confirmFocusNode.dispose();
     super.dispose();
@@ -380,6 +372,7 @@ class _AccountInformationViewState extends State<AccountInformationView> {
                                         OtpRoute(
                                           phoneNumber:
                                               widget.user.phoneNumber ?? '',
+                                          dialCode: widget.user.dialCode ?? '',
                                           userRole: widget.user.role,
                                           otp: otp,
                                           verificationPurpose:
@@ -634,7 +627,8 @@ class _AccountInformationViewState extends State<AccountInformationView> {
                                                       .read<
                                                           AccountInformationCubit>()
                                                       .imageChanged(
-                                                          compressedImage);
+                                                        compressedImage,
+                                                      );
                                                 }
                                               });
                                             }
@@ -727,8 +721,10 @@ class _AccountInformationViewState extends State<AccountInformationView> {
                             padding: itemPadding,
                             child: BlocBuilder<AccountInformationCubit,
                                 AccountInformationState>(
-                              buildWhen: (AccountInformationState previous,
-                                      AccountInformationState current) =>
+                              buildWhen: (
+                                AccountInformationState previous,
+                                AccountInformationState current,
+                              ) =>
                                   previous.requestStatus !=
                                       current.requestStatus ||
                                   previous.name != current.name,
@@ -740,7 +736,7 @@ class _AccountInformationViewState extends State<AccountInformationView> {
                                 controller: nameController,
                                 textInputAction: TextInputAction.next,
                                 onEditingComplete: () =>
-                                    phoneFocusNode.requestFocus(),
+                                    emailFocusNode.requestFocus(),
                                 labelWidget: RichText(
                                   text: TextSpan(
                                     text: widget.isUserSpecialist
@@ -777,149 +773,66 @@ class _AccountInformationViewState extends State<AccountInformationView> {
                           // 4- Phone number
                           Padding(
                             padding: itemPadding,
-                            child: BlocBuilder<AccountInformationCubit,
-                                AccountInformationState>(
-                              buildWhen: (
-                                AccountInformationState previous,
-                                AccountInformationState current,
-                              ) =>
-                                  previous.phoneNumber != current.phoneNumber ||
-                                  previous.selectedCountry !=
-                                      current.selectedCountry,
-                              builder: (
-                                BuildContext context,
-                                AccountInformationState state,
-                              ) {
-                                final intl_countries.Country?
-                                    selectedCountrySettings =
-                                    state.selectedCountry.intlCountry;
-
-                                return Directionality(
-                                  textDirection: TextDirection.ltr,
-                                  child: BorderlessTextField(
-                                    focusNode: phoneFocusNode,
-                                    controller: phoneController,
-                                    textInputAction: TextInputAction.next,
-                                    keyboardType: TextInputType.phone,
-                                    maxLength:
-                                        selectedCountrySettings?.maxLength,
-                                    autoHideSuffix: true,
-                                    inputFormatters: kPhoneNumberFormatter,
-                                    isFocused:
-                                        state.currentFocusNode == 'phone',
-                                    errorText: LocaleKeys
-                                        .you_must_enter_the_phone_number_correctly
-                                        .tr(),
-                                    errorTextDirection:
-                                        isRtl ? TextDirection.rtl : null,
-                                    enabled: !state.requestStatus.isLoading,
-                                    onEditingComplete: () =>
-                                        emailFocusNode.requestFocus(),
-                                    onChanged: (String value) => context
-                                        .read<AccountInformationCubit>()
-                                        .setPhoneNumber(value),
-                                    onFocus: () {
-                                      if (phoneFocusNode.hasPrimaryFocus) {
-                                        context
-                                            .read<AccountInformationCubit>()
-                                            .updateCurrentFocusNode(
-                                              'phone',
-                                            );
-                                      }
-                                    },
-                                    labelWidget: Row(
+                            child: Directionality(
+                              textDirection: TextDirection.ltr,
+                              child: BlocBuilder<AccountInformationCubit,
+                                  AccountInformationState>(
+                                buildWhen: (
+                                  AccountInformationState previous,
+                                  AccountInformationState current,
+                                ) =>
+                                    previous.phoneNumber !=
+                                        current.phoneNumber ||
+                                    previous.selectedCountry !=
+                                        current.selectedCountry,
+                                builder: (
+                                  BuildContext context,
+                                  AccountInformationState state,
+                                ) =>
+                                    BorderlessTextField(
+                                  controller: phoneController,
+                                  readOnly: true,
+                                  style: textTheme.bodyLarge
+                                      ?.copyWith(color: kDarkWhiteColor400),
+                                  labelWidget: Text(
+                                    LocaleKeys.phone_number.tr(),
+                                    style: textTheme.bodyLarge?.copyWith(
+                                      color: kDarkWhiteColor400,
+                                    ),
+                                  ),
+                                  suffixWidget: InkWell(
+                                    onTap: () => appRouter.push(
+                                      UpdatePhoneNumberRoute(
+                                        onPhoneNumberUpdated: (
+                                          User updatedClient,
+                                        ) =>
+                                            phoneController.text =
+                                                '${updatedClient.dialCode}${updatedClient.phoneNumber}',
+                                      ),
+                                    ),
+                                    child: Row(
+                                      spacing: 8,
                                       mainAxisSize: MainAxisSize.min,
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.center,
                                       children: <Widget>[
-                                        // Red asterisk
-                                        const Text(
-                                          '* ',
-                                          style: TextStyle(
-                                            color: kRedColor,
-                                            fontSize: 16,
+                                        Text(
+                                          LocaleKeys.update.tr(),
+                                          textAlign: TextAlign.center,
+                                          style: textTheme.bodyLarge?.copyWith(
+                                            color: kPrimaryColor,
                                           ),
                                         ),
-                                        Text(
-                                          LocaleKeys.phone_number.tr(),
-                                          style: textTheme.bodyLarge?.copyWith(
-                                            color: kGrayColor,
-                                          ),
+                                        const Icon(
+                                          Icons.edit,
+                                          color: kPrimaryColor,
+                                          size: 24,
                                         ),
                                       ],
                                     ),
-                                    prefixWidget: Padding(
-                                      padding:
-                                          const EdgeInsets.fromLTRB(0, 8, 8, 8),
-                                      child: IntrinsicHeight(
-                                        child: Row(
-                                          spacing: 6,
-                                          crossAxisAlignment:
-                                              CrossAxisAlignment.center,
-                                          children: <Widget>[
-                                            // Dial code
-                                            BlocBuilder<AccountInformationCubit,
-                                                AccountInformationState>(
-                                              buildWhen: (
-                                                AccountInformationState
-                                                    previous,
-                                                AccountInformationState current,
-                                              ) =>
-                                                  previous.selectedCountry !=
-                                                  current.selectedCountry,
-                                              builder: (
-                                                BuildContext context,
-                                                AccountInformationState state,
-                                              ) =>
-                                                  DialPicker(
-                                                selectedCountry:
-                                                    state.selectedCountry,
-                                                onSelectCountry:
-                                                    (Country country) => context
-                                                        .read<
-                                                            AccountInformationCubit>()
-                                                        .setSelectedCountry(
-                                                          country,
-                                                        ),
-                                              ),
-                                            ),
-
-                                            // Divider
-                                            const VerticalDivider(
-                                              width: 3,
-                                              endIndent: 2,
-                                              indent: 2,
-                                              color: kBlackColor,
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-                                    ),
-                                    suffixWidget: Center(
-                                      child: phoneController.text.isNotEmpty
-                                          ? GestureDetector(
-                                              onTap: () {
-                                                phoneController.clear();
-                                                context
-                                                    .read<
-                                                        AccountInformationCubit>()
-                                                    .setPhoneNumber('');
-                                              },
-                                              child: const ClearWidget(),
-                                            )
-                                          : kEmptyIcon,
-                                    ),
-                                    validator: (String? value) =>
-                                        FormValidator.phoneNumber(
-                                      value: value,
-                                      message: LocaleKeys
-                                          .you_must_enter_the_phone_number_correctly
-                                          .tr(),
-                                      length:
-                                          selectedCountrySettings?.maxLength ??
-                                              0,
-                                    ),
                                   ),
-                                );
-                              },
+                                ),
+                              ),
                             ),
                           ),
 
@@ -1285,9 +1198,9 @@ class _AccountInformationViewState extends State<AccountInformationView> {
                                                         CustomSnackBar.error(
                                                           context,
                                                           message: error,
-                                                        ),
-                                                    (FilePickerResult?
-                                                        result) async {
+                                                        ), (
+                                              FilePickerResult? result,
+                                            ) async {
                                               // Get the picked file
                                               // (Image or PDF
                                               // from local storage or from URL
@@ -1505,8 +1418,10 @@ class _AccountInformationViewState extends State<AccountInformationView> {
                               ) =>
                                   previous.requestStatus !=
                                   current.requestStatus,
-                              builder: (BuildContext context,
-                                      AccountInformationState state) =>
+                              builder: (
+                                BuildContext context,
+                                AccountInformationState state,
+                              ) =>
                                   GestureDetector(
                                 onTap: () => state.requestStatus.isLoading
                                     ? null
@@ -1638,6 +1553,9 @@ class _AccountInformationViewState extends State<AccountInformationView> {
                                                     // Move to OTP screen
                                                     appRouter.push(
                                                       OtpRoute(
+                                                        dialCode: widget.user
+                                                                .dialCode ??
+                                                            '',
                                                         phoneNumber: widget.user
                                                                 .phoneNumber ??
                                                             '',

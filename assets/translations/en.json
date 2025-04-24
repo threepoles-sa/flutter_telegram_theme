@@ -774,5 +774,7 @@
   "create_new_service": "Create new service",
   "creating_service": "Creating service...",
   "creating_package": "Creating package...",
-  "add_value_greater_than_zero": "Add value greater than zero"
+  "add_value_greater_than_zero": "Add value greater than zero",
+  "send_otp": "Send OTP",
+  "sending_otp": "Sending OTP..."
 }

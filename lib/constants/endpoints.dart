@@ -21,9 +21,10 @@ final class Endpoints {
   static const String upgradeUser = '$users/upgrade';
   static const String subscriptionDiscount = '/subscription_discount';
   static const String storage = '/storage';
+  static const String workingHours = '$salons/workingHours';
 
   static const String authentication = '/auth';
-  static const String workingHours = '$salons/workingHours';
+  static const String updatePhoneNumber = '$authentication/updatePhoneNumber';
   static const String sendOtp = '$authentication/send';
   static const String verifyOtp = '$authentication/verify';
   static const String resendOtp = '$authentication/resend';

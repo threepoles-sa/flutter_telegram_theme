@@ -6,6 +6,7 @@ import 'package:dio_cache_interceptor_hive_store/dio_cache_interceptor_hive_stor
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/svg.dart';
 import 'package:flutter_udid/flutter_udid.dart';
 import 'package:get_it/get_it.dart';
 import 'package:package_info_plus/package_info_plus.dart';
@@ -333,7 +334,8 @@ class _IntroViewState extends State<IntroView> {
         context.appRouter.replaceNamed(widget.routeTo!);
       } else {
         final User? user = appServices?.user;
-        final AppSettings appSettings = GetIt.I<UserSettingsCubit>().state.appSettings;
+        final AppSettings appSettings =
+            GetIt.I<UserSettingsCubit>().state.appSettings;
 
         // Show password sheet if the user not have a password.
         if (!(user?.hasPassword ?? true) && !appSettings.isPasswordSheetShown) {
@@ -519,6 +521,7 @@ class _IntroViewState extends State<IntroView> {
                                             (String otp) async =>
                                                 context.appRouter.push(
                                               OtpRoute(
+                                                dialCode: user.dialCode ?? '',
                                                 phoneNumber:
                                                     user.phoneNumber ?? '',
                                                 otp: otp,

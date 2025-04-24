@@ -24,6 +24,7 @@ import 'package:three_poles_core_app/data/base/api_base.dart';
 
 @RoutePage()
 class OtpView extends StatelessWidget {
+  final String dialCode;
   final String phoneNumber;
   final String otp;
 
@@ -39,6 +40,7 @@ class OtpView extends StatelessWidget {
   final Future<void> Function()? onOtpValidated;
 
   OtpView({
+    required this.dialCode,
     required this.phoneNumber,
     required this.otp,
     required this.userRole,
@@ -80,6 +82,7 @@ class OtpView extends StatelessWidget {
             predicate: (Route<dynamic> route) => false,
           );
           break;
+        case VerificationPurpose.updateAccount:
         case VerificationPurpose.updatePassword:
           await appRouter.maybePop(
               // (Route<dynamic> route) {
@@ -132,15 +135,17 @@ class OtpView extends StatelessWidget {
                 userId: '0',
                 salonId: '0',
               ),
+              verificationPurpose: verificationPurpose,
               otpCode: otp,
             );
 
             // Send OTP code if otp is empty
             if (otp.isEmpty) {
               cubit.resendOtp(
+                dialCode: dialCode,
+                phoneNumber: phoneNumber,
                 userRole: userRole,
                 context: context,
-                phoneNumber: phoneNumber,
               );
             }
 
@@ -267,9 +272,10 @@ class OtpView extends StatelessWidget {
                           ? GestureDetector(
                               onTap: () async =>
                                   context.read<OtpCubit>().resendOtp(
+                                        dialCode: dialCode,
+                                        phoneNumber: phoneNumber,
                                         userRole: userRole,
                                         context: context,
-                                        phoneNumber: phoneNumber,
                                       ),
                               child: Text(
                                 LocaleKeys.resend_otp.tr(),

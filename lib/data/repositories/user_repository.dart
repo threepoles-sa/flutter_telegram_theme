@@ -221,6 +221,49 @@ class UserRepository extends AbstractRepository {
     }
   }
 
+  Future<Either<ApiException, Map<String, dynamic>>> updatePhoneNumber(
+    String dialCode,
+    String phoneNumber,
+  ) async {
+    const String endpoint = Endpoints.updatePhoneNumber;
+
+    try {
+      final Response<Map<String, dynamic>> response = await apiBaseHelper.post(
+        endpoint: endpoint,
+        body: <String, String>{
+          'mobile_number': phoneNumber,
+          'mobile_country_code': dialCode,
+        },
+      );
+
+      if (response.isSuccessful && response.data != null) {
+        return Right<ApiException, Map<String, dynamic>>(
+          response.data!,
+        );
+      } else {
+        return Left<ApiException, Map<String, dynamic>>(
+          UnknownException(
+            message:
+                response.data?['message'] ?? LocaleKeys.error_happend.tr(),
+            url: response.requestOptions.uri.toString(),
+          ),
+        );
+      }
+    } on ApiException catch (e, s) {
+      logger.e('ApiException: $e', stackTrace: s);
+      return Left<ApiException, Map<String, dynamic>>(e);
+    } catch (e, s) {
+      logger.e('Error in update phone number', error: e, stackTrace: s);
+      return Left<ApiException, Map<String, dynamic>>(
+        UnknownException(
+          message: LocaleKeys.error_happend.tr(),
+          url: endpoint,
+        ),
+      );
+    }
+  }
+
+
   /// Update device id.
   /// - [deviceId] is the device id to be updated.
   ///

@@ -5,7 +5,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
-import 'package:nested/nested.dart';
 import 'package:salon_template/bloc/user_settings/user_settings_cubit.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
@@ -81,7 +80,7 @@ class _NewContractViewState extends State<NewContractView> {
           ),
         ),
         body: MultiBlocProvider(
-          providers: <SingleChildWidget>[
+          providers: <BlocProvider<dynamic>>[
             BlocProvider<NewContractCubit>(
               create: (BuildContext context) => NewContractCubit(
                 UserRepository(

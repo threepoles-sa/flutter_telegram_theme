@@ -10,6 +10,7 @@ import 'package:salon_template/data/cache/app_settings_cache.dart';
 import 'package:salon_template/data/cache/auth_cache.dart';
 import 'package:salon_template/bloc/user_settings/user_settings_cubit.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
+import 'package:salon_template/data/extensions/string_extension.dart';
 import 'package:salon_template/data/repositories/salon_repository.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
@@ -134,6 +135,9 @@ abstract class AppServices {
     required BuildContext context,
     Function()? onCompleteSetup,
   });
+
+  /// Sets the user and updates the cache and related settings.
+  Future<void> setUser(User user);
 
   @override
   String toString() =>
@@ -698,6 +702,29 @@ class AppServicesImplementation extends AppServices {
     );
 
     // snackBar.
+  }
+
+  @override
+  Future<void> setUser(User user) async {
+    this.user = user;
+
+    // Update user ID in cache
+    appSettingsCache = appSettingsCache.copyWith(userId: user.id ?? '0');
+
+    // Update user preferences and app settings
+    final UserPreferences userPreferences =
+        appSettingsCache.getUserPreferences(userId: user.id);
+    userSettingsCubit.updateUserPreferences(userPreferences);
+    userSettingsCubit
+        .updateAppSettings(appSettingsCache.getAppSettings(userId: user.id));
+
+    // Update token in ApiBaseHelper
+    if(user.token.isNotBlank) {
+      GetIt.I<ApiBaseHelper>().updateToken(AppStrings.tokenKey(user.token ?? ''));
+    }
+    
+    // Update OneSignal user data
+    OneSignalService.setUserData(phoneNumber: user.phoneNumber);
   }
 
   @override

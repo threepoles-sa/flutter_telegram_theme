@@ -676,3 +676,9 @@ const Salon kNullSalon = Salon(
   servicesPackages: <String>[],
   weekDays: <WeekDay>[],
 );
+
+const EdgeInsetsDirectional kVerticalListViewPadding =
+    EdgeInsetsDirectional.only(
+  top: 20,
+  bottom: 60,
+);

@@ -225,6 +225,7 @@ class RegisterCubit extends Cubit<RegisterState> {
                         OtpRoute(
                           userRole: UserRole.admin,
                           verificationPurpose: VerificationPurpose.register,
+                          dialCode: state.selectedCountry.phoneCode,
                           phoneNumber: state.phoneNumber ?? '',
                           otp: otp,
                           onOtpValidated: () async {},

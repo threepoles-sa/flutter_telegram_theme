@@ -294,6 +294,7 @@ class _LoginViewState extends State<LoginView> {
                                   context.appRouter
                                       .push(
                                         OtpRoute(
+                                          dialCode: state.selectedCountry.phoneCode,
                                           userRole: context
                                               .read<LoginCubit>()
                                               .state

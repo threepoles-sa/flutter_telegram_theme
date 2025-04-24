@@ -597,6 +597,7 @@ class OpeningHoursRouteArgs {
 /// [OtpView]
 class OtpRoute extends PageRouteInfo<OtpRouteArgs> {
   OtpRoute({
+    required String dialCode,
     required String phoneNumber,
     required String otp,
     required UserRole userRole,
@@ -607,6 +608,7 @@ class OtpRoute extends PageRouteInfo<OtpRouteArgs> {
   }) : super(
          OtpRoute.name,
          args: OtpRouteArgs(
+           dialCode: dialCode,
            phoneNumber: phoneNumber,
            otp: otp,
            userRole: userRole,
@@ -624,6 +626,7 @@ class OtpRoute extends PageRouteInfo<OtpRouteArgs> {
     builder: (data) {
       final args = data.argsAs<OtpRouteArgs>();
       return OtpView(
+        dialCode: args.dialCode,
         phoneNumber: args.phoneNumber,
         otp: args.otp,
         userRole: args.userRole,
@@ -637,6 +640,7 @@ class OtpRoute extends PageRouteInfo<OtpRouteArgs> {
 
 class OtpRouteArgs {
   const OtpRouteArgs({
+    required this.dialCode,
     required this.phoneNumber,
     required this.otp,
     required this.userRole,
@@ -644,6 +648,8 @@ class OtpRouteArgs {
     this.onOtpValidated,
     this.key,
   });
+
+  final String dialCode;
 
   final String phoneNumber;
 
@@ -659,7 +665,7 @@ class OtpRouteArgs {
 
   @override
   String toString() {
-    return 'OtpRouteArgs{phoneNumber: $phoneNumber, otp: $otp, userRole: $userRole, verificationPurpose: $verificationPurpose, onOtpValidated: $onOtpValidated, key: $key}';
+    return 'OtpRouteArgs{dialCode: $dialCode, phoneNumber: $phoneNumber, otp: $otp, userRole: $userRole, verificationPurpose: $verificationPurpose, onOtpValidated: $onOtpValidated, key: $key}';
   }
 }
 
@@ -1468,4 +1474,49 @@ class SwitchAccountRoute extends PageRouteInfo<void> {
       return const SwitchAccountView();
     },
   );
+}
+
+/// generated route for
+/// [UpdatePhoneNumberView]
+class UpdatePhoneNumberRoute extends PageRouteInfo<UpdatePhoneNumberRouteArgs> {
+  UpdatePhoneNumberRoute({
+    void Function(User)? onPhoneNumberUpdated,
+    Key? key,
+    List<PageRouteInfo>? children,
+  }) : super(
+         UpdatePhoneNumberRoute.name,
+         args: UpdatePhoneNumberRouteArgs(
+           onPhoneNumberUpdated: onPhoneNumberUpdated,
+           key: key,
+         ),
+         initialChildren: children,
+       );
+
+  static const String name = 'UpdatePhoneNumberRoute';
+
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      final args = data.argsAs<UpdatePhoneNumberRouteArgs>(
+        orElse: () => const UpdatePhoneNumberRouteArgs(),
+      );
+      return UpdatePhoneNumberView(
+        onPhoneNumberUpdated: args.onPhoneNumberUpdated,
+        key: args.key,
+      );
+    },
+  );
+}
+
+class UpdatePhoneNumberRouteArgs {
+  const UpdatePhoneNumberRouteArgs({this.onPhoneNumberUpdated, this.key});
+
+  final void Function(User)? onPhoneNumberUpdated;
+
+  final Key? key;
+
+  @override
+  String toString() {
+    return 'UpdatePhoneNumberRouteArgs{onPhoneNumberUpdated: $onPhoneNumberUpdated, key: $key}';
+  }
 }

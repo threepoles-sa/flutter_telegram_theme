@@ -1,6 +1,7 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
+import 'package:salon_template/modules/authentication/update_phone_number/update_phone_number_view.dart';
 import 'package:sharik_app_core/data/models/contract.dart';
 import 'package:sharik_app_core/data/models/incentive.dart';
 import 'package:sharik_app_core/data/models/purchase.dart';
@@ -83,6 +84,9 @@ class AppRouter extends RootStackRouter {
           path: DeepLinks.otp,
           keepHistory: false,
           guards: <AutoRouteGuard>[CheckDataGuard(), OtpGuard()],
+        ),
+        AutoRoute(
+          page: UpdatePhoneNumberRoute.page,
         ),
         AutoRoute(
           page: RegisterRoute.page,
