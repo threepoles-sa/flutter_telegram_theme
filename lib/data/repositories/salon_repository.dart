@@ -50,7 +50,7 @@ class SalonRepository extends AbstractRepository {
     const String registerEndpoint = Endpoints.register;
     try {
       //Log all image data
-      logger.i('Imgaes: ${salonLogo?.filename}7\n $commercialRegister');
+      logger.i('Imgaes: ${salonLogo?.filename}\n $commercialRegister');
       logger.i('Address: $placeGeometry');
       logger.i('phone: $phoneNumber, password: $password, name: $name');
 

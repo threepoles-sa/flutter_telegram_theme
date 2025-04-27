@@ -143,6 +143,9 @@ class UserRepository extends AbstractRepository {
         body: <String, dynamic>{
           'username': phoneNumber,
           'type': userRole.isAdmin ? userRole.value : UserRole.specialist.value,
+
+
+          // Validation
           (verifyVia.isViaPhone
               ? 'code'
               : (verifyVia.isViaPassword ? 'password' : 'device')): verifyValue,

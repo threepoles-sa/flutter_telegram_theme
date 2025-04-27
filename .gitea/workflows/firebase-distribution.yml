@@ -172,7 +172,7 @@ jobs:
           firebase appdistribution:distribute build/app/outputs/flutter-apk/app-release.apk \
             --app ${{ secrets.FIREBASE_APP_ID }} \
             --release-notes "$DECODED_RELEASE_NOTES" \
-            --testers ahmeddeve2@gmail.com
+            --groups tp-company
 
       # # Create release in Gitea
       # - name: Create Gitea Release

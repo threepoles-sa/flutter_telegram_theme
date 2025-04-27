@@ -156,45 +156,52 @@ class _RegisterViewState extends State<RegisterView> {
                               RegisterState previous,
                               RegisterState current,
                             ) =>
+                                previous.requestStatus !=
+                                    current.requestStatus ||
                                 previous.salonLogo != current.salonLogo,
                             builder:
                                 (BuildContext context, RegisterState state) {
                               final PlatformFile? salonLogo = state.salonLogo;
 
                               return GestureDetector(
-                                onTap: () async =>
-                                    DeviceHelper.pickImage().then(
-                                  (Either<String, FilePickerResult?> value) {
-                                    value.fold(
-                                      (String error) => CustomSnackBar.error(
-                                        context,
-                                        message: error,
-                                      ),
-                                      (FilePickerResult? result) {
-                                        final PlatformFile? pickedFile =
-                                            result?.files.first;
+                                onTap: () async => state.requestStatus.isLoading
+                                    ? null
+                                    : DeviceHelper.pickImage().then(
+                                        (
+                                          Either<String, FilePickerResult?>
+                                              value,
+                                        ) {
+                                          value.fold(
+                                            (String error) =>
+                                                CustomSnackBar.error(
+                                              context,
+                                              message: error,
+                                            ),
+                                            (FilePickerResult? result) {
+                                              final PlatformFile? pickedFile =
+                                                  result?.files.first;
 
-                                        if (pickedFile != null) {
-                                          DeviceHelper.compressImage(
-                                            imageFile: pickedFile.xFile,
-                                            quality: 60,
-                                          ).then((
-                                            PlatformFile? compressedImage,
-                                          ) {
-                                            if (context.mounted &&
-                                                compressedImage != null) {
-                                              context
-                                                  .read<RegisterCubit>()
-                                                  .salonLogoChanged(
-                                                    compressedImage,
-                                                  );
-                                            }
-                                          });
-                                        }
-                                      },
-                                    );
-                                  },
-                                ),
+                                              if (pickedFile != null) {
+                                                DeviceHelper.compressImage(
+                                                  imageFile: pickedFile.xFile,
+                                                  quality: 60,
+                                                ).then((
+                                                  PlatformFile? compressedImage,
+                                                ) {
+                                                  if (context.mounted &&
+                                                      compressedImage != null) {
+                                                    context
+                                                        .read<RegisterCubit>()
+                                                        .salonLogoChanged(
+                                                          compressedImage,
+                                                        );
+                                                  }
+                                                });
+                                              }
+                                            },
+                                          );
+                                        },
+                                      ),
                                 child: CircleAvatar(
                                   radius: 40,
                                   backgroundColor: kLighterGrayColor,
@@ -237,6 +244,8 @@ class _RegisterViewState extends State<RegisterView> {
                           RegisterState previous,
                           RegisterState current,
                         ) =>
+                            previous.requestStatus !=
+                                current.requestStatus ||
                             previous.salonName != current.salonName ||
                             previous.isSalonNameValid !=
                                 current.isSalonNameValid ||
@@ -248,6 +257,7 @@ class _RegisterViewState extends State<RegisterView> {
                           controller: _nameController,
                           textInputAction: TextInputAction.next,
                           autoHideSuffix: true,
+                          enabled: !state.requestStatus.isLoading,
                           isFocused: state.currentFocusNode == 'name',
                           errorText:
                               LocaleKeys.please_enter_your_salon_name.tr(),
@@ -321,6 +331,7 @@ class _RegisterViewState extends State<RegisterView> {
                               textInputAction: TextInputAction.next,
                               keyboardType: TextInputType.phone,
                               maxLength: selectedCountrySettings?.maxLength,
+                              enabled: !state.requestStatus.isLoading,
                               autoHideSuffix: true,
                               inputFormatters: kPhoneNumberFormatter,
                               isFocused: state.currentFocusNode == 'phone',
@@ -436,12 +447,18 @@ class _RegisterViewState extends State<RegisterView> {
                             RegisterState previous,
                             RegisterState current,
                           ) =>
+                              previous.requestStatus !=
+                                  current.requestStatus ||
                               previous.placeGeometry != current.placeGeometry ||
                               previous.address != current.address,
                           builder:
                               (BuildContext context, RegisterState state) =>
                                   GestureDetector(
                             onTap: () async {
+                              if (state.requestStatus.isLoading) {
+                                return;
+                              }
+
                               PlaceGeometry placeGeometry =
                                   state.placeGeometry ??
                                       PlaceGeometry(
@@ -593,6 +610,8 @@ class _RegisterViewState extends State<RegisterView> {
                       child: BlocBuilder<RegisterCubit, RegisterState>(
                         buildWhen:
                             (RegisterState previous, RegisterState current) =>
+                                previous.requestStatus !=
+                                    current.requestStatus ||
                                 previous.commercialRegister !=
                                 current.commercialRegister,
                         builder: (BuildContext context, RegisterState state) {
@@ -661,6 +680,11 @@ class _RegisterViewState extends State<RegisterView> {
                                             child: GestureDetector(
                                               behavior: HitTestBehavior.opaque,
                                               onTap: () async {
+                                                if (state.requestStatus
+                                                    .isLoading) {
+                                                  return;
+                                                }
+
                                                 Navigator.of(context).pop();
 
                                                 // Delete the file after the dialog is closed
@@ -706,6 +730,10 @@ class _RegisterViewState extends State<RegisterView> {
                                   : kEmptyIcon,
                             ),
                             onTap: () async {
+                              if (state.requestStatus.isLoading) {
+                                return;
+                              }
+
                               DeviceHelper.pickFile(
                                 type: FileType.custom,
                                 allowedExtensions: <String>[
@@ -777,12 +805,15 @@ class _RegisterViewState extends State<RegisterView> {
                       child: BlocBuilder<RegisterCubit, RegisterState>(
                         buildWhen:
                             (RegisterState previous, RegisterState current) =>
+                                previous.requestStatus !=
+                                    current.requestStatus ||
                                 previous.isPasswordObscure !=
                                 current.isPasswordObscure,
                         builder: (BuildContext context, RegisterState state) =>
                             BorderlessTextField(
                           focusNode: _passwordFocusNode,
                           controller: _passwordController,
+                          enabled: !state.requestStatus.isLoading,
                           textInputAction: TextInputAction.next,
                           keyboardType: TextInputType.visiblePassword,
                           isTextObscure: state.isPasswordObscure,
