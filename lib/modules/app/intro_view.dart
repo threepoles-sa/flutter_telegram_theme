@@ -283,6 +283,7 @@ class _IntroViewState extends State<IntroView> {
                       return false;
                     },
                     (SalonSettings r) {
+                      // REMOVE: Remove copyWith after the bug is fixed.
                       salonSettings = r.copyWith(currency: const FiatSar());
                       return true;
                     },
