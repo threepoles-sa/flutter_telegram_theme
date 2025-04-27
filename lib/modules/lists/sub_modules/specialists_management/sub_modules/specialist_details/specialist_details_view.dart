@@ -25,6 +25,7 @@ import 'package:salon_template/widgets/incentive_card.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
 import 'package:salon_template/widgets/info_card.dart';
 import 'package:salon_template/widgets/simple_table_row.dart';
+import 'package:sharik_app_core/data/extensions/list_extension.dart';
 import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
 import 'package:sharik_app_core/data/models/contract.dart';
 import 'package:sharik_app_core/data/models/incentive.dart';
@@ -752,6 +753,9 @@ class _SpecialistDetailsViewState extends State<SpecialistDetailsView> {
                                             ...incentives.map(
                                               (Incentive incentive) =>
                                                   IncentiveCard(
+                                                key: ValueKey<String>(
+                                                  incentive.id ?? '',
+                                                ),
                                                 incentive: incentive,
                                                 currency: currency,
                                                 dateFormat: dateFormat,

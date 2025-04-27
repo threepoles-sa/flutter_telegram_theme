@@ -772,5 +772,6 @@
   "select_currency": "اختر العملة",
   "create_new_service": "إنشاء خدمة جديدة",
   "creating_service": "جاري إنشاء الخدمة...",
-  "creating_package": "جاري إنشاء الباقة..."
+  "creating_package": "جاري إنشاء الباقة...",
+  "add_value_greater_than_zero": "أضف قيمة أكبر من 0"
 }
