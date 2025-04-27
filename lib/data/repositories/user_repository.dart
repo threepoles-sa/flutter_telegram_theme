@@ -897,14 +897,14 @@ class UserRepository extends AbstractRepository {
                   ? <String, dynamic>{
                       'user_id': incentive.specialistId,
                       'bouns_amount': incentive.amount,
-                      'bouns_date': incentive.exchangeDate,
+                      'bouns_date': incentive.exchangeDate.toServerDateTimeOnlyFormat,
                       if (incentive.note.isNotBlank)
                         'bouns_reason': incentive.note,
                     }
                   : <String, dynamic>{
                       'user_id': incentive.specialistId,
                       'discount_amount': incentive.amount,
-                      'discount_date': incentive.exchangeDate,
+                      'discount_date': incentive.exchangeDate.toServerDateTimeOnlyFormat,
                       if (incentive.note.isNotBlank)
                         'discount_reason': incentive.note,
                     },

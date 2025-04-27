@@ -156,7 +156,7 @@ extension DateTimeX on DateTime {
   /// Get the time in hours and minutes.
   /// For example, if the current [DateTime] is `12:00 PM`, the method will return `12:00`.
   String get toHoursMinutes =>
-      DateFormat('HH:mm', kEnLocale.languageCode).format(this);
+      DateFormat('HH:mm', kEnLocale.languageCode).format(toUtc());
 
   /// Returns the date in the format of `yyyy-MM-dd`.
   /// For example, if the current [DateTime] is `2022-11-29 12:00:00`, the method will return `2022-11-29`.
