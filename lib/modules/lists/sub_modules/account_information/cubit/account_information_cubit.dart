@@ -7,21 +7,20 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:geocoding/geocoding.dart';
 import 'package:get_it/get_it.dart';
-import 'package:three_poles_core_app/data/extensions/country_picker_x.dart';
-import 'package:three_poles_core_app/data/extensions/file_picker_x.dart';
 import 'package:salon_template/data/models/app_services.dart';
-import 'package:sharik_app_core/data/models/place_geometry.dart';
-import 'package:sharik_app_core/data/models/request_status.dart';
-import 'package:sharik_app_core/data/models/salon.dart';
-import 'package:sharik_app_core/data/models/user.dart';
 import 'package:salon_template/data/repositories/salon_repository.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/global.dart';
+import 'package:sharik_app_core/data/models/place_geometry.dart';
+import 'package:sharik_app_core/data/models/request_status.dart';
+import 'package:sharik_app_core/data/models/salon.dart';
+import 'package:sharik_app_core/data/models/user.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
+import 'package:three_poles_core_app/data/extensions/country_picker_x.dart';
+import 'package:three_poles_core_app/data/extensions/file_picker_x.dart';
 import 'package:three_poles_core_app/data/extensions/string_extension.dart';
 import 'package:three_poles_core_app/helper/device_helper.dart';
-import 'package:intl_phone_field/countries.dart' as intl_countries;
 
 part 'account_information_state.dart';
 

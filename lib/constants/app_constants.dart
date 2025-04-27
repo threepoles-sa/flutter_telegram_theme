@@ -12,11 +12,11 @@ import 'package:intl_phone_field/intl_phone_field.dart';
 import 'package:pinput/pinput.dart';
 import 'package:responsive_grid_list/responsive_grid_list.dart';
 import 'package:salon_template/constants/app_strings.dart';
+import 'package:salon_template/helper/price_input_formatter.dart';
+import 'package:salon_template/routes/app_router.dart';
 import 'package:sharik_app_core/data/models/salon.dart';
 import 'package:sharik_app_core/data/models/user.dart';
 import 'package:sharik_app_core/data/models/week_day.dart';
-import 'package:salon_template/helper/price_input_formatter.dart';
-import 'package:salon_template/routes/app_router.dart';
 
 const String kAppFont = 'DinNext';
 const String kEmailDomain = '@salon.com';

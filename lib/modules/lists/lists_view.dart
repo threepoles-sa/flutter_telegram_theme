@@ -13,14 +13,6 @@ import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/extensions/date_time_x.dart';
 import 'package:salon_template/data/extensions/string_extension.dart';
 import 'package:salon_template/data/models/app_services.dart';
-import 'package:salon_template/widgets/info_card.dart';
-import 'package:salon_template/widgets/simple_table_row.dart';
-import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
-import 'package:sharik_app_core/data/models/on_initialized.dart';
-import 'package:sharik_app_core/data/models/salon.dart';
-import 'package:sharik_app_core/data/models/subscription_record.dart';
-import 'package:sharik_app_core/data/models/user.dart';
-import 'package:sharik_app_core/data/models/week_day.dart';
 import 'package:salon_template/data/repositories/subscription_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/modules/lists/cubit/lists_cubit.dart';
@@ -28,6 +20,13 @@ import 'package:salon_template/modules/reservation_management/cubit/reservation_
 import 'package:salon_template/routes/app_router.dart';
 import 'package:salon_template/routes/deep_links.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
+import 'package:salon_template/widgets/simple_table_row.dart';
+import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
+import 'package:sharik_app_core/data/models/on_initialized.dart';
+import 'package:sharik_app_core/data/models/salon.dart';
+import 'package:sharik_app_core/data/models/subscription_record.dart';
+import 'package:sharik_app_core/data/models/user.dart';
+import 'package:sharik_app_core/data/models/week_day.dart';
 import 'package:sharik_app_core/helpers.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -737,7 +736,9 @@ class ListsView extends StatelessWidget {
                     //   6.2- Purchase
                     Container(
                       padding: const EdgeInsets.symmetric(
-                          horizontal: 16, vertical: 8),
+                        horizontal: 16,
+                        vertical: 8,
+                      ),
                       decoration: const BoxDecoration(color: Colors.white),
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
@@ -804,7 +805,9 @@ class ListsView extends StatelessWidget {
                     //   8.4- Opening hours
                     Container(
                       padding: const EdgeInsets.symmetric(
-                          horizontal: 16, vertical: 8),
+                        horizontal: 16,
+                        vertical: 8,
+                      ),
                       decoration: const BoxDecoration(color: Colors.white),
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
@@ -904,7 +907,9 @@ class ListsView extends StatelessWidget {
                     //   10.3- Logout
                     Container(
                       padding: const EdgeInsets.symmetric(
-                          horizontal: 16, vertical: 8),
+                        horizontal: 16,
+                        vertical: 8,
+                      ),
                       decoration: const BoxDecoration(color: Colors.white),
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
@@ -970,7 +975,7 @@ class ListsView extends StatelessWidget {
                         padding: const EdgeInsets.all(16),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
+                          children: <Widget>[
                             Text(
                               'User Data: ',
                               style: textTheme.titleLarge,
@@ -1006,7 +1011,7 @@ class ListsView extends StatelessWidget {
                                   .join('\n'),
                               textDirection: TextDirection.ltr,
                               style: textTheme.titleMedium,
-                            )
+                            ),
                           ],
                         ),
                       ),

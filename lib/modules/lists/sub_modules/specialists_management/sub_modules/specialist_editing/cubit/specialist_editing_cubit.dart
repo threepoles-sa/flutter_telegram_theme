@@ -108,7 +108,6 @@ class SpecialistEditingCubit extends Cubit<SpecialistEditingState> {
     }
   }
 
-
   /// Validate email address
   void setEmail(String? email) {
     final String input = email?.trim() ?? '';

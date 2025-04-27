@@ -5,6 +5,8 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:salon_template/constants/endpoints.dart';
 import 'package:salon_template/data/extensions/date_time_x.dart';
 import 'package:salon_template/data/extensions/response_x.dart';
+import 'package:salon_template/data/translations/locale_keys.g.dart';
+import 'package:salon_template/global.dart';
 import 'package:sharik_app_core/data/models/abstracts/abstract_repository.dart';
 import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
 import 'package:sharik_app_core/data/models/period.dart';
@@ -13,8 +15,6 @@ import 'package:sharik_app_core/data/models/salon.dart';
 import 'package:sharik_app_core/data/models/salon_settings.dart';
 import 'package:sharik_app_core/data/models/stage_settings.dart';
 import 'package:sharik_app_core/data/models/week_day.dart';
-import 'package:salon_template/data/translations/locale_keys.g.dart';
-import 'package:salon_template/global.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 
 class SalonRepository extends AbstractRepository {

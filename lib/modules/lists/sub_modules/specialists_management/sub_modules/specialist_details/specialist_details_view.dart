@@ -6,13 +6,13 @@ import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
+import 'package:nested/nested.dart';
 import 'package:salon_template/bloc/user_settings/user_settings_cubit.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/constants/app_strings.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/extensions/contract_list_x.dart';
 import 'package:salon_template/data/extensions/date_time_x.dart';
-import 'package:salon_template/data/extensions/num_x.dart';
 import 'package:salon_template/data/extensions/string_extension.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
@@ -25,7 +25,6 @@ import 'package:salon_template/widgets/incentive_card.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
 import 'package:salon_template/widgets/info_card.dart';
 import 'package:salon_template/widgets/simple_table_row.dart';
-import 'package:sharik_app_core/data/extensions/list_extension.dart';
 import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
 import 'package:sharik_app_core/data/models/contract.dart';
 import 'package:sharik_app_core/data/models/incentive.dart';
@@ -105,7 +104,7 @@ class _SpecialistDetailsViewState extends State<SpecialistDetailsView> {
           title: Text(LocaleKeys.specialist_details.tr()),
         ),
         body: MultiBlocProvider(
-          providers: [
+          providers: <BlocProvider<dynamic>>[
             BlocProvider<SpecialistDetailsCubit>(
               create: (BuildContext context) => SpecialistDetailsCubit(
                 UserRepository(
@@ -189,7 +188,8 @@ class _SpecialistDetailsViewState extends State<SpecialistDetailsView> {
                                       subtitle: Text(
                                         LocaleKeys.what_is_supervision.tr(),
                                         style: textTheme.bodyLarge?.copyWith(
-                                            color: kDarkWhiteColor500),
+                                          color: kDarkWhiteColor500,
+                                        ),
                                       ),
                                       trailing: Switch(
                                         value:
@@ -359,7 +359,8 @@ class _SpecialistDetailsViewState extends State<SpecialistDetailsView> {
                                             TextSpan(
                                               text: state.specialist
                                                       .getNationality(
-                                                          context) ??
+                                                    context,
+                                                  ) ??
                                                   state
                                                       .specialist.nationality ??
                                                   '',
@@ -463,9 +464,9 @@ class _SpecialistDetailsViewState extends State<SpecialistDetailsView> {
                                                         // Only active contract
                                                         latestContract:
                                                             latestContract,
-                                                        onContractAdded:
-                                                            (Contract
-                                                                contract) {
+                                                        onContractAdded: (
+                                                          Contract contract,
+                                                        ) {
                                                           context
                                                               .read<
                                                                   SpecialistDetailsCubit>()
@@ -552,7 +553,8 @@ class _SpecialistDetailsViewState extends State<SpecialistDetailsView> {
                                                   Padding(
                                                     padding:
                                                         const EdgeInsets.all(
-                                                            26),
+                                                      26,
+                                                    ),
                                                     child: GestureDetector(
                                                       behavior: HitTestBehavior
                                                           .opaque,

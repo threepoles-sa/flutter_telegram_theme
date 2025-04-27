@@ -5,11 +5,11 @@ import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
+import 'package:nested/nested.dart';
 import 'package:salon_template/bloc/user_settings/user_settings_cubit.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/extensions/date_time_x.dart';
-import 'package:salon_template/data/extensions/num_x.dart';
 import 'package:salon_template/data/extensions/string_extension.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/repositories/purchase_repository.dart';
@@ -98,7 +98,7 @@ class _PurchaseDetailsViewState extends State<PurchaseDetailsView> {
           title: Text(LocaleKeys.invoice_summary.tr()),
         ),
         body: MultiBlocProvider(
-          providers: [
+          providers: <BlocProvider<dynamic>>[
             BlocProvider<PurchaseDetailsCubit>(
               create: (BuildContext context) => PurchaseDetailsCubit(
                 purchase: widget.purchase,
@@ -456,8 +456,10 @@ class _PurchaseDetailsViewState extends State<PurchaseDetailsView> {
                                       const Spacer(),
 
                                       StatefulBuilder(
-                                        builder: (BuildContext sheetContext,
-                                                setState) =>
+                                        builder: (
+                                          BuildContext sheetContext,
+                                          setState,
+                                        ) =>
                                             Row(
                                           children: <Widget>[
                                             Expanded(
@@ -468,7 +470,8 @@ class _PurchaseDetailsViewState extends State<PurchaseDetailsView> {
                                                 isLoading: isLoading,
                                                 onPressed: () async {
                                                   setState(
-                                                      () => isLoading = true);
+                                                    () => isLoading = true,
+                                                  );
 
                                                   try {
                                                     await purchasesRepository
@@ -481,9 +484,9 @@ class _PurchaseDetailsViewState extends State<PurchaseDetailsView> {
                                                                     void>
                                                                 value,
                                                           ) =>
-                                                              value.fold(
-                                                                  (ApiException
-                                                                      l) {
+                                                              value.fold((
+                                                            ApiException l,
+                                                          ) {
                                                             setState(
                                                               () => isLoading =
                                                                   false,

@@ -634,7 +634,8 @@ class _AccountInformationViewState extends State<AccountInformationView> {
                                                       .read<
                                                           AccountInformationCubit>()
                                                       .imageChanged(
-                                                          compressedImage);
+                                                        compressedImage,
+                                                      );
                                                 }
                                               });
                                             }
@@ -727,8 +728,10 @@ class _AccountInformationViewState extends State<AccountInformationView> {
                             padding: itemPadding,
                             child: BlocBuilder<AccountInformationCubit,
                                 AccountInformationState>(
-                              buildWhen: (AccountInformationState previous,
-                                      AccountInformationState current) =>
+                              buildWhen: (
+                                AccountInformationState previous,
+                                AccountInformationState current,
+                              ) =>
                                   previous.requestStatus !=
                                       current.requestStatus ||
                                   previous.name != current.name,
@@ -1285,9 +1288,9 @@ class _AccountInformationViewState extends State<AccountInformationView> {
                                                         CustomSnackBar.error(
                                                           context,
                                                           message: error,
-                                                        ),
-                                                    (FilePickerResult?
-                                                        result) async {
+                                                        ), (
+                                              FilePickerResult? result,
+                                            ) async {
                                               // Get the picked file
                                               // (Image or PDF
                                               // from local storage or from URL
@@ -1505,8 +1508,10 @@ class _AccountInformationViewState extends State<AccountInformationView> {
                               ) =>
                                   previous.requestStatus !=
                                   current.requestStatus,
-                              builder: (BuildContext context,
-                                      AccountInformationState state) =>
+                              builder: (
+                                BuildContext context,
+                                AccountInformationState state,
+                              ) =>
                                   GestureDetector(
                                 onTap: () => state.requestStatus.isLoading
                                     ? null

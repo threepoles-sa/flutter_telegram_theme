@@ -51,7 +51,8 @@ class MyApp extends StatelessWidget {
         // returns to the app after it has been killed while running in the
         // background.
         restorationScopeId: 'app',
-        localizationsDelegates: localizationDelegate..add(const TypedLocaleDelegate()),
+        localizationsDelegates: localizationDelegate
+          ..add(const TypedLocaleDelegate()),
         supportedLocales: context.supportedLocales,
         locale: context.locale,
         debugShowCheckedModeBanner: false,

@@ -4,10 +4,10 @@ import 'package:equatable/equatable.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
-import 'package:sharik_app_core/data/models/request_status.dart';
-import 'package:sharik_app_core/data/models/reservation.dart';
 import 'package:salon_template/data/repositories/reservation_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
+import 'package:sharik_app_core/data/models/request_status.dart';
+import 'package:sharik_app_core/data/models/reservation.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 
 part 'reservation_confirm_state.dart';

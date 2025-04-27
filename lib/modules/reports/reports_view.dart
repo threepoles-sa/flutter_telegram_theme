@@ -6,21 +6,21 @@ import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
+import 'package:nested/nested.dart';
 import 'package:salon_template/bloc/user_settings/user_settings_cubit.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/extensions/num_x.dart';
 import 'package:salon_template/data/extensions/string_extension.dart';
 import 'package:salon_template/data/models/app_services.dart';
-import 'package:sharik_app_core/data/models/financial_report.dart';
-import 'package:sharik_app_core/data/models/user.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/modules/reports/cubit/reports_cubit.dart';
-import 'package:three_poles_core_app/helper/date_time_utils.dart';
-
 import 'package:salon_template/widgets/filter_box.dart';
 import 'package:salon_template/widgets/info_card.dart';
 import 'package:salon_template/widgets/simple_table_row.dart';
+import 'package:sharik_app_core/data/models/financial_report.dart';
+import 'package:sharik_app_core/data/models/user.dart';
+import 'package:three_poles_core_app/helper/date_time_utils.dart';
 import 'package:three_poles_core_app/widgets/money_text.dart';
 import 'package:world_countries/world_countries.dart';
 
@@ -130,7 +130,6 @@ class _ReportsViewState extends State<ReportsView>
   Widget build(BuildContext context) {
     final TextTheme textTheme = context.textTheme;
     final String languageCode = context.languageCode;
-    final bool isRtl = context.isRtl;
     const EdgeInsetsGeometry horizontalPadding =
         EdgeInsets.symmetric(horizontal: 12);
     final TextStyle? chartsTextStyle = textTheme.bodyMedium?.copyWith(
@@ -141,7 +140,7 @@ class _ReportsViewState extends State<ReportsView>
     return Container(
       decoration: kLinearGradientDecoration,
       child: MultiBlocProvider(
-        providers: [
+        providers: <BlocProvider<dynamic>>[
           BlocProvider<ReportsCubit>(
             create: (_) {
               final ReportsCubit cubit = ReportsCubit();

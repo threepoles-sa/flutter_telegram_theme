@@ -288,7 +288,6 @@ class CustomBottomSheet {
     );
   }
 
-
   static Future<dynamic> filterDatePicker({
     required BuildContext context,
     bool isDateFilterFixed = false,

@@ -12,11 +12,12 @@ extension AbstractServiceListX on List<AbstractService> {
     if (userPreferences.servicesOrderOption == ServicesOrderOption.custom) {
       if (userPreferences.serviceOrder.isEmpty) {
         // Sorting based on the salon services arrangement saved on the database
-        return [...this]
+        return <AbstractService>[...this]
           ..sort((AbstractService a, AbstractService b) => a.order - b.order);
       } else {
         // Sorting based on the saved arrangement in local storage
-        return [...this]..sort((AbstractService a, AbstractService b) {
+        return <AbstractService>[...this]
+          ..sort((AbstractService a, AbstractService b) {
             final int aOrder = userPreferences.serviceOrder[a.id] ?? 0;
             final int bOrder = userPreferences.serviceOrder[b.id] ?? 0;
 
@@ -49,7 +50,7 @@ extension AbstractServiceListX on List<AbstractService> {
       );
 
       // Combine the two lists and return the result
-      return [...greaterThanZero, ...lessThanOrEqualZero];
+      return <AbstractService>[...greaterThanZero, ...lessThanOrEqualZero];
     }
   }
 

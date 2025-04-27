@@ -82,7 +82,7 @@ class _NewContractViewState extends State<NewContractView> {
           ),
         ),
         body: MultiBlocProvider(
-          providers: <SingleChildWidget>[
+          providers: <BlocProvider<dynamic>>[
             BlocProvider<NewContractCubit>(
               create: (BuildContext context) => NewContractCubit(
                 UserRepository(

@@ -78,14 +78,13 @@ class SpecialistEditingState extends Equatable {
       return true;
     }
 
-    if (
-      selectedCountry.phoneCode != specialist?.dialCode ||
+    if (selectedCountry.phoneCode != specialist?.dialCode ||
         specialist?.phoneNumber != phoneNumber ||
         specialist?.email != email ||
         specialist?.name != name ||
         specialist?.aveTime != averageServiceTime ||
         specialist?.role.isSupervisor != isSupervisor ||
-        specialist?.nationality != national ) {
+        specialist?.nationality != national) {
       return true;
     }
 

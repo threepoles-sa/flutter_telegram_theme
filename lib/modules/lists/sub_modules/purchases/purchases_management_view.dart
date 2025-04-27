@@ -642,11 +642,12 @@ class _PurchasesManagementViewState extends State<PurchasesManagementView> {
                                   )
                                           ? appRouter.push(
                                               NewPurchaseRoute(
-                                                onPurchaseAdded:
-                                                    (Purchase purchase) => context
-                                                      .read<
-                                                          PurchasesManagementCubit>()
-                                                      .updatePurchases(),
+                                                onPurchaseAdded: (Purchase
+                                                        purchase) =>
+                                                    context
+                                                        .read<
+                                                            PurchasesManagementCubit>()
+                                                        .updatePurchases(),
                                               ),
                                             )
                                           : null,
