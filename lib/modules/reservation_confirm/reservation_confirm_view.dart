@@ -32,6 +32,7 @@ import 'package:sharik_app_core/data/models/service.dart';
 import 'package:sharik_app_core/data/models/services_package.dart';
 import 'package:sharik_app_core/data/models/user.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
+import 'package:three_poles_core_app/widgets/money_text.dart';
 
 @RoutePage()
 class ReservationConfirmView extends StatefulWidget {
@@ -102,7 +103,8 @@ class _ReservationConfirmViewState extends State<ReservationConfirmView> {
           ) {
             final String timeFormat = settings.value1;
             final SalonSettings salonSettings = settings.value2;
-            final String currency = salonSettings.currency;
+            final String currency =
+                salonSettings.currency.symbol ?? salonSettings.currency.code;
 
             return BlocBuilder<ReservationConfirmCubit,
                 ReservationConfirmState>(
@@ -221,9 +223,12 @@ class _ReservationConfirmViewState extends State<ReservationConfirmView> {
                                           color: kGrayColor500,
                                         ),
                                       ),
-                                      Text(
-                                        '${widget.reservation.paidPrice.toCurrency} $currency',
-                                        style: textTheme.bodyLarge?.copyWith(
+                                      // Price
+                                      MoneyText(
+                                        currency: currency,
+                                        value: widget.reservation.paidPrice,
+                                        valueStyle:
+                                            textTheme.bodyLarge?.copyWith(
                                           color: kGrayColor500,
                                           fontWeight: FontWeight.bold,
                                         ),
@@ -343,9 +348,11 @@ class _ReservationConfirmViewState extends State<ReservationConfirmView> {
                                                 service.name,
                                                 style: textTheme.titleMedium,
                                               ),
-                                              Text(
-                                                '${service.price.toCurrency} $currency',
-                                                style: textTheme.titleMedium
+                                              MoneyText(
+                                                currency: currency,
+                                                value: service.price,
+                                                valueStyle: textTheme
+                                                    .titleMedium
                                                     ?.copyWith(
                                                   color: kGrayColor500,
                                                   fontWeight: FontWeight.w400,
@@ -514,16 +521,21 @@ class _ReservationConfirmViewState extends State<ReservationConfirmView> {
                                             children: <Widget>[
                                               SimpleTableRow(
                                                 title: LocaleKeys.discount.tr(),
-                                                value:
-                                                    '${(actualPrice - (credit + cash)).toCurrency} $currency',
+                                                valueWidget: MoneyText(
+                                                  currency: currency,
+                                                  value: actualPrice -
+                                                      (credit + cash),
+                                                ),
                                               ),
 
                                               // Total amount
                                               SimpleTableRow(
                                                 title: LocaleKeys.actual_price
                                                     .tr(),
-                                                value:
-                                                    '${actualPrice.toCurrency} $currency',
+                                                valueWidget: MoneyText(
+                                                  currency: currency,
+                                                  value: actualPrice,
+                                                ),
                                                 isDark: true,
                                               ),
                                             ],

@@ -34,6 +34,8 @@ import 'package:sharik_app_core/data/models/user.dart';
 import 'package:sharik_app_core/helper/custom_snack_bar.dart';
 import 'package:sharik_app_core/widgets/contract_record.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
+import 'package:three_poles_core_app/widgets/money_text.dart';
+import 'package:world_countries/world_countries.dart';
 
 @RoutePage()
 class SpecialistDetailsView extends StatefulWidget {
@@ -120,20 +122,22 @@ class _SpecialistDetailsViewState extends State<SpecialistDetailsView> {
             ),
           ],
           child: BlocSelector<UserSettingsCubit, UserSettingsState,
-              Tuple3<String, String, String>>(
+              Tuple3<String, String, Currency?>>(
             selector: (UserSettingsState state) =>
-                Tuple3<String, String, String>(
+                Tuple3<String, String, Currency?>(
               state.userPreferences.timeFormat,
               state.userPreferences.dateFormat,
-              state.salonSettings?.currency ?? '',
+              state.salonSettings?.currency,
             ),
             builder: (
               BuildContext context,
-              Tuple3<String, String, String> settings,
+              Tuple3<String, String, Currency?> settings,
             ) {
               final String timeFormat = settings.value1;
               final String dateFormat = settings.value2;
-              final String currency = settings.value3;
+
+              final String currency =
+                  settings.value3?.symbol ?? settings.value3?.code ?? '';
 
               return BlocBuilder<SpecialistDetailsCubit,
                   SpecialistDetailsState>(
@@ -657,8 +661,12 @@ class _SpecialistDetailsViewState extends State<SpecialistDetailsView> {
                                                     SimpleTableRow(
                                                       title: LocaleKeys.salary
                                                           .tr(),
-                                                      value:
-                                                          '${latestContract?.salary.toCurrency} $currency',
+                                                      valueWidget: MoneyText(
+                                                        currency: currency,
+                                                        value: latestContract
+                                                                ?.salary ??
+                                                            0,
+                                                      ),
                                                       isDark: true,
                                                     ),
 

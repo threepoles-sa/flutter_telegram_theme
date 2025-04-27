@@ -7,6 +7,7 @@ import 'package:salon_template/data/extensions/num_x.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/widgets/CustomListTile.dart';
 import 'package:sharik_app_core/data/models/incentive.dart';
+import 'package:three_poles_core_app/widgets/money_text.dart';
 
 class IncentiveCard extends StatelessWidget {
   final Incentive incentive;
@@ -63,9 +64,10 @@ class IncentiveCard extends StatelessWidget {
             ),
 
             WidgetSpan(
-              child: Text(
-                '${incentive.amount.toCurrency} $currency',
-                style: textTheme.bodyLarge?.copyWith(
+              child: MoneyText(
+                currency: currency,
+                value: incentive.amount,
+                valueStyle: textTheme.bodyLarge?.copyWith(
                   color: kDarkWhiteColor500,
                   fontWeight: FontWeight.w400,
                 ),

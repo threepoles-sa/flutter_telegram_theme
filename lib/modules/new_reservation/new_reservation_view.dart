@@ -55,6 +55,7 @@ import 'package:three_poles_core_app/data/extensions/country_picker_x.dart';
 import 'package:three_poles_core_app/data/extensions/num_x.dart';
 import 'package:three_poles_core_app/helper/form_validator.dart';
 import 'package:three_poles_core_app/widgets/dial_picker.dart';
+import 'package:three_poles_core_app/widgets/money_text.dart';
 
 @RoutePage()
 class NewReservationView extends StatefulWidget {
@@ -140,7 +141,8 @@ class _NewReservationViewState extends State<NewReservationView> {
     BuildContext context,
     SalonSettings salonSettings,
   ) async {
-    final String currency = salonSettings.currency;
+    final String currency =
+        salonSettings.currency.symbol ?? salonSettings.currency.code;
     final StackRouter appRouter = context.appRouter;
     final TextTheme textTheme = context.textTheme;
     final NewReservationCubit cubit = context.read<NewReservationCubit>();
@@ -342,14 +344,21 @@ class _NewReservationViewState extends State<NewReservationView> {
                     children: <Widget>[
                       SimpleTableRow(
                         title: LocaleKeys.discount.tr(),
-                        value:
-                            '${(actualPrice - (cash + credit == 0 ? actualPrice : (cash + credit))).toCurrency} $currency',
+                        valueWidget: MoneyText(
+                          currency: currency,
+                          value: actualPrice - (cash + credit == 0
+                              ? actualPrice
+                              : (cash + credit)),
+                        ),
                       ),
 
                       // Total amount
                       SimpleTableRow(
                         title: LocaleKeys.actual_price.tr(),
-                        value: '${actualPrice.toCurrency} $currency',
+                        valueWidget: MoneyText(
+                          currency: currency,
+                          value: actualPrice,
+                        ),
                         isDark: true,
                       ),
                     ],
@@ -729,7 +738,8 @@ class _NewReservationViewState extends State<NewReservationView> {
                 );
                 cubit
                     .insertSalonData(
-                      userPreferences: GetIt.I<UserSettingsCubit>().state.userPreferences,
+                      userPreferences:
+                          GetIt.I<UserSettingsCubit>().state.userPreferences,
                       currentSpecialistId:
                           user.role.isSpecialist ? user.id : null,
                     )
@@ -775,7 +785,8 @@ class _NewReservationViewState extends State<NewReservationView> {
             ) {
               final String dateFormat = settings.value1;
               final SalonSettings salonSettings = settings.value2;
-              final String currency = salonSettings.currency;
+              final String currency = salonSettings.currency.symbol??
+                  salonSettings.currency.code;
 
               return BlocBuilder<NewReservationCubit, NewReservationState>(
                 buildWhen: (

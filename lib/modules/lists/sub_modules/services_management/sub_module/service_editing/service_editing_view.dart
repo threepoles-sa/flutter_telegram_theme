@@ -28,6 +28,7 @@ import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:three_poles_core_app/data/extensions/file_picker_x.dart';
 import 'package:three_poles_core_app/helper/device_helper.dart';
 import 'package:three_poles_core_app/helper/form_validator.dart';
+import 'package:world_countries/world_countries.dart';
 
 @RoutePage()
 class ServiceEditingView extends StatefulWidget {
@@ -325,13 +326,15 @@ class _ServiceEditingViewState extends State<ServiceEditingView> {
                                   end: 12.0,
                                 ),
                                 child: BlocSelector<UserSettingsCubit,
-                                    UserSettingsState, String>(
+                                    UserSettingsState, Currency?>(
                                   selector: (UserSettingsState state) =>
-                                      state.salonSettings?.currency ?? '',
-                                  builder:
-                                      (BuildContext context, String currency) =>
-                                          Text(
-                                    currency,
+                                      state.salonSettings?.currency,
+                                  builder: (
+                                    BuildContext context,
+                                    Currency? currency,
+                                  ) =>
+                                      Text(
+                                    currency?.symbol ?? currency?.code ?? '',
                                     style: textTheme.titleMedium?.copyWith(
                                       fontWeight: FontWeight.w400,
                                     ),

@@ -29,13 +29,13 @@ import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/global.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
-import 'package:salon_template/modules/authentication/otp/otp_view.dart';
 import 'package:salon_template/routes/app_router.dart';
 import 'package:salon_template/widgets/borderless_test_field/borderless_text_field.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
 import 'package:sharik_app_core/data/models/verification_purpose.dart';
 import 'package:sharik_app_core/helper/custom_snack_bar.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
+import 'package:world_countries/world_countries.dart';
 
 @RoutePage()
 class IntroView extends StatefulWidget {
@@ -283,7 +283,7 @@ class _IntroViewState extends State<IntroView> {
                       return false;
                     },
                     (SalonSettings r) {
-                      salonSettings = r.copyWith(currency: 'USD');
+                      salonSettings = r.copyWith(currency: const FiatSar());
                       return true;
                     },
                   ),
@@ -333,7 +333,8 @@ class _IntroViewState extends State<IntroView> {
         context.appRouter.replaceNamed(widget.routeTo!);
       } else {
         final User? user = appServices?.user;
-        final AppSettings appSettings = GetIt.I<UserSettingsCubit>().state.appSettings;
+        final AppSettings appSettings =
+            GetIt.I<UserSettingsCubit>().state.appSettings;
 
         // Show password sheet if the user not have a password.
         if (!(user?.hasPassword ?? true) && !appSettings.isPasswordSheetShown) {

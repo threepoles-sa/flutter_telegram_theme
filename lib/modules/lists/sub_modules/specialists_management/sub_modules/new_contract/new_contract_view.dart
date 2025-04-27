@@ -19,6 +19,7 @@ import 'package:salon_template/widgets/indicator_button.dart';
 import 'package:salon_template/widgets/toggle_option.dart';
 import 'package:sharik_app_core/data/models/contract.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
+import 'package:world_countries/world_countries.dart';
 
 @RoutePage()
 class NewContractView extends StatefulWidget {
@@ -213,17 +214,19 @@ class _NewContractViewState extends State<NewContractView> {
                                 ),
                               ),
                               prefixWidget: BlocSelector<UserSettingsCubit,
-                                  UserSettingsState, String>(
+                                  UserSettingsState, Currency?>(
                                 selector: (UserSettingsState state) =>
-                                    state.salonSettings?.currency ?? '',
-                                builder:
-                                    (BuildContext context, String currency) =>
-                                        Padding(
+                                    state.salonSettings?.currency,
+                                builder: (
+                                  BuildContext context,
+                                  Currency? currency,
+                                ) =>
+                                    Padding(
                                   padding: const EdgeInsetsDirectional.only(
                                     end: 8.0,
                                   ),
                                   child: Text(
-                                    currency,
+                                    currency?.symbol ?? currency?.code ?? '',
                                     style: textTheme.titleMedium?.copyWith(
                                       color: kDarkWhiteColor400,
                                     ),

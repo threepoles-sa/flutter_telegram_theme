@@ -47,7 +47,8 @@ class _AppSettingsViewState extends State<AppSettingsView> {
   final AppServices appServices = GetIt.I.get<AppServices>();
   final UserSettingsCubit userSettingsCubit = GetIt.I.get<UserSettingsCubit>();
 
-  late final UserPreferences userPreferences = userSettingsCubit.state.userPreferences;
+  late final UserPreferences userPreferences =
+      userSettingsCubit.state.userPreferences;
 
   late final AppSettings appSettings = userSettingsCubit.state.appSettings;
 
@@ -78,7 +79,7 @@ class _AppSettingsViewState extends State<AppSettingsView> {
 
     // Set the initial value of the currency controller to the current currency
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      final String currentCurrencyCode = salonSettings.currency;
+      final String currentCurrencyCode = salonSettings.currency.code;
       currencyController.selectWhere(
         (DropdownItem<Currency> currency) =>
             currency.value.code == currentCurrencyCode,

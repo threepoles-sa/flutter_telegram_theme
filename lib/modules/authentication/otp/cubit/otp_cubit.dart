@@ -83,7 +83,9 @@ class OtpCubit extends Cubit<OtpState> {
         error: error,
         stackTrace: stackTrace,
       );
-      emit(otpSate.copyWith(requestStatus: RequestStatus.failure));
+      isClosed
+          ? null
+          : emit(otpSate.copyWith(requestStatus: RequestStatus.failure));
       return false;
     }
   }
@@ -160,7 +162,7 @@ class OtpCubit extends Cubit<OtpState> {
     if (timer.isActive) {
       timer.cancel();
     }
-    
+
     return super.close();
   }
 }

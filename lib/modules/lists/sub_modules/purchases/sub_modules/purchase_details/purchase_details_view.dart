@@ -28,7 +28,9 @@ import 'package:sharik_app_core/data/models/salon.dart';
 import 'package:sharik_app_core/data/models/user.dart';
 import 'package:sharik_app_core/helper/custom_snack_bar.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
+import 'package:three_poles_core_app/widgets/money_text.dart';
 import 'package:url_launcher/url_launcher_string.dart';
+import 'package:world_countries/world_countries.dart';
 
 @RoutePage()
 class PurchaseDetailsView extends StatefulWidget {
@@ -107,20 +109,21 @@ class _PurchaseDetailsViewState extends State<PurchaseDetailsView> {
             ),
           ],
           child: BlocSelector<UserSettingsCubit, UserSettingsState,
-              Tuple3<String, String, String>>(
+              Tuple3<String, String, Currency?>>(
             selector: (UserSettingsState state) =>
-                Tuple3<String, String, String>(
+                Tuple3<String, String, Currency?>(
               state.userPreferences.timeFormat,
               state.userPreferences.dateFormat,
-              state.salonSettings?.currency ?? '',
+              state.salonSettings?.currency,
             ),
             builder: (
               BuildContext context,
-              Tuple3<String, String, String> settings,
+              Tuple3<String, String, Currency?> settings,
             ) {
               final String timeFormat = settings.value1;
               final String dateFormat = settings.value2;
-              final String currency = settings.value3;
+              final String currency =
+                  settings.value3?.symbol ?? settings.value3?.code ?? '';
 
               return BlocBuilder<PurchaseDetailsCubit, PurchaseDetailsState>(
                 builder: (BuildContext context, PurchaseDetailsState state) {
@@ -338,35 +341,45 @@ class _PurchaseDetailsViewState extends State<PurchaseDetailsView> {
                             if (isCashCredit || isCredit)
                               SimpleTableRow(
                                 title: LocaleKeys.credit.tr(),
-                                value:
-                                    '${purchase.totalPriceCredit.toCurrency} $currency',
+                                valueWidget: MoneyText(
+                                  currency: currency,
+                                  value: purchase.totalPriceCredit,
+                                ),
                                 isDark: true,
                               ),
                             if (isCashCredit || isCash)
                               SimpleTableRow(
                                 title: LocaleKeys.cash.tr(),
-                                value:
-                                    '${purchase.totalPriceCash.toCurrency} $currency',
+                                valueWidget: MoneyText(
+                                  currency: currency,
+                                  value: purchase.totalPriceCash,
+                                ),
                                 isDark: !(isCredit || isCashCredit),
                               ),
                             if (purchase.discount > 0) ...<Widget>[
                               SimpleTableRow(
                                 title: LocaleKeys.actual_price.tr(),
-                                value:
-                                    '${purchase.actualPrice.toCurrency} $currency',
+                                valueWidget: MoneyText(
+                                  currency: currency,
+                                  value: purchase.actualPrice,
+                                ),
                                 isDark: isCashCredit,
                               ),
                               SimpleTableRow(
                                 title: LocaleKeys.discount.tr(),
-                                value:
-                                    '${purchase.discount.toCurrency} $currency',
+                                valueWidget: MoneyText(
+                                  currency: currency,
+                                  value: purchase.discount,
+                                ),
                                 isDark: !isCashCredit,
                               ),
                             ],
                             SimpleTableRow(
                               title: LocaleKeys.total.tr(),
-                              value:
-                                  '${purchase.totalPrice.toCurrency} $currency',
+                              valueWidget: MoneyText(
+                                currency: currency,
+                                value: purchase.totalPrice,
+                              ),
                               isDark: isCashCredit,
                             ),
                           ],

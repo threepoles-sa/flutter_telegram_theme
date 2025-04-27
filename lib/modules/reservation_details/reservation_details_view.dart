@@ -34,6 +34,7 @@ import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
 import 'package:sharik_app_core/data/models/client.dart';
 import 'package:sharik_app_core/data/models/filter_data.dart';
 import 'package:sharik_app_core/data/models/reservation.dart';
+import 'package:sharik_app_core/data/models/salon_settings.dart';
 import 'package:sharik_app_core/data/models/service.dart';
 import 'package:sharik_app_core/data/models/services_package.dart';
 import 'package:sharik_app_core/data/models/user.dart';
@@ -41,6 +42,8 @@ import 'package:sharik_app_core/helper/custom_snack_bar.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:three_poles_core_app/data/extensions/string_extension.dart';
 import 'package:three_poles_core_app/helper/form_validator.dart';
+import 'package:three_poles_core_app/widgets/money_text.dart';
+import 'package:world_countries/world_countries.dart';
 
 @RoutePage()
 class ReservationDetailsView extends StatefulWidget {
@@ -185,8 +188,10 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
     final ReservationDetailsCubit cubit =
         context.read<ReservationDetailsCubit>();
     final ReservationDetailsState state = cubit.state;
+    final SalonSettings? salonSettings =
+        context.read<UserSettingsCubit>().state.salonSettings;
     final String currency =
-        context.read<UserSettingsCubit>().state.salonSettings?.currency ?? '';
+        salonSettings?.currency.symbol ?? salonSettings?.currency.code ?? '';
 
     final Reservation reservation = state.reservation.copyWith();
 
@@ -340,14 +345,22 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
                       children: <Widget>[
                         SimpleTableRow(
                           title: LocaleKeys.discount.tr(),
-                          value:
-                              '${(actualPrice - (cash + credit == 0 ? actualPrice : (cash + credit))).toCurrency} $currency',
+                          valueWidget: MoneyText(
+                            currency: currency,
+                            value: actualPrice -
+                                (cash + credit == 0
+                                    ? actualPrice
+                                    : (cash + credit)),
+                          ),
                         ),
 
                         // Total amount
                         SimpleTableRow(
                           title: LocaleKeys.actual_price.tr(),
-                          value: '${actualPrice.toCurrency} $currency',
+                          valueWidget: MoneyText(
+                            currency: currency,
+                            value: actualPrice,
+                          ),
                           isDark: true,
                         ),
                       ],
@@ -400,7 +413,7 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
                                   ),
                                 ),
                                 suffixWidget: Text(
-                                  '$currency',
+                                  currency,
                                   style: textTheme.titleMedium?.copyWith(
                                     color: kDarkWhiteColor500,
                                   ),
@@ -458,7 +471,7 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
                                   ),
                                 ),
                                 suffixWidget: Text(
-                                  '$currency',
+                                  currency,
                                   style: textTheme.titleMedium?.copyWith(
                                     color: kDarkWhiteColor500,
                                   ),
@@ -522,7 +535,7 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
                             decimal: true,
                           ),
                           suffixWidget: Text(
-                            '$currency',
+                            currency,
                             style: textTheme.titleMedium?.copyWith(
                               color: kDarkWhiteColor500,
                             ),
@@ -627,9 +640,10 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
           maxLines: 2,
           style: textTheme.titleMedium,
         ),
-        subTitle1: Text(
-          '${service.price.toCurrency} $currency',
-          style: textTheme.titleMedium?.copyWith(
+        subTitle1: MoneyText(
+          currency: currency,
+          value: service.price,
+          valueStyle: textTheme.titleMedium?.copyWith(
             color: kDarkWhiteColor400,
             fontWeight: FontWeight.w400,
           ),
@@ -757,20 +771,23 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
                     }
 
                     return BlocSelector<UserSettingsCubit, UserSettingsState,
-                        Tuple3<String, String, String>>(
+                        Tuple3<String, String, Currency?>>(
                       selector: (UserSettingsState state) =>
-                          Tuple3<String, String, String>(
+                          Tuple3<String, String, Currency?>(
                         state.userPreferences.timeFormat,
                         state.userPreferences.dateFormat,
-                        state.salonSettings?.currency ?? '',
+                        state.salonSettings?.currency,
                       ),
                       builder: (
                         BuildContext context,
-                        Tuple3<String, String, String> settings,
+                        Tuple3<String, String, Currency?> settings,
                       ) {
                         final String timeFormat = settings.value1;
                         final String dateFormat = settings.value2;
-                        final String currency = settings.value3;
+
+                        final String currency = settings.value3?.symbol ??
+                            settings.value3?.code ??
+                            '';
 
                         return ListView(
                           padding: const EdgeInsets.fromLTRB(14, 14, 14, 110),
@@ -974,36 +991,47 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
                                         if (isCredit || isCashCredit)
                                           SimpleTableRow(
                                             title: LocaleKeys.credit.tr(),
-                                            value:
-                                                '${reservation.totalPriceCredit.toCurrency} $currency',
+                                            valueWidget: MoneyText(
+                                              currency: currency,
+                                              value:
+                                                  reservation.totalPriceCredit,
+                                            ),
                                             isDark: true,
                                           ),
                                         if (isCash || isCashCredit)
                                           SimpleTableRow(
                                             title: LocaleKeys.cash.tr(),
-                                            value:
-                                                '${reservation.totalPriceCash.toCurrency} $currency',
+                                            valueWidget: MoneyText(
+                                              currency: currency,
+                                              value: reservation.totalPriceCash,
+                                            ),
                                             isDark: !(isCredit || isCashCredit),
                                           ),
                                         if (reservation.discount >
                                             0) ...<Widget>[
                                           SimpleTableRow(
                                             title: LocaleKeys.actual_price.tr(),
-                                            value:
-                                                '${reservation.paidPrice.toCurrency} $currency',
+                                            valueWidget: MoneyText(
+                                              currency: currency,
+                                              value: reservation.paidPrice,
+                                            ),
                                             isDark: isCashCredit,
                                           ),
                                           SimpleTableRow(
                                             title: LocaleKeys.discount.tr(),
-                                            value:
-                                                '${reservation.discount.toCurrency} $currency',
+                                            valueWidget: MoneyText(
+                                              currency: currency,
+                                              value: reservation.discount,
+                                            ),
                                             isDark: !isCashCredit,
                                           ),
                                         ],
                                         SimpleTableRow(
                                           title: LocaleKeys.total_amount.tr(),
-                                          value:
-                                              '${reservation.totalPrice.toCurrency} $currency',
+                                          valueWidget: MoneyText(
+                                            currency: currency,
+                                            value: reservation.totalPrice,
+                                          ),
                                           isDark: isCashCredit,
                                         ),
                                       ],
