@@ -310,7 +310,7 @@ class PurchasesRepository extends AbstractRepository {
       final Response<Map<String, dynamic>> response = await apiBaseHelper.get(
         endpoint: suppliersEndpoint,
         queryParameters: <String, dynamic>{
-          AppStrings.perPage: 500,
+          AppStrings.perPage: 10000,
         },
       );
 

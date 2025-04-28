@@ -119,6 +119,16 @@ class NewReservationCubit extends Cubit<NewReservationState> {
                 (List<User> r) => specialists.addAll(r.getActive()),
               ),
             ),
+
+      // Retrieve all clients
+      _reservationRepository.getClients().then(
+            (Either<ApiException, List<Client>> value) => value.fold(
+              (ApiException l) => logger.e('Get clients error: ${l.message}'),
+              (List<Client> r) => emit(
+                state.copyWith(clients: r),
+              ),
+            ),
+          ),
     ]);
 
     if (reservationId != null) {
@@ -228,22 +238,46 @@ class NewReservationCubit extends Cubit<NewReservationState> {
         ),
       );
 
-  /// Update [state.client] with the given [client].
-  void updateClient(Client client) => validateForm(
+  void setClientName(String? name) {
+    if (name != null) {
+      final Client client =
+          state.client?.copyWith(name: name) ?? Client(name: name);
+
+      validateForm(state.copyWith(client: client));
+    }
+  }
+
+  void setClientPhoneNumber(String? phoneNumber) {
+    if (phoneNumber != null) {
+      final Client client = state.client?.copyWith(phoneNumber: phoneNumber) ??
+          Client(phoneNumber: phoneNumber);
+      validateForm(
         state.copyWith(
-          client: Client(
-            name: client.name,
-            phoneNumber: client.phoneNumber,
-          ),
+          client: client,
         ),
       );
+    }
+  }
+
+  void setClient(Client? client) {
+    if (client != null) {
+      validateForm(
+        state.copyWith(
+          client: client,
+        ),
+      );
+    }
+  }
 
   void setClientDialCode(Country? country) {
     if (country != null) {
+      final Client client =
+          state.client?.copyWith(dialCode: country.phoneCode) ??
+              Client(dialCode: country.phoneCode);
       validateForm(
         state.copyWith(
           selectedCountry: country,
-          client: state.client?.copyWith(dialCode: country.phoneCode),
+          client: client,
         ),
       );
     }
