@@ -100,7 +100,9 @@ class NewReservationCubit extends Cubit<NewReservationState> {
           ),
       _servicesRepository
           .getAllServicesPackages(
-              userPreferences: userPreferences, onlyActive: true)
+            userPreferences: userPreferences,
+            onlyActive: true,
+          )
           .then(
             (Either<ApiException, List<ServicesPackage>> value) => value.fold(
               (ApiException l) =>

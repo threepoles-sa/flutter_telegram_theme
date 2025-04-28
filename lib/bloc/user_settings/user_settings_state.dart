@@ -15,12 +15,14 @@ class UserSettingsState extends Equatable {
     UserPreferences? userPreferences,
     SalonSettings? salonSettings,
     AppSettings? appSettings,
-  }) => UserSettingsState(
-      userPreferences: userPreferences ?? this.userPreferences,
-      salonSettings: salonSettings ?? this.salonSettings,
-      appSettings: appSettings ?? this.appSettings,
-    );
+  }) =>
+      UserSettingsState(
+        userPreferences: userPreferences ?? this.userPreferences,
+        salonSettings: salonSettings ?? this.salonSettings,
+        appSettings: appSettings ?? this.appSettings,
+      );
 
   @override
-  List<Object?> get props => <Object?>[userPreferences, salonSettings, appSettings];
+  List<Object?> get props =>
+      <Object?>[userPreferences, salonSettings, appSettings];
 }

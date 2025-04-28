@@ -30,8 +30,11 @@ class LoginCubit extends Cubit<LoginState> {
     required UserRepository userRepository,
     String? currentCountryCode,
   })  : _userRepository = userRepository,
-        super(LoginState.empty(
-            selectedCountry: Country.parse(currentCountryCode ?? 'SA')));
+        super(
+          LoginState.empty(
+            selectedCountry: Country.parse(currentCountryCode ?? 'SA'),
+          ),
+        );
 
   /// Check if the user has password.
   /// return true if the user has password, otherwise return false.

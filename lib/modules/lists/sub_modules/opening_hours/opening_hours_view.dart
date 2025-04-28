@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:geocoding/geocoding.dart';
 import 'package:get_it/get_it.dart';
+import 'package:nested/nested.dart';
 import 'package:salon_template/bloc/user_settings/user_settings_cubit.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/constants/app_strings.dart';
@@ -15,6 +16,12 @@ import 'package:salon_template/data/extensions/color_x.dart';
 import 'package:salon_template/data/extensions/date_time_x.dart';
 import 'package:salon_template/data/extensions/string_extension.dart';
 import 'package:salon_template/data/models/app_services.dart';
+import 'package:salon_template/data/repositories/salon_repository.dart';
+import 'package:salon_template/data/translations/locale_keys.g.dart';
+import 'package:salon_template/helper/datetime_helper.dart';
+import 'package:salon_template/modules/lists/sub_modules/opening_hours/cubit/opening_hours_cubit.dart';
+import 'package:salon_template/routes/app_router.dart';
+import 'package:salon_template/widgets/indicator_button.dart';
 import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
 import 'package:sharik_app_core/data/models/dummy_data.dart';
 import 'package:sharik_app_core/data/models/period.dart';
@@ -22,12 +29,6 @@ import 'package:sharik_app_core/data/models/place_geometry.dart';
 import 'package:sharik_app_core/data/models/salon.dart';
 import 'package:sharik_app_core/data/models/user.dart';
 import 'package:sharik_app_core/data/models/week_day.dart';
-import 'package:salon_template/data/repositories/salon_repository.dart';
-import 'package:salon_template/data/translations/locale_keys.g.dart';
-import 'package:salon_template/helper/datetime_helper.dart';
-import 'package:salon_template/modules/lists/sub_modules/opening_hours/cubit/opening_hours_cubit.dart';
-import 'package:salon_template/routes/app_router.dart';
-import 'package:salon_template/widgets/indicator_button.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 
 /// The view for the opening hours module.
@@ -78,7 +79,7 @@ class OpeningHoursView extends StatelessWidget {
           title: Text(LocaleKeys.opening_hours.tr()),
         ),
         body: MultiBlocProvider(
-          providers: [
+          providers: <BlocProvider<dynamic>>[
             BlocProvider<OpeningHoursCubit>(
               create: (_) {
                 // Sort the week days by their index

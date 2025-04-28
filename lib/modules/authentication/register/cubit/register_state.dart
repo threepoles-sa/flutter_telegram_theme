@@ -88,7 +88,10 @@ class RegisterState extends Equatable {
   /// Returns true if the form is valid, otherwise returns false.
   ///
   bool get isFormValid =>
-      isSalonNameValid && isPhoneNumberValid && isPasswordValid && commercialRegister != null;
+      isSalonNameValid &&
+      isPhoneNumberValid &&
+      isPasswordValid &&
+      commercialRegister != null;
 
   @override
   List<Object?> get props => <Object?>[

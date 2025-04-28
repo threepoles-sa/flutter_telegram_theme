@@ -40,6 +40,6 @@ class OtpState extends Equatable {
         newOtpStatus,
         sentOtpCode,
         isButtonEnabled,
-        counterSec
+        counterSec,
       ];
 }

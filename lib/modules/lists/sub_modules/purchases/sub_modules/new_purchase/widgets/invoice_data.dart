@@ -130,10 +130,11 @@ class InvoiceData extends StatelessWidget {
                             Expanded(
                               child: BorderlessTextField(
                                 enabled: false,
-                                initialValue: state.purchasedTime
-                                        ?.formatDateToTime(
-                                            timeFormat: timeFormat) ??
-                                    '',
+                                initialValue:
+                                    state.purchasedTime?.formatDateToTime(
+                                          timeFormat: timeFormat,
+                                        ) ??
+                                        '',
                                 onTap: () async {
                                   if (!state.requestStatus.isLoading) {
                                     final DateTime? pickedTime =
@@ -570,7 +571,8 @@ class InvoiceData extends StatelessWidget {
                                     ),
                                     Padding(
                                       padding: const EdgeInsetsDirectional.only(
-                                          end: 8.0),
+                                        end: 8.0,
+                                      ),
                                       child: Text(
                                         category.tr(),
                                         style: textTheme.titleMedium?.copyWith(

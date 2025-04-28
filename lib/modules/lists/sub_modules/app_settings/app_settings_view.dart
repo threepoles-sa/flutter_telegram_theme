@@ -9,13 +9,6 @@ import 'package:salon_template/bloc/user_settings/user_settings_cubit.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/models/app_services.dart';
-import 'package:sharik_app_core/data/models/app_settings.dart';
-import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
-import 'package:sharik_app_core/data/models/auth_settings.dart';
-import 'package:sharik_app_core/data/models/salon.dart';
-import 'package:sharik_app_core/data/models/salon_settings.dart';
-import 'package:sharik_app_core/data/models/user.dart';
-import 'package:sharik_app_core/data/models/user_preferences.dart';
 import 'package:salon_template/data/repositories/salon_repository.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
@@ -25,6 +18,13 @@ import 'package:salon_template/widgets/borderless_test_field/borderless_text_fie
 import 'package:salon_template/widgets/custom_tooltip.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
 import 'package:salon_template/widgets/toggle_option.dart';
+import 'package:sharik_app_core/data/models/app_settings.dart';
+import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
+import 'package:sharik_app_core/data/models/auth_settings.dart';
+import 'package:sharik_app_core/data/models/salon.dart';
+import 'package:sharik_app_core/data/models/salon_settings.dart';
+import 'package:sharik_app_core/data/models/user.dart';
+import 'package:sharik_app_core/data/models/user_preferences.dart';
 import 'package:sharik_app_core/helper/custom_snack_bar.dart';
 import 'package:sharik_app_core/widgets/multi_select_dropdown.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
@@ -35,7 +35,7 @@ import 'package:world_countries/world_countries.dart';
 
 @RoutePage()
 class AppSettingsView extends StatefulWidget {
-  AppSettingsView({
+  const AppSettingsView({
     super.key,
   });
 
@@ -47,7 +47,8 @@ class _AppSettingsViewState extends State<AppSettingsView> {
   final AppServices appServices = GetIt.I.get<AppServices>();
   final UserSettingsCubit userSettingsCubit = GetIt.I.get<UserSettingsCubit>();
 
-  late final UserPreferences userPreferences = userSettingsCubit.state.userPreferences;
+  late final UserPreferences userPreferences =
+      userSettingsCubit.state.userPreferences;
 
   late final AppSettings appSettings = userSettingsCubit.state.appSettings;
 
@@ -78,7 +79,7 @@ class _AppSettingsViewState extends State<AppSettingsView> {
 
     // Set the initial value of the currency controller to the current currency
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      final String currentCurrencyCode = salonSettings.currency;
+      final String currentCurrencyCode = salonSettings.currency.code;
       currencyController.selectWhere(
         (DropdownItem<Currency> currency) =>
             currency.value.code == currentCurrencyCode,

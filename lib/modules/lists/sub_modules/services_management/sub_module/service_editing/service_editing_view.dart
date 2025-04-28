@@ -10,6 +10,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
+import 'package:nested/nested.dart';
 import 'package:salon_template/bloc/user_settings/user_settings_cubit.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
@@ -28,6 +29,7 @@ import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:three_poles_core_app/data/extensions/file_picker_x.dart';
 import 'package:three_poles_core_app/helper/device_helper.dart';
 import 'package:three_poles_core_app/helper/form_validator.dart';
+import 'package:world_countries/world_countries.dart';
 
 @RoutePage()
 class ServiceEditingView extends StatefulWidget {
@@ -95,7 +97,7 @@ class _ServiceEditingViewState extends State<ServiceEditingView> {
         body: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 12),
           child: MultiBlocProvider(
-            providers: [
+            providers: <BlocProvider<dynamic>>[
               BlocProvider<ServiceEditingCubit>(
                 create: (BuildContext context) => ServiceEditingCubit(
                   ServicesRepository(
@@ -325,13 +327,15 @@ class _ServiceEditingViewState extends State<ServiceEditingView> {
                                   end: 12.0,
                                 ),
                                 child: BlocSelector<UserSettingsCubit,
-                                    UserSettingsState, String>(
+                                    UserSettingsState, Currency?>(
                                   selector: (UserSettingsState state) =>
-                                      state.salonSettings?.currency ?? '',
-                                  builder:
-                                      (BuildContext context, String currency) =>
-                                          Text(
-                                    currency,
+                                      state.salonSettings?.currency,
+                                  builder: (
+                                    BuildContext context,
+                                    Currency? currency,
+                                  ) =>
+                                      Text(
+                                    currency?.symbol ?? currency?.code ?? '',
                                     style: textTheme.titleMedium?.copyWith(
                                       fontWeight: FontWeight.w400,
                                     ),

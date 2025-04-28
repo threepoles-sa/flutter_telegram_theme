@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
 import 'package:mirai_dropdown_menu/mirai_dropdown_menu.dart';
+import 'package:nested/nested.dart';
 import 'package:salon_template/bloc/user_settings/user_settings_cubit.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
@@ -24,6 +25,7 @@ import 'package:sharik_app_core/data/models/user.dart';
 import 'package:sharik_app_core/helper/custom_snack_bar.dart';
 import 'package:shimmer/shimmer.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
+import 'package:world_countries/world_countries.dart';
 
 @RoutePage()
 class NewIncentiveView extends StatefulWidget {
@@ -98,7 +100,7 @@ class _NewIncentiveViewState extends State<NewIncentiveView> {
           title: Text(LocaleKeys.new_incentive.tr()),
         ),
         body: MultiBlocProvider(
-          providers: [
+          providers: <BlocProvider<dynamic>>[
             BlocProvider<NewIncentiveCubit>(
               create: (BuildContext context) {
                 final NewIncentiveCubit cubit = NewIncentiveCubit(
@@ -124,20 +126,22 @@ class _NewIncentiveViewState extends State<NewIncentiveView> {
             ),
           ],
           child: BlocSelector<UserSettingsCubit, UserSettingsState,
-              Tuple3<String, String, String>>(
+              Tuple3<String, String, Currency?>>(
             selector: (UserSettingsState state) =>
-                Tuple3<String, String, String>(
+                Tuple3<String, String, Currency?>(
               state.userPreferences.timeFormat,
               state.userPreferences.dateFormat,
-              state.salonSettings?.currency ?? '',
+              state.salonSettings?.currency,
             ),
             builder: (
               BuildContext context,
-              Tuple3<String, String, String> settings,
+              Tuple3<String, String, Currency?> settings,
             ) {
               final String timeFormat = settings.value1;
               final String dateFormat = settings.value2;
-              final String currency = settings.value3;
+
+              final String currency =
+                  settings.value3?.symbol ?? settings.value3?.code ?? '';
 
               return Column(
                 mainAxisAlignment: MainAxisAlignment.start,
@@ -236,7 +240,8 @@ class _NewIncentiveViewState extends State<NewIncentiveView> {
                                             Flexible(
                                               child: Padding(
                                                 padding: const EdgeInsets.only(
-                                                    top: 6),
+                                                  top: 6,
+                                                ),
                                                 child: Shimmer.fromColors(
                                                   baseColor: kBlackColor,
                                                   highlightColor: Colors.white,
@@ -408,7 +413,7 @@ class _NewIncentiveViewState extends State<NewIncentiveView> {
                                         style: textFiledLabelStyle,
                                         text: LocaleKeys.the_amount.tr(),
                                         children: const <TextSpan>[
-                                          kMandatoryField
+                                          kMandatoryField,
                                         ],
                                       ),
                                     ),

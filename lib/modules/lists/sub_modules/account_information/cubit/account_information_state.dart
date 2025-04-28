@@ -29,9 +29,9 @@ class AccountInformationState extends Equatable {
       return true;
     }
 
-    if (
-      selectedCountry.intlCountry?.code != user.dialCode ||
-      user.phoneNumber != phoneNumber || user.email != email) {
+    if (selectedCountry.intlCountry?.code != user.dialCode ||
+        user.phoneNumber != phoneNumber ||
+        user.email != email) {
       return true;
     }
 

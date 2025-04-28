@@ -184,10 +184,10 @@ class RegisterCubit extends Cubit<RegisterState> {
       ]);
 
       // Extract currency by country code
-      final String? countryCode = state.selectedCountry.countryCode;
-      final WorldCountry? fiatCountry =
+      final String countryCode = state.selectedCountry.countryCode;
+      final WorldCountry fiatCountry =
           WorldCountry.fromCodeShort(countryCode ?? 'SA');
-      final Currency? currency = fiatCountry?.currencies?.firstOrNull;
+      final Currency? currency = fiatCountry.currencies?.firstOrNull;
 
       await _salonRepository
           .register(

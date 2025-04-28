@@ -1,11 +1,11 @@
 import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:flutter/material.dart';
-import 'package:salon_template/data/extensions/num_x.dart';
+import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:sharik_app_core/data/models/reservation.dart';
 import 'package:sharik_app_core/data/models/service.dart';
 import 'package:sharik_app_core/data/models/services_package.dart';
-import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:three_poles_core_app/helper/date_time_utils.dart';
+import 'package:three_poles_core_app/widgets/money_text.dart';
 
 class ReservationDetails extends StatelessWidget {
   final Reservation reservation;
@@ -110,9 +110,10 @@ class ReservationDetails extends StatelessWidget {
                 '${LocaleKeys.total.tr()}:',
                 style: textBodyStyle,
               ),
-              Text(
-                '${reservation.totalPrice.toCurrency} $currency',
-                style: textBodyStyle,
+              MoneyText(
+                currency: currency,
+                value: reservation.totalPrice,
+                valueStyle: textBodyStyle,
               ),
             ],
           ),
@@ -127,9 +128,10 @@ class ReservationDetails extends StatelessWidget {
                       '${LocaleKeys.discount.tr()}:',
                       style: textBodyStyle,
                     ),
-                    Text(
-                      '${reservation.discount.toCurrency} $currency',
-                      style: textBodyStyle,
+                    MoneyText(
+                      currency: currency,
+                      value: reservation.discount,
+                      valueStyle: textBodyStyle,
                     ),
                   ],
                 ),

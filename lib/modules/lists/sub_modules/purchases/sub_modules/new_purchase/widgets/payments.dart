@@ -154,9 +154,10 @@ class Payments extends StatelessWidget {
                                     color: kDarkWhiteColor500,
                                   ),
                                 ),
-                                Text(
-                                  '${state.cost.toCurrency} $currency',
-                                  style: textTheme.bodyLarge?.copyWith(
+                                MoneyText(
+                                  currency: currency,
+                                  value: state.cost,
+                                  valueStyle: textTheme.bodyLarge?.copyWith(
                                     color: kDarkWhiteColor500,
                                   ),
                                 ),
@@ -173,9 +174,13 @@ class Payments extends StatelessWidget {
                                     color: kDarkWhiteColor500,
                                   ),
                                 ),
-                                Text(
-                                  '${(state.cost - (cash + credit == 0 ? state.cost : (cash + credit))).toCurrency} $currency',
-                                  style: textTheme.bodyLarge?.copyWith(
+                                MoneyText(
+                                  currency: currency,
+                                  value: state.cost -
+                                      (cash + credit == 0
+                                          ? state.cost
+                                          : (cash + credit)),
+                                  valueStyle: textTheme.bodyLarge?.copyWith(
                                     color: kDarkWhiteColor500,
                                   ),
                                 ),

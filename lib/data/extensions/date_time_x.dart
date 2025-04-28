@@ -5,7 +5,6 @@ import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:three_poles_core_app/helper/date_time_utils.dart';
 
 extension DateTimeX on DateTime {
-
   /// Returns date formatted via the user's preferred date format.
   String formatDate({required String dateFormat, String languageCode = 'en'}) =>
       DateFormat(

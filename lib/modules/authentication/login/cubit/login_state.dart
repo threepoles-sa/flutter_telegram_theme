@@ -10,11 +10,13 @@ class LoginState extends Equatable {
   const LoginState({
     required this.userRole,
     required this.phoneNumber,
-    required this.selectedCountry, this.loginStatus = RequestStatus.initial,
+    required this.selectedCountry,
+    this.loginStatus = RequestStatus.initial,
   });
 
   const LoginState.empty({
-    required this.selectedCountry, this.loginStatus = RequestStatus.initial,
+    required this.selectedCountry,
+    this.loginStatus = RequestStatus.initial,
     this.userRole = UserRole.admin,
     this.phoneNumber = '',
   });
