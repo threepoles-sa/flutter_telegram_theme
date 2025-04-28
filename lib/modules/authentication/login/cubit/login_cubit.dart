@@ -56,7 +56,7 @@ class LoginCubit extends Cubit<LoginState> {
   /// Start the login process.
   /// return true if the login process is successful, otherwise return false.
   ///
-  Future<String?> validateUserInfo({
+  Future<String?> sendOtp({
     required BuildContext context,
   }) async {
     try {
@@ -66,7 +66,8 @@ class LoginCubit extends Cubit<LoginState> {
       await _userRepository
           .sendOtp(
             userRole: state.userRole,
-            phoneNumber: state.phoneNumber,
+            phoneNumber:
+                '+${state.selectedCountry.phoneCode}${state.phoneNumber}',
           )
           .then(
             (Either<ApiException, String> value) =>

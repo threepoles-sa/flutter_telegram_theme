@@ -235,7 +235,7 @@ class _SwitchAccountViewState extends State<SwitchAccountView> {
                                   if (otpCode != null) {
                                     // If validateUserInfo returns true, navigate to OTP screen.
                                     if (!context.mounted) {
-                                      return;
+                                      return false;
                                     }
                                     appRouter.push(
                                       OtpRoute(
@@ -246,7 +246,10 @@ class _SwitchAccountViewState extends State<SwitchAccountView> {
                                         otp: otpCode,
                                       ),
                                     );
+                                    return true;
                                   }
+                                  
+                                  return false;
                                 },
                                 onSubmitForm: (
                                   String? password,
