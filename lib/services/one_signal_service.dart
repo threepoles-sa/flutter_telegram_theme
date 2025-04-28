@@ -12,6 +12,9 @@ final class OneSignalService {
 
   /// Initialize the OneSignal service.
   static Future<void> init() async {
+    if (kIsWeb) {
+      return;
+    }
     // Initialization of the OneSignal service.
     OneSignal.initialize(Env.oneSignalKey);
 
@@ -28,16 +31,29 @@ final class OneSignalService {
   /// This method will register your device with OneSignal.
   /// You should call this method after you get a user ID from the backend.
   ///
-  static Future<void> loginUser(String userId) async => OneSignal.login(userId);
+  static Future<void> loginUser(String userId) async {
+    if (kIsWeb) {
+      return;
+    }
+    return OneSignal.login(userId);
+  }
 
   /// This method will unregister your device with OneSignal.
   /// You should call this method after you logout the user.
   ///
-  static Future<void> logoutUser() async => OneSignal.logout();
+  static Future<void> logoutUser() async {
+    if (kIsWeb) {
+      return;
+    }
+    return OneSignal.logout();
+  }
 
   /// This method will set the user's email and phone number.
   ///
   static Future<void> setUserData({String? email, String? phoneNumber}) async {
+    if (kIsWeb) {
+      return;
+    }
     if (email != null) {
       await userManager.addEmail(email);
     }
@@ -50,16 +66,27 @@ final class OneSignalService {
   /// Set app language.
   ///
   static Future<void> setLanguage(String language) async {
+    if (kIsWeb) {
+      return;
+    }
     await userManager.setLanguage(language);
   }
 
   /// Set app tags.
   ///
-  static Future<void> addTags(Map<String, dynamic> tags) async =>
-      userManager.addTags(tags);
+  static Future<void> addTags(Map<String, dynamic> tags) async {
+    if (kIsWeb) {
+      return;
+    }
+    return userManager.addTags(tags);
+  }
 
   /// Remove app tags.
   ///
-  static Future<void> removeTags(List<String> tags) async =>
-      userManager.removeTags(tags);
+  static Future<void> removeTags(List<String> tags) async {
+    if (kIsWeb) {
+      return;
+    }
+    return userManager.removeTags(tags);
+  }
 }
