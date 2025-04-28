@@ -24,6 +24,7 @@ import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/global.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
 import 'package:salon_template/routes/app_router.dart';
+import 'package:salon_template/routes/deep_links.dart';
 import 'package:salon_template/widgets/borderless_test_field/borderless_text_field.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
 import 'package:sharik_app_core/data/models/app_settings.dart';
@@ -294,7 +295,7 @@ class _IntroViewState extends State<IntroView> {
 
         appServices = AppServicesImplementation(
           cacheBase: cacheBase,
-          deviceId: await FlutterUdid.consistentUdid,
+          deviceId: kIsWeb ? null : await FlutterUdid.consistentUdid,
           authSettings: authSettings,
           user: user,
           salon: salon,
@@ -331,7 +332,22 @@ class _IntroViewState extends State<IntroView> {
         // if we have a salon but no user, we push the user to the switch account page.
         context.appRouter.replace(const SwitchAccountRoute());
       } else if (widget.routeTo != null) {
-        context.appRouter.replaceNamed(widget.routeTo!);
+        if (widget.routeTo == DeepLinks.baseRoute) {
+          context.appRouter.replace(
+            NavigationBarRoute(
+              onInit: () {
+                if (appServices?.salon?.status.isDemo ?? false) {
+                  CustomBottomSheet.showDemoBottomSheet(context);
+                } else if (appServices?.salon?.status.isSubscriptionExpired ??
+                    false) {
+                  CustomBottomSheet.showSubscriptionBottomSheet(context);
+                }
+              },
+            ),
+          );
+        } else {
+          context.appRouter.replaceNamed(widget.routeTo!);
+        }
       } else {
         final User? user = appServices?.user;
         final AppSettings appSettings =
