@@ -1,0 +1,66 @@
+{
+    "header": {
+        "text": {
+            "value": "salon_name",
+            "font_size": 18,
+            "font_weight": "bold",
+            "color": "#000000"
+        }
+    },
+    "content": {
+        "column": {
+            "children": [
+                {
+                    "horizontal_line": {
+                        "color": "#CCCCCC",
+                        "height": 2
+                    }
+                },
+                {
+                    "services_table": {
+                        "header_titles": {
+                            "service_price": "service_price",
+                            "service_name": "service_name",
+                            "service_counter": "service_counter"
+                        },
+                        "border_color": "#000000",
+                        "border_width": 1
+                    }
+                },
+                {
+                    "row": {
+                        "children": {
+                            "text": {
+                                "value": "actual_price",
+                                "font_size": 14,
+                                "color": "#000000"
+                            },
+                            "text": {
+                                "value": "discount",
+                                "font_size": 14,
+                                "color": "#000000"
+                            },
+                            "text": {
+                                "value": "tax",
+                                "font_size": 14,
+                                "color": "#000000"
+                            },
+                            "text": {
+                                "value": "total_price",
+                                "font_size": 14,
+                                "color": "#000000"
+                            }
+                        }
+                    }
+                }
+            ]
+        }
+    },
+    "footer": {
+        "text": {
+            "value": "created_by",
+            "font_size": 10,
+            "color": "#666666"
+        }
+    }
+}

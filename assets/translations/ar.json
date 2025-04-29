@@ -31,7 +31,6 @@
   "configurations": "التخصيصات",
   "direction": "الإتجاهات",
   "detail": "تفاصيل",
-  "discount": "الخصم",
   "date": "التاريخ",
   "duration": "المدة",
   "favorite": "المفضلة",
@@ -773,5 +772,17 @@
   "create_new_service": "إنشاء خدمة جديدة",
   "creating_service": "جاري إنشاء الخدمة...",
   "creating_package": "جاري إنشاء الباقة...",
-  "add_value_greater_than_zero": "أضف قيمة أكبر من 0"
+  "add_value_greater_than_zero": "أضف قيمة أكبر من 0",
+  
+  "service_price": "السعر",
+  "service_name_invoice": "الخدمة",
+  "service_counter": "العداد",
+  "discount": "الخصم",
+  "total_credit": "مجموع البطاقة",
+  "total_cash": "مجموع النقد",
+  "tax_invoice": "الضريبة ({})",
+  "total_price": "الإجمالي",
+  "created_by_invoice": "أنشئ بواسطة: {}",
+  "print": "طباعة",
+  "error_occurred_while_generating_invoice": "حدث خطأ أثناء إنشاء الفاتورة"  
 }

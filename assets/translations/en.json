@@ -774,5 +774,17 @@
   "create_new_service": "Create new service",
   "creating_service": "Creating service...",
   "creating_package": "Creating package...",
-  "add_value_greater_than_zero": "Add value greater than zero"
+  "add_value_greater_than_zero": "Add value greater than zero",
+
+  
+  "service_price": "Price",
+  "service_name_invoice": "Service",
+  "service_counter": "Counter",
+  "total_credit": "Total Credit",
+  "total_cash": "Total Cash",
+  "tax_invoice": "Tax ({})",
+  "total_price": "Total Price",
+  "created_by_invoice": "Created by: {}",
+  "print": "Print",
+  "error_occurred_while_generating_invoice": "Error occurred while generating invoice"
 }
