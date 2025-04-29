@@ -286,44 +286,48 @@ class _LoginViewState extends State<LoginView> {
                                   ? context.read<LoginCubit>().endLoginProcess()
                                   : null,
                               onMoveToOTP: () async {
-                                final String? otpCode = await context
-                                    .read<LoginCubit>()
-                                    .sendOtp(context: context);
+                                final Either<String, String> result =
+                                    await context.read<LoginCubit>().sendOtp();
 
                                 if (!context.mounted) {
                                   return false;
                                 }
 
-                                if (otpCode != null) {
-                                  // If validateUserInfo returns true, navigate to OTP screen.
-                                  context.appRouter
-                                      .push(
-                                        OtpRoute(
-                                          userRole: context
-                                              .read<LoginCubit>()
-                                              .state
-                                              .userRole,
-                                          verificationPurpose:
-                                              VerificationPurpose.login,
-                                          phoneNumber:
-                                              _phoneNumberController.text,
-                                          otp: otpCode,
-                                        ),
-                                      )
-                                      .whenComplete(
-                                        () => context.mounted &&
-                                                !context
-                                                    .read<LoginCubit>()
-                                                    .isClosed
-                                            ? context
+                                return result.fold(
+                                  (String l) {
+                                    CustomSnackBar.error(context, message: l);
+                                    return false;
+                                  },
+                                  (String otp) {
+                                    context.appRouter
+                                        .push(
+                                          OtpRoute(
+                                            userRole: context
                                                 .read<LoginCubit>()
-                                                .endLoginProcess()
-                                            : null,
-                                      );
-
-                                  return true;
-                                }
-                                return false;
+                                                .state
+                                                .userRole,
+                                            verificationPurpose:
+                                                VerificationPurpose.login,
+                                            dialCode:
+                                                state.selectedCountry.phoneCode,
+                                            phoneNumber:
+                                                _phoneNumberController.text,
+                                            otp: otp,
+                                          ),
+                                        )
+                                        .whenComplete(
+                                          () => context.mounted &&
+                                                  !context
+                                                      .read<LoginCubit>()
+                                                      .isClosed
+                                              ? context
+                                                  .read<LoginCubit>()
+                                                  .endLoginProcess()
+                                              : null,
+                                        );
+                                    return true;
+                                  },
+                                );
                               },
                               onSubmitForm: (
                                 String? password,

@@ -1,4 +1,5 @@
 import 'package:auto_route/auto_route.dart';
+import 'package:dartz/dartz.dart' hide State;
 import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -26,6 +27,7 @@ import 'package:three_poles_core_app/helper/date_time_utils.dart';
 
 @RoutePage()
 class OtpView extends StatefulWidget {
+  final String dialCode;
   final String phoneNumber;
   final String otp;
 
@@ -39,6 +41,7 @@ class OtpView extends StatefulWidget {
   final Future<void> Function()? onOtpValidated;
 
   const OtpView({
+    required this.dialCode,
     required this.phoneNumber,
     required this.otp,
     required this.userRole,
@@ -94,6 +97,7 @@ class _OtpViewState extends State<OtpView> {
           context: context,
           otp: otpController.text,
           userRole: widget.userRole,
+          dialCode: widget.dialCode,
           phoneNumber: widget.phoneNumber,
           onSuccess: widget.onOtpValidated,
           verificationPurpose: widget.verificationPurpose,
@@ -181,7 +185,7 @@ class _OtpViewState extends State<OtpView> {
             if (widget.otp.isEmpty) {
               cubit.resendOtp(
                 userRole: widget.userRole,
-                context: context,
+                dialCode: widget.dialCode,
                 phoneNumber: widget.phoneNumber,
               );
             }
@@ -334,14 +338,26 @@ class _OtpViewState extends State<OtpView> {
                                     : context
                                         .read<OtpCubit>()
                                         .resendOtp(
-                                          context: context,
                                           userRole: widget.userRole,
+                                          dialCode: widget.dialCode,
                                           phoneNumber: widget.phoneNumber,
                                         )
                                         .then(
-                                          (bool value) => value
-                                              ? _startListeningForUserConsent()
-                                              : null,
+                                          (Either<String, String> value) => value.fold(
+                                            (String l) {
+                                              CustomSnackBar.error(
+                                                context,
+                                                message: l,
+                                              );
+                                            },
+                                            (String r) {
+                                              CustomSnackBar.successful(
+                                                context,
+                                                message: r,
+                                              );
+                                              _startListeningForUserConsent();
+                                            },
+                                          ),
                                         ),
                                 child: Text(
                                   LocaleKeys.resend_otp.tr(),

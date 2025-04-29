@@ -505,6 +505,7 @@ class _IntroViewState extends State<IntroView> {
                                         // Confirm by OTP
                                         await userRepository
                                             .sendOtp(
+                                          dialCode: user.dialCode ?? '',
                                           phoneNumber: user.phoneNumber ?? '',
                                           userRole: user.role,
                                         )
@@ -521,6 +522,8 @@ class _IntroViewState extends State<IntroView> {
                                             (String otp) async =>
                                                 context.appRouter.push(
                                               OtpRoute(
+                                                dialCode:
+                                                    user.dialCode ?? '',
                                                 phoneNumber:
                                                     user.phoneNumber ?? '',
                                                 otp: otp,

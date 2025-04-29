@@ -271,7 +271,8 @@ class PurchasesRepository extends AbstractRepository {
         endpoint: suppliersEndpoint,
         body: FormData.fromMap(<String, dynamic>{
           'suppliers_name': supplier.name,
-          'phone_numbers': supplier.phoneNumber,
+          'mobile_country_code': supplier.dialCode,
+          'mobile_number': supplier.phoneNumber,
         }),
       );
 

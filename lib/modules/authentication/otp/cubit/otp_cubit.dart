@@ -1,12 +1,14 @@
 import 'dart:async';
 
 import 'package:dartz/dartz.dart';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
+import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/global.dart';
 import 'package:sharik_app_core/data/models/request_status.dart';
 import 'package:sharik_app_core/data/models/user.dart';
@@ -35,6 +37,7 @@ class OtpCubit extends Cubit<OtpState> {
   Future<bool> validateOtp({
     required String otp,
     required UserRole userRole,
+    required String dialCode,
     required String phoneNumber,
     required VerificationPurpose verificationPurpose,
     required BuildContext context,
@@ -49,6 +52,7 @@ class OtpCubit extends Cubit<OtpState> {
     try {
       await _userRepository
           .verify(
+            dialCode: dialCode,
             phoneNumber: phoneNumber,
             verifyValue: otp,
             userRole: userRole,
@@ -91,8 +95,8 @@ class OtpCubit extends Cubit<OtpState> {
   }
 
   /// Resend the OTP code.
-  Future<bool> resendOtp({
-    required BuildContext context,
+  Future<Either<String, String>> resendOtp({
+    required String dialCode,
     required String phoneNumber,
     required UserRole userRole,
   }) async {
@@ -102,6 +106,7 @@ class OtpCubit extends Cubit<OtpState> {
       return await _userRepository
           .sendOtp(
         userRole: userRole,
+        dialCode: dialCode,
         phoneNumber: phoneNumber,
       )
           .then((Either<ApiException, String> value) {
@@ -109,8 +114,7 @@ class OtpCubit extends Cubit<OtpState> {
 
         return value.fold((ApiException l) {
           logger.e(l);
-          CustomSnackBar.error(context, message: l.message);
-          return false;
+          return Left<String, String>(l.message);
         }, (String r) {
           logger.i(r);
 
@@ -121,16 +125,14 @@ class OtpCubit extends Cubit<OtpState> {
           startTimer();
 
           // TODO: Remove this line in production.
-          // Show the OTP code in the snackbar.
-          CustomSnackBar.successful(context, message: r);
-          return true;
+          return Right<String, String>(r);
         });
       });
     } catch (error) {
       logger.e(error);
       emit(state.copyWith(newOtpStatus: RequestStatus.failure));
 
-      return false;
+      return Left<String, String>(LocaleKeys.error_happend.tr());
     }
   }
 

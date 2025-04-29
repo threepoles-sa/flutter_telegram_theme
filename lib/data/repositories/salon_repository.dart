@@ -39,6 +39,7 @@ class SalonRepository extends AbstractRepository {
   /// returns:
   /// - [bool] value indicating whether the user is registered or not.
   Future<Either<ApiException, bool>> register({
+    required String dialCode,
     required String phoneNumber,
     required String password,
     required String name,
@@ -57,7 +58,8 @@ class SalonRepository extends AbstractRepository {
       final Response<Map<String, dynamic>> response = await apiBaseHelper.post(
         endpoint: registerEndpoint,
         body: FormData.fromMap(<String, dynamic>{
-          'phone': phoneNumber,
+          'mobile_number': phoneNumber,
+          'mobile_country_code': dialCode,
           'password': password,
           'name': name,
           'salon': name,

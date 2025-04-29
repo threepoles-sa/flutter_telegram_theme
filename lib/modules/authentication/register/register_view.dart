@@ -244,8 +244,7 @@ class _RegisterViewState extends State<RegisterView> {
                           RegisterState previous,
                           RegisterState current,
                         ) =>
-                            previous.requestStatus !=
-                                current.requestStatus ||
+                            previous.requestStatus != current.requestStatus ||
                             previous.salonName != current.salonName ||
                             previous.isSalonNameValid !=
                                 current.isSalonNameValid ||
@@ -447,8 +446,7 @@ class _RegisterViewState extends State<RegisterView> {
                             RegisterState previous,
                             RegisterState current,
                           ) =>
-                              previous.requestStatus !=
-                                  current.requestStatus ||
+                              previous.requestStatus != current.requestStatus ||
                               previous.placeGeometry != current.placeGeometry ||
                               previous.address != current.address,
                           builder:
@@ -608,11 +606,10 @@ class _RegisterViewState extends State<RegisterView> {
                     Padding(
                       padding: const EdgeInsets.symmetric(vertical: 8.0),
                       child: BlocBuilder<RegisterCubit, RegisterState>(
-                        buildWhen:
-                            (RegisterState previous, RegisterState current) =>
-                                previous.requestStatus !=
-                                    current.requestStatus ||
-                                previous.commercialRegister !=
+                        buildWhen: (RegisterState previous,
+                                RegisterState current) =>
+                            previous.requestStatus != current.requestStatus ||
+                            previous.commercialRegister !=
                                 current.commercialRegister,
                         builder: (BuildContext context, RegisterState state) {
                           final PlatformFile? commercialRegister =
@@ -680,8 +677,8 @@ class _RegisterViewState extends State<RegisterView> {
                                             child: GestureDetector(
                                               behavior: HitTestBehavior.opaque,
                                               onTap: () async {
-                                                if (state.requestStatus
-                                                    .isLoading) {
+                                                if (state
+                                                    .requestStatus.isLoading) {
                                                   return;
                                                 }
 
@@ -690,13 +687,21 @@ class _RegisterViewState extends State<RegisterView> {
                                                 // Delete the file after the dialog is closed
                                                 Future<void>.delayed(
                                                   kThemeAnimationDuration,
-                                                  () => context.mounted
-                                                      ? context
-                                                          .read<RegisterCubit>()
-                                                          .commercialRegisterChanged(
-                                                            null,
-                                                          )
-                                                      : null,
+                                                  () {
+                                                    // Clear the text field
+                                                    _commercialRegisterNameController
+                                                        .clear();
+
+                                                    // Remove the file from the state
+                                                    context.mounted
+                                                        ? context
+                                                            .read<
+                                                                RegisterCubit>()
+                                                            .commercialRegisterChanged(
+                                                              null,
+                                                            )
+                                                        : null;
+                                                  },
                                                 );
                                               },
                                               child: Container(
@@ -754,6 +759,9 @@ class _RegisterViewState extends State<RegisterView> {
                                       PlatformFile? pickedFile =
                                           result?.files.first;
 
+                                      _commercialRegisterNameController.text =
+                                          pickedFile?.name ?? '';
+
                                       // Update picked file type
                                       if (pickedFile?.extension == 'pdf') {
                                         isPickedRegisterPhoto = false;
@@ -803,11 +811,10 @@ class _RegisterViewState extends State<RegisterView> {
                     Padding(
                       padding: const EdgeInsets.symmetric(vertical: 8.0),
                       child: BlocBuilder<RegisterCubit, RegisterState>(
-                        buildWhen:
-                            (RegisterState previous, RegisterState current) =>
-                                previous.requestStatus !=
-                                    current.requestStatus ||
-                                previous.isPasswordObscure !=
+                        buildWhen: (RegisterState previous,
+                                RegisterState current) =>
+                            previous.requestStatus != current.requestStatus ||
+                            previous.isPasswordObscure !=
                                 current.isPasswordObscure,
                         builder: (BuildContext context, RegisterState state) =>
                             BorderlessTextField(

@@ -86,6 +86,7 @@ class SwitchAccountCubit extends Cubit<SwitchAccountState> {
       await _userRepository
           .sendOtp(
             userRole: user.role,
+            dialCode: user.dialCode ?? '',
             phoneNumber: user.phoneNumber ?? '',
           )
           .then(

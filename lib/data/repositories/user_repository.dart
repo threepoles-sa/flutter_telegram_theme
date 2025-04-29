@@ -84,6 +84,7 @@ class UserRepository extends AbstractRepository {
   /// returns:
   /// String containing the OTP code.
   Future<Either<ApiException, String>> sendOtp({
+    required String dialCode,
     required String phoneNumber,
     required UserRole userRole,
   }) async {
@@ -92,7 +93,8 @@ class UserRepository extends AbstractRepository {
       final Response<Map<String, dynamic>> response = await apiBaseHelper.post(
         endpoint: sendOtpEndpoint,
         body: <String, dynamic>{
-          'username': phoneNumber,
+          'mobile_number': phoneNumber,
+          'mobile_country_code': dialCode,
           'type': userRole.isAdmin ? userRole.value : UserRole.specialist.value,
         },
       );
@@ -144,7 +146,6 @@ class UserRepository extends AbstractRepository {
           'username': phoneNumber,
           'type': userRole.isAdmin ? userRole.value : UserRole.specialist.value,
 
-
           // Validation
           (verifyVia.isViaPhone
               ? 'code'
@@ -184,6 +185,7 @@ class UserRepository extends AbstractRepository {
   /// returns:
   /// Map<String, dynamic> containing the user data & token.
   Future<Either<ApiException, Map<String, dynamic>>> verify({
+    required String dialCode,
     required String phoneNumber,
     required UserRole userRole,
     required String verifyValue,
@@ -194,7 +196,8 @@ class UserRepository extends AbstractRepository {
       final Response<Map<String, dynamic>> response = await apiBaseHelper.post(
         endpoint: verifyEndpoint,
         body: <String, dynamic>{
-          'username': phoneNumber,
+          'mobile_number': phoneNumber,
+          'mobile_country_code': dialCode,
           'type': userRole.isAdmin ? userRole.value : UserRole.specialist.value,
           'via': verifyVia.name,
           (verifyVia.isViaPhone
@@ -577,6 +580,7 @@ class UserRepository extends AbstractRepository {
   ///
   /// Returns [bool] if the user has a password.
   Future<Either<ApiException, bool>> isHasPassword({
+    required String dialCode,
     required String phoneNumber,
     required UserRole userRole,
   }) async {
@@ -584,7 +588,8 @@ class UserRepository extends AbstractRepository {
       final Map<String, dynamic> response = await apiBaseHelper.post(
         endpoint: _checkPasswordEndpoint,
         body: <String, dynamic>{
-          'username': phoneNumber,
+          'mobile_number': phoneNumber,
+          'mobile_country_code': dialCode,
           'type': userRole.value,
         },
       ).then(

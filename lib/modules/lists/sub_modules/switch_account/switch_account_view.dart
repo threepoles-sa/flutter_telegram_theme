@@ -242,13 +242,14 @@ class _SwitchAccountViewState extends State<SwitchAccountView> {
                                         userRole: user.role,
                                         verificationPurpose:
                                             VerificationPurpose.switchAccount,
+                                        dialCode: user.dialCode ?? '',
                                         phoneNumber: user.phoneNumber ?? '',
                                         otp: otpCode,
                                       ),
                                     );
                                     return true;
                                   }
-                                  
+
                                   return false;
                                 },
                                 onSubmitForm: (
