@@ -1,6 +1,7 @@
 import 'package:dartz/dartz.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:get_it/get_it.dart';
 import 'package:salon_template/bloc/user_settings/user_settings_cubit.dart';
 import 'package:salon_template/data/cache/app_settings_cache.dart';
 import 'package:salon_template/data/extensions/services_list_x.dart';
@@ -226,5 +227,13 @@ class ServicesManagementCubit extends Cubit<ServicesManagementState> {
       ..insert(servicePackageIndex, servicePackage);
 
     emit(state.copyWith(selectedServicePackages: newSelectedServicePackages));
+  }
+
+  @override
+  Future<void> close() {
+    if(GetIt.I.isRegistered<ServicesManagementCubit>()) {
+      GetIt.I.unregister<ServicesManagementCubit>();
+    }
+    return super.close();
   }
 }

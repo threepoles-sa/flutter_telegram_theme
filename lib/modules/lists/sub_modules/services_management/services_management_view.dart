@@ -208,6 +208,10 @@ class _ServicesManagementViewState extends State<ServicesManagementView>
               );
               cubit.init(GetIt.I<UserSettingsCubit>().state.userPreferences);
 
+              if (!GetIt.I.isRegistered<ServicesManagementCubit>()) {
+                GetIt.I.registerSingleton<ServicesManagementCubit>(cubit);
+              }
+
               tabController.animation!.addListener(() {
                 if (tabController.animation != null) {
                   cubit.onTabChanged((tabController.animation!.value).round());
