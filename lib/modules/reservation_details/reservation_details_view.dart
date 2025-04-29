@@ -6,7 +6,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
-import 'package:nested/nested.dart';
 import 'package:responsive_grid_list/responsive_grid_list.dart';
 import 'package:salon_template/bloc/user_settings/user_settings_cubit.dart';
 import 'package:salon_template/constants/app_constants.dart';
@@ -18,6 +17,7 @@ import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/repositories/reservation_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
+import 'package:salon_template/helper/invoice_helper.dart';
 import 'package:salon_template/helper/numerical_range_formatter.dart';
 import 'package:salon_template/helper/price_input_formatter.dart';
 import 'package:salon_template/modules/reservation_details/cubit/reservation_details_cubit.dart';
@@ -32,6 +32,7 @@ import 'package:sharik_app_core/data/models/abstracts/abstract_service.dart';
 import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
 import 'package:sharik_app_core/data/models/client.dart';
 import 'package:sharik_app_core/data/models/filter_data.dart';
+import 'package:sharik_app_core/data/models/invoice_data.dart';
 import 'package:sharik_app_core/data/models/reservation.dart';
 import 'package:sharik_app_core/data/models/salon_settings.dart';
 import 'package:sharik_app_core/data/models/service.dart';
@@ -681,6 +682,7 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
               LocaleKeys.reservation_details.tr(),
             ),
             actions: <Widget>[
+              // Edit button
               BlocBuilder<ReservationDetailsCubit, ReservationDetailsState>(
                 builder: (
                   BuildContext context,
@@ -729,6 +731,62 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
                         : kEmptyWidget,
               ),
               kHorizontalSpace,
+
+              // Print button
+              BlocBuilder<ReservationDetailsCubit, ReservationDetailsState>(
+                builder: (
+                  BuildContext context,
+                  ReservationDetailsState state,
+                ) =>
+                    state.reservation.status.isCompleted
+                        ? GestureDetector(
+                            behavior: HitTestBehavior.opaque,
+                            onTap: () async {
+                              final InvoiceData invoiceData = InvoiceData(
+                                salonName: appServices.salon?.name ?? '',
+                                creatorName: state.createdBy.name,
+                                reservation: state.reservation,
+                                user: appServices.user!,
+                              );
+
+                              final InvoiceHelper invoiceHelper =
+                                  await InvoiceHelper.init(
+                                invoiceData: invoiceData,
+                                salonImage: CachedNetworkImageProvider(
+                                  appServices.salon?.imagePath ?? '',
+                                ),
+                              );
+
+                              invoiceHelper.buildPdfReservationInvoice(
+                                context,
+                                invoiceData: invoiceData,
+                                language: kArLocale.languageCode,
+                              );
+                            },
+                            child: RichText(
+                              text: TextSpan(
+                                children: <InlineSpan>[
+                                  const WidgetSpan(
+                                    child: Padding(
+                                      padding:
+                                          EdgeInsetsDirectional.only(end: 8.0),
+                                      child: Icon(
+                                        Icons.print_outlined,
+                                        color: kDarkWhiteColor500,
+                                      ),
+                                    ),
+                                  ),
+                                  TextSpan(
+                                    text: LocaleKeys.print.tr(),
+                                    style: textTheme.bodyLarge
+                                        ?.copyWith(color: kDarkWhiteColor500),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          )
+                        : kEmptyWidget,
+              ),
             ],
           ),
           body: Column(
