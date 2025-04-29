@@ -614,9 +614,9 @@ const Icon kEmptyIcon = Icon(
 );
 
 final List<TextInputFormatter> kPhoneNumberFormatter = <TextInputFormatter>[
-  FilteringTextInputFormatter.allow(RegExp('[0-9]')),
+  // FilteringTextInputFormatter.allow(RegExp('[0-9]')),
   FilteringTextInputFormatter.digitsOnly,
-  LengthLimitingTextInputFormatter(9),
+  // LengthLimitingTextInputFormatter(9),
 ];
 final List<TextInputFormatter> kPriceFormatter = <TextInputFormatter>[
   PriceInputFormatter(),

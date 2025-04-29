@@ -133,7 +133,8 @@ class LoginCubit extends Cubit<LoginState> {
     emit(state.copyWith(loginStatus: RequestStatus.loading));
     await _userRepository
         .login(
-          phoneNumber: '${state.selectedCountry.phoneCode}${state.phoneNumber}',
+          dialCode: state.selectedCountry.phoneCode,
+          phoneNumber: state.phoneNumber,
           userRole: state.userRole,
           verifyVia: isViaQuickLogin ? VerifyVia.device : VerifyVia.password,
           verifyValue: isViaQuickLogin

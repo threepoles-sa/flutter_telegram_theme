@@ -12,13 +12,13 @@ class CustomAutoCompleteTextField<T> extends StatelessWidget {
   final Widget? labelWidget;
   final int? maxLength;
   final List<TextInputFormatter>? inputFormatters;
-  final TextInputType? keyboardType;
+  final TextInputType keyboardType;
+  final TextInputAction textInputAction;
   final Function(String)? onChanged;
   final String? Function(String?)? validator;
   final Function()? onFocus;
   final Function()? onEditingComplete;
   final Function()? onTap;
-  final TextInputAction? textInputAction;
   final FocusNode? focusNode;
   final bool isTextObscure;
   final int maxLines;
@@ -66,6 +66,8 @@ class CustomAutoCompleteTextField<T> extends StatelessWidget {
     required this.itemSorter,
     required this.itemFilter,
     required this.itemBuilder,
+    required this.textInputAction,
+    required this.keyboardType,
     super.key,
     this.itemSubmitted,
     this.prefixWidget,
@@ -74,15 +76,13 @@ class CustomAutoCompleteTextField<T> extends StatelessWidget {
     this.labelWidget,
     this.maxLength,
     this.inputFormatters,
-    this.keyboardType,
     this.onChanged,
     this.validator,
     this.onEditingComplete,
     this.onTap,
     this.onFocus,
-    this.textInputAction,
-    this.maxLines = 1,
     this.focusNode,
+    this.maxLines = 1,
     this.isTextObscure = false,
     this.autoHideSuffix = false,
     this.isFocused = false,
@@ -141,9 +141,9 @@ class CustomAutoCompleteTextField<T> extends StatelessWidget {
                           fieldState.didChange(value);
                         },
                         focusNode: focusNode,
-                        textInputAction: TextInputAction.next,
-                        keyboardType: TextInputType.phone,
-                        inputFormatters: kPhoneNumberFormatter,
+                        textInputAction: textInputAction,
+                        keyboardType: keyboardType,
+                        inputFormatters: inputFormatters,
                         itemSorter: itemSorter,
                         itemSubmitted: itemSubmitted,
                         itemFilter: itemFilter,

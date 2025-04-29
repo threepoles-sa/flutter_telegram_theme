@@ -82,6 +82,8 @@ class ClientForm extends StatelessWidget {
                         autoCompleteFieldKey: clientNameAutoCompleteKey,
                         enabled: !isLoading,
                         suggestions: state.clients,
+                        keyboardType: TextInputType.text,
+                        textInputAction: TextInputAction.next,
                         controller: clientNameController,
                         textChanged: (String value) => context
                             .read<NewReservationCubit>()
@@ -94,6 +96,19 @@ class ClientForm extends StatelessWidget {
                         itemSubmitted: (Client? value) {
                           clientNameController.text = value?.name ?? '';
                           clientPhoneController.text = value?.phoneNumber ?? '';
+
+                          final Country? extractedCountry =
+                              CountryParser.tryParsePhoneCode(
+                            value?.dialCode ?? '',
+                          );
+
+                          if (extractedCountry != null) {
+                            context
+                                .read<NewReservationCubit>()
+                                .setClientDialCode(
+                                  extractedCountry,
+                                );
+                          }
 
                           context.read<NewReservationCubit>().setClient(value);
                           return value;
@@ -179,12 +194,22 @@ class ClientForm extends StatelessWidget {
                                   ? -1
                                   : 1,
                           itemSubmitted: (Client? value) {
-                            clientPhoneController.text = value?.phoneNumber
-                                    ?.substring(
-                                  selectedCountrySettings?.dialCode.length ?? 0,
-                                ) ??
-                                '';
+                            clientPhoneController.text =
+                                value?.phoneNumber ?? '';
                             clientNameController.text = value?.name ?? '';
+
+                            final Country? extractedCountry =
+                                CountryParser.tryParsePhoneCode(
+                              value?.dialCode ?? '',
+                            );
+
+                            if (extractedCountry != null) {
+                              context
+                                  .read<NewReservationCubit>()
+                                  .setClientDialCode(
+                                    extractedCountry,
+                                  );
+                            }
 
                             context
                                 .read<NewReservationCubit>()
