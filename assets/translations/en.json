@@ -786,5 +786,7 @@
   "total_price": "Total Price",
   "created_by_invoice": "Created by: {}",
   "print": "Print",
-  "error_occurred_while_generating_invoice": "Error occurred while generating invoice"
+  "error_occurred_while_generating_invoice": "Error occurred while generating invoice",
+  "print_invoice": "Print invoice",
+  "generating_invoice": "Generating invoice..."
 }

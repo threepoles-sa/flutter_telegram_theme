@@ -12,14 +12,18 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:get_it/get_it.dart';
 import 'package:intl_phone_field/countries.dart' as intl_countries;
+import 'package:lottie/lottie.dart';
 import 'package:overflow_view/overflow_view.dart';
 import 'package:salon_template/bloc/user_settings/user_settings_cubit.dart';
 import 'package:salon_template/constants/app_constants.dart';
+import 'package:salon_template/constants/app_strings.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/extensions/date_time_x.dart';
 import 'package:salon_template/data/extensions/list_extension.dart';
 import 'package:salon_template/data/extensions/services_list_x.dart';
 import 'package:salon_template/data/extensions/services_packages_list_x.dart';
+import 'package:salon_template/helper/invoice_helper.dart';
+import 'package:sharik_app_core/data/models/invoice_data.dart';
 import 'package:three_poles_core_app/data/extensions/string_extension.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/repositories/reservation_repository.dart';
@@ -124,18 +128,106 @@ class _NewReservationViewState extends State<NewReservationView> {
   Future<void> handleReservationCreated({
     required BuildContext context,
     required StackRouter appRouter,
+    required User specialist,
+    required String currency,
     required Reservation reservation,
     Function(Reservation)? onReservationCreated,
   }) async {
     onReservationCreated?.call(reservation);
+
     await appRouter.maybePop().then(
-          (bool value) => context.showSuccessSnackBar(
-            message: reservation.status.isCompleted
-                ? LocaleKeys.reservation_confirmed.tr()
-                : widget.isEdit
-                    ? LocaleKeys.reservation_updated.tr()
-                    : LocaleKeys.reservation_created_successfully.tr(),
-          ),
+          (bool value) => context.mounted
+              ? !reservation.status.isCompleted
+                  ? context.showSuccessSnackBar(
+                      message: widget.isEdit
+                          ? LocaleKeys.reservation_updated.tr()
+                          : LocaleKeys.reservation_created_successfully.tr(),
+                    )
+                  : CustomBottomSheet.show(
+                      context,
+                      height: 350,
+                      widget: (BuildContext context) => Column(
+                        children: <Widget>[
+                          Lottie.asset(
+                            AppStrings.successLottie,
+                            repeat: false,
+                            frameRate: FrameRate.max,
+                          ),
+                          Text(
+                            reservation.status.isCompleted
+                                ? LocaleKeys.reservation_confirmed.tr()
+                                : widget.isEdit
+                                    ? LocaleKeys.reservation_updated.tr()
+                                    : LocaleKeys
+                                        .reservation_created_successfully
+                                        .tr(),
+                            style: context.textTheme.titleLarge,
+                          ),
+                          const Spacer(),
+
+                          // Close button & Print invoice button
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            spacing: 14,
+                            children: <Widget>[
+                              // Close button
+                              Expanded(
+                                child: ElevatedButton(
+                                  style: kElevatedOutlinedButtonTheme,
+                                  onPressed: () => appRouter.maybePop(),
+                                  child: Text(
+                                    LocaleKeys.close.tr(),
+                                  ),
+                                ),
+                              ),
+
+                              // Print invoice button
+                              if (reservation.status.isCompleted)
+                                Expanded(
+                                  child: ElevatedButton(
+                                    onPressed: () async {
+                                      await context.maybePop();
+
+                                      final InvoiceData invoiceData =
+                                          InvoiceData(
+                                        salonName:
+                                            appServices.salon?.name ?? '',
+                                        creatorName: specialist.name,
+                                        reservation: reservation,
+                                        user: appServices.user!,
+                                        currency: currency,
+                                      );
+
+                                      final InvoiceHelper invoiceHelper =
+                                          await InvoiceHelper.init(
+                                        invoiceData: invoiceData,
+                                        salonImage: appServices.salon?.imagePath
+                                                    .isNotBlank ??
+                                                false
+                                            ? NetworkImage(
+                                                appServices.salon!.imagePath!,
+                                              )
+                                            : null,
+                                      );
+
+                                      invoiceHelper.buildPdfReservationInvoice(
+                                        context,
+                                        invoiceData: invoiceData,
+                                        language: kArLocale.languageCode,
+                                        printDirectly: true,
+                                      );
+                                    },
+                                    child: Text(
+                                      LocaleKeys.print_invoice.tr(),
+                                    ),
+                                  ),
+                                ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    )
+              : null,
         );
   }
 
@@ -156,6 +248,10 @@ class _NewReservationViewState extends State<NewReservationView> {
     final TextTheme textTheme = context.textTheme;
     final NewReservationCubit cubit = context.read<NewReservationCubit>();
     final NewReservationState state = cubit.state;
+    final User specialist = state.availableUsers.firstWhere(
+      (User user) => user.id == state.selectedSpecialistId,
+      orElse: () => kNullUser,
+    );
 
     // Validate the reservation form: ensure services, specialist, and client data are properly filled
     final bool isServiceSelectionInvalid = state.selectedServices.isEmpty &&
@@ -225,7 +321,6 @@ class _NewReservationViewState extends State<NewReservationView> {
             paymentMethod: PaymentMethod.credit,
           );
 
-    // Show payment sheet only if the reservation is accepted and not active(Is done).
     if (state.isDone) {
       final double totalServicesPrice = state.selectedServices.getTotalPrice;
       final double totalServicesPackagePrice =
@@ -618,6 +713,8 @@ class _NewReservationViewState extends State<NewReservationView> {
                             reservation: reservation,
                             appRouter: appRouter,
                             onReservationCreated: widget.onReservationCreated,
+                            currency: currency,
+                            specialist: specialist,
                           ),
                         );
                       },
@@ -646,6 +743,8 @@ class _NewReservationViewState extends State<NewReservationView> {
                           reservation: reservation,
                           appRouter: appRouter,
                           onReservationCreated: widget.onReservationCreated,
+                          currency: currency,
+                          specialist: specialist,
                         ),
                       );
                     })
@@ -670,6 +769,8 @@ class _NewReservationViewState extends State<NewReservationView> {
                     reservation: reservation,
                     appRouter: appRouter,
                     onReservationCreated: widget.onReservationCreated,
+                    currency: currency,
+                    specialist: specialist,
                   ),
                 ),
               )
@@ -689,13 +790,15 @@ class _NewReservationViewState extends State<NewReservationView> {
                     reservation: reservation,
                     appRouter: appRouter,
                     onReservationCreated: widget.onReservationCreated,
+                    currency: currency,
+                    specialist: specialist,
                   ),
                 ),
               );
     }
   }
 
-  void pickServices({
+  Future<void> pickServices({
     required BuildContext context,
     required NewReservationState state,
     required String currency,
@@ -1603,7 +1706,10 @@ class _NewReservationViewState extends State<NewReservationView> {
                                             return;
                                           }
                                         }
-                                        onConfirm(context, salonSettings);
+                                        onConfirm(
+                                          context,
+                                          salonSettings,
+                                        );
                                       }
                                     },
                                   ),

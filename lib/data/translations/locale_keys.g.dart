@@ -788,5 +788,7 @@ abstract class  LocaleKeys {
   static const created_by_invoice = 'created_by_invoice';
   static const print = 'print';
   static const error_occurred_while_generating_invoice = 'error_occurred_while_generating_invoice';
+  static const print_invoice = 'print_invoice';
+  static const generating_invoice = 'generating_invoice';
 
 }

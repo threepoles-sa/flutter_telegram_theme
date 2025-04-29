@@ -21,6 +21,7 @@ import 'package:sharik_app_core/data/models/invoice_data.dart';
 import 'package:sharik_app_core/data/models/service.dart';
 import 'package:sharik_app_core/data/models/services_package.dart';
 import 'package:sharik_app_core/helper/custom_snack_bar.dart';
+import 'package:three_poles_core_app/data/extensions/date_time_x.dart';
 import 'package:three_poles_core_app/helper/date_time_utils.dart';
 import 'package:three_poles_core_app/helper/device_helper.dart';
 
@@ -43,16 +44,18 @@ class InvoiceHelper {
 
   final pw.TextStyle textStyle;
 
+  final double textSize = 8;
+
   final PdfColor primaryColor = PdfColor.fromInt(kPrimaryColor.toARGB32());
 
-  final pw.SizedBox verticalSpace = pw.SizedBox(height: 40);
-  final pw.SizedBox smallVerticalSpace = pw.SizedBox(height: 10);
+  final pw.SizedBox verticalSpace = pw.SizedBox(height: 18);
+  final pw.SizedBox smallVerticalSpace = pw.SizedBox(height: 8);
 
   // Translations map moved to class level
   static const Map<String, Map<String, String>> translations = {
     'service_price': {'en': 'Price', 'ar': 'السعر'},
     'service_name': {'en': 'Service', 'ar': 'الخدمة'},
-    'service_counter': {'en': 'Counter', 'ar': 'العداد'},
+    'service_counter': {'en': 'Number', 'ar': 'العدد'},
     'invoice_number': {'en': 'Invoice Number', 'ar': 'فاتورة رقم'},
     'actual_price': {'en': 'Actual Price', 'ar': 'السعر الفعلي'},
     'discount': {'en': 'Discount', 'ar': 'الخصم'},
@@ -60,7 +63,7 @@ class InvoiceHelper {
     'total_cash': {'en': 'Total Cash', 'ar': 'مجموع النقد'},
     'tax': {'en': 'Tax', 'ar': 'الضريبة'},
     'total_price': {'en': 'Total Price', 'ar': 'الإجمالي'},
-    'created_by': {'en': 'Created by', 'ar': 'أنشئ بواسطة'},
+    'created_by': {'en': 'Specialist', 'ar': 'الأخصائي'},
     'payment_method': {'en': 'Payment Method', 'ar': 'طريقة الدفع'},
     'cash': {'en': 'Cash', 'ar': 'نقدي'},
     'credit_card': {'en': 'Credit Card', 'ar': 'بطاقة ائتمان'},
@@ -103,7 +106,7 @@ class InvoiceHelper {
         mainFontBold,
       ],
       font: mainFont,
-      fontSize: 15,
+      fontSize: 8,
     );
 
     return InvoiceHelper._(
@@ -116,9 +119,7 @@ class InvoiceHelper {
     );
   }
 
-  String translate(String key, String language) {
-    return translations[key]?[language] ?? key;
-  }
+  String translate(String key, String language) => translations[key]?[language] ?? key;
 
   Future<void> buildPdfReservationInvoice(
     BuildContext context, {
@@ -126,7 +127,9 @@ class InvoiceHelper {
     required String language,
     bool printDirectly = false,
   }) async {
-    final pw.TextStyle financialTextStyle = textStyle.copyWith(fontSize: 16);
+    final pw.TextStyle financialTextStyle = textStyle.copyWith(
+      fontSize: textSize,
+    );
 
     final List<String> servicesHeader = <String>[
       translate('service_price', language),
@@ -158,7 +161,7 @@ class InvoiceHelper {
 
     final pw.Container horizontalLine = pw.Container(
       color: PdfColor.fromInt(kPrimaryColorBrighter.toARGB32()),
-      height: 10,
+      height: 4,
       width: double.maxFinite,
     );
 
@@ -170,7 +173,7 @@ class InvoiceHelper {
             fontFallback: textStyle.fontFallback,
             bold: mainFontBold,
           ),
-          pageFormat: PdfPageFormat.a4,
+          pageFormat: PdfPageFormat.roll57,
           textDirection:
               language == 'ar' ? pw.TextDirection.rtl : pw.TextDirection.ltr,
           orientation: pw.PageOrientation.natural,
@@ -191,18 +194,22 @@ class InvoiceHelper {
                     children: <pw.Widget>[
                       pw.Text(
                         translate('invoice_number', language),
-                        style: textStyle.copyWith(fontSize: 16),
+                        style: textStyle.copyWith(
+                          fontSize: textSize,
+                        ),
                       ),
                       pw.Text(
                         invoiceData.reservation.id.toString(),
-                        style: textStyle.copyWith(fontSize: 16),
+                        style: textStyle.copyWith(
+                          fontSize: textSize,
+                        ),
                       ),
                     ],
                   ),
                   pw.Text(
                     invoiceData.salonName,
                     style: textStyle.copyWith(
-                      fontSize: 30,
+                      fontSize: textSize,
                       font: mainFontExtraBold,
                       fontWeight: pw.FontWeight.bold,
                       color: primaryColor,
@@ -215,25 +222,29 @@ class InvoiceHelper {
               verticalSpace,
 
               // Specialist date && reservation time
-              pw.Padding(
-                padding: const pw.EdgeInsets.only(bottom: 6),
-                child: pw.Text(
-                  invoiceData.user.name,
-                  style: textStyle.copyWith(
-                    font: mainFontExtraBold,
-                    color: primaryColor,
-                    fontWeight: pw.FontWeight.bold,
-                  ),
-                ),
-              ),
+              // pw.Padding(
+              //   padding: const pw.EdgeInsets.only(bottom: 6),
+              //   child: pw.Text(
+              //     invoiceData.user.name,
+              //     style: textStyle.copyWith(
+              //       font: mainFontExtraBold,
+              //       color: primaryColor,
+              //       fontWeight: pw.FontWeight.bold,
+              //     ),
+              //   ),
+              // ),
               pw.Row(
                 children: <pw.Widget>[
                   pw.Text(
-                    ' - ${DateTimeUtils.formatDate(invoiceData.reservation.finishTime)}',
+                    invoiceData.reservation.finishTime.formatDate(),
                     style: textStyle,
                   ),
                   pw.Text(
-                    '${DateTimeUtils.formatDateToTime(date: invoiceData.reservation.finishTime, onlyAr: true)} ',
+                    '  -  ',
+                    style: textStyle,
+                  ),
+                  pw.Text(
+                    invoiceData.reservation.finishTime.formatDateToTime(),
                     style: textStyle,
                   ),
                 ],
@@ -303,7 +314,7 @@ class InvoiceHelper {
                       smallVerticalSpace,
 
                       // Discount
-                      if (invoiceData.reservation.discount < 0) ...<pw.Widget>[
+                      if (invoiceData.reservation.discount > 0) ...<pw.Widget>[
                         pw.Row(
                           mainAxisAlignment: pw.MainAxisAlignment.start,
                           mainAxisSize: pw.MainAxisSize.max,
@@ -318,7 +329,7 @@ class InvoiceHelper {
                             pw.Expanded(
                               flex: 2,
                               child: pw.Text(
-                                (invoiceData.reservation.discount * -1)
+                                (invoiceData.reservation.discount)
                                     .toCurrency,
                                 style: financialTextStyle,
                               ),
@@ -506,7 +517,7 @@ class InvoiceHelper {
       final pw.TextStyle textStyle = pw.TextStyle(
         fontFallback: <pw.Font>[mainFont, mainFontExtraBold, mainFontBold],
         font: mainFont,
-        fontSize: 15,
+        fontSize: textSize,
       );
 
       final List<pw.Widget> pdfContent = <pw.Widget>[];
@@ -524,7 +535,7 @@ class InvoiceHelper {
               fontFallback: textStyle.fontFallback,
               bold: mainFontBold,
             ),
-            pageFormat: PdfPageFormat.a4,
+            pageFormat: PdfPageFormat.roll80,
             textDirection:
                 language == 'ar' ? pw.TextDirection.rtl : pw.TextDirection.ltr,
             orientation: pw.PageOrientation.natural,
@@ -966,18 +977,20 @@ class InvoiceHelper {
       case 'specialist_name':
         return invoiceData.user.name;
       case 'finish_date':
-        return DateTimeUtils.formatDate(invoiceData.reservation.finishTime);
+        return invoiceData.reservation.finishTime
+            .toServerDateTimeOnlyFormat;
       case 'finish_time':
-        return DateTimeUtils.formatDateToTime(
-          date: invoiceData.reservation.finishTime,
-          onlyAr: true,
-        );
+        // return DateTimeUtils.formatDateToTime(
+        //   date: invoiceData.reservation.finishTime,
+        // );
+        return invoiceData.reservation.finishTime.toServerDateTimeOnlyFormat;
 
       case 'finish_date_and_time':
-        return DateTimeUtils.formatDateWithTime(
-          date: invoiceData.reservation.finishTime,
-          onlyAr: true,
-        );
+        // return DateTimeUtils.formatDateWithTime(
+        //   date: invoiceData.reservation.finishTime,
+        // );
+
+        return invoiceData.reservation.finishTime.toServerDateTimeOnlyFormat;
       case 'actual_price':
         return invoiceData.reservation.paidPrice.toCurrency;
       case 'discount':

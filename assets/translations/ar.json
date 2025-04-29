@@ -784,5 +784,7 @@
   "total_price": "الإجمالي",
   "created_by_invoice": "أنشئ بواسطة: {}",
   "print": "طباعة",
-  "error_occurred_while_generating_invoice": "حدث خطأ أثناء إنشاء الفاتورة"  
+  "error_occurred_while_generating_invoice": "حدث خطأ أثناء إنشاء الفاتورة",
+  "print_invoice": "طباعة الفاتورة",
+  "generating_invoice": "جاري إنشاء الفاتورة..."
 }
