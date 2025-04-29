@@ -20,7 +20,7 @@ import 'package:salon_template/data/extensions/date_time_x.dart';
 import 'package:salon_template/data/extensions/list_extension.dart';
 import 'package:salon_template/data/extensions/services_list_x.dart';
 import 'package:salon_template/data/extensions/services_packages_list_x.dart';
-import 'package:salon_template/data/extensions/string_extension.dart';
+import 'package:three_poles_core_app/data/extensions/string_extension.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/repositories/reservation_repository.dart';
 import 'package:salon_template/data/repositories/services_repository.dart';

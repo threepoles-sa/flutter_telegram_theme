@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:salon_template/data/extensions/string_extension.dart';
+import 'package:three_poles_core_app/data/extensions/string_extension.dart';
 
 void main() {
   group('StringExtension', () {

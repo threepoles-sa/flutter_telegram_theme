@@ -9,7 +9,7 @@ import 'package:otp_autofill/otp_autofill.dart';
 import 'package:pinput/pinput.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
-import 'package:salon_template/data/extensions/string_extension.dart';
+import 'package:three_poles_core_app/data/extensions/string_extension.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
@@ -223,7 +223,7 @@ class _OtpViewState extends State<OtpView> {
 
                     // Phone number
                     Text(
-                      '  ${widget.phoneNumber.formatPhoneNumber} ',
+                      '  ${(widget.dialCode + widget.phoneNumber).formatPhoneNumber} ',
                       textDirection: TextDirection.ltr,
                       style: textTheme.bodyLarge?.copyWith(
                         fontWeight: FontWeight.w500,
@@ -343,7 +343,8 @@ class _OtpViewState extends State<OtpView> {
                                           phoneNumber: widget.phoneNumber,
                                         )
                                         .then(
-                                          (Either<String, String> value) => value.fold(
+                                          (Either<String, String> value) =>
+                                              value.fold(
                                             (String l) {
                                               CustomSnackBar.error(
                                                 context,

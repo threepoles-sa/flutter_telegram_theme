@@ -974,9 +974,8 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
                                       SimpleTableRow(
                                         title: LocaleKeys.phone_number.tr(),
                                         valueWidget: Text(
-                                          client.phoneNumber
-                                                  ?.formatPhoneNumber ??
-                                              '',
+                                          client.fullPhoneNumber
+                                                  .formatPhoneNumber,
                                           textDirection: TextDirection.ltr,
                                         ),
                                         isDark: client.name != null,

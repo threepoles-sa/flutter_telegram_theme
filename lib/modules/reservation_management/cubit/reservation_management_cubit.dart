@@ -330,6 +330,30 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
     }
   }
 
+  void setServicesPackages(List<ServicesPackage> servicesPackages) {
+    emit(
+      state.copyWith(
+        allServicesPackages: servicesPackages,
+      ),
+    );
+  }
+
+  void setServices(List<Service> services) {
+    emit(
+      state.copyWith(
+        allServices: services,
+      ),
+    );
+  }
+
+  void setSpecialists(List<User> specialists) {
+    emit(
+      state.copyWith(
+        specialists: specialists,
+      ),
+    );
+  }
+
   /// Update filter data.
   /// [filterData] is the filter data to be updated.
   void updateFilterData(FilterData filterData) =>

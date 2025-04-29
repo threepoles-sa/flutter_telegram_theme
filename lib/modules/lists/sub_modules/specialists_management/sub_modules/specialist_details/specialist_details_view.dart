@@ -13,7 +13,7 @@ import 'package:salon_template/constants/app_strings.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/extensions/contract_list_x.dart';
 import 'package:salon_template/data/extensions/date_time_x.dart';
-import 'package:salon_template/data/extensions/string_extension.dart';
+import 'package:three_poles_core_app/data/extensions/string_extension.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
@@ -235,175 +235,181 @@ class _SpecialistDetailsViewState extends State<SpecialistDetailsView> {
                                   builder: (
                                     BuildContext context,
                                     SpecialistDetailsState state,
-                                  ) =>
-                                      InfoCard(
-                                    title: Row(
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.spaceBetween,
-                                      children: <Widget>[
-                                        Text(
-                                          LocaleKeys.specialist_data.tr(),
-                                          style: infoTitleStyle,
-                                        ),
+                                  ) {
+                                    final User specialist = state.specialist;
+                                    return InfoCard(
+                                      title: Row(
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.spaceBetween,
+                                        children: <Widget>[
+                                          Text(
+                                            LocaleKeys.specialist_data.tr(),
+                                            style: infoTitleStyle,
+                                          ),
 
-                                        // Edit specialists button
-                                        GestureDetector(
-                                          behavior: HitTestBehavior.opaque,
-                                          onTap: () async {
-                                            if (!isFunctionActionAccessible()) {
-                                              return;
-                                            }
+                                          // Edit specialists button
+                                          GestureDetector(
+                                            behavior: HitTestBehavior.opaque,
+                                            onTap: () async {
+                                              if (!isFunctionActionAccessible()) {
+                                                return;
+                                              }
 
-                                            await appRouter.push(
-                                              SpecialistEditingRoute(
-                                                specialist: context
-                                                    .read<
-                                                        SpecialistDetailsCubit>()
-                                                    .state
-                                                    .specialist,
-                                                onSpecialistUpdated:
-                                                    (User updatedUser) {
-                                                  context
+                                              await appRouter.push(
+                                                SpecialistEditingRoute(
+                                                  specialist: context
                                                       .read<
                                                           SpecialistDetailsCubit>()
-                                                      .updateSpecialist(
-                                                        specialist: updatedUser,
-                                                      );
-                                                  widget.onSpecialistUpdated
-                                                      ?.call(updatedUser);
-                                                },
-                                              ),
-                                            );
-                                          },
-                                          child: Row(
-                                            children: <Widget>[
-                                              const Icon(
-                                                Icons.edit_outlined,
-                                                color: kDarkWhiteColor400,
-                                              ),
-                                              Padding(
-                                                padding:
-                                                    const EdgeInsetsDirectional
-                                                        .only(
-                                                  start: 6,
+                                                      .state
+                                                      .specialist,
+                                                  onSpecialistUpdated:
+                                                      (User updatedUser) {
+                                                    context
+                                                        .read<
+                                                            SpecialistDetailsCubit>()
+                                                        .updateSpecialist(
+                                                          specialist:
+                                                              updatedUser,
+                                                        );
+                                                    widget.onSpecialistUpdated
+                                                        ?.call(updatedUser);
+                                                  },
                                                 ),
-                                                child: Text(
-                                                  LocaleKeys.edit.tr(),
-                                                  style: textTheme.bodyLarge
-                                                      ?.copyWith(
-                                                    color: kDarkWhiteColor400,
+                                              );
+                                            },
+                                            child: Row(
+                                              children: <Widget>[
+                                                const Icon(
+                                                  Icons.edit_outlined,
+                                                  color: kDarkWhiteColor400,
+                                                ),
+                                                Padding(
+                                                  padding:
+                                                      const EdgeInsetsDirectional
+                                                          .only(
+                                                    start: 6,
+                                                  ),
+                                                  child: Text(
+                                                    LocaleKeys.edit.tr(),
+                                                    style: textTheme.bodyLarge
+                                                        ?.copyWith(
+                                                      color: kDarkWhiteColor400,
+                                                    ),
                                                   ),
                                                 ),
-                                              ),
-                                            ],
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                    bodyPadding: EdgeInsets.zero,
-                                    body: CustomListTile(
-                                      selectable: false,
-                                      borderColor: kTransparent,
-                                      leadingHeight:
-                                          widget.specialist.email.isBlank
-                                              ? null
-                                              : 150,
-                                      image: state.specialist.imgUrl.isBlank
-                                          ? kPersonPlaceholder.image
-                                          : CachedNetworkImageProvider(
-                                              state.specialist.imgUrl ?? '',
+                                              ],
                                             ),
-                                      title: Text(
-                                        state.specialist.name,
-                                        style: textTheme.titleLarge,
-                                      ),
-                                      subTitle1: Row(
-                                        children: <Widget>[
-                                          Column(
-                                            // mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                            crossAxisAlignment:
-                                                CrossAxisAlignment.start,
-                                            children: <Widget>[
-                                              Text(
-                                                state.specialist.phoneNumber
-                                                        ?.formatPhoneNumber ??
-                                                    '',
-                                                textDirection:
-                                                    TextDirection.ltr,
-                                              ),
-                                              if (!widget
-                                                  .specialist.email.isBlank)
-                                                Text(
-                                                  state.specialist.email ?? '',
-                                                  textDirection:
-                                                      TextDirection.ltr,
-                                                ),
-                                            ],
                                           ),
                                         ],
                                       ),
-                                      subTitle2: RichText(
-                                        text: TextSpan(
-                                          style: textTheme.bodyLarge
-                                              ?.copyWith(color: Colors.black),
-                                          children: <TextSpan>[
-                                            TextSpan(
-                                              text:
-                                                  '${LocaleKeys.nationality.tr()}: ',
-                                              style:
-                                                  textTheme.bodyLarge?.copyWith(
-                                                color: kDarkWhiteColor400,
-                                                fontWeight: FontWeight.w400,
+                                      bodyPadding: EdgeInsets.zero,
+                                      body: CustomListTile(
+                                        selectable: false,
+                                        borderColor: kTransparent,
+                                        leadingHeight:
+                                            widget.specialist.email.isBlank
+                                                ? null
+                                                : 150,
+                                        image: state.specialist.imgUrl.isBlank
+                                            ? kPersonPlaceholder.image
+                                            : CachedNetworkImageProvider(
+                                                state.specialist.imgUrl ?? '',
                                               ),
-                                            ),
-                                            TextSpan(
-                                              text: state.specialist
-                                                      .getNationality(
-                                                    context,
-                                                  ) ??
-                                                  state
-                                                      .specialist.nationality ??
-                                                  '',
-                                              style:
-                                                  textTheme.bodyLarge?.copyWith(
-                                                color: kDarkWhiteColor500,
-                                                fontWeight: FontWeight.w400,
-                                              ),
-                                            ),
-
-                                            // Vertical line
-                                            const TextSpan(
-                                              text: ' | ',
-                                              style: TextStyle(
-                                                color: kWhiteColor300,
-                                                fontWeight: FontWeight.bold,
-                                              ),
-                                            ),
-
-                                            // Service time
-                                            TextSpan(
-                                              text:
-                                                  '${LocaleKeys.service_time.tr()}: ',
-                                              style:
-                                                  textTheme.bodyLarge?.copyWith(
-                                                color: kDarkWhiteColor400,
-                                                fontWeight: FontWeight.w400,
-                                              ),
-                                            ),
-                                            TextSpan(
-                                              text:
-                                                  '${state.specialist.aveTime} ${LocaleKeys.minute_symbol.tr()}',
-                                              style:
-                                                  textTheme.bodyLarge?.copyWith(
-                                                color: kDarkWhiteColor500,
-                                                fontWeight: FontWeight.w400,
-                                              ),
+                                        title: Text(
+                                          state.specialist.name,
+                                          style: textTheme.titleLarge,
+                                        ),
+                                        subTitle1: Row(
+                                          children: <Widget>[
+                                            Column(
+                                              // mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                              crossAxisAlignment:
+                                                  CrossAxisAlignment.start,
+                                              children: <Widget>[
+                                                Text(
+                                                  ((specialist.dialCode ?? '') +
+                                                          (specialist
+                                                                  .phoneNumber ??
+                                                              ''))
+                                                      .formatPhoneNumber,
+                                                  textDirection:
+                                                      TextDirection.ltr,
+                                                ),
+                                                if (!widget
+                                                    .specialist.email.isBlank)
+                                                  Text(
+                                                    state.specialist.email ??
+                                                        '',
+                                                    textDirection:
+                                                        TextDirection.ltr,
+                                                  ),
+                                              ],
                                             ),
                                           ],
                                         ),
+                                        subTitle2: RichText(
+                                          text: TextSpan(
+                                            style: textTheme.bodyLarge
+                                                ?.copyWith(color: Colors.black),
+                                            children: <TextSpan>[
+                                              TextSpan(
+                                                text:
+                                                    '${LocaleKeys.nationality.tr()}: ',
+                                                style: textTheme.bodyLarge
+                                                    ?.copyWith(
+                                                  color: kDarkWhiteColor400,
+                                                  fontWeight: FontWeight.w400,
+                                                ),
+                                              ),
+                                              TextSpan(
+                                                text: state.specialist
+                                                        .getNationality(
+                                                      context,
+                                                    ) ??
+                                                    state.specialist
+                                                        .nationality ??
+                                                    '',
+                                                style: textTheme.bodyLarge
+                                                    ?.copyWith(
+                                                  color: kDarkWhiteColor500,
+                                                  fontWeight: FontWeight.w400,
+                                                ),
+                                              ),
+
+                                              // Vertical line
+                                              const TextSpan(
+                                                text: ' | ',
+                                                style: TextStyle(
+                                                  color: kWhiteColor300,
+                                                  fontWeight: FontWeight.bold,
+                                                ),
+                                              ),
+
+                                              // Service time
+                                              TextSpan(
+                                                text:
+                                                    '${LocaleKeys.service_time.tr()}: ',
+                                                style: textTheme.bodyLarge
+                                                    ?.copyWith(
+                                                  color: kDarkWhiteColor400,
+                                                  fontWeight: FontWeight.w400,
+                                                ),
+                                              ),
+                                              TextSpan(
+                                                text:
+                                                    '${state.specialist.aveTime} ${LocaleKeys.minute_symbol.tr()}',
+                                                style: textTheme.bodyLarge
+                                                    ?.copyWith(
+                                                  color: kDarkWhiteColor500,
+                                                  fontWeight: FontWeight.w400,
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                        ),
                                       ),
-                                    ),
-                                  ),
+                                    );
+                                  },
                                 ),
                                 kVerticalSpace,
 

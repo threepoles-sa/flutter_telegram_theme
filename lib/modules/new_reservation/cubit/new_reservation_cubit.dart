@@ -13,6 +13,7 @@ import 'package:salon_template/data/repositories/reservation_repository.dart';
 import 'package:salon_template/data/repositories/services_repository.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/global.dart';
+import 'package:salon_template/modules/reservation_management/cubit/reservation_management_cubit.dart';
 import 'package:sharik_app_core/data/models/client.dart';
 import 'package:sharik_app_core/data/models/referenceable_order_item.dart';
 import 'package:sharik_app_core/data/models/request_status.dart';
@@ -141,6 +142,25 @@ class NewReservationCubit extends Cubit<NewReservationState> {
               ),
             ),
       ]);
+    }
+
+    // Update data on reservation management cubit
+    final ReservationManagementCubit? reservationManagementCubit =
+        GetIt.I.isRegistered<ReservationManagementCubit>()
+            ? GetIt.I<ReservationManagementCubit>()
+            : null;
+    if (reservationManagementCubit != null) {
+      if (servicesPackages.isNotEmpty) {
+        reservationManagementCubit.setServicesPackages(servicesPackages);
+      }
+
+      if (services.isNotEmpty) {
+        reservationManagementCubit.setServices(services);
+      }
+
+      if (specialists.isNotEmpty) {
+        reservationManagementCubit.setSpecialists(specialists);
+      }
     }
 
     if (!isClosed) {

@@ -111,7 +111,7 @@ class NewPurchaseCubit extends Cubit<NewPurchaseState> {
         state.copyWith(
           selectedSupplier: Supplier(
             name: name ?? '',
-            dialCode: state.selectedCountry.countryCode,
+            dialCode: state.selectedCountry.phoneCode,
             phoneNumber: state.selectedSupplier?.phoneNumber ?? '',
           ),
         ),
@@ -121,7 +121,7 @@ class NewPurchaseCubit extends Cubit<NewPurchaseState> {
         state.copyWith(
           selectedSupplier: Supplier(
             name: state.selectedSupplier?.name ?? '',
-            dialCode: state.selectedCountry.countryCode,
+            dialCode: state.selectedCountry.phoneCode,
             phoneNumber: phoneNumber ?? '',
           ),
         ),

@@ -282,9 +282,8 @@ class _IntroViewState extends State<IntroView> {
                       salonSettings = const SalonSettings();
                       return false;
                     },
-                    (SalonSettings r) {
-                      // REMOVE: Remove copyWith after the bug is fixed.
-                      salonSettings = r.copyWith(currency: const FiatSar());
+                    (SalonSettings result) {
+                      salonSettings = result;
                       return true;
                     },
                   ),
@@ -522,8 +521,7 @@ class _IntroViewState extends State<IntroView> {
                                             (String otp) async =>
                                                 context.appRouter.push(
                                               OtpRoute(
-                                                dialCode:
-                                                    user.dialCode ?? '',
+                                                dialCode: user.dialCode ?? '',
                                                 phoneNumber:
                                                     user.phoneNumber ?? '',
                                                 otp: otp,

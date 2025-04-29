@@ -11,7 +11,7 @@ import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/constants/app_strings.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/extensions/date_time_x.dart';
-import 'package:salon_template/data/extensions/string_extension.dart';
+import 'package:three_poles_core_app/data/extensions/string_extension.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/repositories/subscription_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
@@ -250,7 +250,8 @@ class ListsView extends StatelessWidget {
                           vertical: 2,
                         ),
                         child: Text(
-                          (user.phoneNumber ?? '966000000000')
+                          ((user.dialCode ?? '966') +
+                                  (user.phoneNumber ?? '000000000'))
                               .formatPhoneNumber,
                           textDirection: TextDirection.ltr,
                           style: textTheme.titleMedium?.copyWith(

@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/constants/app_strings.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
-import 'package:salon_template/data/extensions/string_extension.dart';
+import 'package:three_poles_core_app/data/extensions/string_extension.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/global.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
@@ -208,7 +208,7 @@ class AuthHelper {
     if (!context.mounted) {
       return;
     }
-    
+
     CustomBottomSheet.show(
       context,
       title: LocaleKeys.login_by_password.tr(),

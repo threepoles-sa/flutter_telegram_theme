@@ -79,6 +79,16 @@ class _AppSettingsViewState extends State<AppSettingsView> {
 
     // Set the initial value of the currency controller to the current currency
     WidgetsBinding.instance.addPostFrameCallback((_) {
+      currencyController.setItems(
+        FiatCurrency.list
+            .map(
+              (Currency currency) => DropdownItem<Currency>(
+                value: currency,
+                label: '${currency.code} ${context.maybeLocale?.currencyTranslations[currency] ?? ''}',
+              ),
+            )
+            .toList(),
+      );
       final String currentCurrencyCode = salonSettings.currency.code;
       currencyController.selectWhere(
         (DropdownItem<Currency> currency) =>
@@ -456,7 +466,12 @@ class _AppSettingsViewState extends State<AppSettingsView> {
                                     ),
                                     onSelectionChange: (
                                       List<Currency> value,
-                                    ) {},
+                                    ) =>
+                                        value.isNotEmpty
+                                            ? context
+                                                .read<AppSettingsCubit>()
+                                                .updateCurrency(value.first)
+                                            : null,
                                     validator: (
                                       List<DropdownItem<Currency>>?
                                           selectedOptions,
