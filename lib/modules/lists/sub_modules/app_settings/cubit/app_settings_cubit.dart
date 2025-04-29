@@ -25,6 +25,7 @@ import 'package:sharik_app_core/data/models/user_preferences.dart';
 import 'package:sharik_app_core/data/models/user_token.dart';
 import 'package:sharik_app_core/helper/custom_snack_bar.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
+import 'package:world_countries/world_countries.dart';
 
 part 'app_settings_state.dart';
 
@@ -84,6 +85,14 @@ class AppSettingsCubit extends Cubit<AppSettingsState> {
         state.copyWith(
           salonSettings: state.salonSettings.copyWith(
             autoCheckTax: status,
+          ),
+        ),
+      );
+
+  void updateCurrency(Currency currency) => emit(
+        state.copyWith(
+          salonSettings: state.salonSettings.copyWith(
+            currency: currency,
           ),
         ),
       );

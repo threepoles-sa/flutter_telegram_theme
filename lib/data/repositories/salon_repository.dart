@@ -16,6 +16,8 @@ import 'package:sharik_app_core/data/models/salon_settings.dart';
 import 'package:sharik_app_core/data/models/stage_settings.dart';
 import 'package:sharik_app_core/data/models/week_day.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
+import 'package:three_poles_core_app/data/extensions/string_extension.dart';
+import 'package:world_countries/world_countries.dart';
 
 class SalonRepository extends AbstractRepository {
   final String salonsEndpoint = Endpoints.salons;
@@ -63,6 +65,7 @@ class SalonRepository extends AbstractRepository {
           'password': password,
           'name': name,
           'salon': name,
+          'currency': currency,
 
           // Salon location parameters
           if (placeGeometry != null)
@@ -340,6 +343,7 @@ class SalonRepository extends AbstractRepository {
       bool isAvailable = true;
       bool enableBookWithoutService = false;
       bool autoCheckTax = false;
+      Currency salonSettingsCurrency = FiatUsd();
       ServicesOrderOption servicesOrderOption = ServicesOrderOption.mostSelling;
       double tax = 0;
 
@@ -362,6 +366,12 @@ class SalonRepository extends AbstractRepository {
                   ? ServicesOrderOption.mostSelling
                   : ServicesOrderOption.custom;
               break;
+            case 'currency':
+              final String? currencyCode = map['val'] as String?;
+              if (currencyCode.isNotBlank) {
+                salonSettingsCurrency = FiatCurrency.fromCode(currencyCode??'');
+              }
+              break;
             case 'tax':
               tax = double.tryParse(map['val']) ?? 0.0;
               break;
@@ -374,6 +384,7 @@ class SalonRepository extends AbstractRepository {
             enableBookWithoutService: enableBookWithoutService,
             isAvailable: isAvailable,
             servicesOrderOption: servicesOrderOption,
+            currency: salonSettingsCurrency,
           ),
         );
       } else {
@@ -413,6 +424,7 @@ class SalonRepository extends AbstractRepository {
           'is_available': salonSettings.isAvailable,
           'booking_way': salonSettings.enableBookWithoutService,
           'check_auto_tax': salonSettings.autoCheckTax,
+          'currency': salonSettings.currency.code,
           'sort': salonSettings.servicesOrderOption.isMostSelling
               ? 'most_popular'
               : 'custom',
