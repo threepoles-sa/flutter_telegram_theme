@@ -23,6 +23,7 @@ import 'package:three_poles_core_app/data/base/api_base.dart';
 
 class PurchasesRepository extends AbstractRepository {
   final String purchasesEndpoint = Endpoints.purchases;
+  final String purchasesFilterEndpoint = '${Endpoints.purchases}/filter';
   final String productEndpoint = Endpoints.product;
   final String suppliersEndpoint = Endpoints.suppliers;
   final String purchasesCategoriesEndpoint = Endpoints.purchasesCategories;
@@ -173,18 +174,25 @@ class PurchasesRepository extends AbstractRepository {
       QueryList<Purchase> newQueryList =
           oldQueryList ?? const QueryList<Purchase>();
 
-      final Response response = await apiBaseHelper.get(
-        endpoint: purchasesEndpoint,
+      final Response response = await apiBaseHelper.post(
+        endpoint: purchasesFilterEndpoint,
         queryParameters: <String, dynamic>{
           if (oldQueryList?.isNotLastPage ?? false)
             AppStrings.page: (oldQueryList?.currentPage ?? 0) + 1,
           if (filterData?.isDateFilterNotEmpty ?? false)
             'createAt':
                 '${(filterData?.startDate ?? DateTime.now()).toServerDateOnlyFormat},${(filterData?.endDate?.add(const Duration(days: 1)) ?? DateTime.now()).toServerDateOnlyFormat}',
-        }
-          ..addEntries(<MapEntry<String, dynamic>>[
+        }..addEntries(<MapEntry<String, dynamic>>[
             kPerPage,
-          ])
+          ]),
+        body: {
+          if (filterData?.sortBy != null) ...<String, dynamic>{
+            'sort_by':
+                filterData?.sortBy?.isCost ?? false ? 'amount' : 'date',
+            'sort_order':
+                (filterData?.sortBy?.isDescending ?? false) ? 'desc' : 'asc',
+          },
+        }
           ..addEntries(
             filterData?.paymentMethods.mapIndexed(
                   (int index, PaymentMethod paymentMethod) =>
@@ -253,7 +261,7 @@ class PurchasesRepository extends AbstractRepository {
     } catch (error, stackTrace) {
       logger.e('getPurchases error', error: error, stackTrace: stackTrace);
       return Left<ApiException, QueryList<Purchase>>(
-        UnknownException(message: error.toString(), url: purchasesEndpoint),
+        UnknownException(message: error.toString(), url: purchasesFilterEndpoint),
       );
     }
   }

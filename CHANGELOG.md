@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.0.16 (2025-04-30)
+
+### Improvements
+
+- Sort reservations and purchases via API.
+
+
 ## 0.0.15 (2025-04-29)
 
 ### Improvements

@@ -10,11 +10,11 @@ extension PurchasesInvoiceListX on List<Purchase> {
   /// This method responsible to return list separated based on their start time.
   /// Key => String of day
   /// Value => purchase starts in this day
-  Map<String, List<Purchase>> groupIntoDays(SortBy sortBy) {
+  Map<String, List<Purchase>> groupIntoDays({SortBy? sortBy}) {
     Map<String, List<Purchase>> daysGroups = <String, List<Purchase>>{};
 
     for (int index = 0; index < length; index++) {
-      final Purchase currentPurchase = this[(length - 1) - index];
+      final Purchase currentPurchase = this[index];
       final String currentDay =
           DateTimeUtils.formatDate(currentPurchase.boughtAt);
 
@@ -26,25 +26,28 @@ extension PurchasesInvoiceListX on List<Purchase> {
       }
     }
 
-    // Sort map values based on the [sortBy] type.
-    daysGroups = daysGroups
-      ..forEach(
-        (String key, List<Purchase> value) => value.sortPurchases(sortBy),
-      );
+    if (sortBy != null) {
+      // Sort map values based on the [sortBy] type.
+      daysGroups = daysGroups
+        ..forEach(
+          (String key, List<Purchase> value) => value.sortPurchases(sortBy),
+        );
 
-    // Sort map entries based on the [sortBy] type.
-    daysGroups = Map<String, List<Purchase>>.fromEntries(
-      daysGroups.entries.toList()
-        ..sort(
-          (
-            MapEntry<String, List<Purchase>> a,
-            MapEntry<String, List<Purchase>> b,
-          ) =>
-              sortBy.isNewest
-                  ? b.value.first.createdAt.compareTo(a.value.first.createdAt)
-                  : a.value.first.createdAt.compareTo(b.value.first.createdAt),
-        ),
-    );
+      // Sort map entries based on the [sortBy] type.
+      daysGroups = Map<String, List<Purchase>>.fromEntries(
+        daysGroups.entries.toList()
+          ..sort(
+            (
+              MapEntry<String, List<Purchase>> a,
+              MapEntry<String, List<Purchase>> b,
+            ) =>
+                sortBy.isNewest
+                    ? b.value.first.createdAt.compareTo(a.value.first.createdAt)
+                    : a.value.first.createdAt
+                        .compareTo(b.value.first.createdAt),
+          ),
+      );
+    }
 
     return daysGroups;
   }
