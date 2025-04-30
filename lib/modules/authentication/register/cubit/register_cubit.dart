@@ -191,6 +191,7 @@ class RegisterCubit extends Cubit<RegisterState> {
 
       await _salonRepository
           .register(
+            dialCode: state.selectedCountry.phoneCode,
             phoneNumber: state.phoneNumber ?? '',
             password: state.password ?? '',
             name: state.salonName ?? '',
@@ -209,6 +210,7 @@ class RegisterCubit extends Cubit<RegisterState> {
               await _userRepository
                   .sendOtp(
                     userRole: UserRole.admin,
+                    dialCode: state.selectedCountry.phoneCode,
                     phoneNumber: state.phoneNumber ?? '',
                   )
                   .then(
@@ -225,6 +227,7 @@ class RegisterCubit extends Cubit<RegisterState> {
                         OtpRoute(
                           userRole: UserRole.admin,
                           verificationPurpose: VerificationPurpose.register,
+                          dialCode: state.selectedCountry.phoneCode,
                           phoneNumber: state.phoneNumber ?? '',
                           otp: otp,
                           onOtpValidated: () async {},

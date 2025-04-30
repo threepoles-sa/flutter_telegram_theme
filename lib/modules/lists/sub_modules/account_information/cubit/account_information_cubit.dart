@@ -264,6 +264,7 @@ class AccountInformationCubit extends Cubit<AccountInformationState> {
           .updateUser(
             userId: _userId,
             name: name,
+            dialCode: state.selectedCountry.phoneCode,
             phoneNumber: phoneNumber,
             email: email,
             password: password,

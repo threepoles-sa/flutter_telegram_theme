@@ -1,5 +1,6 @@
 import 'package:country_picker/country_picker.dart';
 import 'package:dartz/dartz.dart';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
@@ -10,6 +11,7 @@ import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
+import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/global.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
 import 'package:salon_template/routes/app_router.dart';
@@ -42,6 +44,7 @@ class LoginCubit extends Cubit<LoginState> {
     startLoginProcess();
     return _userRepository
         .isHasPassword(
+          dialCode: state.selectedCountry.phoneCode,
           phoneNumber: state.phoneNumber,
           userRole: state.userRole,
         )
@@ -56,36 +59,30 @@ class LoginCubit extends Cubit<LoginState> {
   /// Start the login process.
   /// return true if the login process is successful, otherwise return false.
   ///
-  Future<String?> validateUserInfo({
-    required BuildContext context,
-  }) async {
+  Future<Either<String, String>> sendOtp() async {
     try {
-      String? otpCode;
-
       // Login user.
-      await _userRepository
+      return _userRepository
           .sendOtp(
             userRole: state.userRole,
+            dialCode: state.selectedCountry.phoneCode,
             phoneNumber: state.phoneNumber,
           )
           .then(
             (Either<ApiException, String> value) =>
                 value.fold((ApiException l) {
-              CustomSnackBar.error(
-                context,
-                message: l.message,
-              );
               emit(state.copyWith(loginStatus: RequestStatus.failure));
+              return Left<String, String>(l.message);
             }, (String otp) {
-              otpCode = otp;
+              emit(state.copyWith(loginStatus: RequestStatus.success));
+
+              return Right<String, String>(otp);
             }),
           );
-
-      return otpCode;
     } catch (error) {
       emit(state.copyWith(loginStatus: RequestStatus.failure));
       logger.e(error);
-      return null;
+      return Left<String, String>(LocaleKeys.error_happend.tr());
     }
   }
 
@@ -136,7 +133,8 @@ class LoginCubit extends Cubit<LoginState> {
     emit(state.copyWith(loginStatus: RequestStatus.loading));
     await _userRepository
         .login(
-          phoneNumber: '${state.selectedCountry.phoneCode}${state.phoneNumber}',
+          dialCode: state.selectedCountry.phoneCode,
+          phoneNumber: state.phoneNumber,
           userRole: state.userRole,
           verifyVia: isViaQuickLogin ? VerifyVia.device : VerifyVia.password,
           verifyValue: isViaQuickLogin

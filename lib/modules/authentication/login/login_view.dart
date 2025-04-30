@@ -133,6 +133,13 @@ class _LoginViewState extends State<LoginView> {
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 10),
                 child: BlocBuilder<LoginCubit, LoginState>(
+                  buildWhen: (
+                    LoginState previous,
+                    LoginState current,
+                  ) =>
+                      previous.loginStatus != current.loginStatus ||
+                      previous.selectedCountry != current.selectedCountry ||
+                      previous.phoneNumber != current.phoneNumber,
                   builder: (BuildContext context, LoginState state) {
                     final intl_countries.Country? selectedCountrySettings =
                         state.selectedCountry.intlCountry;
@@ -143,6 +150,7 @@ class _LoginViewState extends State<LoginView> {
                         key: formKey,
                         child: BorderlessTextField(
                           controller: _phoneNumberController,
+                          enabled: !state.loginStatus.isLoading,
                           keyboardType: TextInputType.phone,
                           maxLength: selectedCountrySettings?.maxLength ?? 0,
                           inputFormatters: kPhoneNumberFormatter,
@@ -245,12 +253,8 @@ class _LoginViewState extends State<LoginView> {
                     text: LocaleKeys.login_short.tr(),
                     onLoadingText: LocaleKeys.logging_in.tr(),
                     isLoading: state.loginStatus.isLoading,
-                    isEnabled: !state.loginStatus.isFailure &&
-                        !state.loginStatus.isInitializing,
                     onPressed: () async {
-                      if (!state.loginStatus.isLoading &&
-                          state.loginStatus.isReady &&
-                          !state.loginStatus.isFailure) {
+                      if (!state.loginStatus.isLoading) {
                         if (formKey.currentState?.validate() ?? false) {
                           context.read<LoginCubit>().startLoginProcess();
 
@@ -282,40 +286,48 @@ class _LoginViewState extends State<LoginView> {
                                   ? context.read<LoginCubit>().endLoginProcess()
                                   : null,
                               onMoveToOTP: () async {
-                                final String? otpCode = await context
-                                    .read<LoginCubit>()
-                                    .validateUserInfo(context: context);
+                                final Either<String, String> result =
+                                    await context.read<LoginCubit>().sendOtp();
+
                                 if (!context.mounted) {
-                                  return;
+                                  return false;
                                 }
 
-                                if (otpCode != null) {
-                                  // If validateUserInfo returns true, navigate to OTP screen.
-                                  context.appRouter
-                                      .push(
-                                        OtpRoute(
-                                          userRole: context
-                                              .read<LoginCubit>()
-                                              .state
-                                              .userRole,
-                                          verificationPurpose:
-                                              VerificationPurpose.login,
-                                          phoneNumber:
-                                              _phoneNumberController.text,
-                                          otp: otpCode,
-                                        ),
-                                      )
-                                      .whenComplete(
-                                        () => context.mounted &&
-                                                !context
-                                                    .read<LoginCubit>()
-                                                    .isClosed
-                                            ? context
+                                return result.fold(
+                                  (String l) {
+                                    CustomSnackBar.error(context, message: l);
+                                    return false;
+                                  },
+                                  (String otp) {
+                                    context.appRouter
+                                        .push(
+                                          OtpRoute(
+                                            userRole: context
                                                 .read<LoginCubit>()
-                                                .endLoginProcess()
-                                            : null,
-                                      );
-                                }
+                                                .state
+                                                .userRole,
+                                            verificationPurpose:
+                                                VerificationPurpose.login,
+                                            dialCode:
+                                                state.selectedCountry.phoneCode,
+                                            phoneNumber:
+                                                _phoneNumberController.text,
+                                            otp: otp,
+                                          ),
+                                        )
+                                        .whenComplete(
+                                          () => context.mounted &&
+                                                  !context
+                                                      .read<LoginCubit>()
+                                                      .isClosed
+                                              ? context
+                                                  .read<LoginCubit>()
+                                                  .endLoginProcess()
+                                              : null,
+                                        );
+                                    return true;
+                                  },
+                                );
                               },
                               onSubmitForm: (
                                 String? password,
@@ -383,24 +395,30 @@ class _LoginViewState extends State<LoginView> {
               kVerticalSpace,
 
               // Register text button
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: <Widget>[
-                  Text(
-                    '${LocaleKeys.you_dont_have_account.tr()} ',
-                    style: textTheme.bodyMedium,
-                  ),
-                  GestureDetector(
-                    onTap: () async => appRouter.push(const RegisterRoute()),
-                    child: Text(
-                      LocaleKeys.create_new_account.tr(),
-                      style: textTheme.bodyMedium?.copyWith(
-                        decoration: TextDecoration.underline,
-                        fontWeight: FontWeight.bold,
+              BlocBuilder<LoginCubit, LoginState>(
+                buildWhen: (LoginState previous, LoginState current) =>
+                    previous.loginStatus != current.loginStatus,
+                builder: (BuildContext context, LoginState state) => Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: <Widget>[
+                    Text(
+                      '${LocaleKeys.you_dont_have_account.tr()} ',
+                      style: textTheme.bodyMedium,
+                    ),
+                    GestureDetector(
+                      onTap: () async => state.loginStatus.isLoading
+                          ? null
+                          : appRouter.push(const RegisterRoute()),
+                      child: Text(
+                        LocaleKeys.create_new_account.tr(),
+                        style: textTheme.bodyMedium?.copyWith(
+                          decoration: TextDecoration.underline,
+                          fontWeight: FontWeight.bold,
+                        ),
                       ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
               kVerticalSpace,
               const Spacer(),

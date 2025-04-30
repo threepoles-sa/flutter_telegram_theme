@@ -5,7 +5,7 @@ import 'package:overflow_view/overflow_view.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/extensions/date_time_x.dart';
-import 'package:salon_template/data/extensions/string_extension.dart';
+import 'package:three_poles_core_app/data/extensions/string_extension.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:sharik_app_core/data/models/product.dart';
 import 'package:sharik_app_core/data/models/purchase.dart';
@@ -226,8 +226,7 @@ class PurchaseCard extends StatelessWidget {
 
                                 // Specialist position
                                 Text(
-                                  (user.phoneNumber ?? '966000000000')
-                                      .formatPhoneNumber,
+                                  user.fullPhoneNumber.formatPhoneNumber,
                                   textDirection: TextDirection.ltr,
                                   style: textTheme.bodyLarge?.copyWith(
                                     color: kGrayColor500,

@@ -23,6 +23,7 @@ import 'package:sharik_app_core/data/models/reservation.dart';
 import 'package:sharik_app_core/data/models/service.dart';
 import 'package:sharik_app_core/data/models/services_package.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
+import 'package:three_poles_core_app/data/extensions/string_extension.dart';
 
 class ReservationRepository extends AbstractRepository {
   final String ordersEndpoint = Endpoints.orders;
@@ -215,12 +216,16 @@ class ReservationRepository extends AbstractRepository {
     try {
       // First check if the client exists. if there is no client with the same phone number, create a new client.
       if (client != null) {
-        await createClient(client).then(
-          (Either<ApiException, Client> value) => value.fold(
-            (ApiException l) => null,
-            (Client r) => newClient = r,
-          ),
-        );
+        if (client.id.isNotBlank) {
+          newClient = client;
+        } else {
+          await createClient(client).then(
+            (Either<ApiException, Client> value) => value.fold(
+              (ApiException l) => null,
+              (Client r) => newClient = r,
+            ),
+          );
+        }
       }
       logger.i(
         'Start time: ${reservation.startTime.toServerDateTimeOnlyFormat}\nEnd time: ${reservation.finishTime.toServerDateTimeOnlyFormat}',
@@ -567,7 +572,8 @@ class ReservationRepository extends AbstractRepository {
             endpoint: Endpoints.customers,
             body: FormData.fromMap(<String, dynamic>{
               'first_name': client.name,
-              'phone_number': client.phoneNumber,
+              'mobile_number': client.phoneNumber,
+              'mobile_country_code': client.dialCode,
             }),
           )
           .then(
@@ -616,7 +622,7 @@ class ReservationRepository extends AbstractRepository {
             ? Endpoints.customers
             : '${Endpoints.customers}/$userId',
         queryParameters: <String, dynamic>{
-          AppStrings.perPage: '500',
+          AppStrings.perPage: 10000,
         },
       ).then(
         (Response<dynamic> value) => value.data ?? <String, dynamic>{},
