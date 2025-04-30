@@ -173,7 +173,7 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
                 },
               ),
             );
-
+            
         return result;
       }
     } catch (e, s) {
@@ -201,39 +201,36 @@ class ReservationManagementCubit extends Cubit<ReservationManagementState> {
                 return false;
               },
               (QueryList<Reservation> value) {
-                final List<Reservation> reservations = <Reservation>[];
+                final List<Reservation> newReservationList = <Reservation>[];
+
                 // Assign services & packages to the reservations.
                 for (final Reservation element in value.data) {
-                  reservations.add(
-                    element.copyWith(
-                      services: state.allServices
-                          .where(
-                            (Service service) => element.orderItems.any(
-                              (ReferenceableOrderItem orderItem) =>
-                                  orderItem.serviceId == service.id &&
-                                  orderItem.type.isService,
+                  newReservationList.add(
+                    element.services.isEmpty && element.servicesPackage.isEmpty
+                        ? element.copyWith(
+                            services: state.allServices
+                                .getServicesByOrderItems(element.orderItems),
+                            servicesPackage: state.allServicesPackages
+                                .getServicesPackagesByOrderItems(
+                              element.orderItems,
                             ),
                           )
-                          .toList(),
-                      servicesPackage: state.allServicesPackages
-                          .where(
-                            (ServicesPackage servicesPackage) =>
-                                element.orderItems.any(
-                              (ReferenceableOrderItem orderItem) =>
-                                  orderItem.serviceId == servicesPackage.id &&
-                                  orderItem.type.isServicePackage,
-                            ),
-                          )
-                          .toList(),
-                    ),
+                        : element,
                   );
                 }
+
+                final QueryList<Reservation> newQueryList =
+                    value.copyWith(data: newReservationList);
+
+                final Map<String, List<Reservation>> newDailyReservations =
+                    newQueryList.data.toList().groupIntoDays();
 
                 if (!isClosed) {
                   emit(
                     state.copyWith(
-                      reservations: value.copyWith(data: reservations),
-                      dailyReservations: reservations.groupIntoDays(),
+                      reservations: newQueryList,
+                      dailyReservations: newDailyReservations,
+                      requestStatus: RequestStatus.success,
                     ),
                   );
                 }

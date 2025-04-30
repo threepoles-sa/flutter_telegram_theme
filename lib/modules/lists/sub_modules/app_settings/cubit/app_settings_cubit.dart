@@ -54,6 +54,7 @@ class AppSettingsCubit extends Cubit<AppSettingsState> {
         );
 
   Future<String?> updateQuickLoginStatus(bool status) async {
+    logger.i('updateQuickLoginStatus: $status');
 
     try {
       emit(state.copyWith(requestStatus: RequestStatus.loading));
@@ -61,9 +62,9 @@ class AppSettingsCubit extends Cubit<AppSettingsState> {
       final AuthSettings oldAuthSettings = state.authSettings;
 
       final AuthSettings updatedAuthSettings = oldAuthSettings.customCopyWith(
-        quickLoginUserPhoneNumber: state.user.phoneNumber,
+        quickLoginUserPhoneNumber: state.user.fullPhoneNumber,
         isQuickLoginOwner: state.user.role.isAdmin,
-        removeQuickLoginUserId: status == false,
+        removeQuickLoginUserId: !status,
       );
 
       final AppServices appServices = GetIt.I.get<AppServices>();
@@ -74,7 +75,7 @@ class AppSettingsCubit extends Cubit<AppSettingsState> {
       // If the quick login feature is disabled, then remove the device id, and unregister the device from the server.
       return await _userRepository
           .updateDeviceId(
-            deviceId: state.authSettings.quickLoginUserPhoneNumber.isBlank
+            deviceId: updatedAuthSettings.quickLoginUserPhoneNumber != state.user.fullPhoneNumber
                 ? null
                 : appServices.deviceId,
           )
@@ -104,6 +105,7 @@ class AppSettingsCubit extends Cubit<AppSettingsState> {
                     error: error,
                     stackTrace: stackTrace,
                   );
+                  emit(state.copyWith(requestStatus: RequestStatus.failure));
                   return LocaleKeys.error_happend.tr();
                 },
               ),

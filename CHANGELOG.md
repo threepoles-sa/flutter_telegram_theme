@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.0.18 (2025-04-30)
+
+### Improvements
+
+- Fix quick login.
+- Fix pagination for reservations.
+
+
 ## 0.0.17 (2025-04-30)
 
 ### Improvements
