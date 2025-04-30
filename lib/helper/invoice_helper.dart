@@ -22,7 +22,6 @@ import 'package:sharik_app_core/data/models/service.dart';
 import 'package:sharik_app_core/data/models/services_package.dart';
 import 'package:sharik_app_core/helper/custom_snack_bar.dart';
 import 'package:three_poles_core_app/data/extensions/date_time_x.dart';
-import 'package:three_poles_core_app/helper/date_time_utils.dart';
 import 'package:three_poles_core_app/helper/device_helper.dart';
 
 class InvoiceHelper {
@@ -52,22 +51,35 @@ class InvoiceHelper {
   final pw.SizedBox smallVerticalSpace = pw.SizedBox(height: 8);
 
   // Translations map moved to class level
-  static const Map<String, Map<String, String>> translations = {
-    'service_price': {'en': 'Price', 'ar': 'السعر'},
-    'service_name': {'en': 'Service', 'ar': 'الخدمة'},
-    'service_counter': {'en': 'Number', 'ar': 'العدد'},
-    'invoice_number': {'en': 'Invoice Number', 'ar': 'فاتورة رقم'},
-    'actual_price': {'en': 'Actual Price', 'ar': 'السعر الفعلي'},
-    'discount': {'en': 'Discount', 'ar': 'الخصم'},
-    'total_credit': {'en': 'Total Credit', 'ar': 'مجموع البطاقة'},
-    'total_cash': {'en': 'Total Cash', 'ar': 'مجموع النقد'},
-    'tax': {'en': 'Tax', 'ar': 'الضريبة'},
-    'total_price': {'en': 'Total Price', 'ar': 'الإجمالي'},
-    'created_by': {'en': 'Specialist', 'ar': 'الأخصائي'},
-    'payment_method': {'en': 'Payment Method', 'ar': 'طريقة الدفع'},
-    'cash': {'en': 'Cash', 'ar': 'نقدي'},
-    'credit_card': {'en': 'Credit Card', 'ar': 'بطاقة ائتمان'},
-    'credit_card_cash': {
+  static const Map<String, Map<String, String>> translations =
+      <String, Map<String, String>>{
+    'service_price': <String, String>{'en': 'Price', 'ar': 'السعر'},
+    'service_name': <String, String>{'en': 'Service', 'ar': 'الخدمة'},
+    'service_counter': <String, String>{'en': 'Number', 'ar': 'العدد'},
+    'invoice_number': <String, String>{
+      'en': 'Invoice Number',
+      'ar': 'فاتورة رقم'
+    },
+    'actual_price': <String, String>{
+      'en': 'Actual Price',
+      'ar': 'السعر الفعلي'
+    },
+    'discount': <String, String>{'en': 'Discount', 'ar': 'الخصم'},
+    'total_credit': <String, String>{
+      'en': 'Total Credit',
+      'ar': 'مجموع البطاقة'
+    },
+    'total_cash': <String, String>{'en': 'Total Cash', 'ar': 'مجموع النقد'},
+    'tax': <String, String>{'en': 'Tax', 'ar': 'الضريبة'},
+    'total_price': <String, String>{'en': 'Total Price', 'ar': 'الإجمالي'},
+    'created_by': <String, String>{'en': 'Specialist', 'ar': 'الأخصائي'},
+    'payment_method': <String, String>{
+      'en': 'Payment Method',
+      'ar': 'طريقة الدفع'
+    },
+    'cash': <String, String>{'en': 'Cash', 'ar': 'نقدي'},
+    'credit_card': <String, String>{'en': 'Credit Card', 'ar': 'بطاقة ائتمان'},
+    'credit_card_cash': <String, String>{
       'en': 'Credit Card & Cash',
       'ar': 'بطاقة ائتمان ونقدي'
     },
@@ -119,7 +131,8 @@ class InvoiceHelper {
     );
   }
 
-  String translate(String key, String language) => translations[key]?[language] ?? key;
+  String translate(String key, String language) =>
+      translations[key]?[language] ?? key;
 
   Future<void> buildPdfReservationInvoice(
     BuildContext context, {
@@ -270,11 +283,19 @@ class InvoiceHelper {
                   color: primaryColor,
                 ),
                 cellStyle: textStyle,
-                data: List<List<String>>.generate(
+                data: List<List<pw.Widget>>.generate(
                   servicesRows.length,
-                  (int row) => List<String>.generate(
+                  (int row) => List<pw.Widget>.generate(
                     servicesHeader.length,
-                    (int col) => servicesRows[row][col],
+                    (int col) => col == 0
+                        ? _getMoneyText(
+                            amount: double.parse(servicesRows[row][col]),
+                            currency: invoiceData.currency,
+                          )
+                        : pw.Text(
+                            servicesRows[row][col],
+                            style: textStyle,
+                          ),
                   ),
                 ),
               ),
@@ -304,9 +325,9 @@ class InvoiceHelper {
                           ),
                           pw.Expanded(
                             flex: 2,
-                            child: pw.Text(
-                              invoiceData.reservation.paidPrice.toCurrency,
-                              style: financialTextStyle,
+                            child: _getMoneyText(
+                              amount: invoiceData.reservation.paidPrice,
+                              currency: invoiceData.currency,
                             ),
                           ),
                         ],
@@ -328,10 +349,9 @@ class InvoiceHelper {
                             ),
                             pw.Expanded(
                               flex: 2,
-                              child: pw.Text(
-                                (invoiceData.reservation.discount)
-                                    .toCurrency,
-                                style: financialTextStyle,
+                              child: _getMoneyText(
+                                amount: invoiceData.reservation.discount,
+                                currency: invoiceData.currency,
                               ),
                             ),
                           ],
@@ -339,9 +359,9 @@ class InvoiceHelper {
                         smallVerticalSpace,
                       ],
 
-                      // Total cash and credit
+                      // Total credit
                       if (invoiceData.reservation.paymentMethod
-                          .isCashAndCredit) ...<pw.Widget>[
+                          .containsCredit) ...<pw.Widget>[
                         pw.Row(
                           mainAxisAlignment: pw.MainAxisAlignment.start,
                           mainAxisSize: pw.MainAxisSize.max,
@@ -355,15 +375,20 @@ class InvoiceHelper {
                             ),
                             pw.Expanded(
                               flex: 2,
-                              child: pw.Text(
-                                invoiceData
-                                    .reservation.totalPriceCredit.toCurrency,
-                                style: financialTextStyle,
+                              child: _getMoneyText(
+                                amount:
+                                    invoiceData.reservation.totalPriceCredit,
+                                currency: invoiceData.currency,
                               ),
                             ),
                           ],
                         ),
                         smallVerticalSpace,
+                      ],
+
+                      // Total cash
+                      if (invoiceData.reservation.paymentMethod
+                          .containsCash) ...<pw.Widget>[
                         pw.Row(
                           mainAxisAlignment: pw.MainAxisAlignment.start,
                           mainAxisSize: pw.MainAxisSize.max,
@@ -377,10 +402,9 @@ class InvoiceHelper {
                             ),
                             pw.Expanded(
                               flex: 2,
-                              child: pw.Text(
-                                invoiceData
-                                    .reservation.totalPriceCash.toCurrency,
-                                style: financialTextStyle,
+                              child: _getMoneyText(
+                                amount: invoiceData.reservation.totalPriceCash,
+                                currency: invoiceData.currency,
                               ),
                             ),
                           ],
@@ -402,11 +426,10 @@ class InvoiceHelper {
                           ),
                           pw.Expanded(
                             flex: 2,
-                            child: pw.Text(
-                              (invoiceData.reservation.totalPrice *
-                                      invoiceData.reservation.tax)
-                                  .toCurrency,
-                              style: financialTextStyle,
+                            child: _getMoneyText(
+                              amount: invoiceData.reservation.totalPrice *
+                                  invoiceData.reservation.tax,
+                              currency: invoiceData.currency,
                             ),
                           ),
                         ],
@@ -427,9 +450,9 @@ class InvoiceHelper {
                           ),
                           pw.Expanded(
                             flex: 2,
-                            child: pw.Text(
-                              invoiceData.reservation.totalPrice.toCurrency,
-                              style: financialTextStyle,
+                            child: _getMoneyText(
+                              amount: invoiceData.reservation.totalPrice,
+                              currency: invoiceData.currency,
                             ),
                           ),
                         ],
@@ -977,8 +1000,7 @@ class InvoiceHelper {
       case 'specialist_name':
         return invoiceData.user.name;
       case 'finish_date':
-        return invoiceData.reservation.finishTime
-            .toServerDateTimeOnlyFormat;
+        return invoiceData.reservation.finishTime.toServerDateTimeOnlyFormat;
       case 'finish_time':
         // return DateTimeUtils.formatDateToTime(
         //   date: invoiceData.reservation.finishTime,
@@ -1064,4 +1086,36 @@ class InvoiceHelper {
         return pw.FontWeight.normal;
     }
   }
+
+  /// Returns a [pw.Widget] that displays the amount and currency.
+  ///
+  /// - [amount] is the amount to be displayed.
+  /// - [currency] is the currency to be displayed.
+  ///
+  pw.Widget _getMoneyText({
+    required double amount,
+    required String currency,
+  }) =>
+      pw.Row(
+        mainAxisAlignment: pw.MainAxisAlignment.start,
+        children: <pw.Widget>[
+          pw.Text(
+            amount.toCurrency,
+            style: textStyle.copyWith(
+              fontSize: textSize,
+              fontWeight: pw.FontWeight.bold,
+              color: primaryColor,
+            ),
+          ),
+          pw.SizedBox(width: 5),
+          pw.Text(
+            currency,
+            style: textStyle.copyWith(
+              fontSize: textSize,
+              fontWeight: pw.FontWeight.bold,
+              color: primaryColor,
+            ),
+          ),
+        ],
+      );
 }
