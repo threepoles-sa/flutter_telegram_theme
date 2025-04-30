@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.0.17 (2025-04-30)
+
+### Improvements
+
+- Separate salon settings from app settings module.
+
+
 ## 0.0.16 (2025-04-30)
 
 ### Improvements
