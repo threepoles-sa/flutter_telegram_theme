@@ -1,6 +1,7 @@
 import 'package:app_settings/app_settings.dart' as os_settings;
 import 'package:auto_route/annotations.dart';
 import 'package:easy_localization/easy_localization.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -84,7 +85,8 @@ class _AppSettingsViewState extends State<AppSettingsView> {
             .map(
               (Currency currency) => DropdownItem<Currency>(
                 value: currency,
-                label: '${currency.code} ${context.maybeLocale?.currencyTranslations[currency] ?? ''}',
+                label:
+                    '${currency.code} ${context.maybeLocale?.currencyTranslations[currency] ?? ''}',
               ),
             )
             .toList(),
@@ -515,8 +517,10 @@ class _AppSettingsViewState extends State<AppSettingsView> {
                             (BuildContext context, AppSettingsState state) {
                           final bool isQuickLoginEnabled =
                               state.authSettings.isQuickLoginEnabled(
-                            user.phoneNumber ?? '',
-                            user.role.isAdmin,
+                            !kIsWeb
+                                ? user.phoneNumber ?? ''
+                                : '',
+                            !kIsWeb ? user.role.isAdmin : false,
                           );
                           return Column(
                             children: <Widget>[
@@ -535,86 +539,88 @@ class _AppSettingsViewState extends State<AppSettingsView> {
                               // ),
 
                               // 2.3 Enable quick login (only if the quick login isn't enabled yet || the user is the owner of the bio)
-                              getSettingItem(
-                                titleWidget: Row(
-                                  children: <Widget>[
-                                    Text(
-                                      LocaleKeys.enable_quick_login.tr(),
-                                      style: textTheme.bodyLarge,
-                                    ),
-
-                                    // Tooltip
-                                    Padding(
-                                      padding: tooltipPadding,
-                                      child: CustomTooltip(
-                                        message: LocaleKeys
-                                            .you_can_sign_in_with_your_bio_either_in_switch_account_or_quick_login
-                                            .tr(),
+                              if (!kIsWeb)
+                                getSettingItem(
+                                  titleWidget: Row(
+                                    children: <Widget>[
+                                      Text(
+                                        LocaleKeys.enable_quick_login.tr(),
+                                        style: textTheme.bodyLarge,
                                       ),
-                                    ),
-                                  ],
-                                ),
-                                trailing: Switch(
-                                  value: isQuickLoginEnabled,
-                                  onChanged: (bool newValue) async {
-                                    // If the quick login is disabled, check if the device supports the bio.
-                                    // If the quick login is enabled, directly update the status to. (no need to check the bio)
-                                    if (!isQuickLoginEnabled) {
-                                      final bool isDeviceSupported =
-                                          await bioAuth.isDeviceSupported;
 
-                                      if (isDeviceSupported) {
-                                        await bioAuth
-                                            .isAuthorizedToLogin()
-                                            .then(
-                                          (bool value) {
-                                            if (value) {
-                                              context
-                                                  .read<AppSettingsCubit>()
-                                                  .updateQuickLoginStatus(
-                                                    newValue,
-                                                  );
-                                            } else {
-                                              context.showWarningSnackBar(
-                                                message: LocaleKeys
-                                                    .the_auth_process_was_not_completed
-                                                    .tr(),
-                                              );
-                                            }
-                                          },
-                                        );
-                                      } else {
-                                        if (!context.mounted) {
-                                          return;
-                                        }
-
-                                        // If the device doesn't support the bio, show the snackbar.
-                                        CustomSnackBar.warning(
-                                          context,
+                                      // Tooltip
+                                      Padding(
+                                        padding: tooltipPadding,
+                                        child: CustomTooltip(
                                           message: LocaleKeys
-                                              .your_device_not_enabled_locking_security
+                                              .you_can_sign_in_with_your_bio_either_in_switch_account_or_quick_login
                                               .tr(),
-                                          actionText: LocaleKeys.enable.tr(),
-                                          onPressed: () {
-                                            os_settings.AppSettings
-                                                .openAppSettings(
-                                              type: os_settings.AppSettingsType
-                                                  .lockAndPassword,
-                                            );
-                                          },
-                                        );
-                                      }
-                                    } else {
-                                      // Directly update the status.
-                                      context
-                                          .read<AppSettingsCubit>()
-                                          .updateQuickLoginStatus(
-                                            false,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                  trailing: Switch(
+                                    value: isQuickLoginEnabled,
+                                    onChanged: (bool newValue) async {
+                                      // If the quick login is disabled, check if the device supports the bio.
+                                      // If the quick login is enabled, directly update the status to. (no need to check the bio)
+                                      if (!isQuickLoginEnabled) {
+                                        final bool isDeviceSupported =
+                                            await bioAuth.isDeviceSupported;
+
+                                        if (isDeviceSupported) {
+                                          await bioAuth
+                                              .isAuthorizedToLogin()
+                                              .then(
+                                            (bool value) {
+                                              if (value) {
+                                                context
+                                                    .read<AppSettingsCubit>()
+                                                    .updateQuickLoginStatus(
+                                                      newValue,
+                                                    );
+                                              } else {
+                                                context.showWarningSnackBar(
+                                                  message: LocaleKeys
+                                                      .the_auth_process_was_not_completed
+                                                      .tr(),
+                                                );
+                                              }
+                                            },
                                           );
-                                    }
-                                  },
+                                        } else {
+                                          if (!context.mounted) {
+                                            return;
+                                          }
+
+                                          // If the device doesn't support the bio, show the snackbar.
+                                          CustomSnackBar.warning(
+                                            context,
+                                            message: LocaleKeys
+                                                .your_device_not_enabled_locking_security
+                                                .tr(),
+                                            actionText: LocaleKeys.enable.tr(),
+                                            onPressed: () {
+                                              os_settings.AppSettings
+                                                  .openAppSettings(
+                                                type: os_settings
+                                                    .AppSettingsType
+                                                    .lockAndPassword,
+                                              );
+                                            },
+                                          );
+                                        }
+                                      } else {
+                                        // Directly update the status.
+                                        context
+                                            .read<AppSettingsCubit>()
+                                            .updateQuickLoginStatus(
+                                              false,
+                                            );
+                                      }
+                                    },
+                                  ),
                                 ),
-                              ),
 
                               // 2.4 Language toggle
                               getSettingItem(

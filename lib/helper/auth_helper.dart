@@ -1,5 +1,6 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:easy_localization/easy_localization.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/constants/app_strings.dart';
@@ -44,7 +45,9 @@ class AuthHelper {
       'isQuickLoginEnabled: ${authSettings?.isQuickLoginEnabled(phoneNumber, isUserOwner)}',
     );
 
-    if (authSettings?.isQuickLoginEnabled(phoneNumber, isUserOwner) ?? false) {
+    if (!kIsWeb &&
+        (authSettings?.isQuickLoginEnabled(phoneNumber, isUserOwner) ??
+            false)) {
       bool isQuickLoginLoading = false;
       await CustomBottomSheet.show(
         context,

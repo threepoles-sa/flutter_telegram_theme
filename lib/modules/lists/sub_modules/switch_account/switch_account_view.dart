@@ -2,6 +2,7 @@ import 'package:auto_route/auto_route.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flag/flag_widget.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
@@ -313,12 +314,13 @@ class _SwitchAccountViewState extends State<SwitchAccountView> {
                                         ),
 
                                         // Is quick login user?
-                                        if (authSettings?.isQuickLoginEnabled(
+                                        if (!kIsWeb &&
+                                            (authSettings?.isQuickLoginEnabled(
                                               user.phoneNumber ??
                                                   AppStrings.nullValue,
                                               user.role.isAdmin,
                                             ) ??
-                                            false)
+                                                false))
                                           Positioned(
                                             top: 0,
                                             right: 0,

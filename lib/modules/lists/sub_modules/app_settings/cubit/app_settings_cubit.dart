@@ -3,6 +3,7 @@ import 'package:dartz/dartz.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter/cupertino.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
 import 'package:salon_template/bloc/user_settings/user_settings_cubit.dart';
@@ -53,7 +54,9 @@ class AppSettingsCubit extends Cubit<AppSettingsState> {
             salonSettings: salonSettings,
             authSettings: authSettings ??
                 AuthSettings(
-                  quickLoginUserPhoneNumber: user.id,
+                  quickLoginUserPhoneNumber: !kIsWeb
+                      ? user.id
+                      : null,
                   activeUserId: user.id,
                   loggedUserData: <String, UserToken>{
                     // user.id: UserToken(
@@ -126,6 +129,9 @@ class AppSettingsCubit extends Cubit<AppSettingsState> {
             );
 
   void updateQuickLoginStatus(bool status) {
+    if (kIsWeb) {
+      return;
+    }
     final AuthSettings oldAuthSettings = state.authSettings;
 
     emit(
@@ -240,8 +246,8 @@ class AppSettingsCubit extends Cubit<AppSettingsState> {
 
         // Update the [AuthSettings], if there is any change.
         // This is only for the quick login feature.
-        if (appServices.authSettings !=
-            state.authSettings) ...<Future<String?>>[
+        if (appServices.authSettings != state.authSettings &&
+            !kIsWeb) ...<Future<String?>>[
           // Update the [User] device id.
           // If the quick login feature is enabled, then update the device id, and register the device to the server.
           // If the quick login feature is disabled, then remove the device id, and unregister the device from the server.
