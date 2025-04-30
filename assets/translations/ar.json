@@ -773,5 +773,7 @@
   "create_new_service": "إنشاء خدمة جديدة",
   "creating_service": "جاري إنشاء الخدمة...",
   "creating_package": "جاري إنشاء الباقة...",
-  "add_value_greater_than_zero": "أضف قيمة أكبر من 0"
+  "add_value_greater_than_zero": "أضف قيمة أكبر من 0",
+  "quick_login_enabled_successfully": "تم تفعيل الدخول السريع بنجاح",
+  "quick_login_disabled_successfully": "تم إلغاء تفعيل الدخول السريع بنجاح"
 }

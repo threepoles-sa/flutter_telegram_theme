@@ -12,7 +12,6 @@ import 'package:salon_template/data/repositories/salon_repository.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/price_input_formatter.dart';
-import 'package:salon_template/modules/lists/sub_modules/app_settings/cubit/app_settings_cubit.dart';
 import 'package:salon_template/modules/salon_settings/cubit/salon_settings_cubit.dart';
 import 'package:salon_template/widgets/borderless_test_field/borderless_text_field.dart';
 import 'package:salon_template/widgets/custom_tooltip.dart';
@@ -456,7 +455,7 @@ class _SalonSettingsViewState extends State<SalonSettingsView> {
                                     ) =>
                                         value.isNotEmpty
                                             ? context
-                                                .read<AppSettingsCubit>()
+                                                .read<SalonSettingsCubit>()
                                                 .updateCurrency(value.first)
                                             : null,
                                     validator: (

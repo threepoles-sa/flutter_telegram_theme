@@ -14,43 +14,32 @@ import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/global.dart';
 import 'package:salon_template/helper/language_helper.dart';
-import 'package:sharik_app_core/data/models/app_settings.dart';
-import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
 import 'package:sharik_app_core/data/models/auth_settings.dart';
 import 'package:sharik_app_core/data/models/request_status.dart';
 import 'package:sharik_app_core/data/models/salon.dart';
-import 'package:sharik_app_core/data/models/salon_settings.dart';
 import 'package:sharik_app_core/data/models/user.dart';
 import 'package:sharik_app_core/data/models/user_preferences.dart';
 import 'package:sharik_app_core/data/models/user_token.dart';
 import 'package:sharik_app_core/helper/custom_snack_bar.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
-import 'package:world_countries/world_countries.dart';
 
 part 'app_settings_state.dart';
 
 class AppSettingsCubit extends Cubit<AppSettingsState> {
-  final SalonRepository _salonRepository;
   final UserRepository _userRepository;
 
   AppSettingsCubit({
-    required AppSettings appSettings,
     required Salon salon,
-    required SalonSettings salonSettings,
     required UserPreferences userPreferences,
     required User user,
-    required SalonRepository salonRepository,
     required UserRepository userRepository,
     AuthSettings? authSettings,
-  })  : _salonRepository = salonRepository,
-        _userRepository = userRepository,
+  })  : _userRepository = userRepository,
         super(
           AppSettingsState(
-            appSettings: appSettings,
             salon: salon,
             userPreferences: userPreferences,
             user: user,
-            salonSettings: salonSettings,
             authSettings: authSettings ??
                 AuthSettings(
                   quickLoginUserPhoneNumber: user.id,
@@ -65,78 +54,79 @@ class AppSettingsCubit extends Cubit<AppSettingsState> {
           ),
         );
 
-  void updateSalonAvailability(bool status) => emit(
-        state.copyWith(
-          salonSettings: state.salonSettings.copyWith(
-            isAvailable: status,
-          ),
-        ),
+  Future<String?> updateQuickLoginStatus(bool status) async {
+    //     final AuthSettings oldAuthSettings = state.authSettings;
+
+    // emit(
+    //   state.copyWith(
+    //     authSettings: oldAuthSettings.customCopyWith(
+    //       quickLoginUserPhoneNumber: state.user.phoneNumber,
+    //       isQuickLoginOwner: state.user.role.isAdmin,
+    //       removeQuickLoginUserId: !status,
+    //     ),
+    //   ),
+    // );
+
+    try {
+      emit(state.copyWith(requestStatus: RequestStatus.loading));
+
+      final AuthSettings oldAuthSettings = state.authSettings;
+
+      final AuthSettings updatedAuthSettings = oldAuthSettings.customCopyWith(
+        quickLoginUserPhoneNumber: state.user.phoneNumber,
+        isQuickLoginOwner: state.user.role.isAdmin,
+        removeQuickLoginUserId: status == false,
       );
 
-  void updateTax(double tax) => emit(
-        state.copyWith(
-          salonSettings: state.salonSettings.copyWith(
-            tax: tax,
-          ),
-        ),
-      );
+      final AppServices appServices = GetIt.I.get<AppServices>();
 
-  void updateAutoTaxCheckStatus(bool status) => emit(
-        state.copyWith(
-          salonSettings: state.salonSettings.copyWith(
-            autoCheckTax: status,
-          ),
-        ),
-      );
+      // Update the value directly via _userRepository
+      // Update the [User] device id.
+      // If the quick login feature is enabled, then update the device id, and register the device to the server.
+      // If the quick login feature is disabled, then remove the device id, and unregister the device from the server.
+      return await _userRepository
+          .updateDeviceId(
+            deviceId: state.authSettings.quickLoginUserPhoneNumber.isBlank
+                ? null
+                : appServices.deviceId,
+          )
+          .then(
+            (Either<ApiException, bool> value) => value.fold(
+              (ApiException l) {
+                emit(state.copyWith(requestStatus: RequestStatus.failure));
 
-  void updateCurrency(Currency currency) => emit(
-        state.copyWith(
-          salonSettings: state.salonSettings.copyWith(
-            currency: currency,
-          ),
-        ),
-      );
+                return l.message;
+              },
+              (bool r) async => GetIt.I<AppServices>()
+                    .updateAuthSettings(updatedAuthSettings)
+                    .then(
+                  (value) {
+                    emit(
+                      state.copyWith(
+                        authSettings: updatedAuthSettings,
+                        requestStatus: RequestStatus.success,
+                      ),
+                    );
 
-  void changeEnableBookWithoutService(bool status) => emit(
-        state.copyWith(
-          salonSettings: state.salonSettings.copyWith(
-            enableBookWithoutService: status,
-          ),
-        ),
-      );
-
-  void updateServicesOrderOption(ServicesOrderOption servicesOrderOption) =>
-      state.user.role.isSpecialist
-          ? emit(
-              state.copyWith(
-                userPreferences: state.userPreferences.copyWith(
-                  servicesOrderOption: servicesOrderOption,
+                    return null;
+                  },
+                  onError: (error, stackTrace) {
+                    logger.e(
+                      'Error while updating auth settings.',
+                      error: error,
+                      stackTrace: stackTrace,
+                    );
+                    return LocaleKeys.error_happend.tr();
+                  },
                 ),
-              ),
-            )
-          : emit(
-              state.copyWith(
-                salonSettings: state.salonSettings.copyWith(
-                  servicesOrderOption: servicesOrderOption,
-                ),
-                userPreferences: state.userPreferences.copyWith(
-                  servicesOrderOption: servicesOrderOption,
-                ),
-              ),
-            );
-
-  void updateQuickLoginStatus(bool status) {
-    final AuthSettings oldAuthSettings = state.authSettings;
-
-    emit(
-      state.copyWith(
-        authSettings: oldAuthSettings.customCopyWith(
-          quickLoginUserPhoneNumber: state.user.phoneNumber,
-          isQuickLoginOwner: state.user.role.isAdmin,
-          removeQuickLoginUserId: !status,
-        ),
-      ),
-    );
+            ),
+          );
+    } catch (e, s) {
+      logger.e('Error while updating quick login status.',
+          error: e, stackTrace: s);
+      emit(state.copyWith(requestStatus: RequestStatus.failure));
+      return LocaleKeys.error_happend.tr();
+    }
   }
 
   void updateLanguage(String language) => emit(
@@ -185,11 +175,6 @@ class AppSettingsCubit extends Cubit<AppSettingsState> {
     late final UserPreferences userPreferences =
         userSettingsCubit.state.userPreferences;
 
-    late final AppSettings appSettings = userSettingsCubit.state.appSettings;
-
-    late final SalonSettings salonSettings =
-        userSettingsCubit.state.salonSettings ?? const SalonSettings();
-
     try {
       emit(state.copyWith(requestStatus: RequestStatus.loading));
 
@@ -208,20 +193,6 @@ class AppSettingsCubit extends Cubit<AppSettingsState> {
           state.userPreferences.extraFontSize) {}
 
       await Future.wait<String?>(<Future<String?>>[
-        // Update the [AppSettings], if there is any change.
-        if (appSettings != state.appSettings)
-          GetIt.I<AppServices>().updateAppSettings(state.appSettings).then(
-            (value) => null,
-            onError: (error, stackTrace) {
-              logger.e(
-                'Error while updating app settings.',
-                error: error,
-                stackTrace: stackTrace,
-              );
-              return LocaleKeys.error_happend.tr();
-            },
-          ),
-
         // Update the [UserPreferences], if there is any change.
         if (userPreferences != state.userPreferences)
           GetIt.I<AppServices>()
@@ -270,23 +241,6 @@ class AppSettingsCubit extends Cubit<AppSettingsState> {
                 ),
               ),
         ],
-
-        // Update the [SalonSettings], if there is any change.
-        if (salonSettings != state.salonSettings &&
-            !state.user.role.isSpecialist)
-          _salonRepository.updateSalonSettings(state.salonSettings).then(
-                (Either<ApiException, void> value) => value.fold(
-                  (ApiException l) {
-                    CustomSnackBar.error(context, message: l.message);
-                    return l.message;
-                  },
-                  (r) {
-                    // Update local data
-                    userSettingsCubit.updateSalonSettings(state.salonSettings);
-                    return null;
-                  },
-                ),
-              ),
       ]).then(
         (List<String?> value) {
           if (value.any((String? element) => element != null)) {
