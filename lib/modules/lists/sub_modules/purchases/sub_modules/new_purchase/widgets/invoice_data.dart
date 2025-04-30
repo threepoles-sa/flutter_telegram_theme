@@ -300,13 +300,21 @@ class InvoiceData extends StatelessWidget {
                                 Supplier? value,
                               ) {
                                 supplierPhoneController.text =
-                                    value?.phoneNumber.substring(
-                                          selectedCountrySettings
-                                                  ?.dialCode.length ??
-                                              0,
-                                        ) ??
-                                        '';
+                                    value?.phoneNumber ?? '';
                                 supplierNameController.text = value?.name ?? '';
+
+                                final Country? extractedCountry =
+                                    CountryParser.tryParsePhoneCode(
+                                  value?.dialCode ?? '',
+                                );
+
+                                if (extractedCountry != null) {
+                                  context
+                                      .read<NewPurchaseCubit>()
+                                      .setSupplierDialCode(
+                                        extractedCountry,
+                                      );
+                                }
 
                                 context
                                     .read<NewPurchaseCubit>()
@@ -352,7 +360,7 @@ class InvoiceData extends StatelessWidget {
                                       style: textTheme.bodyLarge,
                                       children: <TextSpan>[
                                         TextSpan(
-                                          text: suggestion?.phoneNumber
+                                          text: suggestion?.fullPhoneNumber
                                                   .formatPhoneNumber ??
                                               '',
                                         ),
@@ -668,13 +676,22 @@ class InvoiceData extends StatelessWidget {
           // Next button
           Padding(
             padding: rowPadding,
-            child: ElevatedButton(
-              onPressed: () {
-                if (invoiceFrom.currentState?.validate() ?? false) {
-                  onNext();
-                }
-              },
-              child: Text(LocaleKeys.adding_products.tr()),
+            child: BlocBuilder<NewPurchaseCubit, NewPurchaseState>(
+              builder: (BuildContext context, NewPurchaseState state) =>
+                  ElevatedButton(
+                onPressed: () {
+                  if (state.purchaseCategory.isBlank) {
+                    CustomSnackBar.warning(context,
+                        message: LocaleKeys.select_purchase_category.tr());
+                    return;
+                  }
+
+                  if (invoiceFrom.currentState?.validate() ?? false) {
+                    onNext();
+                  }
+                },
+                child: Text(LocaleKeys.adding_products.tr()),
+              ),
             ),
           ),
         ],

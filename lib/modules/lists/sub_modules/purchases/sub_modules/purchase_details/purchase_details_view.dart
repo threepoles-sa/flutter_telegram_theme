@@ -10,7 +10,7 @@ import 'package:salon_template/bloc/user_settings/user_settings_cubit.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/extensions/date_time_x.dart';
-import 'package:salon_template/data/extensions/string_extension.dart';
+import 'package:three_poles_core_app/data/extensions/string_extension.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/repositories/purchase_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
@@ -278,7 +278,7 @@ class _PurchaseDetailsViewState extends State<PurchaseDetailsView> {
                               title: LocaleKeys.supplier_phone_number.tr(),
                               valueWidget: InkWell(
                                 child: Text(
-                                  purchase.supplier?.phoneNumber
+                                  purchase.supplier?.fullPhoneNumber
                                           .formatPhoneNumber ??
                                       '',
                                   textDirection: TextDirection.ltr,
@@ -288,7 +288,7 @@ class _PurchaseDetailsViewState extends State<PurchaseDetailsView> {
                                 ),
                                 onTap: () async {
                                   String phoneNumber =
-                                      purchase.supplier?.phoneNumber ?? '';
+                                      purchase.supplier?.fullPhoneNumber ?? '';
                                   if (phoneNumber.isNotEmpty) {
                                     String url = 'tel:$phoneNumber';
                                     if (await canLaunchUrlString(url)) {

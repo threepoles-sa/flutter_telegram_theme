@@ -86,6 +86,7 @@ class SwitchAccountCubit extends Cubit<SwitchAccountState> {
       await _userRepository
           .sendOtp(
             userRole: user.role,
+            dialCode: user.dialCode ?? '',
             phoneNumber: user.phoneNumber ?? '',
           )
           .then(
@@ -146,6 +147,7 @@ class SwitchAccountCubit extends Cubit<SwitchAccountState> {
     emit(state.copyWith(requestStatus: RequestStatus.loading));
     await _userRepository
         .login(
+          dialCode: user.dialCode ?? '',
           phoneNumber: user.phoneNumber ?? '',
           userRole: user.role,
           verifyVia: isViaQuickLogin ? VerifyVia.device : VerifyVia.password,

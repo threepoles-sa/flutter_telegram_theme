@@ -4,7 +4,7 @@ import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:salon_template/data/cache/app_settings_cache.dart';
 import 'package:salon_template/data/extensions/purchase_invoice_list_x.dart';
-import 'package:salon_template/data/extensions/string_extension.dart';
+import 'package:three_poles_core_app/data/extensions/string_extension.dart';
 import 'package:salon_template/data/repositories/purchase_repository.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/global.dart';
@@ -95,20 +95,18 @@ class PurchasesManagementCubit extends Cubit<PurchasesManagementState> {
                   (QueryList<Purchase> value) => purchases = value,
                 ),
               ),
-          if (reloadAllData) ...<Future<void>>[
-            _purchasesRepository.getSuppliers().then(
-                  (Either<ApiException, List<Supplier>> value) => value.fold(
-                    (ApiException error) => errorMessage = error.message,
-                    (List<Supplier> value) => suppliers = value,
-                  ),
+          _purchasesRepository.getSuppliers().then(
+                (Either<ApiException, List<Supplier>> value) => value.fold(
+                  (ApiException error) => errorMessage = error.message,
+                  (List<Supplier> value) => suppliers = value,
                 ),
-            _userRepository.getUsers().then(
-                  (Either<ApiException, List<User>> value) => value.fold(
-                    (ApiException error) => errorMessage = error.message,
-                    (List<User> value) => specialists = value,
-                  ),
+              ),
+          _userRepository.getUsers().then(
+                (Either<ApiException, List<User>> value) => value.fold(
+                  (ApiException error) => errorMessage = error.message,
+                  (List<User> value) => specialists = value,
                 ),
-          ],
+              ),
         ]).then(
           (List<void> value) {
             // Attach suppliers to purchases.

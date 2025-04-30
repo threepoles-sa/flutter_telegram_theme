@@ -16,11 +16,12 @@ import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/constants/app_strings.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/extensions/color_x.dart';
-import 'package:salon_template/data/extensions/string_extension.dart';
+import 'package:three_poles_core_app/data/extensions/string_extension.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/repositories/salon_repository.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
+import 'package:salon_template/global.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
 import 'package:salon_template/modules/lists/sub_modules/account_information/cubit/account_information_cubit.dart';
 import 'package:salon_template/routes/app_router.dart';
@@ -351,6 +352,7 @@ class _AccountInformationViewState extends State<AccountInformationView> {
                             // Move to OTP screen
                             await userRepository
                                 .sendOtp(
+                                  dialCode: widget.user.dialCode ?? '',
                                   phoneNumber: widget.user.phoneNumber ?? '',
                                   userRole: widget.user.role,
                                 )
@@ -378,6 +380,7 @@ class _AccountInformationViewState extends State<AccountInformationView> {
                                       await appRouter
                                           .push(
                                         OtpRoute(
+                                          dialCode: widget.user.dialCode ?? '',
                                           phoneNumber:
                                               widget.user.phoneNumber ?? '',
                                           userRole: widget.user.role,
@@ -1041,6 +1044,8 @@ class _AccountInformationViewState extends State<AccountInformationView> {
                                                     result['placeGeometry']
                                                         as PlaceGeometry,
                                               );
+
+                                          logger.i('PlacePickerRoute: $result');
                                         },
                                       ),
                                     );
@@ -1643,6 +1648,9 @@ class _AccountInformationViewState extends State<AccountInformationView> {
                                                     // Move to OTP screen
                                                     appRouter.push(
                                                       OtpRoute(
+                                                        dialCode: widget.user
+                                                                .dialCode ??
+                                                            '',
                                                         phoneNumber: widget.user
                                                                 .phoneNumber ??
                                                             '',

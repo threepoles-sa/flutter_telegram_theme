@@ -6,7 +6,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
-import 'package:salon_template/data/extensions/string_extension.dart';
+import 'package:three_poles_core_app/data/extensions/string_extension.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
@@ -171,6 +171,9 @@ class SpecialistEditingCubit extends Cubit<SpecialistEditingState> {
         _userRepository
             .updateUser(
               userId: specialist.id ?? '',
+              dialCode: state.specialist?.phoneNumber != specialist.phoneNumber
+                  ? state.selectedCountry.phoneCode
+                  : null,
               phoneNumber:
                   state.specialist?.phoneNumber != specialist.phoneNumber
                       ? specialist.phoneNumber

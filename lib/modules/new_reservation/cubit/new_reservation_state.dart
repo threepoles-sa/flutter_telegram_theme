@@ -21,6 +21,7 @@ class NewReservationState extends Equatable {
 
   final List<User> availableUsers;
   final Reservation? reservation;
+  final List<Client> clients;
   const NewReservationState({
     required this.selectedTime,
     required this.selectedCountry,
@@ -36,6 +37,7 @@ class NewReservationState extends Equatable {
     this.availableServicesPackages = const <ServicesPackage>[],
     this.availableUsers = const <User>[],
     this.reservation,
+    this.clients = const <Client>[],
   });
 
   NewReservationState copyWith({
@@ -53,6 +55,7 @@ class NewReservationState extends Equatable {
     bool? isClintDataEnabled,
     Reservation? reservation,
     Country? selectedCountry,
+    List<Client>? clients,
   }) =>
       NewReservationState(
         moduleStatus: moduleStatus ?? this.moduleStatus,
@@ -71,6 +74,7 @@ class NewReservationState extends Equatable {
         isClintDataEnabled: isClintDataEnabled ?? this.isClintDataEnabled,
         reservation: reservation ?? this.reservation,
         selectedCountry: selectedCountry ?? this.selectedCountry,
+        clients: clients ?? this.clients,
       );
 
   @override
@@ -89,5 +93,6 @@ class NewReservationState extends Equatable {
         availableUsers,
         reservation,
         selectedCountry,
+        clients,
       ];
 }
