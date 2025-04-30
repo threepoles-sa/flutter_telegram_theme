@@ -356,6 +356,7 @@ class _AppSettingsViewState extends State<AppSettingsView> {
                                     context
                                         .read<AppSettingsCubit>()
                                         .updateLanguage(
+                                          context,
                                           index == 0 ? 'ar' : 'en',
                                         );
                                   },
@@ -440,6 +441,7 @@ class _AppSettingsViewState extends State<AppSettingsView> {
                                     context
                                         .read<AppSettingsCubit>()
                                         .updateTimeFormat(
+                                          context,
                                           index == 0 ? 'h:mm a' : 'HH:mm',
                                         );
                                   },
@@ -502,7 +504,10 @@ class _AppSettingsViewState extends State<AppSettingsView> {
                                       onChanged: (String? newValue) {
                                         context
                                             .read<AppSettingsCubit>()
-                                            .updateDateFormat(newValue!);
+                                            .updateDateFormat(
+                                                context,
+                                                newValue ??
+                                                    kDefaultDateTimeFormat,);
                                       },
                                       items: kAvailableDateTimeFormats
                                           .map<DropdownMenuItem<String>>(

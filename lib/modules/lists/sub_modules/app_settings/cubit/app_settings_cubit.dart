@@ -1,4 +1,3 @@
-import 'package:collection/collection.dart';
 import 'package:dartz/dartz.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:equatable/equatable.dart';
@@ -55,17 +54,6 @@ class AppSettingsCubit extends Cubit<AppSettingsState> {
         );
 
   Future<String?> updateQuickLoginStatus(bool status) async {
-    //     final AuthSettings oldAuthSettings = state.authSettings;
-
-    // emit(
-    //   state.copyWith(
-    //     authSettings: oldAuthSettings.customCopyWith(
-    //       quickLoginUserPhoneNumber: state.user.phoneNumber,
-    //       isQuickLoginOwner: state.user.role.isAdmin,
-    //       removeQuickLoginUserId: !status,
-    //     ),
-    //   ),
-    // );
 
     try {
       emit(state.copyWith(requestStatus: RequestStatus.loading));
@@ -98,27 +86,27 @@ class AppSettingsCubit extends Cubit<AppSettingsState> {
                 return l.message;
               },
               (bool r) async => GetIt.I<AppServices>()
-                    .updateAuthSettings(updatedAuthSettings)
-                    .then(
-                  (value) {
-                    emit(
-                      state.copyWith(
-                        authSettings: updatedAuthSettings,
-                        requestStatus: RequestStatus.success,
-                      ),
-                    );
+                  .updateAuthSettings(updatedAuthSettings)
+                  .then(
+                (value) {
+                  emit(
+                    state.copyWith(
+                      authSettings: updatedAuthSettings,
+                      requestStatus: RequestStatus.success,
+                    ),
+                  );
 
-                    return null;
-                  },
-                  onError: (error, stackTrace) {
-                    logger.e(
-                      'Error while updating auth settings.',
-                      error: error,
-                      stackTrace: stackTrace,
-                    );
-                    return LocaleKeys.error_happend.tr();
-                  },
-                ),
+                  return null;
+                },
+                onError: (error, stackTrace) {
+                  logger.e(
+                    'Error while updating auth settings.',
+                    error: error,
+                    stackTrace: stackTrace,
+                  );
+                  return LocaleKeys.error_happend.tr();
+                },
+              ),
             ),
           );
     } catch (e, s) {
@@ -129,46 +117,73 @@ class AppSettingsCubit extends Cubit<AppSettingsState> {
     }
   }
 
-  void updateLanguage(String language) => emit(
-        state.copyWith(
-          userPreferences: state.userPreferences.copyWith(
-            language: language,
-          ),
+  Future<void> updateLanguage(BuildContext context, String language) async {
+    emit(
+      state.copyWith(
+        userPreferences: state.userPreferences.copyWith(
+          language: language,
         ),
-      );
+      ),
+    );
 
-  void updateFontSize(double fontSize) => emit(
-        state.copyWith(
-          userPreferences: state.userPreferences.copyWith(
-            extraFontSize: fontSize,
-          ),
-        ),
-      );
+    // Update app locale, if there is any change.
+    await LanguageHelper.updateLanguage(
+      context: context,
+      languageCode: state.userPreferences.language ?? context.languageCode,
+      updateWithCache: false,
+    );
 
-  void updateDateFormat(String dateFormat) => emit(
-        state.copyWith(
-          userPreferences: state.userPreferences.copyWith(
-            dateFormat: dateFormat,
-          ),
-        ),
-      );
+    // Update user preferences
+    if (context.mounted) {
+      return updateUserPreferences(context: context);
+    }
+  }
 
-  void updateTimeFormat(String timeFormat) => emit(
-        state.copyWith(
-          userPreferences: state.userPreferences.copyWith(
-            timeFormat: timeFormat,
-          ),
+  Future<void> updateFontSize(BuildContext context, double fontSize) async {
+    emit(
+      state.copyWith(
+        userPreferences: state.userPreferences.copyWith(
+          extraFontSize: fontSize,
         ),
-      );
+      ),
+    );
+
+    // Update user preferences
+    return updateUserPreferences(context: context);
+  }
+
+  Future<void> updateDateFormat(BuildContext context, String dateFormat) async {
+    emit(
+      state.copyWith(
+        userPreferences: state.userPreferences.copyWith(
+          dateFormat: dateFormat,
+        ),
+      ),
+    );
+
+    // Update user preferences
+    return updateUserPreferences(context: context);
+  }
+
+  Future<void> updateTimeFormat(BuildContext context, String timeFormat) async {
+    emit(
+      state.copyWith(
+        userPreferences: state.userPreferences.copyWith(
+          timeFormat: timeFormat,
+        ),
+      ),
+    );
+
+    // Update user preferences
+    return updateUserPreferences(context: context);
+  }
 
   /// Submit the changes.
   /// There are three things to do:
   /// 1. Update the [UserPreferences] in the [AppServices].
   /// 2. Update the [UserPreferences] in the [AppServices].
   /// 3. Update Salon setting in the [AppServices] & [SalonRepository].
-  Future<void> submit({required BuildContext context}) async {
-    final AppServices appServices = GetIt.I.get<AppServices>();
-
+  Future<void> updateUserPreferences({required BuildContext context}) async {
     final UserSettingsCubit userSettingsCubit =
         GetIt.I.get<UserSettingsCubit>();
 
@@ -176,95 +191,52 @@ class AppSettingsCubit extends Cubit<AppSettingsState> {
         userSettingsCubit.state.userPreferences;
 
     try {
-      emit(state.copyWith(requestStatus: RequestStatus.loading));
+      if (userPreferences != state.userPreferences) {
+        GetIt.I<AppServices>()
+            .updateUserPreferences(state.userPreferences)
+            .then(
+          (value) {
+            emit(
+              state.copyWith(
+                userPreferences: state.userPreferences,
+                requestStatus: RequestStatus.success,
+              ),
+            );
+          },
+          onError: (error, stackTrace) {
+            logger.e(
+              'Error while updating user preferences.',
+              error: error,
+              stackTrace: stackTrace,
+            );
+            if (context.mounted) {
+              CustomSnackBar.error(
+                context,
+                message: LocaleKeys.error_happend.tr(),
+              );
+            }
 
-      // Update app locale, if there is any change.
-      if (userPreferences.language != state.userPreferences.language ||
-          context.languageCode != state.userPreferences.language) {
-        await LanguageHelper.updateLanguage(
-          context: context,
-          languageCode: state.userPreferences.language ?? context.languageCode,
-          updateWithCache: false,
+            // Reset the user preferences to the old one.
+            emit(
+              state.copyWith(
+                userPreferences: userPreferences,
+                requestStatus: RequestStatus.failure,
+              ),
+            );
+          },
         );
       }
-
-      // Update font size, if there is any change.
-      if (userPreferences.extraFontSize !=
-          state.userPreferences.extraFontSize) {}
-
-      await Future.wait<String?>(<Future<String?>>[
-        // Update the [UserPreferences], if there is any change.
-        if (userPreferences != state.userPreferences)
-          GetIt.I<AppServices>()
-              .updateUserPreferences(state.userPreferences)
-              .then(
-            (value) => null,
-            onError: (error, stackTrace) {
-              logger.e(
-                'Error while updating user preferences.',
-                error: error,
-                stackTrace: stackTrace,
-              );
-              return LocaleKeys.error_happend.tr();
-            },
-          ),
-
-        // Update the [AuthSettings], if there is any change.
-        // This is only for the quick login feature.
-        if (appServices.authSettings !=
-            state.authSettings) ...<Future<String?>>[
-          // Update the [User] device id.
-          // If the quick login feature is enabled, then update the device id, and register the device to the server.
-          // If the quick login feature is disabled, then remove the device id, and unregister the device from the server.
-          _userRepository
-              .updateDeviceId(
-                deviceId: state.authSettings.quickLoginUserPhoneNumber.isBlank
-                    ? null
-                    : appServices.deviceId,
-              )
-              .then(
-                (Either<ApiException, bool> value) => value.fold(
-                  (ApiException l) => l.message,
-                  (bool r) async => GetIt.I<AppServices>()
-                      .updateAuthSettings(state.authSettings)
-                      .then(
-                    (value) => null,
-                    onError: (error, stackTrace) {
-                      logger.e(
-                        'Error while updating auth settings.',
-                        error: error,
-                        stackTrace: stackTrace,
-                      );
-                      return LocaleKeys.error_happend.tr();
-                    },
-                  ),
-                ),
-              ),
-        ],
-      ]).then(
-        (List<String?> value) {
-          if (value.any((String? element) => element != null)) {
-            emit(state.copyWith(requestStatus: RequestStatus.failure));
-            CustomSnackBar.error(
-              context,
-              message: value.firstWhereOrNull(
-                    (String? element) => element != null,
-                  ) ??
-                  LocaleKeys.error_happend.tr(),
-            );
-          } else {
-            emit(state.copyWith(requestStatus: RequestStatus.success));
-            CustomSnackBar.successful(
-              context,
-              message: LocaleKeys.saved_successfully.tr(),
-            );
-          }
-        },
-      );
     } catch (e, s) {
       logger.e('Error while submitting the changes.', error: e, stackTrace: s);
-      emit(state.copyWith(requestStatus: RequestStatus.failure));
       CustomSnackBar.error(context, message: LocaleKeys.error_happend.tr());
+
+      // Reset the user preferences to the old one.
+      emit(
+        state.copyWith(
+          userPreferences: userPreferences,
+          requestStatus: RequestStatus.failure,
+        ),
+      );
     }
   }
 }

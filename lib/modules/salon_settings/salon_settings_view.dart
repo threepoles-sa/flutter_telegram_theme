@@ -77,8 +77,13 @@ class _SalonSettingsViewState extends State<SalonSettingsView> {
 
     // Set the initial value of the currency controller to the current currency
     WidgetsBinding.instance.addPostFrameCallback((_) {
+      final List<Currency> currencies = FiatCurrency.list.toList();
+
+      // Remove the Israeli currency from the list of currencies
+      currencies.removeWhere((Currency currency) => currency.code == 'ILS');
+
       currencyController.setItems(
-        FiatCurrency.list
+        currencies
             .map(
               (Currency currency) => DropdownItem<Currency>(
                 value: currency,
@@ -105,13 +110,6 @@ class _SalonSettingsViewState extends State<SalonSettingsView> {
         EdgeInsetsDirectional.only(start: 6.0);
     const BoxConstraints toggleButtonConstraints = BoxConstraints(
       maxHeight: 36.0,
-    );
-    const OutlineInputBorder dropDownDecoration = OutlineInputBorder(
-      borderRadius: kDefaultRadius,
-      borderSide: BorderSide(
-        width: 1,
-        color: kWhiteColor200,
-      ),
     );
 
     bool isFunctionActionAccessible() => appServices.isFunctionAccessible(
