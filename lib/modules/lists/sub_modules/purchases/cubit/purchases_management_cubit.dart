@@ -76,7 +76,7 @@ class PurchasesManagementCubit extends Cubit<PurchasesManagementState> {
               requestStatus: RequestStatus.success,
               purchases: QueryList<Purchase>(data: purchases),
               dailyPurchases: purchases.groupIntoDays(
-                state.filterData.sortBy ?? SortBy.newest,
+                sortBy: state.filterData.sortBy ?? SortBy.newest,
               ),
               specialists: specialists,
               filterData: state.filterData,
@@ -134,9 +134,7 @@ class PurchasesManagementCubit extends Cubit<PurchasesManagementState> {
                 state.copyWith(
                   requestStatus: RequestStatus.success,
                   purchases: purchases,
-                  dailyPurchases: purchases.data.groupIntoDays(
-                    state.filterData.sortBy ?? SortBy.newest,
-                  ),
+                  dailyPurchases: purchases.data.groupIntoDays(),
                   specialists: specialists,
                   filterData: state.filterData,
                   suppliers: suppliers,
@@ -204,9 +202,7 @@ class PurchasesManagementCubit extends Cubit<PurchasesManagementState> {
                   emit(
                     state.copyWith(
                       purchases: purchases,
-                      dailyPurchases: purchases.data.groupIntoDays(
-                        state.filterData.sortBy ?? SortBy.newest,
-                      ),
+                      dailyPurchases: purchases.data.groupIntoDays(),
                     ),
                   );
                 }
@@ -221,23 +217,21 @@ class PurchasesManagementCubit extends Cubit<PurchasesManagementState> {
     }
   }
 
-  /// Resort the purchases.
-  void resortPurchases({SortBy? sortBy}) {
-    final List<Purchase> purchases = state.purchases.data.toList();
+  // /// Resort the purchases.
+  // void resortPurchases({SortBy? sortBy}) {
+  //   final List<Purchase> purchases = state.purchases.data.toList();
 
-    emit(
-      state.copyWith(
-        dailyPurchases: purchases.groupIntoDays(
-          sortBy ?? SortBy.newest,
-        ),
-        purchases: state.purchases.copyWith(data: purchases),
-        filterData: state.filterData.copyWith(
-          sortBy: sortBy,
-          removeSortBy: sortBy == null,
-        ),
-      ),
-    );
-  }
+  //   emit(
+  //     state.copyWith(
+  //       dailyPurchases: purchases.groupIntoDays(),
+  //       purchases: state.purchases.copyWith(data: purchases),
+  //       filterData: state.filterData.copyWith(
+  //         sortBy: sortBy,
+  //         removeSortBy: sortBy == null,
+  //       ),
+  //     ),
+  //   );
+  // }
 
   /// Update purchase.
   void updatePurchase(Purchase purchase) {
@@ -251,9 +245,7 @@ class PurchasesManagementCubit extends Cubit<PurchasesManagementState> {
     emit(
       state.copyWith(
         purchases: state.purchases.copyWith(data: purchases),
-        dailyPurchases: purchases.groupIntoDays(
-          state.filterData.sortBy ?? SortBy.newest,
-        ),
+        dailyPurchases: purchases.groupIntoDays(),
       ),
     );
   }

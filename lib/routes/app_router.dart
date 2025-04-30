@@ -32,6 +32,7 @@ import 'package:salon_template/modules/reservation_confirm/reservation_confirm_v
 import 'package:salon_template/modules/reservation_details/reservation_details_view.dart';
 import 'package:salon_template/modules/reservation_management/reservation_management_base_view.dart';
 import 'package:salon_template/modules/reservation_management/reservation_management_view.dart';
+import 'package:salon_template/modules/salon_settings/salon_settings_view.dart';
 import 'package:salon_template/modules/store/store_view.dart';
 import 'package:salon_template/modules/suspended/suspended_view.dart';
 import 'package:salon_template/routes/deep_links.dart';
@@ -124,6 +125,18 @@ class AppRouter extends RootStackRouter {
             AuthRouteGuard(),
           ],
           children: <AutoRoute>[
+            // New Reservation
+            AutoRoute(
+              restorationId: (RouteMatch route) =>
+                  '${route.name}-${route.pathParams.get('id')}',
+              page: NewReservationRoute.page,
+              path: '${DeepLinks.newReservation}/:id',
+              guards: <AutoRouteGuard>[
+                NewReservationGuard(),
+                SubscriptionGuard(),
+              ],
+            ),
+            
             AutoRoute(
               page: NavigationBarRoute.page,
               path: DeepLinks.navigationBar,
@@ -142,17 +155,7 @@ class AppRouter extends RootStackRouter {
                       page: ReservationManagementRoute.page,
                       initial: true,
                     ),
-                    // New Reservation
-                    AutoRoute(
-                      restorationId: (RouteMatch route) =>
-                          '${route.name}-${route.pathParams.get('id')}',
-                      page: NewReservationRoute.page,
-                      path: '${DeepLinks.newReservation}/:id',
-                      guards: <AutoRouteGuard>[
-                        NewReservationGuard(),
-                        SubscriptionGuard(),
-                      ],
-                    ),
+
                     // Confirm Reservation
                     AutoRoute(
                       page: ReservationConfirmRoute.page,
@@ -215,6 +218,10 @@ class AppRouter extends RootStackRouter {
                     ),
                     AutoRoute(
                       page: AppSettingsRoute.page,
+                      path: DeepLinks.appSettings,
+                    ),
+                    AutoRoute(
+                      page: SalonSettingsRoute.page,
                       path: DeepLinks.appSettings,
                     ),
                     AutoRoute(

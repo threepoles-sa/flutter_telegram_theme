@@ -11,11 +11,11 @@ extension ReservationListX on List<Reservation> {
   /// Key => String of day.
   /// Value => reservation starts in this day.
   ///
-  Map<String, List<Reservation>> groupIntoDays(SortBy sortBy) {
+  Map<String, List<Reservation>> groupIntoDays({SortBy? sortBy}) {
     Map<String, List<Reservation>> daysGroups = <String, List<Reservation>>{};
 
     for (int index = 0; index < length; index++) {
-      final Reservation currentReservation = this[(length - 1) - index];
+      final Reservation currentReservation = this[index];
       final String currentDay =
           DateTimeUtils.formatDate(currentReservation.startTime);
 
@@ -28,24 +28,30 @@ extension ReservationListX on List<Reservation> {
     }
 
     // Sort map values based on the [sortBy] type.
-    daysGroups = daysGroups
-      ..forEach(
-        (String key, List<Reservation> value) => value.sortReservations(sortBy),
-      );
+    if (sortBy != null) {
+      daysGroups = daysGroups
+        ..forEach(
+          (String key, List<Reservation> value) =>
+              value.sortReservations(sortBy),
+        );
+    }
 
     // Sort map entries based on the [sortBy] type.
-    daysGroups = Map<String, List<Reservation>>.fromEntries(
-      daysGroups.entries.toList()
-        ..sort(
-          (
-            MapEntry<String, List<Reservation>> a,
-            MapEntry<String, List<Reservation>> b,
-          ) =>
-              sortBy.isNewest
-                  ? b.value.first.startTime.compareTo(a.value.first.startTime)
-                  : a.value.first.startTime.compareTo(b.value.first.startTime),
-        ),
-    );
+    if (sortBy != null) {
+      daysGroups = Map<String, List<Reservation>>.fromEntries(
+        daysGroups.entries.toList()
+          ..sort(
+            (
+              MapEntry<String, List<Reservation>> a,
+              MapEntry<String, List<Reservation>> b,
+            ) =>
+                sortBy.isNewest
+                    ? b.value.first.startTime.compareTo(a.value.first.startTime)
+                    : a.value.first.startTime
+                        .compareTo(b.value.first.startTime),
+          ),
+      );
+    }
 
     return daysGroups;
   }

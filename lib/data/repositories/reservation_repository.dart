@@ -27,6 +27,7 @@ import 'package:three_poles_core_app/data/extensions/string_extension.dart';
 
 class ReservationRepository extends AbstractRepository {
   final String ordersEndpoint = Endpoints.orders;
+  final String ordersFilterEndpoint = '${Endpoints.orders}/filter';
   final String ordersAttach = '${Endpoints.orders}/attach';
   final String ordersDetach = '${Endpoints.orders}/detach';
   final String ordersCancel = '${Endpoints.orders}/cancel';
@@ -50,18 +51,27 @@ class ReservationRepository extends AbstractRepository {
       QueryList<Reservation> newQueryList =
           oldQueryList ?? const QueryList<Reservation>(data: <Reservation>[]);
       final Map<String, dynamic> response = await apiBaseHelper
-          .get(
-            endpoint: ordersEndpoint,
+          .post(
+            endpoint: ordersFilterEndpoint,
             queryParameters: <String, dynamic>{
               if (oldQueryList?.isNotLastPage ?? false)
                 AppStrings.page: (oldQueryList?.currentPage ?? 0) + 1,
+            }..addEntries(<MapEntry<String, dynamic>>[
+                kPerPage,
+              ]),
+            body: <String, dynamic>{
+              if (filterData?.sortBy != null) ...<String, dynamic>{
+                'sort_by': filterData?.sortBy?.isCost ?? false
+                    ? 'amount'
+                    : 'start_time',
+                'sort_order': (filterData?.sortBy?.isDescending ?? false)
+                    ? 'desc'
+                    : 'asc',
+              },
               if (filterData?.isDateFilterNotEmpty ?? false)
                 'createAt':
                     '${(filterData?.startDate ?? DateTime.now()).toServerDateOnlyFormat},${(filterData?.endDate?.add(const Duration(days: 1)) ?? DateTime.now()).toServerDateOnlyFormat}',
             }
-              ..addEntries(<MapEntry<String, dynamic>>[
-                kPerPage,
-              ])
               ..addEntries(
                 filterData?.paymentMethods
                         .mapIndexed(
@@ -158,7 +168,7 @@ class ReservationRepository extends AbstractRepository {
         stackTrace: stackTrace,
       );
       return Left<ApiException, QueryList<Reservation>>(
-        UnknownException(message: error.toString(), url: ordersEndpoint),
+        UnknownException(message: error.toString(), url: ordersFilterEndpoint),
       );
     }
   }
