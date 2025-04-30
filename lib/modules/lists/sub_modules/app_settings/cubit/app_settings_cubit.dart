@@ -62,7 +62,7 @@ class AppSettingsCubit extends Cubit<AppSettingsState> {
       final AuthSettings oldAuthSettings = state.authSettings;
 
       final AuthSettings updatedAuthSettings = oldAuthSettings.customCopyWith(
-        quickLoginUserPhoneNumber: state.user.fullPhoneNumber,
+        quickLoginUserPhoneNumber: state.user.phoneNumber,
         isQuickLoginOwner: state.user.role.isAdmin,
         removeQuickLoginUserId: !status,
       );
@@ -75,7 +75,7 @@ class AppSettingsCubit extends Cubit<AppSettingsState> {
       // If the quick login feature is disabled, then remove the device id, and unregister the device from the server.
       return await _userRepository
           .updateDeviceId(
-            deviceId: updatedAuthSettings.quickLoginUserPhoneNumber != state.user.fullPhoneNumber
+            deviceId: updatedAuthSettings.quickLoginUserPhoneNumber != state.user.phoneNumber
                 ? null
                 : appServices.deviceId,
           )
