@@ -16,8 +16,14 @@ final class Env {
   @EnviedField(varName: 'ONE_SIGNAL_KEY')
   static String oneSignalKey = _Env.oneSignalKey;
 
-  @EnviedField(varName: 'GOOGLE_MAPS_API_KEY_ANDROID')
-  static String googleMapsApiKeyAndroid = _Env.googleMapsApiKeyAndroid;
+  @EnviedField(varName: 'GOOGLE_MAPS_API_KEY')
+  static String googleMapsApiKey = _Env.googleMapsApiKey;
+
+  @EnviedField(varName: 'GOOGLE_MAPS_PLACES_KEY_ANDROID')
+  static String googleMapsPlacesKeyAndroid = _Env.googleMapsPlacesKeyAndroid;
+
+  @EnviedField(varName: 'GOOGLE_MAPS_PLACES_KEY_WEB')
+  static String googleMapsPlacesKeyWeb = _Env.googleMapsPlacesKeyWeb;
   //
   // @EnviedField(varName: 'GEOCODING_KEY')
   // static String geocodingKey = _Env.geocodingKey;

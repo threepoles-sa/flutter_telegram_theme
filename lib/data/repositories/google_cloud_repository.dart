@@ -19,7 +19,7 @@ class GoogleCloudRepository {
         url: 'https://maps.googleapis.com/maps/api/geocode/json',
         queryParams: <String, dynamic>{
           'latlng': '${latLng.latitude},${latLng.longitude}',
-          'key': Env.googleMapsApiKeyAndroid,
+          'key': Env.googleMapsApiKey,
           'language': 'ar',
         },
       ).then((Response<Map<String, dynamic>> value) {
