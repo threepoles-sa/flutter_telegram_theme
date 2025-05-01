@@ -18,6 +18,31 @@ import 'package:three_poles_core_app/helper/bio_auth.dart';
 class AuthHelper {
   AuthHelper._();
 
+  static Future<void> _isBioAuthorized({
+    required BuildContext context,
+    required BiometricAuthHelper biometricAuthHelper,
+    required StackRouter appRouter,
+    required Future<void> Function(String? password, bool isViaQuickLogin)
+        onSubmitForm,
+  }) async {
+    final bool isAuthorized = await biometricAuthHelper.isAuthorizedToLogin();
+    if (isAuthorized) {
+      // Close the bottom sheet
+      await appRouter.maybePop();
+
+      // Login via fingerprint
+      await onSubmitForm.call(null, true);
+    } else {
+      if (!context.mounted) {
+        return;
+      }
+      CustomSnackBar.error(
+        context,
+        message: LocaleKeys.the_auth_process_was_not_completed.tr(),
+      );
+    }
+  }
+
   static Future<void> startAuthProcess({
     required BuildContext context,
     required String phoneNumber,
@@ -61,17 +86,25 @@ class AuthHelper {
             children: <Widget>[
               const Spacer(),
               // Fingerprint image
-              Container(
-                margin: const EdgeInsets.only(bottom: 18),
-                padding: const EdgeInsets.all(20),
-                decoration: const BoxDecoration(
-                  color: kWhiteColor100,
-                  shape: BoxShape.circle,
+              InkWell(
+                onTap: () => _isBioAuthorized(
+                  context: context,
+                  biometricAuthHelper: biometricAuthHelper,
+                  appRouter: appRouter,
+                  onSubmitForm: onSubmitForm,
                 ),
-                child: Image.asset(
-                  AppStrings.fingerprintImage,
-                  height: 60,
-                  width: 60,
+                child: Container(
+                  margin: const EdgeInsets.only(bottom: 18),
+                  padding: const EdgeInsets.all(20),
+                  decoration: const BoxDecoration(
+                    color: kWhiteColor100,
+                    shape: BoxShape.circle,
+                  ),
+                  child: Image.asset(
+                    AppStrings.fingerprintImage,
+                    height: 60,
+                    width: 60,
+                  ),
                 ),
               ),
 
@@ -94,27 +127,12 @@ class AuthHelper {
                       text: LocaleKeys.using_fingerprint.tr(),
                       onLoadingText: LocaleKeys.logging_in.tr(),
                       isLoading: isQuickLoginLoading,
-                      onPressed: () async {
-                        final bool isAuthorized =
-                            await biometricAuthHelper.isAuthorizedToLogin();
-                        if (isAuthorized) {
-                          // Close the bottom sheet
-                          await appRouter.maybePop();
-
-                          // Login via fingerprint
-                          await onSubmitForm.call(null, true);
-                        } else {
-                          if (!context.mounted) {
-                            return;
-                          }
-                          CustomSnackBar.error(
-                            context,
-                            message: LocaleKeys
-                                .the_auth_process_was_not_completed
-                                .tr(),
-                          );
-                        }
-                      },
+                      onPressed: () => _isBioAuthorized(
+                        context: context,
+                        biometricAuthHelper: biometricAuthHelper,
+                        appRouter: appRouter,
+                        onSubmitForm: onSubmitForm,
+                      ),
                     ),
                   ),
                   kHorizontalSpace,

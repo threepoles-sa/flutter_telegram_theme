@@ -60,7 +60,7 @@ extension PurchasesInvoiceListX on List<Purchase> {
         (Purchase purchase) => paymentMethods
             .where(
               (PaymentMethod paymentMethod) =>
-                  paymentMethod.name == purchase.paymentMethod,
+                  paymentMethod.name == purchase.paymentMethod.name,
             )
             .isNotEmpty,
       ).toList();
