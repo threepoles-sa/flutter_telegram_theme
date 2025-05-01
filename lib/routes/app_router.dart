@@ -136,7 +136,25 @@ class AppRouter extends RootStackRouter {
                 SubscriptionGuard(),
               ],
             ),
-            
+
+            // Purchases
+            AutoRoute(
+              page: PurchasesManagementRoute.page,
+              path: DeepLinks.purchasesManagement,
+            ),
+            AutoRoute(
+              page: NewPurchaseRoute.page,
+              path: DeepLinks.newPurchase,
+              guards: <AutoRouteGuard>[SubscriptionGuard()],
+            ),
+            AutoRoute(
+              page: PurchaseDetailsRoute.page,
+              path: DeepLinks.purchaseDetails,
+              guards: <AutoRouteGuard>[
+                CheckDataGuard(),
+              ],
+            ),
+
             AutoRoute(
               page: NavigationBarRoute.page,
               path: DeepLinks.navigationBar,
@@ -199,22 +217,6 @@ class AppRouter extends RootStackRouter {
                     AutoRoute(
                       page: AccountInformationRoute.page,
                       path: DeepLinks.accountInformation,
-                    ),
-                    AutoRoute(
-                      page: PurchasesManagementRoute.page,
-                      path: DeepLinks.purchasesManagement,
-                    ),
-                    AutoRoute(
-                      page: NewPurchaseRoute.page,
-                      path: DeepLinks.newPurchase,
-                      guards: <AutoRouteGuard>[SubscriptionGuard()],
-                    ),
-                    AutoRoute(
-                      page: PurchaseDetailsRoute.page,
-                      path: DeepLinks.purchaseDetails,
-                      guards: <AutoRouteGuard>[
-                        CheckDataGuard(),
-                      ],
                     ),
                     AutoRoute(
                       page: AppSettingsRoute.page,

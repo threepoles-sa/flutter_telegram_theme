@@ -1,9 +1,9 @@
-import 'package:autocomplete_textfield/autocomplete_textfield.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/global.dart';
+import 'package:three_poles_core_app/widgets/autocomplete_textfield.dart';
 
 class CustomAutoCompleteTextField<T> extends StatelessWidget {
   final TextEditingController? controller;
@@ -46,7 +46,7 @@ class CustomAutoCompleteTextField<T> extends StatelessWidget {
 
   final bool autofocus;
 
-  final GlobalKey<AutoCompleteTextFieldState<T>> autoCompleteFieldKey;
+  // final GlobalKey<AutoCompleteTextFieldState<T>> autoCompleteFieldKey;
 
   final List<T> suggestions;
 
@@ -61,7 +61,7 @@ class CustomAutoCompleteTextField<T> extends StatelessWidget {
   final Widget Function(BuildContext, T) itemBuilder;
 
   const CustomAutoCompleteTextField({
-    required this.autoCompleteFieldKey,
+    // required this.autoCompleteFieldKey,
     required this.textChanged,
     required this.itemSorter,
     required this.itemFilter,
@@ -131,7 +131,7 @@ class CustomAutoCompleteTextField<T> extends StatelessWidget {
                         onFocus?.call();
                       },
                       child: AutoCompleteTextField<T>(
-                        key: autoCompleteFieldKey,
+                        // key: autoCompleteFieldKey,
                         controller: controller,
                         suggestions: suggestions,
                         clearOnSubmit: false,
@@ -150,6 +150,7 @@ class CustomAutoCompleteTextField<T> extends StatelessWidget {
                         itemBuilder: itemBuilder,
                         autofocus: autofocus,
                         cursorColor: kSecondaryColor,
+                        maxLength: maxLength,
                         style: style,
                         decoration: InputDecoration(
                           label: labelWidget != null

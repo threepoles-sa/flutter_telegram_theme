@@ -260,8 +260,11 @@ class NewReservationCubit extends Cubit<NewReservationState> {
 
   void setClientName(String? name) {
     if (name != null) {
-      final Client client =
-          state.client?.copyWith(name: name) ?? Client(name: name);
+      final Client client = state.client?.copyWith(
+            dialCode: state.selectedCountry.phoneCode,
+            name: name,
+          ) ??
+          Client(dialCode: state.selectedCountry.phoneCode, name: name);
 
       validateForm(state.copyWith(client: client));
     }
@@ -269,8 +272,14 @@ class NewReservationCubit extends Cubit<NewReservationState> {
 
   void setClientPhoneNumber(String? phoneNumber) {
     if (phoneNumber != null) {
-      final Client client = state.client?.copyWith(phoneNumber: phoneNumber) ??
-          Client(phoneNumber: phoneNumber);
+      final Client client = state.client?.copyWith(
+            dialCode: state.selectedCountry.phoneCode,
+            phoneNumber: phoneNumber,
+          ) ??
+          Client(
+            phoneNumber: phoneNumber,
+            dialCode: state.selectedCountry.phoneCode,
+          );
       validateForm(
         state.copyWith(
           client: client,

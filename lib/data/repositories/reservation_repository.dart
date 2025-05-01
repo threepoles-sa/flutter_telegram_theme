@@ -581,7 +581,7 @@ class ReservationRepository extends AbstractRepository {
           .post(
             endpoint: Endpoints.customers,
             body: FormData.fromMap(<String, dynamic>{
-              'first_name': client.name,
+              'name': client.name,
               'mobile_number': client.phoneNumber,
               'mobile_country_code': client.dialCode,
             }),
@@ -671,10 +671,17 @@ class ReservationRepository extends AbstractRepository {
               ),
             );
           }
+
           await Future.wait(futures)
               .then((List<void> value) => clients.addAll(queryList.data));
+        }else {
+          clients.addAll(queryList.data);
         }
       }
+
+      logger.i(
+        'From repo Get clients: ${clients.length}',
+      );
       return Right<ApiException, List<Client>>(clients);
     } on ApiException catch (error, stackTrace) {
       logger.e(

@@ -130,6 +130,11 @@ class NewPurchaseCubit extends Cubit<NewPurchaseState> {
   void setSupplierDialCode(Country country) => emit(
         state.copyWith(
           selectedCountry: country,
+          selectedSupplier: Supplier(
+            name: state.selectedSupplier?.name ?? '',
+            dialCode: country.phoneCode,
+            phoneNumber: state.selectedSupplier?.phoneNumber ?? '',
+          ),
         ),
       );
 

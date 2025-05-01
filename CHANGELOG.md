@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.0.20 (2025-05-01)
+
+### Improvements
+
+- Fix client mapping data.
+- Fix suggestion field for client form and supplier form.
+
+
 ## 0.0.18 (2025-04-30)
 
 ### Improvements

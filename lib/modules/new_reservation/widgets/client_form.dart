@@ -6,8 +6,8 @@ class ClientForm extends StatelessWidget {
     required this.clientNameController,
     required this.clientPhoneController,
     required this.clientPhoneFocusNode,
-    required this.clientNameAutoCompleteKey,
-    required this.clientPhoneAutoCompleteKey,
+    // required this.clientNameAutoCompleteKey,
+    // required this.clientPhoneAutoCompleteKey,
     required this.widgetPadding,
     super.key,
   });
@@ -16,10 +16,11 @@ class ClientForm extends StatelessWidget {
   final TextEditingController clientNameController;
   final TextEditingController clientPhoneController;
   final FocusNode clientPhoneFocusNode;
-  final GlobalKey<AutoCompleteTextFieldState<Client?>>
-      clientNameAutoCompleteKey;
-  final GlobalKey<AutoCompleteTextFieldState<Client?>>
-      clientPhoneAutoCompleteKey;
+  // final GlobalKey<AutoCompleteTextFieldState<Client?>>
+  //     clientNameAutoCompleteKey;
+  // final GlobalKey<AutoCompleteTextFieldState<Client?>>
+  //     clientPhoneAutoCompleteKey;
+
   final EdgeInsetsGeometry widgetPadding;
 
   @override
@@ -34,6 +35,7 @@ class ClientForm extends StatelessWidget {
             ) =>
                 previous.requestStatus != current.requestStatus ||
                 previous.selectedCountry != current.selectedCountry ||
+                previous.clients != current.clients ||
                 previous.client != current.client ||
                 previous.isClintDataEnabled != current.isClintDataEnabled,
             builder: (
@@ -43,6 +45,8 @@ class ClientForm extends StatelessWidget {
               final intl_countries.Country? selectedCountrySettings =
                   state.selectedCountry.intlCountry;
               final bool isLoading = state.requestStatus.isLoading;
+
+              logger.i('All clients: ${state.clients.length}');
 
               return Column(
                 mainAxisSize: MainAxisSize.min,
@@ -79,7 +83,7 @@ class ClientForm extends StatelessWidget {
                     Padding(
                       padding: const EdgeInsets.only(top: 12.0),
                       child: CustomAutoCompleteTextField<Client?>(
-                        autoCompleteFieldKey: clientNameAutoCompleteKey,
+                        // autoCompleteFieldKey: clientNameAutoCompleteKey,
                         enabled: !isLoading,
                         suggestions: state.clients,
                         keyboardType: TextInputType.text,
@@ -122,14 +126,36 @@ class ClientForm extends StatelessWidget {
                         },
                         itemBuilder:
                             (BuildContext context, Client? suggestion) =>
-                                Padding(
-                          padding: const EdgeInsets.symmetric(
-                            vertical: 12,
-                            horizontal: 18,
-                          ),
-                          child: Text(
-                            suggestion?.name ?? '',
-                            style: context.textTheme.bodyLarge,
+                                Directionality(
+                          textDirection: TextDirection.ltr,
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(
+                              vertical: 12,
+                              horizontal: 18,
+                            ),
+                            child: RichText(
+                              textDirection: TextDirection.ltr,
+                              textAlign: TextAlign.left,
+                              text: TextSpan(
+                                style: context.textTheme.bodyLarge,
+                                children: <TextSpan>[
+                                  TextSpan(
+                                    text: suggestion?.fullPhoneNumber
+                                            .formatPhoneNumber ??
+                                        '',
+                                  ),
+                                  TextSpan(
+                                    text: (suggestion?.phoneNumber.isNotBlank ??
+                                            false)
+                                        ? ' | '
+                                        : '',
+                                  ),
+                                  TextSpan(
+                                    text: suggestion?.name ?? '',
+                                  ),
+                                ],
+                              ),
+                            ),
                           ),
                         ),
                         labelWidget: RichText(
@@ -162,7 +188,7 @@ class ClientForm extends StatelessWidget {
                       child: Directionality(
                         textDirection: TextDirection.ltr,
                         child: CustomAutoCompleteTextField<Client?>(
-                          autoCompleteFieldKey: clientPhoneAutoCompleteKey,
+                          // autoCompleteFieldKey: clientPhoneAutoCompleteKey,
                           enabled: !state.requestStatus.isLoading,
                           maxLength: selectedCountrySettings?.maxLength ?? 0,
                           errorText: LocaleKeys
@@ -178,7 +204,9 @@ class ClientForm extends StatelessWidget {
                           focusNode: clientPhoneFocusNode,
                           textInputAction: TextInputAction.done,
                           keyboardType: TextInputType.phone,
-                          inputFormatters: kPhoneNumberFormatter,
+                          inputFormatters: <TextInputFormatter>[
+                            FilteringTextInputFormatter.digitsOnly,
+                          ],
                           validator: (String? value) =>
                               FormValidator.phoneNumber(
                             length: selectedCountrySettings?.maxLength ?? 0,
@@ -218,11 +246,10 @@ class ClientForm extends StatelessWidget {
                             return value;
                           },
                           itemFilter: (Client? suggestion, String input) {
-                            final String phoneNumberPattern =
-                                (suggestion?.phoneNumber ?? '').toLowerCase();
-                            input = input.toLowerCase();
+                            final String phonePattern =
+                                (suggestion?.phoneNumber ?? '');
 
-                            return phoneNumberPattern.contains(input);
+                            return phonePattern.contains(input);
                           },
                           itemBuilder:
                               (BuildContext context, Client? suggestion) =>
@@ -240,8 +267,8 @@ class ClientForm extends StatelessWidget {
                                   style: context.textTheme.bodyLarge,
                                   children: <TextSpan>[
                                     TextSpan(
-                                      text: suggestion?.phoneNumber
-                                              ?.formatPhoneNumber ??
+                                      text: suggestion?.fullPhoneNumber
+                                              .formatPhoneNumber ??
                                           '',
                                     ),
                                     TextSpan(
@@ -296,10 +323,11 @@ class ClientForm extends StatelessWidget {
                                     ) =>
                                         DialPicker(
                                       selectedCountry: state.selectedCountry,
-                                      onSelectCountry: (Country country) =>
-                                          context
-                                              .read<NewReservationCubit>()
-                                              .setClientDialCode(country),
+                                      onSelectCountry: (Country country) {
+                                        context
+                                            .read<NewReservationCubit>()
+                                            .setClientDialCode(country);
+                                      },
                                     ),
                                   ),
                                   const VerticalDivider(
