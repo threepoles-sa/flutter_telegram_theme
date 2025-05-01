@@ -1,20 +1,20 @@
+import 'dart:developer';
+
 import 'package:auto_route/annotations.dart';
-import 'package:dart_geohash/dart_geohash.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:geocoding/geocoding.dart';
-import 'package:google_maps_apis/places.dart';
+import 'package:google_maps_apis/places_new.dart' as new_places;
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:place_picker_google/place_picker_google.dart';
 import 'package:salon_template/constants/env.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
-import 'package:salon_template/global.dart';
 import 'package:sharik_app_core/data/models/period.dart';
 import 'package:sharik_app_core/data/models/place_geometry.dart';
 import 'package:sharik_app_core/data/models/week_day.dart';
-import 'package:three_poles_core_app/helper/date_time_utils.dart';
+import 'package:dart_geohash/dart_geohash.dart';
 
 @RoutePage()
 class PlacePickerView extends StatelessWidget {
@@ -33,37 +33,44 @@ class PlacePickerView extends StatelessWidget {
   Widget build(BuildContext context) {
     final String currentLanguageCode = context.languageCode;
     List<WeekDay> pickedWeekDays = <WeekDay>[
-      const WeekDay(
+      // ignore: prefer_const_constructors
+      WeekDay(
         index: 0,
         name: LocaleKeys.sunday,
         periods: <Period>[],
       ),
-      const WeekDay(
+      // ignore: prefer_const_constructors
+      WeekDay(
         index: 1,
         name: LocaleKeys.monday,
         periods: <Period>[],
       ),
-      const WeekDay(
+      // ignore: prefer_const_constructors
+      WeekDay(
         index: 2,
         name: LocaleKeys.thursday,
         periods: <Period>[],
       ),
-      const WeekDay(
+      // ignore: prefer_const_constructors
+      WeekDay(
         index: 3,
         name: LocaleKeys.wednesday,
         periods: <Period>[],
       ),
-      const WeekDay(
+      // ignore: prefer_const_constructors
+      WeekDay(
         index: 4,
         name: LocaleKeys.tuesday,
         periods: <Period>[],
       ),
-      const WeekDay(
+      // ignore: prefer_const_constructors
+      WeekDay(
         index: 5,
         name: LocaleKeys.friday,
         periods: <Period>[],
       ),
-      const WeekDay(
+      // ignore: prefer_const_constructors
+      WeekDay(
         index: 6,
         name: LocaleKeys.saturday,
         periods: <Period>[],
@@ -80,7 +87,7 @@ class PlacePickerView extends StatelessWidget {
       body: SafeArea(
         child: PlacePicker(
           mapsBaseUrl: mapsBaseUrl,
-          apiKey: Env.googleMapsApiKeyAndroid,
+          apiKey: Env.googleMapsApiKey,
           enableNearbyPlaces: false,
           initialLocation:
               initialPosition ?? const LatLng(24.713843, 46.762483),
@@ -124,94 +131,66 @@ class PlacePickerView extends StatelessWidget {
             }
 
             try {
-              final PlacesDetailsResponse details = await GoogleMapsPlaces(
-                apiKey: Env.googleMapsApiKeyAndroid,
-                baseUrl: mapsBaseUrl,
-                apiHeaders: <String, String>{
-                  'Content-Type': 'application/json',
-                },
-              ).getDetailsByPlaceId(
-                pickedData.placeId ?? '',
-                language: currentLanguageCode,
+              final new_places.GoogleHTTPResponse<new_places.Place?> details =
+                  await new_places.PlacesAPINew(
+                apiKey: kIsWeb
+                    ? Env.googleMapsPlacesKeyWeb
+                    : Env.googleMapsPlacesKeyAndroid,
+              ).getDetails(
+                id: pickedData.placeId ?? '',
+                allFields: true,
               );
+
+              log('**//** 1 ${details.body?.currentOpeningHours}');
+              log('**//** 2 ${details.body?.currentSecondaryOpeningHours}');
+              log('**//** 3 ${details.body?.name}');
+              log('**//** 4 ${details.body?.formattedAddress}');
+              log('**//** 5 ${details.body?.displayName?.text}');
               // Extract opening hours from place details if is it exists
-              final List<PlaceOpeningHoursPeriod>? periods =
-                  details.result?.openingHours?.periods ??
-                      <PlaceOpeningHoursPeriod>[];
+              final List<new_places.Period> periods =
+                  details.body?.currentOpeningHours?.periods ??
+                      <new_places.Period>[];
 
-              // loop for each weekday
-              for (int i = 0; i < 7; i++) {
-                List<PlaceOpeningHoursPeriod> openDay = periods
-                        ?.where(
-                            (PlaceOpeningHoursPeriod day) => day.open.day == i)
-                        .toList() ??
-                    <PlaceOpeningHoursPeriod>[];
-                List<Period> openPeriods = <Period>[];
+              for (new_places.Period period in periods) {
+                final int day = period.open?.day ?? 0;
+                final int openHour = period.open?.hour ?? 0;
+                final int openMinute = period.open?.minute ?? 0;
+                final int closeHour = period.close?.hour ?? 0;
+                final int closeMinute = period.close?.minute ?? 0;
 
-                for (PlaceOpeningHoursPeriod element in openDay) {
-                  if (element.close != null) {
-                    logger.i('element.open!.time: ${element.open.time}');
-                    logger.i('element.close!.time: ${element.close?.time}');
-                    logger.i(
-                      '-is equals-${element.open.time}' == element.close?.time,
-                    );
-                    openPeriods.add(
+                pickedWeekDays[day].periods.add(
                       Period(
-                        from: DateTimeUtils.parseGoogleMapsPeriod(
-                          element.open.time,
-                        ),
-                        to: DateTimeUtils.parseGoogleMapsPeriod(
-                          element.close?.time ?? '0600',
+                        from: DateTime.utc(2025, 1, day, openHour, openMinute),
+                        to: DateTime.utc(
+                          2025,
+                          1,
+                          day,
+                          closeHour,
+                          closeMinute,
                         ),
                       ),
                     );
-                  }
-                }
-
-                // if the day is open 24 hours
-                if ((details.result?.openingHours
-                            ?.weekdayText?[i == 0 ? 6 : i - 1]
-                            .contains('Open 24 hours') ??
-                        false) &&
-                    openPeriods.isEmpty) {
-                  logger.i('x:$i');
-
-                  openPeriods.add(
-                    Period(
-                      from: DateTime.parse('2023-01-01 06:00:00'),
-                      to: DateTime.parse('2023-01-01 04:00:00'),
-                    ),
-                  );
-                }
-
-                // if openDay ==
-                //     null mean is closed, because google api will skip the day
-                pickedWeekDays[i] =
-                    pickedWeekDays[i].copyWith(periods: openPeriods);
               }
-
-              // Extract geo hash from lat & lng
               GeoHasher geoHasher = GeoHasher();
               final String geohash = geoHasher.encode(
-                details.result?.geometry?.location.lng ?? 0,
-                details.result?.geometry?.location.lat ?? 0,
+                details.body?.location?.longitude ?? 0,
+                details.body?.location?.latitude ?? 0,
               );
               onPlacePicked?.call(<String, dynamic>{
                 'opening_hours': pickedWeekDays,
                 'placemark': Placemark(
-                  name: details.result?.name,
-                  locality: details.result?.name,
-                  street: details.result?.addressComponents?.first.longName,
+                  name: details.body?.displayName?.text,
+                  locality: details.body?.displayName?.text,
+                  street: details.body?.formattedAddress,
                 ),
                 'placeGeometry': PlaceGeometry(
                   geohash: geohash,
-                  latitude: details.result?.geometry?.location.lat ?? 0,
-                  longitude: details.result?.geometry?.location.lng ?? 0,
-                  cityCode: details.result?.addressComponents?.first.shortName,
-                  countryCode:
-                      details.result?.addressComponents?.last.shortName,
-                  address: details.result?.formattedAddress,
-                  addressAr: details.result?.formattedAddress,
+                  latitude: details.body?.location?.latitude ?? 0,
+                  longitude: details.body?.location?.longitude ?? 0,
+                  cityCode: details.body?.addressComponents?.first.shortText,
+                  countryCode: details.body?.addressComponents?.last.shortText,
+                  address: details.body?.formattedAddress,
+                  addressAr: details.body?.formattedAddress,
                 ),
               });
             } finally {
