@@ -112,7 +112,7 @@ class OpeningHoursView extends StatelessWidget {
                 Column(
               children: <Widget>[
                 // Location picker
-                if (!kIsWeb && isUserAdmin)
+                if (isUserAdmin)
                   Padding(
                     padding: const EdgeInsets.all(12),
                     child: BlocBuilder<OpeningHoursCubit, OpeningHoursState>(
@@ -212,7 +212,7 @@ class OpeningHoursView extends StatelessWidget {
                                               mainAxisAlignment:
                                                   MainAxisAlignment.center,
                                               crossAxisAlignment:
-                                                  CrossAxisAlignment.start,
+                                                  CrossAxisAlignment.center,
                                               mainAxisSize: MainAxisSize.min,
                                               children: <Widget>[
                                                 Padding(

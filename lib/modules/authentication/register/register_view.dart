@@ -438,7 +438,7 @@ class _RegisterViewState extends State<RegisterView> {
                     ),
 
                     // Location picker
-                    if (!kIsWeb)
+                    
                       Padding(
                         padding: const EdgeInsets.symmetric(vertical: 8.0),
                         child: BlocBuilder<RegisterCubit, RegisterState>(
@@ -552,7 +552,7 @@ class _RegisterViewState extends State<RegisterView> {
                                                   mainAxisAlignment:
                                                       MainAxisAlignment.center,
                                                   crossAxisAlignment:
-                                                      CrossAxisAlignment.start,
+                                                      CrossAxisAlignment.center,
                                                   mainAxisSize:
                                                       MainAxisSize.min,
                                                   children: <Widget>[
