@@ -773,5 +773,10 @@
   "create_new_service": "إنشاء خدمة جديدة",
   "creating_service": "جاري إنشاء الخدمة...",
   "creating_package": "جاري إنشاء الباقة...",
-  "add_value_greater_than_zero": "أضف قيمة أكبر من 0"
+  "add_value_greater_than_zero": "أضف قيمة أكبر من 0",
+  "finding_place": "جاري البحث عن المكان...",
+  "no_results_found": "لا يوجد نتائج",
+  "unnamed_location": "موقع غير معروف",
+  "near_by": "قريب",
+  "select_action_location": "تأكيد الموقع"
 }

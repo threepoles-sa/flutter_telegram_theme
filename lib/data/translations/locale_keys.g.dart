@@ -864,4 +864,9 @@ abstract class LocaleKeys {
   static const creating_service = 'creating_service';
   static const creating_package = 'creating_package';
   static const add_value_greater_than_zero = 'add_value_greater_than_zero';
+  static const finding_place = 'finding_place';
+  static const no_results_found = 'no_results_found';
+  static const unnamed_location = 'unnamed_location';
+  static const near_by = 'near_by';
+  static const select_action_location = 'select_action_location';
 }
