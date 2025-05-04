@@ -4,6 +4,8 @@
 
 ### Improvements
 
+- Support UTC time zone.
+- UI Enhancements on the working hours page.
 - New button to remove registration document from registration form & update account form.
 
 
