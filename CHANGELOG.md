@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.0.23 (2025-05-04)
+
+### Improvements
+
+- New button to remove registration document from registration form & update account form.
+
+
 ## 0.0.22 (2025-05-04)
 
 ### Improvements

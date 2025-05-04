@@ -72,6 +72,7 @@ class MyApp extends StatelessWidget {
         // Flutter web url navigation and deep linking
         routerConfig: appRouter.config(
           navigatorObservers: () => <NavigatorObserver>[
+            HeroController(),
             GlobalNavigationObserver(),
             SentryNavigatorObserver(
               // autoFinishAfter: const Duration(seconds: 5),

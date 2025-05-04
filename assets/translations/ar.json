@@ -774,6 +774,19 @@
   "creating_service": "جاري إنشاء الخدمة...",
   "creating_package": "جاري إنشاء الباقة...",
   "add_value_greater_than_zero": "أضف قيمة أكبر من 0",
+  "service_price": "السعر",
+  "service_name_invoice": "الخدمة",
+  "service_counter": "العداد",
+  "total_credit": "مجموع البطاقة",
+  "total_cash": "مجموع النقد",
+  "tax_invoice": "الضريبة ({})",
+  "total_price": "الإجمالي",
+  "created_by_invoice": "أنشئ بواسطة: {}",
+  "print": "طباعة",
+  "error_occurred_while_generating_invoice": "حدث خطأ أثناء إنشاء الفاتورة",
+  "print_invoice": "طباعة الفاتورة",
+  "generating_invoice": "جاري إنشاء الفاتورة...",
   "quick_login_enabled_successfully": "تم تفعيل الدخول السريع بنجاح",
-  "quick_login_disabled_successfully": "تم إلغاء تفعيل الدخول السريع بنجاح"
+  "quick_login_disabled_successfully": "تم إلغاء تفعيل الدخول السريع بنجاح",
+  "remove_file": "إزالة الملف"
 }

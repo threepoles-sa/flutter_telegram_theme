@@ -778,7 +778,20 @@ abstract class  LocaleKeys {
   static const creating_service = 'creating_service';
   static const creating_package = 'creating_package';
   static const add_value_greater_than_zero = 'add_value_greater_than_zero';
+  static const service_price = 'service_price';
+  static const service_name_invoice = 'service_name_invoice';
+  static const service_counter = 'service_counter';
+  static const total_credit = 'total_credit';
+  static const total_cash = 'total_cash';
+  static const tax_invoice = 'tax_invoice';
+  static const total_price = 'total_price';
+  static const created_by_invoice = 'created_by_invoice';
+  static const print = 'print';
+  static const error_occurred_while_generating_invoice = 'error_occurred_while_generating_invoice';
+  static const print_invoice = 'print_invoice';
+  static const generating_invoice = 'generating_invoice';
   static const quick_login_enabled_successfully = 'quick_login_enabled_successfully';
   static const quick_login_disabled_successfully = 'quick_login_disabled_successfully';
+  static const remove_file = 'remove_file';
 
 }

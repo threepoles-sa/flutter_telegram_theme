@@ -413,6 +413,7 @@ class _LoginViewState extends State<LoginView> {
                         LocaleKeys.create_new_account.tr(),
                         style: textTheme.bodyMedium?.copyWith(
                           decoration: TextDecoration.underline,
+                          decorationThickness: 1.5,
                           fontWeight: FontWeight.bold,
                         ),
                       ),

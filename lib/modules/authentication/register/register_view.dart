@@ -636,58 +636,79 @@ class _RegisterViewState extends State<RegisterView> {
                                       tag: 'commercial_register',
                                       dialogChild: Stack(
                                         children: <Widget>[
-                                          isPickedRegisterPhoto
-                                              ? ClipRRect(
-                                                  borderRadius: kDefaultRadius,
-                                                  child:
-                                                      commercialRegister.path ==
-                                                              null
-                                                          ? Image.memory(
+                                          Padding(
+                                            padding: const EdgeInsets.only(
+                                                bottom: 80.0),
+                                            child: isPickedRegisterPhoto
+                                                ? ClipRRect(
+                                                    borderRadius:
+                                                        kDefaultRadius,
+                                                    child: commercialRegister
+                                                                .path ==
+                                                            null
+                                                        ? Image.memory(
+                                                            commercialRegister
+                                                                .bytes!,
+                                                          )
+                                                        : Image.file(
+                                                            File(
                                                               commercialRegister
-                                                                  .bytes!,
-                                                            )
-                                                          : Image.file(
-                                                              File(
-                                                                commercialRegister
-                                                                    .path!,
-                                                              ),
+                                                                  .path!,
                                                             ),
-                                                )
-                                              : SizedBox(
-                                                  height: 400,
-                                                  child:
-                                                      commercialRegister.path ==
-                                                              null
-                                                          ? SfPdfViewer.memory(
+                                                          ),
+                                                  )
+                                                : SizedBox(
+                                                    height: 400,
+                                                    child: commercialRegister
+                                                                .path ==
+                                                            null
+                                                        ? SfPdfViewer.memory(
+                                                            commercialRegister
+                                                                .bytes!,
+                                                          )
+                                                        : SfPdfViewer.file(
+                                                            File(
                                                               commercialRegister
-                                                                  .bytes!,
-                                                            )
-                                                          : SfPdfViewer.file(
-                                                              File(
-                                                                commercialRegister
-                                                                    .path!,
-                                                              ),
+                                                                  .path!,
                                                             ),
+                                                          ),
+                                                  ),
+                                          ),
+
+                                          // Delete button
+                                          Positioned(
+                                            bottom: 0,
+                                            left: 0,
+                                            right: 0,
+                                            child: Center(
+                                              child: ElevatedButton(
+                                                style:
+                                                    kRedElevatedOutlinedButtonTheme,
+                                                child: Row(
+                                                  spacing: 8,
+                                                  mainAxisSize:
+                                                      MainAxisSize.min,
+                                                  children: <Widget>[
+                                                    const Icon(
+                                                      Icons.delete,
+                                                    ),
+                                                    Text(
+                                                      LocaleKeys.remove_file.tr(),
+                                                    ),
+                                                  ],
                                                 ),
+                                                onPressed: () {
+                                                  if (state.requestStatus
+                                                      .isLoading) {
+                                                    return;
+                                                  }
 
-                                          // Remove button
-                                          Align(
-                                            alignment:
-                                                AlignmentDirectional.topEnd,
-                                            child: GestureDetector(
-                                              behavior: HitTestBehavior.opaque,
-                                              onTap: () async {
-                                                if (state
-                                                    .requestStatus.isLoading) {
-                                                  return;
-                                                }
+                                                  Navigator.of(context).pop();
 
-                                                Navigator.of(context).pop();
-
-                                                // Delete the file after the dialog is closed
-                                                Future<void>.delayed(
-                                                  kThemeAnimationDuration,
-                                                  () {
+                                                  // Delete the file after the dialog is closed
+                                                  Future<void>.delayed(
+                                                      kThemeAnimationDuration,
+                                                      () {
                                                     // Clear the text field
                                                     _commercialRegisterNameController
                                                         .clear();
@@ -701,9 +722,20 @@ class _RegisterViewState extends State<RegisterView> {
                                                               null,
                                                             )
                                                         : null;
-                                                  },
-                                                );
-                                              },
+                                                  });
+                                                },
+                                              ),
+                                            ),
+                                          ),
+
+                                          // Close button
+                                          Align(
+                                            alignment:
+                                                AlignmentDirectional.topEnd,
+                                            child: GestureDetector(
+                                              behavior: HitTestBehavior.opaque,
+                                              onTap: () async =>
+                                                  Navigator.of(context).pop(),
                                               child: Container(
                                                 padding:
                                                     const EdgeInsets.all(2),
@@ -759,34 +791,35 @@ class _RegisterViewState extends State<RegisterView> {
                                       PlatformFile? pickedFile =
                                           result?.files.first;
 
+                                      if (pickedFile == null) {
+                                        return;
+                                      }
+
                                       _commercialRegisterNameController.text =
-                                          pickedFile?.name ?? '';
+                                          pickedFile.name;
 
                                       // Update picked file type
-                                      if (pickedFile?.extension == 'pdf') {
+                                      if (pickedFile.extension == 'pdf') {
                                         isPickedRegisterPhoto = false;
                                       } else {
                                         isPickedRegisterPhoto = true;
 
-                                        if (pickedFile != null) {
-                                          await DeviceHelper.compressImage(
-                                            imageFile: pickedFile.xFile,
-                                            quality: 60,
-                                          ).then((
-                                            PlatformFile? compressedImage,
-                                          ) {
-                                            if (compressedImage != null) {
-                                              pickedFile = compressedImage;
-                                            } else {
-                                              CustomSnackBar.error(
-                                                context,
-                                                message: LocaleKeys
-                                                    .error_happend
-                                                    .tr(),
-                                              );
-                                            }
-                                          });
-                                        }
+                                        await DeviceHelper.compressImage(
+                                          imageFile: pickedFile.xFile,
+                                          quality: 60,
+                                        ).then((
+                                          PlatformFile? compressedImage,
+                                        ) {
+                                          if (compressedImage != null) {
+                                            pickedFile = compressedImage;
+                                          } else {
+                                            CustomSnackBar.error(
+                                              context,
+                                              message:
+                                                  LocaleKeys.error_happend.tr(),
+                                            );
+                                          }
+                                        });
                                       }
 
                                       if (context.mounted &&
