@@ -788,5 +788,7 @@
   "print": "Print",
   "error_occurred_while_generating_invoice": "Error occurred while generating invoice",
   "print_invoice": "Print invoice",
-  "generating_invoice": "Generating invoice..."
+  "generating_invoice": "Generating invoice...",
+  "quick_login_enabled_successfully": "Quick login enabled successfully",
+  "quick_login_disabled_successfully": "Quick login disabled successfully"
 }

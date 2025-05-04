@@ -1004,6 +1004,22 @@ class ReservationManagementRoute extends PageRouteInfo<void> {
 }
 
 /// generated route for
+/// [SalonSettingsView]
+class SalonSettingsRoute extends PageRouteInfo<void> {
+  const SalonSettingsRoute({List<PageRouteInfo>? children})
+    : super(SalonSettingsRoute.name, initialChildren: children);
+
+  static const String name = 'SalonSettingsRoute';
+
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      return const SalonSettingsView();
+    },
+  );
+}
+
+/// generated route for
 /// [ServiceEditingView]
 class ServiceEditingRoute extends PageRouteInfo<ServiceEditingRouteArgs> {
   ServiceEditingRoute({

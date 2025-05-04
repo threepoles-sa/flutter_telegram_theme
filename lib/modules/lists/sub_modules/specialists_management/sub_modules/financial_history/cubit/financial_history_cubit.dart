@@ -4,7 +4,7 @@ import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
-import 'package:salon_template/global.dart';
+import 'package:three_poles_core_app/global.dart';
 import 'package:sharik_app_core/data/models/contract.dart';
 import 'package:sharik_app_core/data/models/incentive.dart';
 import 'package:sharik_app_core/data/models/query_list.dart';

@@ -6,7 +6,7 @@ import 'package:salon_template/constants/endpoints.dart';
 import 'package:salon_template/data/extensions/date_time_x.dart';
 import 'package:salon_template/data/extensions/response_x.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
-import 'package:salon_template/global.dart';
+import 'package:three_poles_core_app/global.dart';
 import 'package:sharik_app_core/data/models/abstracts/abstract_repository.dart';
 import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
 import 'package:sharik_app_core/data/models/period.dart';
@@ -369,7 +369,8 @@ class SalonRepository extends AbstractRepository {
             case 'currency':
               final String? currencyCode = map['val'] as String?;
               if (currencyCode.isNotBlank) {
-                salonSettingsCurrency = FiatCurrency.fromCode(currencyCode??'');
+                salonSettingsCurrency =
+                    FiatCurrency.fromCode(currencyCode ?? '');
               }
               break;
             case 'tax':

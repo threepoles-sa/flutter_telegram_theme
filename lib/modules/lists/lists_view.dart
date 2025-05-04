@@ -801,9 +801,10 @@ class ListsView extends StatelessWidget {
 
                     // 8- Settings list
                     //   8.1- App settings
+                    //   8.2- Salon settings
                     //   8.2- Specialists management
                     //   8.3- Services management
-                    //   8.4- Opening hours
+                    //   8.5- Opening hours
                     Container(
                       padding: const EdgeInsets.symmetric(
                         horizontal: 16,
@@ -821,6 +822,14 @@ class ListsView extends StatelessWidget {
                             title: LocaleKeys.settings.tr(),
                             textStyle: titleStyle,
                             icon: Icons.settings_outlined,
+                          ),
+
+                          // 8.2- Salon settings
+                          getRowItem(
+                            onTap: () => appRouter.push(SalonSettingsRoute()),
+                            title: LocaleKeys.salon_settings.tr(),
+                            textStyle: titleStyle,
+                            icon: Icons.storefront_outlined,
                           ),
 
                           // 8.2- Specialists management (only for owner & supervisor)
@@ -864,7 +873,7 @@ class ListsView extends StatelessWidget {
                             icon: Icons.playlist_add,
                           ),
 
-                          // 8.4- Opening hours
+                          // 8.5- Opening hours
                           getRowItem(
                             onTap: () => appRouter.push(
                               OpeningHoursRoute(

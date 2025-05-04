@@ -1095,12 +1095,20 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
                                           ),
                                         ],
                                         SimpleTableRow(
+                                          title: LocaleKeys.tax.tr(),
+                                          valueWidget: Text(
+                                            '% ${(reservation.tax * 100)}',
+                                            textDirection: TextDirection.ltr,
+                                          ),
+                                          isDark: isCashCredit,
+                                        ),
+                                        SimpleTableRow(
                                           title: LocaleKeys.total_amount.tr(),
                                           valueWidget: MoneyText(
                                             currency: currency,
                                             value: reservation.totalPrice,
                                           ),
-                                          isDark: isCashCredit,
+                                          isDark: !isCashCredit,
                                         ),
                                       ],
                                     ),

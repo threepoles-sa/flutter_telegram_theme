@@ -790,5 +790,7 @@ abstract class  LocaleKeys {
   static const error_occurred_while_generating_invoice = 'error_occurred_while_generating_invoice';
   static const print_invoice = 'print_invoice';
   static const generating_invoice = 'generating_invoice';
+  static const quick_login_enabled_successfully = 'quick_login_enabled_successfully';
+  static const quick_login_disabled_successfully = 'quick_login_disabled_successfully';
 
 }

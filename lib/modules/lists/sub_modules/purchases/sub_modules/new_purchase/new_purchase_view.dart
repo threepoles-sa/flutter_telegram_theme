@@ -1,8 +1,6 @@
 import 'package:another_stepper/another_stepper.dart';
 import 'package:auto_route/auto_route.dart';
 import 'package:auto_size_text/auto_size_text.dart';
-import 'package:autocomplete_textfield/autocomplete_textfield.dart';
-import 'package:collection/collection.dart';
 import 'package:country_picker/country_picker.dart';
 import 'package:dartz/dartz.dart' hide State;
 import 'package:dotted_border/dotted_border.dart';
@@ -13,7 +11,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
 import 'package:get_it/get_it.dart';
 import 'package:intl_phone_field/countries.dart' as intl_countries;
-import 'package:nested/nested.dart';
 import 'package:responsive_grid_list/responsive_grid_list.dart';
 import 'package:salon_template/bloc/user_settings/user_settings_cubit.dart';
 import 'package:salon_template/constants/app_constants.dart';
@@ -25,7 +22,7 @@ import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/repositories/purchase_repository.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
-import 'package:salon_template/global.dart';
+import 'package:three_poles_core_app/global.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
 import 'package:salon_template/helper/datetime_helper.dart';
 import 'package:salon_template/modules/lists/sub_modules/purchases/sub_modules/new_purchase/cubit/new_purchase_cubit.dart';
@@ -107,8 +104,8 @@ class _NewPurchaseViewState extends State<NewPurchaseView> {
   final GlobalKey<FormState> costForm = GlobalKey<FormState>();
 
   // AutoComplete
-  final GlobalKey<AutoCompleteTextFieldState<Supplier?>> autoCompleteFieldKey =
-      GlobalKey<AutoCompleteTextFieldState<Supplier?>>();
+  // final GlobalKey<AutoCompleteTextFieldState<Supplier?>> autoCompleteFieldKey =
+  //     GlobalKey<AutoCompleteTextFieldState<Supplier?>>();
 
   // UI Configurations
   final EdgeInsets pagePadding = const EdgeInsets.symmetric(horizontal: 0.0);
@@ -180,10 +177,10 @@ class _NewPurchaseViewState extends State<NewPurchaseView> {
                   isDemoMode: salon.status.isDemo,
                   beneficiary: currentUser,
                 )..initModule(
-                    onSuppliersLoaded: (List<Supplier> suppliers) =>
-                        autoCompleteFieldKey.currentState
-                            ?.updateSuggestions(suppliers),
-                  );
+                    // onSuppliersLoaded: (List<Supplier> suppliers) =>
+                    //     autoCompleteFieldKey.currentState
+                    //         ?.updateSuggestions(suppliers),
+                    );
                 return cubit;
               },
             ),
@@ -297,7 +294,7 @@ class _NewPurchaseViewState extends State<NewPurchaseView> {
                             supplierNameFocusNode: supplierNameFocusNode,
                             supplierPhoneFocusNode: supplierPhoneFocusNode,
                             invoiceNumberFocusNode: invoiceNumberFocusNode,
-                            autoCompleteFieldKey: autoCompleteFieldKey,
+                            // autoCompleteFieldKey: autoCompleteFieldKey,
                             invoiceFrom: invoiceFrom,
                             allPurchaseCategories: allPurchaseCategories,
                             dateFormat: dateFormat,

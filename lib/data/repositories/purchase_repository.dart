@@ -1,6 +1,5 @@
 import 'dart:convert';
 
-import 'package:collection/collection.dart';
 import 'package:dartz/dartz.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:salon_template/constants/app_constants.dart';
@@ -9,10 +8,8 @@ import 'package:salon_template/constants/endpoints.dart';
 import 'package:salon_template/data/extensions/date_time_x.dart';
 import 'package:salon_template/data/extensions/response_x.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
-import 'package:salon_template/global.dart';
+import 'package:three_poles_core_app/global.dart';
 import 'package:sharik_app_core/data/models/abstracts/abstract_repository.dart';
-import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
-import 'package:sharik_app_core/data/models/filter_data.dart';
 import 'package:sharik_app_core/data/models/product.dart';
 import 'package:sharik_app_core/data/models/purchase.dart';
 import 'package:sharik_app_core/data/models/purchase_category.dart';
@@ -23,6 +20,7 @@ import 'package:three_poles_core_app/data/base/api_base.dart';
 
 class PurchasesRepository extends AbstractRepository {
   final String purchasesEndpoint = Endpoints.purchases;
+  final String purchasesFilterEndpoint = '${Endpoints.purchases}/filter';
   final String productEndpoint = Endpoints.product;
   final String suppliersEndpoint = Endpoints.suppliers;
   final String purchasesCategoriesEndpoint = Endpoints.purchasesCategories;
@@ -173,63 +171,53 @@ class PurchasesRepository extends AbstractRepository {
       QueryList<Purchase> newQueryList =
           oldQueryList ?? const QueryList<Purchase>();
 
-      final Response response = await apiBaseHelper.get(
-        endpoint: purchasesEndpoint,
+      final Response response = await apiBaseHelper.post(
+        endpoint: purchasesFilterEndpoint,
         queryParameters: <String, dynamic>{
+          AppStrings.perPage: kPerPage,
           if (oldQueryList?.isNotLastPage ?? false)
             AppStrings.page: (oldQueryList?.currentPage ?? 0) + 1,
           if (filterData?.isDateFilterNotEmpty ?? false)
             'createAt':
-                '${(filterData?.startDate ?? DateTime.now()).toServerDateOnlyFormat},${(filterData?.endDate?.add(const Duration(days: 1)) ?? DateTime.now()).toServerDateOnlyFormat}',
-        }
-          ..addEntries(<MapEntry<String, dynamic>>[
-            kPerPage,
-          ])
-          ..addEntries(
-            filterData?.paymentMethods.mapIndexed(
-                  (int index, PaymentMethod paymentMethod) =>
-                      MapEntry<String, dynamic>(
-                    'payment[$index]',
-                    paymentMethod.name,
-                  ),
-                ) ??
-                <MapEntry<String, dynamic>>[],
-          )
-          ..addEntries(
-            filterData?.specialistsIds
-                    .mapIndexed(
-                      (int index, String specialistId) =>
-                          MapEntry<String, dynamic>(
-                        'specialist[$index]',
-                        specialistId,
-                      ),
-                    )
-                    .toList() ??
-                <MapEntry<String, dynamic>>[],
-          )
-          ..addEntries(
-            filterData?.categories.mapIndexed(
-                  (int index, String category) => MapEntry<String, dynamic>(
-                    'type[$index]',
-                    category,
-                  ),
-                ) ??
-                <MapEntry<String, dynamic>>[],
-          )
-          ..addEntries(
-            filterData?.statuses.mapIndexed(
-                  (int index, ElementStatus status) =>
-                      MapEntry<String, dynamic>(
-                    'status[$index]',
-                    status.isCanceled
-                        ? 'cancelled'
-                        : status.isCompleted
-                            ? 'paid'
-                            : 'pending',
-                  ),
-                ) ??
-                <MapEntry<String, dynamic>>[],
-          ),
+                '${(filterData?.startDate ?? DateTime.now()).toLocalServerDateOnlyFormat},${(filterData?.endDate?.add(const Duration(days: 1)) ?? DateTime.now()).toLocalServerDateOnlyFormat}',
+
+          // Payment Methods
+          ...<String, dynamic>{
+            if (filterData?.paymentMethods != null)
+              for (int index = 0;
+                  index < filterData!.paymentMethods.length;
+                  index++)
+                'payment[$index]': filterData.paymentMethods[index].name,
+          },
+
+// Specialists
+          if (filterData?.specialistsIds != null)
+            for (int index = 0;
+                index < filterData!.specialistsIds.length;
+                index++)
+              'specialist[$index]': filterData.specialistsIds[index],
+
+          // Categories
+          if (filterData?.categories != null)
+            for (int index = 0; index < filterData!.categories.length; index++)
+              'type[$index]': filterData.categories[index],
+
+          // Statuses
+          if (filterData?.statuses != null)
+            for (int index = 0; index < filterData!.statuses.length; index++)
+              'status[$index]': filterData.statuses[index].isCanceled
+                  ? 'cancelled'
+                  : filterData.statuses[index].isCompleted
+                      ? 'paid'
+                      : 'pending',
+        },
+        body: <String, dynamic>{
+          if (filterData?.sortBy != null) ...<String, dynamic>{
+            'sort_by': filterData?.sortBy?.isCost ?? false ? 'amount' : 'date',
+            'sort_order':
+                (filterData?.sortBy?.isDescending ?? false) ? 'desc' : 'asc',
+          },
+        },
       );
 
       final Map<String, dynamic> result = response.data ?? <String, dynamic>{};
@@ -253,7 +241,10 @@ class PurchasesRepository extends AbstractRepository {
     } catch (error, stackTrace) {
       logger.e('getPurchases error', error: error, stackTrace: stackTrace);
       return Left<ApiException, QueryList<Purchase>>(
-        UnknownException(message: error.toString(), url: purchasesEndpoint),
+        UnknownException(
+          message: error.toString(),
+          url: purchasesFilterEndpoint,
+        ),
       );
     }
   }

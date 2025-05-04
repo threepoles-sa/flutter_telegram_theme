@@ -382,7 +382,7 @@ class _LoginViewState extends State<LoginView> {
                     // Locale icon
                     Text(
                       Country.parse(
-                        currentLocale.reversedLocale.isArabic ? 'SA' : 'SA',
+                        currentLocale.reversedLocale.isArabic ? 'SA' : 'US',
                       ).flagEmoji,
                       style: const TextStyle(
                         fontSize: 20,

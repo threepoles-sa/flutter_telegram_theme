@@ -660,7 +660,7 @@ const AxisTitles kEmptyAxisTitles = AxisTitles(
 );
 
 /// Default values for pagination.
-const MapEntry<String, int> kPerPage = MapEntry<String, int>('per_page', 50);
+const int kPerPage = 30;
 
 /// Null [User] object.
 const User kNullUser = User(

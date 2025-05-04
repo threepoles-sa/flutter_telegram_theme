@@ -1,5 +1,47 @@
 # Changelog
 
+## 0.0.22 (2025-05-04)
+
+### Improvements
+
+- Show tax in the reservation details page.
+
+## 0.0.21 (2025-05-04)
+
+### Improvements
+
+- Reservations and purchases filters are fixed.
+
+## 0.0.20 (2025-05-01)
+
+### Improvements
+
+- Fix client mapping data.
+- Fix suggestion field for client form and supplier form.
+
+
+## 0.0.18 (2025-04-30)
+
+### Improvements
+
+- Fix quick login.
+- Fix pagination for reservations.
+
+
+## 0.0.17 (2025-04-30)
+
+### Improvements
+
+- Separate salon settings from app settings module.
+
+
+## 0.0.16 (2025-04-30)
+
+### Improvements
+
+- Sort reservations and purchases via API.
+
+
 ## 0.0.15 (2025-04-29)
 
 ### Improvements

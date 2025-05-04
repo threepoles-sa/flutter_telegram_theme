@@ -1,5 +1,4 @@
 import 'package:auto_route/auto_route.dart';
-import 'package:autocomplete_textfield/autocomplete_textfield.dart';
 import 'package:country_picker/country_picker.dart';
 import 'package:dartz/dartz.dart' hide State;
 import 'package:easy_localization/easy_localization.dart' hide TextDirection;
@@ -57,6 +56,7 @@ import 'package:sharik_app_core/data/models/user.dart';
 import 'package:sharik_app_core/helper/custom_snack_bar.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:three_poles_core_app/data/extensions/country_picker_x.dart';
+import 'package:three_poles_core_app/global.dart';
 import 'package:three_poles_core_app/helper/form_validator.dart';
 import 'package:three_poles_core_app/widgets/dial_picker.dart';
 import 'package:three_poles_core_app/widgets/money_text.dart';
@@ -109,12 +109,12 @@ class _NewReservationViewState extends State<NewReservationView> {
 
   final GlobalKey<FormState> clientFormKey = GlobalKey<FormState>();
 
-  final GlobalKey<AutoCompleteTextFieldState<Client?>>
-      clientNameAutoCompleteKey =
-      GlobalKey<AutoCompleteTextFieldState<Client?>>();
-  final GlobalKey<AutoCompleteTextFieldState<Client?>>
-      clientPhoneAutoCompleteKey =
-      GlobalKey<AutoCompleteTextFieldState<Client?>>();
+  // final GlobalKey<AutoCompleteTextFieldState<Client?>>
+  //     clientNameAutoCompleteKey =
+  //     GlobalKey<AutoCompleteTextFieldState<Client?>>();
+  // final GlobalKey<AutoCompleteTextFieldState<Client?>>
+  //     clientPhoneAutoCompleteKey =
+  //     GlobalKey<AutoCompleteTextFieldState<Client?>>();
 
   @override
   void dispose() {
@@ -122,6 +122,7 @@ class _NewReservationViewState extends State<NewReservationView> {
     clientNameController.dispose();
     clientPhoneController.dispose();
     clientPhoneFocusNode.dispose();
+    
     super.dispose();
   }
 
@@ -1658,10 +1659,10 @@ class _NewReservationViewState extends State<NewReservationView> {
                                           clientPhoneController,
                                       clientPhoneFocusNode:
                                           clientPhoneFocusNode,
-                                      clientNameAutoCompleteKey:
-                                          clientNameAutoCompleteKey,
-                                      clientPhoneAutoCompleteKey:
-                                          clientPhoneAutoCompleteKey,
+                                      // clientNameAutoCompleteKey:
+                                      //     clientNameAutoCompleteKey,
+                                      // clientPhoneAutoCompleteKey:
+                                      //     clientPhoneAutoCompleteKey,
                                     ),
                                   ],
                                 ),
