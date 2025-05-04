@@ -11,7 +11,7 @@ import 'package:salon_template/data/extensions/response_x.dart';
 import 'package:three_poles_core_app/data/extensions/string_extension.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
-import 'package:salon_template/global.dart';
+import 'package:three_poles_core_app/global.dart';
 import 'package:sharik_app_core/data/models/abstracts/abstract_repository.dart';
 import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
 import 'package:sharik_app_core/data/models/auth_settings.dart';

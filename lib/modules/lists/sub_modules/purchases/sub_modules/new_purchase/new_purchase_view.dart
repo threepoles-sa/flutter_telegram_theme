@@ -22,7 +22,7 @@ import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/repositories/purchase_repository.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
-import 'package:salon_template/global.dart';
+import 'package:three_poles_core_app/global.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
 import 'package:salon_template/helper/datetime_helper.dart';
 import 'package:salon_template/modules/lists/sub_modules/purchases/sub_modules/new_purchase/cubit/new_purchase_cubit.dart';
@@ -180,7 +180,7 @@ class _NewPurchaseViewState extends State<NewPurchaseView> {
                     // onSuppliersLoaded: (List<Supplier> suppliers) =>
                     //     autoCompleteFieldKey.currentState
                     //         ?.updateSuggestions(suppliers),
-                  );
+                    );
                 return cubit;
               },
             ),

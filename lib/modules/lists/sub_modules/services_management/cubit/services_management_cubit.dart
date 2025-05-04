@@ -7,7 +7,7 @@ import 'package:salon_template/data/cache/app_settings_cache.dart';
 import 'package:salon_template/data/extensions/services_list_x.dart';
 import 'package:salon_template/data/extensions/services_packages_list_x.dart';
 import 'package:salon_template/data/repositories/services_repository.dart';
-import 'package:salon_template/global.dart';
+import 'package:three_poles_core_app/global.dart';
 import 'package:sharik_app_core/data/models/dummy_data.dart';
 import 'package:sharik_app_core/data/models/request_status.dart';
 import 'package:sharik_app_core/data/models/service.dart';
@@ -231,7 +231,7 @@ class ServicesManagementCubit extends Cubit<ServicesManagementState> {
 
   @override
   Future<void> close() {
-    if(GetIt.I.isRegistered<ServicesManagementCubit>()) {
+    if (GetIt.I.isRegistered<ServicesManagementCubit>()) {
       GetIt.I.unregister<ServicesManagementCubit>();
     }
     return super.close();

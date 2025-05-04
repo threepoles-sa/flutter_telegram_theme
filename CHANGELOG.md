@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.0.21 (2025-05-04)
+
+### Improvements
+
+- Reservations and purchases filters are fixed.
+
 ## 0.0.20 (2025-05-01)
 
 ### Improvements
