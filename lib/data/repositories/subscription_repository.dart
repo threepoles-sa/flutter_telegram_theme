@@ -106,7 +106,7 @@ class SubscriptionRepository extends AbstractRepository {
 
       if (response['data'] != null) {
         return Right<ApiException, SubscriptionDiscount>(
-          SubscriptionDiscount.fromJson(response['data']),
+          SubscriptionDiscount.fromResponse(response['data']),
         );
       } else {
         return Left<ApiException, SubscriptionDiscount>(
