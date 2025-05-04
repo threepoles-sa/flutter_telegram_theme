@@ -6,7 +6,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
-import 'package:nested/nested.dart';
 import 'package:responsive_grid_list/responsive_grid_list.dart';
 import 'package:salon_template/bloc/user_settings/user_settings_cubit.dart';
 import 'package:salon_template/constants/app_constants.dart';
@@ -917,7 +916,7 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
                                         title: LocaleKeys.phone_number.tr(),
                                         valueWidget: Text(
                                           client.fullPhoneNumber
-                                                  .formatPhoneNumber,
+                                              .formatPhoneNumber,
                                           textDirection: TextDirection.ltr,
                                         ),
                                         isDark: client.name != null,
@@ -1025,12 +1024,20 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
                                           ),
                                         ],
                                         SimpleTableRow(
+                                          title: LocaleKeys.tax.tr(),
+                                          valueWidget: Text(
+                                            '% ${(reservation.tax * 100)}',
+                                            textDirection: TextDirection.ltr,
+                                          ),
+                                          isDark: isCashCredit,
+                                        ),
+                                        SimpleTableRow(
                                           title: LocaleKeys.total_amount.tr(),
                                           valueWidget: MoneyText(
                                             currency: currency,
                                             value: reservation.totalPrice,
                                           ),
-                                          isDark: isCashCredit,
+                                          isDark: !isCashCredit,
                                         ),
                                       ],
                                     ),

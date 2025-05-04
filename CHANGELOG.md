@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.0.22 (2025-05-04)
+
+### Improvements
+
+- Show tax in the reservation details page.
+
 ## 0.0.21 (2025-05-04)
 
 ### Improvements
