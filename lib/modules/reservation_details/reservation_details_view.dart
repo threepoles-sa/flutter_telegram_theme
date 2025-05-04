@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:auto_route/auto_route.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:dartz/dartz.dart' hide State;
@@ -1124,62 +1126,148 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
                       ReservationDetailsState current,
                     ) =>
                         previous.reservation != current.reservation ||
+                        previous.specialist != current.specialist ||
                         previous.requestStatus != current.requestStatus,
                     builder: (
                       BuildContext context,
                       ReservationDetailsState state,
                     ) {
                       final Reservation reservation = state.reservation;
-                      return ((currentUser.role.isAdmin &&
-                                  reservation.status.isCompleted) ||
-                              reservation.status.isActive)
-                          ? Padding(
-                              padding: kScaffoldPadding,
-                              child: Row(
-                                spacing: 14,
-                                children: <Widget>[
-                                  // Cancel button outline
-                                  // Shows only if the reservation is active or completed and the user is admin.
-                                  Expanded(
-                                    flex: 2,
-                                    child: ElevatedButton(
-                                      style: kRedElevatedOutlinedButtonTheme,
-                                      onPressed: () {
-                                        if (isFunctionActionAccessible()) {
-                                          onCancel(context);
-                                        }
-                                      },
-                                      child: Text(
-                                        LocaleKeys.cancel_reservation.tr(),
-                                        style: textTheme.titleMedium?.copyWith(
-                                          color: kRedColor,
-                                          fontWeight: FontWeight.bold,
-                                        ),
-                                      ),
+                      return Padding(
+                        padding: kScaffoldPadding,
+                        child: Row(
+                          spacing: 14,
+                          children: <Widget>[
+                            // Cancel button outline
+                            // Shows only if the reservation is active or completed and the user is admin.
+                            if ((currentUser.role.isAdmin &&
+                                    reservation.status.isCompleted) ||
+                                reservation.status.isActive)
+                              Expanded(
+                                flex: 2,
+                                child: ElevatedButton(
+                                  style: kRedElevatedOutlinedButtonTheme,
+                                  onPressed: () {
+                                    if (isFunctionActionAccessible()) {
+                                      onCancel(context);
+                                    }
+                                  },
+                                  child: Text(
+                                    LocaleKeys.cancel_reservation.tr(),
+                                    style: textTheme.titleMedium?.copyWith(
+                                      color: kRedColor,
+                                      fontWeight: FontWeight.bold,
                                     ),
                                   ),
-
-                                  // Confirm button
-                                  if (!reservation.status.isCompleted)
-                                    Expanded(
-                                      flex: 3,
-                                      child: IndicatorButton(
-                                        text: LocaleKeys.confirm.tr(),
-                                        onLoadingText:
-                                            LocaleKeys.confirming.tr(),
-                                        isLoading: false,
-                                        onPressed: () {
-                                          if (isFunctionActionAccessible() &&
-                                              !state.requestStatus.isLoading) {
-                                            onConfirm(context);
-                                          }
-                                        },
-                                      ),
-                                    ),
-                                ],
+                                ),
                               ),
-                            )
-                          : kEmptyWidget;
+
+                            // Confirm button or Print invoice button
+                            Expanded(
+                              flex: 3,
+                              child: reservation.status.isCompleted
+                                  // ? IndicatorButton(
+                                  //     text: LocaleKeys.print_invoice.tr(),
+                                  //     onLoadingText: LocaleKeys.generating_invoice.tr(),
+                                  //     isLoading: state.requestStatus.isLoading,
+                                  //     onPressed: () {
+                                  //       if (isFunctionActionAccessible() &&
+                                  //           !state.requestStatus.isLoading) {
+                                  //         final InvoiceData invoiceData =
+                                  //             InvoiceData(
+                                  //           salonName:
+                                  //               appServices.salon?.name ?? '',
+                                  //           creatorName: state.specialist.name,
+                                  //           reservation: state.reservation,
+                                  //           user: appServices.user!,
+                                  //       }
+                                  //     },
+                                  //   )
+                                  ? ElevatedButton(
+                                      onPressed: () async {
+                                        if (isFunctionActionAccessible()) {
+                                          final InvoiceData invoiceData =
+                                              InvoiceData(
+                                            salonName:
+                                                appServices.salon?.name ?? '',
+                                            creatorName: state.specialist.name,
+                                            reservation: state.reservation,
+                                            user: appServices.user!,
+                                            currency: currency,
+                                          );
+
+                                          final InvoiceHelper invoiceHelper =
+                                              await InvoiceHelper.init(
+                                            invoiceData: invoiceData,
+                                            salonImage: appServices
+                                                        .salon
+                                                        ?.imagePath
+                                                        .isNotBlank ??
+                                                    false
+                                                ? NetworkImage(
+                                                    appServices
+                                                        .salon!.imagePath!,
+                                                  )
+                                                : null,
+                                          );
+
+                                          final String customTemplate =
+                                              await rootBundle.loadString(
+                                            'assets/templates/invoice_template_1.json',
+                                          );
+                                          final Map<String, dynamic>
+                                              customTemplateMap =
+                                              json.decode(customTemplate);
+
+                                          if (context.mounted) {
+                                            invoiceHelper.createCustomInvoice(
+                                              context: context,
+                                              invoiceData: invoiceData,
+                                              language: kArLocale.languageCode,
+                                              template: customTemplateMap,
+                                              // printDirectly: true,
+                                            );
+                                          }
+                                        }
+                                      },
+                                      child: Row(
+                                        spacing: 8,
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.center,
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.center,
+                                        children: <Widget>[
+                                          const Icon(
+                                            Icons.print_outlined,
+                                            size: 24,
+                                            color: kWhiteColor,
+                                          ),
+                                          Text(
+                                            LocaleKeys.print_invoice.tr(),
+                                            style:
+                                                textTheme.titleMedium?.copyWith(
+                                              color: kWhiteColor,
+                                              fontWeight: FontWeight.bold,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    )
+                                  : IndicatorButton(
+                                      text: LocaleKeys.confirm.tr(),
+                                      onLoadingText: LocaleKeys.confirming.tr(),
+                                      isLoading: false,
+                                      onPressed: () {
+                                        if (isFunctionActionAccessible() &&
+                                            !state.requestStatus.isLoading) {
+                                          onConfirm(context);
+                                        }
+                                      },
+                                    ),
+                            ),
+                          ],
+                        ),
+                      );
                     },
                   ),
                 ],
