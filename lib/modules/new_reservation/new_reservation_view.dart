@@ -118,7 +118,7 @@ class _NewReservationViewState extends State<NewReservationView> {
     clientNameController.dispose();
     clientPhoneController.dispose();
     clientPhoneFocusNode.dispose();
-    
+
     super.dispose();
   }
 
@@ -228,6 +228,16 @@ class _NewReservationViewState extends State<NewReservationView> {
 
     // Show payment sheet only if the reservation is accepted and not active(Is done).
     if (state.isDone) {
+      // Check of the time isn't in the past
+      if (state.selectedTime.isAfter(DateTime.now())) {
+        return context.showWarningSnackBar(
+          message: LocaleKeys
+              .you_cannot_create_a_completed_reservation_in_the_future
+              .tr(),
+        );
+      }
+
+      // Show payment sheet
       final double totalServicesPrice = state.selectedServices.getTotalPrice;
       final double totalServicesPackagePrice =
           state.selectedServicesPackages.getTotalPrice;

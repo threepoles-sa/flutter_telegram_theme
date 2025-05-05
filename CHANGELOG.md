@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.0.24 (2025-05-05)
+
+### Improvements
+
+- Prevent the user from confirming future reservations
+
+
 ## 0.0.23 (2025-05-04)
 
 ### Improvements

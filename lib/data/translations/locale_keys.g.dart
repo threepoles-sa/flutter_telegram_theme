@@ -793,5 +793,6 @@ abstract class  LocaleKeys {
   static const quick_login_enabled_successfully = 'quick_login_enabled_successfully';
   static const quick_login_disabled_successfully = 'quick_login_disabled_successfully';
   static const remove_file = 'remove_file';
+  static const you_cannot_create_a_completed_reservation_in_the_future = 'you_cannot_create_a_completed_reservation_in_the_future';
 
 }
