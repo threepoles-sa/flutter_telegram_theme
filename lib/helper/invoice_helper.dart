@@ -21,7 +21,7 @@ import 'package:sharik_app_core/data/models/invoice_data.dart';
 import 'package:sharik_app_core/data/models/service.dart';
 import 'package:sharik_app_core/data/models/services_package.dart';
 import 'package:sharik_app_core/helper/custom_snack_bar.dart';
-import 'package:three_poles_core_app/helper/date_time_utils.dart';
+import 'package:three_poles_core_app/data/extensions/date_time_x.dart';
 import 'package:three_poles_core_app/helper/device_helper.dart';
 
 class InvoiceHelper {
@@ -43,10 +43,47 @@ class InvoiceHelper {
 
   final pw.TextStyle textStyle;
 
-  final PdfColor primaryColor = PdfColor.fromInt(kPrimaryColor.value);
+  final double textSize = 8;
 
-  final pw.SizedBox verticalSpace = pw.SizedBox(height: 40);
-  final pw.SizedBox smallVerticalSpace = pw.SizedBox(height: 10);
+  final PdfColor primaryColor = PdfColor.fromInt(kPrimaryColor.toARGB32());
+
+  final pw.SizedBox verticalSpace = pw.SizedBox(height: 18);
+  final pw.SizedBox smallVerticalSpace = pw.SizedBox(height: 8);
+
+  // Translations map moved to class level
+  static const Map<String, Map<String, String>> translations =
+      <String, Map<String, String>>{
+    'service_price': <String, String>{'en': 'Price', 'ar': 'السعر'},
+    'service_name': <String, String>{'en': 'Service', 'ar': 'الخدمة'},
+    'service_counter': <String, String>{'en': 'Number', 'ar': 'العدد'},
+    'invoice_number': <String, String>{
+      'en': 'Invoice Number',
+      'ar': 'فاتورة رقم'
+    },
+    'actual_price': <String, String>{
+      'en': 'Actual Price',
+      'ar': 'السعر الفعلي'
+    },
+    'discount': <String, String>{'en': 'Discount', 'ar': 'الخصم'},
+    'total_credit': <String, String>{
+      'en': 'Total Credit',
+      'ar': 'مجموع البطاقة'
+    },
+    'total_cash': <String, String>{'en': 'Total Cash', 'ar': 'مجموع النقد'},
+    'tax': <String, String>{'en': 'Tax', 'ar': 'الضريبة'},
+    'total_price': <String, String>{'en': 'Total Price', 'ar': 'الإجمالي'},
+    'created_by': <String, String>{'en': 'Specialist', 'ar': 'الأخصائي'},
+    'payment_method': <String, String>{
+      'en': 'Payment Method',
+      'ar': 'طريقة الدفع'
+    },
+    'cash': <String, String>{'en': 'Cash', 'ar': 'نقدي'},
+    'credit_card': <String, String>{'en': 'Credit Card', 'ar': 'بطاقة ائتمان'},
+    'credit_card_cash': <String, String>{
+      'en': 'Credit Card & Cash',
+      'ar': 'بطاقة ائتمان ونقدي'
+    },
+  };
 
   InvoiceHelper._({
     required this.invoiceData,
@@ -81,7 +118,7 @@ class InvoiceHelper {
         mainFontBold,
       ],
       font: mainFont,
-      fontSize: 15,
+      fontSize: 8,
     );
 
     return InvoiceHelper._(
@@ -94,20 +131,23 @@ class InvoiceHelper {
     );
   }
 
-  /// This function is used to build the content of the invoice and save it as a PDF file.
-  /// It takes the [context] and the [invoiceData] as parameters.
-  /// The [invoiceData] contains the information needed to build the invoice.
-  ///
-  Future<void> buildPdfReservationContent(
+  String translate(String key, String language) =>
+      translations[key]?[language] ?? key;
+
+  Future<void> buildPdfReservationInvoice(
     BuildContext context, {
     required InvoiceData invoiceData,
+    required String language,
+    bool printDirectly = false,
   }) async {
-    final pw.TextStyle financialTextStyle = textStyle.copyWith(fontSize: 16);
+    final pw.TextStyle financialTextStyle = textStyle.copyWith(
+      fontSize: textSize,
+    );
 
     final List<String> servicesHeader = <String>[
-      'السعر',
-      'الخدمة',
-      '#',
+      translate('service_price', language),
+      translate('service_name', language),
+      translate('service_counter', language),
     ];
     int servicesCounter = 1;
     final List<List<dynamic>> servicesRows = <List<dynamic>>[
@@ -133,10 +173,11 @@ class InvoiceHelper {
     final pw.Document pdf = pw.Document();
 
     final pw.Container horizontalLine = pw.Container(
-      color: PdfColor.fromInt(kPrimaryColorBrighter.value),
-      height: 10,
+      color: PdfColor.fromInt(kPrimaryColorBrighter.toARGB32()),
+      height: 4,
       width: double.maxFinite,
     );
+
     pdf.addPage(
       pw.Page(
         pageTheme: pw.PageTheme(
@@ -145,12 +186,14 @@ class InvoiceHelper {
             fontFallback: textStyle.fontFallback,
             bold: mainFontBold,
           ),
-          pageFormat: PdfPageFormat.a4,
-          textDirection: pw.TextDirection.rtl,
+          pageFormat: PdfPageFormat.roll57,
+          textDirection:
+              language == 'ar' ? pw.TextDirection.rtl : pw.TextDirection.ltr,
           orientation: pw.PageOrientation.natural,
         ),
         build: (pw.Context context) => pw.Directionality(
-          textDirection: pw.TextDirection.rtl,
+          textDirection:
+              language == 'ar' ? pw.TextDirection.rtl : pw.TextDirection.ltr,
           child: pw.Column(
             crossAxisAlignment: pw.CrossAxisAlignment.start,
             mainAxisSize: pw.MainAxisSize.max,
@@ -163,19 +206,23 @@ class InvoiceHelper {
                   pw.Column(
                     children: <pw.Widget>[
                       pw.Text(
-                        'فاتورة رقم',
-                        style: textStyle.copyWith(fontSize: 16),
+                        translate('invoice_number', language),
+                        style: textStyle.copyWith(
+                          fontSize: textSize,
+                        ),
                       ),
                       pw.Text(
                         invoiceData.reservation.id.toString(),
-                        style: textStyle.copyWith(fontSize: 16),
+                        style: textStyle.copyWith(
+                          fontSize: textSize,
+                        ),
                       ),
                     ],
                   ),
                   pw.Text(
                     invoiceData.salonName,
                     style: textStyle.copyWith(
-                      fontSize: 30,
+                      fontSize: textSize,
                       font: mainFontExtraBold,
                       fontWeight: pw.FontWeight.bold,
                       color: primaryColor,
@@ -188,25 +235,29 @@ class InvoiceHelper {
               verticalSpace,
 
               // Specialist date && reservation time
-              pw.Padding(
-                padding: const pw.EdgeInsets.only(bottom: 6),
-                child: pw.Text(
-                  invoiceData.user.name,
-                  style: textStyle.copyWith(
-                    font: mainFontExtraBold,
-                    color: primaryColor,
-                    fontWeight: pw.FontWeight.bold,
-                  ),
-                ),
-              ),
+              // pw.Padding(
+              //   padding: const pw.EdgeInsets.only(bottom: 6),
+              //   child: pw.Text(
+              //     invoiceData.user.name,
+              //     style: textStyle.copyWith(
+              //       font: mainFontExtraBold,
+              //       color: primaryColor,
+              //       fontWeight: pw.FontWeight.bold,
+              //     ),
+              //   ),
+              // ),
               pw.Row(
                 children: <pw.Widget>[
                   pw.Text(
-                    ' - ${DateTimeUtils.formatDate(invoiceData.reservation.finishTime)}',
+                    invoiceData.reservation.finishTime.formatDate(),
                     style: textStyle,
                   ),
                   pw.Text(
-                    '${DateTimeUtils.formatDateToTime(date: invoiceData.reservation.finishTime, onlyAr: true)} ',
+                    '  -  ',
+                    style: textStyle,
+                  ),
+                  pw.Text(
+                    invoiceData.reservation.finishTime.formatDateToTime(),
                     style: textStyle,
                   ),
                 ],
@@ -216,8 +267,12 @@ class InvoiceHelper {
               // Services table
               pw.TableHelper.fromTextArray(
                 headers: servicesHeader,
-                tableDirection: pw.TextDirection.rtl,
-                headerDirection: pw.TextDirection.rtl,
+                tableDirection: language == 'ar'
+                    ? pw.TextDirection.rtl
+                    : pw.TextDirection.ltr,
+                headerDirection: language == 'ar'
+                    ? pw.TextDirection.rtl
+                    : pw.TextDirection.ltr,
                 border: pw.TableBorder.all(color: PdfColors.white),
                 headerAlignment: pw.Alignment.centerRight,
                 cellAlignment: pw.Alignment.centerRight,
@@ -228,11 +283,19 @@ class InvoiceHelper {
                   color: primaryColor,
                 ),
                 cellStyle: textStyle,
-                data: List<List<String>>.generate(
+                data: List<List<pw.Widget>>.generate(
                   servicesRows.length,
-                  (int row) => List<String>.generate(
+                  (int row) => List<pw.Widget>.generate(
                     servicesHeader.length,
-                    (int col) => servicesRows[row][col],
+                    (int col) => col == 0
+                        ? _getMoneyText(
+                            amount: double.parse(servicesRows[row][col]),
+                            currency: invoiceData.currency,
+                          )
+                        : pw.Text(
+                            servicesRows[row][col],
+                            style: textStyle,
+                          ),
                   ),
                 ),
               ),
@@ -256,15 +319,15 @@ class InvoiceHelper {
                           pw.Expanded(
                             flex: 4,
                             child: pw.Text(
-                              'السعر الفعلي: ',
+                              translate('actual_price', language),
                               style: financialTextStyle,
                             ),
                           ),
                           pw.Expanded(
                             flex: 2,
-                            child: pw.Text(
-                              invoiceData.reservation.paidPrice.toCurrency,
-                              style: financialTextStyle,
+                            child: _getMoneyText(
+                              amount: invoiceData.reservation.paidPrice,
+                              currency: invoiceData.currency,
                             ),
                           ),
                         ],
@@ -272,7 +335,7 @@ class InvoiceHelper {
                       smallVerticalSpace,
 
                       // Discount
-                      if (invoiceData.reservation.discount < 0) ...<pw.Widget>[
+                      if (invoiceData.reservation.discount > 0) ...<pw.Widget>[
                         pw.Row(
                           mainAxisAlignment: pw.MainAxisAlignment.start,
                           mainAxisSize: pw.MainAxisSize.max,
@@ -280,16 +343,15 @@ class InvoiceHelper {
                             pw.Expanded(
                               flex: 4,
                               child: pw.Text(
-                                'الخصم: ',
+                                translate('discount', language),
                                 style: financialTextStyle,
                               ),
                             ),
                             pw.Expanded(
                               flex: 2,
-                              child: pw.Text(
-                                (invoiceData.reservation.discount * -1)
-                                    .toCurrency,
-                                style: financialTextStyle,
+                              child: _getMoneyText(
+                                amount: invoiceData.reservation.discount,
+                                currency: invoiceData.currency,
                               ),
                             ),
                           ],
@@ -297,9 +359,9 @@ class InvoiceHelper {
                         smallVerticalSpace,
                       ],
 
-                      // Total cash and credit
+                      // Total credit
                       if (invoiceData.reservation.paymentMethod
-                          .isCashAndCredit) ...<pw.Widget>[
+                          .containsCredit) ...<pw.Widget>[
                         pw.Row(
                           mainAxisAlignment: pw.MainAxisAlignment.start,
                           mainAxisSize: pw.MainAxisSize.max,
@@ -307,21 +369,26 @@ class InvoiceHelper {
                             pw.Expanded(
                               flex: 4,
                               child: pw.Text(
-                                'مجموع البطاقة: ',
+                                translate('total_credit', language),
                                 style: financialTextStyle,
                               ),
                             ),
                             pw.Expanded(
                               flex: 2,
-                              child: pw.Text(
-                                invoiceData
-                                    .reservation.totalPriceCredit.toCurrency,
-                                style: financialTextStyle,
+                              child: _getMoneyText(
+                                amount:
+                                    invoiceData.reservation.totalPriceCredit,
+                                currency: invoiceData.currency,
                               ),
                             ),
                           ],
                         ),
                         smallVerticalSpace,
+                      ],
+
+                      // Total cash
+                      if (invoiceData.reservation.paymentMethod
+                          .containsCash) ...<pw.Widget>[
                         pw.Row(
                           mainAxisAlignment: pw.MainAxisAlignment.start,
                           mainAxisSize: pw.MainAxisSize.max,
@@ -329,16 +396,15 @@ class InvoiceHelper {
                             pw.Expanded(
                               flex: 4,
                               child: pw.Text(
-                                'مجموع النقد: ',
+                                translate('total_cash', language),
                                 style: financialTextStyle,
                               ),
                             ),
                             pw.Expanded(
                               flex: 2,
-                              child: pw.Text(
-                                invoiceData
-                                    .reservation.totalPriceCash.toCurrency,
-                                style: financialTextStyle,
+                              child: _getMoneyText(
+                                amount: invoiceData.reservation.totalPriceCash,
+                                currency: invoiceData.currency,
                               ),
                             ),
                           ],
@@ -354,17 +420,16 @@ class InvoiceHelper {
                           pw.Expanded(
                             flex: 4,
                             child: pw.Text(
-                              'الضريبة : (%${invoiceData.reservation.tax * 100})',
+                              '${translate('tax', language)} (%${(invoiceData.reservation.tax * 100).toString()})',
                               style: financialTextStyle,
                             ),
                           ),
                           pw.Expanded(
                             flex: 2,
-                            child: pw.Text(
-                              (invoiceData.reservation.totalPrice *
-                                      invoiceData.reservation.tax)
-                                  .toCurrency,
-                              style: financialTextStyle,
+                            child: _getMoneyText(
+                              amount: invoiceData.reservation.totalPrice *
+                                  invoiceData.reservation.tax,
+                              currency: invoiceData.currency,
                             ),
                           ),
                         ],
@@ -379,15 +444,15 @@ class InvoiceHelper {
                           pw.Expanded(
                             flex: 4,
                             child: pw.Text(
-                              'الإجمالي: ',
+                              translate('total_price', language),
                               style: financialTextStyle,
                             ),
                           ),
                           pw.Expanded(
                             flex: 2,
-                            child: pw.Text(
-                              invoiceData.reservation.totalPrice.toCurrency,
-                              style: financialTextStyle,
+                            child: _getMoneyText(
+                              amount: invoiceData.reservation.totalPrice,
+                              currency: invoiceData.currency,
                             ),
                           ),
                         ],
@@ -403,7 +468,7 @@ class InvoiceHelper {
 
               // Name of reservation creator
               pw.Text(
-                'أنشئ بواسطة: ${invoiceData.creatorName}',
+                '${translate('created_by', language)}: ${invoiceData.creatorName}',
                 style: textStyle,
               ),
             ],
@@ -414,168 +479,166 @@ class InvoiceHelper {
 
     final Uint8List pdfByte = await pdf.save();
 
-    if (!context.mounted) {
-      return;
+    if (printDirectly) {
+      await Printing.layoutPdf(
+        onLayout: (PdfPageFormat format) async => pdfByte,
+        format: PdfPageFormat.roll57,
+      );
+    } else {
+      if (!context.mounted) {
+        return;
+      }
+      context.appRouter.pushWidget(
+        PdfPreview(
+          build: (PdfPageFormat format) => pdfByte,
+          canChangePageFormat: false,
+          canDebug: false,
+          canChangeOrientation: false,
+          actions: <Widget>[
+            IconButton(
+              onPressed: () async => DeviceHelper.saveDocumentToLocal(
+                fileBytes: pdfByte,
+                fileName: 'invoice_${invoiceData.reservation.id}',
+                onSuccess: () {
+                  CustomSnackBar.successful(
+                    context,
+                    message: LocaleKeys.file_saved_successfully.tr(),
+                  );
+                },
+                onError: () {
+                  CustomSnackBar.error(
+                    context,
+                    message: LocaleKeys.error_occurred_while_saving_file.tr(),
+                  );
+                },
+              ),
+              icon: const Icon(
+                FontAwesomeIcons.download,
+                color: Colors.white,
+              ),
+            ),
+          ],
+        ),
+      );
     }
-    context.appRouter.pushWidget(
-      PdfPreview(
-        build: (PdfPageFormat format) => pdfByte,
-        canChangePageFormat: false,
-        canDebug: false,
-        canChangeOrientation: false,
-        actions: <Widget>[
-          IconButton(
-            onPressed: () async => DeviceHelper.saveDocumentToLocal(
-              fileBytes: pdfByte,
-              fileName: 'invoice_${invoiceData.reservation.id}',
-              onSuccess: () {
-                CustomSnackBar.successful(
-                  context,
-                  message: LocaleKeys.file_saved_successfully.tr(),
-                );
-              },
-              onError: () {
-                CustomSnackBar.error(
-                  context,
-                  message: LocaleKeys.error_occurred_while_saving_file.tr(),
-                );
-              },
-            ),
-            icon: const Icon(
-              FontAwesomeIcons.download,
-              color: Colors.white,
-            ),
-          ),
-        ],
-      ),
-    );
   }
 
   Future<void> createCustomInvoice({
     required BuildContext context,
     required Map<String, dynamic> template,
     required InvoiceData invoiceData,
+    required String language,
   }) async {
-    final pw.Font mainFont = pw.Font.ttf(
-      await rootBundle.load(AppStrings.almaraiFontPath),
-    );
-    final pw.Font mainFontBold = pw.Font.ttf(
-      await rootBundle.load(AppStrings.almaraiBoldFontPath),
-    );
-    final pw.Font mainFontExtraBold = pw.Font.ttf(
-      await rootBundle.load(AppStrings.almaraiExtraBoldFontPath),
-    );
-    final pw.TextStyle textStyle = pw.TextStyle(
-      fontFallback: <pw.Font>[
-        mainFont,
-        mainFontExtraBold,
-        mainFontBold,
-      ],
-      font: mainFont,
-      fontSize: 15,
-    );
+    try {
+      // Use the class-level `translate` method
+      final pw.Font mainFont = await _loadFont(AppStrings.almaraiFontPath);
+      final pw.Font mainFontBold =
+          await _loadFont(AppStrings.almaraiBoldFontPath);
+      final pw.Font mainFontExtraBold =
+          await _loadFont(AppStrings.almaraiExtraBoldFontPath);
 
-    // The list extracted from the template.
-    final List<pw.Widget> pdfContent = <pw.Widget>[];
+      final pw.TextStyle textStyle = pw.TextStyle(
+        fontFallback: <pw.Font>[mainFont, mainFontExtraBold, mainFontBold],
+        font: mainFont,
+        fontSize: textSize,
+      );
 
-    // Header PDF widgets list
-    (template['header'] as Map<String, dynamic>).forEach(
-      (String key, value) {
-        pdfContent.add(
-          getWidget(
-            type: key,
-            data: value,
+      final List<pw.Widget> pdfContent = <pw.Widget>[];
+      _buildTemplateSection(template['header'], pdfContent, language);
+      _buildTemplateSection(template['content'], pdfContent, language);
+      _buildTemplateSection(template['footer'], pdfContent, language);
+
+      // Create PDF document
+      final pw.Document pdf = pw.Document();
+      pdf.addPage(
+        pw.Page(
+          pageTheme: pw.PageTheme(
+            theme: pw.ThemeData.withFont(
+              base: mainFont,
+              fontFallback: textStyle.fontFallback,
+              bold: mainFontBold,
+            ),
+            pageFormat: PdfPageFormat.roll80,
+            textDirection:
+                language == 'ar' ? pw.TextDirection.rtl : pw.TextDirection.ltr,
+            orientation: pw.PageOrientation.natural,
           ),
-        );
-      },
-    );
-
-    // Content PDF widgets list
-    (template['content'] as Map<String, dynamic>).forEach(
-      (String key, value) {
-        pdfContent.add(
-          getWidget(
-            type: key,
-            data: value,
-          ),
-        );
-      },
-    );
-
-    // Footer PDF widgets list
-    (template['footer'] as Map<String, dynamic>).forEach(
-      (String key, value) {
-        pdfContent.add(
-          getWidget(
-            type: key,
-            data: value,
-          ),
-        );
-      },
-    );
-
-    // Create a PDF document.
-    final pw.Document pdf = pw.Document();
-    pdf.addPage(
-      pw.Page(
-        pageTheme: pw.PageTheme(
-          theme: pw.ThemeData.withFont(
-            base: mainFont,
-            fontFallback: textStyle.fontFallback,
-            bold: mainFontBold,
-          ),
-          pageFormat: PdfPageFormat.a4,
-          textDirection: pw.TextDirection.rtl,
-          orientation: pw.PageOrientation.natural,
-        ),
-        build: (pw.Context context) => pw.Directionality(
-          textDirection: pw.TextDirection.rtl,
-          child: pw.Column(
-            crossAxisAlignment: pw.CrossAxisAlignment.start,
-            mainAxisSize: pw.MainAxisSize.max,
-            children: pdfContent,
+          build: (pw.Context context) => pw.Directionality(
+            textDirection:
+                language == 'ar' ? pw.TextDirection.rtl : pw.TextDirection.ltr,
+            child: pw.Column(
+              crossAxisAlignment: pw.CrossAxisAlignment.start,
+              mainAxisSize: pw.MainAxisSize.max,
+              children: pdfContent,
+            ),
           ),
         ),
-      ),
-    );
+      );
 
-    final Uint8List pdfByte = await pdf.save();
+      final Uint8List pdfByte = await pdf.save();
 
-    if (!context.mounted) {
+      if (!context.mounted) {
+        return;
+      }
+
+      context.appRouter.pushWidget(
+        PdfPreview(
+          build: (PdfPageFormat format) => pdfByte,
+          canChangePageFormat: false,
+          canDebug: false,
+          canChangeOrientation: false,
+          actions: <Widget>[
+            IconButton(
+              icon: const Icon(FontAwesomeIcons.download, color: Colors.white),
+              onPressed: () async => DeviceHelper.saveDocumentToLocal(
+                fileBytes: pdfByte,
+                fileName: 'invoice_${invoiceData.reservation.id}',
+                onSuccess: () {
+                  CustomSnackBar.successful(
+                    context,
+                    message: LocaleKeys.file_saved_successfully.tr(),
+                  );
+                },
+                onError: () {
+                  CustomSnackBar.error(
+                    context,
+                    message: LocaleKeys.error_occurred_while_saving_file.tr(),
+                  );
+                },
+              ),
+            ),
+          ],
+        ),
+      );
+    } catch (e) {
+      CustomSnackBar.error(
+        context,
+        message: LocaleKeys.error_occurred_while_generating_invoice.tr(),
+      );
+    }
+  }
+
+  Future<pw.Font> _loadFont(String path) async =>
+      pw.Font.ttf(await rootBundle.load(path));
+
+  void _buildTemplateSection(
+    Map<String, dynamic>? section,
+    List<pw.Widget> pdfContent,
+    String language,
+  ) {
+    if (section == null) {
       return;
     }
-    context.appRouter.pushWidget(
-      PdfPreview(
-        build: (PdfPageFormat format) => pdfByte,
-        canChangePageFormat: false,
-        canDebug: false,
-        canChangeOrientation: false,
-        actions: <Widget>[
-          IconButton(
-            icon: const Icon(
-              FontAwesomeIcons.download,
-              color: Colors.white,
-            ),
-            onPressed: () async => DeviceHelper.saveDocumentToLocal(
-              fileBytes: pdfByte,
-              fileName: 'invoice_${invoiceData.reservation.id}',
-              onSuccess: () {
-                CustomSnackBar.successful(
-                  context,
-                  message: LocaleKeys.file_saved_successfully.tr(),
-                );
-              },
-              onError: () {
-                CustomSnackBar.error(
-                  context,
-                  message: LocaleKeys.error_occurred_while_saving_file.tr(),
-                );
-              },
-            ),
-          ),
-        ],
-      ),
-    );
+
+    section.forEach((String key, dynamic value) {
+      final pw.Widget widget = getWidget(
+        type: key,
+        data: value,
+        language: language,
+      );
+
+      pdfContent.add(widget);
+    });
   }
 
   /// This function is used to build the content of the invoice and save it as a PDF file.
@@ -597,7 +660,10 @@ class InvoiceHelper {
   ///   - service_counter: The title of the service counter column.
   ///
 
-  pw.Table _getServicesTable(Map<String, dynamic> config) {
+  pw.Table _getServicesTable({
+    required Map<String, dynamic> config,
+    required String language,
+  }) {
     int servicesCounter = 1;
 
     final List<String> servicesHeader = config.containsKey('header_titles')
@@ -646,7 +712,10 @@ class InvoiceHelper {
       if (footerRow.containsKey('service_price')) {
         tableRows[tableRows.length - 1].insert(
           0,
-          _getValue(key: footerRow['service_price']) ??
+          _getValue(
+                key: footerRow['service_price'],
+                language: language,
+              ) ??
               footerRow['service_price'],
         );
       } else {
@@ -661,7 +730,10 @@ class InvoiceHelper {
       if (footerRow.containsKey('service_name')) {
         tableRows[tableRows.length - 1].insert(
           1,
-          _getValue(key: footerRow['service_name']) ??
+          _getValue(
+                key: footerRow['service_name'],
+                language: language,
+              ) ??
               footerRow['service_name'],
         );
       } else {
@@ -676,7 +748,10 @@ class InvoiceHelper {
       if (footerRow.containsKey('service_counter')) {
         tableRows[tableRows.length - 1].insert(
           2,
-          _getValue(key: footerRow['service_counter']) ??
+          _getValue(
+                key: footerRow['service_counter'],
+                language: language,
+              ) ??
               footerRow['service_counter'],
         );
       } else {
@@ -733,29 +808,30 @@ class InvoiceHelper {
   pw.Widget getWidget({
     required String type,
     required Map<String, dynamic> data,
+    required String language,
   }) {
     switch (type) {
       case 'text':
         return pw.Text(
-          _getValue(
-                key: data['value'],
-              ) ??
-              data['value'],
+          translate(data['value'], language),
           style: textStyle.copyWith(
             fontSize: data['font_size'],
             color: data.containsKey('color')
                 ? PdfColor.fromHex(data['color'])
                 : null,
-            fontWeight: _getFontWeight(fontWeight: 'font_weight'),
+            fontWeight: _getFontWeight(fontWeight: data['font_weight']),
           ),
         );
       case 'services_table':
-        return _getServicesTable(data);
+        return _getServicesTable(
+          config: data,
+          language: language,
+        );
       case 'horizontal_line':
         return pw.Container(
           color: data.containsKey('color')
               ? PdfColor.fromHex(data['color'])
-              : null,
+              : PdfColors.black, // Default color if not provided
           height: data['height'] ?? 10,
           width: data['width'] ?? double.maxFinite,
         );
@@ -764,8 +840,8 @@ class InvoiceHelper {
             ? pw.SizedBox()
             : pw.Image(
                 salonImage!,
-                height: data['height'],
-                width: data['width'],
+                height: data['height'] ?? 100, // Default height
+                width: data['width'] ?? 100, // Default width
               );
       case 'column':
         return pw.Column(
@@ -774,26 +850,22 @@ class InvoiceHelper {
               (child) => getWidget(
                 type: child.entries.first.key,
                 data: child.entries.first.value,
+                language: language,
               ),
             ),
           ),
         );
       case 'row':
         return pw.Row(
-          mainAxisAlignment: data['main_axis_alignment'] == 'start'
-              ? pw.MainAxisAlignment.start
-              : data['main_axis_alignment'] == 'end'
-                  ? pw.MainAxisAlignment.end
-                  : data['main_axis_alignment'] == 'center'
-                      ? pw.MainAxisAlignment.center
-                      : pw.MainAxisAlignment.spaceBetween,
+          mainAxisAlignment: _getMainAxisAlignment(data['main_axis_alignment']),
           children: List<pw.Widget>.from(
-            (data['children'] as Map<String, dynamic>).entries.map(
-                  (MapEntry<String, dynamic> child) => getWidget(
-                    type: child.key,
-                    data: child.value,
-                  ),
-                ),
+            (data['children'] as List<dynamic>).map(
+              (child) => getWidget(
+                type: child.entries.first.key,
+                data: child.entries.first.value,
+                language: language,
+              ),
+            ),
           ),
         );
       case 'container':
@@ -801,42 +873,46 @@ class InvoiceHelper {
           child: getWidget(
             type: (data['child'] as Map<String, dynamic>).keys.first,
             data: (data['child'] as Map<String, dynamic>).values.first,
+            language: language,
           ),
         );
-
       case 'padding':
         return pw.Padding(
-          padding: pw.EdgeInsets.all(data['padding']),
+          padding: pw.EdgeInsets.all(data['padding'] ?? 0), // Default padding
           child: getWidget(
             type: (data['child'] as Map<String, dynamic>).keys.first,
             data: (data['child'] as Map<String, dynamic>).values.first,
+            language: language,
           ),
         );
       case 'align':
         return pw.Align(
-          alignment: pw.Alignment(data['alignmentX'], data['alignmentY']),
+          alignment: _getAlignment(alignment: data['alignment']),
           child: getWidget(
             type: (data['child'] as Map<String, dynamic>).keys.first,
             data: (data['child'] as Map<String, dynamic>).values.first,
+            language: language,
           ),
         );
       case 'sized_box':
         return pw.SizedBox(
-          width: data['width'],
-          height: data['height'],
+          width: data['width'] ?? 0, // Default width
+          height: data['height'] ?? 0, // Default height
           child: data.containsKey('child')
               ? getWidget(
                   type: (data['child'] as Map<String, dynamic>).keys.first,
                   data: (data['child'] as Map<String, dynamic>).values.first,
+                  language: language,
                 )
               : null,
         );
       case 'expanded':
         return pw.Expanded(
-          flex: data['flex'],
+          flex: data['flex'] ?? 1, // Default flex
           child: getWidget(
             type: (data['child'] as Map<String, dynamic>).keys.first,
             data: (data['child'] as Map<String, dynamic>).values.first,
+            language: language,
           ),
         );
       case 'center':
@@ -844,25 +920,41 @@ class InvoiceHelper {
           child: getWidget(
             type: (data['child'] as Map<String, dynamic>).keys.first,
             data: (data['child'] as Map<String, dynamic>).values.first,
+            language: language,
           ),
         );
       default:
-        // Check if the type key contains a number in the last.
+        // Handle cases where the type contains a number at the end
         final RegExp regex = RegExp(r'\d+$');
-        final bool containsNumberAtEnd = regex.hasMatch(type);
-
-        if (containsNumberAtEnd) {
-          // If is it contains a number at the end, then remove the number and check if the type is valid.
+        if (regex.hasMatch(type)) {
           final String result =
-              type.replaceFirstMapped(RegExp(r'\d+$'), (Match match) => '');
-
+              type.replaceFirstMapped(regex, (Match match) => '');
           return getWidget(
             type: result,
             data: data,
+            language: language,
           );
-        } else {
-          return pw.Container();
         }
+        return pw.Container();
+    }
+  }
+
+  pw.MainAxisAlignment _getMainAxisAlignment(String? alignment) {
+    switch (alignment) {
+      case 'start':
+        return pw.MainAxisAlignment.start;
+      case 'end':
+        return pw.MainAxisAlignment.end;
+      case 'center':
+        return pw.MainAxisAlignment.center;
+      case 'spaceBetween':
+        return pw.MainAxisAlignment.spaceBetween;
+      case 'spaceAround':
+        return pw.MainAxisAlignment.spaceAround;
+      case 'spaceEvenly':
+        return pw.MainAxisAlignment.spaceEvenly;
+      default:
+        return pw.MainAxisAlignment.start; // Default alignment
     }
   }
 
@@ -896,6 +988,7 @@ class InvoiceHelper {
   ///
   String? _getValue({
     required String key,
+    required String language,
   }) {
     switch (key) {
       case 'salon_name':
@@ -907,18 +1000,19 @@ class InvoiceHelper {
       case 'specialist_name':
         return invoiceData.user.name;
       case 'finish_date':
-        return DateTimeUtils.formatDate(invoiceData.reservation.finishTime);
+        return invoiceData.reservation.finishTime.toServerDateTimeOnlyFormat;
       case 'finish_time':
-        return DateTimeUtils.formatDateToTime(
-          date: invoiceData.reservation.finishTime,
-          onlyAr: true,
-        );
+        // return DateTimeUtils.formatDateToTime(
+        //   date: invoiceData.reservation.finishTime,
+        // );
+        return invoiceData.reservation.finishTime.toServerDateTimeOnlyFormat;
 
       case 'finish_date_and_time':
-        return DateTimeUtils.formatDateWithTime(
-          date: invoiceData.reservation.finishTime,
-          onlyAr: true,
-        );
+        // return DateTimeUtils.formatDateWithTime(
+        //   date: invoiceData.reservation.finishTime,
+        // );
+
+        return invoiceData.reservation.finishTime.toServerDateTimeOnlyFormat;
       case 'actual_price':
         return invoiceData.reservation.paidPrice.toCurrency;
       case 'discount':
@@ -934,7 +1028,15 @@ class InvoiceHelper {
       case 'tax_percentage':
         return (invoiceData.reservation.tax * 100).toString();
       case 'payment_method':
-        return invoiceData.reservation.paymentMethod.name.tr();
+        // return invoiceData.reservation.paymentMethod.name.tr();
+        return translate(
+          invoiceData.reservation.paymentMethod.isCash
+              ? 'cash'
+              : invoiceData.reservation.paymentMethod.isCredit
+                  ? 'credit'
+                  : 'credit_and_cash',
+          language,
+        );
       default:
         return null;
     }
@@ -984,4 +1086,36 @@ class InvoiceHelper {
         return pw.FontWeight.normal;
     }
   }
+
+  /// Returns a [pw.Widget] that displays the amount and currency.
+  ///
+  /// - [amount] is the amount to be displayed.
+  /// - [currency] is the currency to be displayed.
+  ///
+  pw.Widget _getMoneyText({
+    required double amount,
+    required String currency,
+  }) =>
+      pw.Row(
+        mainAxisAlignment: pw.MainAxisAlignment.start,
+        children: <pw.Widget>[
+          pw.Text(
+            amount.toCurrency,
+            style: textStyle.copyWith(
+              fontSize: textSize,
+              fontWeight: pw.FontWeight.bold,
+              color: primaryColor,
+            ),
+          ),
+          pw.SizedBox(width: 5),
+          pw.Text(
+            currency,
+            style: textStyle.copyWith(
+              fontSize: textSize,
+              fontWeight: pw.FontWeight.bold,
+              color: primaryColor,
+            ),
+          ),
+        ],
+      );
 }

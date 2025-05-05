@@ -35,7 +35,6 @@ abstract class  LocaleKeys {
   static const configurations = 'configurations';
   static const direction = 'direction';
   static const detail = 'detail';
-  static const discount = 'discount';
   static const date = 'date';
   static const duration = 'duration';
   static const favorite = 'favorite';
@@ -781,6 +780,7 @@ abstract class  LocaleKeys {
   static const service_price = 'service_price';
   static const service_name_invoice = 'service_name_invoice';
   static const service_counter = 'service_counter';
+  static const discount = 'discount';
   static const total_credit = 'total_credit';
   static const total_cash = 'total_cash';
   static const tax_invoice = 'tax_invoice';
