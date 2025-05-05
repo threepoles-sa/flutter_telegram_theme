@@ -136,8 +136,6 @@ class SalonRepository extends AbstractRepository {
 
   /// Update salon data.
   /// - [salonId] is the id of the salon to be updated.
-  /// - [phoneNumber] is the phone number of the salon to be updated.
-  /// - [password] is the password of the salon to be updated.
   /// - [name] is the name of the salon to be updated.
   /// - [placeGeometry] is the location of the salon to be updated.
   /// - [salonLogo] is the logo of the salon to be updated.
@@ -145,8 +143,6 @@ class SalonRepository extends AbstractRepository {
   ///
   Future<Either<ApiException, Salon>> updateSalon({
     required String salonId,
-    String? phoneNumber,
-    String? password,
     String? name,
     PlaceGeometry? placeGeometry,
     MultipartFile? salonLogo,
@@ -158,8 +154,6 @@ class SalonRepository extends AbstractRepository {
             endpoint: '$salonsEndpoint/$salonId',
             queryParameters: <String, dynamic>{'_method': 'PUT'},
             body: FormData.fromMap(<String, dynamic>{
-              if (phoneNumber != null) 'phone': phoneNumber,
-              if (password != null) 'password': password,
               if (name != null) 'name': name,
 
               // Salon location parameters

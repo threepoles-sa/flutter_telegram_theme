@@ -4,7 +4,10 @@
 
 ### Improvements
 
-- Prevent the user from confirming future reservations
+- Enhancements on account page.
+- Prevent the user from update account information if the user didn't change the information.
+- Enhance reservation flow with invoice printing functionality.
+- Prevent the user from confirming future reservations.
 
 
 ## 0.0.23 (2025-05-04)

@@ -187,6 +187,7 @@ class _NewReservationViewState extends State<NewReservationView> {
                                 Expanded(
                                   child: ElevatedButton(
                                     onPressed: () async {
+                                      // Close the bottom sheet
                                       await context.maybePop();
 
                                       final InvoiceData invoiceData =
@@ -211,12 +212,15 @@ class _NewReservationViewState extends State<NewReservationView> {
                                             : null,
                                       );
 
-                                      invoiceHelper.buildPdfReservationInvoice(
-                                        context,
-                                        invoiceData: invoiceData,
-                                        language: kArLocale.languageCode,
-                                        printDirectly: true,
-                                      );
+                                      if (context.mounted) {
+                                        invoiceHelper
+                                            .buildPdfReservationInvoice(
+                                          context,
+                                          invoiceData: invoiceData,
+                                          language: kArLocale.languageCode,
+                                          printDirectly: true,
+                                        );
+                                      }
                                     },
                                     child: Text(
                                       LocaleKeys.print_invoice.tr(),
@@ -517,22 +521,15 @@ class _NewReservationViewState extends State<NewReservationView> {
                                 decimal: true,
                               ),
                               textInputAction: TextInputAction.next,
-                              onEditingComplete: () {
-                                creditFocusNode.requestFocus();
-                              },
-                              onChanged: (
-                                String value,
-                              ) {
+                              onEditingComplete: () =>
+                                  creditFocusNode.requestFocus(),
+                              onChanged: (String value) {
                                 final double cashValue = double.tryParse(
                                       value,
                                     ) ??
                                     0;
 
-                                setState(
-                                  () {
-                                    cash = cashValue;
-                                  },
-                                );
+                                setState(() => cash = cashValue);
                               },
                               inputFormatters: <TextInputFormatter>[
                                 PriceInputFormatter(),

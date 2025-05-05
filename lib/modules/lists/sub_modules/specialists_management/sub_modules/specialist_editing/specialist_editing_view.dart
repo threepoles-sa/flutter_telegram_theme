@@ -29,7 +29,6 @@ import 'package:sharik_app_core/data/models/user.dart';
 import 'package:sharik_app_core/helper/custom_snack_bar.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:three_poles_core_app/data/extensions/country_picker_x.dart';
-import 'package:three_poles_core_app/global.dart';
 import 'package:three_poles_core_app/helper/device_helper.dart';
 import 'package:three_poles_core_app/helper/form_validator.dart';
 import 'package:three_poles_core_app/widgets/dial_picker.dart';
@@ -769,8 +768,7 @@ class _SpecialistEditingViewState extends State<SpecialistEditingView> {
                                   image: pickedImage,
                                   specialist: widget.specialist!.copyWith(
                                     name: nameController.text,
-                                    dialCode:
-                                        state.selectedCountry.phoneCode,
+                                    dialCode: state.selectedCountry.phoneCode,
                                     phoneNumber: phoneController.text,
                                     aveTime: serviceTimeController.text,
                                     nationality: state.national,

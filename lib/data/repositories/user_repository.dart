@@ -475,9 +475,9 @@ class UserRepository extends AbstractRepository {
             endpoint: '$_usersEndpoint/$userId',
             queryParameters: <String, dynamic>{'_method': 'PUT'},
             body: FormData.fromMap(<String, dynamic>{
-              // if (phoneNumber.isNotBlank) 'phone': phoneNumber,
               if (phoneNumber != null) 'mobile_number': phoneNumber,
-              if (phoneNumber != null) 'mobile_country_code': phoneNumber,
+              if (phoneNumber != null || dialCode != null)
+                'mobile_country_code': dialCode,
 
               if (name.isNotBlank) 'name': name,
               if (email.isNotBlank) 'email': email,
@@ -487,7 +487,7 @@ class UserRepository extends AbstractRepository {
               if (nationality != null) 'nationality': nationality,
 
               // Files
-              if (userImage != null) 'image': userImage,
+              if (userImage != null) 'img': userImage,
             }),
           )
           .then(
@@ -907,14 +907,16 @@ class UserRepository extends AbstractRepository {
                   ? <String, dynamic>{
                       'user_id': incentive.specialistId,
                       'bouns_amount': incentive.amount,
-                      'bouns_date': incentive.exchangeDate.toServerDateTimeOnlyFormat,
+                      'bouns_date':
+                          incentive.exchangeDate.toServerDateTimeOnlyFormat,
                       if (incentive.note.isNotBlank)
                         'bouns_reason': incentive.note,
                     }
                   : <String, dynamic>{
                       'user_id': incentive.specialistId,
                       'discount_amount': incentive.amount,
-                      'discount_date': incentive.exchangeDate.toServerDateTimeOnlyFormat,
+                      'discount_date':
+                          incentive.exchangeDate.toServerDateTimeOnlyFormat,
                       if (incentive.note.isNotBlank)
                         'discount_reason': incentive.note,
                     },

@@ -20,7 +20,6 @@ class AccountInformationState extends Equatable {
   final Country selectedCountry;
 
   bool get isThereAnyChanges {
-    logger.i('isThereAnyChanges: $phoneNumber || ${user.phoneNumber}');
     if (image != null) {
       return true;
     }
@@ -29,13 +28,18 @@ class AccountInformationState extends Equatable {
       return true;
     }
 
-    if (selectedCountry.intlCountry?.code != user.dialCode ||
+    if (selectedCountry.phoneCode != user.dialCode ||
         user.phoneNumber != phoneNumber ||
-        user.email != email) {
+        (user.email ?? '') != (email ?? '')) {
       return true;
     }
 
     if (user.role.isAdmin) {
+      logger.i('Is there any changes? ${user.name} != $name = ${user.name != name}');
+
+      logger.i('Is there any changes? ${salon?.name} != $name = ${salon?.name != name}');
+      logger.i('Is there any changes? ${salon?.placeGeometry} != $placeGeometry = ${salon?.placeGeometry != placeGeometry}');
+
       return salon!.name != name || salon?.placeGeometry != placeGeometry;
     } else {
       return user.name != name;
@@ -73,6 +77,7 @@ class AccountInformationState extends Equatable {
     PlaceGeometry? placeGeometry,
     bool? isPasswordObscure,
     String? currentFocusNode,
+    bool clearImage = false,
     bool clearCommercialRegister = false,
     bool clearCurrentFocusNode = false,
     Uint8List? commercialRegisterByte,
@@ -85,7 +90,7 @@ class AccountInformationState extends Equatable {
         user: user ?? this.user,
         salon: salon ?? this.salon,
         requestStatus: requestStatus ?? this.requestStatus,
-        image: image ?? this.image,
+        image: clearImage ? null : image ?? this.image,
         commercialRegister: clearCommercialRegister
             ? null
             : commercialRegister ?? this.commercialRegister,
