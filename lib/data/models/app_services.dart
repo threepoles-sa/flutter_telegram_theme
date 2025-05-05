@@ -13,6 +13,7 @@ import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/repositories/salon_repository.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
+import 'package:three_poles_core_app/data/extensions/string_extension.dart';
 import 'package:three_poles_core_app/global.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
 import 'package:salon_template/helper/language_helper.dart';
@@ -201,7 +202,8 @@ class AppServicesImplementation extends AppServices {
     // Update language if the current language is different from the user language
     logger.i('userPreferences.language: ${userPreferences.language}\n'
         'context.languageCode: ${context.languageCode}');
-    if (userPreferences.language != context.languageCode) {
+    if (userPreferences.language.isNotBlank &&
+        userPreferences.language != context.languageCode) {
       await LanguageHelper.updateLanguage(
         context: context,
         languageCode: userPreferences.language ?? context.languageCode,

@@ -136,7 +136,6 @@ class SalonSettingsCubit extends Cubit<SalonSettingsState> {
     final UserSettingsCubit userSettingsCubit =
         GetIt.I.get<UserSettingsCubit>();
     final UserSettingsState userSettingsState = userSettingsCubit.state;
-    ;
 
     try {
       emit(state.copyWith(requestStatus: RequestStatus.loading));
