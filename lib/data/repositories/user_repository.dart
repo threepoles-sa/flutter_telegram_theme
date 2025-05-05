@@ -355,12 +355,8 @@ class UserRepository extends AbstractRepository {
 
       final List<User> users = <User>[];
       final Map<String, dynamic> response = await apiBaseHelper
-          .get(
-            endpoint: _usersEndpoint,
-          )
-          .then(
-            (Response<dynamic> value) => value.data ?? <String, dynamic>{},
-          );
+          .get(endpoint: _usersEndpoint)
+          .then((Response<dynamic> value) => value.data ?? <String, dynamic>{});
 
       if (response['data'] != null) {
         for (final Map<String, dynamic> item in response['data']) {
@@ -371,10 +367,7 @@ class UserRepository extends AbstractRepository {
         users.removeWhere((User user) => user.role == UserRole.admin);
       }
 
-      final List<User> users2 =
-          users.map((User user) => user.copyWith(dialCode: '966')).toList();
-
-      return Right<ApiException, List<User>>(users2);
+      return Right<ApiException, List<User>>(users);
     } on ApiException catch (error, stackTrace) {
       logger.e('Error ApiException', error: error, stackTrace: stackTrace);
 

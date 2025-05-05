@@ -120,25 +120,6 @@ class SwitchAccountCubit extends Cubit<SwitchAccountState> {
     }
   }
 
-  /// If the phone number is valid, the button will be enabled, otherwise it will be disabled.
-  void validatePhoneNumber(String phoneNumber) {
-    if (phoneNumber.length == 13) {
-      emit(
-        state.copyWith(
-          requestStatus: RequestStatus.ready,
-          phoneNumber: phoneNumber,
-        ),
-      );
-    } else {
-      emit(
-        state.copyWith(
-          requestStatus: RequestStatus.initial,
-          phoneNumber: phoneNumber,
-        ),
-      );
-    }
-  }
-
   Future<void> login({
     required BuildContext context,
     required User user,
@@ -183,20 +164,23 @@ class SwitchAccountCubit extends Cubit<SwitchAccountState> {
                 .then((value) async {
               emit(state.copyWith(requestStatus: RequestStatus.success));
 
-              await context.appRouter.pushAndPopUntil(
-                NavigationBarRoute(
-                  onInit: () {
-                    final Salon salon =
-                        GetIt.I<AppServices>().salon ?? kNullSalon;
-                    if (salon.status.isDemo) {
-                      CustomBottomSheet.showDemoBottomSheet(context);
-                    } else if (salon.status.isSubscriptionExpired) {
-                      CustomBottomSheet.showSubscriptionBottomSheet(context);
-                    }
-                  },
-                ),
-                predicate: (Route<dynamic> route) => false,
-              );
+              if (context.mounted) {
+                await context.appRouter.pushAndPopUntil(
+                  NavigationBarRoute(
+                    onInit: () {
+                      final Salon salon =
+                          GetIt.I<AppServices>().salon ?? kNullSalon;
+                      if (salon.status.isDemo) {
+                        CustomBottomSheet.showDemoBottomSheet(context);
+                      } else if (salon.status.isSubscriptionExpired) {
+                        CustomBottomSheet.showSubscriptionBottomSheet(context);
+                      }
+                    },
+                  ),
+                  predicate: (Route<dynamic> route) =>
+                      route.settings.name == BaseRoute.name,
+                );
+              }
             });
           }),
         );
