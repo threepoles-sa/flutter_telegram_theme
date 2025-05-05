@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.0.24 (2025-05-05)
+## 0.0.24 (2025-05-06)
 
 ### Improvements
 
@@ -9,6 +9,7 @@
 - Enhance reservation flow with invoice printing functionality.
 - Prevent the user from confirming future reservations.
 - Fix switching between accounts in the app.
+- Fix default language for new logged-in user.
 
 
 ## 0.0.23 (2025-05-04)
