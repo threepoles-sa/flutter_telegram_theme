@@ -8,6 +8,8 @@ import 'package:salon_template/data/extensions/contract_list_x.dart';
 import 'package:salon_template/data/extensions/date_time_x.dart';
 import 'package:salon_template/data/extensions/raw_contracts_list_x.dart';
 import 'package:salon_template/data/extensions/response_x.dart';
+import 'package:sharik_app_core/data/models/auth_settings.dart'
+    show AuthSettings;
 import 'package:three_poles_core_app/data/extensions/string_extension.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';

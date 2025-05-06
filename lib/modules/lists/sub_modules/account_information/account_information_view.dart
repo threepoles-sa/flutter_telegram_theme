@@ -16,19 +16,16 @@ import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/constants/app_strings.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/extensions/color_x.dart';
-import 'package:salon_template/helper/dialog_helper.dart';
-import 'package:three_poles_core_app/data/extensions/string_extension.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/repositories/salon_repository.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
-import 'package:three_poles_core_app/global.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
+import 'package:salon_template/helper/dialog_helper.dart';
 import 'package:salon_template/modules/lists/sub_modules/account_information/cubit/account_information_cubit.dart';
 import 'package:salon_template/routes/app_router.dart';
 import 'package:salon_template/widgets/borderless_test_field/borderless_text_field.dart';
 import 'package:salon_template/widgets/clear_widget.dart';
-import 'package:salon_template/widgets/hero_dialog_dialog.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
 import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
 import 'package:sharik_app_core/data/models/place_geometry.dart';
@@ -40,6 +37,8 @@ import 'package:sharik_app_core/helper/custom_snack_bar.dart';
 import 'package:syncfusion_flutter_pdfviewer/pdfviewer.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:three_poles_core_app/data/extensions/country_picker_x.dart';
+import 'package:three_poles_core_app/data/extensions/string_extension.dart';
+import 'package:three_poles_core_app/global.dart';
 import 'package:three_poles_core_app/helper/device_helper.dart';
 import 'package:three_poles_core_app/helper/form_validator.dart';
 import 'package:three_poles_core_app/widgets/custom_rect_tween.dart';
@@ -1521,7 +1520,6 @@ class _AccountInformationViewState extends State<AccountInformationView> {
                                                 ],
                                               ),
                                             ),
-
                                             child: const Icon(
                                               Icons.visibility_outlined,
                                               color: kBlackColor,

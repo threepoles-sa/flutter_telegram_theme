@@ -3,11 +3,11 @@ import 'dart:convert';
 import 'package:salon_template/constants/app_strings.dart';
 import 'package:salon_template/data/base/cache_base.dart';
 import 'package:salon_template/data/extensions/list_extension.dart';
-import 'package:three_poles_core_app/global.dart';
 import 'package:sharik_app_core/data/models/app_settings.dart';
 import 'package:sharik_app_core/data/models/purchase.dart';
 import 'package:sharik_app_core/data/models/reservation.dart';
 import 'package:sharik_app_core/data/models/user_preferences.dart';
+import 'package:three_poles_core_app/global.dart';
 
 class AppSettingsCache {
   final String _userId;

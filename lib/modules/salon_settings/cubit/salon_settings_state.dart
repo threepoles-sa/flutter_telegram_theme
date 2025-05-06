@@ -1,6 +1,5 @@
 part of 'salon_settings_cubit.dart';
 
-
 class SalonSettingsState extends Equatable {
   final Salon salon;
   final User user;

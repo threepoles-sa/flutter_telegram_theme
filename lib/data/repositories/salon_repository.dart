@@ -362,10 +362,8 @@ class SalonRepository extends AbstractRepository {
             .values
             .toList();
 
-            
         // Sort the list by index
         list.sort((WeekDay a, WeekDay b) => a.index.compareTo(b.index));
-
 
         return Right<ApiException, List<WeekDay>>(list);
       } else {

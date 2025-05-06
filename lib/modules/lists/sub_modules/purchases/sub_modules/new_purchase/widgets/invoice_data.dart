@@ -212,9 +212,7 @@ class InvoiceData extends StatelessWidget {
                             supplierNameController.text = value?.name ?? '';
                             supplierPhoneController.text =
                                 value?.phoneNumber ?? '';
-                            context
-                                .read<NewPurchaseCubit>()
-                                .setSupplier(value);
+                            context.read<NewPurchaseCubit>().setSupplier(value);
                             supplierPhoneFocusNode.requestFocus();
                             return value;
                           },
@@ -250,11 +248,11 @@ class InvoiceData extends StatelessWidget {
                                           '',
                                     ),
                                     TextSpan(
-                                      text: (suggestion
-                                                  ?.phoneNumber.isNotBlank ??
-                                              false)
-                                          ? ' | '
-                                          : '',
+                                      text:
+                                          (suggestion?.phoneNumber.isNotBlank ??
+                                                  false)
+                                              ? ' | '
+                                              : '',
                                     ),
                                     TextSpan(
                                       text: suggestion?.name ?? '',
@@ -748,8 +746,10 @@ class InvoiceData extends StatelessWidget {
                   ElevatedButton(
                 onPressed: () {
                   if (state.purchaseCategory.isBlank) {
-                    CustomSnackBar.warning(context,
-                        message: LocaleKeys.select_purchase_category.tr());
+                    CustomSnackBar.warning(
+                      context,
+                      message: LocaleKeys.select_purchase_category.tr(),
+                    );
                     return;
                   }
 

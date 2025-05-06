@@ -58,16 +58,16 @@ class InvoiceHelper {
     'service_counter': <String, String>{'en': 'Number', 'ar': 'العدد'},
     'invoice_number': <String, String>{
       'en': 'Invoice Number',
-      'ar': 'فاتورة رقم'
+      'ar': 'فاتورة رقم',
     },
     'actual_price': <String, String>{
       'en': 'Actual Price',
-      'ar': 'السعر الفعلي'
+      'ar': 'السعر الفعلي',
     },
     'discount': <String, String>{'en': 'Discount', 'ar': 'الخصم'},
     'total_credit': <String, String>{
       'en': 'Total Credit',
-      'ar': 'مجموع البطاقة'
+      'ar': 'مجموع البطاقة',
     },
     'total_cash': <String, String>{'en': 'Total Cash', 'ar': 'مجموع النقد'},
     'tax': <String, String>{'en': 'Tax', 'ar': 'الضريبة'},
@@ -75,13 +75,13 @@ class InvoiceHelper {
     'created_by': <String, String>{'en': 'Specialist', 'ar': 'الأخصائي'},
     'payment_method': <String, String>{
       'en': 'Payment Method',
-      'ar': 'طريقة الدفع'
+      'ar': 'طريقة الدفع',
     },
     'cash': <String, String>{'en': 'Cash', 'ar': 'نقدي'},
     'credit_card': <String, String>{'en': 'Credit Card', 'ar': 'بطاقة ائتمان'},
     'credit_card_cash': <String, String>{
       'en': 'Credit Card & Cash',
-      'ar': 'بطاقة ائتمان ونقدي'
+      'ar': 'بطاقة ائتمان ونقدي',
     },
   };
 
@@ -630,7 +630,7 @@ class InvoiceHelper {
       return;
     }
 
-    section.forEach((String key, dynamic value) {
+    section.forEach((String key, value) {
       final pw.Widget widget = getWidget(
         type: key,
         data: value,

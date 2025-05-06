@@ -23,7 +23,6 @@ import 'package:salon_template/modules/authentication/register/cubit/register_cu
 import 'package:salon_template/routes/app_router.dart';
 import 'package:salon_template/widgets/borderless_test_field/borderless_text_field.dart';
 import 'package:salon_template/widgets/clear_widget.dart';
-import 'package:salon_template/widgets/hero_dialog_dialog.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
 import 'package:sharik_app_core/data/models/place_geometry.dart';
 import 'package:sharik_app_core/helper/custom_snack_bar.dart';
@@ -627,7 +626,7 @@ class _RegisterViewState extends State<RegisterView> {
                               begin: begin,
                               end: end,
                             ),
-                            child: BorderlessTextField( 
+                            child: BorderlessTextField(
                               readOnly: true,
                               controller: _commercialRegisterNameController,
                               labelWidget: Text(
@@ -785,7 +784,6 @@ class _RegisterViewState extends State<RegisterView> {
                                             ],
                                           ),
                                         ),
-
                                         child: const Icon(
                                           Icons.visibility_outlined,
                                           color: kBlackColor,

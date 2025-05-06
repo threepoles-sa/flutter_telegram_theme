@@ -35,10 +35,13 @@ class AccountInformationState extends Equatable {
     }
 
     if (user.role.isAdmin) {
-      logger.i('Is there any changes? ${user.name} != $name = ${user.name != name}');
+      logger.i(
+          'Is there any changes? ${user.name} != $name = ${user.name != name}');
 
-      logger.i('Is there any changes? ${salon?.name} != $name = ${salon?.name != name}');
-      logger.i('Is there any changes? ${salon?.placeGeometry} != $placeGeometry = ${salon?.placeGeometry != placeGeometry}');
+      logger.i(
+          'Is there any changes? ${salon?.name} != $name = ${salon?.name != name}');
+      logger.i(
+          'Is there any changes? ${salon?.placeGeometry} != $placeGeometry = ${salon?.placeGeometry != placeGeometry}');
 
       return salon!.name != name || salon?.placeGeometry != placeGeometry;
     } else {

@@ -582,7 +582,8 @@ class OpeningHoursView extends StatelessWidget {
                                       padding: const EdgeInsets.only(bottom: 8),
                                       child: RichText(
                                         text: TextSpan(
-                                          style: textTheme.titleMedium?.copyWith(
+                                          style:
+                                              textTheme.titleMedium?.copyWith(
                                             color: kPrimaryColor,
                                             fontWeight: FontWeight.w400,
                                           ),
@@ -664,26 +665,27 @@ class FieldContainer extends StatelessWidget {
 
   const FieldContainer({
     required this.isFrom,
-    required this.text, super.key});
+    required this.text,
+    super.key,
+  });
 
   @override
   Widget build(BuildContext context) => Column(
-    spacing: 8,
-    mainAxisSize: MainAxisSize.min,
-    crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: 8,
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          // Title
+          Text(
+            isFrom ? LocaleKeys.from.tr() : LocaleKeys.to.tr(),
+            style: context.textTheme.titleSmall?.copyWith(
+              color: kDarkWhiteColor500,
+              fontWeight: FontWeight.w400,
+            ),
+          ),
 
-    children: <Widget>[
-      // Title
-      Text(
-        isFrom ? LocaleKeys.from.tr() : LocaleKeys.to.tr(),
-        style: context.textTheme.titleSmall?.copyWith(
-          color: kDarkWhiteColor500,
-          fontWeight: FontWeight.w400,
-        ),
-      ),
-
-      // From or To
-      Container(
+          // From or To
+          Container(
             decoration: kInputDecoration,
             height: 50,
             margin: const EdgeInsetsDirectional.only(
@@ -703,6 +705,6 @@ class FieldContainer extends StatelessWidget {
               ),
             ),
           ),
-    ],
-  );
+        ],
+      );
 }
