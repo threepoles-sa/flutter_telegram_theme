@@ -132,16 +132,7 @@ class _AccountInformationViewState extends State<AccountInformationView> {
 
     final GlobalKey<FormState> formKey = GlobalKey<FormState>();
 
-    // Old password key
-    // final GlobalKey<FormState> oldPasswordKey =
-    //     GlobalKey<FormState>();
-
     bool isLoading = false;
-    // final TextEditingController
-    //     oldPasswordController =
-    //     TextEditingController();
-
-    // bool isOldPasswordVisible = false;
     bool isNewPasswordVisible = false;
     bool isConfirmPasswordVisible = false;
 
@@ -157,76 +148,6 @@ class _AccountInformationViewState extends State<AccountInformationView> {
           ) =>
               Column(
             children: <Widget>[
-              // 7.1- Old password
-              // if (state.user.hasPassword)
-              //   Padding(
-              //     padding: itemPadding,
-              //     child: Form(
-              //       key: oldPasswordKey,
-              //       child: BorderlessTextField(
-              //         controller:
-              //             oldPasswordController,
-              //         isTextObscure:
-              //             !isOldPasswordVisible,
-              //         textInputAction:
-              //             TextInputAction.next,
-              //         onEditingComplete: () =>
-              //             newPasswordFocusNode
-              //                 .requestFocus(),
-              //         labelWidget: RichText(
-              //           text: TextSpan(
-              //             text: LocaleKeys
-              //                 .old_password
-              //                 .tr(),
-              //             style: textTheme
-              //                 .bodyMedium
-              //                 ?.copyWith(
-              //               color:
-              //                   kDarkWhiteColor400,
-              //             ),
-              //             children: <TextSpan>[
-              //               TextSpan(
-              //                 text: ' *',
-              //                 style: textTheme
-              //                     .bodyMedium
-              //                     ?.copyWith(
-              //                   color: kRedColor,
-              //                 ),
-              //               ),
-              //             ],
-              //           ),
-              //         ),
-              //         suffixWidget:
-              //             GestureDetector(
-              //           onTap: () {
-              //             setState(() {
-              //               isOldPasswordVisible =
-              //                   !isOldPasswordVisible;
-              //             });
-              //           },
-              //           child: Icon(
-              //             isOldPasswordVisible
-              //                 ? Icons.visibility
-              //                 : Icons
-              //                     .visibility_off,
-              //             color: kBlackColor,
-              //           ),
-              //         ),
-              //         validator: (
-              //           String? value,
-              //         ) =>
-              //             FormValidator.password(
-              //           value,
-              //           LocaleKeys
-              //               .please_enter_account_password
-              //               .tr(),
-              //         ),
-              //       ),
-              //     ),
-              //   ),
-
-              // 7.2- New password
-              // 7.3- Confirm password
               Form(
                 key: formKey,
                 child: Column(

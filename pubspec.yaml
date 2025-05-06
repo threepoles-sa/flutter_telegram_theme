@@ -32,8 +32,8 @@ dependencies:
   collection: ^1.18.0
   package_info_plus: ^8.0.0
   local_auth: ^2.2.0
-  pdf: ^3.10.8
-  printing: ^5.12.0
+  pdf: ^3.11.3
+  printing: ^5.14.2
   uuid: ^4.4.0
   easy_localization: ^3.0.7
   easy_localization_loader: ^2.0.1
@@ -161,6 +161,7 @@ flutter:
   assets:
     - assets/translations/
     - assets/images/
+    - assets/templates/
     - .env
 
   fonts:
@@ -181,18 +182,3 @@ flutter:
           weight: 300
         - asset: assets/fonts/DinNext/DinNext-ULTRALIGHT.otf
           weight: 200
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-

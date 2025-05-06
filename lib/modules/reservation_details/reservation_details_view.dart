@@ -8,6 +8,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
+import 'package:loading_animation_widget/loading_animation_widget.dart';
 import 'package:responsive_grid_list/responsive_grid_list.dart';
 import 'package:salon_template/bloc/user_settings/user_settings_cubit.dart';
 import 'package:salon_template/constants/app_constants.dart';
@@ -44,6 +45,7 @@ import 'package:sharik_app_core/helper/custom_snack_bar.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:three_poles_core_app/data/extensions/string_extension.dart';
 import 'package:three_poles_core_app/helper/form_validator.dart';
+import 'package:three_poles_core_app/widgets/animated_sliding_switcher.dart';
 import 'package:three_poles_core_app/widgets/money_text.dart';
 import 'package:world_countries/world_countries.dart';
 
@@ -654,7 +656,8 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
 
   @override
   Widget build(BuildContext context) {
-    final TextTheme textTheme = context.textTheme;
+    final ThemeData appTheme = context.appTheme;
+    final TextTheme textTheme = appTheme.textTheme;
     final String languageCode = context.languageCode;
     final StackRouter appRouter = context.appRouter;
 
@@ -741,71 +744,6 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
                                       ),
                                       TextSpan(
                                         text: LocaleKeys.edit.tr(),
-                                        style: textTheme.bodyLarge?.copyWith(
-                                          color: kDarkWhiteColor500,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              )
-                            : kEmptyWidget,
-                  ),
-                  kHorizontalSpace,
-
-                  // Print button
-                  BlocBuilder<ReservationDetailsCubit, ReservationDetailsState>(
-                    builder: (
-                      BuildContext context,
-                      ReservationDetailsState state,
-                    ) =>
-                        state.reservation.status.isCompleted
-                            ? GestureDetector(
-                                behavior: HitTestBehavior.opaque,
-                                onTap: () async {
-                                  final InvoiceData invoiceData = InvoiceData(
-                                    salonName: appServices.salon?.name ?? '',
-                                    creatorName: state.specialist.name,
-                                    reservation: state.reservation,
-                                    user: appServices.user!,
-                                    currency: currency,
-                                  );
-
-                                  final InvoiceHelper invoiceHelper =
-                                      await InvoiceHelper.init(
-                                    invoiceData: invoiceData,
-                                    salonImage: appServices
-                                                .salon?.imagePath.isNotBlank ??
-                                            false
-                                        ? NetworkImage(
-                                            appServices.salon!.imagePath!,
-                                          )
-                                        : null,
-                                  );
-
-                                  invoiceHelper.buildPdfReservationInvoice(
-                                    context,
-                                    invoiceData: invoiceData,
-                                    language: kArLocale.languageCode,
-                                    printDirectly: true,
-                                  );
-                                },
-                                child: RichText(
-                                  text: TextSpan(
-                                    children: <InlineSpan>[
-                                      const WidgetSpan(
-                                        child: Padding(
-                                          padding: EdgeInsetsDirectional.only(
-                                            end: 8.0,
-                                          ),
-                                          child: Icon(
-                                            Icons.print_outlined,
-                                            color: kDarkWhiteColor500,
-                                          ),
-                                        ),
-                                      ),
-                                      TextSpan(
-                                        text: LocaleKeys.print.tr(),
                                         style: textTheme.bodyLarge?.copyWith(
                                           color: kDarkWhiteColor500,
                                         ),
@@ -1166,91 +1104,90 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
                             Expanded(
                               flex: 3,
                               child: reservation.status.isCompleted
-                                  // ? IndicatorButton(
-                                  //     text: LocaleKeys.print_invoice.tr(),
-                                  //     onLoadingText: LocaleKeys.generating_invoice.tr(),
-                                  //     isLoading: state.requestStatus.isLoading,
-                                  //     onPressed: () {
-                                  //       if (isFunctionActionAccessible() &&
-                                  //           !state.requestStatus.isLoading) {
-                                  //         final InvoiceData invoiceData =
-                                  //             InvoiceData(
-                                  //           salonName:
-                                  //               appServices.salon?.name ?? '',
-                                  //           creatorName: state.specialist.name,
-                                  //           reservation: state.reservation,
-                                  //           user: appServices.user!,
-                                  //       }
-                                  //     },
-                                  //   )
-                                  ? ElevatedButton(
-                                      onPressed: () async {
-                                        if (isFunctionActionAccessible()) {
-                                          final InvoiceData invoiceData =
-                                              InvoiceData(
-                                            salonName:
-                                                appServices.salon?.name ?? '',
-                                            creatorName: state.specialist.name,
-                                            reservation: state.reservation,
-                                            user: appServices.user!,
+                                  ? BlocBuilder<ReservationDetailsCubit,
+                                      ReservationDetailsState>(
+                                      buildWhen: (
+                                        ReservationDetailsState previous,
+                                        ReservationDetailsState current,
+                                      ) =>
+                                          previous.generateInvoiceStatus !=
+                                          current.generateInvoiceStatus,
+                                      builder: (BuildContext context, ReservationDetailsState state) =>
+                                          ElevatedButton(
+                                        onPressed: () async => context
+                                            .read<ReservationDetailsCubit>()
+                                          ..generateInvoice(
+                                            context: context,
+                                            appServices: appServices,
                                             currency: currency,
-                                          );
-
-                                          final InvoiceHelper invoiceHelper =
-                                              await InvoiceHelper.init(
-                                            invoiceData: invoiceData,
-                                            salonImage: appServices
-                                                        .salon
-                                                        ?.imagePath
-                                                        .isNotBlank ??
-                                                    false
-                                                ? NetworkImage(
-                                                    appServices
-                                                        .salon!.imagePath!,
-                                                  )
-                                                : null,
-                                          );
-
-                                          final String customTemplate =
-                                              await rootBundle.loadString(
-                                            'assets/templates/invoice_template_1.json',
-                                          );
-                                          final Map<String, dynamic>
-                                              customTemplateMap =
-                                              json.decode(customTemplate);
-
-                                          if (context.mounted) {
-                                            invoiceHelper.createCustomInvoice(
-                                              context: context,
-                                              invoiceData: invoiceData,
-                                              language: kArLocale.languageCode,
-                                              template: customTemplateMap,
-                                              // printDirectly: true,
-                                            );
-                                          }
-                                        }
-                                      },
-                                      child: Row(
-                                        spacing: 8,
-                                        mainAxisAlignment:
-                                            MainAxisAlignment.center,
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.center,
-                                        children: <Widget>[
-                                          const Icon(
-                                            Icons.print_outlined,
-                                            size: 24,
-                                            color: kWhiteColor,
+                                            salon:
+                                                appServices.salon ?? kNullSalon,
+                                          ).then(
+                                            (String? message) =>
+                                                message.isNotBlank &&
+                                                        context.mounted
+                                                    ? context.showErrorSnackBar(
+                                                        message: message ??
+                                                            LocaleKeys
+                                                                .error_occurred_while_generating_invoice
+                                                                .tr(),
+                                                      )
+                                                    : null,
                                           ),
-                                          Text(
-                                            LocaleKeys.print_invoice.tr(),
-                                            style:
-                                                textTheme.titleMedium?.copyWith(
-                                              color: kWhiteColor,
-                                              fontWeight: FontWeight.bold,
-                                            ),
-                                          ),
-                                        ],
+                                        child: AnimatedSlidingSwitcher(
+                                          child: state.generateInvoiceStatus
+                                                  .isLoading
+                                              ? Row(
+                                                  key: const Key('generate_invoice_loading'),
+                                                  spacing: 10,
+                                                  mainAxisAlignment:
+                                                      MainAxisAlignment.center,
+                                                  crossAxisAlignment:
+                                                      CrossAxisAlignment.center,
+                                                  children: <Widget>[
+                                                    const Icon(
+                                                      Icons.print_outlined,
+                                                      size: 24,
+                                                      color: kWhiteColor,
+                                                    ),
+                                                    LoadingAnimationWidget
+                                                        .discreteCircle(
+                                                      size: 24,
+                                                      color: kWhiteColor,
+                                                      secondRingColor:
+                                                          kBlueColor,
+                                                      thirdRingColor:
+                                                          kOrangeColor,
+                                                    ),
+                                                  ],
+                                                )
+                                              : Row(
+                                                  key: const Key('generate_invoice'),
+                                                  spacing: 8,
+                                                  mainAxisAlignment:
+                                                      MainAxisAlignment.center,
+                                                  crossAxisAlignment:
+                                                      CrossAxisAlignment.center,
+                                                  children: <Widget>[
+                                                    const Icon(
+                                                      Icons.print_outlined,
+                                                      size: 24,
+                                                      color: kWhiteColor,
+                                                    ),
+                                                    Text(
+                                                      LocaleKeys.print_invoice
+                                                          .tr(),
+                                                      style: textTheme
+                                                          .titleMedium
+                                                          ?.copyWith(
+                                                        color: kWhiteColor,
+                                                        fontWeight:
+                                                            FontWeight.bold,
+                                                      ),
+                                                    ),
+                                                  ],
+                                                ),
+                                        ),
                                       ),
                                     )
                                   : IndicatorButton(

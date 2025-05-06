@@ -22,6 +22,7 @@ import 'package:sharik_app_core/data/models/service.dart';
 import 'package:sharik_app_core/data/models/services_package.dart';
 import 'package:sharik_app_core/helper/custom_snack_bar.dart';
 import 'package:three_poles_core_app/data/extensions/date_time_x.dart';
+import 'package:three_poles_core_app/global.dart';
 import 'package:three_poles_core_app/helper/device_helper.dart';
 
 class InvoiceHelper {
@@ -43,12 +44,15 @@ class InvoiceHelper {
 
   final pw.TextStyle textStyle;
 
-  final double textSize = 8;
+  final double textSize = 6;
 
   final PdfColor primaryColor = PdfColor.fromInt(kPrimaryColor.toARGB32());
 
   final pw.SizedBox verticalSpace = pw.SizedBox(height: 18);
   final pw.SizedBox smallVerticalSpace = pw.SizedBox(height: 8);
+
+  final pw.SizedBox horizontalSpace = pw.SizedBox(width: 18);
+  final pw.SizedBox smallHorizontalSpace = pw.SizedBox(width: 8);
 
   // Translations map moved to class level
   static const Map<String, Map<String, String>> translations =
@@ -56,6 +60,7 @@ class InvoiceHelper {
     'service_price': <String, String>{'en': 'Price', 'ar': 'السعر'},
     'service_name': <String, String>{'en': 'Service', 'ar': 'الخدمة'},
     'service_counter': <String, String>{'en': 'Number', 'ar': 'العدد'},
+    'date_time': <String, String>{'en': 'Date & Time', 'ar': 'التاريخ والوقت'},
     'invoice_number': <String, String>{
       'en': 'Invoice Number',
       'ar': 'فاتورة رقم',
@@ -118,7 +123,7 @@ class InvoiceHelper {
         mainFontBold,
       ],
       font: mainFont,
-      fontSize: 8,
+      fontSize: 6,
     );
 
     return InvoiceHelper._(
@@ -195,14 +200,25 @@ class InvoiceHelper {
           textDirection:
               language == 'ar' ? pw.TextDirection.rtl : pw.TextDirection.ltr,
           child: pw.Column(
-            crossAxisAlignment: pw.CrossAxisAlignment.start,
+            crossAxisAlignment: pw.CrossAxisAlignment.center,
             mainAxisSize: pw.MainAxisSize.max,
             children: <pw.Widget>[
+              // Salon logo
+              if (salonImage != null) ...<pw.Widget>[
+                pw.Image(
+                  salonImage!,
+                  height: 50,
+                  width: 50,
+                ),
+                verticalSpace,
+              ],
+
               // Header (Salon name & reservation number)
               pw.Row(
                 mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
                 crossAxisAlignment: pw.CrossAxisAlignment.start,
                 children: <pw.Widget>[
+                  // Invoice number
                   pw.Column(
                     children: <pw.Widget>[
                       pw.Text(
@@ -219,35 +235,39 @@ class InvoiceHelper {
                       ),
                     ],
                   ),
-                  pw.Text(
-                    invoiceData.salonName,
-                    style: textStyle.copyWith(
-                      fontSize: textSize,
-                      font: mainFontExtraBold,
-                      fontWeight: pw.FontWeight.bold,
-                      color: primaryColor,
+                  horizontalSpace,
+
+                  // Salon name
+                  pw.Flexible(
+                    child: pw.Text(
+                      invoiceData.salonName,
+                      softWrap: true,
+                      style: textStyle.copyWith(
+                        fontSize: textSize,
+                        font: mainFontExtraBold,
+                        fontWeight: pw.FontWeight.bold,
+                        color: primaryColor,
+                      ),
                     ),
                   ),
                 ],
               ),
               verticalSpace,
-              horizontalLine.build(context),
-              verticalSpace,
 
-              // Specialist date && reservation time
-              // pw.Padding(
-              //   padding: const pw.EdgeInsets.only(bottom: 6),
-              //   child: pw.Text(
-              //     invoiceData.user.name,
-              //     style: textStyle.copyWith(
-              //       font: mainFontExtraBold,
-              //       color: primaryColor,
-              //       fontWeight: pw.FontWeight.bold,
-              //     ),
-              //   ),
-              // ),
+              // Date and time title
               pw.Row(
                 children: <pw.Widget>[
+                  // Date and time title
+                  pw.Text(
+                    translate('date_time', language),
+                    style: textStyle.copyWith(
+                      fontSize: textSize,
+                      fontWeight: pw.FontWeight.bold,
+                    ),
+                  ),
+
+                  pw.Spacer(),
+
                   pw.Text(
                     invoiceData.reservation.finishTime.formatDate(),
                     style: textStyle,
@@ -262,6 +282,9 @@ class InvoiceHelper {
                   ),
                 ],
               ),
+
+              verticalSpace,
+              horizontalLine.build(context),
               verticalSpace,
 
               // Services table
@@ -610,7 +633,11 @@ class InvoiceHelper {
           ],
         ),
       );
-    } catch (e) {
+    } catch (error, stackTrace) {
+      logger.e(
+        'Error generating custom invoice: $error',
+        stackTrace: stackTrace,
+      );
       CustomSnackBar.error(
         context,
         message: LocaleKeys.error_occurred_while_generating_invoice.tr(),
@@ -784,7 +811,7 @@ class InvoiceHelper {
       headerStyle: textStyle.copyWith(
         font: mainFontExtraBold,
         // fontBold: mainFontExtraBold,
-        fontSize: config['header_font_size'],
+        fontSize: config['header_font_size'] ?? textSize,
         fontWeight: _getFontWeight(fontWeight: 'header_font_weight'),
         color: config.containsKey('header_text_color')
             ? PdfColor.fromHex(config['header_text_color'])
@@ -792,7 +819,7 @@ class InvoiceHelper {
       ),
       cellStyle: textStyle.copyWith(
         fontWeight: _getFontWeight(fontWeight: 'cell_text_size'),
-        fontSize: config['cell_font_size'],
+        fontSize: config['cell_font_size'] ?? textSize,
         color: config.containsKey('cell_text_color')
             ? PdfColor.fromHex(config['cell_text_color'])
             : null,
@@ -822,18 +849,23 @@ class InvoiceHelper {
             fontWeight: _getFontWeight(fontWeight: data['font_weight']),
           ),
         );
+      case 'text_value':
+        return pw.Text(
+          _getValue(key: data['value'], language: language) ??
+              translate(data['value'], language),
+          style: textStyle.copyWith(
+            fontSize: data['font_size'],
+            color: data.containsKey('color')
+                ? PdfColor.fromHex(data['color'])
+                : null,
+            fontWeight: _getFontWeight(fontWeight: data['font_weight']),
+          ),
+        );
+
       case 'services_table':
         return _getServicesTable(
           config: data,
           language: language,
-        );
-      case 'horizontal_line':
-        return pw.Container(
-          color: data.containsKey('color')
-              ? PdfColor.fromHex(data['color'])
-              : PdfColors.black, // Default color if not provided
-          height: data['height'] ?? 10,
-          width: data['width'] ?? double.maxFinite,
         );
       case 'image':
         return salonImage == null
@@ -923,6 +955,43 @@ class InvoiceHelper {
             language: language,
           ),
         );
+      case 'vertical_space':
+        return pw.SizedBox(height: data['height'] ?? 18); // Default height
+      case 'horizontal_space':
+        return pw.SizedBox(width: data['width'] ?? 18); // Default width
+      case 'horizontal_line':
+        return pw.Container(
+          color: data.containsKey('color')
+              ? PdfColor.fromHex(data['color'])
+              : PdfColors.black, // Default color
+          height: data['height'] ?? 4, // Default height
+          width: double.maxFinite,
+        );
+      case 'financial_row':
+        return pw.Row(
+          mainAxisAlignment: pw.MainAxisAlignment.start,
+          mainAxisSize: pw.MainAxisSize.max,
+          children: <pw.Widget>[
+            pw.Expanded(
+              flex: 4,
+              child: pw.Text(
+                translate(data['label'], language),
+                style: textStyle.copyWith(
+                  fontSize: data['font_size'] ?? textSize,
+                ),
+              ),
+            ),
+            pw.Expanded(
+              flex: 2,
+              child: _getMoneyText(
+                amount: double.tryParse(_getValue(key: data['amount'], language: language) ?? '0') ?? 0,
+                currency: _getValue(key: 'currency', language: language) ?? '',
+              ),
+            ),
+          ],
+        );
+      case 'spacer':
+        return pw.Spacer();
       default:
         // Handle cases where the type contains a number at the end
         final RegExp regex = RegExp(r'\d+$');
@@ -993,12 +1062,12 @@ class InvoiceHelper {
     switch (key) {
       case 'salon_name':
         return invoiceData.salonName;
-      case 'creator_name':
-        return invoiceData.creatorName;
+      // case 'creator_name':
+      //   return invoiceData.creatorName;
       case 'reservation_id':
         return invoiceData.reservation.id.toString();
       case 'specialist_name':
-        return invoiceData.user.name;
+        return invoiceData.creatorName;
       case 'finish_date':
         return invoiceData.reservation.finishTime.toServerDateTimeOnlyFormat;
       case 'finish_time':
@@ -1037,6 +1106,8 @@ class InvoiceHelper {
                   : 'credit_and_cash',
           language,
         );
+case 'currency':
+        return invoiceData.currency;
       default:
         return null;
     }

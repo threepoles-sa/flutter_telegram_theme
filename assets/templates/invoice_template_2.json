@@ -1,14 +1,58 @@
 {
     "header": {
-        "image": {
-            "width": 100,
-            "height": 100
-        },
-        "text": {
-            "value": "salon_name",
-            "font_size": 20,
-            "font_weight": "bold",
-            "color": "#333333"
+        "column": {
+            "children": [
+                {
+                    "image": {
+                        "height": 50.0,
+                        "width": 50.0
+                    }
+                },
+                {
+                    "vertical_space": {
+                        "height": 18.0
+                    }
+                },
+                {
+                    "row": {
+                        "main_axis_alignment": "spaceBetween",
+                        "children": [
+                            {
+                                "column": {
+                                    "children": [
+                                        {
+                                            "text": {
+                                                "value": "invoice_number",
+                                                "font_size": 6.0,
+                                                "font_weight": "bold"
+                                            }
+                                        },
+                                        {
+                                            "text_value": {
+                                                "value": "reservation_id",
+                                                "font_size": 6.0
+                                            }
+                                        }
+                                    ]
+                                }
+                            },
+                            {
+                                "text": {
+                                    "value": "salon_name",
+                                    "font_size": 6.0,
+                                    "font_weight": "bold",
+                                    "color": "#FF5722"
+                                }
+                            }
+                        ]
+                    }
+                },
+                {
+                    "vertical_space": {
+                        "height": 18.0
+                    }
+                }
+            ]
         }
     },
     "content": {
@@ -16,13 +60,52 @@
             "children": [
                 {
                     "row": {
-                        "children": {
-                            "text": {
-                                "value": "reservation_id",
-                                "font_size": 14,
-                                "color": "#000000"
+                        "children": [
+                            {
+                                "text": {
+                                    "value": "date_time",
+                                    "font_size": 6.0,
+                                    "font_weight": "bold"
+                                }
+                            },
+                            {
+                                "spacer": {}
+                            },
+                            {
+                                "text_value": {
+                                    "value": "finish_date",
+                                    "font_size": 6.0
+                                }
+                            },
+                            {
+                                "text": {
+                                    "value": "  -  ",
+                                    "font_size": 6.0
+                                }
+                            },
+                            {
+                                "text_value": {
+                                    "value": "finish_time",
+                                    "font_size": 6.0
+                                }
                             }
-                        }
+                        ]
+                    }
+                },
+                {
+                    "vertical_space": {
+                        "height": 18.0
+                    }
+                },
+                {
+                    "horizontal_line": {
+                        "color": "#FFCCBC",
+                        "height": 4.0
+                    }
+                },
+                {
+                    "vertical_space": {
+                        "height": 18.0
                     }
                 },
                 {
@@ -32,44 +115,116 @@
                             "service_name": "service_name",
                             "service_counter": "service_counter"
                         },
-                        "border_color": "#000000",
-                        "border_width": 1
+                        "border_color": "#FFFFFF",
+                        "border_width": 1.0,
+                        "header_alignment": "center",
+                        "header_font_size": 6.0,
+                        "header_font_weight": "bold",
+                        "header_text_color": "#FF5722",
+                        "cell_alignment": "center",
+                        "cell_font_size": 6.0
                     }
                 },
                 {
-                    "row": {
-                        "children": {
-                            "text": {
-                                "value": "actual_price",
-                                "font_size": 14,
-                                "color": "#000000"
+                    "vertical_space": {
+                        "height": 18.0
+                    }
+                },
+                {
+                    "horizontal_line": {
+                        "color": "#FFCCBC",
+                        "height": 4.0
+                    }
+                },
+                {
+                    "vertical_space": {
+                        "height": 18.0
+                    }
+                },
+                {
+                    "column": {
+                        "children": [
+                            {
+                                "financial_row": {
+                                    "label": "actual_price",
+                                    "amount": "actual_price",
+                                    "currency": "currency",
+                                    "font_size": 6.0
+                                }
                             },
-                            "text": {
-                                "value": "discount",
-                                "font_size": 14,
-                                "color": "#000000"
+                            {
+                                "financial_row": {
+                                    "label": "discount",
+                                    "amount": "discount",
+                                    "currency": "currency",
+                                    "font_size": 6.0
+                                }
                             },
-                            "text": {
-                                "value": "tax",
-                                "font_size": 14,
-                                "color": "#000000"
+                            {
+                                "financial_row": {
+                                    "label": "total_credit",
+                                    "amount": "total_price_credit",
+                                    "currency": "currency",
+                                    "font_size": 6.0
+                                }
                             },
-                            "text": {
-                                "value": "total_price",
-                                "font_size": 14,
-                                "color": "#000000"
+                            {
+                                "financial_row": {
+                                    "label": "total_cash",
+                                    "amount": "total_price_cash",
+                                    "currency": "currency",
+                                    "font_size": 6.0
+                                }
+                            },
+                            {
+                                "financial_row": {
+                                    "label": "tax",
+                                    "amount": "tax",
+                                    "currency": "currency",
+                                    "font_size": 6.0
+                                }
+                            },
+                            {
+                                "financial_row": {
+                                    "label": "total_price",
+                                    "amount": "total_price",
+                                    "currency": "currency",
+                                    "font_size": 6.0
+                                }
                             }
-                        }
+                        ]
+                    }
+                },
+                {
+                    "vertical_space": {
+                        "height": 18.0
+                    }
+                },
+                {
+                    "horizontal_line": {
+                        "color": "#FFCCBC",
+                        "height": 4.0
+                    }
+                },
+                {
+                    "vertical_space": {
+                        "height": 18.0
+                    }
+                },
+                {
+                    "text": {
+                        "value": "created_by",
+                        "font_size": 6.0
+                    }
+                },
+                {
+                    "text_value": {
+                        "value": "specialist_name",
+                        "font_size": 6.0
                     }
                 }
             ]
         }
     },
-    "footer": {
-        "text": {
-            "value": "created_by",
-            "font_size": 10,
-            "color": "#777777"
-        }
-    }
+    "footer": {}
 }
