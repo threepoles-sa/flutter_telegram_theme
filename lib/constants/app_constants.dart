@@ -430,7 +430,16 @@ Widget kFlightShuttleBuilder(
 ) =>
     DefaultTextStyle(
       style: DefaultTextStyle.of(toHeroContext).style,
-      child: toHeroContext.widget,
+      child: AnimatedBuilder(
+        animation: animation,
+        child: flightDirection == HeroFlightDirection.pop
+            ? fromHeroContext.widget
+            : toHeroContext.widget,
+        builder: (BuildContext context, Widget? child) => ClipRRect(
+          borderRadius: BorderRadius.circular(kRadius),
+          child: child,
+        ),
+      ),
     );
 
 final ButtonStyle kElevatedOutlinedButtonTheme = ButtonStyle(

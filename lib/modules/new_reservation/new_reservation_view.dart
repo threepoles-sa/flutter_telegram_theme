@@ -986,6 +986,10 @@ class _NewReservationViewState extends State<NewReservationView> {
         },
       ),
     ).then((value) {
+      if (!context.mounted) {
+        return;
+      }
+
       final Map<String, List<Object>>? data = value;
 
       if (data != null) {
@@ -1187,6 +1191,7 @@ class _NewReservationViewState extends State<NewReservationView> {
                                               ),
                                             ),
                                           ),
+
                                           // Reservation date
                                           Padding(
                                             padding: widgetPadding,

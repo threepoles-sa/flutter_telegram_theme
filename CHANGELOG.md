@@ -1,11 +1,18 @@
 # Changelog
 
+## 0.0.25 (2025-05-06)
+
+### Improvements
+
+- Enhance hero animation of the commercial registration field.
+- Fix the user's card width in the switch account page. 
+
+
 ## 0.0.24 (2025-05-06)
 
 ### Improvements
 
 - Enhancements on account page.
-- Prevent the user from update account information if the user didn't change the information.
 - Enhance reservation flow with invoice printing functionality.
 - Prevent the user from confirming future reservations.
 - Fix switching between accounts in the app.

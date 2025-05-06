@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/helper/dialog_helper.dart';
 import 'package:salon_template/widgets/custom_rect_tween.dart';
 
@@ -26,6 +27,7 @@ class HeroDialogWidget extends StatelessWidget {
         tag: tag,
         createRectTween: (Rect? begin, Rect? end) =>
             CustomRectTween(begin: begin, end: end),
+        flightShuttleBuilder: kFlightShuttleBuilder,
         child: Material(
           type: MaterialType.transparency,
           child: GestureDetector(
