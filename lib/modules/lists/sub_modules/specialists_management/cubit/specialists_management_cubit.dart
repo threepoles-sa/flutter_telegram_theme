@@ -4,13 +4,13 @@ import 'package:equatable/equatable.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
+import 'package:salon_template/data/repositories/user_repository.dart';
+import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:sharik_app_core/data/models/dummy_data.dart';
 import 'package:sharik_app_core/data/models/request_status.dart';
 import 'package:sharik_app_core/data/models/user.dart';
-import 'package:salon_template/data/repositories/user_repository.dart';
-import 'package:salon_template/data/translations/locale_keys.g.dart';
-import 'package:salon_template/global.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
+import 'package:three_poles_core_app/global.dart';
 
 part 'specialists_management_state.dart';
 
@@ -83,7 +83,6 @@ class SpecialistsManagementCubit extends Cubit<SpecialistsManagementState> {
           .updateUser(
             userId: specialists[index].id ?? '',
             isActive: isActive,
-            phoneNumber: specialists[index].phoneNumber ?? '',
           )
           .then(
             (Either<ApiException, void> value) => value.fold(

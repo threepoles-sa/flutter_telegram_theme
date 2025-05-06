@@ -4,19 +4,44 @@ import 'package:flutter/material.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/constants/app_strings.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
-import 'package:salon_template/data/extensions/string_extension.dart';
-import 'package:sharik_app_core/data/models/auth_settings.dart';
-import 'package:sharik_app_core/data/models/request_status.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
-import 'package:salon_template/global.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
 import 'package:salon_template/widgets/borderless_test_field/borderless_text_field.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
+import 'package:sharik_app_core/data/models/auth_settings.dart';
+import 'package:sharik_app_core/data/models/request_status.dart';
 import 'package:sharik_app_core/helper/custom_snack_bar.dart';
+import 'package:three_poles_core_app/data/extensions/string_extension.dart';
+import 'package:three_poles_core_app/global.dart';
 import 'package:three_poles_core_app/helper/bio_auth.dart';
 
 class AuthHelper {
   AuthHelper._();
+
+  static Future<void> _isBioAuthorized({
+    required BuildContext context,
+    required BiometricAuthHelper biometricAuthHelper,
+    required StackRouter appRouter,
+    required Future<void> Function(String? password, bool isViaQuickLogin)
+        onSubmitForm,
+  }) async {
+    final bool isAuthorized = await biometricAuthHelper.isAuthorizedToLogin();
+    if (isAuthorized) {
+      // Close the bottom sheet
+      await appRouter.maybePop();
+
+      // Login via fingerprint
+      await onSubmitForm.call(null, true);
+    } else {
+      if (!context.mounted) {
+        return;
+      }
+      CustomSnackBar.error(
+        context,
+        message: LocaleKeys.the_auth_process_was_not_completed.tr(),
+      );
+    }
+  }
 
   static Future<void> startAuthProcess({
     required BuildContext context,
@@ -25,7 +50,7 @@ class AuthHelper {
     required bool isPasswordExist,
 
     /// This function will be called if the user wants to login using the OTP.
-    required Future<void> Function() onMoveToOTP,
+    required Future<bool> Function() onMoveToOTP,
 
     /// This function will be called after the user successfully logged in using the quick login feature or the password.
     ///
@@ -61,17 +86,25 @@ class AuthHelper {
             children: <Widget>[
               const Spacer(),
               // Fingerprint image
-              Container(
-                margin: const EdgeInsets.only(bottom: 18),
-                padding: const EdgeInsets.all(20),
-                decoration: const BoxDecoration(
-                  color: kWhiteColor100,
-                  shape: BoxShape.circle,
+              InkWell(
+                onTap: () => _isBioAuthorized(
+                  context: context,
+                  biometricAuthHelper: biometricAuthHelper,
+                  appRouter: appRouter,
+                  onSubmitForm: onSubmitForm,
                 ),
-                child: Image.asset(
-                  AppStrings.fingerprintImage,
-                  height: 60,
-                  width: 60,
+                child: Container(
+                  margin: const EdgeInsets.only(bottom: 18),
+                  padding: const EdgeInsets.all(20),
+                  decoration: const BoxDecoration(
+                    color: kWhiteColor100,
+                    shape: BoxShape.circle,
+                  ),
+                  child: Image.asset(
+                    AppStrings.fingerprintImage,
+                    height: 60,
+                    width: 60,
+                  ),
                 ),
               ),
 
@@ -94,27 +127,12 @@ class AuthHelper {
                       text: LocaleKeys.using_fingerprint.tr(),
                       onLoadingText: LocaleKeys.logging_in.tr(),
                       isLoading: isQuickLoginLoading,
-                      onPressed: () async {
-                        final bool isAuthorized =
-                            await biometricAuthHelper.isAuthorizedToLogin();
-                        if (isAuthorized) {
-                          // Close the bottom sheet
-                          await appRouter.maybePop();
-
-                          // Login via fingerprint
-                          await onSubmitForm.call(null, true);
-                        } else {
-                          if (!context.mounted) {
-                            return;
-                          }
-                          CustomSnackBar.error(
-                            context,
-                            message: LocaleKeys
-                                .the_auth_process_was_not_completed
-                                .tr(),
-                          );
-                        }
-                      },
+                      onPressed: () => _isBioAuthorized(
+                        context: context,
+                        biometricAuthHelper: biometricAuthHelper,
+                        appRouter: appRouter,
+                        onSubmitForm: onSubmitForm,
+                      ),
                     ),
                   ),
                   kHorizontalSpace,
@@ -166,14 +184,18 @@ class AuthHelper {
             ],
           ),
         ),
-      );
+      ).then((value) {
+        onCancel?.call(context);
+      });
     } else if (isPasswordExist) {
       await openPasswordSheet(
         context: context,
         onMoveToOTP: onMoveToOTP,
         onSubmitForm: onSubmitForm,
         onCancel: onCancel,
-      );
+      ).then((value) {
+        onCancel?.call(context);
+      });
     } else {
       await onMoveToOTP.call();
     }
@@ -181,7 +203,7 @@ class AuthHelper {
 
   static Future<void> openPasswordSheet({
     required BuildContext context,
-    required Future<void> Function() onMoveToOTP,
+    required Future<bool> Function() onMoveToOTP,
 
     /// This function will be called after the user successfully logged in using the quick login feature or the password.
     required Future<void> Function(String? password, bool isViaQuickLogin)
@@ -194,23 +216,17 @@ class AuthHelper {
 
     // Open the password bottom sheet
     RequestStatus requestStatus = RequestStatus.initial;
+    RequestStatus otpRequestStatus = RequestStatus.initial;
+
     final TextEditingController passwordController = TextEditingController();
     final GlobalKey<FormState> formKey = GlobalKey<FormState>();
 
     bool isPasswordVisible = false;
 
-    void onConfirm() {
-      // Validate form
-      if (formKey.currentState?.validate() ?? false) {
-        // Verify password and switch account
-        // Start loading
-        requestStatus = RequestStatus.loading;
-      }
-    }
-
     if (!context.mounted) {
       return;
     }
+
     CustomBottomSheet.show(
       context,
       title: LocaleKeys.login_by_password.tr(),
@@ -237,6 +253,8 @@ class AuthHelper {
                     autofocus: true,
                     isTextObscure: !isPasswordVisible,
                     controller: passwordController,
+                    enabled:
+                        !requestStatus.isLoading || !otpRequestStatus.isLoading,
                     labelWidget: RichText(
                       text: TextSpan(
                         text: LocaleKeys.password.tr(),
@@ -308,6 +326,11 @@ class AuthHelper {
                             onLoadingText: LocaleKeys.confirming.tr(),
                             isLoading: requestStatus.isLoading,
                             onPressed: () async {
+                              if (otpRequestStatus.isLoading ||
+                                  requestStatus.isLoading) {
+                                return;
+                              }
+
                               // Validate form
                               if (formKey.currentState?.validate() ?? false) {
                                 // Verify password and switch account
@@ -338,19 +361,42 @@ class AuthHelper {
                           child: ElevatedButton(
                             style: kElevatedOutlinedButtonTheme,
                             child: Text(
-                              LocaleKeys.confirm_by_otp.tr(),
+                              otpRequestStatus.isLoading
+                                  ? LocaleKeys.sending_verification_code.tr()
+                                  : LocaleKeys.confirm_by_otp.tr(),
                               textAlign: TextAlign.center,
                             ),
                             onPressed: () async {
-                              // Close the bottom sheet
-                              await appRouter.maybePop();
+                              if (otpRequestStatus.isLoading ||
+                                  requestStatus.isLoading) {
+                                return;
+                              }
 
                               // Close the keyboard
                               if (context.mounted) {
                                 FocusScope.of(context).unfocus();
                               }
 
-                              await onMoveToOTP.call();
+                              setState(
+                                () => otpRequestStatus = RequestStatus.loading,
+                              );
+
+                              await onMoveToOTP.call().then(
+                                (bool value) {
+                                  if (value) {
+                                    appRouter.maybePop();
+                                  }
+                                  return value;
+                                },
+                              );
+
+                              // Stop loading
+                              if (sheetContext.mounted) {
+                                setState(
+                                  () =>
+                                      otpRequestStatus = RequestStatus.success,
+                                );
+                              }
                             },
                           ),
                         ),

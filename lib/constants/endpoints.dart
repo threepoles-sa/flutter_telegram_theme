@@ -22,9 +22,10 @@ final class Endpoints {
   static const String subscriptionDiscount = '/subscription_discount';
   static const String storage = '/storage';
   static const String workingHours = '$salons/workingHours';
+  static const String updatePhoneNumber = '$users/updatePhoneNumber/update';
+  static const String verifyNewPhoneNumber = '$users/updatePhoneNumber/verify';
 
   static const String authentication = '/auth';
-  static const String updatePhoneNumber = '$authentication/updatePhoneNumber';
   static const String sendOtp = '$authentication/send';
   static const String verifyOtp = '$authentication/verify';
   static const String resendOtp = '$authentication/resend';
@@ -32,7 +33,6 @@ final class Endpoints {
   static const String registerDevice = '$register/device';
   static const String me = '$authentication/me';
   static const String refreshToken = '$authentication/refresh';
-  static const String findUser = '$authentication/find';
   static const String checkPassword = '$authentication/checkPassword';
   static const String subscription = '$authentication/subscription';
   static const String settings = '/Settings';

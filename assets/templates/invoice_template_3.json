@@ -1,0 +1,42 @@
+{
+    "header": {
+        "text": {
+            "value": "salon_name",
+            "font_size": 22,
+            "font_weight": "bold",
+            "color": "#000000"
+        }
+    },
+    "content": {
+        "services_table": {
+            "header_titles": {
+                "service_price": "service_price",
+                "service_name": "service_name",
+                "service_counter": "service_counter"
+            },
+            "border_color": "#DDDDDD",
+            "border_width": 1
+        },
+        "row": {
+            "children": {
+                "text": {
+                    "value": "tax_percentage",
+                    "font_size": 14,
+                    "color": "#000000"
+                },
+                "text": {
+                    "value": "total_price",
+                    "font_size": 14,
+                    "color": "#000000"
+                }
+            }
+        }
+    },
+    "footer": {
+        "text": {
+            "value": "created_by",
+            "font_size": 12,
+            "color": "#444444"
+        }
+    }
+}

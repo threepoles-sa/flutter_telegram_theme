@@ -32,6 +32,7 @@ import 'package:sharik_app_core/data/models/salon.dart';
 import 'package:sharik_app_core/data/models/user.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:three_poles_core_app/widgets/animated_sliding_switcher.dart';
+import 'package:world_countries/world_countries.dart';
 
 part 'widgets/filter_section.dart';
 
@@ -115,20 +116,21 @@ class _PurchasesManagementViewState extends State<PurchasesManagementView> {
             ),
           ],
           child: BlocSelector<UserSettingsCubit, UserSettingsState,
-              Tuple3<String, String, String>>(
+              Tuple3<String, String, Currency?>>(
             selector: (UserSettingsState state) =>
-                Tuple3<String, String, String>(
+                Tuple3<String, String, Currency?>(
               state.userPreferences.timeFormat,
               state.userPreferences.dateFormat,
-              state.salonSettings?.currency ?? '',
+              state.salonSettings?.currency,
             ),
             builder: (
               BuildContext context,
-              Tuple3<String, String, String> settings,
+              Tuple3<String, String, Currency?> settings,
             ) {
               final String timeFormat = settings.value1;
               final String dateFormat = settings.value2;
-              final String currency = settings.value3;
+              final String currency =
+                  settings.value3?.symbol ?? settings.value3?.code ?? '';
 
               return Column(
                 children: <Widget>[
@@ -629,35 +631,30 @@ class _PurchasesManagementViewState extends State<PurchasesManagementView> {
                       BuildContext context,
                       PurchasesManagementState state,
                     ) =>
-                        !state.requestStatus.isLoading &&
-                                state.purchases.data.isNotEmpty
-                            ? Padding(
-                                padding: const EdgeInsets.all(12),
-                                child: ElevatedButton(
-                                  onPressed: () async =>
-                                      isFunctionActionAccessible(
-                                    action: FunctionAction.addPurchase,
-                                  )
-                                          ? appRouter.push(
-                                              NewPurchaseRoute(
-                                                onPurchaseAdded:
-                                                    (Purchase purchase) => context
-                                                      .read<
-                                                          PurchasesManagementCubit>()
-                                                      .updatePurchases(),
-                                              ),
-                                            )
-                                          : null,
-                                  child: Text(
-                                    LocaleKeys.adding_purchase.tr(),
-                                    style: textTheme.titleLarge?.copyWith(
-                                      color: kWhiteColor,
-                                      fontWeight: FontWeight.w500,
-                                    ),
-                                  ),
+                        Padding(
+                      padding: const EdgeInsets.all(12),
+                      child: ElevatedButton(
+                        onPressed: () async => isFunctionActionAccessible(
+                          action: FunctionAction.addPurchase,
+                        )
+                            ? appRouter.push(
+                                NewPurchaseRoute(
+                                  onPurchaseAdded: (Purchase purchase) =>
+                                      context
+                                          .read<PurchasesManagementCubit>()
+                                          .updatePurchases(),
                                 ),
                               )
-                            : kEmptyWidget,
+                            : null,
+                        child: Text(
+                          LocaleKeys.adding_purchase.tr(),
+                          style: textTheme.titleLarge?.copyWith(
+                            color: kWhiteColor,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                      ),
+                    ),
                   ),
                 ],
               );

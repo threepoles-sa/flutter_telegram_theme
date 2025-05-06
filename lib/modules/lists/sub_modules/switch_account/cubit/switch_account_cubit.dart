@@ -2,24 +2,24 @@ import 'package:dartz/dartz.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter/cupertino.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_udid/flutter_udid.dart';
 import 'package:get_it/get_it.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/models/app_services.dart';
+import 'package:salon_template/data/repositories/user_repository.dart';
+import 'package:salon_template/data/translations/locale_keys.g.dart';
+import 'package:salon_template/helper/custom_bottom_sheet.dart';
+import 'package:salon_template/routes/app_router.dart';
 import 'package:sharik_app_core/data/models/request_status.dart';
 import 'package:sharik_app_core/data/models/salon.dart';
 import 'package:sharik_app_core/data/models/user.dart';
-import 'package:salon_template/data/repositories/user_repository.dart';
-import 'package:salon_template/data/translations/locale_keys.g.dart';
-import 'package:salon_template/global.dart';
-import 'package:salon_template/helper/custom_bottom_sheet.dart';
-import 'package:salon_template/modules/authentication/otp/otp_view.dart';
-import 'package:salon_template/routes/app_router.dart';
 import 'package:sharik_app_core/data/models/verification_purpose.dart';
 import 'package:sharik_app_core/helper/custom_snack_bar.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
+import 'package:three_poles_core_app/global.dart';
 
 part 'switch_account_state.dart';
 
@@ -87,6 +87,7 @@ class SwitchAccountCubit extends Cubit<SwitchAccountState> {
       await _userRepository
           .sendOtp(
             userRole: user.role,
+            dialCode: user.dialCode ?? '',
             phoneNumber: user.phoneNumber ?? '',
           )
           .then(
@@ -119,25 +120,6 @@ class SwitchAccountCubit extends Cubit<SwitchAccountState> {
     }
   }
 
-  /// If the phone number is valid, the button will be enabled, otherwise it will be disabled.
-  void validatePhoneNumber(String phoneNumber) {
-    if (phoneNumber.length == 13) {
-      emit(
-        state.copyWith(
-          requestStatus: RequestStatus.ready,
-          phoneNumber: phoneNumber,
-        ),
-      );
-    } else {
-      emit(
-        state.copyWith(
-          requestStatus: RequestStatus.initial,
-          phoneNumber: phoneNumber,
-        ),
-      );
-    }
-  }
-
   Future<void> login({
     required BuildContext context,
     required User user,
@@ -147,12 +129,15 @@ class SwitchAccountCubit extends Cubit<SwitchAccountState> {
     emit(state.copyWith(requestStatus: RequestStatus.loading));
     await _userRepository
         .login(
+          dialCode: user.dialCode ?? '',
           phoneNumber: user.phoneNumber ?? '',
           userRole: user.role,
           verifyVia: isViaQuickLogin ? VerifyVia.device : VerifyVia.password,
           verifyValue: isViaQuickLogin
-              ? await FlutterUdid.consistentUdid
-                  .then((String? value) => value ?? '')
+              ? kIsWeb
+                  ? null
+                  : await FlutterUdid.consistentUdid
+                      .then((String? value) => value ?? '')
               : password,
         )
         .then(
@@ -179,20 +164,23 @@ class SwitchAccountCubit extends Cubit<SwitchAccountState> {
                 .then((value) async {
               emit(state.copyWith(requestStatus: RequestStatus.success));
 
-              await context.appRouter.pushAndPopUntil(
-                NavigationBarRoute(
-                  onInit: () {
-                    final Salon salon =
-                        GetIt.I<AppServices>().salon ?? kNullSalon;
-                    if (salon.status.isDemo) {
-                      CustomBottomSheet.showDemoBottomSheet(context);
-                    } else if (salon.status.isSubscriptionExpired) {
-                      CustomBottomSheet.showSubscriptionBottomSheet(context);
-                    }
-                  },
-                ),
-                predicate: (Route<dynamic> route) => false,
-              );
+              if (context.mounted) {
+                await context.appRouter.pushAndPopUntil(
+                  NavigationBarRoute(
+                    onInit: () {
+                      final Salon salon =
+                          GetIt.I<AppServices>().salon ?? kNullSalon;
+                      if (salon.status.isDemo) {
+                        CustomBottomSheet.showDemoBottomSheet(context);
+                      } else if (salon.status.isSubscriptionExpired) {
+                        CustomBottomSheet.showSubscriptionBottomSheet(context);
+                      }
+                    },
+                  ),
+                  predicate: (Route<dynamic> route) =>
+                      route.settings.name == BaseRoute.name,
+                );
+              }
             });
           }),
         );

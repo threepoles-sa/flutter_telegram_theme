@@ -71,36 +71,18 @@ class AccountInformationRouteArgs {
 
 /// generated route for
 /// [AppSettingsView]
-class AppSettingsRoute extends PageRouteInfo<AppSettingsRouteArgs> {
-  AppSettingsRoute({Key? key, List<PageRouteInfo>? children})
-    : super(
-        AppSettingsRoute.name,
-        args: AppSettingsRouteArgs(key: key),
-        initialChildren: children,
-      );
+class AppSettingsRoute extends PageRouteInfo<void> {
+  const AppSettingsRoute({List<PageRouteInfo>? children})
+    : super(AppSettingsRoute.name, initialChildren: children);
 
   static const String name = 'AppSettingsRoute';
 
   static PageInfo page = PageInfo(
     name,
     builder: (data) {
-      final args = data.argsAs<AppSettingsRouteArgs>(
-        orElse: () => const AppSettingsRouteArgs(),
-      );
-      return AppSettingsView(key: args.key);
+      return const AppSettingsView();
     },
   );
-}
-
-class AppSettingsRouteArgs {
-  const AppSettingsRouteArgs({this.key});
-
-  final Key? key;
-
-  @override
-  String toString() {
-    return 'AppSettingsRouteArgs{key: $key}';
-  }
 }
 
 /// generated route for
@@ -1017,6 +999,22 @@ class ReservationManagementRoute extends PageRouteInfo<void> {
     name,
     builder: (data) {
       return const ReservationManagementView();
+    },
+  );
+}
+
+/// generated route for
+/// [SalonSettingsView]
+class SalonSettingsRoute extends PageRouteInfo<void> {
+  const SalonSettingsRoute({List<PageRouteInfo>? children})
+    : super(SalonSettingsRoute.name, initialChildren: children);
+
+  static const String name = 'SalonSettingsRoute';
+
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      return const SalonSettingsView();
     },
   );
 }

@@ -11,15 +11,16 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:get_it/get_it.dart';
 import 'package:intl_phone_field/countries.dart' as intl_countries;
+import 'package:lottie/lottie.dart';
 import 'package:overflow_view/overflow_view.dart';
 import 'package:salon_template/bloc/user_settings/user_settings_cubit.dart';
 import 'package:salon_template/constants/app_constants.dart';
+import 'package:salon_template/constants/app_strings.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/extensions/date_time_x.dart';
 import 'package:salon_template/data/extensions/list_extension.dart';
 import 'package:salon_template/data/extensions/services_list_x.dart';
 import 'package:salon_template/data/extensions/services_packages_list_x.dart';
-import 'package:salon_template/data/extensions/string_extension.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/repositories/reservation_repository.dart';
 import 'package:salon_template/data/repositories/services_repository.dart';
@@ -27,12 +28,14 @@ import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
 import 'package:salon_template/helper/datetime_helper.dart';
+import 'package:salon_template/helper/invoice_helper.dart';
 import 'package:salon_template/helper/numerical_range_formatter.dart';
 import 'package:salon_template/helper/price_input_formatter.dart';
 import 'package:salon_template/modules/new_reservation/cubit/new_reservation_cubit.dart';
 import 'package:salon_template/modules/new_reservation/widgets/service_list_tile.dart';
 import 'package:salon_template/widgets/borderless_test_field/borderless_text_field.dart';
 import 'package:salon_template/widgets/clear_widget.dart';
+import 'package:salon_template/widgets/custom_auto_complete_text_field/custom_auto_complete_text_field.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
 import 'package:salon_template/widgets/info_card.dart';
 import 'package:salon_template/widgets/outline_radio_button.dart';
@@ -43,18 +46,22 @@ import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
 import 'package:sharik_app_core/data/models/client.dart';
 import 'package:sharik_app_core/data/models/dummy_data.dart';
 import 'package:sharik_app_core/data/models/filter_data.dart';
+import 'package:sharik_app_core/data/models/invoice_data.dart';
 import 'package:sharik_app_core/data/models/reservation.dart';
 import 'package:sharik_app_core/data/models/salon_settings.dart';
 import 'package:sharik_app_core/data/models/service.dart';
 import 'package:sharik_app_core/data/models/services_package.dart';
 import 'package:sharik_app_core/data/models/user.dart';
-import 'package:sharik_app_core/data/models/user_preferences.dart';
 import 'package:sharik_app_core/helper/custom_snack_bar.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:three_poles_core_app/data/extensions/country_picker_x.dart';
-import 'package:three_poles_core_app/data/extensions/num_x.dart';
+import 'package:three_poles_core_app/data/extensions/string_extension.dart';
+import 'package:three_poles_core_app/global.dart';
 import 'package:three_poles_core_app/helper/form_validator.dart';
 import 'package:three_poles_core_app/widgets/dial_picker.dart';
+import 'package:three_poles_core_app/widgets/money_text.dart';
+
+part 'widgets/client_form.dart';
 
 @RoutePage()
 class NewReservationView extends StatefulWidget {
@@ -102,30 +109,130 @@ class _NewReservationViewState extends State<NewReservationView> {
 
   final GlobalKey<FormState> clientFormKey = GlobalKey<FormState>();
 
+  // final GlobalKey<AutoCompleteTextFieldState<Client?>>
+  //     clientNameAutoCompleteKey =
+  //     GlobalKey<AutoCompleteTextFieldState<Client?>>();
+  // final GlobalKey<AutoCompleteTextFieldState<Client?>>
+  //     clientPhoneAutoCompleteKey =
+  //     GlobalKey<AutoCompleteTextFieldState<Client?>>();
+
   @override
   void dispose() {
     dateFieldController.dispose();
     clientNameController.dispose();
     clientPhoneController.dispose();
     clientPhoneFocusNode.dispose();
+
     super.dispose();
   }
 
   Future<void> handleReservationCreated({
     required BuildContext context,
     required StackRouter appRouter,
+    required User specialist,
+    required String currency,
     required Reservation reservation,
     Function(Reservation)? onReservationCreated,
   }) async {
     onReservationCreated?.call(reservation);
+
     await appRouter.maybePop().then(
-          (bool value) => context.showSuccessSnackBar(
-            message: reservation.status.isCompleted
-                ? LocaleKeys.reservation_confirmed.tr()
-                : widget.isEdit
-                    ? LocaleKeys.reservation_updated.tr()
-                    : LocaleKeys.reservation_created_successfully.tr(),
-          ),
+          (bool value) => context.mounted
+              ? !reservation.status.isCompleted
+                  ? context.showSuccessSnackBar(
+                      message: widget.isEdit
+                          ? LocaleKeys.reservation_updated.tr()
+                          : LocaleKeys.reservation_created_successfully.tr(),
+                    )
+                  : CustomBottomSheet.show(
+                      context,
+                      height: 350,
+                      widget: (BuildContext context) => Column(
+                        children: <Widget>[
+                          Lottie.asset(
+                            AppStrings.successLottie,
+                            repeat: false,
+                            frameRate: FrameRate.max,
+                          ),
+                          Text(
+                            reservation.status.isCompleted
+                                ? LocaleKeys.reservation_confirmed.tr()
+                                : widget.isEdit
+                                    ? LocaleKeys.reservation_updated.tr()
+                                    : LocaleKeys
+                                        .reservation_created_successfully
+                                        .tr(),
+                            style: context.textTheme.titleLarge,
+                          ),
+                          const Spacer(),
+
+                          // Close button & Print invoice button
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            spacing: 14,
+                            children: <Widget>[
+                              // Close button
+                              Expanded(
+                                child: ElevatedButton(
+                                  style: kElevatedOutlinedButtonTheme,
+                                  onPressed: () => appRouter.maybePop(),
+                                  child: Text(
+                                    LocaleKeys.close.tr(),
+                                  ),
+                                ),
+                              ),
+
+                              // Print invoice button
+                              if (reservation.status.isCompleted)
+                                Expanded(
+                                  child: ElevatedButton(
+                                    onPressed: () async {
+                                      // Close the bottom sheet
+                                      await context.maybePop();
+
+                                      final InvoiceData invoiceData =
+                                          InvoiceData(
+                                        salonName:
+                                            appServices.salon?.name ?? '',
+                                        creatorName: specialist.name,
+                                        reservation: reservation,
+                                        user: appServices.user!,
+                                        currency: currency,
+                                      );
+
+                                      final InvoiceHelper invoiceHelper =
+                                          await InvoiceHelper.init(
+                                        invoiceData: invoiceData,
+                                        salonImage: appServices.salon?.imagePath
+                                                    .isNotBlank ??
+                                                false
+                                            ? NetworkImage(
+                                                appServices.salon!.imagePath!,
+                                              )
+                                            : null,
+                                      );
+
+                                      if (context.mounted) {
+                                        invoiceHelper
+                                            .buildPdfReservationInvoice(
+                                          context,
+                                          invoiceData: invoiceData,
+                                          language: kArLocale.languageCode,
+                                          printDirectly: true,
+                                        );
+                                      }
+                                    },
+                                    child: Text(
+                                      LocaleKeys.print_invoice.tr(),
+                                    ),
+                                  ),
+                                ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    )
+              : null,
         );
   }
 
@@ -140,11 +247,16 @@ class _NewReservationViewState extends State<NewReservationView> {
     BuildContext context,
     SalonSettings salonSettings,
   ) async {
-    final String currency = salonSettings.currency;
+    final String currency =
+        salonSettings.currency.symbol ?? salonSettings.currency.code;
     final StackRouter appRouter = context.appRouter;
     final TextTheme textTheme = context.textTheme;
     final NewReservationCubit cubit = context.read<NewReservationCubit>();
     final NewReservationState state = cubit.state;
+    final User specialist = state.availableUsers.firstWhere(
+      (User user) => user.id == state.selectedSpecialistId,
+      orElse: () => kNullUser,
+    );
 
     // Validate the reservation form: ensure services, specialist, and client data are properly filled
     final bool isServiceSelectionInvalid = state.selectedServices.isEmpty &&
@@ -214,8 +326,17 @@ class _NewReservationViewState extends State<NewReservationView> {
             paymentMethod: PaymentMethod.credit,
           );
 
-    // Show payment sheet only if the reservation is accepted and not active(Is done).
     if (state.isDone) {
+      // Check of the time isn't in the past
+      if (state.selectedTime.isAfter(DateTime.now())) {
+        return context.showWarningSnackBar(
+          message: LocaleKeys
+              .you_cannot_create_a_completed_reservation_in_the_future
+              .tr(),
+        );
+      }
+
+      // Show payment sheet
       final double totalServicesPrice = state.selectedServices.getTotalPrice;
       final double totalServicesPackagePrice =
           state.selectedServicesPackages.getTotalPrice;
@@ -342,14 +463,22 @@ class _NewReservationViewState extends State<NewReservationView> {
                     children: <Widget>[
                       SimpleTableRow(
                         title: LocaleKeys.discount.tr(),
-                        value:
-                            '${(actualPrice - (cash + credit == 0 ? actualPrice : (cash + credit))).toCurrency} $currency',
+                        valueWidget: MoneyText(
+                          currency: currency,
+                          value: actualPrice -
+                              (cash + credit == 0
+                                  ? actualPrice
+                                  : (cash + credit)),
+                        ),
                       ),
 
                       // Total amount
                       SimpleTableRow(
                         title: LocaleKeys.actual_price.tr(),
-                        value: '${actualPrice.toCurrency} $currency',
+                        valueWidget: MoneyText(
+                          currency: currency,
+                          value: actualPrice,
+                        ),
                         isDark: true,
                       ),
                     ],
@@ -392,22 +521,15 @@ class _NewReservationViewState extends State<NewReservationView> {
                                 decimal: true,
                               ),
                               textInputAction: TextInputAction.next,
-                              onEditingComplete: () {
-                                creditFocusNode.requestFocus();
-                              },
-                              onChanged: (
-                                String value,
-                              ) {
+                              onEditingComplete: () =>
+                                  creditFocusNode.requestFocus(),
+                              onChanged: (String value) {
                                 final double cashValue = double.tryParse(
                                       value,
                                     ) ??
                                     0;
 
-                                setState(
-                                  () {
-                                    cash = cashValue;
-                                  },
-                                );
+                                setState(() => cash = cashValue);
                               },
                               inputFormatters: <TextInputFormatter>[
                                 PriceInputFormatter(),
@@ -599,6 +721,8 @@ class _NewReservationViewState extends State<NewReservationView> {
                             reservation: reservation,
                             appRouter: appRouter,
                             onReservationCreated: widget.onReservationCreated,
+                            currency: currency,
+                            specialist: specialist,
                           ),
                         );
                       },
@@ -627,6 +751,8 @@ class _NewReservationViewState extends State<NewReservationView> {
                           reservation: reservation,
                           appRouter: appRouter,
                           onReservationCreated: widget.onReservationCreated,
+                          currency: currency,
+                          specialist: specialist,
                         ),
                       );
                     })
@@ -651,6 +777,8 @@ class _NewReservationViewState extends State<NewReservationView> {
                     reservation: reservation,
                     appRouter: appRouter,
                     onReservationCreated: widget.onReservationCreated,
+                    currency: currency,
+                    specialist: specialist,
                   ),
                 ),
               )
@@ -670,10 +798,209 @@ class _NewReservationViewState extends State<NewReservationView> {
                     reservation: reservation,
                     appRouter: appRouter,
                     onReservationCreated: widget.onReservationCreated,
+                    currency: currency,
+                    specialist: specialist,
                   ),
                 ),
               );
     }
+  }
+
+  Future<void> pickServices({
+    required BuildContext context,
+    required NewReservationState state,
+    required String currency,
+  }) async {
+    final Size size = context.mediaQuery.size;
+    final TextTheme textTheme = context.textTheme;
+
+    String searchQuery = '';
+    final List<Service> selectedService = state.selectedServices.toList();
+    final List<ServicesPackage> selectedServicesPackages =
+        state.selectedServicesPackages.toList();
+    final List<Service> availableServices = state.availableServices;
+    final List<ServicesPackage> availableServicesPackages =
+        state.availableServicesPackages;
+
+    final PageController pageController = PageController();
+    int pageIndex = 0;
+
+    await CustomBottomSheet.show(
+      context,
+      height: size.height * 0.8,
+      title: LocaleKeys.select_service_and_package.tr(),
+      widget: (BuildContext sheetContext) => StatefulBuilder(
+        builder: (
+          BuildContext context,
+          setter,
+        ) {
+          final List<Service> foundedServices =
+              availableServices.search(searchQuery);
+          final List<ServicesPackage> foundedServicesPackages =
+              availableServicesPackages.search(searchQuery);
+
+          return Column(
+            children: <Widget>[
+              // Services & packages toggle buttons
+              Padding(
+                padding: const EdgeInsets.symmetric(
+                  vertical: 12.0,
+                ),
+                child: LayoutBuilder(
+                  builder: (
+                    BuildContext context,
+                    BoxConstraints constraints,
+                  ) =>
+                      ToggleButtons(
+                    isSelected: <bool>[
+                      pageIndex == 0,
+                      pageIndex == 1,
+                    ],
+                    constraints: BoxConstraints.expand(
+                      width: constraints.maxWidth * 0.45,
+                    ),
+                    onPressed: (
+                      int selected,
+                    ) {
+                      pageIndex = selected;
+                      searchQuery = selected == 0 ? '' : searchQuery;
+                      pageController.animateToPage(
+                        selected,
+                        duration: kThemeAnimationDuration,
+                        curve: Curves.easeInOut,
+                      );
+                    },
+                    children: <Widget>[
+                      ToggleOption(
+                        isSelected: pageIndex == 0,
+                        title: LocaleKeys.services.tr(),
+                      ),
+                      ToggleOption(
+                        isSelected: pageIndex == 1,
+                        title: LocaleKeys.services_packages.tr(),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+
+              // Search bar
+              Padding(
+                padding: const EdgeInsets.symmetric(
+                  vertical: 18.0,
+                ),
+                child: BorderlessTextField(
+                  labelWidget: Text(
+                    LocaleKeys.search_by_service_or_package_name.tr(),
+                    style: textTheme.bodyLarge?.copyWith(
+                      color: kDarkWhiteColor400,
+                      fontSize: 17,
+                    ),
+                  ),
+                  onChanged: (String value) => setter(
+                    () => searchQuery = value,
+                  ),
+                  suffixWidget: const Icon(
+                    Icons.search,
+                    color: kBlackColor,
+                  ),
+                ),
+              ),
+
+              // Services & packages list
+              Expanded(
+                child: Material(
+                  elevation: 0,
+                  child: PageView(
+                    controller: pageController,
+                    onPageChanged: (int page) {
+                      setter(
+                        () {
+                          pageIndex = page;
+                          searchQuery = page == 0 ? '' : searchQuery;
+                        },
+                      );
+                    },
+                    children: <Widget>[
+                      // Services
+                      ListView(
+                        children: <Widget>[
+                          for (Service service in foundedServices)
+                            ServiceListTile(
+                              currency: currency,
+                              service: service,
+                              isSelected: selectedService.contains(
+                                service,
+                              ),
+                              onTap: () => setter(
+                                () => selectedService.onSelect(
+                                  service,
+                                ),
+                              ),
+                            ),
+                        ],
+                      ),
+
+                      // Services packages
+                      ListView(
+                        children: <Widget>[
+                          for (ServicesPackage servicePackage
+                              in foundedServicesPackages)
+                            ServiceListTile(
+                              currency: currency,
+                              service: servicePackage,
+                              isSelected: selectedServicesPackages.contains(
+                                servicePackage,
+                              ),
+                              onTap: () => setter(
+                                () => selectedServicesPackages.onSelect(
+                                  servicePackage,
+                                ),
+                              ),
+                            ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+
+              // Confirm button
+              Padding(
+                padding: const EdgeInsets.symmetric(
+                  vertical: 18.0,
+                ),
+                child: ElevatedButton(
+                  child: Text(
+                    LocaleKeys.save_options.tr(),
+                  ),
+                  onPressed: () =>
+                      Navigator.pop(context, <String, List<Object>>{
+                    'selectedServices': selectedService,
+                    'selectedServicesPackages': selectedServicesPackages,
+                  }),
+                ),
+              ),
+            ],
+          );
+        },
+      ),
+    ).then((value) {
+      if (!context.mounted) {
+        return;
+      }
+
+      final Map<String, List<Object>>? data = value;
+
+      if (data != null) {
+        context.read<NewReservationCubit>().updateSelectedServices(
+              data['selectedServices'] as List<Service>,
+            );
+        context.read<NewReservationCubit>().updateSelectedServicesPackages(
+              data['selectedServicesPackages'] as List<ServicesPackage>,
+            );
+      }
+    });
   }
 
   @override
@@ -681,7 +1008,6 @@ class _NewReservationViewState extends State<NewReservationView> {
     final TextTheme textTheme = context.textTheme;
     const EdgeInsetsGeometry widgetPadding =
         EdgeInsets.symmetric(vertical: 12, horizontal: 26);
-    final StackRouter appRouter = context.appRouter;
     final Size size = context.mediaQuery.size;
 
     return Container(
@@ -696,7 +1022,7 @@ class _NewReservationViewState extends State<NewReservationView> {
           automaticallyImplyLeading: true,
         ),
         body: MultiBlocProvider(
-          providers: [
+          providers: <BlocProvider<dynamic>>[
             BlocProvider<NewReservationCubit>(
               create: (BuildContext context) {
                 final NewReservationCubit cubit = NewReservationCubit(
@@ -729,7 +1055,8 @@ class _NewReservationViewState extends State<NewReservationView> {
                 );
                 cubit
                     .insertSalonData(
-                      userPreferences: GetIt.I<UserSettingsCubit>().state.userPreferences,
+                      userPreferences:
+                          GetIt.I<UserSettingsCubit>().state.userPreferences,
                       currentSpecialistId:
                           user.role.isSpecialist ? user.id : null,
                     )
@@ -775,7 +1102,8 @@ class _NewReservationViewState extends State<NewReservationView> {
             ) {
               final String dateFormat = settings.value1;
               final SalonSettings salonSettings = settings.value2;
-              final String currency = salonSettings.currency;
+              final String currency =
+                  salonSettings.currency.symbol ?? salonSettings.currency.code;
 
               return BlocBuilder<NewReservationCubit, NewReservationState>(
                 buildWhen: (
@@ -863,6 +1191,7 @@ class _NewReservationViewState extends State<NewReservationView> {
                                               ),
                                             ),
                                           ),
+
                                           // Reservation date
                                           Padding(
                                             padding: widgetPadding,
@@ -1182,280 +1511,11 @@ class _NewReservationViewState extends State<NewReservationView> {
                                         ) =>
                                             GestureDetector(
                                           behavior: HitTestBehavior.opaque,
-                                          onTap: () async {
-                                            String searchQuery = '';
-                                            final List<Service>
-                                                selectedService =
-                                                state.selectedServices.toList();
-                                            final List<ServicesPackage>
-                                                selectedServicesPackages = state
-                                                    .selectedServicesPackages
-                                                    .toList();
-                                            final List<Service>
-                                                availableServices =
-                                                state.availableServices;
-                                            final List<ServicesPackage>
-                                                availableServicesPackages =
-                                                state.availableServicesPackages;
-
-                                            final PageController
-                                                pageController =
-                                                PageController();
-                                            int pageIndex = 0;
-
-                                            await CustomBottomSheet.show(
-                                              context,
-                                              height: size.height * 0.8,
-                                              title: LocaleKeys
-                                                  .select_service_and_package
-                                                  .tr(),
-                                              widget:
-                                                  (BuildContext sheetContext) =>
-                                                      StatefulBuilder(
-                                                builder: (
-                                                  BuildContext context,
-                                                  setter,
-                                                ) {
-                                                  final List<Service>
-                                                      foundedServices =
-                                                      availableServices
-                                                          .search(searchQuery);
-                                                  final List<ServicesPackage>
-                                                      foundedServicesPackages =
-                                                      availableServicesPackages
-                                                          .search(searchQuery);
-
-                                                  return Column(
-                                                    children: <Widget>[
-                                                      // Services & packages toggle buttons
-                                                      Padding(
-                                                        padding:
-                                                            const EdgeInsets
-                                                                .symmetric(
-                                                          vertical: 12.0,
-                                                        ),
-                                                        child: LayoutBuilder(
-                                                          builder: (
-                                                            BuildContext
-                                                                context,
-                                                            BoxConstraints
-                                                                constraints,
-                                                          ) =>
-                                                              ToggleButtons(
-                                                            isSelected: <bool>[
-                                                              pageIndex == 0,
-                                                              pageIndex == 1,
-                                                            ],
-                                                            constraints:
-                                                                BoxConstraints
-                                                                    .expand(
-                                                              width: constraints
-                                                                      .maxWidth *
-                                                                  0.45,
-                                                            ),
-                                                            onPressed: (
-                                                              int selected,
-                                                            ) {
-                                                              pageIndex =
-                                                                  selected;
-                                                              searchQuery =
-                                                                  selected == 0
-                                                                      ? ''
-                                                                      : searchQuery;
-                                                              pageController
-                                                                  .animateToPage(
-                                                                selected,
-                                                                duration:
-                                                                    kThemeAnimationDuration,
-                                                                curve: Curves
-                                                                    .easeInOut,
-                                                              );
-                                                            },
-                                                            children: <Widget>[
-                                                              ToggleOption(
-                                                                isSelected:
-                                                                    pageIndex ==
-                                                                        0,
-                                                                title: LocaleKeys
-                                                                    .services
-                                                                    .tr(),
-                                                              ),
-                                                              ToggleOption(
-                                                                isSelected:
-                                                                    pageIndex ==
-                                                                        1,
-                                                                title: LocaleKeys
-                                                                    .services_packages
-                                                                    .tr(),
-                                                              ),
-                                                            ],
-                                                          ),
-                                                        ),
-                                                      ),
-
-                                                      // Search bar
-                                                      Padding(
-                                                        padding:
-                                                            const EdgeInsets
-                                                                .symmetric(
-                                                          vertical: 18.0,
-                                                        ),
-                                                        child:
-                                                            BorderlessTextField(
-                                                          labelWidget: Text(
-                                                            LocaleKeys
-                                                                .search_by_service_or_package_name
-                                                                .tr(),
-                                                            style: textTheme
-                                                                .bodyLarge
-                                                                ?.copyWith(
-                                                              color:
-                                                                  kDarkWhiteColor400,
-                                                              fontSize: 17,
-                                                            ),
-                                                          ),
-                                                          onChanged:
-                                                              (String value) =>
-                                                                  setter(
-                                                            () => searchQuery =
-                                                                value,
-                                                          ),
-                                                          suffixWidget:
-                                                              const Icon(
-                                                            Icons.search,
-                                                            color: kBlackColor,
-                                                          ),
-                                                        ),
-                                                      ),
-
-                                                      // Services & packages list
-                                                      Expanded(
-                                                        child: Material(
-                                                          elevation: 0,
-                                                          child: PageView(
-                                                            controller:
-                                                                pageController,
-                                                            onPageChanged:
-                                                                (int page) {
-                                                              setter(
-                                                                () {
-                                                                  pageIndex =
-                                                                      page;
-                                                                  searchQuery =
-                                                                      page == 0
-                                                                          ? ''
-                                                                          : searchQuery;
-                                                                },
-                                                              );
-                                                            },
-                                                            children: <Widget>[
-                                                              // Services
-                                                              ListView(
-                                                                children: <Widget>[
-                                                                  for (Service service
-                                                                      in foundedServices)
-                                                                    ServiceListTile(
-                                                                      currency:
-                                                                          currency,
-                                                                      service:
-                                                                          service,
-                                                                      isSelected:
-                                                                          selectedService
-                                                                              .contains(
-                                                                        service,
-                                                                      ),
-                                                                      onTap: () =>
-                                                                          setter(
-                                                                        () => selectedService
-                                                                            .onSelect(
-                                                                          service,
-                                                                        ),
-                                                                      ),
-                                                                    ),
-                                                                ],
-                                                              ),
-
-                                                              // Services packages
-                                                              ListView(
-                                                                children: <Widget>[
-                                                                  for (ServicesPackage servicePackage
-                                                                      in foundedServicesPackages)
-                                                                    ServiceListTile(
-                                                                      currency:
-                                                                          currency,
-                                                                      service:
-                                                                          servicePackage,
-                                                                      isSelected:
-                                                                          selectedServicesPackages
-                                                                              .contains(
-                                                                        servicePackage,
-                                                                      ),
-                                                                      onTap: () =>
-                                                                          setter(
-                                                                        () => selectedServicesPackages
-                                                                            .onSelect(
-                                                                          servicePackage,
-                                                                        ),
-                                                                      ),
-                                                                    ),
-                                                                ],
-                                                              ),
-                                                            ],
-                                                          ),
-                                                        ),
-                                                      ),
-
-                                                      // Confirm button
-                                                      Padding(
-                                                        padding:
-                                                            const EdgeInsets
-                                                                .symmetric(
-                                                          vertical: 18.0,
-                                                        ),
-                                                        child: ElevatedButton(
-                                                          child: Text(
-                                                            LocaleKeys
-                                                                .save_options
-                                                                .tr(),
-                                                          ),
-                                                          onPressed: () =>
-                                                              Navigator.pop(
-                                                                  context,
-                                                                  <String,
-                                                                      List<
-                                                                          Object>>{
-                                                                'selectedServices':
-                                                                    selectedService,
-                                                                'selectedServicesPackages':
-                                                                    selectedServicesPackages,
-                                                              }),
-                                                        ),
-                                                      ),
-                                                    ],
-                                                  );
-                                                },
-                                              ),
-                                            ).then((value) {
-                                              final Map<String, List<Object>>?
-                                                  data = value;
-
-                                              if (data != null) {
-                                                context
-                                                    .read<NewReservationCubit>()
-                                                    .updateSelectedServices(
-                                                      data['selectedServices']
-                                                          as List<Service>,
-                                                    );
-                                                context
-                                                    .read<NewReservationCubit>()
-                                                    .updateSelectedServicesPackages(
-                                                      data['selectedServicesPackages']
-                                                          as List<
-                                                              ServicesPackage>,
-                                                    );
-                                              }
-                                            });
-                                          },
+                                          onTap: () => pickServices(
+                                            context: context,
+                                            state: state,
+                                            currency: currency,
+                                          ),
                                           child: Row(
                                             mainAxisAlignment:
                                                 MainAxisAlignment.spaceBetween,
@@ -1602,347 +1662,19 @@ class _NewReservationViewState extends State<NewReservationView> {
                                     ),
 
                                     // Client
-                                    Form(
-                                      key: clientFormKey,
-                                      child: Padding(
-                                        padding: widgetPadding,
-                                        child: BlocBuilder<NewReservationCubit,
-                                            NewReservationState>(
-                                          buildWhen: (
-                                            NewReservationState previous,
-                                            NewReservationState current,
-                                          ) =>
-                                              previous.requestStatus !=
-                                                  current.requestStatus ||
-                                              previous.selectedCountry !=
-                                                  current.selectedCountry ||
-                                              previous.client !=
-                                                  current.client ||
-                                              previous.isClintDataEnabled !=
-                                                  current.isClintDataEnabled,
-                                          builder: (
-                                            BuildContext context,
-                                            NewReservationState state,
-                                          ) {
-                                            final intl_countries.Country?
-                                                selectedCountrySettings = state
-                                                    .selectedCountry
-                                                    .intlCountry;
-                                            final bool isLoading =
-                                                state.requestStatus.isLoading;
-
-                                            return Column(
-                                              mainAxisSize: MainAxisSize.min,
-                                              children: <Widget>[
-                                                GestureDetector(
-                                                  behavior:
-                                                      HitTestBehavior.opaque,
-                                                  onTap: () => isLoading
-                                                      ? null
-                                                      : context
-                                                          .read<
-                                                              NewReservationCubit>()
-                                                          .updateClintAvailability(),
-                                                  child: Row(
-                                                    // CheckBox
-                                                    children: <Widget>[
-                                                      Checkbox(
-                                                        value: state
-                                                            .isClintDataEnabled,
-                                                        onChanged: (
-                                                          bool? value,
-                                                        ) =>
-                                                            isLoading
-                                                                ? null
-                                                                : context
-                                                                    .read<
-                                                                        NewReservationCubit>()
-                                                                    .updateClintAvailability(),
-                                                      ),
-
-                                                      // Title
-                                                      Text(
-                                                        LocaleKeys
-                                                            .customer_information
-                                                            .tr(),
-                                                        style: textTheme
-                                                            .titleMedium,
-                                                      ),
-                                                    ],
-                                                  ),
-                                                ),
-                                                if (state
-                                                    .isClintDataEnabled) ...<Widget>[
-                                                  // Client name
-                                                  Padding(
-                                                    padding:
-                                                        const EdgeInsets.only(
-                                                      top: 12.0,
-                                                    ),
-                                                    child: BorderlessTextField(
-                                                      controller:
-                                                          clientNameController,
-                                                      enabled: !isLoading,
-                                                      textInputAction:
-                                                          TextInputAction.next,
-                                                      onEditingComplete: () =>
-                                                          clientPhoneFocusNode
-                                                              .requestFocus(),
-                                                      onChanged: (
-                                                        String value,
-                                                      ) =>
-                                                          isLoading
-                                                              ? null
-                                                              : context
-                                                                  .read<
-                                                                      NewReservationCubit>()
-                                                                  .updateClient(
-                                                                    state.client
-                                                                            ?.copyWith(
-                                                                          name:
-                                                                              value,
-                                                                        ) ??
-                                                                        Client(
-                                                                          name:
-                                                                              value,
-                                                                          phoneNumber:
-                                                                              clientPhoneController.text,
-                                                                        ),
-                                                                  ),
-                                                      labelWidget: RichText(
-                                                        text: TextSpan(
-                                                          text: LocaleKeys
-                                                              .client_name
-                                                              .tr(),
-                                                          style: textTheme
-                                                              .titleMedium
-                                                              ?.copyWith(
-                                                            color:
-                                                                kDarkWhiteColor400,
-                                                          ),
-                                                        ),
-                                                      ),
-                                                      suffixWidget: state
-                                                                  .client
-                                                                  ?.name
-                                                                  ?.isNotEmpty ??
-                                                              false
-                                                          ? GestureDetector(
-                                                              onTap: () {
-                                                                if (!state
-                                                                    .requestStatus
-                                                                    .isLoading) {
-                                                                  clientNameController
-                                                                      .clear();
-                                                                  context
-                                                                      .read<
-                                                                          NewReservationCubit>()
-                                                                      .updateClient(
-                                                                        state.client?.copyWith(
-                                                                              name: '',
-                                                                            ) ??
-                                                                            Client(
-                                                                              name: '',
-                                                                              phoneNumber: clientPhoneController.text,
-                                                                            ),
-                                                                      );
-                                                                }
-                                                              },
-                                                              child:
-                                                                  const ClearWidget(),
-                                                            )
-                                                          : kEmptyIcon,
-                                                    ),
-                                                  ),
-
-                                                  // Phone number
-                                                  Padding(
-                                                    padding:
-                                                        const EdgeInsets.only(
-                                                      top: 16.0,
-                                                    ),
-                                                    child: Directionality(
-                                                      textDirection:
-                                                          TextDirection.ltr,
-                                                      child:
-                                                          BorderlessTextField(
-                                                        controller:
-                                                            clientPhoneController,
-                                                        focusNode:
-                                                            clientPhoneFocusNode,
-                                                        textInputAction:
-                                                            TextInputAction
-                                                                .done,
-                                                        enabled: !isLoading,
-                                                        keyboardType:
-                                                            TextInputType.phone,
-                                                        maxLength:
-                                                            selectedCountrySettings
-                                                                ?.maxLength,
-                                                        inputFormatters:
-                                                            kPhoneNumberFormatter,
-                                                        validator: (
-                                                          String? value,
-                                                        ) =>
-                                                            FormValidator
-                                                                .phoneNumber(
-                                                          value: value,
-                                                          length: selectedCountrySettings
-                                                                  ?.maxLength ??
-                                                              0,
-                                                          message: LocaleKeys
-                                                              .you_must_enter_the_phone_number_correctly
-                                                              .tr(),
-                                                        ),
-                                                        onChanged: (
-                                                          String value,
-                                                        ) =>
-                                                            isLoading
-                                                                ? null
-                                                                : context
-                                                                    .read<
-                                                                        NewReservationCubit>()
-                                                                    .updateClient(
-                                                                      state.client
-                                                                              ?.copyWith(
-                                                                            phoneNumber:
-                                                                                value,
-                                                                          ) ??
-                                                                          Client(
-                                                                            name:
-                                                                                clientNameController.text,
-                                                                            dialCode:
-                                                                                state.selectedCountry.phoneCode,
-                                                                            phoneNumber:
-                                                                                value,
-                                                                          ),
-                                                                    ),
-                                                        labelWidget: RichText(
-                                                          text: TextSpan(
-                                                            text: LocaleKeys
-                                                                .phone_number
-                                                                .tr(),
-                                                            style: textTheme
-                                                                .titleMedium
-                                                                ?.copyWith(
-                                                              color:
-                                                                  kDarkWhiteColor400,
-                                                            ),
-                                                            children: <InlineSpan>[
-                                                              TextSpan(
-                                                                text: ' *',
-                                                                style: textTheme
-                                                                    .bodyLarge
-                                                                    ?.copyWith(
-                                                                  color:
-                                                                      kRedColor,
-                                                                ),
-                                                              ),
-                                                            ],
-                                                          ),
-                                                        ),
-                                                        suffixWidget: state
-                                                                    .client
-                                                                    ?.phoneNumber
-                                                                    ?.isNotEmpty ??
-                                                                false
-                                                            ? GestureDetector(
-                                                                onTap: () {
-                                                                  if (!state
-                                                                      .requestStatus
-                                                                      .isLoading) {
-                                                                    clientPhoneController
-                                                                        .clear();
-                                                                    context
-                                                                        .read<
-                                                                            NewReservationCubit>()
-                                                                        .updateClient(
-                                                                          state.client?.copyWith(
-                                                                                phoneNumber: '',
-                                                                              ) ??
-                                                                              Client(
-                                                                                name: clientNameController.text,
-                                                                                phoneNumber: '',
-                                                                              ),
-                                                                        );
-                                                                  }
-                                                                },
-                                                                child:
-                                                                    const ClearWidget(),
-                                                              )
-                                                            : kEmptyIcon,
-                                                        prefixWidget: Padding(
-                                                          padding:
-                                                              const EdgeInsets
-                                                                  .fromLTRB(
-                                                            0,
-                                                            8,
-                                                            8,
-                                                            8,
-                                                          ),
-                                                          child:
-                                                              IntrinsicHeight(
-                                                            child: Row(
-                                                              spacing: 6,
-                                                              crossAxisAlignment:
-                                                                  CrossAxisAlignment
-                                                                      .center,
-                                                              children: <Widget>[
-                                                                // Dial code
-                                                                BlocBuilder<
-                                                                    NewReservationCubit,
-                                                                    NewReservationState>(
-                                                                  buildWhen: (
-                                                                    NewReservationState
-                                                                        previous,
-                                                                    NewReservationState
-                                                                        current,
-                                                                  ) =>
-                                                                      previous
-                                                                          .selectedCountry !=
-                                                                      current
-                                                                          .selectedCountry,
-                                                                  builder: (
-                                                                    BuildContext
-                                                                        context,
-                                                                    NewReservationState
-                                                                        state,
-                                                                  ) =>
-                                                                      DialPicker(
-                                                                    selectedCountry:
-                                                                        state
-                                                                            .selectedCountry,
-                                                                    onSelectCountry: (
-                                                                      Country
-                                                                          country,
-                                                                    ) =>
-                                                                        context.read<NewReservationCubit>().setClientDialCode(
-                                                                              country,
-                                                                            ),
-                                                                  ),
-                                                                ),
-
-                                                                // Divider
-                                                                const VerticalDivider(
-                                                                  width: 3,
-                                                                  endIndent: 2,
-                                                                  indent: 2,
-                                                                  color:
-                                                                      kBlackColor,
-                                                                ),
-                                                              ],
-                                                            ),
-                                                          ),
-                                                        ),
-                                                      ),
-                                                    ),
-                                                  ),
-                                                ],
-                                              ],
-                                            );
-                                          },
-                                        ),
-                                      ),
+                                    ClientForm(
+                                      widgetPadding: widgetPadding,
+                                      clientFormKey: clientFormKey,
+                                      clientNameController:
+                                          clientNameController,
+                                      clientPhoneController:
+                                          clientPhoneController,
+                                      clientPhoneFocusNode:
+                                          clientPhoneFocusNode,
+                                      // clientNameAutoCompleteKey:
+                                      //     clientNameAutoCompleteKey,
+                                      // clientPhoneAutoCompleteKey:
+                                      //     clientPhoneAutoCompleteKey,
                                     ),
                                   ],
                                 ),
@@ -1987,7 +1719,10 @@ class _NewReservationViewState extends State<NewReservationView> {
                                             return;
                                           }
                                         }
-                                        onConfirm(context, salonSettings);
+                                        onConfirm(
+                                          context,
+                                          salonSettings,
+                                        );
                                       }
                                     },
                                   ),

@@ -3,8 +3,8 @@ import 'dart:io';
 import 'package:dartz/dartz.dart';
 import 'package:salon_template/constants/endpoints.dart';
 import 'package:sharik_app_core/data/models/abstracts/abstract_repository.dart';
-import 'package:salon_template/global.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
+import 'package:three_poles_core_app/global.dart';
 
 class StorageRepository extends AbstractRepository {
   final String storageEndpoint = Endpoints.storage;

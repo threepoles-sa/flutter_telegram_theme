@@ -3,18 +3,16 @@ import 'package:dartz/dartz.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
+import 'package:salon_template/bloc/user_settings/user_settings_cubit.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/constants/app_strings.dart';
 import 'package:salon_template/data/base/cache_base.dart';
 import 'package:salon_template/data/cache/app_settings_cache.dart';
 import 'package:salon_template/data/cache/auth_cache.dart';
-import 'package:salon_template/bloc/user_settings/user_settings_cubit.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
-import 'package:salon_template/data/extensions/string_extension.dart';
 import 'package:salon_template/data/repositories/salon_repository.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
-import 'package:salon_template/global.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
 import 'package:salon_template/helper/language_helper.dart';
 import 'package:salon_template/services/one_signal_service.dart';
@@ -29,6 +27,8 @@ import 'package:sharik_app_core/data/models/user_preferences.dart';
 import 'package:sharik_app_core/data/models/user_token.dart';
 import 'package:sharik_app_core/data/models/verification_purpose.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
+import 'package:three_poles_core_app/data/extensions/string_extension.dart';
+import 'package:three_poles_core_app/global.dart';
 import 'package:three_poles_core_app/helper/snack_bar_helper.dart';
 
 /// This file contains the abstract class `AppServices` and its implementation `AppServicesImplementation`.
@@ -205,7 +205,8 @@ class AppServicesImplementation extends AppServices {
     // Update language if the current language is different from the user language
     logger.i('userPreferences.language: ${userPreferences.language}\n'
         'context.languageCode: ${context.languageCode}');
-    if (userPreferences.language != context.languageCode) {
+    if (userPreferences.language.isNotBlank &&
+        userPreferences.language != context.languageCode) {
       await LanguageHelper.updateLanguage(
         context: context,
         languageCode: userPreferences.language ?? context.languageCode,

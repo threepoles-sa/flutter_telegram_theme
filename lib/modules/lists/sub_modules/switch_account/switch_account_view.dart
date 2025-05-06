@@ -9,22 +9,21 @@ import 'package:responsive_grid_list/responsive_grid_list.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/constants/app_strings.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
-import 'package:salon_template/data/extensions/string_extension.dart';
 import 'package:salon_template/data/models/app_services.dart';
-import 'package:sharik_app_core/data/models/auth_settings.dart';
-import 'package:sharik_app_core/data/models/on_initialized.dart';
-import 'package:sharik_app_core/data/models/user.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/auth_helper.dart';
-import 'package:salon_template/modules/authentication/otp/otp_view.dart';
 import 'package:salon_template/modules/lists/sub_modules/switch_account/cubit/switch_account_cubit.dart';
 import 'package:salon_template/modules/reservation_management/cubit/reservation_management_cubit.dart';
 import 'package:salon_template/routes/app_router.dart';
+import 'package:sharik_app_core/data/models/auth_settings.dart';
+import 'package:sharik_app_core/data/models/on_initialized.dart';
+import 'package:sharik_app_core/data/models/user.dart';
 import 'package:sharik_app_core/data/models/verification_purpose.dart';
 import 'package:sharik_app_core/helper/custom_snack_bar.dart';
 import 'package:shimmer/shimmer.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
+import 'package:three_poles_core_app/data/extensions/string_extension.dart';
 import 'package:three_poles_core_app/helper/bio_auth.dart';
 
 @RoutePage()
@@ -203,11 +202,11 @@ class _SwitchAccountViewState extends State<SwitchAccountView> {
                       ),
                     )
                   : ResponsiveGridListBuilder(
-                      minItemWidth: kMinItemWidthRGL,
+                      minItemWidth: 100,
                       maxItemsPerRow: kMaxItemsPerRowRGL,
-                      verticalGridSpacing: kVerticalGridSpacingRGL + 10,
+                      verticalGridSpacing: kVerticalGridSpacingRGL,
                       verticalGridMargin: kVerticalGridMargin,
-                      horizontalGridMargin: 5,
+                      horizontalGridMargin: 0,
                       builder: (
                         BuildContext context,
                         List<Widget> children,
@@ -219,6 +218,7 @@ class _SwitchAccountViewState extends State<SwitchAccountView> {
                       gridItems: state.users
                           .map(
                             (User user) => GestureDetector(
+                              key: ValueKey<String>(user.id ?? ''),
                               behavior: HitTestBehavior.opaque,
                               onTap: () async => AuthHelper.startAuthProcess(
                                 context: context,
@@ -236,7 +236,7 @@ class _SwitchAccountViewState extends State<SwitchAccountView> {
                                   if (otpCode != null) {
                                     // If validateUserInfo returns true, navigate to OTP screen.
                                     if (!context.mounted) {
-                                      return;
+                                      return false;
                                     }
                                     appRouter.push(
                                       OtpRoute(
@@ -248,7 +248,10 @@ class _SwitchAccountViewState extends State<SwitchAccountView> {
                                         otp: otpCode,
                                       ),
                                     );
+                                    return true;
                                   }
+
+                                  return false;
                                 },
                                 onSubmitForm: (
                                   String? password,
@@ -298,7 +301,9 @@ class _SwitchAccountViewState extends State<SwitchAccountView> {
                                   children: <Widget>[
                                     // Image & country flag
                                     Stack(
-                                      alignment: Alignment.center,
+                                      clipBehavior: Clip.none,
+                                      fit: StackFit.loose,
+                                      // alignment: Alignment.center,
                                       children: <Widget>[
                                         CircleAvatar(
                                           radius: 24,

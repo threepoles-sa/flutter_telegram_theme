@@ -5,12 +5,12 @@ import 'package:overflow_view/overflow_view.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/extensions/date_time_x.dart';
-import 'package:salon_template/data/extensions/num_x.dart';
-import 'package:salon_template/data/extensions/string_extension.dart';
+import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:sharik_app_core/data/models/product.dart';
 import 'package:sharik_app_core/data/models/purchase.dart';
 import 'package:sharik_app_core/data/models/user.dart';
-import 'package:salon_template/data/translations/locale_keys.g.dart';
+import 'package:three_poles_core_app/data/extensions/string_extension.dart';
+import 'package:three_poles_core_app/widgets/money_text.dart';
 
 /// The [PurchaseCard] widget represents a purchase card of a purchased invoice.
 class PurchaseCard extends StatelessWidget {
@@ -93,7 +93,8 @@ class PurchaseCard extends StatelessWidget {
                                 const TextSpan(text: '#'),
                                 const TextSpan(text: '  -  '),
                                 TextSpan(
-                                  text: purchase.boughtAt.formatDateToTime(timeFormat: timeFormat),
+                                  text: purchase.boughtAt
+                                      .formatDateToTime(timeFormat: timeFormat),
                                 ),
                               ],
                             ),
@@ -225,8 +226,7 @@ class PurchaseCard extends StatelessWidget {
 
                                 // Specialist position
                                 Text(
-                                  (user.phoneNumber ?? '966000000000')
-                                      .formatPhoneNumber,
+                                  user.fullPhoneNumber.formatPhoneNumber,
                                   textDirection: TextDirection.ltr,
                                   style: textTheme.bodyLarge?.copyWith(
                                     color: kGrayColor500,
@@ -240,10 +240,12 @@ class PurchaseCard extends StatelessWidget {
                             // Total price
                             Padding(
                               padding: const EdgeInsets.all(8.0),
-                              child: Text(
-                                '${purchase.totalPrice.toCurrency} $currency',
-                                style: textTheme.titleMedium
-                                    ?.copyWith(fontWeight: FontWeight.bold),
+                              child: MoneyText(
+                                currency: currency,
+                                value: purchase.totalPrice,
+                                valueStyle: textTheme.titleMedium?.copyWith(
+                                  fontWeight: FontWeight.bold,
+                                ),
                               ),
                             ),
                           ],

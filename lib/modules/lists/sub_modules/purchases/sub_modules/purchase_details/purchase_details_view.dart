@@ -9,12 +9,9 @@ import 'package:salon_template/bloc/user_settings/user_settings_cubit.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/extensions/date_time_x.dart';
-import 'package:salon_template/data/extensions/num_x.dart';
-import 'package:salon_template/data/extensions/string_extension.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/repositories/purchase_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
-import 'package:salon_template/global.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
 import 'package:salon_template/modules/lists/sub_modules/purchases/sub_modules/purchase_details/cubit/purchase_details_cubit.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
@@ -28,7 +25,11 @@ import 'package:sharik_app_core/data/models/salon.dart';
 import 'package:sharik_app_core/data/models/user.dart';
 import 'package:sharik_app_core/helper/custom_snack_bar.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
+import 'package:three_poles_core_app/data/extensions/string_extension.dart';
+import 'package:three_poles_core_app/global.dart';
+import 'package:three_poles_core_app/widgets/money_text.dart';
 import 'package:url_launcher/url_launcher_string.dart';
+import 'package:world_countries/world_countries.dart';
 
 @RoutePage()
 class PurchaseDetailsView extends StatefulWidget {
@@ -96,7 +97,7 @@ class _PurchaseDetailsViewState extends State<PurchaseDetailsView> {
           title: Text(LocaleKeys.invoice_summary.tr()),
         ),
         body: MultiBlocProvider(
-          providers: [
+          providers: <BlocProvider<dynamic>>[
             BlocProvider<PurchaseDetailsCubit>(
               create: (BuildContext context) => PurchaseDetailsCubit(
                 purchase: widget.purchase,
@@ -107,20 +108,21 @@ class _PurchaseDetailsViewState extends State<PurchaseDetailsView> {
             ),
           ],
           child: BlocSelector<UserSettingsCubit, UserSettingsState,
-              Tuple3<String, String, String>>(
+              Tuple3<String, String, Currency?>>(
             selector: (UserSettingsState state) =>
-                Tuple3<String, String, String>(
+                Tuple3<String, String, Currency?>(
               state.userPreferences.timeFormat,
               state.userPreferences.dateFormat,
-              state.salonSettings?.currency ?? '',
+              state.salonSettings?.currency,
             ),
             builder: (
               BuildContext context,
-              Tuple3<String, String, String> settings,
+              Tuple3<String, String, Currency?> settings,
             ) {
               final String timeFormat = settings.value1;
               final String dateFormat = settings.value2;
-              final String currency = settings.value3;
+              final String currency =
+                  settings.value3?.symbol ?? settings.value3?.code ?? '';
 
               return BlocBuilder<PurchaseDetailsCubit, PurchaseDetailsState>(
                 builder: (BuildContext context, PurchaseDetailsState state) {
@@ -275,7 +277,7 @@ class _PurchaseDetailsViewState extends State<PurchaseDetailsView> {
                               title: LocaleKeys.supplier_phone_number.tr(),
                               valueWidget: InkWell(
                                 child: Text(
-                                  purchase.supplier?.phoneNumber
+                                  purchase.supplier?.fullPhoneNumber
                                           .formatPhoneNumber ??
                                       '',
                                   textDirection: TextDirection.ltr,
@@ -285,7 +287,7 @@ class _PurchaseDetailsViewState extends State<PurchaseDetailsView> {
                                 ),
                                 onTap: () async {
                                   String phoneNumber =
-                                      purchase.supplier?.phoneNumber ?? '';
+                                      purchase.supplier?.fullPhoneNumber ?? '';
                                   if (phoneNumber.isNotEmpty) {
                                     String url = 'tel:$phoneNumber';
                                     if (await canLaunchUrlString(url)) {
@@ -338,35 +340,45 @@ class _PurchaseDetailsViewState extends State<PurchaseDetailsView> {
                             if (isCashCredit || isCredit)
                               SimpleTableRow(
                                 title: LocaleKeys.credit.tr(),
-                                value:
-                                    '${purchase.totalPriceCredit.toCurrency} $currency',
+                                valueWidget: MoneyText(
+                                  currency: currency,
+                                  value: purchase.totalPriceCredit,
+                                ),
                                 isDark: true,
                               ),
                             if (isCashCredit || isCash)
                               SimpleTableRow(
                                 title: LocaleKeys.cash.tr(),
-                                value:
-                                    '${purchase.totalPriceCash.toCurrency} $currency',
+                                valueWidget: MoneyText(
+                                  currency: currency,
+                                  value: purchase.totalPriceCash,
+                                ),
                                 isDark: !(isCredit || isCashCredit),
                               ),
                             if (purchase.discount > 0) ...<Widget>[
                               SimpleTableRow(
                                 title: LocaleKeys.actual_price.tr(),
-                                value:
-                                    '${purchase.actualPrice.toCurrency} $currency',
+                                valueWidget: MoneyText(
+                                  currency: currency,
+                                  value: purchase.actualPrice,
+                                ),
                                 isDark: isCashCredit,
                               ),
                               SimpleTableRow(
                                 title: LocaleKeys.discount.tr(),
-                                value:
-                                    '${purchase.discount.toCurrency} $currency',
+                                valueWidget: MoneyText(
+                                  currency: currency,
+                                  value: purchase.discount,
+                                ),
                                 isDark: !isCashCredit,
                               ),
                             ],
                             SimpleTableRow(
                               title: LocaleKeys.total.tr(),
-                              value:
-                                  '${purchase.totalPrice.toCurrency} $currency',
+                              valueWidget: MoneyText(
+                                currency: currency,
+                                value: purchase.totalPrice,
+                              ),
                               isDark: isCashCredit,
                             ),
                           ],
@@ -443,8 +455,10 @@ class _PurchaseDetailsViewState extends State<PurchaseDetailsView> {
                                       const Spacer(),
 
                                       StatefulBuilder(
-                                        builder: (BuildContext sheetContext,
-                                                setState) =>
+                                        builder: (
+                                          BuildContext sheetContext,
+                                          setState,
+                                        ) =>
                                             Row(
                                           children: <Widget>[
                                             Expanded(
@@ -455,7 +469,8 @@ class _PurchaseDetailsViewState extends State<PurchaseDetailsView> {
                                                 isLoading: isLoading,
                                                 onPressed: () async {
                                                   setState(
-                                                      () => isLoading = true);
+                                                    () => isLoading = true,
+                                                  );
 
                                                   try {
                                                     await purchasesRepository
@@ -468,9 +483,9 @@ class _PurchaseDetailsViewState extends State<PurchaseDetailsView> {
                                                                     void>
                                                                 value,
                                                           ) =>
-                                                              value.fold(
-                                                                  (ApiException
-                                                                      l) {
+                                                              value.fold((
+                                                            ApiException l,
+                                                          ) {
                                                             setState(
                                                               () => isLoading =
                                                                   false,

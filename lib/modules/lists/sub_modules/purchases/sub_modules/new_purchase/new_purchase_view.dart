@@ -1,7 +1,6 @@
 import 'package:another_stepper/another_stepper.dart';
 import 'package:auto_route/auto_route.dart';
 import 'package:auto_size_text/auto_size_text.dart';
-import 'package:autocomplete_textfield/autocomplete_textfield.dart';
 import 'package:country_picker/country_picker.dart';
 import 'package:dartz/dartz.dart' hide State;
 import 'package:dotted_border/dotted_border.dart';
@@ -18,13 +17,10 @@ import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/constants/app_strings.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/extensions/date_time_x.dart';
-import 'package:salon_template/data/extensions/num_x.dart';
-import 'package:salon_template/data/extensions/string_extension.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/repositories/purchase_repository.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
-import 'package:salon_template/global.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
 import 'package:salon_template/helper/datetime_helper.dart';
 import 'package:salon_template/modules/lists/sub_modules/purchases/sub_modules/new_purchase/cubit/new_purchase_cubit.dart';
@@ -43,8 +39,12 @@ import 'package:sharik_app_core/data/models/user.dart';
 import 'package:sharik_app_core/helper/custom_snack_bar.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:three_poles_core_app/data/extensions/country_picker_x.dart';
+import 'package:three_poles_core_app/data/extensions/string_extension.dart';
+import 'package:three_poles_core_app/global.dart';
 import 'package:three_poles_core_app/helper/form_validator.dart';
 import 'package:three_poles_core_app/widgets/dial_picker.dart';
+import 'package:three_poles_core_app/widgets/money_text.dart';
+import 'package:world_countries/world_countries.dart' hide Country;
 
 part 'widgets/invoice_data.dart';
 part 'widgets/payments.dart';
@@ -104,8 +104,8 @@ class _NewPurchaseViewState extends State<NewPurchaseView> {
   final GlobalKey<FormState> costForm = GlobalKey<FormState>();
 
   // AutoComplete
-  final GlobalKey<AutoCompleteTextFieldState<Supplier?>> autoCompleteFieldKey =
-      GlobalKey<AutoCompleteTextFieldState<Supplier?>>();
+  // final GlobalKey<AutoCompleteTextFieldState<Supplier?>> autoCompleteFieldKey =
+  //     GlobalKey<AutoCompleteTextFieldState<Supplier?>>();
 
   // UI Configurations
   final EdgeInsets pagePadding = const EdgeInsets.symmetric(horizontal: 0.0);
@@ -160,7 +160,7 @@ class _NewPurchaseViewState extends State<NewPurchaseView> {
           title: Text(LocaleKeys.adding_purchase.tr()),
         ),
         body: MultiBlocProvider(
-          providers: [
+          providers: <BlocProvider<dynamic>>[
             BlocProvider<NewPurchaseCubit>(
               create: (BuildContext context) {
                 final NewPurchaseCubit cubit = NewPurchaseCubit(
@@ -177,10 +177,10 @@ class _NewPurchaseViewState extends State<NewPurchaseView> {
                   isDemoMode: salon.status.isDemo,
                   beneficiary: currentUser,
                 )..initModule(
-                    onSuppliersLoaded: (List<Supplier> suppliers) =>
-                        autoCompleteFieldKey.currentState
-                            ?.updateSuggestions(suppliers),
-                  );
+                    // onSuppliersLoaded: (List<Supplier> suppliers) =>
+                    //     autoCompleteFieldKey.currentState
+                    //         ?.updateSuggestions(suppliers),
+                    );
                 return cubit;
               },
             ),
@@ -189,20 +189,22 @@ class _NewPurchaseViewState extends State<NewPurchaseView> {
             ),
           ],
           child: BlocSelector<UserSettingsCubit, UserSettingsState,
-              Tuple3<String, String, String>>(
+              Tuple3<String, String, Currency?>>(
             selector: (UserSettingsState state) =>
-                Tuple3<String, String, String>(
+                Tuple3<String, String, Currency?>(
               state.userPreferences.timeFormat,
               state.userPreferences.dateFormat,
-              state.salonSettings?.currency ?? '',
+              state.salonSettings?.currency,
             ),
             builder: (
               BuildContext context,
-              Tuple3<String, String, String> settings,
+              Tuple3<String, String, Currency?> settings,
             ) {
               final String timeFormat = settings.value1;
               final String dateFormat = settings.value2;
-              final String currency = settings.value3;
+
+              final String currency =
+                  settings.value3?.symbol ?? settings.value3?.code ?? '';
 
               return Column(
                 children: <Widget>[
@@ -210,8 +212,10 @@ class _NewPurchaseViewState extends State<NewPurchaseView> {
                   Padding(
                     padding: const EdgeInsets.only(top: 16, bottom: 30),
                     child: BlocBuilder<NewPurchaseCubit, NewPurchaseState>(
-                      buildWhen: (NewPurchaseState previous,
-                              NewPurchaseState current) =>
+                      buildWhen: (
+                        NewPurchaseState previous,
+                        NewPurchaseState current,
+                      ) =>
                           previous.activeIndex != current.activeIndex,
                       builder: (BuildContext context, NewPurchaseState state) =>
                           PopScope(
@@ -272,8 +276,10 @@ class _NewPurchaseViewState extends State<NewPurchaseView> {
                   // 2. Page view.
                   Expanded(
                     child: BlocBuilder<NewPurchaseCubit, NewPurchaseState>(
-                      buildWhen: (NewPurchaseState previous,
-                              NewPurchaseState current) =>
+                      buildWhen: (
+                        NewPurchaseState previous,
+                        NewPurchaseState current,
+                      ) =>
                           previous.activeIndex != current.activeIndex,
                       builder: (BuildContext context, NewPurchaseState state) =>
                           PageView(
@@ -288,7 +294,7 @@ class _NewPurchaseViewState extends State<NewPurchaseView> {
                             supplierNameFocusNode: supplierNameFocusNode,
                             supplierPhoneFocusNode: supplierPhoneFocusNode,
                             invoiceNumberFocusNode: invoiceNumberFocusNode,
-                            autoCompleteFieldKey: autoCompleteFieldKey,
+                            // autoCompleteFieldKey: autoCompleteFieldKey,
                             invoiceFrom: invoiceFrom,
                             allPurchaseCategories: allPurchaseCategories,
                             dateFormat: dateFormat,

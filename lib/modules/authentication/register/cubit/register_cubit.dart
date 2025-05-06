@@ -14,7 +14,6 @@ import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/repositories/salon_repository.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
-import 'package:salon_template/global.dart';
 import 'package:salon_template/routes/app_router.dart';
 import 'package:sharik_app_core/data/models/place_geometry.dart';
 import 'package:sharik_app_core/data/models/request_status.dart';
@@ -23,6 +22,7 @@ import 'package:sharik_app_core/data/models/verification_purpose.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:three_poles_core_app/data/extensions/country_picker_x.dart';
 import 'package:three_poles_core_app/data/extensions/file_picker_x.dart';
+import 'package:three_poles_core_app/global.dart';
 import 'package:three_poles_core_app/helper/device_helper.dart';
 import 'package:world_countries/world_countries.dart' hide Country;
 
@@ -184,13 +184,14 @@ class RegisterCubit extends Cubit<RegisterState> {
       ]);
 
       // Extract currency by country code
-      final String? countryCode = state.selectedCountry.countryCode;
-      final WorldCountry? fiatCountry =
+      final String countryCode = state.selectedCountry.countryCode;
+      final WorldCountry fiatCountry =
           WorldCountry.fromCodeShort(countryCode ?? 'SA');
-      final Currency? currency = fiatCountry?.currencies?.firstOrNull;
+      final Currency? currency = fiatCountry.currencies?.firstOrNull;
 
       await _salonRepository
           .register(
+            dialCode: state.selectedCountry.phoneCode,
             phoneNumber: state.phoneNumber ?? '',
             password: state.password ?? '',
             name: state.salonName ?? '',
@@ -209,6 +210,7 @@ class RegisterCubit extends Cubit<RegisterState> {
               await _userRepository
                   .sendOtp(
                     userRole: UserRole.admin,
+                    dialCode: state.selectedCountry.phoneCode,
                     phoneNumber: state.phoneNumber ?? '',
                   )
                   .then(

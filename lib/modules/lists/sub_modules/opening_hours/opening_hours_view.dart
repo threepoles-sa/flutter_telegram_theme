@@ -13,8 +13,13 @@ import 'package:salon_template/constants/app_strings.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/extensions/color_x.dart';
 import 'package:salon_template/data/extensions/date_time_x.dart';
-import 'package:salon_template/data/extensions/string_extension.dart';
 import 'package:salon_template/data/models/app_services.dart';
+import 'package:salon_template/data/repositories/salon_repository.dart';
+import 'package:salon_template/data/translations/locale_keys.g.dart';
+import 'package:salon_template/helper/datetime_helper.dart';
+import 'package:salon_template/modules/lists/sub_modules/opening_hours/cubit/opening_hours_cubit.dart';
+import 'package:salon_template/routes/app_router.dart';
+import 'package:salon_template/widgets/indicator_button.dart';
 import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
 import 'package:sharik_app_core/data/models/dummy_data.dart';
 import 'package:sharik_app_core/data/models/period.dart';
@@ -22,13 +27,8 @@ import 'package:sharik_app_core/data/models/place_geometry.dart';
 import 'package:sharik_app_core/data/models/salon.dart';
 import 'package:sharik_app_core/data/models/user.dart';
 import 'package:sharik_app_core/data/models/week_day.dart';
-import 'package:salon_template/data/repositories/salon_repository.dart';
-import 'package:salon_template/data/translations/locale_keys.g.dart';
-import 'package:salon_template/helper/datetime_helper.dart';
-import 'package:salon_template/modules/lists/sub_modules/opening_hours/cubit/opening_hours_cubit.dart';
-import 'package:salon_template/routes/app_router.dart';
-import 'package:salon_template/widgets/indicator_button.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
+import 'package:three_poles_core_app/data/extensions/string_extension.dart';
 
 /// The view for the opening hours module.
 /// This view is used to manage the opening hours of the salon.
@@ -78,7 +78,7 @@ class OpeningHoursView extends StatelessWidget {
           title: Text(LocaleKeys.opening_hours.tr()),
         ),
         body: MultiBlocProvider(
-          providers: [
+          providers: <BlocProvider<dynamic>>[
             BlocProvider<OpeningHoursCubit>(
               create: (_) {
                 // Sort the week days by their index
@@ -94,7 +94,19 @@ class OpeningHoursView extends StatelessWidget {
                   isDemoMode: isSalonInDemoMode,
                   weekDays:
                       isSalonInDemoMode ? DummyData.openingHours : initWeekDays,
-                );
+                )..init().then(
+                    (Either<String, List<WeekDay>> value) => value.fold(
+                        (String l) => context.mounted
+                            ? context.showErrorSnackBar(message: l)
+                            : null, (List<WeekDay> weekDays) {
+                      // Update local data
+                      appServices.updateSalon(
+                        GetIt.I<AppServices>().salon!.copyWith(
+                              weekDays: weekDays,
+                            ),
+                      );
+                    }),
+                  );
               },
             ),
             BlocProvider<UserSettingsCubit>.value(
@@ -438,6 +450,7 @@ class OpeningHoursView extends StatelessWidget {
                                                   }
                                                 },
                                                 child: FieldContainer(
+                                                  isFrom: true,
                                                   text: period.from
                                                       .formatDateToTime(
                                                     timeFormat: timeFormat,
@@ -487,6 +500,7 @@ class OpeningHoursView extends StatelessWidget {
                                                   }
                                                 },
                                                 child: FieldContainer(
+                                                  isFrom: false,
                                                   text: period.to
                                                       .formatDateToTime(
                                                     timeFormat: timeFormat,
@@ -564,21 +578,25 @@ class OpeningHoursView extends StatelessWidget {
                                                     ),
                                             )
                                         : null,
-                                    child: RichText(
-                                      text: TextSpan(
-                                        style: textTheme.titleMedium?.copyWith(
-                                          color: kPrimaryColor,
-                                          fontWeight: FontWeight.w400,
+                                    child: Padding(
+                                      padding: const EdgeInsets.only(bottom: 8),
+                                      child: RichText(
+                                        text: TextSpan(
+                                          style:
+                                              textTheme.titleMedium?.copyWith(
+                                            color: kPrimaryColor,
+                                            fontWeight: FontWeight.w400,
+                                          ),
+                                          children: <InlineSpan>[
+                                            const WidgetSpan(
+                                              child: Icon(Icons.add),
+                                            ),
+                                            TextSpan(
+                                              text:
+                                                  ' ${LocaleKeys.add_work_hours.tr()}',
+                                            ),
+                                          ],
                                         ),
-                                        children: <InlineSpan>[
-                                          const WidgetSpan(
-                                            child: Icon(Icons.add),
-                                          ),
-                                          TextSpan(
-                                            text:
-                                                ' ${LocaleKeys.add_work_hours.tr()}',
-                                          ),
-                                        ],
                                       ),
                                     ),
                                   ),
@@ -605,21 +623,30 @@ class OpeningHoursView extends StatelessWidget {
                         isLoading: state.requestStatus.isLoading,
                         text: LocaleKeys.save_changes.tr(),
                         onLoadingText: LocaleKeys.saving_changes.tr(),
-                        onPressed: () async =>
-                            isFunctionActionAccessible(context) &&
-                                    !state.requestStatus.isLoading
-                                ? context
-                                    .read<OpeningHoursCubit>()
-                                    .submitForm(context: context)
-                                    .then(
-                                      (Either<ApiException?, void> value) =>
-                                          value.fold(
-                                        (ApiException? l) => null,
-                                        (r) => onWeekDaysChanged
-                                            ?.call(state.weekDays),
-                                      ),
-                                    )
-                                : null,
+                        onPressed: () async => isFunctionActionAccessible(
+                                  context,
+                                ) &&
+                                !state.requestStatus.isLoading
+                            ? context
+                                .read<OpeningHoursCubit>()
+                                .submitForm()
+                                .then(
+                                  (Either<String, void> value) => value.fold(
+                                    (String message) => context.mounted
+                                        ? context.showErrorSnackBar(
+                                            message: message,
+                                          )
+                                        : null,
+                                    (r) {
+                                      context.showSuccessSnackBar(
+                                        message: LocaleKeys.changes_saved.tr(),
+                                      );
+
+                                      onWeekDaysChanged?.call(state.weekDays);
+                                    },
+                                  ),
+                                )
+                            : null,
                       ),
                     ),
                   ),
@@ -633,29 +660,51 @@ class OpeningHoursView extends StatelessWidget {
 }
 
 class FieldContainer extends StatelessWidget {
+  final bool isFrom;
   final String text;
 
-  const FieldContainer({required this.text, super.key});
+  const FieldContainer({
+    required this.isFrom,
+    required this.text,
+    super.key,
+  });
 
   @override
-  Widget build(BuildContext context) => Container(
-        decoration: kInputDecoration,
-        height: 50,
-        margin: const EdgeInsetsDirectional.only(
-          end: 8.0,
-          top: 0.0,
-          bottom: 16.0,
-        ),
-        padding: const EdgeInsets.symmetric(
-          horizontal: 16.0,
-        ),
-        alignment: AlignmentDirectional.centerStart,
-        child: Text(
-          text,
-          style: context.textTheme.titleSmall?.copyWith(
-            color: kDarkWhiteColor400,
-            fontWeight: FontWeight.w400,
+  Widget build(BuildContext context) => Column(
+        spacing: 8,
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          // Title
+          Text(
+            isFrom ? LocaleKeys.from.tr() : LocaleKeys.to.tr(),
+            style: context.textTheme.titleSmall?.copyWith(
+              color: kDarkWhiteColor500,
+              fontWeight: FontWeight.w400,
+            ),
           ),
-        ),
+
+          // From or To
+          Container(
+            decoration: kInputDecoration,
+            height: 50,
+            margin: const EdgeInsetsDirectional.only(
+              end: 8.0,
+              top: 0.0,
+              bottom: 16.0,
+            ),
+            padding: const EdgeInsets.symmetric(
+              horizontal: 16.0,
+            ),
+            alignment: AlignmentDirectional.centerStart,
+            child: Text(
+              text,
+              style: context.textTheme.titleSmall?.copyWith(
+                color: kDarkWhiteColor400,
+                fontWeight: FontWeight.w400,
+              ),
+            ),
+          ),
+        ],
       );
 }

@@ -6,6 +6,8 @@ import 'package:get_it/get_it.dart';
 import 'package:salon_template/data/extensions/products_list.dart';
 import 'package:salon_template/data/extensions/user_list.dart';
 import 'package:salon_template/data/models/app_services.dart';
+import 'package:salon_template/data/repositories/purchase_repository.dart';
+import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
 import 'package:sharik_app_core/data/models/dummy_data.dart';
 import 'package:sharik_app_core/data/models/filter_data.dart';
@@ -14,11 +16,8 @@ import 'package:sharik_app_core/data/models/purchase.dart';
 import 'package:sharik_app_core/data/models/request_status.dart';
 import 'package:sharik_app_core/data/models/supplier.dart';
 import 'package:sharik_app_core/data/models/user.dart';
-import 'package:salon_template/data/repositories/purchase_repository.dart';
-import 'package:salon_template/data/repositories/user_repository.dart';
-import 'package:salon_template/global.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
-import 'package:three_poles_core_app/data/extensions/country_picker_x.dart';
+import 'package:three_poles_core_app/global.dart';
 import 'package:three_poles_core_app/helper/device_helper.dart';
 
 part 'new_purchase_state.dart';
@@ -112,7 +111,7 @@ class NewPurchaseCubit extends Cubit<NewPurchaseState> {
         state.copyWith(
           selectedSupplier: Supplier(
             name: name ?? '',
-            dialCode: state.selectedCountry.countryCode,
+            dialCode: state.selectedCountry.phoneCode,
             phoneNumber: state.selectedSupplier?.phoneNumber ?? '',
           ),
         ),
@@ -122,7 +121,7 @@ class NewPurchaseCubit extends Cubit<NewPurchaseState> {
         state.copyWith(
           selectedSupplier: Supplier(
             name: state.selectedSupplier?.name ?? '',
-            dialCode: state.selectedCountry.countryCode,
+            dialCode: state.selectedCountry.phoneCode,
             phoneNumber: phoneNumber ?? '',
           ),
         ),
@@ -131,6 +130,11 @@ class NewPurchaseCubit extends Cubit<NewPurchaseState> {
   void setSupplierDialCode(Country country) => emit(
         state.copyWith(
           selectedCountry: country,
+          selectedSupplier: Supplier(
+            name: state.selectedSupplier?.name ?? '',
+            dialCode: country.phoneCode,
+            phoneNumber: state.selectedSupplier?.phoneNumber ?? '',
+          ),
         ),
       );
 

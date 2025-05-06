@@ -1,8 +1,8 @@
 import 'package:dartz/dartz.dart';
 import 'package:geocoding/geocoding.dart';
 import 'package:geolocator/geolocator.dart';
-import 'package:sharik_app_core/data/models/location_service.dart';
 import 'package:salon_template/data/repositories/error_handler/faliures.dart';
+import 'package:sharik_app_core/data/models/location_service.dart';
 
 class LocationRepository {
   final LocationService locationService;

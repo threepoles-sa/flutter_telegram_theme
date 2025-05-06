@@ -1,6 +1,7 @@
 part of 'otp_cubit.dart';
 
 class OtpState extends Equatable {
+  final RequestStatus newOtpStatus;
   final RequestStatus requestStatus;
   final String sentOtpCode;
   final bool isButtonEnabled;
@@ -8,6 +9,7 @@ class OtpState extends Equatable {
 
   const OtpState({
     required this.sentOtpCode,
+    this.newOtpStatus = RequestStatus.initial,
     this.requestStatus = RequestStatus.initial,
     this.isButtonEnabled = false,
     this.counterSec = 60,
@@ -19,11 +21,13 @@ class OtpState extends Equatable {
 
   OtpState copyWith({
     RequestStatus? requestStatus,
+    RequestStatus? newOtpStatus,
     String? sentOtpCode,
     bool? isButtonEnabled,
     int? counterSec,
   }) =>
       OtpState(
+        newOtpStatus: newOtpStatus ?? this.newOtpStatus,
         requestStatus: requestStatus ?? this.requestStatus,
         sentOtpCode: sentOtpCode ?? this.sentOtpCode,
         isButtonEnabled: isButtonEnabled ?? this.isButtonEnabled,
@@ -31,6 +35,11 @@ class OtpState extends Equatable {
       );
 
   @override
-  List<Object> get props =>
-      <Object>[requestStatus, sentOtpCode, isButtonEnabled, counterSec];
+  List<Object> get props => <Object>[
+        requestStatus,
+        newOtpStatus,
+        sentOtpCode,
+        isButtonEnabled,
+        counterSec,
+      ];
 }

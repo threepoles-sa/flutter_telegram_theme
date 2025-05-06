@@ -1,9 +1,9 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:sharik_app_core/data/models/period.dart';
 import 'package:sharik_app_core/data/models/reservation_period.dart';
 import 'package:sharik_app_core/data/models/user_preferences.dart';
-import 'package:salon_template/data/translations/locale_keys.g.dart';
 
 /// Class for handling date and time related operations
 final class DateTimeUtils {

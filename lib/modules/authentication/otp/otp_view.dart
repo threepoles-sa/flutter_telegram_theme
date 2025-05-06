@@ -1,29 +1,32 @@
 import 'package:auto_route/auto_route.dart';
+import 'package:dartz/dartz.dart' hide State;
 import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
+import 'package:loading_animation_widget/loading_animation_widget.dart';
+import 'package:otp_autofill/otp_autofill.dart';
 import 'package:pinput/pinput.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
-import 'package:salon_template/data/extensions/string_extension.dart';
 import 'package:salon_template/data/models/app_services.dart';
-import 'package:sharik_app_core/data/models/salon.dart';
-import 'package:sharik_app_core/data/models/user.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
 import 'package:salon_template/modules/authentication/otp/cubit/otp_cubit.dart';
 import 'package:salon_template/routes/app_router.dart';
-import 'package:sharik_app_core/data/models/verification_purpose.dart';
-import 'package:three_poles_core_app/helper/date_time_utils.dart';
-
 import 'package:salon_template/widgets/indicator_button.dart';
+import 'package:sharik_app_core/data/models/salon.dart';
+import 'package:sharik_app_core/data/models/user.dart';
+import 'package:sharik_app_core/data/models/verification_purpose.dart';
 import 'package:sharik_app_core/helper/custom_snack_bar.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
+import 'package:three_poles_core_app/data/extensions/string_extension.dart';
+import 'package:three_poles_core_app/global.dart';
+import 'package:three_poles_core_app/helper/date_time_utils.dart';
 
 @RoutePage()
-class OtpView extends StatelessWidget {
+class OtpView extends StatefulWidget {
   final String dialCode;
   final String phoneNumber;
   final String otp;
@@ -35,11 +38,9 @@ class OtpView extends StatelessWidget {
   /// It is also used to navigate to the correct page after the verification is successful.
   final VerificationPurpose verificationPurpose;
 
-  final TextEditingController otpController = TextEditingController();
-
   final Future<void> Function()? onOtpValidated;
 
-  OtpView({
+  const OtpView({
     required this.dialCode,
     required this.phoneNumber,
     required this.otp,
@@ -49,22 +50,64 @@ class OtpView extends StatelessWidget {
     super.key,
   });
 
+  @override
+  State<OtpView> createState() => _OtpViewState();
+}
+
+class _OtpViewState extends State<OtpView> {
+  late OTPTextEditController otpController;
+  late OTPInteractor _otpInteractor;
+
+  @override
+  void initState() {
+    super.initState();
+    _initInteractor();
+    otpController = OTPTextEditController(
+      codeLength: 4,
+      otpInteractor: _otpInteractor,
+      onTimeOutException: () {
+        logger.e('Your Application receive code - TimeOutException');
+        _startListeningForUserConsent();
+      },
+    )..startListenUserConsent(_extractCode);
+  }
+
+  Future<void> _initInteractor() async {
+    _otpInteractor = OTPInteractor();
+  }
+
+  void _startListeningForUserConsent() {
+    otpController.startListenUserConsent(_extractCode);
+  }
+
+  String _extractCode(String? code) {
+    final RegExp exp = RegExp(r'(\d{4})');
+    return exp.stringMatch(code ?? '') ?? '';
+  }
+
+  @override
+  Future<void> dispose() async {
+    super.dispose();
+    await otpController.stopListen();
+  }
+
   Future<void> _submitForm(BuildContext context) async {
     final StackRouter appRouter = context.appRouter;
     final bool isValidated = await context.read<OtpCubit>().validateOtp(
           context: context,
           otp: otpController.text,
-          userRole: userRole,
-          phoneNumber: phoneNumber,
-          onSuccess: onOtpValidated,
-          verificationPurpose: verificationPurpose,
+          userRole: widget.userRole,
+          dialCode: widget.dialCode,
+          phoneNumber: widget.phoneNumber,
+          onSuccess: widget.onOtpValidated,
+          verificationPurpose: widget.verificationPurpose,
         );
 
     if (!context.mounted) {
       return;
     }
     if (isValidated) {
-      switch (verificationPurpose) {
+      switch (widget.verificationPurpose) {
         case VerificationPurpose.login:
         case VerificationPurpose.register:
         case VerificationPurpose.switchAccount:
@@ -135,17 +178,16 @@ class OtpView extends StatelessWidget {
                 userId: '0',
                 salonId: '0',
               ),
-              verificationPurpose: verificationPurpose,
-              otpCode: otp,
+              verificationPurpose: widget.verificationPurpose,
+              otpCode: widget.otp,
             );
 
             // Send OTP code if otp is empty
-            if (otp.isEmpty) {
+            if (widget.otp.isEmpty) {
               cubit.resendOtp(
-                dialCode: dialCode,
-                phoneNumber: phoneNumber,
-                userRole: userRole,
-                context: context,
+                userRole: widget.userRole,
+                dialCode: widget.dialCode,
+                phoneNumber: widget.phoneNumber,
               );
             }
 
@@ -162,7 +204,7 @@ class OtpView extends StatelessWidget {
 
               // OTP code
               Text(
-                'OTP:$otp',
+                'OTP:${widget.otp}',
                 textAlign: TextAlign.center,
                 style: textTheme.headlineMedium?.copyWith(
                   fontWeight: FontWeight.bold,
@@ -182,7 +224,7 @@ class OtpView extends StatelessWidget {
 
                     // Phone number
                     Text(
-                      '  ${phoneNumber.formatPhoneNumber} ',
+                      '  ${(widget.dialCode + widget.phoneNumber).formatPhoneNumber} ',
                       textDirection: TextDirection.ltr,
                       style: textTheme.bodyLarge?.copyWith(
                         fontWeight: FontWeight.w500,
@@ -263,34 +305,78 @@ class OtpView extends StatelessWidget {
                     OtpState previous,
                     OtpState current,
                   ) =>
+                      current.newOtpStatus != previous.newOtpStatus ||
                       current.counterSec != previous.counterSec,
                   builder: (
                     BuildContext context,
                     OtpState state,
                   ) =>
-                      state.counterSec == 0
-                          ? GestureDetector(
-                              onTap: () async =>
-                                  context.read<OtpCubit>().resendOtp(
-                                        dialCode: dialCode,
-                                        phoneNumber: phoneNumber,
-                                        userRole: userRole,
-                                        context: context,
-                                      ),
-                              child: Text(
-                                LocaleKeys.resend_otp.tr(),
-                                style: textTheme.bodyLarge?.copyWith(
-                                  decoration: TextDecoration.underline,
-                                  fontWeight: FontWeight.w500,
+                      AnimatedSwitcher(
+                    duration: kFastAnimationDuration,
+                    transitionBuilder:
+                        (Widget child, Animation<double> animation) =>
+                            FadeTransition(
+                      opacity: animation,
+                      child: SlideTransition(
+                        position: Tween<Offset>(
+                          begin: const Offset(0, 1),
+                          end: Offset.zero,
+                        ).animate(animation),
+                        child: child,
+                      ),
+                    ),
+                    child: state.newOtpStatus.isLoading
+                        ? LoadingAnimationWidget.fourRotatingDots(
+                            key: const ValueKey<int>(0),
+                            size: 40,
+                            color: context.appTheme.primaryColor,
+                          )
+                        : state.counterSec == 0
+                            ? GestureDetector(
+                                key: const ValueKey<int>(1),
+                                onTap: () async => state.newOtpStatus.isLoading
+                                    ? null
+                                    : context
+                                        .read<OtpCubit>()
+                                        .resendOtp(
+                                          userRole: widget.userRole,
+                                          dialCode: widget.dialCode,
+                                          phoneNumber: widget.phoneNumber,
+                                        )
+                                        .then(
+                                          (Either<String, String> value) =>
+                                              value.fold(
+                                            (String l) {
+                                              CustomSnackBar.error(
+                                                context,
+                                                message: l,
+                                              );
+                                            },
+                                            (String r) {
+                                              CustomSnackBar.successful(
+                                                context,
+                                                message: r,
+                                              );
+                                              _startListeningForUserConsent();
+                                            },
+                                          ),
+                                        ),
+                                child: Text(
+                                  LocaleKeys.resend_otp.tr(),
+                                  style: textTheme.bodyLarge?.copyWith(
+                                    decoration: TextDecoration.underline,
+                                    fontWeight: FontWeight.w500,
+                                    color: kPrimaryColor,
+                                    decorationColor: kPrimaryColor,
+                                  ),
                                 ),
+                              )
+                            : Text(
+                                key: const ValueKey<int>(2),
+                                DateTimeUtils.formatIntToTime(state.counterSec),
+                                style: textTheme.bodyLarge,
                               ),
-                            )
-                          : Text(
-                              '${LocaleKeys.resend_otp.tr()} ${DateTimeUtils.formatIntToTime(
-                                state.counterSec,
-                              )}',
-                              style: textTheme.bodyLarge,
-                            ),
+                  ),
                 ),
               ),
             ],

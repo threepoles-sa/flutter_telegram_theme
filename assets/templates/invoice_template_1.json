@@ -1,0 +1,28 @@
+{
+    "header": {
+        "text": {
+            "value": "salon_name",
+            "font_size": 24,
+            "font_weight": "bold",
+            "color": "#000000"
+        }
+    },
+    "content": {
+        "services_table": {
+            "header_titles": {
+                "service_price": "service_price",
+                "service_name": "service_name",
+                "service_counter": "service_counter"
+            },
+            "border_color": "#CCCCCC",
+            "border_width": 1
+        }
+    },
+    "footer": {
+        "text": {
+            "value": "created_by",
+            "font_size": 12,
+            "color": "#555555"
+        }
+    }
+}

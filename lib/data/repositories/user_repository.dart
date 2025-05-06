@@ -8,10 +8,12 @@ import 'package:salon_template/data/extensions/contract_list_x.dart';
 import 'package:salon_template/data/extensions/date_time_x.dart';
 import 'package:salon_template/data/extensions/raw_contracts_list_x.dart';
 import 'package:salon_template/data/extensions/response_x.dart';
-import 'package:salon_template/data/extensions/string_extension.dart';
+import 'package:sharik_app_core/data/models/auth_settings.dart'
+    show AuthSettings;
+import 'package:three_poles_core_app/data/extensions/string_extension.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
-import 'package:salon_template/global.dart';
+import 'package:three_poles_core_app/global.dart';
 import 'package:sharik_app_core/data/models/abstracts/abstract_repository.dart';
 import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
 import 'package:sharik_app_core/data/models/auth_settings.dart';
@@ -84,6 +86,7 @@ class UserRepository extends AbstractRepository {
   /// returns:
   /// String containing the OTP code.
   Future<Either<ApiException, String>> sendOtp({
+    required String dialCode,
     required String phoneNumber,
     required UserRole userRole,
   }) async {
@@ -92,7 +95,8 @@ class UserRepository extends AbstractRepository {
       final Response<Map<String, dynamic>> response = await apiBaseHelper.post(
         endpoint: sendOtpEndpoint,
         body: <String, dynamic>{
-          'username': phoneNumber,
+          'mobile_number': phoneNumber,
+          'mobile_country_code': dialCode,
           'type': userRole.isAdmin ? userRole.value : UserRole.specialist.value,
         },
       );
@@ -131,6 +135,7 @@ class UserRepository extends AbstractRepository {
   /// returns:
   /// String containing the OTP code.
   Future<Either<ApiException, Map<String, dynamic>>> login({
+    required String dialCode,
     required String phoneNumber,
     required UserRole userRole,
     required VerifyVia verifyVia,
@@ -141,8 +146,11 @@ class UserRepository extends AbstractRepository {
       final Response<Map<String, dynamic>> response = await apiBaseHelper.post(
         endpoint: sendOtpEndpoint,
         body: <String, dynamic>{
-          'username': phoneNumber,
+          'mobile_number': phoneNumber,
+          'mobile_country_code': dialCode,
           'type': userRole.isAdmin ? userRole.value : UserRole.specialist.value,
+
+          // Validation
           (verifyVia.isViaPhone
               ? 'code'
               : (verifyVia.isViaPassword ? 'password' : 'device')): verifyValue,
@@ -181,6 +189,7 @@ class UserRepository extends AbstractRepository {
   /// returns:
   /// Map<String, dynamic> containing the user data & token.
   Future<Either<ApiException, Map<String, dynamic>>> verify({
+    required String dialCode,
     required String phoneNumber,
     required UserRole userRole,
     required String verifyValue,
@@ -191,7 +200,8 @@ class UserRepository extends AbstractRepository {
       final Response<Map<String, dynamic>> response = await apiBaseHelper.post(
         endpoint: verifyEndpoint,
         body: <String, dynamic>{
-          'username': phoneNumber,
+          'mobile_number': phoneNumber,
+          'mobile_country_code': dialCode,
           'type': userRole.isAdmin ? userRole.value : UserRole.specialist.value,
           'via': verifyVia.name,
           (verifyVia.isViaPhone
@@ -221,6 +231,8 @@ class UserRepository extends AbstractRepository {
     }
   }
 
+  /// Send request to update phone number.
+  /// 
   Future<Either<ApiException, Map<String, dynamic>>> updatePhoneNumber(
     String dialCode,
     String phoneNumber,
@@ -255,6 +267,50 @@ class UserRepository extends AbstractRepository {
     } catch (e, s) {
       logger.e('Error in update phone number', error: e, stackTrace: s);
       return Left<ApiException, Map<String, dynamic>>(
+        UnknownException(
+          message: LocaleKeys.error_happend.tr(),
+          url: endpoint,
+        ),
+      );
+    }
+  }
+
+  /// Verify new phone number.
+  /// 
+  Future<Either<ApiException, void>> verifyNewPhoneNumber(
+    String dialCode,
+    String phoneNumber,
+    String code,
+  ) async {
+    const String endpoint = Endpoints.verifyNewPhoneNumber;
+
+    try {
+      final Response<Map<String, dynamic>> response = await apiBaseHelper.post(
+        endpoint: endpoint,
+        body: <String, String>{
+          'mobile_number': phoneNumber,
+          'mobile_country_code': dialCode,
+          'code': code,
+        },
+      );
+
+      if (response.isSuccessful) {
+        return const Right<ApiException, void>(null);
+      } else {
+        return Left<ApiException, void>(
+          UnknownException(
+            message:
+                response.data?['message'] ?? LocaleKeys.error_happend.tr(),
+            url: response.requestOptions.uri.toString(),
+          ),
+        );
+      }
+    } on ApiException catch (e, s) {
+      logger.e('ApiException: $e', stackTrace: s);
+      return Left<ApiException, void>(e);
+    } catch (e, s) {
+      logger.e('Error in verify new phone number', error: e, stackTrace: s);
+      return Left<ApiException, void>(
         UnknownException(
           message: LocaleKeys.error_happend.tr(),
           url: endpoint,
@@ -322,13 +378,8 @@ class UserRepository extends AbstractRepository {
         /// The user data is under the key 'included'.
         /// The salon data is under the key 'data'.
         ///
-        final String userId =
-            response['data']['attributes']['auth']['id'].toString();
         final Map<String, dynamic> userData =
-            (response['included'] as List<dynamic>)
-                .where((element) => element['type'] == 'users')
-                .toList()
-                .firstWhere((element) => element['id'].toString() == userId);
+            response['data']['attributes']['auth'];
         logger.i('User data: $userData');
 
         return Right<ApiException, Map<String, dynamic>>(<String, dynamic>{
@@ -346,8 +397,8 @@ class UserRepository extends AbstractRepository {
     } on ApiException catch (error) {
       logger.e('Error: $error');
       return Left<ApiException, Map<String, dynamic>>(error);
-    } catch (error) {
-      logger.e('Error: $error');
+    } catch (error, stackTrace) {
+      logger.e('Error: $error', error: error, stackTrace: stackTrace);
       return Left<ApiException, Map<String, dynamic>>(
         UnknownException(message: error.toString(), url: _usersEndpoint),
       );
@@ -395,12 +446,8 @@ class UserRepository extends AbstractRepository {
 
       final List<User> users = <User>[];
       final Map<String, dynamic> response = await apiBaseHelper
-          .get(
-            endpoint: _usersEndpoint,
-          )
-          .then(
-            (Response<dynamic> value) => value.data ?? <String, dynamic>{},
-          );
+          .get(endpoint: _usersEndpoint)
+          .then((Response<dynamic> value) => value.data ?? <String, dynamic>{});
 
       if (response['data'] != null) {
         for (final Map<String, dynamic> item in response['data']) {
@@ -411,10 +458,7 @@ class UserRepository extends AbstractRepository {
         users.removeWhere((User user) => user.role == UserRole.admin);
       }
 
-      final List<User> users2 =
-          users.map((User user) => user.copyWith(dialCode: '966')).toList();
-
-      return Right<ApiException, List<User>>(users2);
+      return Right<ApiException, List<User>>(users);
     } on ApiException catch (error, stackTrace) {
       logger.e('Error ApiException', error: error, stackTrace: stackTrace);
 
@@ -441,7 +485,8 @@ class UserRepository extends AbstractRepository {
         endpoint: _usersEndpoint,
         body: FormData.fromMap(<String, dynamic>{
           'name': user.name,
-          'phone': user.phoneNumber,
+          'mobile_country_code': user.dialCode,
+          'mobile_number': user.phoneNumber,
           if (user.email.isNotBlank) 'email': user.email,
           'nationality': user.nationality,
           'avgTime': user.aveTime,
@@ -498,6 +543,7 @@ class UserRepository extends AbstractRepository {
   ///
   Future<Either<ApiException, User>> updateUser({
     required String userId,
+    String? dialCode,
     String? phoneNumber,
     String? name,
     String? email,
@@ -513,7 +559,10 @@ class UserRepository extends AbstractRepository {
             endpoint: '$_usersEndpoint/$userId',
             queryParameters: <String, dynamic>{'_method': 'PUT'},
             body: FormData.fromMap(<String, dynamic>{
-              if (phoneNumber.isNotBlank) 'phone': phoneNumber,
+              if (phoneNumber != null) 'mobile_number': phoneNumber,
+              if (phoneNumber != null || dialCode != null)
+                'mobile_country_code': dialCode,
+
               if (name.isNotBlank) 'name': name,
               if (email.isNotBlank) 'email': email,
               if (isActive != null) 'status': isActive ? 'active' : 'inactive',
@@ -522,7 +571,7 @@ class UserRepository extends AbstractRepository {
               if (nationality != null) 'nationality': nationality,
 
               // Files
-              if (userImage != null) 'image': userImage,
+              if (userImage != null) 'img': userImage,
             }),
           )
           .then(
@@ -617,6 +666,7 @@ class UserRepository extends AbstractRepository {
   ///
   /// Returns [bool] if the user has a password.
   Future<Either<ApiException, bool>> isHasPassword({
+    required String dialCode,
     required String phoneNumber,
     required UserRole userRole,
   }) async {
@@ -624,7 +674,8 @@ class UserRepository extends AbstractRepository {
       final Map<String, dynamic> response = await apiBaseHelper.post(
         endpoint: _checkPasswordEndpoint,
         body: <String, dynamic>{
-          'username': phoneNumber,
+          'mobile_number': phoneNumber,
+          'mobile_country_code': dialCode,
           'type': userRole.value,
         },
       ).then(
@@ -940,14 +991,16 @@ class UserRepository extends AbstractRepository {
                   ? <String, dynamic>{
                       'user_id': incentive.specialistId,
                       'bouns_amount': incentive.amount,
-                      'bouns_date': incentive.exchangeDate,
+                      'bouns_date':
+                          incentive.exchangeDate.toServerDateTimeOnlyFormat,
                       if (incentive.note.isNotBlank)
                         'bouns_reason': incentive.note,
                     }
                   : <String, dynamic>{
                       'user_id': incentive.specialistId,
                       'discount_amount': incentive.amount,
-                      'discount_date': incentive.exchangeDate,
+                      'discount_date':
+                          incentive.exchangeDate.toServerDateTimeOnlyFormat,
                       if (incentive.note.isNotBlank)
                         'discount_reason': incentive.note,
                     },

@@ -1,8 +1,8 @@
 import 'dart:convert';
 
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
-import 'package:salon_template/data/extensions/string_extension.dart';
 import 'package:sharik_app_core/data/models/auth_settings.dart';
+import 'package:three_poles_core_app/data/extensions/string_extension.dart';
 
 class AuthCache {
   // TODO: Implement iOS options

@@ -51,7 +51,8 @@ class MyApp extends StatelessWidget {
         // returns to the app after it has been killed while running in the
         // background.
         restorationScopeId: 'app',
-        localizationsDelegates: localizationDelegate..add(const TypedLocaleDelegate()),
+        localizationsDelegates: localizationDelegate
+          ..add(const TypedLocaleDelegate()),
         supportedLocales: context.supportedLocales,
         locale: context.locale,
         debugShowCheckedModeBanner: false,
@@ -71,6 +72,7 @@ class MyApp extends StatelessWidget {
         // Flutter web url navigation and deep linking
         routerConfig: appRouter.config(
           navigatorObservers: () => <NavigatorObserver>[
+            HeroController(),
             GlobalNavigationObserver(),
             SentryNavigatorObserver(
               // autoFinishAfter: const Duration(seconds: 5),

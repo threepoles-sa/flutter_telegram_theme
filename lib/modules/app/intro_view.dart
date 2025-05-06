@@ -19,24 +19,24 @@ import 'package:salon_template/data/base/cache_base.dart';
 import 'package:salon_template/data/cache/auth_cache.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/models/app_services.dart';
+import 'package:salon_template/data/repositories/salon_repository.dart';
+import 'package:salon_template/data/repositories/user_repository.dart';
+import 'package:salon_template/data/translations/locale_keys.g.dart';
+import 'package:salon_template/helper/custom_bottom_sheet.dart';
+import 'package:salon_template/routes/app_router.dart';
+import 'package:salon_template/routes/deep_links.dart';
+import 'package:salon_template/widgets/borderless_test_field/borderless_text_field.dart';
+import 'package:salon_template/widgets/indicator_button.dart';
 import 'package:sharik_app_core/data/models/app_settings.dart';
 import 'package:sharik_app_core/data/models/auth_settings.dart';
 import 'package:sharik_app_core/data/models/salon.dart';
 import 'package:sharik_app_core/data/models/salon_settings.dart';
 import 'package:sharik_app_core/data/models/user.dart';
 import 'package:sharik_app_core/data/models/user_token.dart';
-import 'package:salon_template/data/repositories/salon_repository.dart';
-import 'package:salon_template/data/repositories/user_repository.dart';
-import 'package:salon_template/data/translations/locale_keys.g.dart';
-import 'package:salon_template/global.dart';
-import 'package:salon_template/helper/custom_bottom_sheet.dart';
-import 'package:salon_template/modules/authentication/otp/otp_view.dart';
-import 'package:salon_template/routes/app_router.dart';
-import 'package:salon_template/widgets/borderless_test_field/borderless_text_field.dart';
-import 'package:salon_template/widgets/indicator_button.dart';
 import 'package:sharik_app_core/data/models/verification_purpose.dart';
 import 'package:sharik_app_core/helper/custom_snack_bar.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
+import 'package:three_poles_core_app/global.dart';
 
 @RoutePage()
 class IntroView extends StatefulWidget {
@@ -283,8 +283,8 @@ class _IntroViewState extends State<IntroView> {
                       salonSettings = const SalonSettings();
                       return false;
                     },
-                    (SalonSettings r) {
-                      salonSettings = r.copyWith(currency: 'USD');
+                    (SalonSettings result) {
+                      salonSettings = result;
                       return true;
                     },
                   ),
@@ -294,7 +294,7 @@ class _IntroViewState extends State<IntroView> {
 
         appServices = AppServicesImplementation(
           cacheBase: cacheBase,
-          deviceId: await FlutterUdid.consistentUdid,
+          deviceId: kIsWeb ? null : await FlutterUdid.consistentUdid,
           authSettings: authSettings,
           user: user,
           salon: salon,
@@ -331,7 +331,22 @@ class _IntroViewState extends State<IntroView> {
         // if we have a salon but no user, we push the user to the switch account page.
         context.appRouter.replace(const SwitchAccountRoute());
       } else if (widget.routeTo != null) {
-        context.appRouter.replaceNamed(widget.routeTo!);
+        if (widget.routeTo == DeepLinks.baseRoute) {
+          context.appRouter.replace(
+            NavigationBarRoute(
+              onInit: () {
+                if (appServices?.salon?.status.isDemo ?? false) {
+                  CustomBottomSheet.showDemoBottomSheet(context);
+                } else if (appServices?.salon?.status.isSubscriptionExpired ??
+                    false) {
+                  CustomBottomSheet.showSubscriptionBottomSheet(context);
+                }
+              },
+            ),
+          );
+        } else {
+          context.appRouter.replaceNamed(widget.routeTo!);
+        }
       } else {
         final User? user = appServices?.user;
         final AppSettings appSettings =
@@ -505,6 +520,7 @@ class _IntroViewState extends State<IntroView> {
                                         // Confirm by OTP
                                         await userRepository
                                             .sendOtp(
+                                          dialCode: user.dialCode ?? '',
                                           phoneNumber: user.phoneNumber ?? '',
                                           userRole: user.role,
                                         )

@@ -1,19 +1,17 @@
 import 'package:dartz/dartz.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:equatable/equatable.dart';
-import 'package:flutter/cupertino.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:geocoding/geocoding.dart';
 import 'package:get_it/get_it.dart';
 import 'package:salon_template/data/extensions/date_time_x.dart';
 import 'package:salon_template/data/models/app_services.dart';
+import 'package:salon_template/data/repositories/salon_repository.dart';
+import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:sharik_app_core/data/models/period.dart';
 import 'package:sharik_app_core/data/models/place_geometry.dart';
 import 'package:sharik_app_core/data/models/request_status.dart';
 import 'package:sharik_app_core/data/models/week_day.dart';
-import 'package:salon_template/data/repositories/salon_repository.dart';
-import 'package:salon_template/data/translations/locale_keys.g.dart';
-import 'package:sharik_app_core/helper/custom_snack_bar.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 
 part 'opening_hours_state.dart';
@@ -69,6 +67,26 @@ class OpeningHoursCubit extends Cubit<OpeningHoursState> {
                   ],
           ),
         );
+
+  Future<Either<String, List<WeekDay>>> init() async {
+    // Get the current working hours from the server
+    final Either<ApiException, List<WeekDay>> result =
+        await _salonRepository.getWorkingHours();
+
+    return result.fold(
+      (ApiException l) => Left<String, List<WeekDay>>(l.message),
+      (List<WeekDay> weekDays) {
+        emit(
+          state.copyWith(
+            weekDays: weekDays,
+            requestStatus: RequestStatus.success,
+          ),
+        );
+
+        return Right<String, List<WeekDay>>(weekDays);
+      },
+    );
+  }
 
   void addPeriod(int index, Period period) {
     final List<WeekDay> weekDays = state.weekDays.toList();
@@ -164,9 +182,7 @@ class OpeningHoursCubit extends Cubit<OpeningHoursState> {
         ),
       );
 
-  Future<Either<ApiException?, void>> submitForm({
-    required BuildContext context,
-  }) async {
+  Future<Either<String, void>> submitForm() async {
     // Validate form
     // Check if there any crossed time slots
     final List<String> crossedPeriods = <String>[];
@@ -208,16 +224,11 @@ class OpeningHoursCubit extends Cubit<OpeningHoursState> {
         ),
       );
 
-      startTimeErrorPeriods.isNotEmpty
-          ? CustomSnackBar.error(
-              context,
-              message: LocaleKeys.there_is_work_shift_has_finish_time.tr(),
-            )
-          : CustomSnackBar.error(
-              context,
-              message: LocaleKeys.there_are_crossed_time_slots.tr(),
-            );
-      return const Left<ApiException?, void>(null);
+      return Left<String, void>(
+        startTimeErrorPeriods.isNotEmpty
+            ? LocaleKeys.there_is_work_shift_has_finish_time.tr()
+            : LocaleKeys.there_are_crossed_time_slots.tr(),
+      );
     } else {
       // Clear errors if exit
       if ((state.startTimeErrors?.isNotEmpty ?? false) ||
@@ -235,8 +246,7 @@ class OpeningHoursCubit extends Cubit<OpeningHoursState> {
             (Either<ApiException, void> value) => value.fold(
               (ApiException l) {
                 emit(state.copyWith(requestStatus: RequestStatus.failure));
-                CustomSnackBar.error(context, message: l.message);
-                return Left<ApiException?, void>(l);
+                return Left<String, void>(l.message);
               },
               (r) async {
                 // Update local data
@@ -261,12 +271,8 @@ class OpeningHoursCubit extends Cubit<OpeningHoursState> {
                 }
 
                 emit(state.copyWith(requestStatus: RequestStatus.success));
-                CustomSnackBar.successful(
-                  context,
-                  message: LocaleKeys.changes_saved.tr(),
-                );
 
-                return Right<ApiException?, void>(r);
+                return const Right<String, void>(null);
               },
             ),
           );

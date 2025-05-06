@@ -1,19 +1,19 @@
 import 'dart:async';
 
 import 'package:dartz/dartz.dart';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
 import 'package:salon_template/data/models/app_services.dart';
+import 'package:salon_template/data/repositories/user_repository.dart';
+import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:sharik_app_core/data/models/request_status.dart';
 import 'package:sharik_app_core/data/models/user.dart';
-import 'package:salon_template/data/repositories/user_repository.dart';
-import 'package:salon_template/global.dart';
-import 'package:salon_template/modules/authentication/otp/otp_view.dart';
 import 'package:sharik_app_core/data/models/verification_purpose.dart';
-import 'package:sharik_app_core/helper/custom_snack_bar.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
+import 'package:three_poles_core_app/global.dart';
 
 part 'otp_state.dart';
 
@@ -40,6 +40,7 @@ class OtpCubit extends Cubit<OtpState> {
   Future<bool> validateOtp({
     required String otp,
     required UserRole userRole,
+    required String dialCode,
     required String phoneNumber,
     required VerificationPurpose verificationPurpose,
     required BuildContext context,
@@ -54,6 +55,7 @@ class OtpCubit extends Cubit<OtpState> {
     try {
       await _userRepository
           .verify(
+            dialCode: dialCode,
             phoneNumber: phoneNumber,
             verifyValue: otp,
             userRole: userRole,
@@ -88,46 +90,59 @@ class OtpCubit extends Cubit<OtpState> {
         error: error,
         stackTrace: stackTrace,
       );
-      emit(otpSate.copyWith(requestStatus: RequestStatus.failure));
+      isClosed
+          ? null
+          : emit(otpSate.copyWith(requestStatus: RequestStatus.failure));
       return false;
     }
   }
 
   /// Resend the OTP code.
-  Future<void> resendOtp({
-    required BuildContext context,
+  Future<Either<String, String>> resendOtp({
     required String dialCode,
     required String phoneNumber,
     required UserRole userRole,
   }) async {
     try {
+      emit(state.copyWith(newOtpStatus: RequestStatus.loading));
+
       if (verificationPurpose.isUpdateAccount) {
-        await _userRepository
+        return await _userRepository
             .updatePhoneNumber(dialCode, phoneNumber)
-            .then((Either<ApiException, Map<String, dynamic>> value) {
-          value.fold((ApiException l) {
-            logger.e(l);
-            CustomSnackBar.error(context, message: l.message);
-          }, (Map<String, dynamic> r) {
-            logger.i(r);
+            .then(
+          (Either<ApiException, Map<String, dynamic>> value) {
+            emit(state.copyWith(newOtpStatus: RequestStatus.ready));
 
-            // Update state with new OTP code
-            emit(state.copyWith(sentOtpCode: r['otp']));
+            return value.fold((ApiException l) {
+              logger.e(l);
+              return Left<String, String>(l.message);
+            }, (Map<String, dynamic> r) {
+              logger.i(r);
+              // Update state with new OTP code
+              emit(
+                state.copyWith(sentOtpCode: r['otp']),
+              );
 
-            // Start timer again
-            startTimer();
-          });
-        });
+              // Start timer again
+              startTimer();
+
+              return Right<String, String>(r['otp']);
+            });
+          },
+        );
       } else {
-        await _userRepository
+        return await _userRepository
             .sendOtp(
           userRole: userRole,
+          dialCode: dialCode,
           phoneNumber: phoneNumber,
         )
             .then((Either<ApiException, String> value) {
-          value.fold((ApiException l) {
+          emit(state.copyWith(newOtpStatus: RequestStatus.ready));
+
+          return value.fold((ApiException l) {
             logger.e(l);
-            CustomSnackBar.error(context, message: l.message);
+            return Left<String, String>(l.message);
           }, (String r) {
             logger.i(r);
 
@@ -138,13 +153,15 @@ class OtpCubit extends Cubit<OtpState> {
             startTimer();
 
             // TODO: Remove this line in production.
-            // Show the OTP code in the snackbar.
-            // CustomSnackBar.successful(context, message: r);
+            return Right<String, String>(r);
           });
         });
       }
     } catch (error) {
       logger.e(error);
+      emit(state.copyWith(newOtpStatus: RequestStatus.failure));
+
+      return Left<String, String>(LocaleKeys.error_happend.tr());
     }
   }
 
@@ -172,7 +189,11 @@ class OtpCubit extends Cubit<OtpState> {
 
   @override
   Future<void> close() async {
-    timer.cancel();
+    // Cancel the timer if it is still running
+    if (timer.isActive) {
+      timer.cancel();
+    }
+
     return super.close();
   }
 }

@@ -14,7 +14,7 @@ class InvoiceData extends StatelessWidget {
   final FocusNode supplierPhoneFocusNode;
   final FocusNode invoiceNumberFocusNode;
 
-  final GlobalKey<AutoCompleteTextFieldState<Supplier?>> autoCompleteFieldKey;
+  // final GlobalKey<AutoCompleteTextFieldState<Supplier?>> autoCompleteFieldKey;
   final List<String> allPurchaseCategories;
 
   final String timeFormat;
@@ -29,7 +29,7 @@ class InvoiceData extends StatelessWidget {
     required this.supplierNameFocusNode,
     required this.supplierPhoneFocusNode,
     required this.invoiceNumberFocusNode,
-    required this.autoCompleteFieldKey,
+    // required this.autoCompleteFieldKey,
     required this.allPurchaseCategories,
     required this.timeFormat,
     required this.dateFormat,
@@ -130,10 +130,11 @@ class InvoiceData extends StatelessWidget {
                             Expanded(
                               child: BorderlessTextField(
                                 enabled: false,
-                                initialValue: state.purchasedTime
-                                        ?.formatDateToTime(
-                                            timeFormat: timeFormat) ??
-                                    '',
+                                initialValue:
+                                    state.purchasedTime?.formatDateToTime(
+                                          timeFormat: timeFormat,
+                                        ) ??
+                                        '',
                                 onTap: () async {
                                   if (!state.requestStatus.isLoading) {
                                     final DateTime? pickedTime =
@@ -187,18 +188,90 @@ class InvoiceData extends StatelessWidget {
                         ) =>
                             previous.requestStatus != current.requestStatus ||
                             previous.selectedSupplier !=
-                                current.selectedSupplier,
+                                current.selectedSupplier ||
+                            previous.suppliers != current.suppliers,
                         builder: (
                           BuildContext context,
                           NewPurchaseState state,
                         ) =>
-                            BorderlessTextField(
+                            CustomAutoCompleteTextField<Supplier?>(
                           focusNode: supplierNameFocusNode,
                           controller: supplierNameController,
                           enabled: !state.requestStatus.isLoading,
                           textInputAction: TextInputAction.next,
-                          onEditingComplete: () =>
-                              supplierPhoneFocusNode.requestFocus(),
+                          keyboardType: TextInputType.name,
+                          suggestions: state.suppliers,
+                          textChanged: (String value) {
+                            if (!state.requestStatus.isLoading) {
+                              context
+                                  .read<NewPurchaseCubit>()
+                                  .setSupplierName(value);
+                            }
+                          },
+                          itemSubmitted: (Supplier? value) {
+                            supplierNameController.text = value?.name ?? '';
+                            supplierPhoneController.text =
+                                value?.phoneNumber ?? '';
+                            context.read<NewPurchaseCubit>().setSupplier(value);
+                            supplierPhoneFocusNode.requestFocus();
+                            return value;
+                          },
+                          itemFilter: (Supplier? suggestion, String input) {
+                            final String namePattern =
+                                (suggestion?.name ?? '').toLowerCase();
+                            final String phoneNumberPattern =
+                                (suggestion?.phoneNumber ?? '').toLowerCase();
+                            input = input.toLowerCase();
+                            return namePattern.contains(input) ||
+                                phoneNumberPattern.contains(input);
+                          },
+                          itemBuilder: (
+                            BuildContext context,
+                            Supplier? suggestion,
+                          ) =>
+                              Directionality(
+                            textDirection: TextDirection.ltr,
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(
+                                vertical: 12,
+                                horizontal: 18,
+                              ),
+                              child: RichText(
+                                textDirection: TextDirection.ltr,
+                                textAlign: TextAlign.left,
+                                text: TextSpan(
+                                  style: textTheme.bodyLarge,
+                                  children: <TextSpan>[
+                                    TextSpan(
+                                      text: suggestion?.fullPhoneNumber
+                                              .formatPhoneNumber ??
+                                          '',
+                                    ),
+                                    TextSpan(
+                                      text:
+                                          (suggestion?.phoneNumber.isNotBlank ??
+                                                  false)
+                                              ? ' | '
+                                              : '',
+                                    ),
+                                    TextSpan(
+                                      text: suggestion?.name ?? '',
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ),
+                          itemSorter: (
+                            Supplier? a,
+                            Supplier? b,
+                          ) =>
+                              a?.name == b?.name
+                                  ? 0
+                                  : (a?.name.length ?? 0) >
+                                          (b?.name.length ?? 0)
+                                      ? -1
+                                      : 1,
                           labelWidget: RichText(
                             text: TextSpan(
                               text: LocaleKeys.supplier_name.tr(),
@@ -208,13 +281,6 @@ class InvoiceData extends StatelessWidget {
                               ],
                             ),
                           ),
-                          onChanged: (String? value) {
-                            if (!state.requestStatus.isLoading) {
-                              context
-                                  .read<NewPurchaseCubit>()
-                                  .setSupplierName(value);
-                            }
-                          },
                           suffixWidget: (state.selectedSupplier?.name).isBlank
                               ? null
                               : IconButton(
@@ -260,7 +326,7 @@ class InvoiceData extends StatelessWidget {
                                 selectedCountrySettings =
                                 state.selectedCountry.intlCountry;
                             return CustomAutoCompleteTextField<Supplier?>(
-                              autoCompleteFieldKey: autoCompleteFieldKey,
+                              // autoCompleteFieldKey: autoCompleteFieldKey,
                               enabled: !state.requestStatus.isLoading,
                               maxLength:
                                   selectedCountrySettings?.maxLength ?? 0,
@@ -299,13 +365,21 @@ class InvoiceData extends StatelessWidget {
                                 Supplier? value,
                               ) {
                                 supplierPhoneController.text =
-                                    value?.phoneNumber.substring(
-                                          selectedCountrySettings
-                                                  ?.dialCode.length ??
-                                              0,
-                                        ) ??
-                                        '';
+                                    value?.phoneNumber ?? '';
                                 supplierNameController.text = value?.name ?? '';
+
+                                final Country? extractedCountry =
+                                    CountryParser.tryParsePhoneCode(
+                                  value?.dialCode ?? '',
+                                );
+
+                                if (extractedCountry != null) {
+                                  context
+                                      .read<NewPurchaseCubit>()
+                                      .setSupplierDialCode(
+                                        extractedCountry,
+                                      );
+                                }
 
                                 context
                                     .read<NewPurchaseCubit>()
@@ -351,7 +425,7 @@ class InvoiceData extends StatelessWidget {
                                       style: textTheme.bodyLarge,
                                       children: <TextSpan>[
                                         TextSpan(
-                                          text: suggestion?.phoneNumber
+                                          text: suggestion?.fullPhoneNumber
                                                   .formatPhoneNumber ??
                                               '',
                                         ),
@@ -570,7 +644,8 @@ class InvoiceData extends StatelessWidget {
                                     ),
                                     Padding(
                                       padding: const EdgeInsetsDirectional.only(
-                                          end: 8.0),
+                                        end: 8.0,
+                                      ),
                                       child: Text(
                                         category.tr(),
                                         style: textTheme.titleMedium?.copyWith(
@@ -666,13 +741,24 @@ class InvoiceData extends StatelessWidget {
           // Next button
           Padding(
             padding: rowPadding,
-            child: ElevatedButton(
-              onPressed: () {
-                if (invoiceFrom.currentState?.validate() ?? false) {
-                  onNext();
-                }
-              },
-              child: Text(LocaleKeys.adding_products.tr()),
+            child: BlocBuilder<NewPurchaseCubit, NewPurchaseState>(
+              builder: (BuildContext context, NewPurchaseState state) =>
+                  ElevatedButton(
+                onPressed: () {
+                  if (state.purchaseCategory.isBlank) {
+                    CustomSnackBar.warning(
+                      context,
+                      message: LocaleKeys.select_purchase_category.tr(),
+                    );
+                    return;
+                  }
+
+                  if (invoiceFrom.currentState?.validate() ?? false) {
+                    onNext();
+                  }
+                },
+                child: Text(LocaleKeys.adding_products.tr()),
+              ),
             ),
           ),
         ],

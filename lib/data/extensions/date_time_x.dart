@@ -5,7 +5,6 @@ import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:three_poles_core_app/helper/date_time_utils.dart';
 
 extension DateTimeX on DateTime {
-
   /// Returns date formatted via the user's preferred date format.
   String formatDate({required String dateFormat, String languageCode = 'en'}) =>
       DateFormat(
@@ -156,12 +155,17 @@ extension DateTimeX on DateTime {
   /// Get the time in hours and minutes.
   /// For example, if the current [DateTime] is `12:00 PM`, the method will return `12:00`.
   String get toHoursMinutes =>
-      DateFormat('HH:mm', kEnLocale.languageCode).format(this);
+      DateFormat('HH:mm', kEnLocale.languageCode).format(toUtc());
 
   /// Returns the date in the format of `yyyy-MM-dd`.
   /// For example, if the current [DateTime] is `2022-11-29 12:00:00`, the method will return `2022-11-29`.
   String get toServerDateOnlyFormat =>
       DateFormat('yyyy-MM-dd', kEnLocale.languageCode).format(toUtc());
+
+  /// Returns the date in the format of `yyyy-MM-dd`. local time.
+  /// For example, if the current [DateTime] is `2022-11-29 12:00:00`, the method will return `2022-11-29`.
+  String get toLocalServerDateOnlyFormat =>
+      DateFormat('yyyy-MM-dd', kEnLocale.languageCode).format(this);
 
   /// Returns the date in the format of `yyyy-MM-dd HH:mm:ss`.
   /// For example, if the current [DateTime] is `2022-11-29 12:00:00`, the method will return `2022-11-29 12:00:00`.

@@ -13,8 +13,6 @@ import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/base/cache_base.dart';
 import 'package:salon_template/data/cache/app_settings_cache.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
-import 'package:salon_template/data/extensions/num_x.dart';
-import 'package:salon_template/data/extensions/string_extension.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/repositories/services_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
@@ -29,6 +27,9 @@ import 'package:sharik_app_core/data/models/user.dart';
 import 'package:sharik_app_core/data/models/user_preferences.dart';
 import 'package:shimmer/shimmer.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
+import 'package:three_poles_core_app/data/extensions/string_extension.dart';
+import 'package:three_poles_core_app/widgets/money_text.dart';
+import 'package:world_countries/world_countries.dart';
 
 @RoutePage()
 class ServicesManagementView extends StatefulWidget {
@@ -207,6 +208,10 @@ class _ServicesManagementViewState extends State<ServicesManagementView>
               );
               cubit.init(GetIt.I<UserSettingsCubit>().state.userPreferences);
 
+              if (!GetIt.I.isRegistered<ServicesManagementCubit>()) {
+                GetIt.I.registerSingleton<ServicesManagementCubit>(cubit);
+              }
+
               tabController.animation!.addListener(() {
                 if (tabController.animation != null) {
                   cubit.onTabChanged((tabController.animation!.value).round());
@@ -245,18 +250,19 @@ class _ServicesManagementViewState extends State<ServicesManagementView>
             ),
           ),
           body: BlocSelector<UserSettingsCubit, UserSettingsState,
-              Tuple2<UserPreferences, String>>(
+              Tuple2<UserPreferences, Currency?>>(
             selector: (UserSettingsState state) =>
-                Tuple2<UserPreferences, String>(
+                Tuple2<UserPreferences, Currency?>(
               state.userPreferences,
-              state.salonSettings?.currency ?? '',
+              state.salonSettings?.currency,
             ),
             builder: (
               BuildContext context,
-              Tuple2<UserPreferences, String> settings,
+              Tuple2<UserPreferences, Currency?> settings,
             ) {
               final UserPreferences userPreferences = settings.value1;
-              final String currency = settings.value2;
+              final String currency =
+                  settings.value2?.symbol ?? settings.value2?.code ?? '';
 
               return BlocBuilder<ServicesManagementCubit,
                   ServicesManagementState>(
@@ -412,9 +418,12 @@ class _ServicesManagementViewState extends State<ServicesManagementView>
                                                               alignment:
                                                                   AlignmentDirectional
                                                                       .centerStart,
-                                                              child: Text(
-                                                                '${service.price.toCurrency} $currency',
-                                                                style: textTheme
+                                                              child: MoneyText(
+                                                                currency:
+                                                                    currency,
+                                                                value: service
+                                                                    .price,
+                                                                valueStyle: textTheme
                                                                     .titleMedium
                                                                     ?.copyWith(
                                                                   color:
@@ -635,9 +644,14 @@ class _ServicesManagementViewState extends State<ServicesManagementView>
                                                                 alignment:
                                                                     AlignmentDirectional
                                                                         .centerStart,
-                                                                child: Text(
-                                                                  '${servicePackage.price.toCurrency} $currency',
-                                                                  style: textTheme
+                                                                child:
+                                                                    MoneyText(
+                                                                  currency:
+                                                                      currency,
+                                                                  value:
+                                                                      servicePackage
+                                                                          .price,
+                                                                  valueStyle: textTheme
                                                                       .titleMedium
                                                                       ?.copyWith(
                                                                     color:

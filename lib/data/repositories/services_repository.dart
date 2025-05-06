@@ -204,11 +204,16 @@ class ServicesRepository extends AbstractRepository {
 
       if (response['data'] != null) {
         for (final Map<String, dynamic> item in response['data']) {
-          services.add(ServicesPackage.fromResponse(item).copyWith(
-            order: userPreferences.servicePackageOrder[item['id'].toString()] ?? 0,
-            orderCount:
-                userPreferences.servicePackageCounter[item['id'].toString()] ?? 0,
-          ));
+          services.add(
+            ServicesPackage.fromResponse(item).copyWith(
+              order:
+                  userPreferences.servicePackageOrder[item['id'].toString()] ??
+                      0,
+              orderCount: userPreferences
+                      .servicePackageCounter[item['id'].toString()] ??
+                  0,
+            ),
+          );
         }
       }
 
