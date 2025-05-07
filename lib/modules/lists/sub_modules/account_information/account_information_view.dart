@@ -305,7 +305,7 @@ class _AccountInformationViewState extends State<AccountInformationView> {
                                               .read<AccountInformationCubit>()
                                               .updateUser(
                                                 password:
-                                                    newPasswordController.text,
+                                                    newPasswordController.text.trim(),
                                               )
                                               .then(
                                                 (

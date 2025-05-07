@@ -10,6 +10,7 @@ import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/repositories/salon_repository.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
+import 'package:salon_template/modules/navigation_bar/cubit/navigation_cubit.dart';
 import 'package:sharik_app_core/data/models/place_geometry.dart';
 import 'package:sharik_app_core/data/models/request_status.dart';
 import 'package:sharik_app_core/data/models/salon.dart';
@@ -159,11 +160,11 @@ class AccountInformationCubit extends Cubit<AccountInformationState> {
               ),
       ]);
 
-      logger.i('salon name: $salonName\n'
-          'email: $email\n'
-          'place geometry: $placeGeometry\n'
-          'salon logo: ${state.image?.name}\n'
-          'commercial register: ${state.commercialRegister?.name}');
+
+      final NavigationCubit? navigationCubit =
+          GetIt.I.isRegistered<NavigationCubit>()
+              ? GetIt.I<NavigationCubit>()
+              : null;
 
       await Future.wait(<Future<void>>[
         // Updating salon information
@@ -187,6 +188,10 @@ class AccountInformationCubit extends Cubit<AccountInformationState> {
 
                     // Updating local data
                     GetIt.I<AppServices>().updateSalon(r);
+
+                    if (state.image != null && navigationCubit != null) {
+                      navigationCubit.setSalon(r);
+                    }
                   },
                 ),
               ),
@@ -208,6 +213,11 @@ class AccountInformationCubit extends Cubit<AccountInformationState> {
                     // Updating local data
                     if (GetIt.I.isRegistered<AppServices>()) {
                       GetIt.I<AppServices>().user = r;
+                    }
+
+                    // If image updated successfully, then update the image in NavigationCubit
+                    if (state.image != null && navigationCubit != null) {
+                      navigationCubit.setUser(r);
                     }
                   },
                 ),
@@ -287,6 +297,14 @@ class AccountInformationCubit extends Cubit<AccountInformationState> {
                 // Updating local data
                 currentUser = r;
                 GetIt.I<AppServices>().user = r;
+
+                // If image updated successfully, then update the image in NavigationCubit
+                if (state.image != null) {
+                  final NavigationCubit navigationCubit =
+                      GetIt.I<NavigationCubit>();
+                  navigationCubit.setUser(r);
+                }
+
                 return Right<String, User>(r);
               },
             ),
