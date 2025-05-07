@@ -629,66 +629,50 @@ class _AccountInformationViewState extends State<AccountInformationView> {
                             padding: itemPadding,
                             child: Directionality(
                               textDirection: TextDirection.ltr,
-                              child: BlocBuilder<AccountInformationCubit,
-                                  AccountInformationState>(
-                                buildWhen: (
-                                  AccountInformationState previous,
-                                  AccountInformationState current,
-                                ) =>
-                                    previous.phoneNumber !=
-                                        current.phoneNumber ||
-                                    previous.selectedCountry !=
-                                        current.selectedCountry,
-                                builder: (
-                                  BuildContext context,
-                                  AccountInformationState state,
-                                ) =>
-                                    BorderlessTextField(
-                                  controller: phoneController,
-                                  readOnly: true,
-                                  style: textTheme.bodyLarge
-                                      ?.copyWith(color: kDarkWhiteColor400),
-                                  labelWidget: Text(
-                                    LocaleKeys.phone_number.tr(),
-                                    style: textTheme.bodyLarge?.copyWith(
-                                      color: kDarkWhiteColor400,
+                              child: BorderlessTextField(
+                                controller: phoneController,
+                                readOnly: true,
+                                style: textTheme.bodyLarge
+                                    ?.copyWith(color: kDarkWhiteColor400),
+                                labelWidget: Text(
+                                  LocaleKeys.phone_number.tr(),
+                                  style: textTheme.bodyLarge?.copyWith(
+                                    color: kDarkWhiteColor400,
+                                  ),
+                                ),
+                                suffixWidget: InkWell(
+                                  onTap: () => appRouter.push(
+                                    UpdatePhoneNumberRoute(
+                                      onPhoneNumberUpdated: (
+                                        User updatedClient,
+                                      ) {
+                                        phoneController.text = updatedClient
+                                            .fullPhoneNumber.formatPhoneNumber;
+
+                                        widget.onUpdated
+                                            ?.call(updatedClient, null);
+                                      },
                                     ),
                                   ),
-                                  suffixWidget: InkWell(
-                                    onTap: () => appRouter.push(
-                                      UpdatePhoneNumberRoute(
-                                        onPhoneNumberUpdated: (
-                                          User updatedClient,
-                                        ) {
-                                          phoneController.text = updatedClient
-                                              .fullPhoneNumber
-                                              .formatPhoneNumber;
-
-                                          widget.onUpdated
-                                              ?.call(updatedClient, null);
-                                        },
-                                      ),
-                                    ),
-                                    child: Row(
-                                      spacing: 8,
-                                      mainAxisSize: MainAxisSize.min,
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.center,
-                                      children: <Widget>[
-                                        Text(
-                                          LocaleKeys.update.tr(),
-                                          textAlign: TextAlign.center,
-                                          style: textTheme.bodyLarge?.copyWith(
-                                            color: kPrimaryColor,
-                                          ),
-                                        ),
-                                        const Icon(
-                                          Icons.edit,
+                                  child: Row(
+                                    spacing: 8,
+                                    mainAxisSize: MainAxisSize.min,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.center,
+                                    children: <Widget>[
+                                      Text(
+                                        LocaleKeys.update.tr(),
+                                        textAlign: TextAlign.center,
+                                        style: textTheme.bodyLarge?.copyWith(
                                           color: kPrimaryColor,
-                                          size: 24,
                                         ),
-                                      ],
-                                    ),
+                                      ),
+                                      const Icon(
+                                        Icons.edit,
+                                        color: kPrimaryColor,
+                                        size: 24,
+                                      ),
+                                    ],
                                   ),
                                 ),
                               ),
@@ -1612,24 +1596,15 @@ class _AccountInformationViewState extends State<AccountInformationView> {
                               }
 
                               if (formKey.currentState!.validate()) {
-                                final String phoneNumber =
-                                    phoneController.text.trim();
-                                if (widget.isUserSpecialist) {
-                                  // Update user data
-                                  final String trimmedName =
-                                      nameController.text.trim();
-                                  final String trimmedPhone =
-                                      phoneNumber.trim();
-                                  final String trimmedEmail =
-                                      emailController.text.trim();
+                                final String trimmedName =
+                                    nameController.text.trim();
+                                final String trimmedEmail =
+                                    emailController.text.trim();
 
+                                if (widget.isUserSpecialist) {
                                   await context
                                       .read<AccountInformationCubit>()
                                       .updateUser(
-                                        phoneNumber: state.user.phoneNumber !=
-                                                trimmedPhone
-                                            ? trimmedPhone
-                                            : null,
                                         name: state.user.name != trimmedName
                                             ? trimmedName
                                             : null,
@@ -1653,14 +1628,6 @@ class _AccountInformationViewState extends State<AccountInformationView> {
                                       );
                                 } else {
                                   // Update salon and user data
-
-                                  final String trimmedName =
-                                      nameController.text.trim();
-                                  final String trimmedPhone =
-                                      phoneNumber.trim();
-                                  final String trimmedEmail =
-                                      emailController.text.trim();
-
                                   context
                                       .read<AccountInformationCubit>()
                                       .updateSalonInformation(
@@ -1672,10 +1639,6 @@ class _AccountInformationViewState extends State<AccountInformationView> {
                                             state.salon?.name != trimmedName
                                                 ? trimmedName
                                                 : null,
-                                        phoneNumber: state.user.phoneNumber !=
-                                                trimmedPhone
-                                            ? trimmedPhone
-                                            : null,
                                         email: (state.user.email ?? '') !=
                                                 trimmedEmail
                                             ? trimmedEmail

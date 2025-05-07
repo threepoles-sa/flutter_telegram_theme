@@ -1,4 +1,3 @@
-import 'package:country_picker/country_picker.dart';
 import 'package:dartz/dartz.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:equatable/equatable.dart';
@@ -16,11 +15,9 @@ import 'package:sharik_app_core/data/models/request_status.dart';
 import 'package:sharik_app_core/data/models/salon.dart';
 import 'package:sharik_app_core/data/models/user.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
-import 'package:three_poles_core_app/data/extensions/country_picker_x.dart';
 import 'package:three_poles_core_app/data/extensions/file_picker_x.dart';
 import 'package:three_poles_core_app/data/extensions/string_extension.dart';
 import 'package:three_poles_core_app/global.dart';
-import 'package:three_poles_core_app/helper/device_helper.dart';
 
 part 'account_information_state.dart';
 
@@ -46,15 +43,9 @@ class AccountInformationCubit extends Cubit<AccountInformationState> {
             user: user,
             salon: salon,
             name: user.role.isAdmin ? salon?.name ?? user.name : user.name,
-            phoneNumber: user.phoneNumber,
             email: user.email,
             placeGeometry: user.role.isAdmin ? salon?.placeGeometry : null,
             requestStatus: RequestStatus.initial,
-            selectedCountry:
-                CountryParser.tryParsePhoneCode(user.dialCode ?? '') ??
-                    Country.parse(
-                      DeviceHelper.getCurrentLocale()?.countryCode ?? 'SA',
-                    ),
           ),
         );
 
@@ -76,28 +67,6 @@ class AccountInformationCubit extends Cubit<AccountInformationState> {
         ),
       );
 
-  /// If the phone number is valid, the button will be enabled, otherwise it will be disabled.
-  void setPhoneNumber(String? phoneNumber) {
-    final int phoneNumberLength =
-        state.selectedCountry.intlCountry?.maxLength ?? 0;
-
-    final String? input = phoneNumber?.trim(); // Trim input
-    if (input == null || input.length != phoneNumberLength) {
-      emit(
-        state.copyWith(
-          phoneNumber: input,
-          requestStatus: RequestStatus.initial,
-        ),
-      );
-    } else {
-      emit(
-        state.copyWith(
-          phoneNumber: input,
-          requestStatus: RequestStatus.ready,
-        ),
-      );
-    }
-  }
 
   /// Validate email address
   void setEmail(String? email) {
@@ -154,9 +123,6 @@ class AccountInformationCubit extends Cubit<AccountInformationState> {
         ),
       );
 
-  void setSelectedCountry(Country? country) =>
-      emit(state.copyWith(selectedCountry: country));
-
   void setName(String? name) => emit(
         state.copyWith(
           name: name?.trim(),
@@ -171,7 +137,6 @@ class AccountInformationCubit extends Cubit<AccountInformationState> {
 
   Future<Either<String, Tuple2<Salon, User>>> updateSalonInformation({
     String? salonName,
-    String? phoneNumber,
     PlaceGeometry? placeGeometry,
     String? email,
   }) async {
@@ -196,7 +161,6 @@ class AccountInformationCubit extends Cubit<AccountInformationState> {
       ]);
 
       logger.i('salon name: $salonName\n'
-          'phone number: $phoneNumber\n'
           'email: $email\n'
           'place geometry: $placeGeometry\n'
           'salon logo: ${state.image?.name}\n'
@@ -230,19 +194,11 @@ class AccountInformationCubit extends Cubit<AccountInformationState> {
 
         // Updating user information
         if (salonName != null ||
-            phoneNumber != null ||
-            email != null ||
-            state.selectedCountry.phoneCode != currentUser.dialCode)
+            email != null )
           _userRepository
               .updateUser(
                 userId: _userId,
                 name: salonName,
-                dialCode:
-                    currentUser.dialCode != state.selectedCountry.phoneCode ||
-                            phoneNumber != null
-                        ? state.selectedCountry.phoneCode
-                        : null,
-                phoneNumber: phoneNumber,
                 email: email,
               )
               .then(
@@ -292,7 +248,6 @@ class AccountInformationCubit extends Cubit<AccountInformationState> {
 
   /// Update user data
   Future<Either<String, User>> updateUser({
-    String? phoneNumber,
     String? name,
     String? email,
     String? password,
@@ -311,11 +266,6 @@ class AccountInformationCubit extends Cubit<AccountInformationState> {
           .updateUser(
             userId: _userId,
             name: name,
-            dialCode: currentUser.dialCode != state.selectedCountry.phoneCode ||
-                    phoneNumber != null
-                ? state.selectedCountry.phoneCode
-                : null,
-            phoneNumber: phoneNumber,
             email: email,
             password: password,
             userImage: userImage,
