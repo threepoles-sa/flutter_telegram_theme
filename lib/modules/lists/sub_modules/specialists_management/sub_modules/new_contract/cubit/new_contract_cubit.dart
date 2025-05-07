@@ -62,7 +62,7 @@ class NewContractCubit extends Cubit<NewContractState> {
           );
     } catch (e) {
       emit(state.copyWith(requestStatus: RequestStatus.failure));
-      return left(LocaleKeys.error_happend.tr());
+      return left(LocaleKeys.error_happened.tr());
     }
   }
 }

@@ -109,7 +109,8 @@ class PurchasesRepository extends AbstractRepository {
       } else {
         return Left<ApiException, Purchase>(
           UnknownException(
-            message: response.data?['message'] ?? LocaleKeys.error_happend.tr(),
+            message:
+                response.data?['message'] ?? LocaleKeys.error_happened.tr(),
             url: purchasesEndpoint,
           ),
         );
@@ -146,7 +147,7 @@ class PurchasesRepository extends AbstractRepository {
       } else {
         return Left<ApiException, void>(
           UnknownException(
-            message: LocaleKeys.error_happend.tr(),
+            message: LocaleKeys.error_happened.tr(),
             url: purchasesEndpoint,
           ),
         );

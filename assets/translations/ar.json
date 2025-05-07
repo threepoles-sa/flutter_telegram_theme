@@ -221,7 +221,7 @@
   "version": "نسخة",
   "order_cost": "تكلفة الطلب",
   "didnt_receive_otp_code": "ألم تتلق رمز التحقق؟",
-  "error_happend": "حدث خطأ",
+  "error_happened": "حدث خطأ",
   "your_subscription_has_expired": "للأسف، انتهت صلاحية اشتراكك.",
   "all_services_on_the_stage_suspended": "تم تعليق جميع الخدمات في التطبيق مؤقتًا حتى تقوم بتجديد اشتراكك في المنصة.",
   "renew": "تجديد",

@@ -127,11 +127,11 @@ class NewIncentiveCubit extends Cubit<NewIncentiveState> {
       return errorMessage == null
           ? Right<String, List<Incentive>>(newIncentives)
           : Left<String, List<Incentive>>(
-              errorMessage ?? LocaleKeys.error_happend.tr(),
+              errorMessage ?? LocaleKeys.error_happened.tr(),
             );
     } catch (e) {
       emit(state.copyWith(requestStatus: RequestStatus.failure));
-      return Left<String, List<Incentive>>(LocaleKeys.error_happend.tr());
+      return Left<String, List<Incentive>>(LocaleKeys.error_happened.tr());
     }
   }
 }

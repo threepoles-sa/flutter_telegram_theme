@@ -78,7 +78,7 @@ class ServicesPackageEditingCubit extends Cubit<ServicesPackageEditingState> {
     } catch (e) {
       emit(state.copyWith(requestStatus: RequestStatus.failure));
       logger.e('Error while creating new package: $e');
-      return Left<String, ServicesPackage>(LocaleKeys.error_happend.tr());
+      return Left<String, ServicesPackage>(LocaleKeys.error_happened.tr());
     }
   }
 
@@ -121,7 +121,7 @@ class ServicesPackageEditingCubit extends Cubit<ServicesPackageEditingState> {
     } catch (e) {
       emit(state.copyWith(requestStatus: RequestStatus.failure));
       logger.e('Error while updating package: $e');
-      return Left<String, ServicesPackage>(LocaleKeys.error_happend.tr());
+      return Left<String, ServicesPackage>(LocaleKeys.error_happened.tr());
     }
   }
 }

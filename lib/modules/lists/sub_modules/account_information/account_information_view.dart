@@ -325,7 +325,7 @@ class _AccountInformationViewState extends State<AccountInformationView> {
                                           CustomSnackBar.error(
                                             context,
                                             message: error ??
-                                                LocaleKeys.error_happend.tr(),
+                                                LocaleKeys.error_happened.tr(),
                                           );
                                         } else {
                                           await Navigator.of(
@@ -1086,7 +1086,7 @@ class _AccountInformationViewState extends State<AccountInformationView> {
                                                       CustomSnackBar.error(
                                                         context,
                                                         message: LocaleKeys
-                                                            .error_happend
+                                                            .error_happened
                                                             .tr(),
                                                       );
                                                     }

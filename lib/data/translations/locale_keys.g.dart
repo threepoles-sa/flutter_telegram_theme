@@ -225,7 +225,7 @@ abstract class  LocaleKeys {
   static const version = 'version';
   static const order_cost = 'order_cost';
   static const didnt_receive_otp_code = 'didnt_receive_otp_code';
-  static const error_happend = 'error_happend';
+  static const error_happened = 'error_happened';
   static const your_subscription_has_expired = 'your_subscription_has_expired';
   static const all_services_on_the_stage_suspended = 'all_services_on_the_stage_suspended';
   static const renew = 'renew';

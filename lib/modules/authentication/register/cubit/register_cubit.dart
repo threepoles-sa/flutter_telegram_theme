@@ -242,7 +242,7 @@ class RegisterCubit extends Cubit<RegisterState> {
     } catch (e, s) {
       logger.e('Error while registering salon', error: e, stackTrace: s);
       if (context.mounted) {
-        context.showErrorSnackBar(message: LocaleKeys.error_happend.tr());
+        context.showErrorSnackBar(message: LocaleKeys.error_happened.tr());
       }
       emit(state.copyWith(requestStatus: RequestStatus.failure));
     }

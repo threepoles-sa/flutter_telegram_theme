@@ -841,7 +841,7 @@ class _RegisterViewState extends State<RegisterView> {
                                               CustomSnackBar.error(
                                                 context,
                                                 message: LocaleKeys
-                                                    .error_happend
+                                                    .error_happened
                                                     .tr(),
                                               );
                                             }

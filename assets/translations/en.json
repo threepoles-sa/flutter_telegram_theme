@@ -221,7 +221,7 @@
   "version": "Version",
   "order_cost": "Order cost",
   "didnt_receive_otp_code": "Didn't you receive the verification code?",
-  "error_happend": "An error happened",
+  "error_happened": "An error happened",
   "your_subscription_has_expired": "Unfortunately, your subscription has expired.",
   "all_services_on_the_stage_suspended": "All services in the app are temporarily suspended until you renew your subscription to the stage.",
   "renew": "Renew",

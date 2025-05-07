@@ -187,7 +187,7 @@ class OtpCubit extends Cubit<OtpState> {
       logger.e(error);
       emit(state.copyWith(newOtpStatus: RequestStatus.failure));
 
-      return Left<String, String>(LocaleKeys.error_happend.tr());
+      return Left<String, String>(LocaleKeys.error_happened.tr());
     }
   }
 

@@ -1,4 +1,3 @@
-
 import 'package:auto_route/auto_route.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:dartz/dartz.dart' hide State;
@@ -184,7 +183,7 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
     );
   }
 
-  Future<void> onConfirm(BuildContext context) async {
+  Future<void> onConfirmReservation(BuildContext context) async {
     final TextTheme textTheme = context.textTheme;
     final ReservationDetailsCubit cubit =
         context.read<ReservationDetailsCubit>();
@@ -1055,6 +1054,8 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
                       },
                     ),
                   ),
+
+                  // Reservation actions
                   BlocBuilder<ReservationDetailsCubit, ReservationDetailsState>(
                     buildWhen: (
                       ReservationDetailsState previous,
@@ -1109,7 +1110,10 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
                                       ) =>
                                           previous.generateInvoiceStatus !=
                                           current.generateInvoiceStatus,
-                                      builder: (BuildContext context, ReservationDetailsState state) =>
+                                      builder: (
+                                        BuildContext context,
+                                        ReservationDetailsState state,
+                                      ) =>
                                           ElevatedButton(
                                         onPressed: () async => context
                                             .read<ReservationDetailsCubit>()
@@ -1135,7 +1139,9 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
                                           child: state.generateInvoiceStatus
                                                   .isLoading
                                               ? Row(
-                                                  key: const Key('generate_invoice_loading'),
+                                                  key: const Key(
+                                                    'generate_invoice_loading',
+                                                  ),
                                                   spacing: 10,
                                                   mainAxisAlignment:
                                                       MainAxisAlignment.center,
@@ -1159,7 +1165,9 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
                                                   ],
                                                 )
                                               : Row(
-                                                  key: const Key('generate_invoice'),
+                                                  key: const Key(
+                                                    'generate_invoice',
+                                                  ),
                                                   spacing: 8,
                                                   mainAxisAlignment:
                                                       MainAxisAlignment.center,
@@ -1194,7 +1202,7 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
                                       onPressed: () {
                                         if (isFunctionActionAccessible() &&
                                             !state.requestStatus.isLoading) {
-                                          onConfirm(context);
+                                          onConfirmReservation(context);
                                         }
                                       },
                                     ),

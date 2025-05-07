@@ -84,7 +84,8 @@ class SalonRepository extends AbstractRepository {
       } else {
         return Left<ApiException, bool>(
           UnknownException(
-            message: response.data?['message'] ?? LocaleKeys.error_happend.tr(),
+            message:
+                response.data?['message'] ?? LocaleKeys.error_happened.tr(),
             url: registerEndpoint,
           ),
         );

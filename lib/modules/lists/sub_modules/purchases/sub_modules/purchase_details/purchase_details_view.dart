@@ -542,7 +542,7 @@ class _PurchaseDetailsViewState extends State<PurchaseDetailsView> {
                                                     CustomSnackBar.error(
                                                       context,
                                                       message: LocaleKeys
-                                                          .error_happend
+                                                          .error_happened
                                                           .tr(),
                                                     );
                                                   }

@@ -67,7 +67,6 @@ class AccountInformationCubit extends Cubit<AccountInformationState> {
         ),
       );
 
-
   /// Validate email address
   void setEmail(String? email) {
     final String input = email?.trim() ?? '';
@@ -193,8 +192,7 @@ class AccountInformationCubit extends Cubit<AccountInformationState> {
               ),
 
         // Updating user information
-        if (salonName != null ||
-            email != null )
+        if (salonName != null || email != null)
           _userRepository
               .updateUser(
                 userId: _userId,
@@ -242,7 +240,7 @@ class AccountInformationCubit extends Cubit<AccountInformationState> {
     } catch (e, s) {
       logger.e('Error while updating salon', error: e, stackTrace: s);
       emit(state.copyWith(requestStatus: RequestStatus.failure));
-      return Left<String, Tuple2<Salon, User>>(LocaleKeys.error_happend.tr());
+      return Left<String, Tuple2<Salon, User>>(LocaleKeys.error_happened.tr());
     }
   }
 
@@ -297,7 +295,7 @@ class AccountInformationCubit extends Cubit<AccountInformationState> {
       logger.e('Error while updating user', error: e, stackTrace: s);
       emit(state.copyWith(requestStatus: RequestStatus.failure));
 
-      return Left<String, User>(LocaleKeys.error_happend.tr());
+      return Left<String, User>(LocaleKeys.error_happened.tr());
     }
   }
 }
