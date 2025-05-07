@@ -213,7 +213,7 @@ class _NewReservationViewState extends State<NewReservationView> {
                                       );
 
                                       if (context.mounted) {
-                                        invoiceHelper
+                                        await invoiceHelper
                                             .buildPdfReservationInvoice(
                                           context,
                                           invoiceData: invoiceData,
@@ -243,7 +243,7 @@ class _NewReservationViewState extends State<NewReservationView> {
         context: context,
       );
 
-  Future<void> onConfirm(
+  Future<void> onConfirmReservation(
     BuildContext context,
     SalonSettings salonSettings,
   ) async {
@@ -1719,7 +1719,7 @@ class _NewReservationViewState extends State<NewReservationView> {
                                             return;
                                           }
                                         }
-                                        onConfirm(
+                                        onConfirmReservation(
                                           context,
                                           salonSettings,
                                         );

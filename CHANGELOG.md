@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.0.28 (2025-05-07)
+
+### Improvements
+
+- Reset password fields after successful password update. 
+
+
 ## 0.0.27 (2025-05-07)
 
 ### Improvements

@@ -123,7 +123,6 @@ class ReservationDetailsCubit extends Cubit<ReservationDetailsState> {
             .createCustomInvoice(
           context: context,
           invoiceData: invoiceData,
-          language: kArLocale.languageCode,
           template: customTemplateMap,
           // printDirectly: true,
         )

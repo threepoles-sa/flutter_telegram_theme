@@ -269,7 +269,7 @@ class InvoiceHelper {
                   pw.Spacer(),
 
                   pw.Text(
-                    invoiceData.reservation.finishTime.formatDate(),
+                    invoiceData.reservation.startTime.formatDate(),
                     style: textStyle,
                   ),
                   pw.Text(
@@ -277,7 +277,7 @@ class InvoiceHelper {
                     style: textStyle,
                   ),
                   pw.Text(
-                    invoiceData.reservation.finishTime.formatDateToTime(),
+                    invoiceData.reservation.startTime.formatDateToTime(),
                     style: textStyle,
                   ),
                 ],
@@ -550,7 +550,6 @@ class InvoiceHelper {
     required BuildContext context,
     required Map<String, dynamic> template,
     required InvoiceData invoiceData,
-    required String language,
   }) async {
     try {
       // Use the class-level `translate` method
@@ -565,6 +564,10 @@ class InvoiceHelper {
         font: mainFont,
         fontSize: textSize,
       );
+
+      final Map<String, dynamic> settings =
+          template['settings'] ?? <String, dynamic>{};
+      final String language = settings['language'] ?? 'ar';
 
       final List<pw.Widget> pdfContent = <pw.Widget>[];
       _buildTemplateSection(template['header'], pdfContent, language);
@@ -581,7 +584,7 @@ class InvoiceHelper {
               fontFallback: textStyle.fontFallback,
               bold: mainFontBold,
             ),
-            pageFormat: PdfPageFormat.roll80,
+            pageFormat: PdfPageFormat.roll57,
             textDirection:
                 language == 'ar' ? pw.TextDirection.rtl : pw.TextDirection.ltr,
             orientation: pw.PageOrientation.natural,
@@ -968,6 +971,9 @@ class InvoiceHelper {
           width: double.maxFinite,
         );
       case 'financial_row':
+        final PdfColor? valueFontColor = data.containsKey('value_font_color')
+            ? PdfColor.fromHex(data['value_font_color'])
+            : null;
         return pw.Row(
           mainAxisAlignment: pw.MainAxisAlignment.start,
           mainAxisSize: pw.MainAxisSize.max,
@@ -978,14 +984,22 @@ class InvoiceHelper {
                 translate(data['label'], language),
                 style: textStyle.copyWith(
                   fontSize: data['font_size'] ?? textSize,
+                  color: data.containsKey('label_font_color')
+                      ? PdfColor.fromHex(data['label_font_color'])
+                      : null,
+                  fontWeight: _getFontWeight(fontWeight: 'label_font_weight'),
                 ),
               ),
             ),
             pw.Expanded(
               flex: 2,
               child: _getMoneyText(
-                amount: double.tryParse(_getValue(key: data['amount'], language: language) ?? '0') ?? 0,
+                amount: double.tryParse(
+                        _getValue(key: data['amount'], language: language) ??
+                            '0') ??
+                    0,
                 currency: _getValue(key: 'currency', language: language) ?? '',
+                color: valueFontColor,
               ),
             ),
           ],
@@ -1041,9 +1055,9 @@ class InvoiceHelper {
   /// - creator_name: The name of the reservation creator.
   /// - reservation_id: The id of the reservation.
   /// - specialist_name: The name of the specialist.
-  /// - finish_date: The date of the reservation.
-  /// - finish_time: The time of the reservation.
-  /// - finish_date_and_time: The date and time of the reservation.
+  /// - start_date: The date of the reservation.
+  /// - start_time: The time of the reservation.
+  /// - start_date_and_time: The date and time of the reservation.
   /// - actual_price: The final price of the reservation.
   /// - discount: The discount of the reservation.
   /// - total_price: The total price of the reservation.
@@ -1068,20 +1082,12 @@ class InvoiceHelper {
         return invoiceData.reservation.id.toString();
       case 'specialist_name':
         return invoiceData.creatorName;
-      case 'finish_date':
-        return invoiceData.reservation.finishTime.toServerDateTimeOnlyFormat;
-      case 'finish_time':
-        // return DateTimeUtils.formatDateToTime(
-        //   date: invoiceData.reservation.finishTime,
-        // );
-        return invoiceData.reservation.finishTime.toServerDateTimeOnlyFormat;
-
-      case 'finish_date_and_time':
-        // return DateTimeUtils.formatDateWithTime(
-        //   date: invoiceData.reservation.finishTime,
-        // );
-
-        return invoiceData.reservation.finishTime.toServerDateTimeOnlyFormat;
+      case 'start_date':
+        return invoiceData.reservation.startTime.formatDate();
+      case 'start_time':
+        return invoiceData.reservation.startTime.formatTime();
+      case 'start_date_and_time':
+        return '${invoiceData.reservation.startTime.formatDate()} - ${invoiceData.reservation.startTime.formatTime()}';
       case 'actual_price':
         return invoiceData.reservation.paidPrice.toCurrency;
       case 'discount':
@@ -1106,7 +1112,7 @@ class InvoiceHelper {
                   : 'credit_and_cash',
           language,
         );
-case 'currency':
+      case 'currency':
         return invoiceData.currency;
       default:
         return null;
@@ -1166,6 +1172,7 @@ case 'currency':
   pw.Widget _getMoneyText({
     required double amount,
     required String currency,
+    PdfColor? color,
   }) =>
       pw.Row(
         mainAxisAlignment: pw.MainAxisAlignment.start,
@@ -1175,7 +1182,7 @@ case 'currency':
             style: textStyle.copyWith(
               fontSize: textSize,
               fontWeight: pw.FontWeight.bold,
-              color: primaryColor,
+              color: color ?? primaryColor,
             ),
           ),
           pw.SizedBox(width: 5),
@@ -1184,7 +1191,7 @@ case 'currency':
             style: textStyle.copyWith(
               fontSize: textSize,
               fontWeight: pw.FontWeight.bold,
-              color: primaryColor,
+              color: color ?? primaryColor,
             ),
           ),
         ],
