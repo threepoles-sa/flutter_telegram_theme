@@ -796,5 +796,7 @@ abstract class  LocaleKeys {
   static const quick_login_disabled_successfully = 'quick_login_disabled_successfully';
   static const remove_file = 'remove_file';
   static const you_cannot_create_a_completed_reservation_in_the_future = 'you_cannot_create_a_completed_reservation_in_the_future';
+  static const phone_number_updated_successfully = 'phone_number_updated_successfully';
+  static const you_must_enter_a_different_phone_number = 'you_must_enter_a_different_phone_number';
 
 }

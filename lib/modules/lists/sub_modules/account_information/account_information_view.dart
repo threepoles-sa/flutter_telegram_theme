@@ -37,7 +37,6 @@ import 'package:three_poles_core_app/helper/device_helper.dart';
 import 'package:three_poles_core_app/helper/form_validator.dart';
 import 'package:three_poles_core_app/data/extensions/string_extension.dart';
 import 'package:three_poles_core_app/global.dart';
-import 'package:three_poles_core_app/helper/form_validator.dart';
 import 'package:three_poles_core_app/widgets/custom_rect_tween.dart';
 
 @RoutePage()
@@ -68,8 +67,7 @@ class _AccountInformationViewState extends State<AccountInformationView> {
   );
 
   late final TextEditingController phoneController = TextEditingController(
-    text: (widget.user.dialCode ?? '') + (widget.user.phoneNumber ?? ''),
-  );
+      text: widget.user.fullPhoneNumber.formatPhoneNumber);
 
   late final TextEditingController emailController = TextEditingController(
     text: widget.user.email,
@@ -661,9 +659,14 @@ class _AccountInformationViewState extends State<AccountInformationView> {
                                       UpdatePhoneNumberRoute(
                                         onPhoneNumberUpdated: (
                                           User updatedClient,
-                                        ) =>
-                                            phoneController.text =
-                                                '${updatedClient.dialCode}${updatedClient.phoneNumber}',
+                                        ) {
+                                          phoneController.text = updatedClient
+                                              .fullPhoneNumber
+                                              .formatPhoneNumber;
+
+                                          widget.onUpdated
+                                              ?.call(updatedClient, null);
+                                        },
                                       ),
                                     ),
                                     child: Row(

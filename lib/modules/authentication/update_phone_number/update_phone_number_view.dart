@@ -8,6 +8,7 @@ import 'package:get_it/get_it.dart';
 import 'package:intl_phone_field/countries.dart' as intl_countries;
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/constants/app_strings.dart';
+import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/modules/authentication/update_phone_number/cubit/update_phone_number_cubit.dart';
@@ -15,7 +16,6 @@ import 'package:salon_template/widgets/borderless_test_field/borderless_text_fie
 import 'package:salon_template/widgets/indicator_button.dart';
 import 'package:sharik_app_core/data/models/user.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
-import 'package:three_poles_core_app/data/extensions/build_context_x.dart';
 import 'package:three_poles_core_app/data/extensions/country_picker_x.dart';
 import 'package:three_poles_core_app/helper/form_validator.dart';
 import 'package:three_poles_core_app/widgets/dial_picker.dart';
@@ -30,6 +30,7 @@ class UpdatePhoneNumberView extends StatelessWidget {
   final GlobalKey<FormState> formKey = GlobalKey<FormState>();
   final ApiBaseHelper apiBaseHelper = GetIt.I<ApiBaseHelper>();
   final AppServices appServices = GetIt.I<AppServices>();
+  late final User user = appServices.user ?? kNullUser;
 
   UpdatePhoneNumberView({this.onPhoneNumberUpdated, super.key});
 
@@ -49,7 +50,7 @@ class UpdatePhoneNumberView extends StatelessWidget {
         ),
         body: BlocProvider<UpdatePhoneNumberCubit>(
           create: (BuildContext context) => UpdatePhoneNumberCubit(
-            user: appServices.user ?? kNullUser,
+            user: user,
             salonId: appServices.salon?.id ?? '',
             apiBaseHelper: apiBaseHelper,
           ),
@@ -152,14 +153,27 @@ class UpdatePhoneNumberView extends StatelessWidget {
                               ),
                             ),
                           ),
-                          validator: (String? value) =>
-                              FormValidator.phoneNumber(
-                            value: value,
-                            length: selectedCountrySettings?.maxLength ?? 0,
-                            message: LocaleKeys
-                                .you_must_enter_the_phone_number_correctly
-                                .tr(),
-                          ),
+                          validator: (String? value) {
+                            final String? lengthError =
+                                FormValidator.phoneNumber(
+                              value: value,
+                              length: selectedCountrySettings?.maxLength ?? 0,
+                              message: LocaleKeys
+                                  .you_must_enter_the_phone_number_correctly
+                                  .tr(),
+                            );
+                            if (lengthError != null) {
+                              return lengthError;
+                            }
+
+                            return value == user.phoneNumber &&
+                                    user.dialCode ==
+                                        state.selectedCountry.phoneCode
+                                ? LocaleKeys
+                                    .you_must_enter_a_different_phone_number
+                                    .tr()
+                                : null;
+                          },
                         );
                       },
                     ),
@@ -183,7 +197,17 @@ class UpdatePhoneNumberView extends StatelessWidget {
                                   .sendVerificationCode(
                                     context: context,
                                     phoneNumber: phoneNumberController.text,
-                                    onOtpValidated: onPhoneNumberUpdated,
+                                    onOtpValidated: (User user) {
+                                      if (onPhoneNumberUpdated != null) {
+                                        onPhoneNumberUpdated!(user);
+                                      }
+                                      context.router.maybePop();
+
+                                      context.showSuccessSnackBar(
+                                          message: LocaleKeys
+                                              .phone_number_updated_successfully
+                                              .tr());
+                                    },
                                   )
                               : null,
                       text: LocaleKeys.send_otp.tr(),

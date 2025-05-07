@@ -100,7 +100,6 @@ class _OtpViewState extends State<OtpView> {
           dialCode: widget.dialCode,
           phoneNumber: widget.phoneNumber,
           onSuccess: widget.onOtpValidated,
-          verificationPurpose: widget.verificationPurpose,
         );
 
     if (!context.mounted) {

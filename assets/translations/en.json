@@ -792,5 +792,7 @@
   "quick_login_enabled_successfully": "Quick login enabled successfully",
   "quick_login_disabled_successfully": "Quick login disabled successfully",
   "remove_file": "Remove file",
-  "you_cannot_create_a_completed_reservation_in_the_future": "You cannot create a completed reservation in the future"
+  "you_cannot_create_a_completed_reservation_in_the_future": "You cannot create a completed reservation in the future",
+  "phone_number_updated_successfully": "Phone number updated successfully",
+  "you_must_enter_a_different_phone_number": "You must enter a different phone number"
 }

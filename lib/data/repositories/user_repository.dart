@@ -290,7 +290,7 @@ class UserRepository extends AbstractRepository {
         body: <String, String>{
           'mobile_number': phoneNumber,
           'mobile_country_code': dialCode,
-          'code': code,
+          'otp': code,
         },
       );
 

@@ -4,6 +4,7 @@
 
 ### Improvements
 
+- Update phone number after verification.
 - Enhance hero animation of the commercial registration field.
 - Fix the user's card width in the switch account page. 
 

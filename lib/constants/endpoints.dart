@@ -22,8 +22,8 @@ final class Endpoints {
   static const String subscriptionDiscount = '/subscription_discount';
   static const String storage = '/storage';
   static const String workingHours = '$salons/workingHours';
-  static const String updatePhoneNumber = '$users/updatePhoneNumber/update';
-  static const String verifyNewPhoneNumber = '$users/updatePhoneNumber/verify';
+  static const String updatePhoneNumber = '$users/mobileNumbers/update';
+  static const String verifyNewPhoneNumber = '$users/mobileNumbers/verify';
 
   static const String authentication = '/auth';
   static const String sendOtp = '$authentication/send';
