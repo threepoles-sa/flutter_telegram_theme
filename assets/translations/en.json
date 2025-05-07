@@ -794,5 +794,6 @@
   "remove_file": "Remove file",
   "you_cannot_create_a_completed_reservation_in_the_future": "You cannot create a completed reservation in the future",
   "phone_number_updated_successfully": "Phone number updated successfully",
-  "you_must_enter_a_different_phone_number": "You must enter a different phone number"
+  "you_must_enter_a_different_phone_number": "You must enter a different phone number",
+  "uncompleted": "Uncompleted"
 }

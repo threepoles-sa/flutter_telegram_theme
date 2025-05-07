@@ -793,5 +793,6 @@
   "remove_file": "إزالة الملف",
   "you_cannot_create_a_completed_reservation_in_the_future": "لا يمكنك إنشاء حجز مكتمل في المستقبل",
   "phone_number_updated_successfully": "تم تحديث رقم الهاتف بنجاح",
-  "you_must_enter_a_different_phone_number": "يجب عليك إدخال رقم هاتف مختلف"
+  "you_must_enter_a_different_phone_number": "يجب عليك إدخال رقم هاتف مختلف",
+  "uncompleted": "غير مكتمل"
 }

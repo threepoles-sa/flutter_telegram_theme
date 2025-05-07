@@ -112,21 +112,21 @@ class ReservationDetailsCubit extends Cubit<ReservationDetailsState> {
           json.decode(customTemplate);
 
       if (context.mounted) {
-        // return invoiceHelper
-        //     .buildPdfReservationInvoice(
-        //   context,
-        //   invoiceData: invoiceData,
-        //   language: kArLocale.languageCode,
-        //   printDirectly: true,
-        // )
-        invoiceHelper
-            .createCustomInvoice(
-          context: context,
+        return invoiceHelper
+            .buildPdfReservationInvoice(
+          context,
           invoiceData: invoiceData,
           language: kArLocale.languageCode,
-          template: customTemplateMap,
-          // printDirectly: true,
+          printDirectly: true,
         )
+        // invoiceHelper
+        //     .createCustomInvoice(
+        //   context: context,
+        //   invoiceData: invoiceData,
+        //   language: kArLocale.languageCode,
+        //   template: customTemplateMap,
+        //   // printDirectly: true,
+        // )
             .then(
           (value) {
             safeEmit(
