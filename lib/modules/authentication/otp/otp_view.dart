@@ -205,7 +205,7 @@ class _OtpViewState extends State<OtpView> {
               BlocBuilder<OtpCubit, OtpState>(
                 buildWhen: (OtpState previous, OtpState current) =>
                     current.sentOtpCode != previous.sentOtpCode, 
-                builder: (context, state) => Text(
+                builder: (BuildContext context, OtpState state) => SelectableText(
                     'OTP: ${state.sentOtpCode}',
                     textAlign: TextAlign.center,
                     style: textTheme.headlineMedium?.copyWith(
