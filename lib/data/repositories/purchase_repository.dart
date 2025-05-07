@@ -191,7 +191,7 @@ class PurchasesRepository extends AbstractRepository {
                 'payment[$index]': filterData.paymentMethods[index].name,
           },
 
-// Specialists
+          // Specialists
           if (filterData?.specialistsIds != null)
             for (int index = 0;
                 index < filterData!.specialistsIds.length;

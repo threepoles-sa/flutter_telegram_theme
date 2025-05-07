@@ -33,10 +33,10 @@ import 'package:sharik_app_core/data/models/verification_purpose.dart';
 import 'package:sharik_app_core/helper/custom_snack_bar.dart';
 import 'package:syncfusion_flutter_pdfviewer/pdfviewer.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
-import 'package:three_poles_core_app/helper/device_helper.dart';
-import 'package:three_poles_core_app/helper/form_validator.dart';
 import 'package:three_poles_core_app/data/extensions/string_extension.dart';
 import 'package:three_poles_core_app/global.dart';
+import 'package:three_poles_core_app/helper/device_helper.dart';
+import 'package:three_poles_core_app/helper/form_validator.dart';
 import 'package:three_poles_core_app/widgets/custom_rect_tween.dart';
 
 @RoutePage()
@@ -77,7 +77,7 @@ class _AccountInformationViewState extends State<AccountInformationView> {
       TextEditingController();
 
   final TextEditingController newPasswordController = TextEditingController();
-  final TextEditingController confirmPasswordController =
+  final TextEditingController passwordVerificationController =
       TextEditingController();
 
   final AppServices appServices = GetIt.I.get<AppServices>();
@@ -109,7 +109,7 @@ class _AccountInformationViewState extends State<AccountInformationView> {
     emailController.dispose();
     commercialRegisterNameController.dispose();
     newPasswordController.dispose();
-    confirmPasswordController.dispose();
+    passwordVerificationController.dispose();
     emailFocusNode.dispose();
     confirmFocusNode.dispose();
     super.dispose();
@@ -198,7 +198,7 @@ class _AccountInformationViewState extends State<AccountInformationView> {
                       padding: itemPadding,
                       child: BorderlessTextField(
                         focusNode: confirmFocusNode,
-                        controller: confirmPasswordController,
+                        controller: passwordVerificationController,
                         isTextObscure: !isConfirmPasswordVisible,
                         labelWidget: RichText(
                           text: TextSpan(
@@ -313,7 +313,12 @@ class _AccountInformationViewState extends State<AccountInformationView> {
                                                 ) =>
                                                     value.fold(
                                                   (String l) => error = l,
-                                                  (User r) => null,
+                                                  (User r) {
+                                                    // Reset the password fields
+                                                    newPasswordController.clear();
+                                                    passwordVerificationController
+                                                        .clear();
+                                                  },
                                                 ),
                                               ),
                                         ),
