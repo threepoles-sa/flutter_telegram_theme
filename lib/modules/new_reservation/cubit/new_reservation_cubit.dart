@@ -12,7 +12,6 @@ import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/repositories/reservation_repository.dart';
 import 'package:salon_template/data/repositories/services_repository.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
-import 'package:salon_template/global.dart';
 import 'package:salon_template/modules/reservation_management/cubit/reservation_management_cubit.dart';
 import 'package:sharik_app_core/data/models/client.dart';
 import 'package:sharik_app_core/data/models/referenceable_order_item.dart';
@@ -23,6 +22,7 @@ import 'package:sharik_app_core/data/models/services_package.dart';
 import 'package:sharik_app_core/data/models/user.dart';
 import 'package:sharik_app_core/data/models/user_preferences.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
+import 'package:three_poles_core_app/global.dart';
 import 'package:three_poles_core_app/helper/device_helper.dart';
 
 part 'new_reservation_state.dart';
@@ -260,8 +260,11 @@ class NewReservationCubit extends Cubit<NewReservationState> {
 
   void setClientName(String? name) {
     if (name != null) {
-      final Client client =
-          state.client?.copyWith(name: name) ?? Client(name: name);
+      final Client client = state.client?.copyWith(
+            dialCode: state.selectedCountry.phoneCode,
+            name: name,
+          ) ??
+          Client(dialCode: state.selectedCountry.phoneCode, name: name);
 
       validateForm(state.copyWith(client: client));
     }
@@ -269,8 +272,14 @@ class NewReservationCubit extends Cubit<NewReservationState> {
 
   void setClientPhoneNumber(String? phoneNumber) {
     if (phoneNumber != null) {
-      final Client client = state.client?.copyWith(phoneNumber: phoneNumber) ??
-          Client(phoneNumber: phoneNumber);
+      final Client client = state.client?.copyWith(
+            dialCode: state.selectedCountry.phoneCode,
+            phoneNumber: phoneNumber,
+          ) ??
+          Client(
+            phoneNumber: phoneNumber,
+            dialCode: state.selectedCountry.phoneCode,
+          );
       validateForm(
         state.copyWith(
           client: client,

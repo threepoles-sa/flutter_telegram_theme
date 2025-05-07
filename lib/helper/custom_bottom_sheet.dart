@@ -1,6 +1,5 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
-
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/constants/app_strings.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
@@ -10,6 +9,7 @@ import 'package:salon_template/widgets/borderless_test_field/borderless_text_fie
 import 'package:salon_template/widgets/sheet_header.dart';
 import 'package:salon_template/widgets/toggle_option.dart';
 import 'package:syncfusion_flutter_datepicker/datepicker.dart';
+import 'package:three_poles_core_app/global.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 /// A custom bottom sheet widget that can be shown as a modal bottom sheet.
@@ -654,6 +654,8 @@ class CustomBottomSheet {
                             dateRangeController.selectedRange?.startDate;
                         DateTime? endDate =
                             dateRangeController.selectedRange?.endDate;
+
+                        logger.i('Start date: $startDate\nEnd date: $endDate');
 
                         // if (startDate == null && endDate != null) {
                         //   startDate = endDate.add(const Duration(days: 1));

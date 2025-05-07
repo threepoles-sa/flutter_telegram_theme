@@ -1473,3 +1473,48 @@ class SwitchAccountRoute extends PageRouteInfo<void> {
     },
   );
 }
+
+/// generated route for
+/// [UpdatePhoneNumberView]
+class UpdatePhoneNumberRoute extends PageRouteInfo<UpdatePhoneNumberRouteArgs> {
+  UpdatePhoneNumberRoute({
+    void Function(User)? onPhoneNumberUpdated,
+    Key? key,
+    List<PageRouteInfo>? children,
+  }) : super(
+         UpdatePhoneNumberRoute.name,
+         args: UpdatePhoneNumberRouteArgs(
+           onPhoneNumberUpdated: onPhoneNumberUpdated,
+           key: key,
+         ),
+         initialChildren: children,
+       );
+
+  static const String name = 'UpdatePhoneNumberRoute';
+
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      final args = data.argsAs<UpdatePhoneNumberRouteArgs>(
+        orElse: () => const UpdatePhoneNumberRouteArgs(),
+      );
+      return UpdatePhoneNumberView(
+        onPhoneNumberUpdated: args.onPhoneNumberUpdated,
+        key: args.key,
+      );
+    },
+  );
+}
+
+class UpdatePhoneNumberRouteArgs {
+  const UpdatePhoneNumberRouteArgs({this.onPhoneNumberUpdated, this.key});
+
+  final void Function(User)? onPhoneNumberUpdated;
+
+  final Key? key;
+
+  @override
+  String toString() {
+    return 'UpdatePhoneNumberRouteArgs{onPhoneNumberUpdated: $onPhoneNumberUpdated, key: $key}';
+  }
+}

@@ -430,7 +430,16 @@ Widget kFlightShuttleBuilder(
 ) =>
     DefaultTextStyle(
       style: DefaultTextStyle.of(toHeroContext).style,
-      child: toHeroContext.widget,
+      child: AnimatedBuilder(
+        animation: animation,
+        child: flightDirection == HeroFlightDirection.pop
+            ? fromHeroContext.widget
+            : toHeroContext.widget,
+        builder: (BuildContext context, Widget? child) => ClipRRect(
+          borderRadius: BorderRadius.circular(kRadius),
+          child: child,
+        ),
+      ),
     );
 
 final ButtonStyle kElevatedOutlinedButtonTheme = ButtonStyle(
@@ -660,7 +669,7 @@ const AxisTitles kEmptyAxisTitles = AxisTitles(
 );
 
 /// Default values for pagination.
-const MapEntry<String, int> kPerPage = MapEntry<String, int>('per_page', 50);
+const int kPerPage = 30;
 
 /// Null [User] object.
 const User kNullUser = User(
@@ -675,4 +684,10 @@ const Salon kNullSalon = Salon(
   services: <String>[],
   servicesPackages: <String>[],
   weekDays: <WeekDay>[],
+);
+
+const EdgeInsetsDirectional kVerticalListViewPadding =
+    EdgeInsetsDirectional.only(
+  top: 20,
+  bottom: 60,
 );

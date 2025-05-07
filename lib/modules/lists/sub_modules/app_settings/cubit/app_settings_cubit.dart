@@ -6,12 +6,10 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
 import 'package:salon_template/bloc/user_settings/user_settings_cubit.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
-import 'package:three_poles_core_app/data/extensions/string_extension.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/repositories/salon_repository.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
-import 'package:salon_template/global.dart';
 import 'package:salon_template/helper/language_helper.dart';
 import 'package:sharik_app_core/data/models/auth_settings.dart';
 import 'package:sharik_app_core/data/models/request_status.dart';
@@ -21,6 +19,7 @@ import 'package:sharik_app_core/data/models/user_preferences.dart';
 import 'package:sharik_app_core/data/models/user_token.dart';
 import 'package:sharik_app_core/helper/custom_snack_bar.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
+import 'package:three_poles_core_app/global.dart';
 
 part 'app_settings_state.dart';
 
@@ -54,6 +53,7 @@ class AppSettingsCubit extends Cubit<AppSettingsState> {
         );
 
   Future<String?> updateQuickLoginStatus(bool status) async {
+    logger.i('updateQuickLoginStatus: $status');
 
     try {
       emit(state.copyWith(requestStatus: RequestStatus.loading));
@@ -63,7 +63,7 @@ class AppSettingsCubit extends Cubit<AppSettingsState> {
       final AuthSettings updatedAuthSettings = oldAuthSettings.customCopyWith(
         quickLoginUserPhoneNumber: state.user.phoneNumber,
         isQuickLoginOwner: state.user.role.isAdmin,
-        removeQuickLoginUserId: status == false,
+        removeQuickLoginUserId: !status,
       );
 
       final AppServices appServices = GetIt.I.get<AppServices>();
@@ -74,7 +74,8 @@ class AppSettingsCubit extends Cubit<AppSettingsState> {
       // If the quick login feature is disabled, then remove the device id, and unregister the device from the server.
       return await _userRepository
           .updateDeviceId(
-            deviceId: state.authSettings.quickLoginUserPhoneNumber.isBlank
+            deviceId: updatedAuthSettings.quickLoginUserPhoneNumber !=
+                    state.user.phoneNumber
                 ? null
                 : appServices.deviceId,
           )
@@ -104,14 +105,18 @@ class AppSettingsCubit extends Cubit<AppSettingsState> {
                     error: error,
                     stackTrace: stackTrace,
                   );
+                  emit(state.copyWith(requestStatus: RequestStatus.failure));
                   return LocaleKeys.error_happend.tr();
                 },
               ),
             ),
           );
     } catch (e, s) {
-      logger.e('Error while updating quick login status.',
-          error: e, stackTrace: s);
+      logger.e(
+        'Error while updating quick login status.',
+        error: e,
+        stackTrace: s,
+      );
       emit(state.copyWith(requestStatus: RequestStatus.failure));
       return LocaleKeys.error_happend.tr();
     }

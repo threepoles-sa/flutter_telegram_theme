@@ -8,6 +8,7 @@ class ReservationDetailsState extends Equatable {
   final PaymentMethod paymentMethod;
   final double cashValue;
   final double creditValue;
+  final RequestStatus generateInvoiceStatus;
 
   const ReservationDetailsState({
     required this.reservation,
@@ -17,6 +18,7 @@ class ReservationDetailsState extends Equatable {
     this.paymentMethod = PaymentMethod.credit,
     this.cashValue = 0,
     this.creditValue = 0,
+    this.generateInvoiceStatus = RequestStatus.initial,
   });
 
   ReservationDetailsState copyWith({
@@ -29,6 +31,7 @@ class ReservationDetailsState extends Equatable {
     PaymentMethod? paymentMethod,
     double? cashValue,
     double? creditValue,
+    RequestStatus? generateInvoiceStatus,
   }) =>
       ReservationDetailsState(
         requestStatus: requestStatus ?? this.requestStatus,
@@ -38,6 +41,7 @@ class ReservationDetailsState extends Equatable {
         paymentMethod: paymentMethod ?? this.paymentMethod,
         cashValue: cashValue ?? this.cashValue,
         creditValue: creditValue ?? this.creditValue,
+        generateInvoiceStatus: generateInvoiceStatus ?? this.generateInvoiceStatus,
       );
 
   @override
@@ -49,5 +53,6 @@ class ReservationDetailsState extends Equatable {
         paymentMethod,
         cashValue,
         creditValue,
+        generateInvoiceStatus,
       ];
 }

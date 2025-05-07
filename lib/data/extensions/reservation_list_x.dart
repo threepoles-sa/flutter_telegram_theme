@@ -34,10 +34,8 @@ extension ReservationListX on List<Reservation> {
           (String key, List<Reservation> value) =>
               value.sortReservations(sortBy),
         );
-    }
 
-    // Sort map entries based on the [sortBy] type.
-    if (sortBy != null) {
+      // Sort map entries based on the [sortBy] type.
       daysGroups = Map<String, List<Reservation>>.fromEntries(
         daysGroups.entries.toList()
           ..sort(

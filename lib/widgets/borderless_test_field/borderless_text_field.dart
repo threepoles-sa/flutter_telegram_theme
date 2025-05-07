@@ -5,8 +5,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
-import 'package:three_poles_core_app/data/extensions/string_extension.dart';
 import 'package:salon_template/widgets/borderless_test_field/cubit/borderless_text_field_cubit.dart';
+import 'package:three_poles_core_app/data/extensions/string_extension.dart';
 
 class BorderlessTextField extends StatelessWidget {
   final TextEditingController? controller;
@@ -49,6 +49,8 @@ class BorderlessTextField extends StatelessWidget {
 
   final bool autofocus;
 
+  final InputDecoration? inputDecoration;
+
   const BorderlessTextField({
     super.key,
     this.prefixWidget,
@@ -77,6 +79,7 @@ class BorderlessTextField extends StatelessWidget {
     this.initialValue,
     this.style,
     this.autofocus = false,
+    this.inputDecoration,
   });
 
   @override
@@ -173,17 +176,19 @@ class BorderlessTextField extends StatelessWidget {
                           obscureText: isTextObscure,
                           onEditingComplete: onEditingComplete,
                           style: style,
-                          decoration: InputDecoration(
-                            border: InputBorder.none,
-                            enabledBorder: InputBorder.none,
-                            focusedBorder: InputBorder.none,
-                            focusedErrorBorder: InputBorder.none,
-                            disabledBorder: InputBorder.none,
-                            errorStyle: const TextStyle(height: 0, fontSize: 0),
-                            label: labelWidget != null
-                                ? DefaultTextStyle(
-                                    style:
-                                        context.textTheme.labelLarge?.copyWith(
+                          decoration: inputDecoration ??
+                              InputDecoration(
+                                border: InputBorder.none,
+                                enabledBorder: InputBorder.none,
+                                focusedBorder: InputBorder.none,
+                                focusedErrorBorder: InputBorder.none,
+                                disabledBorder: InputBorder.none,
+                                errorStyle:
+                                    const TextStyle(height: 0, fontSize: 0),
+                                label: labelWidget != null
+                                    ? DefaultTextStyle(
+                                        style: context.textTheme.labelLarge
+                                                ?.copyWith(
                                               color: kDarkWhiteColor400,
                                               fontSize: 16,
                                               fontWeight: FontWeight.w400,
@@ -193,11 +198,11 @@ class BorderlessTextField extends StatelessWidget {
                                               color: kDarkWhiteColor400,
                                               fontWeight: FontWeight.w400,
                                             ),
-                                    child: labelWidget!,
-                                  )
-                                : null,
-                            counterText: '',
-                          ),
+                                        child: labelWidget!,
+                                      )
+                                    : null,
+                                counterText: '',
+                              ),
                         ),
                       ),
                     ),

@@ -35,7 +35,6 @@ abstract class  LocaleKeys {
   static const configurations = 'configurations';
   static const direction = 'direction';
   static const detail = 'detail';
-  static const discount = 'discount';
   static const date = 'date';
   static const duration = 'duration';
   static const favorite = 'favorite';
@@ -778,7 +777,26 @@ abstract class  LocaleKeys {
   static const creating_service = 'creating_service';
   static const creating_package = 'creating_package';
   static const add_value_greater_than_zero = 'add_value_greater_than_zero';
+  static const send_otp = 'send_otp';
+  static const sending_otp = 'sending_otp';
+  static const service_price = 'service_price';
+  static const service_name_invoice = 'service_name_invoice';
+  static const service_counter = 'service_counter';
+  static const discount = 'discount';
+  static const total_credit = 'total_credit';
+  static const total_cash = 'total_cash';
+  static const tax_invoice = 'tax_invoice';
+  static const total_price = 'total_price';
+  static const created_by_invoice = 'created_by_invoice';
+  static const print = 'print';
+  static const error_occurred_while_generating_invoice = 'error_occurred_while_generating_invoice';
+  static const print_invoice = 'print_invoice';
+  static const generating_invoice = 'generating_invoice';
   static const quick_login_enabled_successfully = 'quick_login_enabled_successfully';
   static const quick_login_disabled_successfully = 'quick_login_disabled_successfully';
+  static const remove_file = 'remove_file';
+  static const you_cannot_create_a_completed_reservation_in_the_future = 'you_cannot_create_a_completed_reservation_in_the_future';
+  static const phone_number_updated_successfully = 'phone_number_updated_successfully';
+  static const you_must_enter_a_different_phone_number = 'you_must_enter_a_different_phone_number';
 
 }

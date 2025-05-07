@@ -505,9 +505,10 @@ class _AppSettingsViewState extends State<AppSettingsView> {
                                         context
                                             .read<AppSettingsCubit>()
                                             .updateDateFormat(
-                                                context,
-                                                newValue ??
-                                                    kDefaultDateTimeFormat,);
+                                              context,
+                                              newValue ??
+                                                  kDefaultDateTimeFormat,
+                                            );
                                       },
                                       items: kAvailableDateTimeFormats
                                           .map<DropdownMenuItem<String>>(

@@ -9,21 +9,24 @@ import 'package:get_it/get_it.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
-import 'package:salon_template/global.dart';
 import 'package:sharik_app_core/data/models/request_status.dart';
 import 'package:sharik_app_core/data/models/user.dart';
 import 'package:sharik_app_core/data/models/verification_purpose.dart';
-import 'package:sharik_app_core/helper/custom_snack_bar.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
+import 'package:three_poles_core_app/global.dart';
 
 part 'otp_state.dart';
 
 class OtpCubit extends Cubit<OtpState> {
   final UserRepository _userRepository;
   late Timer timer;
+  final VerificationPurpose verificationPurpose;
 
-  OtpCubit(this._userRepository, {required String otpCode})
-      : super(
+  OtpCubit(
+    this._userRepository, {
+    required this.verificationPurpose,
+    required String otpCode,
+  }) : super(
           OtpState(sentOtpCode: otpCode),
         );
 
@@ -39,7 +42,6 @@ class OtpCubit extends Cubit<OtpState> {
     required UserRole userRole,
     required String dialCode,
     required String phoneNumber,
-    required VerificationPurpose verificationPurpose,
     required BuildContext context,
     Future<void> Function()? onSuccess,
   }) async {
@@ -50,36 +52,63 @@ class OtpCubit extends Cubit<OtpState> {
     emit(otpSate);
 
     try {
-      await _userRepository
-          .verify(
-            dialCode: dialCode,
-            phoneNumber: phoneNumber,
-            verifyValue: otp,
-            userRole: userRole,
-            verifyVia: VerifyVia.phone,
-          )
-          .then(
-            (Either<ApiException, Map<String, dynamic>> value) =>
-                value.fold((ApiException l) {
-              emit(otpSate.copyWith(requestStatus: RequestStatus.ready));
-            }, (Map<String, dynamic> data) async {
-              // Updating locale data
-              await GetIt.I<AppServices>().signIn(
-                verificationPurpose: verificationPurpose,
-                context: context,
-                user: User(
-                  id: data['data']['id'] ?? '',
-                  phoneNumber: phoneNumber,
-                  role: userRole,
-                  name: '',
-                  token: data['data']['attributes']['jwt'] ?? '',
-                ),
-              );
-              isOtpValid = true;
-              await onSuccess?.call();
-              emit(otpSate.copyWith(requestStatus: RequestStatus.success));
-            }),
-          );
+      if (verificationPurpose.isUpdateAccount) {
+        await _userRepository
+            .verifyNewPhoneNumber(dialCode, phoneNumber, otp)
+            .then(
+              (Either<ApiException, void> value) =>
+                  value.fold((ApiException l) {
+                emit(otpSate.copyWith(requestStatus: RequestStatus.ready));
+              }, (data) async {
+                // Updating locale data
+                // await GetIt.I<AppServices>().signIn(
+                //   verificationPurpose: verificationPurpose,
+                //   context: context,
+                //   user: User(
+                //     id: data['data']['id'] ?? '',
+                //     phoneNumber: phoneNumber,
+                //     role: userRole,
+                //     name: '',
+                //     token: data['data']['attributes']['jwt'] ?? '',
+                //   ),
+                // );
+                isOtpValid = true;
+                await onSuccess?.call();
+                emit(otpSate.copyWith(requestStatus: RequestStatus.success));
+              }),
+            );
+      } else {
+        await _userRepository
+            .verify(
+              dialCode: dialCode,
+              phoneNumber: phoneNumber,
+              verifyValue: otp,
+              userRole: userRole,
+              verifyVia: VerifyVia.phone,
+            )
+            .then(
+              (Either<ApiException, Map<String, dynamic>> value) =>
+                  value.fold((ApiException l) {
+                emit(otpSate.copyWith(requestStatus: RequestStatus.ready));
+              }, (Map<String, dynamic> data) async {
+                // Updating locale data
+                await GetIt.I<AppServices>().signIn(
+                  verificationPurpose: verificationPurpose,
+                  context: context,
+                  user: User(
+                    id: data['data']['id'] ?? '',
+                    phoneNumber: phoneNumber,
+                    role: userRole,
+                    name: '',
+                    token: data['data']['attributes']['jwt'] ?? '',
+                  ),
+                );
+                isOtpValid = true;
+                await onSuccess?.call();
+                emit(otpSate.copyWith(requestStatus: RequestStatus.success));
+              }),
+            );
+      }
       return isOtpValid;
     } catch (error, stackTrace) {
       logger.e(
@@ -103,31 +132,57 @@ class OtpCubit extends Cubit<OtpState> {
     try {
       emit(state.copyWith(newOtpStatus: RequestStatus.loading));
 
-      return await _userRepository
-          .sendOtp(
-        userRole: userRole,
-        dialCode: dialCode,
-        phoneNumber: phoneNumber,
-      )
-          .then((Either<ApiException, String> value) {
-        emit(state.copyWith(newOtpStatus: RequestStatus.ready));
+      if (verificationPurpose.isUpdateAccount) {
+        return await _userRepository
+            .updatePhoneNumber(dialCode, phoneNumber)
+            .then(
+          (Either<ApiException, Map<String, dynamic>> value) {
+            emit(state.copyWith(newOtpStatus: RequestStatus.ready));
 
-        return value.fold((ApiException l) {
-          logger.e(l);
-          return Left<String, String>(l.message);
-        }, (String r) {
-          logger.i(r);
+            return value.fold((ApiException l) {
+              logger.e(l);
+              return Left<String, String>(l.message);
+            }, (Map<String, dynamic> r) {
+              logger.i(r);
+              // Update state with new OTP code
+              emit(
+                state.copyWith(sentOtpCode: r['otp']),
+              );
 
-          // Update state with new OTP code
-          emit(state.copyWith(sentOtpCode: r));
+              // Start timer again
+              startTimer();
 
-          // Start timer again
-          startTimer();
+              return Right<String, String>(r['otp']);
+            });
+          },
+        );
+      } else {
+        return await _userRepository
+            .sendOtp(
+          userRole: userRole,
+          dialCode: dialCode,
+          phoneNumber: phoneNumber,
+        )
+            .then((Either<ApiException, String> value) {
+          emit(state.copyWith(newOtpStatus: RequestStatus.ready));
 
-          // TODO: Remove this line in production.
-          return Right<String, String>(r);
+          return value.fold((ApiException l) {
+            logger.e(l);
+            return Left<String, String>(l.message);
+          }, (String r) {
+            logger.i(r);
+
+            // Update state with new OTP code
+            emit(state.copyWith(sentOtpCode: r));
+
+            // Start timer again
+            startTimer();
+
+            // TODO: Remove this line in production.
+            return Right<String, String>(r);
+          });
         });
-      });
+      }
     } catch (error) {
       logger.e(error);
       emit(state.copyWith(newOtpStatus: RequestStatus.failure));

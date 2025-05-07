@@ -6,6 +6,7 @@ import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
+import 'package:three_poles_core_app/global.dart';
 
 @RoutePage()
 class BaseView extends StatelessWidget {
@@ -20,56 +21,64 @@ class BaseView extends StatelessWidget {
     return PopScope(
       canPop: false,
       onPopInvoked: (bool value) {
-        CustomBottomSheet.show(
-          context,
-          title: LocaleKeys.exit_app.tr(),
-          height: 200,
-          widget: (BuildContext sheetContext) => Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: <Widget>[
-              Text(
-                LocaleKeys.do_want_really_exit.tr(),
-                style: textTheme.titleLarge,
-                maxLines: 3,
-              ),
-              const Spacer(),
-              Flexible(
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                  children: <Widget>[
-                    Expanded(
-                      child: ElevatedButton(
-                        style: appTheme.elevatedButtonTheme.style?.copyWith(
-                          backgroundColor: WidgetStateProperty.all<Color>(
-                            kRedColor,
-                          ),
-                          foregroundColor: WidgetStateProperty.all<Color>(
-                            kWhiteColor,
-                          ),
-                        ),
-                        onPressed: () {
-                          appRouter.maybePop();
-
-                          SystemChannels.platform
-                              .invokeMethod('SystemNavigator.pop');
-                        },
-                        child: Text(LocaleKeys.yes_exit.tr()),
-                      ),
-                    ),
-                    kHorizontalSpace,
-                    Expanded(
-                      child: ElevatedButton(
-                        style: kElevatedOutlinedButtonTheme,
-                        onPressed: () => appRouter.maybePop(),
-                        child: Text(LocaleKeys.back.tr()),
-                      ),
-                    ),
-                  ],
+        try {
+          CustomBottomSheet.show(
+            context,
+            title: LocaleKeys.exit_app.tr(),
+            height: 200,
+            widget: (BuildContext sheetContext) => Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Text(
+                  LocaleKeys.do_want_really_exit.tr(),
+                  style: textTheme.titleLarge,
+                  maxLines: 3,
                 ),
-              ),
-            ],
-          ),
-        );
+                const Spacer(),
+                Flexible(
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                    children: <Widget>[
+                      Expanded(
+                        child: ElevatedButton(
+                          style: appTheme.elevatedButtonTheme.style?.copyWith(
+                            backgroundColor: WidgetStateProperty.all<Color>(
+                              kRedColor,
+                            ),
+                            foregroundColor: WidgetStateProperty.all<Color>(
+                              kWhiteColor,
+                            ),
+                          ),
+                          onPressed: () {
+                            appRouter.maybePop();
+
+                            SystemChannels.platform
+                                .invokeMethod('SystemNavigator.pop');
+                          },
+                          child: Text(LocaleKeys.yes_exit.tr()),
+                        ),
+                      ),
+                      kHorizontalSpace,
+                      Expanded(
+                        child: ElevatedButton(
+                          style: kElevatedOutlinedButtonTheme,
+                          onPressed: () => appRouter.maybePop(),
+                          child: Text(LocaleKeys.back.tr()),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          );
+        } catch (e, s) {
+          // Handle any exceptions that may occur
+          logger.e(
+            'Error showing exit confirmation dialog: $e',
+            stackTrace: s,
+          );
+        }
       },
       child: const AutoRouter(),
     );
