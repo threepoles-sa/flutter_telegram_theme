@@ -1,6 +1,13 @@
 # Changelog
 
-## 0.0.25 (2025-05-06)
+## 0.0.26 (2025-05-07)
+
+### Improvements
+
+- Disable time validation for the reservation form for creating a new confirmed reservation in the future.
+
+
+## 0.0.25 (2025-05-07)
 
 ### Improvements
 

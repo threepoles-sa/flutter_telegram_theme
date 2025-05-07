@@ -327,14 +327,14 @@ class _NewReservationViewState extends State<NewReservationView> {
           );
 
     if (state.isDone) {
-      // Check of the time isn't in the past
-      if (state.selectedTime.isAfter(DateTime.now())) {
-        return context.showWarningSnackBar(
-          message: LocaleKeys
-              .you_cannot_create_a_completed_reservation_in_the_future
-              .tr(),
-        );
-      }
+      // // Check of the time isn't in the past
+      // if (state.selectedTime.isAfter(DateTime.now())) {
+      //   return context.showWarningSnackBar(
+      //     message: LocaleKeys
+      //         .you_cannot_create_a_completed_reservation_in_the_future
+      //         .tr(),
+      //   );
+      // }
 
       // Show payment sheet
       final double totalServicesPrice = state.selectedServices.getTotalPrice;
