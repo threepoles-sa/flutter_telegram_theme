@@ -161,7 +161,7 @@ class _NewReservationViewState extends State<NewReservationView> {
                           ),
                           Text(
                             reservation.status.isCompleted
-                                ? LocaleKeys.reservation_confirmed.tr()
+                                ? LocaleKeys.reservation_confirmed_successfully.tr()
                                 : widget.isEdit
                                     ? LocaleKeys.reservation_updated.tr()
                                     : LocaleKeys

@@ -590,6 +590,7 @@
   "please_fill_out_the_form": "الرجاء ملء النموذج",
   "reservation_added": "تمت إضافة الحجز",
   "reservation_confirmed": "تم تأكيد الحجز",
+  "reservation_confirmed_successfully": "تم تأكيد الحجز بنجاح",
   "refreshing": "جاري التحديث...",
   "refreshed_successfully": "تم التحديث بنجاح",
   "pull_to_refresh": "اسحب للتحديث",
