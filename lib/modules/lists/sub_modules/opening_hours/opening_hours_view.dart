@@ -123,7 +123,7 @@ class OpeningHoursView extends StatelessWidget {
                 Column(
               children: <Widget>[
                 // Location picker
-                if (isUserAdmin)
+                if (isUserAdmin && !kIsWeb)
                   Padding(
                     padding: const EdgeInsets.all(12),
                     child: BlocBuilder<OpeningHoursCubit, OpeningHoursState>(

@@ -756,7 +756,7 @@ class _AccountInformationViewState extends State<AccountInformationView> {
                           ),
 
                           // 5- Location picker (if user is owner)
-                          if (!widget.isUserSpecialist)
+                          if (!widget.isUserSpecialist && !kIsWeb)
                             Padding(
                               padding: itemPadding,
                               child: BlocBuilder<AccountInformationCubit,
