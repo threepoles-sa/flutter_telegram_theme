@@ -4,7 +4,7 @@ description: A new Flutter project.
 # Prevent accidental publishing to pub.dev.
 publish_to: 'none'
 
-version: 0.0.27+25
+version: 0.0.28+26
 
 environment:
   sdk: '>=3.0.6 <4.0.0'
@@ -182,6 +182,7 @@ flutter:
           weight: 300
         - asset: assets/fonts/DinNext/DinNext-ULTRALIGHT.otf
           weight: 200
+
 
 
 
