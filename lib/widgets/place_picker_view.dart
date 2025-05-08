@@ -1,6 +1,7 @@
 import 'dart:developer';
 
 import 'package:auto_route/annotations.dart';
+import 'package:dart_geohash/dart_geohash.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -14,8 +15,6 @@ import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:sharik_app_core/data/models/period.dart';
 import 'package:sharik_app_core/data/models/place_geometry.dart';
 import 'package:sharik_app_core/data/models/week_day.dart';
-import 'package:three_poles_core_app/global.dart';
-import 'package:dart_geohash/dart_geohash.dart';
 
 @RoutePage()
 class PlacePickerView extends StatelessWidget {
@@ -34,44 +33,37 @@ class PlacePickerView extends StatelessWidget {
   Widget build(BuildContext context) {
     final String currentLanguageCode = context.languageCode;
     List<WeekDay> pickedWeekDays = <WeekDay>[
-      // ignore: prefer_const_constructors
-      WeekDay(
+      const WeekDay(
         index: 0,
         name: LocaleKeys.sunday,
         periods: <Period>[],
       ),
-      // ignore: prefer_const_constructors
-      WeekDay(
+      const WeekDay(
         index: 1,
         name: LocaleKeys.monday,
         periods: <Period>[],
       ),
-      // ignore: prefer_const_constructors
-      WeekDay(
+      const WeekDay(
         index: 2,
         name: LocaleKeys.thursday,
         periods: <Period>[],
       ),
-      // ignore: prefer_const_constructors
-      WeekDay(
+      const WeekDay(
         index: 3,
         name: LocaleKeys.wednesday,
         periods: <Period>[],
       ),
-      // ignore: prefer_const_constructors
-      WeekDay(
+      const WeekDay(
         index: 4,
         name: LocaleKeys.tuesday,
         periods: <Period>[],
       ),
-      // ignore: prefer_const_constructors
-      WeekDay(
+      const WeekDay(
         index: 5,
         name: LocaleKeys.friday,
         periods: <Period>[],
       ),
-      // ignore: prefer_const_constructors
-      WeekDay(
+      const WeekDay(
         index: 6,
         name: LocaleKeys.saturday,
         periods: <Period>[],
@@ -92,7 +84,8 @@ class PlacePickerView extends StatelessWidget {
           enableNearbyPlaces: false,
           initialLocation:
               initialPosition ?? const LatLng(24.713843, 46.762483),
-          minMaxZoomPreference: const MinMaxZoomPreference(1, 18),
+          minMaxZoomPreference: const MinMaxZoomPreference(1, 19),
+          zoomGesturesEnabled: true,
           usePinPointingSearch: true,
           localizationConfig: LocalizationConfig(
             languageCode: currentLanguageCode,
@@ -113,7 +106,6 @@ class PlacePickerView extends StatelessWidget {
             padding: EdgeInsets.all(24),
           ),
           onPlacePicked: (LocationResult pickedData) async {
-            // Show loading dialog
             if (context.mounted) {
               showDialog(
                 context: context,
@@ -142,41 +134,17 @@ class PlacePickerView extends StatelessWidget {
                 allFields: true,
               );
 
-              log('**//** 1 ${details.body?.currentOpeningHours}');
-              log('**//** 2 ${details.body?.currentSecondaryOpeningHours}');
-              log('**//** 3 ${details.body?.name}');
-              log('**//** 4 ${details.body?.formattedAddress}');
-              log('**//** 5 ${details.body?.displayName?.text}');
-              // Extract opening hours from place details if is it exists
-              final List<new_places.Period> periods =
-                  details.body?.currentOpeningHours?.periods ??
-                      <new_places.Period>[];
+              log('**//** Place details: ${details.body?.name}');
+              log('**//** Opening hours: ${details.body?.currentOpeningHours}');
 
-              for (new_places.Period period in periods) {
-                final int day = period.open?.day ?? 0;
-                final int openHour = period.open?.hour ?? 0;
-                final int openMinute = period.open?.minute ?? 0;
-                final int closeHour = period.close?.hour ?? 0;
-                final int closeMinute = period.close?.minute ?? 0;
+              extractOpeningHours(details.body, pickedWeekDays);
 
-                pickedWeekDays[day].periods.add(
-                      Period(
-                        from: DateTime.utc(2025, 1, day, openHour, openMinute),
-                        to: DateTime.utc(
-                          2025,
-                          1,
-                          day,
-                          closeHour,
-                          closeMinute,
-                        ),
-                      ),
-                    );
-              }
               GeoHasher geoHasher = GeoHasher();
               final String geohash = geoHasher.encode(
                 details.body?.location?.longitude ?? 0,
                 details.body?.location?.latitude ?? 0,
               );
+
               onPlacePicked?.call(<String, dynamic>{
                 'opening_hours': pickedWeekDays,
                 'placemark': Placemark(
@@ -188,14 +156,19 @@ class PlacePickerView extends StatelessWidget {
                   geohash: geohash,
                   latitude: details.body?.location?.latitude ?? 0,
                   longitude: details.body?.location?.longitude ?? 0,
-                  cityCode: details.body?.addressComponents?.first.shortText,
-                  countryCode: details.body?.addressComponents?.last.shortText,
+                  cityCode: getAddressComponentShortText(
+                    details.body?.addressComponents,
+                    'locality',
+                  ),
+                  countryCode: getAddressComponentShortText(
+                    details.body?.addressComponents,
+                    'country',
+                  ),
                   address: details.body?.formattedAddress,
                   addressAr: details.body?.formattedAddress,
                 ),
               });
             } finally {
-              // Close loading dialog
               if (context.mounted) {
                 Navigator.of(context).pop();
               }
@@ -209,4 +182,175 @@ class PlacePickerView extends StatelessWidget {
       ),
     );
   }
+
+  String getAddressComponentShortText(
+    List<new_places.AddressComponent>? components,
+    String type,
+  ) {
+    if (components == null) {
+      return '';
+    }
+    try {
+      return components
+              .firstWhere(
+                (new_places.AddressComponent c) =>
+                    c.types != null && c.types!.contains(type),
+              )
+              .shortText ??
+          '';
+    } catch (e) {
+      return '';
+    }
+  }
+
+  void extractOpeningHours(
+    new_places.Place? placeDetails,
+    List<WeekDay> pickedWeekDays,
+  ) {
+    if (placeDetails == null) {
+      return;
+    }
+
+    final new_places.OpeningHours? openingHours =
+        placeDetails.currentOpeningHours;
+
+    for (int i = 0; i < pickedWeekDays.length; i++) {
+      pickedWeekDays[i] = pickedWeekDays[i].copyWith(
+        periods: <Period>[],
+        isOpen: false,
+      );
+    }
+
+    if (openingHours?.periods != null && openingHours!.periods!.isNotEmpty) {
+      for (final new_places.Period period in openingHours.periods!) {
+        final new_places.Point? openDetail = period.open;
+        final new_places.Point? closeDetail = period.close;
+
+        if (openDetail == null ||
+            closeDetail == null ||
+            openDetail.day == null ||
+            closeDetail.day == null ||
+            openDetail.hour == null ||
+            openDetail.minute == null ||
+            closeDetail.hour == null ||
+            closeDetail.minute == null) {
+          continue;
+        }
+
+        int openDay = openDetail.day!;
+        int closeDay = closeDetail.day!;
+
+        DateTime openTime = parseTime(openDetail.hour!, openDetail.minute!);
+        DateTime closeTime = parseTime(closeDetail.hour!, closeDetail.minute!);
+
+        if (openDay == closeDay) {
+          if (closeTime.isAfter(openTime)) {
+            addPeriodToDay(pickedWeekDays, openDay, openTime, closeTime);
+          }
+        } else {
+          if (openTime.hour < 23 || openTime.minute < 59) {
+            addPeriodToDay(
+              pickedWeekDays,
+              openDay,
+              openTime,
+              parseTime(23, 59),
+            );
+          }
+
+          if (closeTime.hour > 0 || closeTime.minute > 0) {
+            addPeriodToDay(
+              pickedWeekDays,
+              closeDay,
+              parseTime(0, 0),
+              closeTime,
+            );
+          }
+        }
+      }
+
+      for (int i = 0; i < pickedWeekDays.length; i++) {
+        if (pickedWeekDays[i].periods.length > 1) {
+          List<Period> sortedPeriods =
+              List<Period>.from(pickedWeekDays[i].periods)
+                ..sort((Period a, Period b) => a.from.compareTo(b.from));
+
+          List<Period> nonOverlappingPeriods = <Period>[];
+
+          for (Period period in sortedPeriods) {
+            if (period.from.isAfter(period.to)) {
+              continue;
+            }
+
+            if (nonOverlappingPeriods.isEmpty ||
+                period.from.isAfter(nonOverlappingPeriods.last.to)) {
+              nonOverlappingPeriods.add(period);
+            } else if (period.to.isAfter(nonOverlappingPeriods.last.to)) {
+              Period lastPeriod = nonOverlappingPeriods.last;
+              nonOverlappingPeriods.removeLast();
+              nonOverlappingPeriods.add(
+                Period(
+                  from: lastPeriod.from,
+                  to: period.to,
+                ),
+              );
+            }
+          }
+
+          pickedWeekDays[i] = pickedWeekDays[i].copyWith(
+            periods: nonOverlappingPeriods,
+            isOpen: nonOverlappingPeriods.isNotEmpty,
+          );
+        }
+      }
+    }
+    if (openingHours?.weekdayDescriptions != null) {
+      for (int i = 0;
+          i < openingHours!.weekdayDescriptions!.length && i < 7;
+          i++) {
+        String dayText = openingHours.weekdayDescriptions![i].toLowerCase();
+
+        if (dayText.contains('open 24 hours')) {
+          pickedWeekDays[i] = pickedWeekDays[i].copyWith(
+            isOpen: true,
+            periods: <Period>[
+              Period(
+                from: parseTime(6, 0),
+                to: parseTime(23, 0),
+              ),
+            ],
+          );
+        } else if (dayText.contains('closed')) {
+          pickedWeekDays[i] = pickedWeekDays[i].copyWith(
+            isOpen: false,
+            periods: <Period>[],
+          );
+        }
+      }
+    }
+  }
+
+  void addPeriodToDay(
+    List<WeekDay> weekDays,
+    int dayIndex,
+    DateTime fromTime,
+    DateTime toTime,
+  ) {
+    if (fromTime.isBefore(toTime)) {
+      final List<Period> existingPeriods =
+          List<Period>.from(weekDays[dayIndex].periods);
+      existingPeriods.add(
+        Period(
+          from: fromTime,
+          to: toTime,
+        ),
+      );
+      weekDays[dayIndex] = weekDays[dayIndex].copyWith(
+        periods: existingPeriods,
+        isOpen: true,
+      );
+    }
+  }
+
+  DateTime parseTime(int hours, int minutes) =>
+      DateTime(2000, 1, 1, hours, minutes);
 }
