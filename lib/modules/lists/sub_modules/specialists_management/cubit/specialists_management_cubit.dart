@@ -111,7 +111,7 @@ class SpecialistsManagementCubit extends Cubit<SpecialistsManagementState> {
           specialists: specialists,
         ),
       );
-      context.showErrorSnackBar(message: LocaleKeys.error_happend.tr());
+      context.showErrorSnackBar(message: LocaleKeys.error_happened.tr());
     }
   }
 

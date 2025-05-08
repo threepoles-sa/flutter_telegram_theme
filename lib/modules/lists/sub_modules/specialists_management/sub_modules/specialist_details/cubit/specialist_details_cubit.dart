@@ -94,7 +94,7 @@ class SpecialistDetailsCubit extends Cubit<SpecialistDetailsState> {
           );
     } catch (e) {
       emit(state.copyWith(moduleStatus: RequestStatus.failure));
-      return Left<String, Incentive>(LocaleKeys.error_happend.tr());
+      return Left<String, Incentive>(LocaleKeys.error_happened.tr());
     }
   }
 

@@ -202,12 +202,16 @@ class _OtpViewState extends State<OtpView> {
               SizedBox(height: size.height * 0.1),
 
               // OTP code
-              Text(
-                'OTP:${widget.otp}',
-                textAlign: TextAlign.center,
-                style: textTheme.headlineMedium?.copyWith(
-                  fontWeight: FontWeight.bold,
-                ),
+              BlocBuilder<OtpCubit, OtpState>(
+                buildWhen: (OtpState previous, OtpState current) =>
+                    current.sentOtpCode != previous.sentOtpCode, 
+                builder: (BuildContext context, OtpState state) => SelectableText(
+                    'OTP: ${state.sentOtpCode}',
+                    textAlign: TextAlign.center,
+                    style: textTheme.headlineMedium?.copyWith(
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
               ),
 
               // Subtitle

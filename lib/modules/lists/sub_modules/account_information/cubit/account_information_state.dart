@@ -4,7 +4,6 @@ class AccountInformationState extends Equatable {
   final User user;
   final Salon? salon;
   final String name;
-  final String? phoneNumber;
   final String? email;
   final PlatformFile? image;
   final PlatformFile? commercialRegister;
@@ -17,7 +16,6 @@ class AccountInformationState extends Equatable {
   final PlaceGeometry? placeGeometry;
   final bool isPasswordObscure;
 
-  final Country selectedCountry;
 
   bool get isThereAnyChanges {
     if (image != null) {
@@ -28,8 +26,7 @@ class AccountInformationState extends Equatable {
       return true;
     }
 
-    if (selectedCountry.phoneCode != user.dialCode ||
-        user.phoneNumber != phoneNumber ||
+    if (
         (user.email ?? '') != (email ?? '')) {
       return true;
     }
@@ -54,9 +51,7 @@ class AccountInformationState extends Equatable {
   final String? currentFocusNode;
   const AccountInformationState({
     required this.user,
-    required this.selectedCountry,
     required this.name,
-    this.phoneNumber,
     this.email,
     this.salon,
     this.requestStatus = RequestStatus.initial,
@@ -84,9 +79,7 @@ class AccountInformationState extends Equatable {
     bool clearCommercialRegister = false,
     bool clearCurrentFocusNode = false,
     Uint8List? commercialRegisterByte,
-    Country? selectedCountry,
     String? name,
-    String? phoneNumber,
     String? email,
   }) =>
       AccountInformationState(
@@ -105,9 +98,7 @@ class AccountInformationState extends Equatable {
         currentFocusNode: clearCurrentFocusNode
             ? null
             : currentFocusNode ?? this.currentFocusNode,
-        selectedCountry: selectedCountry ?? this.selectedCountry,
         name: name ?? this.name,
-        phoneNumber: phoneNumber ?? this.phoneNumber,
         email: email ?? this.email,
       );
 
@@ -123,9 +114,7 @@ class AccountInformationState extends Equatable {
         placeGeometry,
         isPasswordObscure,
         currentFocusNode,
-        selectedCountry,
         name,
-        phoneNumber,
         email,
       ];
 }

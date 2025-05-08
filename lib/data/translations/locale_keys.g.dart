@@ -225,7 +225,7 @@ abstract class  LocaleKeys {
   static const version = 'version';
   static const order_cost = 'order_cost';
   static const didnt_receive_otp_code = 'didnt_receive_otp_code';
-  static const error_happend = 'error_happend';
+  static const error_happened = 'error_happened';
   static const your_subscription_has_expired = 'your_subscription_has_expired';
   static const all_services_on_the_stage_suspended = 'all_services_on_the_stage_suspended';
   static const renew = 'renew';
@@ -798,6 +798,7 @@ abstract class  LocaleKeys {
   static const you_cannot_create_a_completed_reservation_in_the_future = 'you_cannot_create_a_completed_reservation_in_the_future';
   static const phone_number_updated_successfully = 'phone_number_updated_successfully';
   static const you_must_enter_a_different_phone_number = 'you_must_enter_a_different_phone_number';
+  static const uncompleted = 'uncompleted';
 
   static const finding_place = 'finding_place';
   static const no_results_found = 'no_results_found';

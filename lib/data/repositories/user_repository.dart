@@ -110,7 +110,7 @@ class UserRepository extends AbstractRepository {
       } else {
         return Left<ApiException, String>(
           UnknownException(
-            message: response.statusMessage ?? LocaleKeys.error_happend.tr(),
+            message: response.statusMessage ?? LocaleKeys.error_happened.tr(),
             url: sendOtpEndpoint,
           ),
         );
@@ -164,7 +164,7 @@ class UserRepository extends AbstractRepository {
       } else {
         return Left<ApiException, Map<String, dynamic>>(
           UnknownException(
-            message: response.statusMessage ?? LocaleKeys.error_happend.tr(),
+            message: response.statusMessage ?? LocaleKeys.error_happened.tr(),
             url: sendOtpEndpoint,
           ),
         );
@@ -217,7 +217,8 @@ class UserRepository extends AbstractRepository {
       } else {
         return Left<ApiException, Map<String, dynamic>>(
           UnknownException(
-            message: response.data?['message'] ?? LocaleKeys.error_happend.tr(),
+            message:
+                response.data?['message'] ?? LocaleKeys.error_happened.tr(),
             url: verifyEndpoint,
           ),
         );
@@ -232,7 +233,7 @@ class UserRepository extends AbstractRepository {
   }
 
   /// Send request to update phone number.
-  /// 
+  ///
   Future<Either<ApiException, Map<String, dynamic>>> updatePhoneNumber(
     String dialCode,
     String phoneNumber,
@@ -256,7 +257,7 @@ class UserRepository extends AbstractRepository {
         return Left<ApiException, Map<String, dynamic>>(
           UnknownException(
             message:
-                response.data?['message'] ?? LocaleKeys.error_happend.tr(),
+                response.data?['message'] ?? LocaleKeys.error_happened.tr(),
             url: response.requestOptions.uri.toString(),
           ),
         );
@@ -268,7 +269,7 @@ class UserRepository extends AbstractRepository {
       logger.e('Error in update phone number', error: e, stackTrace: s);
       return Left<ApiException, Map<String, dynamic>>(
         UnknownException(
-          message: LocaleKeys.error_happend.tr(),
+          message: LocaleKeys.error_happened.tr(),
           url: endpoint,
         ),
       );
@@ -276,7 +277,7 @@ class UserRepository extends AbstractRepository {
   }
 
   /// Verify new phone number.
-  /// 
+  ///
   Future<Either<ApiException, void>> verifyNewPhoneNumber(
     String dialCode,
     String phoneNumber,
@@ -300,7 +301,7 @@ class UserRepository extends AbstractRepository {
         return Left<ApiException, void>(
           UnknownException(
             message:
-                response.data?['message'] ?? LocaleKeys.error_happend.tr(),
+                response.data?['message'] ?? LocaleKeys.error_happened.tr(),
             url: response.requestOptions.uri.toString(),
           ),
         );
@@ -312,13 +313,12 @@ class UserRepository extends AbstractRepository {
       logger.e('Error in verify new phone number', error: e, stackTrace: s);
       return Left<ApiException, void>(
         UnknownException(
-          message: LocaleKeys.error_happend.tr(),
+          message: LocaleKeys.error_happened.tr(),
           url: endpoint,
         ),
       );
     }
   }
-
 
   /// Update device id.
   /// - [deviceId] is the device id to be updated.
@@ -341,7 +341,8 @@ class UserRepository extends AbstractRepository {
       } else {
         return Left<ApiException, bool>(
           UnknownException(
-            message: response.data?['message'] ?? LocaleKeys.error_happend.tr(),
+            message:
+                response.data?['message'] ?? LocaleKeys.error_happened.tr(),
             url: _registerDeviceEndpoint,
           ),
         );
@@ -1068,14 +1069,14 @@ class UserRepository extends AbstractRepository {
             ? Right<ApiException, Contract>(newContract!)
             : Left<ApiException, Contract>(
                 UnknownException(
-                  message: LocaleKeys.error_happend.tr(),
+                  message: LocaleKeys.error_happened.tr(),
                   url: _contractEndpoint,
                 ),
               );
       }
       return Left<ApiException, Contract>(
         UnknownException(
-          message: LocaleKeys.error_happend.tr(),
+          message: LocaleKeys.error_happened.tr(),
           url: _contractEndpoint,
         ),
       );

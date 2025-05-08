@@ -109,7 +109,7 @@ class AppSettingsCubit extends Cubit<AppSettingsState> {
                     stackTrace: stackTrace,
                   );
                   emit(state.copyWith(requestStatus: RequestStatus.failure));
-                  return LocaleKeys.error_happend.tr();
+                  return LocaleKeys.error_happened.tr();
                 },
               ),
             ),
@@ -121,7 +121,7 @@ class AppSettingsCubit extends Cubit<AppSettingsState> {
         stackTrace: s,
       );
       emit(state.copyWith(requestStatus: RequestStatus.failure));
-      return LocaleKeys.error_happend.tr();
+      return LocaleKeys.error_happened.tr();
     }
   }
 
@@ -220,7 +220,7 @@ class AppSettingsCubit extends Cubit<AppSettingsState> {
             if (context.mounted) {
               CustomSnackBar.error(
                 context,
-                message: LocaleKeys.error_happend.tr(),
+                message: LocaleKeys.error_happened.tr(),
               );
             }
 
@@ -236,7 +236,7 @@ class AppSettingsCubit extends Cubit<AppSettingsState> {
       }
     } catch (e, s) {
       logger.e('Error while submitting the changes.', error: e, stackTrace: s);
-      CustomSnackBar.error(context, message: LocaleKeys.error_happend.tr());
+      CustomSnackBar.error(context, message: LocaleKeys.error_happened.tr());
 
       // Reset the user preferences to the old one.
       emit(

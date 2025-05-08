@@ -1,10 +1,26 @@
 # Changelog
 
+## 0.0.28 (2025-05-08)
+
+### Improvements
+
+- Improvements on the invoice generating. 
+
+
+## 0.0.27 (2025-05-07)
+
+### Improvements
+
+- Reset password fields after successful password update. 
+
+
 ## 0.0.26 (2025-05-07)
 
 ### Improvements
 
 - Disable time validation for the reservation form for creating a new confirmed reservation in the future.
+- Show 'Uncompleted' status in the reservations filter list instead of 'New'.
+- Fixed: Update user data in the profile page.
 
 
 ## 0.0.25 (2025-05-07)

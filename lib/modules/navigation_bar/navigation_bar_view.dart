@@ -1,8 +1,10 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:get_it/get_it.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
+import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/modules/navigation_bar/cubit/navigation_cubit.dart';
 import 'package:salon_template/modules/navigation_bar/custom_navbar_widget.dart';
 import 'package:salon_template/routes/app_router.dart';
@@ -21,9 +23,22 @@ class NavigationBarView extends StatefulWidget {
 }
 
 class _NavigationBarViewState extends State<NavigationBarView> {
+  final AppServices appServices = GetIt.I<AppServices>();
+
   @override
   Widget build(BuildContext context) => BlocProvider<NavigationCubit>(
-        create: (BuildContext context) => NavigationCubit(),
+        create: (BuildContext context) {
+          final NavigationCubit cubit = NavigationCubit(
+            user: appServices.user ?? kNullUser,
+            salon: appServices.salon ?? kNullSalon,
+          );
+
+          if (!GetIt.I.isRegistered<NavigationCubit>()) {
+            GetIt.I.registerSingleton<NavigationCubit>(cubit);
+          }
+
+          return cubit;
+        },
         child: AutoTabsRouter.pageView(
           homeIndex: 0,
           physics: const NeverScrollableScrollPhysics(),
@@ -54,11 +69,16 @@ class _NavigationBarViewState extends State<NavigationBarView> {
                   data: context.appTheme.copyWith(
                     splashColor: kTransparent,
                   ),
-                  child: CustomSalonNavBarWidget(
-                    currentIndex: index > 1 ? index + 1 : index,
-                    pageController: tabsRouter,
-                    onChanged: (int newIndex) =>
-                        context.read<NavigationCubit>().changePage(newIndex),
+                  child: BlocBuilder<NavigationCubit, NavigationState>(
+                    builder: (BuildContext context, NavigationState state) =>
+                        CustomSalonNavBarWidget(
+                      salon: state.salon,
+                      user: state.user,
+                      currentIndex: index > 1 ? index + 1 : index,
+                      pageController: tabsRouter,
+                      onChanged: (int newIndex) =>
+                          context.read<NavigationCubit>().changePage(newIndex),
+                    ),
                   ),
                 ),
               ),
@@ -70,8 +90,6 @@ class _NavigationBarViewState extends State<NavigationBarView> {
   @override
   void initState() {
     super.initState();
-    Future<void>.delayed(const Duration(milliseconds: 100), () {
-      widget.onInit?.call();
-    });
+    Future<void>.delayed(const Duration(milliseconds: 100), () => widget.onInit?.call());
   }
 }

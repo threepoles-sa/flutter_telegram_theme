@@ -82,7 +82,7 @@ class LoginCubit extends Cubit<LoginState> {
     } catch (error) {
       emit(state.copyWith(loginStatus: RequestStatus.failure));
       logger.e(error);
-      return Left<String, String>(LocaleKeys.error_happend.tr());
+      return Left<String, String>(LocaleKeys.error_happened.tr());
     }
   }
 

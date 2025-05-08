@@ -1,5 +1,3 @@
-import 'dart:convert';
-
 import 'package:auto_route/auto_route.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:dartz/dartz.dart' hide State;
@@ -20,7 +18,6 @@ import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/repositories/reservation_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
-import 'package:salon_template/helper/invoice_helper.dart';
 import 'package:salon_template/helper/numerical_range_formatter.dart';
 import 'package:salon_template/helper/price_input_formatter.dart';
 import 'package:salon_template/modules/reservation_details/cubit/reservation_details_cubit.dart';
@@ -35,7 +32,6 @@ import 'package:sharik_app_core/data/models/abstracts/abstract_service.dart';
 import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
 import 'package:sharik_app_core/data/models/client.dart';
 import 'package:sharik_app_core/data/models/filter_data.dart';
-import 'package:sharik_app_core/data/models/invoice_data.dart';
 import 'package:sharik_app_core/data/models/reservation.dart';
 import 'package:sharik_app_core/data/models/salon_settings.dart';
 import 'package:sharik_app_core/data/models/service.dart';
@@ -187,7 +183,7 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
     );
   }
 
-  Future<void> onConfirm(BuildContext context) async {
+  Future<void> onConfirmReservation(BuildContext context) async {
     final TextTheme textTheme = context.textTheme;
     final ReservationDetailsCubit cubit =
         context.read<ReservationDetailsCubit>();
@@ -1058,6 +1054,8 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
                       },
                     ),
                   ),
+
+                  // Reservation actions
                   BlocBuilder<ReservationDetailsCubit, ReservationDetailsState>(
                     buildWhen: (
                       ReservationDetailsState previous,
@@ -1112,7 +1110,10 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
                                       ) =>
                                           previous.generateInvoiceStatus !=
                                           current.generateInvoiceStatus,
-                                      builder: (BuildContext context, ReservationDetailsState state) =>
+                                      builder: (
+                                        BuildContext context,
+                                        ReservationDetailsState state,
+                                      ) =>
                                           ElevatedButton(
                                         onPressed: () async => context
                                             .read<ReservationDetailsCubit>()
@@ -1138,7 +1139,9 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
                                           child: state.generateInvoiceStatus
                                                   .isLoading
                                               ? Row(
-                                                  key: const Key('generate_invoice_loading'),
+                                                  key: const Key(
+                                                    'generate_invoice_loading',
+                                                  ),
                                                   spacing: 10,
                                                   mainAxisAlignment:
                                                       MainAxisAlignment.center,
@@ -1162,7 +1165,9 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
                                                   ],
                                                 )
                                               : Row(
-                                                  key: const Key('generate_invoice'),
+                                                  key: const Key(
+                                                    'generate_invoice',
+                                                  ),
                                                   spacing: 8,
                                                   mainAxisAlignment:
                                                       MainAxisAlignment.center,
@@ -1189,6 +1194,7 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
                                                 ),
                                         ),
                                       ),
+                                   
                                     )
                                   : IndicatorButton(
                                       text: LocaleKeys.confirm.tr(),
@@ -1197,7 +1203,7 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
                                       onPressed: () {
                                         if (isFunctionActionAccessible() &&
                                             !state.requestStatus.isLoading) {
-                                          onConfirm(context);
+                                          onConfirmReservation(context);
                                         }
                                       },
                                     ),

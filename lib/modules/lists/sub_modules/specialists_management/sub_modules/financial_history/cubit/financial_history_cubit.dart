@@ -173,7 +173,7 @@ class FinancialHistoryCubit extends Cubit<FinancialHistoryState> {
             ),
           );
     } catch (e) {
-      return Left<String, Incentive>(LocaleKeys.error_happend.tr());
+      return Left<String, Incentive>(LocaleKeys.error_happened.tr());
     }
   }
 }

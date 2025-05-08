@@ -493,7 +493,7 @@ class ReservationRepository extends AbstractRepository {
           ? const Right<ApiException, void>(null)
           : Left<ApiException, void>(
               UnknownException(
-                message: LocaleKeys.error_happend.tr(),
+                message: LocaleKeys.error_happened.tr(),
                 url: '$ordersCancel/$reservationId',
               ),
             );

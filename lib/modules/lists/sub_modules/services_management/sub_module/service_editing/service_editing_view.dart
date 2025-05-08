@@ -253,7 +253,7 @@ class _ServiceEditingViewState extends State<ServiceEditingView> {
                               ),
                               onChanged: (String value) => context
                                   .read<ServiceEditingCubit>()
-                                  .setServiceName(value),
+                                  .setServiceName(value.trim()),
                               onEditingComplete: () => FocusScope.of(context)
                                   .requestFocus(priceFocusNode),
                               suffixWidget: state.name.isBlank

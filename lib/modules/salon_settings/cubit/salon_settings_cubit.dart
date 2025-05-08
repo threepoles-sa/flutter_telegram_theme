@@ -166,7 +166,7 @@ class SalonSettingsCubit extends Cubit<SalonSettingsState> {
                 error: error,
                 stackTrace: stackTrace,
               );
-              return LocaleKeys.error_happend.tr();
+              return LocaleKeys.error_happened.tr();
             },
           ),
 
@@ -182,7 +182,7 @@ class SalonSettingsCubit extends Cubit<SalonSettingsState> {
                 error: error,
                 stackTrace: stackTrace,
               );
-              return LocaleKeys.error_happend.tr();
+              return LocaleKeys.error_happened.tr();
             },
           ),
 
@@ -214,7 +214,7 @@ class SalonSettingsCubit extends Cubit<SalonSettingsState> {
                         error: error,
                         stackTrace: stackTrace,
                       );
-                      return LocaleKeys.error_happend.tr();
+                      return LocaleKeys.error_happened.tr();
                     },
                   ),
                 ),
@@ -246,7 +246,7 @@ class SalonSettingsCubit extends Cubit<SalonSettingsState> {
               message: value.firstWhereOrNull(
                     (String? element) => element != null,
                   ) ??
-                  LocaleKeys.error_happend.tr(),
+                  LocaleKeys.error_happened.tr(),
             );
           } else {
             emit(state.copyWith(requestStatus: RequestStatus.success));
@@ -260,7 +260,7 @@ class SalonSettingsCubit extends Cubit<SalonSettingsState> {
     } catch (e, s) {
       logger.e('Error while submitting the changes.', error: e, stackTrace: s);
       emit(state.copyWith(requestStatus: RequestStatus.failure));
-      CustomSnackBar.error(context, message: LocaleKeys.error_happend.tr());
+      CustomSnackBar.error(context, message: LocaleKeys.error_happened.tr());
     }
   }
 }
