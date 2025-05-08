@@ -637,160 +637,157 @@ class _RegisterViewState extends State<RegisterView> {
                               ),
 
                               // Open file
-                              suffixWidget: Padding(
-                                padding:
-                                    const EdgeInsetsDirectional.only(end: 6),
-                                child: commercialRegister != null
-                                    ? GestureDetector(
-                                        onTap: () =>
-                                            DialogHelper.showHeroDialog(
-                                          context,
-                                          tag: 'commercial_register_preview',
-                                          child: Stack(
-                                            children: <Widget>[
-                                              Padding(
-                                                padding: const EdgeInsets.only(
-                                                  bottom: 80.0,
-                                                ),
-                                                child: isPickedRegisterPhoto
-                                                    ? ClipRRect(
-                                                        borderRadius:
-                                                            kDefaultRadius,
-                                                        child:
-                                                            commercialRegister
-                                                                        .path ==
-                                                                    null
-                                                                ? Image.memory(
-                                                                    commercialRegister
-                                                                        .bytes!,
-                                                                  )
-                                                                : Image.file(
-                                                                    File(
-                                                                      commercialRegister
-                                                                          .path!,
-                                                                    ),
-                                                                  ),
-                                                      )
-                                                    : SizedBox(
-                                                        height: 400,
-                                                        child:
-                                                            commercialRegister
-                                                                        .path ==
-                                                                    null
-                                                                ? SfPdfViewer
-                                                                    .memory(
-                                                                    commercialRegister
-                                                                        .bytes!,
-                                                                  )
-                                                                : SfPdfViewer
-                                                                    .file(
-                                                                    File(
-                                                                      commercialRegister
-                                                                          .path!,
-                                                                    ),
-                                                                  ),
-                                                      ),
+                              suffixWidget: commercialRegister != null
+                                  ? GestureDetector(
+                                      onTap: () => DialogHelper.showHeroDialog(
+                                        context,
+                                        tag: 'commercial_register_preview',
+                                        child: Stack(
+                                          children: <Widget>[
+                                            Padding(
+                                              padding: const EdgeInsets.only(
+                                                bottom: 80.0,
                                               ),
-
-                                              // Delete button
-                                              Positioned(
-                                                bottom: 0,
-                                                left: 0,
-                                                right: 0,
-                                                child: Center(
-                                                  child: ElevatedButton(
-                                                    style:
-                                                        kRedElevatedOutlinedButtonTheme,
-                                                    child: Row(
-                                                      spacing: 8,
-                                                      mainAxisSize:
-                                                          MainAxisSize.min,
-                                                      children: <Widget>[
-                                                        const Icon(
-                                                          Icons.delete,
-                                                        ),
-                                                        Text(
-                                                          LocaleKeys.remove_file
-                                                              .tr(),
-                                                        ),
-                                                      ],
+                                              child: isPickedRegisterPhoto
+                                                  ? ClipRRect(
+                                                      borderRadius:
+                                                          kDefaultRadius,
+                                                      child: commercialRegister
+                                                                  .path ==
+                                                              null
+                                                          ? Image.memory(
+                                                              commercialRegister
+                                                                  .bytes!,
+                                                            )
+                                                          : Image.file(
+                                                              File(
+                                                                commercialRegister
+                                                                    .path!,
+                                                              ),
+                                                            ),
+                                                    )
+                                                  : SizedBox(
+                                                      height: 400,
+                                                      child: commercialRegister
+                                                                  .path ==
+                                                              null
+                                                          ? SfPdfViewer.memory(
+                                                              commercialRegister
+                                                                  .bytes!,
+                                                            )
+                                                          : SfPdfViewer.file(
+                                                              File(
+                                                                commercialRegister
+                                                                    .path!,
+                                                              ),
+                                                            ),
                                                     ),
-                                                    onPressed: () {
-                                                      if (state.requestStatus
-                                                          .isLoading) {
-                                                        return;
-                                                      }
+                                            ),
 
-                                                      Navigator.of(context)
-                                                          .pop();
+                                            // Delete button
+                                            Positioned(
+                                              bottom: 0,
+                                              left: 0,
+                                              right: 0,
+                                              child: Center(
+                                                child: ElevatedButton(
+                                                  style:
+                                                      kRedElevatedOutlinedButtonTheme,
+                                                  child: Row(
+                                                    spacing: 8,
+                                                    mainAxisSize:
+                                                        MainAxisSize.min,
+                                                    children: <Widget>[
+                                                      const Icon(
+                                                        Icons.delete,
+                                                      ),
+                                                      Text(
+                                                        LocaleKeys.remove_file
+                                                            .tr(),
+                                                      ),
+                                                    ],
+                                                  ),
+                                                  onPressed: () {
+                                                    if (state.requestStatus
+                                                        .isLoading) {
+                                                      return;
+                                                    }
 
-                                                      // Delete the file after the dialog is closed
-                                                      Future<void>.delayed(
-                                                          kThemeAnimationDuration,
-                                                          () {
-                                                        // Clear the text field
-                                                        _commercialRegisterNameController
-                                                            .clear();
+                                                    Navigator.of(context).pop();
 
-                                                        // Remove the file from the state
-                                                        context.mounted
-                                                            ? context
-                                                                .read<
-                                                                    RegisterCubit>()
-                                                                .commercialRegisterChanged(
-                                                                  null,
-                                                                )
-                                                            : null;
-                                                      });
-                                                    },
+                                                    // Delete the file after the dialog is closed
+                                                    Future<void>.delayed(
+                                                        kThemeAnimationDuration,
+                                                        () {
+                                                      // Clear the text field
+                                                      _commercialRegisterNameController
+                                                          .clear();
+
+                                                      // Remove the file from the state
+                                                      context.mounted
+                                                          ? context
+                                                              .read<
+                                                                  RegisterCubit>()
+                                                              .commercialRegisterChanged(
+                                                                null,
+                                                              )
+                                                          : null;
+                                                    });
+                                                  },
+                                                ),
+                                              ),
+                                            ),
+
+                                            // Close button
+                                            Align(
+                                              alignment:
+                                                  AlignmentDirectional.topEnd,
+                                              child: GestureDetector(
+                                                behavior:
+                                                    HitTestBehavior.opaque,
+                                                onTap: () async =>
+                                                    Navigator.of(context).pop(),
+                                                child: Container(
+                                                  padding:
+                                                      const EdgeInsets.all(2),
+                                                  margin:
+                                                      const EdgeInsets.all(8),
+                                                  decoration:
+                                                      const BoxDecoration(
+                                                    shape: BoxShape.circle,
+                                                    color: kWhiteColor,
+                                                    border:
+                                                        Border.fromBorderSide(
+                                                      BorderSide(
+                                                        color: kRedColor,
+                                                        width: 2,
+                                                      ),
+                                                    ),
+                                                  ),
+                                                  child: const Icon(
+                                                    Icons.close,
+                                                    color: kRedColor,
                                                   ),
                                                 ),
                                               ),
-
-                                              // Close button
-                                              Align(
-                                                alignment:
-                                                    AlignmentDirectional.topEnd,
-                                                child: GestureDetector(
-                                                  behavior:
-                                                      HitTestBehavior.opaque,
-                                                  onTap: () async =>
-                                                      Navigator.of(context)
-                                                          .pop(),
-                                                  child: Container(
-                                                    padding:
-                                                        const EdgeInsets.all(2),
-                                                    margin:
-                                                        const EdgeInsets.all(8),
-                                                    decoration:
-                                                        const BoxDecoration(
-                                                      shape: BoxShape.circle,
-                                                      color: kWhiteColor,
-                                                      border:
-                                                          Border.fromBorderSide(
-                                                        BorderSide(
-                                                          color: kRedColor,
-                                                          width: 2,
-                                                        ),
-                                                      ),
-                                                    ),
-                                                    child: const Icon(
-                                                      Icons.close,
-                                                      color: kRedColor,
-                                                    ),
-                                                  ),
-                                                ),
-                                              ),
-                                            ],
-                                          ),
+                                            ),
+                                          ],
                                         ),
-                                        child: const Icon(
+                                      ),
+                                      child: const Padding(
+                                        padding: EdgeInsetsDirectional.fromSTEB(
+                                          12,
+                                          12,
+                                          5,
+                                          12,
+                                        ),
+                                        child: Icon(
                                           Icons.visibility_outlined,
                                           color: kBlackColor,
                                         ),
-                                      )
-                                    : kEmptyIcon,
-                              ),
+                                      ),
+                                    )
+                                  : kEmptyIcon,
                               onTap: () async {
                                 if (state.requestStatus.isLoading) {
                                   return;
