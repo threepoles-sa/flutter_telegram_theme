@@ -1,6 +1,7 @@
 import 'package:auto_size_text/auto_size_text.dart';
 import 'package:dartz/dartz.dart';
 import 'package:easy_localization/easy_localization.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 import 'package:salon_template/bloc/user_settings/user_settings_cubit.dart';
@@ -315,8 +316,12 @@ class AppServicesImplementation extends AppServices {
                 (authSettings?.isSwitchUserEnable ?? false),
           ) ??
           AuthSettings(
-            quickLoginUserPhoneNumber: authSettings?.quickLoginUserPhoneNumber,
-            isQuickLoginOwner: authSettings?.isQuickLoginOwner ?? false,
+            quickLoginUserPhoneNumber: !kIsWeb
+                ? authSettings?.quickLoginUserPhoneNumber
+                : null,
+            isQuickLoginOwner: !kIsWeb
+                ? authSettings?.isQuickLoginOwner ?? false
+                : false,
             loggedUserData:
                 authSettings?.loggedUserData ?? <String, UserToken>{},
             isSwitchUserEnable: !isLogoutPermanently &&

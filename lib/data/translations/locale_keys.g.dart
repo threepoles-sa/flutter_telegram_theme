@@ -801,4 +801,9 @@ abstract class  LocaleKeys {
   static const you_must_enter_a_different_phone_number = 'you_must_enter_a_different_phone_number';
   static const uncompleted = 'uncompleted';
 
+  static const finding_place = 'finding_place';
+  static const no_results_found = 'no_results_found';
+  static const unnamed_location = 'unnamed_location';
+  static const near_by = 'near_by';
+  static const select_action_location = 'select_action_location';
 }
