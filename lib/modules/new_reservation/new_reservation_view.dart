@@ -11,6 +11,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:get_it/get_it.dart';
 import 'package:intl_phone_field/countries.dart' as intl_countries;
+import 'package:loading_animation_widget/loading_animation_widget.dart';
 import 'package:lottie/lottie.dart';
 import 'package:overflow_view/overflow_view.dart';
 import 'package:salon_template/bloc/user_settings/user_settings_cubit.dart';
@@ -58,6 +59,7 @@ import 'package:three_poles_core_app/data/extensions/country_picker_x.dart';
 import 'package:three_poles_core_app/data/extensions/string_extension.dart';
 import 'package:three_poles_core_app/global.dart';
 import 'package:three_poles_core_app/helper/form_validator.dart';
+import 'package:three_poles_core_app/widgets/animated_sliding_switcher.dart';
 import 'package:three_poles_core_app/widgets/dial_picker.dart';
 import 'package:three_poles_core_app/widgets/money_text.dart';
 
@@ -137,17 +139,20 @@ class _NewReservationViewState extends State<NewReservationView> {
     onReservationCreated?.call(reservation);
 
     await appRouter.maybePop().then(
-          (bool value) => context.mounted
-              ? !reservation.status.isCompleted
-                  ? context.showSuccessSnackBar(
-                      message: widget.isEdit
-                          ? LocaleKeys.reservation_updated.tr()
-                          : LocaleKeys.reservation_created_successfully.tr(),
-                    )
-                  : CustomBottomSheet.show(
-                      context,
-                      height: 350,
-                      widget: (BuildContext context) => Column(
+      (bool value) {
+        bool isGeneratingInvoice = false;
+        context.mounted
+            ? !reservation.status.isCompleted
+                ? context.showSuccessSnackBar(
+                    message: widget.isEdit
+                        ? LocaleKeys.reservation_updated.tr()
+                        : LocaleKeys.reservation_created_successfully.tr(),
+                  )
+                : CustomBottomSheet.show(
+                    context,
+                    height: 350,
+                    widget: (BuildContext context) => StatefulBuilder(
+                      builder: (BuildContext context, setState) => Column(
                         children: <Widget>[
                           Lottie.asset(
                             AppStrings.successLottie,
@@ -187,43 +192,121 @@ class _NewReservationViewState extends State<NewReservationView> {
                                 Expanded(
                                   child: ElevatedButton(
                                     onPressed: () async {
-                                      // Close the bottom sheet
-                                      await context.maybePop();
+                                      try {
 
-                                      final InvoiceData invoiceData =
-                                          InvoiceData(
-                                        salonName:
-                                            appServices.salon?.name ?? '',
-                                        creatorName: specialist.name,
-                                        reservation: reservation,
-                                        user: appServices.user!,
-                                        currency: currency,
-                                      );
+                                        if (isGeneratingInvoice) {
+                                          return;
+                                        }
 
-                                      final InvoiceHelper invoiceHelper =
-                                          await InvoiceHelper.init(
-                                        invoiceData: invoiceData,
-                                        salonImage: appServices.salon?.imagePath
-                                                    .isNotBlank ??
-                                                false
-                                            ? NetworkImage(
-                                                appServices.salon!.imagePath!,
-                                              )
-                                            : null,
-                                      );
+                                        setState(
+                                          () => isGeneratingInvoice = true,
+                                        );
 
-                                      if (context.mounted) {
-                                        await invoiceHelper
-                                            .buildPdfReservationInvoice(
-                                          context,
+                                        final InvoiceData invoiceData =
+                                            InvoiceData(
+                                          salonName:
+                                              appServices.salon?.name ?? '',
+                                          creatorName: specialist.name,
+                                          reservation: reservation,
+                                          user: appServices.user!,
+                                          currency: currency,
+                                        );
+
+                                        final InvoiceHelper invoiceHelper =
+                                            await InvoiceHelper.init(
                                           invoiceData: invoiceData,
-                                          language: kArLocale.languageCode,
-                                          printDirectly: true,
+                                          salonImage: appServices.salon
+                                                      ?.imagePath.isNotBlank ??
+                                                  false
+                                              ? NetworkImage(
+                                                  appServices.salon!.imagePath!,
+                                                )
+                                              : null,
+                                        );
+
+                                        if (context.mounted) {
+                                          await invoiceHelper
+                                              .buildPdfReservationInvoice(
+                                            context,
+                                            invoiceData: invoiceData,
+                                            language: kArLocale.languageCode,
+                                            printDirectly: true,
+                                          );
+                                        }
+                                        if (context.mounted) {
+                                          // Close the bottom sheet
+                                          await context.maybePop();
+                                        }
+                                      } catch (e, s) {
+                                        logger.e(
+                                          'Error generating invoice: $e',
+                                          stackTrace: s,
+                                        );
+
+                                        if (context.mounted) {
+                                          context.showErrorSnackBar(
+                                            message:
+                                                LocaleKeys.error_happened.tr(),
+                                          );
+                                        }
+                                      } finally {
+                                        setState(
+                                          () => isGeneratingInvoice = false,
                                         );
                                       }
                                     },
-                                    child: Text(
-                                      LocaleKeys.print_invoice.tr(),
+                                    child: AnimatedSlidingSwitcher(
+                                      child: isGeneratingInvoice
+                                          ? Row(
+                                              key: const Key(
+                                                'generate_invoice_loading',
+                                              ),
+                                              spacing: 10,
+                                              mainAxisAlignment:
+                                                  MainAxisAlignment.center,
+                                              crossAxisAlignment:
+                                                  CrossAxisAlignment.center,
+                                              children: <Widget>[
+                                                const Icon(
+                                                  Icons.print_outlined,
+                                                  size: 24,
+                                                  color: kWhiteColor,
+                                                ),
+                                                LoadingAnimationWidget
+                                                    .discreteCircle(
+                                                  size: 24,
+                                                  color: kWhiteColor,
+                                                  secondRingColor: kBlueColor,
+                                                  thirdRingColor: kOrangeColor,
+                                                ),
+                                              ],
+                                            )
+                                          : Row(
+                                              key: const Key(
+                                                'generate_invoice',
+                                              ),
+                                              spacing: 8,
+                                              mainAxisAlignment:
+                                                  MainAxisAlignment.center,
+                                              crossAxisAlignment:
+                                                  CrossAxisAlignment.center,
+                                              children: <Widget>[
+                                                const Icon(
+                                                  Icons.print_outlined,
+                                                  size: 24,
+                                                  color: kWhiteColor,
+                                                ),
+                                                Text(
+                                                  LocaleKeys.print_invoice.tr(),
+                                                  style: context
+                                                      .textTheme.titleMedium
+                                                      ?.copyWith(
+                                                    color: kWhiteColor,
+                                                    fontWeight: FontWeight.bold,
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
                                     ),
                                   ),
                                 ),
@@ -231,9 +314,11 @@ class _NewReservationViewState extends State<NewReservationView> {
                           ),
                         ],
                       ),
-                    )
-              : null,
-        );
+                    ),
+                  )
+            : null;
+      },
+    );
   }
 
   bool isFunctionActionAccessible(BuildContext context) =>

@@ -1194,6 +1194,7 @@ class _ReservationDetailsViewState extends State<ReservationDetailsView> {
                                                 ),
                                         ),
                                       ),
+                                   
                                     )
                                   : IndicatorButton(
                                       text: LocaleKeys.confirm.tr(),
