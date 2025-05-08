@@ -1,20 +1,20 @@
+import 'dart:developer';
+
 import 'package:auto_route/annotations.dart';
 import 'package:dart_geohash/dart_geohash.dart';
 import 'package:easy_localization/easy_localization.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_google_maps_webservices/src/places.dart';
 import 'package:geocoding/geocoding.dart';
+import 'package:google_maps_apis/places_new.dart' as new_places;
 import 'package:google_maps_flutter/google_maps_flutter.dart';
-import 'package:google_maps_place_picker_mb/google_maps_place_picker.dart';
-import 'package:salon_template/constants/app_constants.dart';
+import 'package:place_picker_google/place_picker_google.dart';
 import 'package:salon_template/constants/env.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:sharik_app_core/data/models/period.dart';
 import 'package:sharik_app_core/data/models/place_geometry.dart';
 import 'package:sharik_app_core/data/models/week_day.dart';
-import 'package:three_poles_core_app/global.dart';
-import 'package:three_poles_core_app/helper/date_time_utils.dart';
 
 @RoutePage()
 class PlacePickerView extends StatelessWidget {
@@ -31,9 +31,7 @@ class PlacePickerView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final TextTheme textTheme = context.textTheme;
     final String currentLanguageCode = context.languageCode;
-    final bool isCurrentLocaleAr = currentLanguageCode == 'ar';
     List<WeekDay> pickedWeekDays = <WeekDay>[
       const WeekDay(
         index: 0,
@@ -71,227 +69,288 @@ class PlacePickerView extends StatelessWidget {
         periods: <Period>[],
       ),
     ];
-    PickResult? pickedResult;
 
+    String mapsBaseUrl = kIsWeb
+        ? 'https://cors-anywhere.herokuapp.com/https://maps.googleapis.com/maps/api/'
+        : 'https://maps.googleapis.com/maps/api/';
     return Scaffold(
       appBar: AppBar(
         title: Text(LocaleKeys.pick_the_place.tr()),
       ),
       body: SafeArea(
         child: PlacePicker(
-          apiKey: Env.googleMapsApiKeyAndroid,
-          initialPosition:
+          mapsBaseUrl: mapsBaseUrl,
+          apiKey: Env.googleMapsApiKey,
+          enableNearbyPlaces: false,
+          initialLocation:
               initialPosition ?? const LatLng(24.713843, 46.762483),
-          // enableMyLocationButton: false,
-          enableMapTypeButton: false,
-          useCurrentLocation: initialPosition == null ? true : false,
-          initialMapType: MapType.terrain,
-          autocompleteLanguage: currentLanguageCode,
-          hidePlaceDetailsWhenDraggingPin: false,
-          usePlaceDetailSearch: true,
-          forceSearchOnZoomChanged: true,
-          resizeToAvoidBottomInset: false,
-          hideBackButton: true,
-          hintText: LocaleKeys.please_enter_your_salon_name.tr(),
-          autocompletePadding: const EdgeInsets.fromLTRB(8, 8, 8, 0),
-          autocompleteContentPadding:
-              const EdgeInsetsDirectional.only(start: 6),
-          autocompleteElevation: 0,
-          autocompleteBorderRadius: kDefaultRadius,
-          autocompleteOnTrailingWhitespace: true,
+          minMaxZoomPreference: const MinMaxZoomPreference(1, 19),
+          zoomGesturesEnabled: true,
+          usePinPointingSearch: true,
+          localizationConfig: LocalizationConfig(
+            languageCode: currentLanguageCode,
+            findingPlace: LocaleKeys.finding_place.tr(),
+            noResultsFound: LocaleKeys.no_results_found.tr(),
+            unnamedLocation: LocaleKeys.unnamed_location.tr(),
+            nearBy: LocaleKeys.near_by.tr(),
+            selectActionLocation: LocaleKeys.select_action_location.tr(),
+          ),
+          myLocationButtonEnabled: true,
+          myLocationFABConfig: const MyLocationFABConfig(
+            bottom: 72,
+            right: 10,
+            mini: true,
+          ),
+          zoomControlsEnabled: false,
+          searchInputConfig: const SearchInputConfig(
+            padding: EdgeInsets.all(24),
+          ),
+          onPlacePicked: (LocationResult pickedData) async {
+            if (context.mounted) {
+              showDialog(
+                context: context,
+                barrierDismissible: false,
+                builder: (BuildContext context) => AlertDialog(
+                  content: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: <Widget>[
+                      const CircularProgressIndicator(),
+                      const SizedBox(height: 16),
+                      Text(LocaleKeys.loading.tr()),
+                    ],
+                  ),
+                ),
+              );
+            }
 
-          autocompletePrefixIcon: null,
+            try {
+              final new_places.GoogleHTTPResponse<new_places.Place?> details =
+                  await new_places.PlacesAPINew(
+                apiKey: kIsWeb
+                    ? Env.googleMapsPlacesKeyWeb
+                    : Env.googleMapsPlacesKeyAndroid,
+              ).getDetails(
+                id: pickedData.placeId ?? '',
+                allFields: true,
+              );
 
-          selectedPlaceWidgetBuilder: (
-            BuildContext context,
-            PickResult? pickResult,
-            SearchingState state,
-            bool isSearchBarFocused,
-          ) {
-            pickedResult = pickResult;
+              log('**//** Place details: ${details.body?.name}');
+              log('**//** Opening hours: ${details.body?.currentOpeningHours}');
 
-            // Extract opening hours from place details if is it exists
-            if (pickResult != null) {
-              final List<OpeningHoursPeriod>? periods =
-                  pickResult.openingHours?.periods;
+              extractOpeningHours(details.body, pickedWeekDays);
 
-              // loop for each weekday
-              for (int i = 0; i < 7; i++) {
-                List<OpeningHoursPeriod> openDay = periods
-                        ?.where((OpeningHoursPeriod day) => day.open?.day == i)
-                        .toList() ??
-                    <OpeningHoursPeriod>[];
-                List<Period> openPeriods = <Period>[];
+              GeoHasher geoHasher = GeoHasher();
+              final String geohash = geoHasher.encode(
+                details.body?.location?.longitude ?? 0,
+                details.body?.location?.latitude ?? 0,
+              );
 
-                for (OpeningHoursPeriod element in openDay) {
-                  if (element.close != null) {
-                    logger.i('element.open!.time: ${element.open?.time}');
-                    logger.i('element.close!.time: ${element.close?.time}');
-                    logger.i(
-                      '-is equals-${element.open?.time}' == element.close?.time,
-                    );
-                    openPeriods.add(
-                      Period(
-                        from: DateTimeUtils.parseGoogleMapsPeriod(
-                          element.open?.time ?? '0600',
-                        ),
-                        to: DateTimeUtils.parseGoogleMapsPeriod(
-                          element.close?.time ?? '0600',
-                        ),
-                      ),
-                    );
-                  }
-                }
-
-                // if the day is open 24 hours
-                if ((pickResult.openingHours?.weekdayText[i == 0 ? 6 : i - 1]
-                            .contains('Open 24 hours') ??
-                        false) &&
-                    openPeriods.isEmpty) {
-                  logger.i('x:$i');
-
-                  openPeriods.add(
-                    Period(
-                      from: DateTime.parse('2023-01-01 06:00:00'),
-                      to: DateTime.parse('2023-01-01 04:00:00'),
-                    ),
-                  );
-                }
-
-                // if openDay ==
-                //     null mean is closed, because google api will skip the day
-                pickedWeekDays[i] =
-                    pickedWeekDays[i].copyWith(periods: openPeriods);
+              onPlacePicked?.call(<String, dynamic>{
+                'opening_hours': pickedWeekDays,
+                'placemark': Placemark(
+                  name: details.body?.displayName?.text,
+                  locality: details.body?.displayName?.text,
+                  street: details.body?.formattedAddress,
+                ),
+                'placeGeometry': PlaceGeometry(
+                  geohash: geohash,
+                  latitude: details.body?.location?.latitude ?? 0,
+                  longitude: details.body?.location?.longitude ?? 0,
+                  cityCode: getAddressComponentShortText(
+                    details.body?.addressComponents,
+                    'locality',
+                  ),
+                  countryCode: getAddressComponentShortText(
+                    details.body?.addressComponents,
+                    'country',
+                  ),
+                  address: details.body?.formattedAddress,
+                  addressAr: details.body?.formattedAddress,
+                ),
+              });
+            } finally {
+              if (context.mounted) {
+                Navigator.of(context).pop();
               }
             }
 
-            // Extract geo hash from lat & lng
-            GeoHasher geoHasher = GeoHasher();
-            final String geohash = geoHasher.encode(
-              pickResult?.geometry?.location.lng ?? 0,
-              pickResult?.geometry?.location.lat ?? 0,
-            );
-            return Align(
-              alignment: Alignment.bottomCenter,
-              child: Container(
-                width: MediaQuery.of(context).size.width,
-                height: 170,
-                padding: const EdgeInsets.all(6),
-                color: kWhiteColor,
-                alignment: Alignment.bottomCenter,
-                child: pickResult == null
-                    ? const Center(
-                        child: CircularProgressIndicator(),
-                      )
-                    : Column(
-                        mainAxisSize: MainAxisSize.max,
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: <Widget>[
-                          FutureBuilder<List<Placemark>>(
-                            future: PlaceGeometry(
-                              geohash: geohash,
-                              latitude: pickResult.geometry?.location.lat ?? 0,
-                              longitude: pickResult.geometry?.location.lng ?? 0,
-                              address: pickResult.formattedAddress,
-                            ).getPlacemark(currentLanguageCode),
-                            builder: (
-                              BuildContext context,
-                              AsyncSnapshot<List<Placemark>> snapshot,
-                            ) {
-                              if (snapshot.connectionState ==
-                                  ConnectionState.waiting) {
-                                return const Padding(
-                                  padding: EdgeInsets.only(top: 20.0),
-                                  child: Center(
-                                    child: CircularProgressIndicator(),
-                                  ),
-                                );
-                              }
-                              final Placemark? placemark = snapshot.data?.first;
-                              logger.i(
-                                'Placemark: ${pickResult.geometry?.location.lat}, ${pickResult.geometry?.location.lng}',
-                              );
-
-                              return ListTile(
-                                title: Text(
-                                  pickedResult?.name ??
-                                      placemark?.locality ??
-                                      '',
-                                  style: textTheme.bodyLarge?.copyWith(
-                                    fontWeight: FontWeight.w500,
-                                  ),
-                                ),
-                                subtitle: Text(
-                                  placemark?.street ?? '',
-                                  style: textTheme.bodyLarge?.copyWith(
-                                    color: kDarkWhiteColor500,
-                                  ),
-                                ),
-                              );
-                            },
-                          ),
-
-                          // Submit button
-                          Padding(
-                            padding: const EdgeInsets.all(8.0),
-                            child: ElevatedButton(
-                              onPressed: () async {
-                                await setLocaleIdentifier('en_US');
-                                final Placemark placemarkEn =
-                                    await placemarkFromCoordinates(
-                                  pickResult.geometry?.location.lat ?? 0,
-                                  pickResult.geometry?.location.lng ?? 0,
-                                ).then((List<Placemark> value) => value.first);
-
-                                await setLocaleIdentifier('ar_SA');
-                                final Placemark placemarkAr =
-                                    await placemarkFromCoordinates(
-                                  pickResult.geometry?.location.lat ?? 0,
-                                  pickResult.geometry?.location.lng ?? 0,
-                                ).then((List<Placemark> value) => value.first);
-
-                                onPlacePicked?.call(<String, dynamic>{
-                                  'opening_hours': pickedWeekDays,
-                                  'placemark': isCurrentLocaleAr
-                                      ? placemarkAr
-                                      : placemarkEn,
-                                  'placeGeometry': PlaceGeometry(
-                                    geohash: geohash,
-                                    latitude:
-                                        pickResult.geometry?.location.lat ?? 0,
-                                    longitude:
-                                        pickResult.geometry?.location.lng ?? 0,
-                                    cityCode: placemarkEn.locality,
-                                    countryCode: placemarkEn.isoCountryCode,
-                                    addressAr: placemarkAr.street,
-
-                                    // Address in current device locale
-                                    address: pickResult.formattedAddress,
-                                  ),
-                                });
-
-                                if (context.mounted) {
-                                  await context.appRouter.maybePop();
-                                }
-                              },
-                              child: SizedBox(
-                                width: double.infinity,
-                                height: 45,
-                                child: Center(
-                                  child: Text(
-                                    LocaleKeys.location_confirmation.tr(),
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-              ),
-            );
+            if (context.mounted) {
+              await context.appRouter.maybePop();
+            }
           },
         ),
       ),
     );
   }
+
+  String getAddressComponentShortText(
+    List<new_places.AddressComponent>? components,
+    String type,
+  ) {
+    if (components == null) {
+      return '';
+    }
+    try {
+      return components
+              .firstWhere(
+                (new_places.AddressComponent c) =>
+                    c.types != null && c.types!.contains(type),
+              )
+              .shortText ??
+          '';
+    } catch (e) {
+      return '';
+    }
+  }
+
+  void extractOpeningHours(
+    new_places.Place? placeDetails,
+    List<WeekDay> pickedWeekDays,
+  ) {
+    if (placeDetails == null) {
+      return;
+    }
+
+    final new_places.OpeningHours? openingHours =
+        placeDetails.currentOpeningHours;
+
+    for (int i = 0; i < pickedWeekDays.length; i++) {
+      pickedWeekDays[i] = pickedWeekDays[i].copyWith(
+        periods: <Period>[],
+        isOpen: false,
+      );
+    }
+
+    if (openingHours?.periods != null && openingHours!.periods!.isNotEmpty) {
+      for (final new_places.Period period in openingHours.periods!) {
+        final new_places.Point? openDetail = period.open;
+        final new_places.Point? closeDetail = period.close;
+
+        if (openDetail == null ||
+            closeDetail == null ||
+            openDetail.day == null ||
+            closeDetail.day == null ||
+            openDetail.hour == null ||
+            openDetail.minute == null ||
+            closeDetail.hour == null ||
+            closeDetail.minute == null) {
+          continue;
+        }
+
+        int openDay = openDetail.day!;
+        int closeDay = closeDetail.day!;
+
+        DateTime openTime = parseTime(openDetail.hour!, openDetail.minute!);
+        DateTime closeTime = parseTime(closeDetail.hour!, closeDetail.minute!);
+
+        if (openDay == closeDay) {
+          if (closeTime.isAfter(openTime)) {
+            addPeriodToDay(pickedWeekDays, openDay, openTime, closeTime);
+          }
+        } else {
+          if (openTime.hour < 23 || openTime.minute < 59) {
+            addPeriodToDay(
+              pickedWeekDays,
+              openDay,
+              openTime,
+              parseTime(23, 59),
+            );
+          }
+
+          if (closeTime.hour > 0 || closeTime.minute > 0) {
+            addPeriodToDay(
+              pickedWeekDays,
+              closeDay,
+              parseTime(0, 0),
+              closeTime,
+            );
+          }
+        }
+      }
+
+      for (int i = 0; i < pickedWeekDays.length; i++) {
+        if (pickedWeekDays[i].periods.length > 1) {
+          List<Period> sortedPeriods =
+              List<Period>.from(pickedWeekDays[i].periods)
+                ..sort((Period a, Period b) => a.from.compareTo(b.from));
+
+          List<Period> nonOverlappingPeriods = <Period>[];
+
+          for (Period period in sortedPeriods) {
+            if (period.from.isAfter(period.to)) {
+              continue;
+            }
+
+            if (nonOverlappingPeriods.isEmpty ||
+                period.from.isAfter(nonOverlappingPeriods.last.to)) {
+              nonOverlappingPeriods.add(period);
+            } else if (period.to.isAfter(nonOverlappingPeriods.last.to)) {
+              Period lastPeriod = nonOverlappingPeriods.last;
+              nonOverlappingPeriods.removeLast();
+              nonOverlappingPeriods.add(
+                Period(
+                  from: lastPeriod.from,
+                  to: period.to,
+                ),
+              );
+            }
+          }
+
+          pickedWeekDays[i] = pickedWeekDays[i].copyWith(
+            periods: nonOverlappingPeriods,
+            isOpen: nonOverlappingPeriods.isNotEmpty,
+          );
+        }
+      }
+    }
+    if (openingHours?.weekdayDescriptions != null) {
+      for (int i = 0;
+          i < openingHours!.weekdayDescriptions!.length && i < 7;
+          i++) {
+        String dayText = openingHours.weekdayDescriptions![i].toLowerCase();
+
+        if (dayText.contains('open 24 hours')) {
+          pickedWeekDays[i] = pickedWeekDays[i].copyWith(
+            isOpen: true,
+            periods: <Period>[
+              Period(
+                from: parseTime(6, 0),
+                to: parseTime(23, 0),
+              ),
+            ],
+          );
+        } else if (dayText.contains('closed')) {
+          pickedWeekDays[i] = pickedWeekDays[i].copyWith(
+            isOpen: false,
+            periods: <Period>[],
+          );
+        }
+      }
+    }
+  }
+
+  void addPeriodToDay(
+    List<WeekDay> weekDays,
+    int dayIndex,
+    DateTime fromTime,
+    DateTime toTime,
+  ) {
+    if (fromTime.isBefore(toTime)) {
+      final List<Period> existingPeriods =
+          List<Period>.from(weekDays[dayIndex].periods);
+      existingPeriods.add(
+        Period(
+          from: fromTime,
+          to: toTime,
+        ),
+      );
+      weekDays[dayIndex] = weekDays[dayIndex].copyWith(
+        periods: existingPeriods,
+        isOpen: true,
+      );
+    }
+  }
+
+  DateTime parseTime(int hours, int minutes) =>
+      DateTime(2000, 1, 1, hours, minutes);
 }

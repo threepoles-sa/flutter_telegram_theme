@@ -553,7 +553,7 @@ class _RegisterViewState extends State<RegisterView> {
                                                   mainAxisAlignment:
                                                       MainAxisAlignment.center,
                                                   crossAxisAlignment:
-                                                      CrossAxisAlignment.start,
+                                                      CrossAxisAlignment.center,
                                                   mainAxisSize:
                                                       MainAxisSize.min,
                                                   children: <Widget>[

@@ -756,7 +756,7 @@ class _AccountInformationViewState extends State<AccountInformationView> {
                           ),
 
                           // 5- Location picker (if user is owner)
-                          if (!kIsWeb && !widget.isUserSpecialist)
+                          if (!widget.isUserSpecialist && !kIsWeb)
                             Padding(
                               padding: itemPadding,
                               child: BlocBuilder<AccountInformationCubit,
@@ -774,235 +774,226 @@ class _AccountInformationViewState extends State<AccountInformationView> {
                                 builder: (
                                   BuildContext context,
                                   AccountInformationState state,
-                                ) =>
-                                    GestureDetector(
-                                  onTap: () async {
-                                    if (state.requestStatus.isLoading) {
-                                      return;
-                                    }
-
-                                    if (isFunctionNotAccessible(context)) {
-                                      return;
-                                    }
-
-                                    PlaceGeometry placeGeometry =
-                                        state.placeGeometry ??
-                                            state.salon?.placeGeometry ??
-                                            PlaceGeometry(
-                                              geohash: '',
-                                              latitude: 24.774265,
-                                              longitude: 46.738586,
-                                            );
-
-                                    await appRouter.push(
-                                      PlacePickerRoute(
-                                        initialPosition:
-                                            placeGeometry.getLatLng,
-                                        onPlacePicked: (
-                                          Map<String, dynamic> result,
-                                        ) {
-                                          context
-                                              .read<AccountInformationCubit>()
-                                              .addressChanged(
-                                                placemark: result['placemark']
-                                                    as Placemark,
-                                                placeGeometry:
-                                                    result['placeGeometry']
-                                                        as PlaceGeometry,
+                                ) => GestureDetector(
+                                    onTap: () async {
+                                      if (state.requestStatus.isLoading) {
+                                        return;
+                                      }
+                                
+                                      if (isFunctionNotAccessible(context)) {
+                                        return;
+                                      }
+                                
+                                      PlaceGeometry placeGeometry =
+                                          state.placeGeometry ??
+                                              state.salon?.placeGeometry ??
+                                              PlaceGeometry(
+                                                geohash: '',
+                                                latitude: 24.774265,
+                                                longitude: 46.738586,
                                               );
-
-                                          logger.i('PlacePickerRoute: $result');
-                                        },
-                                      ),
-                                    );
-                                  },
-                                  child: SizedBox(
-                                    height: 80,
-                                    width: double.maxFinite,
-                                    child: ClipRRect(
-                                      borderRadius: kDefaultRadius,
-                                      child: Stack(
-                                        children: <Widget>[
-                                          Image.asset(
-                                            AppStrings.googleMapBGImage,
-                                            width: size.width,
-                                            fit: BoxFit.cover,
-                                          ),
-                                          Container(
-                                            height: 80,
-                                            decoration: BoxDecoration(
-                                              color: kBlackColor.withOpacity2,
+                                
+                                      await appRouter.push(
+                                        PlacePickerRoute(
+                                          initialPosition:
+                                              placeGeometry.getLatLng,
+                                          onPlacePicked: (
+                                            Map<String, dynamic> result,
+                                          ) {
+                                            context
+                                                .read<AccountInformationCubit>()
+                                                .addressChanged(
+                                                  placemark: result['placemark']
+                                                      as Placemark,
+                                                  placeGeometry:
+                                                      result['placeGeometry']
+                                                          as PlaceGeometry,
+                                                );
+                                
+                                            logger
+                                                .i('PlacePickerRoute: $result');
+                                          },
+                                        ),
+                                      );
+                                    },
+                                    child: SizedBox(
+                                      height: 80,
+                                      width: double.maxFinite,
+                                      child: ClipRRect(
+                                        borderRadius: kDefaultRadius,
+                                        child: Stack(
+                                          children: <Widget>[
+                                            Image.asset(
+                                              AppStrings.googleMapBGImage,
+                                              width: size.width,
+                                              fit: BoxFit.cover,
                                             ),
-                                            child: Align(
-                                              alignment: Alignment.center,
-                                              child: Container(
-                                                constraints:
-                                                    const BoxConstraints(
-                                                  minHeight: 36,
-                                                  maxHeight: 56,
-                                                ),
-                                                padding:
-                                                    const EdgeInsets.symmetric(
-                                                  vertical: 0,
-                                                  horizontal: 16,
-                                                ),
-                                                margin:
-                                                    const EdgeInsets.symmetric(
-                                                  horizontal: 16,
-                                                ),
-                                                decoration: BoxDecoration(
-                                                  color: kWhiteColor,
-                                                  borderRadius:
-                                                      BorderRadius.circular(
-                                                    300,
+                                            Container(
+                                              height: 80,
+                                              decoration: BoxDecoration(
+                                                color: kBlackColor.withOpacity2,
+                                              ),
+                                              child: Align(
+                                                alignment: Alignment.center,
+                                                child: Container(
+                                                  constraints:
+                                                      const BoxConstraints(
+                                                    minHeight: 36,
+                                                    maxHeight: 56,
                                                   ),
-                                                ),
-                                                child: state.placemark == null
-                                                    ? state.salon
-                                                                ?.placeGeometry ==
-                                                            null
-                                                        ? Column(
-                                                            mainAxisAlignment:
-                                                                MainAxisAlignment
-                                                                    .center,
-                                                            mainAxisSize:
-                                                                MainAxisSize
-                                                                    .min,
-                                                            children: <Widget>[
-                                                              Text(
-                                                                LocaleKeys
-                                                                    .salon_location_on_map
-                                                                    .tr(),
+                                                  padding: const EdgeInsets
+                                                      .symmetric(
+                                                    vertical: 0,
+                                                    horizontal: 16,
+                                                  ),
+                                                  margin: const EdgeInsets
+                                                      .symmetric(
+                                                    horizontal: 16,
+                                                  ),
+                                                  decoration: BoxDecoration(
+                                                    color: kWhiteColor,
+                                                    borderRadius:
+                                                        BorderRadius.circular(
+                                                      300,
+                                                    ),
+                                                  ),
+                                                  child: state.placemark == null
+                                                      ? state.salon
+                                                                  ?.placeGeometry ==
+                                                              null
+                                                          ? Column(
+                                                              mainAxisAlignment:
+                                                                  MainAxisAlignment
+                                                                      .center,
+                                                              mainAxisSize:
+                                                                  MainAxisSize
+                                                                      .min,
+                                                              children: <Widget>[
+                                                                Text(
+                                                                  LocaleKeys
+                                                                      .salon_location_on_map
+                                                                      .tr(),
+                                                                  textAlign:
+                                                                      TextAlign
+                                                                          .center,
+                                                                  style: textTheme
+                                                                      .bodyLarge
+                                                                      ?.copyWith(
+                                                                    color:
+                                                                        kDarkWhiteColor500,
+                                                                  ),
+                                                                ),
+                                                              ],
+                                                            )
+                                                          : Column(
+                                                              mainAxisAlignment:
+                                                                  MainAxisAlignment
+                                                                      .center,
+                                                              crossAxisAlignment:
+                                                                  CrossAxisAlignment
+                                                                      .center,
+                                                              mainAxisSize:
+                                                                  MainAxisSize
+                                                                      .min,
+                                                              children: <Widget>[
+                                                                Padding(
+                                                                  padding:
+                                                                      const EdgeInsets
+                                                                          .only(
+                                                                    bottom: 3,
+                                                                  ),
+                                                                  child: Text(
+                                                                    state.placeGeometry
+                                                                            ?.cityCode ??
+                                                                        '',
+                                                                    style: textTheme
+                                                                        .bodyLarge,
+                                                                  ),
+                                                                ),
+                                                                Padding(
+                                                                  padding:
+                                                                      const EdgeInsets
+                                                                          .only(
+                                                                    bottom: 4,
+                                                                  ),
+                                                                  child: Text(
+                                                                    state.placeGeometry
+                                                                            ?.address ??
+                                                                        '',
+                                                                    textAlign:
+                                                                        TextAlign
+                                                                            .center,
+                                                                    overflow:
+                                                                        TextOverflow
+                                                                            .ellipsis,
+                                                                    style: textTheme
+                                                                        .bodySmall
+                                                                        ?.copyWith(
+                                                                      color:
+                                                                          kDarkWhiteColor500,
+                                                                    ),
+                                                                  ),
+                                                                ),
+                                                              ],
+                                                            )
+                                                      : Column(
+                                                          mainAxisAlignment:
+                                                              MainAxisAlignment
+                                                                  .center,
+                                                          crossAxisAlignment:
+                                                              CrossAxisAlignment
+                                                                  .center,
+                                                          mainAxisSize:
+                                                              MainAxisSize.min,
+                                                          children: <Widget>[
+                                                            Padding(
+                                                              padding:
+                                                                  const EdgeInsets
+                                                                      .only(
+                                                                bottom: 3,
+                                                              ),
+                                                              child: Text(
+                                                                state.placemark
+                                                                        ?.locality ??
+                                                                    '',
+                                                                style: textTheme
+                                                                    .bodyLarge,
+                                                              ),
+                                                            ),
+                                                            Padding(
+                                                              padding:
+                                                                  const EdgeInsets
+                                                                      .only(
+                                                                bottom: 4,
+                                                              ),
+                                                              child: Text(
+                                                                state.placemark
+                                                                        ?.street ??
+                                                                    '',
                                                                 textAlign:
                                                                     TextAlign
                                                                         .center,
+                                                                overflow:
+                                                                    TextOverflow
+                                                                        .ellipsis,
                                                                 style: textTheme
-                                                                    .bodyLarge
+                                                                    .bodySmall
                                                                     ?.copyWith(
                                                                   color:
                                                                       kDarkWhiteColor500,
                                                                 ),
                                                               ),
-                                                            ],
-                                                          )
-                                                        : FutureBuilder<
-                                                            List<Placemark>>(
-                                                            future: state.salon
-                                                                ?.placeGeometry!
-                                                                .getPlacemark(
-                                                              context
-                                                                  .languageCode,
                                                             ),
-                                                            builder: (
-                                                              BuildContext
-                                                                  context,
-                                                              AsyncSnapshot<
-                                                                      List<
-                                                                          Placemark>>
-                                                                  snapshot,
-                                                            ) =>
-                                                                snapshot.connectionState ==
-                                                                        ConnectionState
-                                                                            .waiting
-                                                                    ? const Center(
-                                                                        child:
-                                                                            CircularProgressIndicator(),
-                                                                      )
-                                                                    : Column(
-                                                                        mainAxisAlignment:
-                                                                            MainAxisAlignment.center,
-                                                                        crossAxisAlignment:
-                                                                            CrossAxisAlignment.start,
-                                                                        mainAxisSize:
-                                                                            MainAxisSize.min,
-                                                                        children: <Widget>[
-                                                                          Padding(
-                                                                            padding:
-                                                                                const EdgeInsets.only(
-                                                                              bottom: 3,
-                                                                            ),
-                                                                            child:
-                                                                                Text(
-                                                                              snapshot.data?.first.locality ?? '',
-                                                                              style: textTheme.bodyLarge,
-                                                                            ),
-                                                                          ),
-                                                                          Padding(
-                                                                            padding:
-                                                                                const EdgeInsets.only(
-                                                                              bottom: 4,
-                                                                            ),
-                                                                            child:
-                                                                                Text(
-                                                                              snapshot.data?.first.street ?? '',
-                                                                              textAlign: TextAlign.center,
-                                                                              overflow: TextOverflow.ellipsis,
-                                                                              style: textTheme.bodySmall?.copyWith(
-                                                                                color: kDarkWhiteColor500,
-                                                                              ),
-                                                                            ),
-                                                                          ),
-                                                                        ],
-                                                                      ),
-                                                          )
-                                                    : Column(
-                                                        mainAxisAlignment:
-                                                            MainAxisAlignment
-                                                                .center,
-                                                        crossAxisAlignment:
-                                                            CrossAxisAlignment
-                                                                .start,
-                                                        mainAxisSize:
-                                                            MainAxisSize.min,
-                                                        children: <Widget>[
-                                                          Padding(
-                                                            padding:
-                                                                const EdgeInsets
-                                                                    .only(
-                                                              bottom: 3,
-                                                            ),
-                                                            child: Text(
-                                                              state.placemark
-                                                                      ?.locality ??
-                                                                  '',
-                                                              style: textTheme
-                                                                  .bodyLarge,
-                                                            ),
-                                                          ),
-                                                          Padding(
-                                                            padding:
-                                                                const EdgeInsets
-                                                                    .only(
-                                                              bottom: 4,
-                                                            ),
-                                                            child: Text(
-                                                              state.placemark
-                                                                      ?.street ??
-                                                                  '',
-                                                              textAlign:
-                                                                  TextAlign
-                                                                      .center,
-                                                              overflow:
-                                                                  TextOverflow
-                                                                      .ellipsis,
-                                                              style: textTheme
-                                                                  .bodySmall
-                                                                  ?.copyWith(
-                                                                color:
-                                                                    kDarkWhiteColor500,
-                                                              ),
-                                                            ),
-                                                          ),
-                                                        ],
-                                                      ),
+                                                          ],
+                                                        ),
+                                                ),
                                               ),
                                             ),
-                                          ),
-                                        ],
+                                          ],
+                                        ),
                                       ),
                                     ),
                                   ),
-                                ),
                               ),
                             ),
 

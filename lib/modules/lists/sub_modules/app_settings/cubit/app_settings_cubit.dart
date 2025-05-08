@@ -2,6 +2,7 @@ import 'package:dartz/dartz.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter/cupertino.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
 import 'package:salon_template/bloc/user_settings/user_settings_cubit.dart';
@@ -40,7 +41,9 @@ class AppSettingsCubit extends Cubit<AppSettingsState> {
             user: user,
             authSettings: authSettings ??
                 AuthSettings(
-                  quickLoginUserPhoneNumber: user.id,
+                  quickLoginUserPhoneNumber: !kIsWeb
+                      ? user.id
+                      : null,
                   activeUserId: user.id,
                   loggedUserData: <String, UserToken>{
                     // user.id: UserToken(
