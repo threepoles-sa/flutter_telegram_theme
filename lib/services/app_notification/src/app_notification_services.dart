@@ -1,9 +1,8 @@
 import 'package:awesome_notifications/awesome_notifications.dart';
 import 'package:dartz/dartz.dart';
-import 'package:salon_template/global.dart';
-
 import 'package:salon_template/services/app_notification/src/notification_channels.dart';
 import 'package:salon_template/services/app_notification/src/notification_controller.dart';
+import 'package:three_poles_core_app/global.dart';
 
 class AppNotificationsServices {
   // prevent making instance

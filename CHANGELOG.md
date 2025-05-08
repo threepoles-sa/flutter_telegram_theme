@@ -1,5 +1,83 @@
 # Changelog
 
+## 0.0.26 (2025-05-07)
+
+### Improvements
+
+- Disable time validation for the reservation form for creating a new confirmed reservation in the future.
+
+
+## 0.0.25 (2025-05-07)
+
+### Improvements
+
+- Update phone number after verification.
+- Enhance hero animation of the commercial registration field.
+- Fix the user's card width in the switch account page. 
+
+
+## 0.0.24 (2025-05-06)
+
+### Improvements
+
+- Enhancements on account page.
+- Enhance reservation flow with invoice printing functionality.
+- Prevent the user from confirming future reservations.
+- Fix switching between accounts in the app.
+- Fix default language for new logged-in user.
+
+
+## 0.0.23 (2025-05-04)
+
+### Improvements
+
+- Support UTC time zone.
+- UI Enhancements on the working hours page.
+- New button to remove registration document from registration form & update account form.
+
+
+## 0.0.22 (2025-05-04)
+
+### Improvements
+
+- Show tax in the reservation details page.
+
+## 0.0.21 (2025-05-04)
+
+### Improvements
+
+- Reservations and purchases filters are fixed.
+
+## 0.0.20 (2025-05-01)
+
+### Improvements
+
+- Fix client mapping data.
+- Fix suggestion field for client form and supplier form.
+
+
+## 0.0.18 (2025-04-30)
+
+### Improvements
+
+- Fix quick login.
+- Fix pagination for reservations.
+
+
+## 0.0.17 (2025-04-30)
+
+### Improvements
+
+- Separate salon settings from app settings module.
+
+
+## 0.0.16 (2025-04-30)
+
+### Improvements
+
+- Sort reservations and purchases via API.
+
+
 ## 0.0.15 (2025-04-29)
 
 ### Improvements

@@ -631,36 +631,30 @@ class _PurchasesManagementViewState extends State<PurchasesManagementView> {
                       BuildContext context,
                       PurchasesManagementState state,
                     ) =>
-                        !state.requestStatus.isLoading &&
-                                state.purchases.data.isNotEmpty
-                            ? Padding(
-                                padding: const EdgeInsets.all(12),
-                                child: ElevatedButton(
-                                  onPressed: () async =>
-                                      isFunctionActionAccessible(
-                                    action: FunctionAction.addPurchase,
-                                  )
-                                          ? appRouter.push(
-                                              NewPurchaseRoute(
-                                                onPurchaseAdded: (Purchase
-                                                        purchase) =>
-                                                    context
-                                                        .read<
-                                                            PurchasesManagementCubit>()
-                                                        .updatePurchases(),
-                                              ),
-                                            )
-                                          : null,
-                                  child: Text(
-                                    LocaleKeys.adding_purchase.tr(),
-                                    style: textTheme.titleLarge?.copyWith(
-                                      color: kWhiteColor,
-                                      fontWeight: FontWeight.w500,
-                                    ),
-                                  ),
+                        Padding(
+                      padding: const EdgeInsets.all(12),
+                      child: ElevatedButton(
+                        onPressed: () async => isFunctionActionAccessible(
+                          action: FunctionAction.addPurchase,
+                        )
+                            ? appRouter.push(
+                                NewPurchaseRoute(
+                                  onPurchaseAdded: (Purchase purchase) =>
+                                      context
+                                          .read<PurchasesManagementCubit>()
+                                          .updatePurchases(),
                                 ),
                               )
-                            : kEmptyWidget,
+                            : null,
+                        child: Text(
+                          LocaleKeys.adding_purchase.tr(),
+                          style: textTheme.titleLarge?.copyWith(
+                            color: kWhiteColor,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                      ),
+                    ),
                   ),
                 ],
               );

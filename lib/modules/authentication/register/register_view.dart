@@ -18,11 +18,11 @@ import 'package:salon_template/data/extensions/color_x.dart';
 import 'package:salon_template/data/repositories/salon_repository.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
+import 'package:salon_template/helper/dialog_helper.dart';
 import 'package:salon_template/modules/authentication/register/cubit/register_cubit.dart';
 import 'package:salon_template/routes/app_router.dart';
 import 'package:salon_template/widgets/borderless_test_field/borderless_text_field.dart';
 import 'package:salon_template/widgets/clear_widget.dart';
-import 'package:salon_template/widgets/hero_dialog_dialog.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
 import 'package:sharik_app_core/data/models/place_geometry.dart';
 import 'package:sharik_app_core/helper/custom_snack_bar.dart';
@@ -30,6 +30,7 @@ import 'package:syncfusion_flutter_pdfviewer/pdfviewer.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:three_poles_core_app/data/extensions/country_picker_x.dart';
 import 'package:three_poles_core_app/helper/device_helper.dart';
+import 'package:three_poles_core_app/widgets/custom_rect_tween.dart';
 import 'package:three_poles_core_app/widgets/dial_picker.dart';
 
 @RoutePage()
@@ -606,169 +607,228 @@ class _RegisterViewState extends State<RegisterView> {
                     Padding(
                       padding: const EdgeInsets.symmetric(vertical: 8.0),
                       child: BlocBuilder<RegisterCubit, RegisterState>(
-                        buildWhen: (RegisterState previous,
-                                RegisterState current) =>
+                        buildWhen: (
+                          RegisterState previous,
+                          RegisterState current,
+                        ) =>
                             previous.requestStatus != current.requestStatus ||
                             previous.commercialRegister !=
                                 current.commercialRegister,
                         builder: (BuildContext context, RegisterState state) {
                           final PlatformFile? commercialRegister =
                               state.commercialRegister;
-                          // final String commercialRegisterName =
-                          //     commercialRegister?.name ?? '';
-                          // _commercialRegisterNameController.text =
-                          //     commercialRegisterName;
-                          return BorderlessTextField(
-                            readOnly: true,
-                            controller: _commercialRegisterNameController,
-                            labelWidget: Text(
-                              LocaleKeys.commercial_register.tr(),
-                              style: textTheme.bodyLarge?.copyWith(
-                                color: kGrayColor,
-                              ),
+
+                          return Hero(
+                            tag: 'commercial_register_preview',
+                            flightShuttleBuilder: kFlightShuttleBuilder,
+                            createRectTween: (Rect? begin, Rect? end) =>
+                                CustomRectTween(
+                              begin: begin,
+                              end: end,
                             ),
+                            child: BorderlessTextField(
+                              readOnly: true,
+                              controller: _commercialRegisterNameController,
+                              labelWidget: Text(
+                                LocaleKeys.commercial_register.tr(),
+                                style: textTheme.bodyLarge?.copyWith(
+                                  color: kGrayColor,
+                                ),
+                              ),
 
-                            // Open file
-                            suffixWidget: Padding(
-                              padding: const EdgeInsetsDirectional.only(end: 6),
-                              child: commercialRegister != null
-                                  ? HeroDialogWidget(
-                                      tag: 'commercial_register',
-                                      dialogChild: Stack(
-                                        children: <Widget>[
-                                          isPickedRegisterPhoto
-                                              ? ClipRRect(
-                                                  borderRadius: kDefaultRadius,
-                                                  child:
-                                                      commercialRegister.path ==
-                                                              null
-                                                          ? Image.memory(
-                                                              commercialRegister
-                                                                  .bytes!,
-                                                            )
-                                                          : Image.file(
-                                                              File(
-                                                                commercialRegister
-                                                                    .path!,
-                                                              ),
-                                                            ),
-                                                )
-                                              : SizedBox(
-                                                  height: 400,
-                                                  child:
-                                                      commercialRegister.path ==
-                                                              null
-                                                          ? SfPdfViewer.memory(
-                                                              commercialRegister
-                                                                  .bytes!,
-                                                            )
-                                                          : SfPdfViewer.file(
-                                                              File(
-                                                                commercialRegister
-                                                                    .path!,
-                                                              ),
-                                                            ),
+                              // Open file
+                              suffixWidget: Padding(
+                                padding:
+                                    const EdgeInsetsDirectional.only(end: 6),
+                                child: commercialRegister != null
+                                    ? GestureDetector(
+                                        onTap: () =>
+                                            DialogHelper.showHeroDialog(
+                                          context,
+                                          tag: 'commercial_register_preview',
+                                          child: Stack(
+                                            children: <Widget>[
+                                              Padding(
+                                                padding: const EdgeInsets.only(
+                                                  bottom: 80.0,
                                                 ),
+                                                child: isPickedRegisterPhoto
+                                                    ? ClipRRect(
+                                                        borderRadius:
+                                                            kDefaultRadius,
+                                                        child:
+                                                            commercialRegister
+                                                                        .path ==
+                                                                    null
+                                                                ? Image.memory(
+                                                                    commercialRegister
+                                                                        .bytes!,
+                                                                  )
+                                                                : Image.file(
+                                                                    File(
+                                                                      commercialRegister
+                                                                          .path!,
+                                                                    ),
+                                                                  ),
+                                                      )
+                                                    : SizedBox(
+                                                        height: 400,
+                                                        child:
+                                                            commercialRegister
+                                                                        .path ==
+                                                                    null
+                                                                ? SfPdfViewer
+                                                                    .memory(
+                                                                    commercialRegister
+                                                                        .bytes!,
+                                                                  )
+                                                                : SfPdfViewer
+                                                                    .file(
+                                                                    File(
+                                                                      commercialRegister
+                                                                          .path!,
+                                                                    ),
+                                                                  ),
+                                                      ),
+                                              ),
 
-                                          // Remove button
-                                          Align(
-                                            alignment:
-                                                AlignmentDirectional.topEnd,
-                                            child: GestureDetector(
-                                              behavior: HitTestBehavior.opaque,
-                                              onTap: () async {
-                                                if (state
-                                                    .requestStatus.isLoading) {
-                                                  return;
-                                                }
+                                              // Delete button
+                                              Positioned(
+                                                bottom: 0,
+                                                left: 0,
+                                                right: 0,
+                                                child: Center(
+                                                  child: ElevatedButton(
+                                                    style:
+                                                        kRedElevatedOutlinedButtonTheme,
+                                                    child: Row(
+                                                      spacing: 8,
+                                                      mainAxisSize:
+                                                          MainAxisSize.min,
+                                                      children: <Widget>[
+                                                        const Icon(
+                                                          Icons.delete,
+                                                        ),
+                                                        Text(
+                                                          LocaleKeys.remove_file
+                                                              .tr(),
+                                                        ),
+                                                      ],
+                                                    ),
+                                                    onPressed: () {
+                                                      if (state.requestStatus
+                                                          .isLoading) {
+                                                        return;
+                                                      }
 
-                                                Navigator.of(context).pop();
+                                                      Navigator.of(context)
+                                                          .pop();
 
-                                                // Delete the file after the dialog is closed
-                                                Future<void>.delayed(
-                                                  kThemeAnimationDuration,
-                                                  () {
-                                                    // Clear the text field
-                                                    _commercialRegisterNameController
-                                                        .clear();
+                                                      // Delete the file after the dialog is closed
+                                                      Future<void>.delayed(
+                                                          kThemeAnimationDuration,
+                                                          () {
+                                                        // Clear the text field
+                                                        _commercialRegisterNameController
+                                                            .clear();
 
-                                                    // Remove the file from the state
-                                                    context.mounted
-                                                        ? context
-                                                            .read<
-                                                                RegisterCubit>()
-                                                            .commercialRegisterChanged(
-                                                              null,
-                                                            )
-                                                        : null;
-                                                  },
-                                                );
-                                              },
-                                              child: Container(
-                                                padding:
-                                                    const EdgeInsets.all(2),
-                                                margin: const EdgeInsets.all(8),
-                                                decoration: const BoxDecoration(
-                                                  shape: BoxShape.circle,
-                                                  color: kWhiteColor,
-                                                  border: Border.fromBorderSide(
-                                                    BorderSide(
+                                                        // Remove the file from the state
+                                                        context.mounted
+                                                            ? context
+                                                                .read<
+                                                                    RegisterCubit>()
+                                                                .commercialRegisterChanged(
+                                                                  null,
+                                                                )
+                                                            : null;
+                                                      });
+                                                    },
+                                                  ),
+                                                ),
+                                              ),
+
+                                              // Close button
+                                              Align(
+                                                alignment:
+                                                    AlignmentDirectional.topEnd,
+                                                child: GestureDetector(
+                                                  behavior:
+                                                      HitTestBehavior.opaque,
+                                                  onTap: () async =>
+                                                      Navigator.of(context)
+                                                          .pop(),
+                                                  child: Container(
+                                                    padding:
+                                                        const EdgeInsets.all(2),
+                                                    margin:
+                                                        const EdgeInsets.all(8),
+                                                    decoration:
+                                                        const BoxDecoration(
+                                                      shape: BoxShape.circle,
+                                                      color: kWhiteColor,
+                                                      border:
+                                                          Border.fromBorderSide(
+                                                        BorderSide(
+                                                          color: kRedColor,
+                                                          width: 2,
+                                                        ),
+                                                      ),
+                                                    ),
+                                                    child: const Icon(
+                                                      Icons.close,
                                                       color: kRedColor,
-                                                      width: 2,
                                                     ),
                                                   ),
                                                 ),
-                                                child: const Icon(
-                                                  Icons.close,
-                                                  color: kRedColor,
-                                                ),
                                               ),
-                                            ),
+                                            ],
                                           ),
-                                        ],
+                                        ),
+                                        child: const Icon(
+                                          Icons.visibility_outlined,
+                                          color: kBlackColor,
+                                        ),
+                                      )
+                                    : kEmptyIcon,
+                              ),
+                              onTap: () async {
+                                if (state.requestStatus.isLoading) {
+                                  return;
+                                }
+
+                                DeviceHelper.pickFile(
+                                  type: FileType.custom,
+                                  allowedExtensions: <String>[
+                                    'pdf',
+                                    'jpg',
+                                    'png',
+                                  ],
+                                ).then(
+                                  (
+                                    Either<String, FilePickerResult?> value,
+                                  ) {
+                                    value.fold(
+                                      (String error) => CustomSnackBar.error(
+                                        context,
+                                        message: error,
                                       ),
-                                      child: const Icon(
-                                        Icons.visibility_outlined,
-                                        color: kBlackColor,
-                                      ),
-                                    )
-                                  : kEmptyIcon,
-                            ),
-                            onTap: () async {
-                              if (state.requestStatus.isLoading) {
-                                return;
-                              }
+                                      (FilePickerResult? result) async {
+                                        PlatformFile? pickedFile =
+                                            result?.files.first;
 
-                              DeviceHelper.pickFile(
-                                type: FileType.custom,
-                                allowedExtensions: <String>[
-                                  'pdf',
-                                  'jpg',
-                                  'png',
-                                ],
-                              ).then(
-                                (
-                                  Either<String, FilePickerResult?> value,
-                                ) {
-                                  value.fold(
-                                    (String error) => CustomSnackBar.error(
-                                      context,
-                                      message: error,
-                                    ),
-                                    (FilePickerResult? result) async {
-                                      PlatformFile? pickedFile =
-                                          result?.files.first;
+                                        if (pickedFile == null) {
+                                          return;
+                                        }
 
-                                      _commercialRegisterNameController.text =
-                                          pickedFile?.name ?? '';
+                                        _commercialRegisterNameController.text =
+                                            pickedFile.name;
 
-                                      // Update picked file type
-                                      if (pickedFile?.extension == 'pdf') {
-                                        isPickedRegisterPhoto = false;
-                                      } else {
-                                        isPickedRegisterPhoto = true;
+                                        // Update picked file type
+                                        if (pickedFile.extension == 'pdf') {
+                                          isPickedRegisterPhoto = false;
+                                        } else {
+                                          isPickedRegisterPhoto = true;
 
-                                        if (pickedFile != null) {
                                           await DeviceHelper.compressImage(
                                             imageFile: pickedFile.xFile,
                                             quality: 60,
@@ -787,21 +847,21 @@ class _RegisterViewState extends State<RegisterView> {
                                             }
                                           });
                                         }
-                                      }
 
-                                      if (context.mounted &&
-                                          pickedFile != null) {
-                                        context
-                                            .read<RegisterCubit>()
-                                            .commercialRegisterChanged(
-                                              pickedFile,
-                                            );
-                                      }
-                                    },
-                                  );
-                                },
-                              );
-                            },
+                                        if (context.mounted &&
+                                            pickedFile != null) {
+                                          context
+                                              .read<RegisterCubit>()
+                                              .commercialRegisterChanged(
+                                                pickedFile,
+                                              );
+                                        }
+                                      },
+                                    );
+                                  },
+                                );
+                              },
+                            ),
                           );
                         },
                       ),
@@ -811,8 +871,10 @@ class _RegisterViewState extends State<RegisterView> {
                     Padding(
                       padding: const EdgeInsets.symmetric(vertical: 8.0),
                       child: BlocBuilder<RegisterCubit, RegisterState>(
-                        buildWhen: (RegisterState previous,
-                                RegisterState current) =>
+                        buildWhen: (
+                          RegisterState previous,
+                          RegisterState current,
+                        ) =>
                             previous.requestStatus != current.requestStatus ||
                             previous.isPasswordObscure !=
                                 current.isPasswordObscure,

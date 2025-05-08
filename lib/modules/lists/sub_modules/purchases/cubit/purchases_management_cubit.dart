@@ -4,10 +4,8 @@ import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:salon_template/data/cache/app_settings_cache.dart';
 import 'package:salon_template/data/extensions/purchase_invoice_list_x.dart';
-import 'package:three_poles_core_app/data/extensions/string_extension.dart';
 import 'package:salon_template/data/repositories/purchase_repository.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
-import 'package:salon_template/global.dart';
 import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
 import 'package:sharik_app_core/data/models/dummy_data.dart';
 import 'package:sharik_app_core/data/models/filter_data.dart';
@@ -18,6 +16,8 @@ import 'package:sharik_app_core/data/models/request_status.dart';
 import 'package:sharik_app_core/data/models/supplier.dart';
 import 'package:sharik_app_core/data/models/user.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
+import 'package:three_poles_core_app/data/extensions/string_extension.dart';
+import 'package:three_poles_core_app/global.dart';
 
 part 'purchases_management_state.dart';
 
@@ -76,7 +76,7 @@ class PurchasesManagementCubit extends Cubit<PurchasesManagementState> {
               requestStatus: RequestStatus.success,
               purchases: QueryList<Purchase>(data: purchases),
               dailyPurchases: purchases.groupIntoDays(
-                state.filterData.sortBy ?? SortBy.newest,
+                sortBy: state.filterData.sortBy ?? SortBy.newest,
               ),
               specialists: specialists,
               filterData: state.filterData,
@@ -134,9 +134,7 @@ class PurchasesManagementCubit extends Cubit<PurchasesManagementState> {
                 state.copyWith(
                   requestStatus: RequestStatus.success,
                   purchases: purchases,
-                  dailyPurchases: purchases.data.groupIntoDays(
-                    state.filterData.sortBy ?? SortBy.newest,
-                  ),
+                  dailyPurchases: purchases.data.groupIntoDays(),
                   specialists: specialists,
                   filterData: state.filterData,
                   suppliers: suppliers,
@@ -204,9 +202,7 @@ class PurchasesManagementCubit extends Cubit<PurchasesManagementState> {
                   emit(
                     state.copyWith(
                       purchases: purchases,
-                      dailyPurchases: purchases.data.groupIntoDays(
-                        state.filterData.sortBy ?? SortBy.newest,
-                      ),
+                      dailyPurchases: purchases.data.groupIntoDays(),
                     ),
                   );
                 }
@@ -221,23 +217,21 @@ class PurchasesManagementCubit extends Cubit<PurchasesManagementState> {
     }
   }
 
-  /// Resort the purchases.
-  void resortPurchases({SortBy? sortBy}) {
-    final List<Purchase> purchases = state.purchases.data.toList();
+  // /// Resort the purchases.
+  // void resortPurchases({SortBy? sortBy}) {
+  //   final List<Purchase> purchases = state.purchases.data.toList();
 
-    emit(
-      state.copyWith(
-        dailyPurchases: purchases.groupIntoDays(
-          sortBy ?? SortBy.newest,
-        ),
-        purchases: state.purchases.copyWith(data: purchases),
-        filterData: state.filterData.copyWith(
-          sortBy: sortBy,
-          removeSortBy: sortBy == null,
-        ),
-      ),
-    );
-  }
+  //   emit(
+  //     state.copyWith(
+  //       dailyPurchases: purchases.groupIntoDays(),
+  //       purchases: state.purchases.copyWith(data: purchases),
+  //       filterData: state.filterData.copyWith(
+  //         sortBy: sortBy,
+  //         removeSortBy: sortBy == null,
+  //       ),
+  //     ),
+  //   );
+  // }
 
   /// Update purchase.
   void updatePurchase(Purchase purchase) {
@@ -251,9 +245,7 @@ class PurchasesManagementCubit extends Cubit<PurchasesManagementState> {
     emit(
       state.copyWith(
         purchases: state.purchases.copyWith(data: purchases),
-        dailyPurchases: purchases.groupIntoDays(
-          state.filterData.sortBy ?? SortBy.newest,
-        ),
+        dailyPurchases: purchases.groupIntoDays(),
       ),
     );
   }

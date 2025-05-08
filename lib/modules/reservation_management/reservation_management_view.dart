@@ -206,6 +206,7 @@ class _ReservationManagementViewState extends State<ReservationManagementView> {
                         ReservationManagementState previous,
                         ReservationManagementState current,
                       ) =>
+                          previous.reservations != current.reservations ||
                           previous.dailyReservations !=
                               current.dailyReservations ||
                           previous.requestStatus != current.requestStatus,

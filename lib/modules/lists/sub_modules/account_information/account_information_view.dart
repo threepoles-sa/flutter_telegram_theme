@@ -2,7 +2,6 @@ import 'dart:io';
 
 import 'package:auto_route/auto_route.dart';
 import 'package:cached_network_image/cached_network_image.dart';
-import 'package:country_picker/country_picker.dart';
 import 'package:dartz/dartz.dart' hide State;
 import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:file_picker/file_picker.dart';
@@ -11,7 +10,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:geocoding/geocoding.dart';
 import 'package:get_it/get_it.dart';
-import 'package:intl_phone_field/countries.dart' as intl_countries;
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/constants/app_strings.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
@@ -20,13 +18,11 @@ import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/repositories/salon_repository.dart';
 import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
-import 'package:salon_template/global.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
+import 'package:salon_template/helper/dialog_helper.dart';
 import 'package:salon_template/modules/lists/sub_modules/account_information/cubit/account_information_cubit.dart';
 import 'package:salon_template/routes/app_router.dart';
 import 'package:salon_template/widgets/borderless_test_field/borderless_text_field.dart';
-import 'package:salon_template/widgets/clear_widget.dart';
-import 'package:salon_template/widgets/hero_dialog_dialog.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
 import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
 import 'package:sharik_app_core/data/models/place_geometry.dart';
@@ -37,11 +33,11 @@ import 'package:sharik_app_core/data/models/verification_purpose.dart';
 import 'package:sharik_app_core/helper/custom_snack_bar.dart';
 import 'package:syncfusion_flutter_pdfviewer/pdfviewer.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
-import 'package:three_poles_core_app/data/extensions/country_picker_x.dart';
-import 'package:three_poles_core_app/data/extensions/string_extension.dart';
 import 'package:three_poles_core_app/helper/device_helper.dart';
 import 'package:three_poles_core_app/helper/form_validator.dart';
-import 'package:three_poles_core_app/widgets/dial_picker.dart';
+import 'package:three_poles_core_app/data/extensions/string_extension.dart';
+import 'package:three_poles_core_app/global.dart';
+import 'package:three_poles_core_app/widgets/custom_rect_tween.dart';
 
 @RoutePage()
 class AccountInformationView extends StatefulWidget {
@@ -71,8 +67,7 @@ class _AccountInformationViewState extends State<AccountInformationView> {
   );
 
   late final TextEditingController phoneController = TextEditingController(
-    text: (widget.user.phoneNumber),
-  );
+      text: widget.user.fullPhoneNumber.formatPhoneNumber);
 
   late final TextEditingController emailController = TextEditingController(
     text: widget.user.email,
@@ -90,8 +85,6 @@ class _AccountInformationViewState extends State<AccountInformationView> {
   final ApiBaseHelper apiHelper = GetIt.I.get<ApiBaseHelper>();
 
   final GlobalKey<FormState> formKey = GlobalKey<FormState>();
-
-  final FocusNode phoneFocusNode = FocusNode();
 
   final FocusNode emailFocusNode = FocusNode();
 
@@ -117,7 +110,6 @@ class _AccountInformationViewState extends State<AccountInformationView> {
     commercialRegisterNameController.dispose();
     newPasswordController.dispose();
     confirmPasswordController.dispose();
-    phoneFocusNode.dispose();
     emailFocusNode.dispose();
     confirmFocusNode.dispose();
     super.dispose();
@@ -131,16 +123,7 @@ class _AccountInformationViewState extends State<AccountInformationView> {
 
     final GlobalKey<FormState> formKey = GlobalKey<FormState>();
 
-    // Old password key
-    // final GlobalKey<FormState> oldPasswordKey =
-    //     GlobalKey<FormState>();
-
     bool isLoading = false;
-    // final TextEditingController
-    //     oldPasswordController =
-    //     TextEditingController();
-
-    // bool isOldPasswordVisible = false;
     bool isNewPasswordVisible = false;
     bool isConfirmPasswordVisible = false;
 
@@ -156,76 +139,6 @@ class _AccountInformationViewState extends State<AccountInformationView> {
           ) =>
               Column(
             children: <Widget>[
-              // 7.1- Old password
-              // if (state.user.hasPassword)
-              //   Padding(
-              //     padding: itemPadding,
-              //     child: Form(
-              //       key: oldPasswordKey,
-              //       child: BorderlessTextField(
-              //         controller:
-              //             oldPasswordController,
-              //         isTextObscure:
-              //             !isOldPasswordVisible,
-              //         textInputAction:
-              //             TextInputAction.next,
-              //         onEditingComplete: () =>
-              //             newPasswordFocusNode
-              //                 .requestFocus(),
-              //         labelWidget: RichText(
-              //           text: TextSpan(
-              //             text: LocaleKeys
-              //                 .old_password
-              //                 .tr(),
-              //             style: textTheme
-              //                 .bodyMedium
-              //                 ?.copyWith(
-              //               color:
-              //                   kDarkWhiteColor400,
-              //             ),
-              //             children: <TextSpan>[
-              //               TextSpan(
-              //                 text: ' *',
-              //                 style: textTheme
-              //                     .bodyMedium
-              //                     ?.copyWith(
-              //                   color: kRedColor,
-              //                 ),
-              //               ),
-              //             ],
-              //           ),
-              //         ),
-              //         suffixWidget:
-              //             GestureDetector(
-              //           onTap: () {
-              //             setState(() {
-              //               isOldPasswordVisible =
-              //                   !isOldPasswordVisible;
-              //             });
-              //           },
-              //           child: Icon(
-              //             isOldPasswordVisible
-              //                 ? Icons.visibility
-              //                 : Icons
-              //                     .visibility_off,
-              //             color: kBlackColor,
-              //           ),
-              //         ),
-              //         validator: (
-              //           String? value,
-              //         ) =>
-              //             FormValidator.password(
-              //           value,
-              //           LocaleKeys
-              //               .please_enter_account_password
-              //               .tr(),
-              //         ),
-              //       ),
-              //     ),
-              //   ),
-
-              // 7.2- New password
-              // 7.3- Confirm password
               Form(
                 key: formKey,
                 child: Column(
@@ -474,75 +387,6 @@ class _AccountInformationViewState extends State<AccountInformationView> {
         action: FunctionAction.other,
       );
 
-  Future<void> _updateSalonAndUser(
-    BuildContext context,
-    AccountInformationState state,
-    String phoneNumber,
-  ) async {
-    String? errorMessage;
-    User? updatedUser;
-    Salon? updatedSalon;
-
-    await Future.wait(<Future<void>>[
-      context
-          .read<AccountInformationCubit>()
-          .updateSalonInformation(
-            placeGeometry: state.placeGeometry == widget.salon.placeGeometry
-                ? null
-                : state.placeGeometry,
-            salonName: nameController.text,
-            phoneNumber:
-                state.user.phoneNumber != phoneNumber ? phoneNumber : null,
-          )
-          .then(
-            (Either<String, Salon> value) => value.fold(
-              (String l) {
-                errorMessage ??= l;
-              },
-              (Salon r) {
-                updatedSalon = r;
-              },
-            ),
-          ),
-      context
-          .read<AccountInformationCubit>()
-          .updateUser(
-            name: nameController.text,
-            phoneNumber:
-                state.user.phoneNumber != phoneNumber ? phoneNumber : null,
-            email: state.user.email != emailController.text
-                ? emailController.text
-                : null,
-            password: null,
-          )
-          .then(
-            (Either<String, User> value) => value.fold(
-              (String l) {
-                errorMessage ??= l;
-              },
-              (User r) {
-                updatedUser = r;
-              },
-            ),
-          ),
-    ]).then(
-      (_) {
-        if (errorMessage.isNotBlank) {
-          CustomSnackBar.error(
-            context,
-            message: errorMessage ?? LocaleKeys.error_happend.tr(),
-          );
-        } else {
-          widget.onUpdated?.call(updatedUser, updatedSalon);
-          CustomSnackBar.successful(
-            context,
-            message: LocaleKeys.updated_successfully.tr(),
-          );
-        }
-      },
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     final ThemeData appTheme = context.appTheme;
@@ -746,7 +590,7 @@ class _AccountInformationViewState extends State<AccountInformationView> {
                                 controller: nameController,
                                 textInputAction: TextInputAction.next,
                                 onEditingComplete: () =>
-                                    phoneFocusNode.requestFocus(),
+                                    emailFocusNode.requestFocus(),
                                 labelWidget: RichText(
                                   text: TextSpan(
                                     text: widget.isUserSpecialist
@@ -783,149 +627,71 @@ class _AccountInformationViewState extends State<AccountInformationView> {
                           // 4- Phone number
                           Padding(
                             padding: itemPadding,
-                            child: BlocBuilder<AccountInformationCubit,
-                                AccountInformationState>(
-                              buildWhen: (
-                                AccountInformationState previous,
-                                AccountInformationState current,
-                              ) =>
-                                  previous.phoneNumber != current.phoneNumber ||
-                                  previous.selectedCountry !=
-                                      current.selectedCountry,
-                              builder: (
-                                BuildContext context,
-                                AccountInformationState state,
-                              ) {
-                                final intl_countries.Country?
-                                    selectedCountrySettings =
-                                    state.selectedCountry.intlCountry;
+                            child: Directionality(
+                              textDirection: TextDirection.ltr,
+                              child: BlocBuilder<AccountInformationCubit,
+                                  AccountInformationState>(
+                                buildWhen: (
+                                  AccountInformationState previous,
+                                  AccountInformationState current,
+                                ) =>
+                                    previous.phoneNumber !=
+                                        current.phoneNumber ||
+                                    previous.selectedCountry !=
+                                        current.selectedCountry,
+                                builder: (
+                                  BuildContext context,
+                                  AccountInformationState state,
+                                ) =>
+                                    BorderlessTextField(
+                                  controller: phoneController,
+                                  readOnly: true,
+                                  style: textTheme.bodyLarge
+                                      ?.copyWith(color: kDarkWhiteColor400),
+                                  labelWidget: Text(
+                                    LocaleKeys.phone_number.tr(),
+                                    style: textTheme.bodyLarge?.copyWith(
+                                      color: kDarkWhiteColor400,
+                                    ),
+                                  ),
+                                  suffixWidget: InkWell(
+                                    onTap: () => appRouter.push(
+                                      UpdatePhoneNumberRoute(
+                                        onPhoneNumberUpdated: (
+                                          User updatedClient,
+                                        ) {
+                                          phoneController.text = updatedClient
+                                              .fullPhoneNumber
+                                              .formatPhoneNumber;
 
-                                return Directionality(
-                                  textDirection: TextDirection.ltr,
-                                  child: BorderlessTextField(
-                                    focusNode: phoneFocusNode,
-                                    controller: phoneController,
-                                    textInputAction: TextInputAction.next,
-                                    keyboardType: TextInputType.phone,
-                                    maxLength:
-                                        selectedCountrySettings?.maxLength,
-                                    autoHideSuffix: true,
-                                    inputFormatters: kPhoneNumberFormatter,
-                                    isFocused:
-                                        state.currentFocusNode == 'phone',
-                                    errorText: LocaleKeys
-                                        .you_must_enter_the_phone_number_correctly
-                                        .tr(),
-                                    errorTextDirection:
-                                        isRtl ? TextDirection.rtl : null,
-                                    enabled: !state.requestStatus.isLoading,
-                                    onEditingComplete: () =>
-                                        emailFocusNode.requestFocus(),
-                                    onChanged: (String value) => context
-                                        .read<AccountInformationCubit>()
-                                        .setPhoneNumber(value),
-                                    onFocus: () {
-                                      if (phoneFocusNode.hasPrimaryFocus) {
-                                        context
-                                            .read<AccountInformationCubit>()
-                                            .updateCurrentFocusNode(
-                                              'phone',
-                                            );
-                                      }
-                                    },
-                                    labelWidget: Row(
+                                          widget.onUpdated
+                                              ?.call(updatedClient, null);
+                                        },
+                                      ),
+                                    ),
+                                    child: Row(
+                                      spacing: 8,
                                       mainAxisSize: MainAxisSize.min,
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.center,
                                       children: <Widget>[
-                                        // Red asterisk
-                                        const Text(
-                                          '* ',
-                                          style: TextStyle(
-                                            color: kRedColor,
-                                            fontSize: 16,
+                                        Text(
+                                          LocaleKeys.update.tr(),
+                                          textAlign: TextAlign.center,
+                                          style: textTheme.bodyLarge?.copyWith(
+                                            color: kPrimaryColor,
                                           ),
                                         ),
-                                        Text(
-                                          LocaleKeys.phone_number.tr(),
-                                          style: textTheme.bodyLarge?.copyWith(
-                                            color: kGrayColor,
-                                          ),
+                                        const Icon(
+                                          Icons.edit,
+                                          color: kPrimaryColor,
+                                          size: 24,
                                         ),
                                       ],
                                     ),
-                                    prefixWidget: Padding(
-                                      padding:
-                                          const EdgeInsets.fromLTRB(0, 8, 8, 8),
-                                      child: IntrinsicHeight(
-                                        child: Row(
-                                          spacing: 6,
-                                          crossAxisAlignment:
-                                              CrossAxisAlignment.center,
-                                          children: <Widget>[
-                                            // Dial code
-                                            BlocBuilder<AccountInformationCubit,
-                                                AccountInformationState>(
-                                              buildWhen: (
-                                                AccountInformationState
-                                                    previous,
-                                                AccountInformationState current,
-                                              ) =>
-                                                  previous.selectedCountry !=
-                                                  current.selectedCountry,
-                                              builder: (
-                                                BuildContext context,
-                                                AccountInformationState state,
-                                              ) =>
-                                                  DialPicker(
-                                                selectedCountry:
-                                                    state.selectedCountry,
-                                                onSelectCountry:
-                                                    (Country country) => context
-                                                        .read<
-                                                            AccountInformationCubit>()
-                                                        .setSelectedCountry(
-                                                          country,
-                                                        ),
-                                              ),
-                                            ),
-
-                                            // Divider
-                                            const VerticalDivider(
-                                              width: 3,
-                                              endIndent: 2,
-                                              indent: 2,
-                                              color: kBlackColor,
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-                                    ),
-                                    suffixWidget: Center(
-                                      child: phoneController.text.isNotEmpty
-                                          ? GestureDetector(
-                                              onTap: () {
-                                                phoneController.clear();
-                                                context
-                                                    .read<
-                                                        AccountInformationCubit>()
-                                                    .setPhoneNumber('');
-                                              },
-                                              child: const ClearWidget(),
-                                            )
-                                          : kEmptyIcon,
-                                    ),
-                                    validator: (String? value) =>
-                                        FormValidator.phoneNumber(
-                                      value: value,
-                                      message: LocaleKeys
-                                          .you_must_enter_the_phone_number_correctly
-                                          .tr(),
-                                      length:
-                                          selectedCountrySettings?.maxLength ??
-                                              0,
-                                    ),
                                   ),
-                                );
-                              },
+                                ),
+                              ),
                             ),
                           ),
 
@@ -1251,8 +1017,8 @@ class _AccountInformationViewState extends State<AccountInformationView> {
                                 ) {
                                   final dynamic commercialRegister =
                                       state.commercialRegister;
-                                  final bool isPickedRegisterPhoto =
-                                      state.isPickedRegisterPhoto;
+                                  final String? commercialRegisterUrl =
+                                      state.salon?.commercialRegisterUrl;
                                   final String? commercialRegisterName = state
                                           .commercialRegister
                                           ?.path
@@ -1260,8 +1026,13 @@ class _AccountInformationViewState extends State<AccountInformationView> {
                                       state.salon?.commercialRegisterUrl
                                           ?.getFileNameFromUrl;
 
-                                  commercialRegisterNameController.text =
-                                      commercialRegisterName ?? '';
+                                  final bool isPickedRegisterPhoto =
+                                      commercialRegisterName?.isImage ?? false;
+
+                                  WidgetsBinding.instance.addPostFrameCallback(
+                                    (_) => commercialRegisterNameController
+                                        .text = commercialRegisterName ?? '',
+                                  );
 
                                   return GestureDetector(
                                     onTap: () async => state
@@ -1342,151 +1113,245 @@ class _AccountInformationViewState extends State<AccountInformationView> {
                                               }
                                             }),
                                           ),
-                                    child: BorderlessTextField(
-                                      enabled: false,
-                                      controller:
-                                          commercialRegisterNameController,
-                                      labelWidget: Text(
-                                        LocaleKeys.commercial_register.tr(),
-                                        style: textTheme.bodyLarge?.copyWith(
-                                          color: kGrayColor,
-                                        ),
+                                    child: Hero(
+                                      tag: 'commercial_register_preview',
+                                      flightShuttleBuilder:
+                                          kFlightShuttleBuilder,
+                                      createRectTween:
+                                          (Rect? begin, Rect? end) =>
+                                              CustomRectTween(
+                                        begin: begin,
+                                        end: end,
                                       ),
+                                      child: BorderlessTextField(
+                                        enabled: false,
+                                        controller:
+                                            commercialRegisterNameController,
+                                        labelWidget: Text(
+                                          LocaleKeys.commercial_register.tr(),
+                                          style: textTheme.bodyLarge?.copyWith(
+                                            color: kGrayColor,
+                                          ),
+                                        ),
 
-                                      // Open file from local storage or from URL
-                                      suffixWidget:
-                                          commercialRegisterName.isNotBlank
-                                              ? HeroDialogWidget(
-                                                  tag: 'commercial_register',
-                                                  dialogChild: // URL
-                                                      commercialRegister == null
-                                                          ? SizedBox(
-                                                              height: 400,
-                                                              child: (commercialRegisterName
-                                                                          ?.isImage ??
-                                                                      true)
-                                                                  ? CachedNetworkImage(
-                                                                      imageUrl:
-                                                                          state.salon?.commercialRegisterUrl ??
-                                                                              '',
-                                                                      fit: BoxFit
-                                                                          .contain,
-                                                                    )
-                                                                  : SfPdfViewer
-                                                                      .network(
-                                                                      state.salon
-                                                                              ?.commercialRegisterUrl ??
-                                                                          '',
-                                                                    ),
-                                                            )
-                                                          : Stack(
-                                                              children: <Widget>[
-                                                                // Image or PDF
-                                                                isPickedRegisterPhoto
-                                                                    ? ClipRRect(
-                                                                        borderRadius:
-                                                                            kDefaultRadius,
-                                                                        child: commercialRegister?.path ==
-                                                                                null
-                                                                            ? Image.memory(
-                                                                                commercialRegister!.bytes!,
-                                                                              )
-                                                                            : Image.file(
-                                                                                File(
-                                                                                  commercialRegister!.path!,
-                                                                                ),
-                                                                              ),
+                                        // Open file from local storage or from URL
+                                        suffixWidget: Padding(
+                                          padding:
+                                              const EdgeInsetsDirectional.only(
+                                            end: 6,
+                                          ),
+                                          child: GestureDetector(
+                                            onTap: () =>
+                                                DialogHelper.showHeroDialog(
+                                              context,
+                                              tag:
+                                                  'commercial_register_preview',
+                                              child: Stack(
+                                                children: <Widget>[
+                                                  Padding(
+                                                    padding: EdgeInsets.only(
+                                                      bottom:
+                                                          commercialRegister !=
+                                                                  null
+                                                              ? 80.0
+                                                              : 0,
+                                                    ),
+                                                    child: commercialRegister !=
+                                                            null
+                                                        ? isPickedRegisterPhoto
+                                                            ? ClipRRect(
+                                                                borderRadius:
+                                                                    kDefaultRadius,
+                                                                child: commercialRegister
+                                                                            .path ==
+                                                                        null
+                                                                    ? Image
+                                                                        .memory(
+                                                                        commercialRegister
+                                                                            .bytes!,
                                                                       )
-                                                                    : SizedBox(
-                                                                        height:
-                                                                            400,
-                                                                        child: commercialRegister?.path ==
-                                                                                null
-                                                                            ? SfPdfViewer.memory(
-                                                                                commercialRegister!.bytes!,
-                                                                              )
-                                                                            : SfPdfViewer.file(
-                                                                                File(
-                                                                                  commercialRegister!.path!,
-                                                                                ),
-                                                                              ),
-                                                                      ),
-
-                                                                // Remove button
-                                                                Align(
-                                                                  alignment:
-                                                                      AlignmentDirectional
-                                                                          .topEnd,
-                                                                  child:
-                                                                      GestureDetector(
-                                                                    behavior:
-                                                                        HitTestBehavior
-                                                                            .opaque,
-                                                                    onTap:
-                                                                        () async {
-                                                                      Navigator
-                                                                          .of(
-                                                                        context,
-                                                                      ).pop();
-
-                                                                      // Delete the file after the dialog is closed
-                                                                      Future<
-                                                                          void>.delayed(
-                                                                        kThemeAnimationDuration,
-                                                                        () => context.mounted
-                                                                            ? context.read<AccountInformationCubit>().commercialRegisterChanged(
-                                                                                  null,
-                                                                                  false,
-                                                                                )
-                                                                            : null,
-                                                                      );
-                                                                    },
-                                                                    child:
-                                                                        Container(
-                                                                      padding:
-                                                                          const EdgeInsets
-                                                                              .all(
-                                                                        2,
-                                                                      ),
-                                                                      margin:
-                                                                          const EdgeInsets
-                                                                              .all(
-                                                                        8,
-                                                                      ),
-                                                                      decoration:
-                                                                          const BoxDecoration(
-                                                                        shape: BoxShape
-                                                                            .circle,
-                                                                        color:
-                                                                            kWhiteColor,
-                                                                        border:
-                                                                            Border.fromBorderSide(
-                                                                          BorderSide(
-                                                                            color:
-                                                                                kRedColor,
-                                                                            width:
-                                                                                2,
-                                                                          ),
+                                                                    : Image
+                                                                        .file(
+                                                                        File(
+                                                                          commercialRegister
+                                                                              .path!,
                                                                         ),
                                                                       ),
-                                                                      child:
+                                                              )
+                                                            : SizedBox(
+                                                                height: 400,
+                                                                child: commercialRegister
+                                                                            .path ==
+                                                                        null
+                                                                    ? SfPdfViewer
+                                                                        .memory(
+                                                                        commercialRegister
+                                                                            .bytes!,
+                                                                      )
+                                                                    : SfPdfViewer
+                                                                        .file(
+                                                                        File(
+                                                                          commercialRegister
+                                                                              .path!,
+                                                                        ),
+                                                                      ),
+                                                              )
+                                                        : commercialRegisterUrl
+                                                                .isNotBlank
+                                                            ? isPickedRegisterPhoto
+                                                                ? ClipRRect(
+                                                                    borderRadius:
+                                                                        kDefaultRadius,
+                                                                    child:
+                                                                        CachedNetworkImage(
+                                                                      imageUrl:
+                                                                          commercialRegisterUrl ??
+                                                                              '',
+                                                                      placeholder: (
+                                                                        BuildContext
+                                                                            context,
+                                                                        String
+                                                                            url,
+                                                                      ) =>
+                                                                          const Center(
+                                                                        child:
+                                                                            CircularProgressIndicator(),
+                                                                      ),
+                                                                      errorWidget: (
+                                                                        BuildContext
+                                                                            context,
+                                                                        String
+                                                                            url,
+                                                                        Object
+                                                                            error,
+                                                                      ) =>
                                                                           const Icon(
                                                                         Icons
-                                                                            .close,
-                                                                        color:
-                                                                            kRedColor,
+                                                                            .error,
                                                                       ),
                                                                     ),
-                                                                  ),
-                                                                ),
-                                                              ],
-                                                            ),
-                                                  child: const Icon(
-                                                    Icons.visibility_outlined,
-                                                    color: kBlackColor,
+                                                                  )
+                                                                : SizedBox(
+                                                                    height: 400,
+                                                                    child: SfPdfViewer
+                                                                        .network(
+                                                                      commercialRegisterUrl ??
+                                                                          '',
+                                                                    ),
+                                                                  )
+                                                            : kEmptyWidget,
                                                   ),
-                                                )
-                                              : kEmptyIcon,
+
+                                                  // Delete button
+                                                  if (commercialRegister !=
+                                                      null)
+                                                    Positioned(
+                                                      bottom: 0,
+                                                      left: 0,
+                                                      right: 0,
+                                                      child: Center(
+                                                        child: ElevatedButton(
+                                                          style:
+                                                              kRedElevatedOutlinedButtonTheme,
+                                                          child: Row(
+                                                            spacing: 8,
+                                                            mainAxisSize:
+                                                                MainAxisSize
+                                                                    .min,
+                                                            children: <Widget>[
+                                                              const Icon(
+                                                                Icons.delete,
+                                                              ),
+                                                              Text(
+                                                                LocaleKeys
+                                                                    .remove_file
+                                                                    .tr(),
+                                                              ),
+                                                            ],
+                                                          ),
+                                                          onPressed: () {
+                                                            if (state
+                                                                .requestStatus
+                                                                .isLoading) {
+                                                              return;
+                                                            }
+
+                                                            Navigator.of(
+                                                              context,
+                                                            ).pop();
+
+                                                            // Delete the file after the dialog is closed
+                                                            Future<void>.delayed(
+                                                                kThemeAnimationDuration,
+                                                                () {
+                                                              // Clear the text field
+                                                              commercialRegisterNameController
+                                                                  .clear();
+
+                                                              // Remove the file from the state
+                                                              context.mounted
+                                                                  ? context
+                                                                      .read<
+                                                                          AccountInformationCubit>()
+                                                                      .commercialRegisterChanged(
+                                                                        null,
+                                                                        false,
+                                                                      )
+                                                                  : null;
+                                                            });
+                                                          },
+                                                        ),
+                                                      ),
+                                                    ),
+
+                                                  // Close button
+                                                  Align(
+                                                    alignment:
+                                                        AlignmentDirectional
+                                                            .topEnd,
+                                                    child: GestureDetector(
+                                                      behavior: HitTestBehavior
+                                                          .opaque,
+                                                      onTap: () async =>
+                                                          Navigator.of(
+                                                        context,
+                                                      ).pop(),
+                                                      child: Container(
+                                                        padding:
+                                                            const EdgeInsets
+                                                                .all(2),
+                                                        margin: const EdgeInsets
+                                                            .all(8),
+                                                        decoration:
+                                                            const BoxDecoration(
+                                                          shape:
+                                                              BoxShape.circle,
+                                                          color: kWhiteColor,
+                                                          border: Border
+                                                              .fromBorderSide(
+                                                            BorderSide(
+                                                              color: kRedColor,
+                                                              width: 2,
+                                                            ),
+                                                          ),
+                                                        ),
+                                                        child: const Icon(
+                                                          Icons.close,
+                                                          color: kRedColor,
+                                                        ),
+                                                      ),
+                                                    ),
+                                                  ),
+                                                ],
+                                              ),
+                                            ),
+                                            child: const Icon(
+                                              Icons.visibility_outlined,
+                                              color: kBlackColor,
+                                            ),
+                                          ),
+                                        ),
+                                      ),
                                     ),
                                   );
                                 },
@@ -1721,9 +1586,6 @@ class _AccountInformationViewState extends State<AccountInformationView> {
                           child: IndicatorButton(
                             text: LocaleKeys.save_changes.tr(),
                             isLoading: requestStatus.isLoading,
-                            isEnabled: state.isThereAnyChanges &&
-                                (requestStatus.isReady ||
-                                    requestStatus.isLoading),
                             onLoadingText: LocaleKeys.saving_changes.tr(),
                             onPressed: () async {
                               if (isFunctionNotAccessible(context)) {
@@ -1731,7 +1593,7 @@ class _AccountInformationViewState extends State<AccountInformationView> {
                               }
 
                               if (!state.isThereAnyChanges) {
-                                CustomSnackBar.error(
+                                CustomSnackBar.warning(
                                   context,
                                   message: LocaleKeys
                                       .there_are_no_changes_to_save
@@ -1745,12 +1607,26 @@ class _AccountInformationViewState extends State<AccountInformationView> {
                                     phoneController.text.trim();
                                 if (widget.isUserSpecialist) {
                                   // Update user data
+                                  final String trimmedName =
+                                      nameController.text.trim();
+                                  final String trimmedPhone =
+                                      phoneNumber.trim();
+                                  final String trimmedEmail =
+                                      emailController.text.trim();
+
                                   await context
                                       .read<AccountInformationCubit>()
                                       .updateUser(
-                                        name: nameController.text,
-                                        phoneNumber: phoneNumber,
-                                        email: emailController.text,
+                                        phoneNumber: state.user.phoneNumber !=
+                                                trimmedPhone
+                                            ? trimmedPhone
+                                            : null,
+                                        name: state.user.name != trimmedName
+                                            ? trimmedName
+                                            : null,
+                                        email: state.user.email != trimmedEmail
+                                            ? trimmedEmail
+                                            : null,
                                         password: null,
                                       )
                                       .then(
@@ -1768,11 +1644,59 @@ class _AccountInformationViewState extends State<AccountInformationView> {
                                       );
                                 } else {
                                   // Update salon and user data
-                                  await _updateSalonAndUser(
-                                    context,
-                                    state,
-                                    phoneNumber,
-                                  );
+
+                                  final String trimmedName =
+                                      nameController.text.trim();
+                                  final String trimmedPhone =
+                                      phoneNumber.trim();
+                                  final String trimmedEmail =
+                                      emailController.text.trim();
+
+                                  context
+                                      .read<AccountInformationCubit>()
+                                      .updateSalonInformation(
+                                        placeGeometry: state.placeGeometry ==
+                                                state.salon?.placeGeometry
+                                            ? null
+                                            : state.placeGeometry,
+                                        salonName:
+                                            state.salon?.name != trimmedName
+                                                ? trimmedName
+                                                : null,
+                                        phoneNumber: state.user.phoneNumber !=
+                                                trimmedPhone
+                                            ? trimmedPhone
+                                            : null,
+                                        email: (state.user.email ?? '') !=
+                                                trimmedEmail
+                                            ? trimmedEmail
+                                            : null,
+                                      )
+                                      .then(
+                                        (
+                                          Either<String, Tuple2<Salon, User>>
+                                              value,
+                                        ) =>
+                                            value.fold(
+                                          (String error) =>
+                                              CustomSnackBar.error(
+                                            context,
+                                            message: error,
+                                          ),
+                                          (Tuple2<Salon, User> result) {
+                                            widget.onUpdated?.call(
+                                              result.value2,
+                                              result.value1,
+                                            );
+                                            CustomSnackBar.successful(
+                                              context,
+                                              message: LocaleKeys
+                                                  .updated_successfully
+                                                  .tr(),
+                                            );
+                                          },
+                                        ),
+                                      );
                                 }
                               }
                             },

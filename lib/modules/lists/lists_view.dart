@@ -11,7 +11,6 @@ import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/constants/app_strings.dart';
 import 'package:salon_template/data/extensions/build_context_x.dart';
 import 'package:salon_template/data/extensions/date_time_x.dart';
-import 'package:three_poles_core_app/data/extensions/string_extension.dart';
 import 'package:salon_template/data/models/app_services.dart';
 import 'package:salon_template/data/repositories/subscription_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
@@ -29,6 +28,7 @@ import 'package:sharik_app_core/data/models/user.dart';
 import 'package:sharik_app_core/data/models/week_day.dart';
 import 'package:sharik_app_core/helpers.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
+import 'package:three_poles_core_app/data/extensions/string_extension.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 @RoutePage()
@@ -801,9 +801,10 @@ class ListsView extends StatelessWidget {
 
                     // 8- Settings list
                     //   8.1- App settings
+                    //   8.2- Salon settings
                     //   8.2- Specialists management
                     //   8.3- Services management
-                    //   8.4- Opening hours
+                    //   8.5- Opening hours
                     Container(
                       padding: const EdgeInsets.symmetric(
                         horizontal: 16,
@@ -817,10 +818,20 @@ class ListsView extends StatelessWidget {
                         children: <Widget>[
                           // 8.1- App settings
                           getRowItem(
-                            onTap: () => appRouter.push(AppSettingsRoute()),
+                            onTap: () =>
+                                appRouter.push(const AppSettingsRoute()),
                             title: LocaleKeys.settings.tr(),
                             textStyle: titleStyle,
                             icon: Icons.settings_outlined,
+                          ),
+
+                          // 8.2- Salon settings
+                          getRowItem(
+                            onTap: () =>
+                                appRouter.push(const SalonSettingsRoute()),
+                            title: LocaleKeys.salon_settings.tr(),
+                            textStyle: titleStyle,
+                            icon: Icons.storefront_outlined,
                           ),
 
                           // 8.2- Specialists management (only for owner & supervisor)
@@ -864,7 +875,7 @@ class ListsView extends StatelessWidget {
                             icon: Icons.playlist_add,
                           ),
 
-                          // 8.4- Opening hours
+                          // 8.5- Opening hours
                           getRowItem(
                             onTap: () => appRouter.push(
                               OpeningHoursRoute(

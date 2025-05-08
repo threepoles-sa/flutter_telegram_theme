@@ -1,0 +1,504 @@
+import 'package:auto_route/annotations.dart';
+import 'package:easy_localization/easy_localization.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:get_it/get_it.dart';
+import 'package:salon_template/bloc/user_settings/user_settings_cubit.dart';
+import 'package:salon_template/constants/app_constants.dart';
+import 'package:salon_template/data/extensions/build_context_x.dart';
+import 'package:salon_template/data/models/app_services.dart';
+import 'package:salon_template/data/repositories/salon_repository.dart';
+import 'package:salon_template/data/repositories/user_repository.dart';
+import 'package:salon_template/data/translations/locale_keys.g.dart';
+import 'package:salon_template/helper/price_input_formatter.dart';
+import 'package:salon_template/modules/salon_settings/cubit/salon_settings_cubit.dart';
+import 'package:salon_template/widgets/borderless_test_field/borderless_text_field.dart';
+import 'package:salon_template/widgets/custom_tooltip.dart';
+import 'package:salon_template/widgets/indicator_button.dart';
+import 'package:salon_template/widgets/toggle_option.dart';
+import 'package:sharik_app_core/data/models/app_settings.dart';
+import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
+import 'package:sharik_app_core/data/models/auth_settings.dart';
+import 'package:sharik_app_core/data/models/salon.dart';
+import 'package:sharik_app_core/data/models/salon_settings.dart';
+import 'package:sharik_app_core/data/models/user.dart';
+import 'package:sharik_app_core/data/models/user_preferences.dart';
+import 'package:sharik_app_core/widgets/multi_select_dropdown.dart';
+import 'package:three_poles_core_app/data/base/api_base.dart';
+import 'package:three_poles_core_app/data/extensions/list_extension.dart';
+import 'package:three_poles_core_app/data/extensions/string_extension.dart';
+import 'package:three_poles_core_app/helper/bio_auth.dart';
+import 'package:world_countries/world_countries.dart';
+
+@RoutePage()
+class SalonSettingsView extends StatefulWidget {
+  const SalonSettingsView({
+    super.key,
+  });
+
+  @override
+  State<SalonSettingsView> createState() => _SalonSettingsViewState();
+}
+
+class _SalonSettingsViewState extends State<SalonSettingsView> {
+  final AppServices appServices = GetIt.I.get<AppServices>();
+
+  final UserSettingsState userSettings = GetIt.I.get<UserSettingsCubit>().state;
+
+  late final UserPreferences userPreferences = userSettings.userPreferences;
+
+  late final AppSettings appSettings = userSettings.appSettings;
+
+  late final SalonSettings salonSettings =
+      userSettings.salonSettings ?? const SalonSettings();
+
+  late final AuthSettings? authSettings = appServices.authSettings;
+
+  late final Salon salon = appServices.salon!;
+
+  late final User user = appServices.user!;
+
+  late final bool isUserSpecialist = !user.role.isAdmin;
+
+  late final TextEditingController taxPercentageController =
+      TextEditingController(text: (salonSettings.tax * 100).toString());
+
+  final BiometricAuthHelper bioAuth = BiometricAuthHelper();
+
+  final ApiBaseHelper apiBaseHelper = GetIt.I.get<ApiBaseHelper>();
+
+  final MultiSelectController<Currency> currencyController =
+      MultiSelectController<Currency>();
+
+  @override
+  void initState() {
+    super.initState();
+
+    // Set the initial value of the currency controller to the current currency
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final List<Currency> currencies = FiatCurrency.list.toList();
+
+      // Remove the Israeli currency from the list of currencies
+      currencies.removeWhere((Currency currency) => currency.code == 'ILS');
+
+      currencyController.setItems(
+        currencies
+            .map(
+              (Currency currency) => DropdownItem<Currency>(
+                value: currency,
+                label:
+                    '${currency.code} ${context.maybeLocale?.currencyTranslations[currency] ?? ''}',
+              ),
+            )
+            .toList(),
+      );
+      final String currentCurrencyCode = salonSettings.currency.code;
+      currencyController.selectWhere(
+        (DropdownItem<Currency> currency) =>
+            currency.value.code == currentCurrencyCode,
+      );
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final String currentLanguage = context.languageCode;
+    final TextTheme textTheme = context.textTheme;
+
+    const EdgeInsetsDirectional tooltipPadding =
+        EdgeInsetsDirectional.only(start: 6.0);
+    const BoxConstraints toggleButtonConstraints = BoxConstraints(
+      maxHeight: 36.0,
+    );
+
+    bool isFunctionActionAccessible() => appServices.isFunctionAccessible(
+          action: FunctionAction.other,
+          showSheet: true,
+          context: context,
+        );
+
+    Widget getSettingItem({
+      required Widget trailing,
+      String? title,
+      Widget? titleWidget,
+    }) =>
+        Padding(
+          padding: const EdgeInsets.all(8.0),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: <Widget>[
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsetsDirectional.only(end: 10.0),
+                  child: titleWidget ??
+                      Text(
+                        title ?? '',
+                        style: textTheme.bodyLarge,
+                        maxLines: 2,
+                      ),
+                ),
+              ),
+              // const Spacer(),
+              trailing,
+            ],
+          ),
+        );
+
+    return Container(
+      decoration: kLinearGradientDecoration,
+      child: Scaffold(
+        appBar: AppBar(
+          title: Text(
+            LocaleKeys.salon_settings.tr(),
+          ),
+        ),
+        body: BlocProvider<SalonSettingsCubit>(
+          create: (BuildContext context) => SalonSettingsCubit(
+            salonSettings: salonSettings,
+            appSettings: appSettings,
+            salon: salon,
+            user: user,
+            authSettings: authSettings,
+            userPreferences: userPreferences.copyWith(
+              language: currentLanguage,
+            ),
+            userRepository: UserRepository(
+              userId: user.id,
+              salonId: salon.id,
+              apiBaseHelper: apiBaseHelper,
+            ),
+            salonRepository: SalonRepository(
+              userId: user.id,
+              salonId: salon.id,
+              apiBaseHelper: apiBaseHelper,
+            ),
+          ),
+          child: Column(
+            children: <Widget>[
+              Expanded(
+                child: ListView(
+                  padding: const EdgeInsets.only(top: 30, bottom: 120),
+                  children: <Widget>[
+                    // Salon settings list
+                    Container(
+                      decoration: kContainerDecoration,
+                      margin: const EdgeInsets.symmetric(horizontal: 12.0),
+                      child:
+                          BlocBuilder<SalonSettingsCubit, SalonSettingsState>(
+                        builder: (
+                          BuildContext context,
+                          SalonSettingsState state,
+                        ) =>
+                            Column(
+                          children: <Widget>[
+                            if (!isUserSpecialist) ...<Widget>[
+                              // 1.2 Salon availability status
+                              getSettingItem(
+                                title: LocaleKeys.salon_availability.tr(),
+                                trailing: Switch(
+                                  value: state.salonSettings.isAvailable,
+                                  onChanged: (bool value) => context
+                                      .read<SalonSettingsCubit>()
+                                      .updateSalonAvailability(value),
+                                ),
+                              ),
+
+                              // 1.3 TAX percentage
+                              getSettingItem(
+                                title: LocaleKeys.tax_percentage.tr(),
+                                trailing: SizedBox(
+                                  width: 70.0,
+                                  child: BorderlessTextField(
+                                    controller: taxPercentageController,
+                                    keyboardType: TextInputType.number,
+                                    inputFormatters: <TextInputFormatter>[
+                                      PriceInputFormatter(),
+                                    ],
+                                    onChanged: (String value) => context
+                                        .read<SalonSettingsCubit>()
+                                        .updateTax(
+                                          (double.tryParse(value) ?? 0) / 100,
+                                        ),
+                                    style: textTheme.bodyLarge?.copyWith(
+                                      color: kDarkWhiteColor400,
+                                    ),
+                                    prefixWidget: Text(
+                                      '%',
+                                      style: textTheme.bodyLarge?.copyWith(
+                                        color: kDarkWhiteColor400,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ),
+
+                              // 1.4 Auto check TAX
+                              getSettingItem(
+                                titleWidget: Row(
+                                  children: <Widget>[
+                                    Text(
+                                      LocaleKeys.auto_check_tax.tr(),
+                                      style: textTheme.bodyLarge,
+                                    ),
+
+                                    // Tooltip
+                                    Padding(
+                                      padding: tooltipPadding,
+                                      child: CustomTooltip(
+                                        message: LocaleKeys
+                                            .the_tax_will_be_updated_automatically_depending_on_your_country
+                                            .tr(),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                                trailing: Switch(
+                                  value: state.salonSettings.autoCheckTax,
+                                  onChanged: (bool value) => context
+                                      .read<SalonSettingsCubit>()
+                                      .updateAutoTaxCheckStatus(value),
+                                ),
+                              ),
+
+                              // 1.5 Hide customer info input
+                              // ListTile(
+                              //   title: Text(
+                              //     LocaleKeys.hide_enter_customer_info.tr(),
+                              //     style: textTheme.bodyLarge,
+                              //   ),
+                              //   trailing: Switch(
+                              //     value: state.salon.disableCustomerInfoInput,
+                              //     onChanged: (bool value) {},
+                              //     // onChanged: (bool value) => context.read<SalonSettingsCubit>().changeDisableCustomerInfoInput(value),
+                              //   ),
+                              // ),
+
+                              // 1.6 Enable book without service
+                              getSettingItem(
+                                titleWidget: RichText(
+                                  maxLines: 2,
+                                  text: TextSpan(
+                                    text: LocaleKeys.enable_book_without_service
+                                        .tr(),
+                                    style: textTheme.bodyLarge,
+                                    children: <InlineSpan>[
+                                      WidgetSpan(
+                                        child: Padding(
+                                          padding: tooltipPadding,
+                                          child: CustomTooltip(
+                                            message: LocaleKeys
+                                                .ability_to_create_new_reservation_without_selecting_service
+                                                .tr(),
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                trailing: Switch(
+                                  value: state
+                                      .salonSettings.enableBookWithoutService,
+                                  onChanged: (bool value) => context
+                                      .read<SalonSettingsCubit>()
+                                      .changeEnableBookWithoutService(value),
+                                ),
+                              ),
+                            ],
+
+                            // 1.7 The way to order services
+                            getSettingItem(
+                              titleWidget: RichText(
+                                maxLines: 2,
+                                text: TextSpan(
+                                  text: LocaleKeys.way_to_arrange_services.tr(),
+                                  style: textTheme.bodyLarge,
+                                  children: <InlineSpan>[
+                                    // Tooltip
+                                    WidgetSpan(
+                                      child: Padding(
+                                        padding: tooltipPadding,
+                                        child: CustomTooltip(
+                                          message: LocaleKeys
+                                              .the_way_to_arrange_services_packages_in_the_app
+                                              .tr(),
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              trailing: ToggleButtons(
+                                constraints: toggleButtonConstraints,
+                                onPressed: (int index) {
+                                  context
+                                      .read<SalonSettingsCubit>()
+                                      .updateServicesOrderOption(
+                                        index == 0
+                                            ? ServicesOrderOption.mostSelling
+                                            : ServicesOrderOption.custom,
+                                      );
+                                },
+                                isSelected: <bool>[
+                                  state.userPreferences.servicesOrderOption
+                                      .isMostSelling,
+                                  state.userPreferences.servicesOrderOption
+                                      .isCustom,
+                                ],
+                                children: <Widget>[
+                                  ToggleOption(
+                                    title: LocaleKeys.most_selling.tr(),
+                                    minWidth: 100.0,
+                                    isSelected: state.userPreferences
+                                        .servicesOrderOption.isMostSelling,
+                                  ),
+                                  ToggleOption(
+                                    title: LocaleKeys.manual.tr(),
+                                    minWidth: 100.0,
+                                    isSelected: state.userPreferences
+                                        .servicesOrderOption.isCustom,
+                                  ),
+                                ],
+                              ),
+                            ),
+
+                            // 1.8 Currency
+                            if (!isUserSpecialist)
+                              getSettingItem(
+                                title: LocaleKeys.currency.tr(),
+                                trailing: SizedBox(
+                                  width: 200,
+                                  child: MultiSelectDropdown<Currency>(
+                                    controller: currencyController,
+                                    searchEnabled: true,
+                                    singleSelect: true,
+                                    preventUnselect: true,
+                                    suffixWidget: const Icon(
+                                      Icons.expand_more_outlined,
+                                      color: kBlackColor800,
+                                    ),
+                                    hint: LocaleKeys.select_currency.tr(),
+                                    options: FiatCurrency.list
+                                        .map(
+                                          (
+                                            Currency currency,
+                                          ) =>
+                                              DropdownItem<Currency>(
+                                            value: currency,
+                                            label:
+                                                '${currency.code} ${context.maybeLocale?.currencyTranslations[currency] ?? ''}',
+                                          ),
+                                        )
+                                        .toList(),
+                                    optionsBuilder: (
+                                      DropdownItem<Currency> item,
+                                      bool isSelected,
+                                    ) =>
+                                        Row(
+                                      spacing: 8,
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: <Widget>[
+                                        Text(
+                                          item.value.symbol.isNotBlank
+                                              ? item.value.symbol ??
+                                                  item.value.code
+                                              : item.value.code,
+                                          style: textTheme.bodyLarge?.copyWith(
+                                            fontWeight: FontWeight.bold,
+                                            color: isSelected
+                                                ? kWhiteColor
+                                                : kBlackColor,
+                                          ),
+                                          locale: kEnLocale,
+                                        ),
+                                        Text(
+                                          context.maybeLocale
+                                                      ?.currencyTranslations[
+                                                  item.value] ??
+                                              '',
+                                          style: textTheme.bodyLarge?.copyWith(
+                                            color: isSelected
+                                                ? kWhiteColor
+                                                : kBlackColor,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                    selectedItemBuilder: (
+                                      DropdownItem<Currency> item,
+                                    ) =>
+                                        RichText(
+                                      text: TextSpan(
+                                        children: <InlineSpan>[
+                                          TextSpan(
+                                            text: item.value.symbol.isNotBlank
+                                                ? item.value.symbol ??
+                                                    item.value.code
+                                                : item.value.code,
+                                            style:
+                                                textTheme.bodyLarge?.copyWith(
+                                              fontWeight: FontWeight.bold,
+                                            ),
+                                          ),
+                                          TextSpan(
+                                            text:
+                                                ' ${context.maybeLocale?.currencyTranslations[item.value] ?? ''}',
+                                            style: textTheme.bodyLarge,
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                    onSelectionChange: (
+                                      List<Currency> value,
+                                    ) =>
+                                        value.isNotEmpty
+                                            ? context
+                                                .read<SalonSettingsCubit>()
+                                                .updateCurrency(value.first)
+                                            : null,
+                                    validator: (
+                                      List<DropdownItem<Currency>>?
+                                          selectedOptions,
+                                    ) =>
+                                        selectedOptions.isBlank
+                                            ? LocaleKeys.select_currency.tr()
+                                            : null,
+                                  ),
+                                ),
+                              ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+
+              // 3. Confirm button
+              Padding(
+                padding: const EdgeInsets.symmetric(
+                  vertical: 16.0,
+                  horizontal: 12,
+                ),
+                child: BlocBuilder<SalonSettingsCubit, SalonSettingsState>(
+                  builder: (BuildContext context, SalonSettingsState state) =>
+                      IndicatorButton(
+                    text: LocaleKeys.confirm.tr(),
+                    alignment: Alignment.bottomCenter,
+                    isLoading: state.requestStatus.isLoading,
+                    onLoadingText: LocaleKeys.saving_changes.tr(),
+                    onPressed: () async => isFunctionActionAccessible()
+                        ? context
+                            .read<SalonSettingsCubit>()
+                            .submit(context: context)
+                        : null,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

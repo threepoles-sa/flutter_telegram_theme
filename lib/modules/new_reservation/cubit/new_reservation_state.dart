@@ -22,6 +22,7 @@ class NewReservationState extends Equatable {
   final List<User> availableUsers;
   final Reservation? reservation;
   final List<Client> clients;
+
   const NewReservationState({
     required this.selectedTime,
     required this.selectedCountry,

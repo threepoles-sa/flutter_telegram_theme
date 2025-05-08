@@ -5,6 +5,7 @@ import 'package:salon_template/modules/app/intro_view.dart';
 import 'package:salon_template/modules/authentication/login/login_view.dart';
 import 'package:salon_template/modules/authentication/otp/otp_view.dart';
 import 'package:salon_template/modules/authentication/register/register_view.dart';
+import 'package:salon_template/modules/authentication/update_phone_number/update_phone_number_view.dart';
 import 'package:salon_template/modules/base_view/base_view.dart';
 import 'package:salon_template/modules/lists/lists_view.dart';
 import 'package:salon_template/modules/lists/lists_view_base.dart';
@@ -32,6 +33,7 @@ import 'package:salon_template/modules/reservation_confirm/reservation_confirm_v
 import 'package:salon_template/modules/reservation_details/reservation_details_view.dart';
 import 'package:salon_template/modules/reservation_management/reservation_management_base_view.dart';
 import 'package:salon_template/modules/reservation_management/reservation_management_view.dart';
+import 'package:salon_template/modules/salon_settings/salon_settings_view.dart';
 import 'package:salon_template/modules/store/store_view.dart';
 import 'package:salon_template/modules/suspended/suspended_view.dart';
 import 'package:salon_template/routes/deep_links.dart';
@@ -85,6 +87,9 @@ class AppRouter extends RootStackRouter {
           guards: <AutoRouteGuard>[CheckDataGuard(), OtpGuard()],
         ),
         AutoRoute(
+          page: UpdatePhoneNumberRoute.page,
+        ),
+        AutoRoute(
           page: RegisterRoute.page,
           path: DeepLinks.register,
           guards: <AutoRouteGuard>[CheckDataGuard()],
@@ -124,6 +129,36 @@ class AppRouter extends RootStackRouter {
             AuthRouteGuard(),
           ],
           children: <AutoRoute>[
+            // New Reservation
+            AutoRoute(
+              restorationId: (RouteMatch route) =>
+                  '${route.name}-${route.pathParams.get('id')}',
+              page: NewReservationRoute.page,
+              path: '${DeepLinks.newReservation}/:id',
+              guards: <AutoRouteGuard>[
+                NewReservationGuard(),
+                SubscriptionGuard(),
+              ],
+            ),
+
+            // Purchases
+            AutoRoute(
+              page: PurchasesManagementRoute.page,
+              path: DeepLinks.purchasesManagement,
+            ),
+            AutoRoute(
+              page: NewPurchaseRoute.page,
+              path: DeepLinks.newPurchase,
+              guards: <AutoRouteGuard>[SubscriptionGuard()],
+            ),
+            AutoRoute(
+              page: PurchaseDetailsRoute.page,
+              path: DeepLinks.purchaseDetails,
+              guards: <AutoRouteGuard>[
+                CheckDataGuard(),
+              ],
+            ),
+
             AutoRoute(
               page: NavigationBarRoute.page,
               path: DeepLinks.navigationBar,
@@ -142,17 +177,7 @@ class AppRouter extends RootStackRouter {
                       page: ReservationManagementRoute.page,
                       initial: true,
                     ),
-                    // New Reservation
-                    AutoRoute(
-                      restorationId: (RouteMatch route) =>
-                          '${route.name}-${route.pathParams.get('id')}',
-                      page: NewReservationRoute.page,
-                      path: '${DeepLinks.newReservation}/:id',
-                      guards: <AutoRouteGuard>[
-                        NewReservationGuard(),
-                        SubscriptionGuard(),
-                      ],
-                    ),
+
                     // Confirm Reservation
                     AutoRoute(
                       page: ReservationConfirmRoute.page,
@@ -198,23 +223,11 @@ class AppRouter extends RootStackRouter {
                       path: DeepLinks.accountInformation,
                     ),
                     AutoRoute(
-                      page: PurchasesManagementRoute.page,
-                      path: DeepLinks.purchasesManagement,
-                    ),
-                    AutoRoute(
-                      page: NewPurchaseRoute.page,
-                      path: DeepLinks.newPurchase,
-                      guards: <AutoRouteGuard>[SubscriptionGuard()],
-                    ),
-                    AutoRoute(
-                      page: PurchaseDetailsRoute.page,
-                      path: DeepLinks.purchaseDetails,
-                      guards: <AutoRouteGuard>[
-                        CheckDataGuard(),
-                      ],
-                    ),
-                    AutoRoute(
                       page: AppSettingsRoute.page,
+                      path: DeepLinks.appSettings,
+                    ),
+                    AutoRoute(
+                      page: SalonSettingsRoute.page,
                       path: DeepLinks.appSettings,
                     ),
                     AutoRoute(

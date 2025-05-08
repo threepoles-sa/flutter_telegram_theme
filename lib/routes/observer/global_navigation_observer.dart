@@ -1,6 +1,6 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
-import 'package:salon_template/global.dart';
+import 'package:three_poles_core_app/global.dart';
 
 class GlobalNavigationObserver extends AutoRouterObserver {
   @override
