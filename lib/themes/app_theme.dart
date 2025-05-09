@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:salon_template/constants/app_constants.dart';
 import 'package:salon_template/helper/app_transition.dart';
+import 'package:skeletonizer/skeletonizer.dart';
 
 final class AppTheme {
   static const String _appFont = kAppFont;
@@ -127,15 +128,15 @@ final class AppTheme {
       tileColor: kWhiteColor,
       selectedTileColor: kWhiteColor,
       iconColor: kPrimaryColor,
-      textColor: kPrimaryColor,
+      textColor: kBlackColor,
       selectedColor: kPrimaryColor,
       contentPadding: EdgeInsets.symmetric(horizontal: 6.0, vertical: 0.0),
-      shape: RoundedRectangleBorder(
-        borderRadius: kDefaultRadius,
-        side: BorderSide(
-          color: kWhiteColor200,
-        ),
-      ),
+      // shape: RoundedRectangleBorder(
+      //   borderRadius: kDefaultRadius,
+      //   side: BorderSide(
+      //     color: kWhiteColor200,
+      //   ),
+      // ),
     ),
 
     iconButtonTheme: IconButtonThemeData(
@@ -258,6 +259,17 @@ final class AppTheme {
         ),
       ),
     ),
+
+    extensions: const <ThemeExtension<dynamic>>[
+      SkeletonizerConfigData(
+        effect: ShimmerEffect(
+          baseColor: kBlackColor500,
+          highlightColor: kWhiteColor400,
+          duration: Duration(milliseconds: 1300),
+        ),
+        textBorderRadius: TextBoneBorderRadius.fromHeightFactor(.3),
+      ),
+    ],
 
     /*
     * Text theme

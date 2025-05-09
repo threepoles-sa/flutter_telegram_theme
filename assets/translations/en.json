@@ -801,5 +801,12 @@
   "you_cannot_create_a_completed_reservation_in_the_future": "You cannot create a completed reservation in the future",
   "phone_number_updated_successfully": "Phone number updated successfully",
   "you_must_enter_a_different_phone_number": "You must enter a different phone number",
-  "uncompleted": "Uncompleted"
+  "uncompleted": "Uncompleted",
+  "current_month": "Current month",
+  "previous_30_days": "Previous 30 days",
+  "previous_3_months": "Previous 3 months",
+  "general_report": "General report",
+  "overview_of_financial_and_purchases_data": "Overview of financial and purchases data",
+  "overview_of_financial_and_purchases_data_salon": "Overview of financial and purchases data for your salon"
+
 }

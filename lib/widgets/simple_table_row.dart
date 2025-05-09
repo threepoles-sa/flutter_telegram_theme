@@ -15,6 +15,9 @@ class SimpleTableRow extends StatelessWidget {
 
   final bool isDark;
 
+  /// Wrap the row with [Expanded] widget.
+  final bool expanded;
+
   const SimpleTableRow({
     this.title,
     this.value,
@@ -22,6 +25,7 @@ class SimpleTableRow extends StatelessWidget {
     this.valueWidget,
     super.key,
     this.isDark = false,
+    this.expanded = false,
   });
 
   @override
@@ -41,17 +45,38 @@ class SimpleTableRow extends StatelessWidget {
               fontSize: 16,
             ),
         child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: <Widget>[
-            titleWidget ??
-                Text(
-                  title ?? '',
-                ),
-            valueWidget ??
-                Text(
-                  value ?? '',
-                ),
-          ],
+          spacing: 12,
+          mainAxisAlignment: MainAxisAlignment.start,
+          children: expanded
+              ? <Widget>[
+                  Expanded(
+                    child: titleWidget ??
+                        Text(
+                          title ?? '',
+                          softWrap: true,
+                        ),
+                  ),
+                  Expanded(
+                    child: Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: valueWidget ??
+                          Text(
+                            value ?? '',
+                            softWrap: true,
+                          ),
+                    ),
+                  ),
+                ]
+              : <Widget>[
+                  titleWidget ??
+                      Text(
+                        title ?? '',
+                      ),
+                  valueWidget ??
+                      Text(
+                        value ?? '',
+                      ),
+                ],
         ),
       ),
     );

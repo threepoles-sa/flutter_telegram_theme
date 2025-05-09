@@ -778,6 +778,11 @@ abstract class  LocaleKeys {
   static const creating_service = 'creating_service';
   static const creating_package = 'creating_package';
   static const add_value_greater_than_zero = 'add_value_greater_than_zero';
+  static const finding_place = 'finding_place';
+  static const no_results_found = 'no_results_found';
+  static const unnamed_location = 'unnamed_location';
+  static const near_by = 'near_by';
+  static const select_action_location = 'select_action_location';
   static const send_otp = 'send_otp';
   static const sending_otp = 'sending_otp';
   static const service_price = 'service_price';
@@ -800,10 +805,11 @@ abstract class  LocaleKeys {
   static const phone_number_updated_successfully = 'phone_number_updated_successfully';
   static const you_must_enter_a_different_phone_number = 'you_must_enter_a_different_phone_number';
   static const uncompleted = 'uncompleted';
+  static const current_month = 'current_month';
+  static const previous_30_days = 'previous_30_days';
+  static const previous_3_months = 'previous_3_months';
+  static const general_report = 'general_report';
+  static const overview_of_financial_and_purchases_data = 'overview_of_financial_and_purchases_data';
+  static const overview_of_financial_and_purchases_data_salon = 'overview_of_financial_and_purchases_data_salon';
 
-  static const finding_place = 'finding_place';
-  static const no_results_found = 'no_results_found';
-  static const unnamed_location = 'unnamed_location';
-  static const near_by = 'near_by';
-  static const select_action_location = 'select_action_location';
 }

@@ -21,7 +21,7 @@ import 'package:salon_template/modules/lists/sub_modules/specialists_management/
 import 'package:salon_template/widgets/borderless_test_field/borderless_text_field.dart';
 import 'package:salon_template/widgets/incentive_card.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
-import 'package:salon_template/widgets/info_card.dart';
+import 'package:sharik_app_core/widgets/info_card.dart';
 import 'package:salon_template/widgets/toggle_option.dart';
 import 'package:sharik_app_core/data/models/contract.dart';
 import 'package:sharik_app_core/data/models/incentive.dart';

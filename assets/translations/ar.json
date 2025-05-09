@@ -800,5 +800,11 @@
   "you_cannot_create_a_completed_reservation_in_the_future": "لا يمكنك إنشاء حجز مكتمل في المستقبل",
   "phone_number_updated_successfully": "تم تحديث رقم الهاتف بنجاح",
   "you_must_enter_a_different_phone_number": "يجب عليك إدخال رقم هاتف مختلف",
-  "uncompleted": "غير مكتمل"
+  "uncompleted": "غير مكتمل",
+  "current_month": "الشهر الحالي",
+  "previous_30_days": "آخر 30 يوم",
+  "previous_3_months": "آخر 3 أشهر",
+  "general_report": "التقرير العام",
+  "overview_of_financial_and_purchases_data": "نظرة عامة على البيانات المالية والمشتريات",
+  "overview_of_financial_and_purchases_data_salon": "نظرة عامة على البيانات المالية والمشتريات في صالونك"
 }

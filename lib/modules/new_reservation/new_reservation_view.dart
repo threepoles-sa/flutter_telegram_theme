@@ -38,7 +38,7 @@ import 'package:salon_template/widgets/borderless_test_field/borderless_text_fie
 import 'package:salon_template/widgets/clear_widget.dart';
 import 'package:salon_template/widgets/custom_auto_complete_text_field/custom_auto_complete_text_field.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
-import 'package:salon_template/widgets/info_card.dart';
+import 'package:sharik_app_core/widgets/info_card.dart';
 import 'package:salon_template/widgets/outline_radio_button.dart';
 import 'package:salon_template/widgets/simple_table_row.dart';
 import 'package:salon_template/widgets/small_specialist_card.dart';
@@ -161,7 +161,8 @@ class _NewReservationViewState extends State<NewReservationView> {
                           ),
                           Text(
                             reservation.status.isCompleted
-                                ? LocaleKeys.reservation_confirmed_successfully.tr()
+                                ? LocaleKeys.reservation_confirmed_successfully
+                                    .tr()
                                 : widget.isEdit
                                     ? LocaleKeys.reservation_updated.tr()
                                     : LocaleKeys
@@ -193,7 +194,6 @@ class _NewReservationViewState extends State<NewReservationView> {
                                   child: ElevatedButton(
                                     onPressed: () async {
                                       try {
-
                                         if (isGeneratingInvoice) {
                                           return;
                                         }

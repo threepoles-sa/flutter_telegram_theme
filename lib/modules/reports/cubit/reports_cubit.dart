@@ -1,53 +1,125 @@
+import 'package:dartz/dartz.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:salon_template/data/repositories/report_repository.dart';
+import 'package:sharik_app_core/data/models/filter_data.dart';
+import 'package:sharik_app_core/data/models/financial_data.dart';
 import 'package:sharik_app_core/data/models/financial_report.dart';
 import 'package:sharik_app_core/data/models/request_status.dart';
 import 'package:sharik_app_core/data/models/user.dart';
+import 'package:three_poles_core_app/data/base/api_base.dart';
 
 part 'reports_state.dart';
 
 class ReportsCubit extends Cubit<ReportsState> {
-  ReportsCubit()
-      : super(
+  final ReportRepository _reportRepository;
+
+  ReportsCubit(
+    this._reportRepository,
+  ) : super(
           const ReportsState(
-            financialReport: FinancialReport(
-              totalPurchases: 1000,
-              totalIncome: 2000,
-              totalDiscounts: 3000,
-              totalSalaries: 4000,
-              totalPercentagesOfIncome: 5000,
-              netIncome: 6000,
-              totalIncentives: 7000,
-              totalDeductions: 8000,
-              totalReservations: 9000,
-              totalServices: 10000,
-              higherMonths: <int>[1, 2, 3],
-              purchasesMap: <int, double>{1: 100, 2: 200, 3: 300},
-              incomeMap: <int, double>{1: 100, 2: 200, 3: 300},
+            generalTabFilterData: FilterData(
+              periodFilter: PeriodFilter.currentMonth,
+              
+              isDateFilterFixed: true,
             ),
-            mostSpecialistsPurchases: <User>[
-              // Random users
-              User(
-                id: '1',
-                name: 'User1',
-                phoneNumber: '1234567890',
-                nationality: 'SA',
-              ),
-              User(
-                id: '2',
-                name: 'User2',
-                phoneNumber: '1234567890',
-                nationality: 'EG',
-              ),
-              User(
-                id: '3',
-                name: 'User3',
-                phoneNumber: '123456789',
-                nationality: 'EG',
-              ),
-            ],
+            purchasesTabFilterData: FilterData(
+              periodFilter: PeriodFilter.currentMonth,
+              isDateFilterFixed: true,
+            ),
+            financialTabFilterData: FilterData(
+              periodFilter: PeriodFilter.currentMonth,
+              isDateFilterFixed: true,
+            ),
+            generalTabStatus: RequestStatus.loading,
           ),
         );
+
+  /// Set General report filter data
+  void setGeneralReportFilterData(FilterData filterData) {
+    emit(
+      state.copyWith(
+        generalTabFilterData: filterData,
+      ),
+    );
+  }
+
+  /// Fetching general report data
+  Future<String?> retrieveGeneralReport() async {
+    emit(state.copyWith(generalTabStatus: RequestStatus.loading));
+    final FilterData filter = state.generalTabFilterData;
+
+    Either<ApiException, FinancialReport>? generalReportResult;
+    Either<ApiException, FinancialReport>? generalPurchasesReportResult;
+
+    final DateTime startDate = (filter.periodFilter != null
+            ? filter.periodFilter!.startDate
+            : filter.startDate) ??
+        DateTime.now().copyWith(day: 1);
+    final DateTime endDate = (filter.periodFilter != null
+            ? filter.periodFilter!.endDate
+            : filter.endDate) ??
+        DateTime.now();
+
+    await Future.delayed(const Duration(seconds: 5));
+
+    await Future.wait(
+      <Future<void>>[
+        _reportRepository
+            .getGeneralPurchasesReport(
+              startDate: startDate,
+              endDate: endDate,
+            )
+            .then(
+              (Either<ApiException, FinancialReport> value) =>
+                  generalReportResult = value,
+            ),
+        _reportRepository
+            .getGeneralReport(
+              startDate: startDate,
+              endDate: endDate,
+            )
+            .then(
+              (Either<ApiException, FinancialReport> value) =>
+                  generalPurchasesReportResult = value,
+            ),
+      ],
+    );
+
+    final bool hasGeneralReportError = generalReportResult?.isLeft() ?? false;
+    final bool hasGeneralPurchasesReportError =
+        generalPurchasesReportResult?.isLeft() ?? false;
+
+    emit(
+      state.copyWith(
+        generalTabStatus:
+            (hasGeneralReportError || hasGeneralPurchasesReportError)
+                ? RequestStatus.failure
+                : RequestStatus.success,
+        generalTabReport: generalReportResult?.fold(
+          (ApiException error) => const FinancialReport(),
+          (FinancialReport report) => report,
+        ),
+        generalPurchaseTabReport: generalPurchasesReportResult?.fold(
+          (ApiException error) => const FinancialReport(),
+          (FinancialReport report) => report,
+        ),
+      ),
+    );
+
+    if (hasGeneralReportError) {
+      return generalReportResult?.fold(
+        (ApiException error) => error.message,
+        (FinancialReport report) => null,
+      );
+    } else if (hasGeneralPurchasesReportError) {
+      return generalPurchasesReportResult?.fold(
+        (ApiException error) => error.message,
+        (FinancialReport report) => null,
+      );
+    }
+    return null;
+  }
 
   void onTabChanged(int index) => emit(state.copyWith(tabIndex: index));
 
