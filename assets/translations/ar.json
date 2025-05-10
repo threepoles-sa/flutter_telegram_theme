@@ -434,7 +434,7 @@
   "exchange_date": "تاريخ الصرف",
   "incentive": "حافز",
   "deduction": "خصم",
-  "incentives": "الحوافز",
+  "incentives": "المكافآت",
   "deductions": "الخصومات",
   "the_amount": "المبلغ",
   "note": "ملاحظة",
@@ -806,5 +806,7 @@
   "previous_3_months": "آخر 3 أشهر",
   "general_report": "التقرير العام",
   "overview_of_financial_and_purchases_data": "نظرة عامة على البيانات المالية والمشتريات",
-  "overview_of_financial_and_purchases_data_salon": "نظرة عامة على البيانات المالية والمشتريات في صالونك"
+  "overview_of_financial_and_purchases_data_salon": "نظرة عامة على البيانات المالية والمشتريات في صالونك",
+  "total_sales": "إجمالي المبيعات",
+  "commission": "العمولة" 
 }

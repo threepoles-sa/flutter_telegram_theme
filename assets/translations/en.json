@@ -807,6 +807,7 @@
   "previous_3_months": "Previous 3 months",
   "general_report": "General report",
   "overview_of_financial_and_purchases_data": "Overview of financial and purchases data",
-  "overview_of_financial_and_purchases_data_salon": "Overview of financial and purchases data for your salon"
-
+  "overview_of_financial_and_purchases_data_salon": "Overview of financial and purchases data for your salon",
+  "total_sales": "Total sales",
+  "commission": "Commission"
 }

@@ -8,7 +8,6 @@ class ReportsState extends Equatable {
   final FinancialReport? financialReport;
   final int showingPurchaseTooltip;
   final int showingProfitTooltip;
-  final List<User> mostSpecialistsPurchases;
 
   // General Tab
   final FinancialReport? generalTabReport;
@@ -18,6 +17,7 @@ class ReportsState extends Equatable {
 
   // Purchases Tab
   final FinancialReport? purchasesTabReport;
+  final List<FinancialReport>? usersPurchases;
   final RequestStatus purchasesTabStatus;
   final FilterData purchasesTabFilterData;
 
@@ -25,13 +25,13 @@ class ReportsState extends Equatable {
   final FinancialReport? financialTabReport;
   final RequestStatus financialTabStatus;
   final FilterData financialTabFilterData;
+
   const ReportsState({
     // General
     this.tabIndex = 0,
     this.financialReport,
     this.showingPurchaseTooltip = -1,
     this.showingProfitTooltip = -1,
-    this.mostSpecialistsPurchases = const <User>[],
     // General Tab
     required this.generalTabFilterData,
     this.generalTabReport,
@@ -40,6 +40,7 @@ class ReportsState extends Equatable {
     // Purchases Tab
     required this.purchasesTabFilterData,
     this.purchasesTabReport,
+    this.usersPurchases,
     this.purchasesTabStatus = RequestStatus.initial,
     // Financial Tab
     required this.financialTabFilterData,
@@ -53,7 +54,6 @@ class ReportsState extends Equatable {
     FinancialReport? financialReport,
     int? showingPurchaseTooltip,
     int? showingProfitTooltip,
-    List<User>? mostSpecialistsPurchases,
     // General Tab
     FinancialReport? generalTabReport,
     FinancialReport? generalPurchaseTabReport,
@@ -61,6 +61,7 @@ class ReportsState extends Equatable {
     FilterData? generalTabFilterData,
     // Purchases Tab
     FinancialReport? purchasesTabReport,
+    List<FinancialReport>? usersPurchases,
     RequestStatus? purchasesTabStatus,
     FilterData? purchasesTabFilterData,
     // Financial Tab
@@ -75,8 +76,6 @@ class ReportsState extends Equatable {
         showingPurchaseTooltip:
             showingPurchaseTooltip ?? this.showingPurchaseTooltip,
         showingProfitTooltip: showingProfitTooltip ?? this.showingProfitTooltip,
-        mostSpecialistsPurchases:
-            mostSpecialistsPurchases ?? this.mostSpecialistsPurchases,
         // General Tab
         generalTabReport: generalTabReport ?? this.generalTabReport,
         generalPurchaseTabReport:
@@ -85,6 +84,7 @@ class ReportsState extends Equatable {
         generalTabFilterData: generalTabFilterData ?? this.generalTabFilterData,
         // Purchases Tab
         purchasesTabReport: purchasesTabReport ?? this.purchasesTabReport,
+        usersPurchases: usersPurchases ?? this.usersPurchases,
         purchasesTabStatus: purchasesTabStatus ?? this.purchasesTabStatus,
         purchasesTabFilterData:
             purchasesTabFilterData ?? this.purchasesTabFilterData,
@@ -102,7 +102,6 @@ class ReportsState extends Equatable {
         financialReport,
         showingPurchaseTooltip,
         showingProfitTooltip,
-        mostSpecialistsPurchases,
         // General Tab
         generalTabReport,
         generalPurchaseTabReport,
@@ -110,6 +109,7 @@ class ReportsState extends Equatable {
         generalTabFilterData,
         // Purchases Tab
         purchasesTabReport,
+        usersPurchases,
         purchasesTabStatus,
         purchasesTabFilterData,
         // Financial Tab

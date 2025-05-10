@@ -40,4 +40,5 @@ final class Endpoints {
   static const String generalReport = '/reports/general';
   static const String generalPurchasesReport = '/reports/general_purchases';
   static const String purchasesBarChartData = '/reports/purchases';
+  static const String usersPurchases = '/reports/user_purchases';
 }

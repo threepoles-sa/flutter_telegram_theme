@@ -811,5 +811,7 @@ abstract class  LocaleKeys {
   static const general_report = 'general_report';
   static const overview_of_financial_and_purchases_data = 'overview_of_financial_and_purchases_data';
   static const overview_of_financial_and_purchases_data_salon = 'overview_of_financial_and_purchases_data_salon';
+  static const total_sales = 'total_sales';
+  static const commission = 'commission';
 
 }

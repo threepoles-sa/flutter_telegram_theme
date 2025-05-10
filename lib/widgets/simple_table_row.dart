@@ -46,7 +46,7 @@ class SimpleTableRow extends StatelessWidget {
             ),
         child: Row(
           spacing: 12,
-          mainAxisAlignment: MainAxisAlignment.start,
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: expanded
               ? <Widget>[
                   Expanded(

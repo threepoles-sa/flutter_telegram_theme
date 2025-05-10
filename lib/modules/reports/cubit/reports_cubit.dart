@@ -61,7 +61,7 @@ class ReportsCubit extends Cubit<ReportsState> {
             : filter.endDate) ??
         DateTime.now();
 
-    await Future.delayed(const Duration(seconds: 5));
+    await Future.delayed(const Duration(seconds: 1));
 
     await Future.wait(
       <Future<void>>[
@@ -121,6 +121,95 @@ class ReportsCubit extends Cubit<ReportsState> {
     return null;
   }
 
+  void setPurchasesReportFilterData(FilterData filterData) {
+    emit(
+      state.copyWith(
+        purchasesTabFilterData: filterData,
+      ),
+    );
+  }
+
+  /// Fetching purchases report data
+  /// 
+  Future<String?> retrievePurchasesReport() async {
+    emit(state.copyWith(purchasesTabStatus: RequestStatus.loading));
+    final FilterData filter = state.purchasesTabFilterData;
+
+    Either<ApiException, FinancialReport>? purchasesReportResult;
+    Either<ApiException, List<FinancialReport>?>? usersPurchasesResult;
+
+    final DateTime startDate = (filter.periodFilter != null
+            ? filter.periodFilter!.startDate
+            : filter.startDate) ??
+        DateTime.now().copyWith(day: 1);
+    final DateTime endDate = (filter.periodFilter != null
+            ? filter.periodFilter!.endDate
+            : filter.endDate) ??
+        DateTime.now();
+
+    await Future.delayed(const Duration(seconds: 1));
+
+    await Future.wait(
+      <Future<void>>[
+        _reportRepository
+            .getPurchasesBarChartData(
+              startDate: startDate,
+              endDate: endDate,
+              groupBy: GroupBy.day,
+            )
+            .then(
+              (Either<ApiException, FinancialReport> value) =>
+                  purchasesReportResult = value,
+            ),
+        _reportRepository
+            .getUsersPurchases(
+              startDate: startDate,
+              endDate: endDate,
+            )
+            .then(
+              (Either<ApiException, List<FinancialReport>?> value) =>
+                  usersPurchasesResult = value,
+            ),
+      ],
+    );
+
+    final bool hasPurchasesReportError =
+        purchasesReportResult?.isLeft() ?? false;
+    final bool hasUsersPurchasesError =
+        usersPurchasesResult?.isLeft() ?? false;
+
+    emit(
+      state.copyWith(
+        purchasesTabStatus:
+            (hasPurchasesReportError || hasUsersPurchasesError)
+                ? RequestStatus.failure
+                : RequestStatus.success,
+        purchasesTabReport: purchasesReportResult?.fold(
+          (ApiException error) => const FinancialReport(),
+          (FinancialReport report) => report,
+        ),
+        usersPurchases: usersPurchasesResult?.fold(
+          (ApiException error) => const <FinancialReport>[],
+          (List<FinancialReport>? report) => report,
+        ),
+      ),
+    );
+
+    if (hasPurchasesReportError) {
+      return purchasesReportResult?.fold(
+        (ApiException error) => error.message,
+        (FinancialReport report) => null,
+      );
+    } else if (hasUsersPurchasesError) {
+      return usersPurchasesResult?.fold(
+        (ApiException error) => error.message,
+        (List<FinancialReport>? report) => null,
+      );
+    }
+    return null;
+  }
+
+  
   void onTabChanged(int index) => emit(state.copyWith(tabIndex: index));
 
   /// Updating current showing tooltip index in purchases chart

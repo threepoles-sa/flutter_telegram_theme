@@ -66,6 +66,59 @@ class ReportRepository extends AbstractRepository {
     }
   }
 
+  /// Get general report
+  ///
+  /// parameters:
+  ///
+  /// - startDate: The start date of the report
+  /// - endDate: The end date of the report
+  Future<Either<ApiException, FinancialReport>> getGeneralReport({
+    required DateTime startDate,
+    required DateTime endDate,
+  }) async {
+    try {
+      final Response<dynamic> response = await apiBaseHelper.post(
+        endpoint: Endpoints.generalReport,
+        body: <String, dynamic>{
+          'start_date': startDate,
+          'end_date': endDate,
+        },
+      );
+
+      if (response.isSuccessful && response.data != null) {
+        return Right<ApiException, FinancialReport>(
+          FinancialReport.fromJson(response.data as Map<String, dynamic>),
+        );
+      } else {
+        return Left<ApiException, FinancialReport>(
+          UnknownException(
+            url: Endpoints.generalReport,
+            message: LocaleKeys.error_happened.tr(),
+          ),
+        );
+      }
+    } on ApiException catch (e, s) {
+      logger.e(
+        'Error in getGeneralReport:',
+        error: e,
+        stackTrace: s,
+      );
+      return Left<ApiException, FinancialReport>(e);
+    } catch (e, s) {
+      logger.e(
+        'Error in getGeneralReport: ',
+        error: e,
+        stackTrace: s,
+      );
+      return Left<ApiException, FinancialReport>(
+        UnknownException(
+          url: Endpoints.generalReport,
+          message: LocaleKeys.error_happened.tr(),
+        ),
+      );
+    }
+  }
+
   /// Get purchases bar chart data
   ///
   /// parameters:
@@ -130,19 +183,19 @@ class ReportRepository extends AbstractRepository {
     }
   }
 
-  /// Get general report
+  /// Get list of users' purchases
   ///
   /// parameters:
   ///
-  /// - startDate: The start date of the report
-  /// - endDate: The end date of the report
-  Future<Either<ApiException, FinancialReport>> getGeneralReport({
+  /// - startDate: The start date of the purchases
+  /// - endDate: The end date of the purchases
+  Future<Either<ApiException, List<FinancialReport>>> getUsersPurchases({
     required DateTime startDate,
     required DateTime endDate,
   }) async {
     try {
       final Response<dynamic> response = await apiBaseHelper.post(
-        endpoint: Endpoints.generalReport,
+        endpoint: Endpoints.usersPurchases,
         body: <String, dynamic>{
           'start_date': startDate,
           'end_date': endDate,
@@ -150,33 +203,39 @@ class ReportRepository extends AbstractRepository {
       );
 
       if (response.isSuccessful && response.data != null) {
-        return Right<ApiException, FinancialReport>(
-          FinancialReport.fromJson(response.data as Map<String, dynamic>),
-        );
+        final List<dynamic> dataList = response.data as List<dynamic>;
+        final List<FinancialReport> usersPurchases = <FinancialReport>[];
+        for (final dynamic data in dataList) {
+          final Map<String, dynamic> dataMap = data as Map<String, dynamic>;
+          usersPurchases.add(
+            FinancialReport.fromJson(dataMap),
+          );
+        }
+        return Right<ApiException, List<FinancialReport>>(usersPurchases);
       } else {
-        return Left<ApiException, FinancialReport>(
+        return Left<ApiException, List<FinancialReport>>(
           UnknownException(
-            url: Endpoints.generalReport,
+            url: Endpoints.usersPurchases,
             message: LocaleKeys.error_happened.tr(),
           ),
         );
       }
     } on ApiException catch (e, s) {
       logger.e(
-        'Error in getGeneralReport:',
+        'Error in getUsersPurchases:',
         error: e,
         stackTrace: s,
       );
-      return Left<ApiException, FinancialReport>(e);
+      return Left<ApiException, List<FinancialReport>>(e);
     } catch (e, s) {
       logger.e(
-        'Error in getGeneralReport: ',
+        'Error in getUsersPurchases: ',
         error: e,
         stackTrace: s,
       );
-      return Left<ApiException, FinancialReport>(
+      return Left<ApiException, List<FinancialReport>>(
         UnknownException(
-          url: Endpoints.generalReport,
+          url: Endpoints.usersPurchases,
           message: LocaleKeys.error_happened.tr(),
         ),
       );

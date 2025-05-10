@@ -209,29 +209,37 @@ class _ReportsViewState extends State<ReportsView>
                   state.value2?.symbol ?? state.value2?.code ?? '';
 
               return Padding(
-                padding: const EdgeInsets.fromLTRB(12, 16, 12, 0),
+                padding: const EdgeInsets.fromLTRB(0, 16, 0, 0),
                 child: TabBarView(
                   controller: tabController,
                   children: <Widget>[
-                    // Use the new tab widgets, remove report param
-                    GeneralReportsTab(
-                      isForSpecialist: appServices.user?.role.isAdmin ?? false,
-                      dateFormat: dateFormat,
-                      currency: currency,
+                    Padding(
+                      padding: horizontalPadding,
+                      child: GeneralReportsTab(
+                        isForSpecialist:
+                            appServices.user?.role.isSpecialist ?? false,
+                        dateFormat: dateFormat,
+                        currency: currency,
+                      ),
                     ),
-                    PurchasesTab(
-                      horizontalPadding: horizontalPadding,
-                      currency: currency,
-                      chartsTextStyle: chartsTextStyle,
-                      textDirection: textDirection,
-                      tabController: tabController,
+                    Padding(
+                      padding: horizontalPadding,
+                      child: PurchasesTab(
+                        dateFormat: dateFormat,
+                        currency: currency,
+                        chartsTextStyle: chartsTextStyle,
+                        textDirection: textDirection,
+                        tabController: tabController,
+                      ),
                     ),
-                    FinancialManagementTab(
-                      horizontalPadding: horizontalPadding,
-                      currency: currency,
-                      chartsTextStyle: chartsTextStyle,
-                      textDirection: textDirection,
-                      tabController: tabController,
+                    Padding(
+                      padding: horizontalPadding,
+                      child: FinancialManagementTab(
+                        currency: currency,
+                        chartsTextStyle: chartsTextStyle,
+                        textDirection: textDirection,
+                        tabController: tabController,
+                      ),
                     ),
                   ],
                 ),

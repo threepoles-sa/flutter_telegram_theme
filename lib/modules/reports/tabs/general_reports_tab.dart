@@ -18,6 +18,7 @@ class GeneralReportsTab extends StatefulWidget {
 
 class _GeneralReportsTabState extends State<GeneralReportsTab>
     with AutomaticKeepAliveClientMixin {
+  late final bool isForSpecialist = widget.isForSpecialist;
   late String currency = widget.currency;
   late String dateFormat = widget.dateFormat;
   final EasyRefreshController easyRefreshController = EasyRefreshController();
@@ -77,7 +78,7 @@ class _GeneralReportsTabState extends State<GeneralReportsTab>
                 DateTime.now();
             return ListTile(
               shape: InputBorder.none,
-              tileColor: kPrimaryColor100,
+              tileColor: kTransparent,
               contentPadding: EdgeInsets.zero,
               title: Text(
                 LocaleKeys.general_report.tr(),
@@ -92,35 +93,23 @@ class _GeneralReportsTabState extends State<GeneralReportsTab>
                       fontSize: 16,
                       fontWeight: FontWeight.w400,
                     ),
-                child: Column(
-                  spacing: 2,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: <Widget>[
-                    kGap5,
-
-                    // Description
-                    Text(
-                      (widget.isForSpecialist
-                              ? LocaleKeys
-                                  .overview_of_financial_and_purchases_data
-                              : LocaleKeys
-                                  .overview_of_financial_and_purchases_data_salon)
-                          .tr(),
-                      softWrap: true,
-                    ),
-
-                    // Filter date
-                    Text(
-                      '${startDate.formatDate(dateFormat: dateFormat)} - ${endDate.formatDate(dateFormat: dateFormat)}',
-                    ),
-                  ],
+                child: Text(
+                  (widget.isForSpecialist
+                          ? LocaleKeys
+                              .overview_of_financial_and_purchases_data
+                          : LocaleKeys
+                              .overview_of_financial_and_purchases_data_salon)
+                      .tr(),
+                  softWrap: true,
                 ),
               ),
               trailing: SizedBox(
-                width: 100,
+                width: 120,
                 child: FilterBox(
                   margin: EdgeInsets.zero,
-                  title: LocaleKeys.date.tr(),
+                  isEnabled: true,
+                  title:
+                      '${startDate.formatDate(dateFormat: dateFormat)} - ${endDate.formatDate(dateFormat: dateFormat)}',
                   onTap: () => CustomBottomSheet.filterDatePicker(
                     context: context,
                     showPredefinedRanges: true,
@@ -154,6 +143,8 @@ class _GeneralReportsTabState extends State<GeneralReportsTab>
             );
           },
         ),
+
+        // Body
         Expanded(
           child: BlocBuilder<ReportsCubit, ReportsState>(
             buildWhen: (ReportsState previous, ReportsState current) =>
@@ -261,7 +252,9 @@ class _GeneralReportsTabState extends State<GeneralReportsTab>
                                 expanded: true,
                                 titleWidget: (_ReportsViewState().getItem)(
                                   textTheme: textTheme,
-                                  title: LocaleKeys.total_purchases.tr(),
+                                  title: isForSpecialist
+                                      ? LocaleKeys.purchases.tr()
+                                      : LocaleKeys.total_purchases.tr(),
                                   amount: report.totalPurchases,
                                   currency: currency,
                                 ),
@@ -308,13 +301,15 @@ class _GeneralReportsTabState extends State<GeneralReportsTab>
                                 expanded: true,
                                 titleWidget: (_ReportsViewState().getItem)(
                                   textTheme: textTheme,
-                                  title: LocaleKeys.total_income.tr(),
+                                  title: LocaleKeys.total_sales.tr(),
                                   amount: report.totalIncome,
                                   currency: currency,
                                 ),
                                 valueWidget: (_ReportsViewState().getItem)(
                                   textTheme: textTheme,
-                                  title: LocaleKeys.total_percentages.tr(),
+                                  title: isForSpecialist
+                                      ? LocaleKeys.commission.tr()
+                                      : LocaleKeys.total_percentages.tr(),
                                   amount: report.totalPercentagesOfIncome,
                                   currency: currency,
                                 ),
@@ -324,13 +319,17 @@ class _GeneralReportsTabState extends State<GeneralReportsTab>
                                 expanded: true,
                                 titleWidget: (_ReportsViewState().getItem)(
                                   textTheme: textTheme,
-                                  title: LocaleKeys.total_incentives.tr(),
+                                  title: isForSpecialist
+                                      ? LocaleKeys.incentives.tr()
+                                      : LocaleKeys.total_incentives.tr(),
                                   amount: report.totalIncentives,
                                   currency: currency,
                                 ),
                                 valueWidget: (_ReportsViewState().getItem)(
                                   textTheme: textTheme,
-                                  title: LocaleKeys.total_deductions.tr(),
+                                  title: isForSpecialist
+                                      ? LocaleKeys.deductions.tr()
+                                      : LocaleKeys.total_deductions.tr(),
                                   amount: report.totalDeductions,
                                   currency: currency,
                                 ),
@@ -339,13 +338,17 @@ class _GeneralReportsTabState extends State<GeneralReportsTab>
                                 expanded: true,
                                 titleWidget: (_ReportsViewState().getItem)(
                                   textTheme: textTheme,
-                                  title: LocaleKeys.total_purchases.tr(),
+                                  title: isForSpecialist
+                                      ? LocaleKeys.purchases.tr()
+                                      : LocaleKeys.total_purchases.tr(),
                                   amount: report.totalPurchases,
                                   currency: currency,
                                 ),
                                 valueWidget: (_ReportsViewState().getItem)(
                                   textTheme: textTheme,
-                                  title: LocaleKeys.total_salaries.tr(),
+                                  title: isForSpecialist
+                                      ? LocaleKeys.salary.tr()
+                                      : LocaleKeys.total_salaries.tr(),
                                   amount: report.totalSalaries,
                                   currency: currency,
                                 ),

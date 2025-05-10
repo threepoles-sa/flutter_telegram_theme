@@ -1,14 +1,12 @@
 part of '../reports_view.dart';
 
 class FinancialManagementTab extends StatelessWidget {
-  final EdgeInsetsGeometry horizontalPadding;
   final String currency;
   final TextStyle? chartsTextStyle;
   final TextDirection textDirection;
   final TabController tabController;
 
   const FinancialManagementTab({
-    required this.horizontalPadding,
     required this.currency,
     required this.chartsTextStyle,
     required this.textDirection,
@@ -32,7 +30,6 @@ class FinancialManagementTab extends StatelessWidget {
           builder: (BuildContext context, ReportsState state) => ListTile(
             shape: InputBorder.none,
             tileColor: kPrimaryColor100,
-            contentPadding: horizontalPadding,
             title: Text(
               LocaleKeys.highest_buying_months.tr(),
               style: textTheme.titleMedium,
