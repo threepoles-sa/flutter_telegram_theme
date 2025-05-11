@@ -734,7 +734,7 @@ class CustomBottomSheet {
                         onConfirm.call(
                           startDate,
                           endDate,
-                          currentPeriodFilter,
+                          currentIsDateFilterFixed ? currentPeriodFilter : null,
                           currentIsDateFilterFixed,
                           currentIsAllMonthsSelected,
                         );

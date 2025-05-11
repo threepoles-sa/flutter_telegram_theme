@@ -809,5 +809,16 @@
   "overview_of_financial_and_purchases_data": "Overview of financial and purchases data",
   "overview_of_financial_and_purchases_data_salon": "Overview of financial and purchases data for your salon",
   "total_sales": "Total sales",
-  "commission": "Commission"
+  "commission": "Commission",
+  "total_commissions": "Total commissions",
+  "overview_of_purchases": "Overview of purchases",
+  "overview_of_purchases_salon": "Overview of purchases in your salon",
+  "there_is_no_data": "There is no data",
+  "most_revenue_specialists": "Most revenue specialists",
+  "income_overview": "Income overview",
+  "income_overview_salon": "Income overview for your salon",
+  "specialist_net_income_tooltip": "Net income = commissions + salary + incentives - deductions - purchases",
+  "salon_net_income_tooltip": "Net income = Total sales + total discounts - total commissions - total salaries - total incentives - total salon purchases"
+
+  
 }

@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.0.29 (2025-05-11)
+
+### Improvements
+
+- New UI updates for the financial report page.
+
+
 ## 0.0.28 (2025-05-08)
 
 ### Improvements

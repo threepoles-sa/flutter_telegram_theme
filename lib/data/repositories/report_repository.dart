@@ -241,4 +241,127 @@ class ReportRepository extends AbstractRepository {
       );
     }
   }
+
+  /// Get general bar chart data
+  ///
+  /// parameters:
+  ///
+  /// - startDate: The start date of the chart data
+  /// - endDate: The end date of the chart data
+  Future<Either<ApiException, FinancialReport>> getRevenueBarChartData({
+    required DateTime startDate,
+    required DateTime endDate,
+    required GroupBy groupBy,
+  }) async {
+    try {
+      final Response<dynamic> response = await apiBaseHelper.post(
+        endpoint: Endpoints.revenueBarChartData,
+        body: <String, dynamic>{
+          'start_date': startDate,
+          'end_date': endDate,
+        },
+      );
+
+      if (response.isSuccessful && response.data != null) {
+        final List<dynamic> dataList = response.data as List<dynamic>;
+        final Map<int, double> barChartData = <int, double>{};
+        for (final dynamic data in dataList) {
+          final Map<String, dynamic> dataMap = data as Map<String, dynamic>;
+          final int month = dataMap['month'] as int;
+          final double total = dataMap['total'] as double;
+          barChartData[month] = total;
+        }
+        return Right<ApiException, FinancialReport>(
+          FinancialReport(
+            barChartData: barChartData,
+          ),
+        );
+      } else {
+        return Left<ApiException, FinancialReport>(
+          UnknownException(
+            url: Endpoints.revenueBarChartData,
+            message: LocaleKeys.error_happened.tr(),
+          ),
+        );
+      }
+    } on ApiException catch (e, s) {
+      logger.e(
+        'Error in getGeneralBarChartData:',
+        error: e,
+        stackTrace: s,
+      );
+      return Left<ApiException, FinancialReport>(e);
+    } catch (e, s) {
+      logger.e(
+        'Error in getGeneralBarChartData: ',
+        error: e,
+        stackTrace: s,
+      );
+      return Left<ApiException, FinancialReport>(
+        UnknownException(
+          url: Endpoints.revenueBarChartData,
+          message: LocaleKeys.error_happened.tr(),
+        ),
+      );
+    }
+  }
+
+  /// Get list of users' general financial reports
+  ///
+  /// parameters:
+  ///
+  /// - startDate: The start date of the reports
+  /// - endDate: The end date of the reports
+  Future<Either<ApiException, List<FinancialReport>>> getUsersGeneralReports({
+    required DateTime startDate,
+    required DateTime endDate,
+  }) async {
+    try {
+      final Response<dynamic> response = await apiBaseHelper.post(
+        endpoint: Endpoints.usersGeneralReports,
+        body: <String, dynamic>{
+          'start_date': startDate,
+          'end_date': endDate,
+        },
+      );
+
+      if (response.isSuccessful && response.data != null) {
+        final List<dynamic> dataList = response.data as List<dynamic>;
+        final List<FinancialReport> usersReports = <FinancialReport>[];
+        for (final dynamic data in dataList) {
+          final Map<String, dynamic> dataMap = data as Map<String, dynamic>;
+          usersReports.add(
+            FinancialReport.fromJson(dataMap),
+          );
+        }
+        return Right<ApiException, List<FinancialReport>>(usersReports);
+      } else {
+        return Left<ApiException, List<FinancialReport>>(
+          UnknownException(
+            url: Endpoints.usersGeneralReports,
+            message: LocaleKeys.error_happened.tr(),
+          ),
+        );
+      }
+    } on ApiException catch (e, s) {
+      logger.e(
+        'Error in getUsersGeneralReports:',
+        error: e,
+        stackTrace: s,
+      );
+      return Left<ApiException, List<FinancialReport>>(e);
+    } catch (e, s) {
+      logger.e(
+        'Error in getUsersGeneralReports: ',
+        error: e,
+        stackTrace: s,
+      );
+      return Left<ApiException, List<FinancialReport>>(
+        UnknownException(
+          url: Endpoints.usersGeneralReports,
+          message: LocaleKeys.error_happened.tr(),
+        ),
+      );
+    }
+  }
 }

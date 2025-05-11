@@ -813,5 +813,14 @@ abstract class  LocaleKeys {
   static const overview_of_financial_and_purchases_data_salon = 'overview_of_financial_and_purchases_data_salon';
   static const total_sales = 'total_sales';
   static const commission = 'commission';
+  static const total_commissions = 'total_commissions';
+  static const overview_of_purchases = 'overview_of_purchases';
+  static const overview_of_purchases_salon = 'overview_of_purchases_salon';
+  static const there_is_no_data = 'there_is_no_data';
+  static const most_revenue_specialists = 'most_revenue_specialists';
+  static const income_overview = 'income_overview';
+  static const income_overview_salon = 'income_overview_salon';
+  static const specialist_net_income_tooltip = 'specialist_net_income_tooltip';
+  static const salon_net_income_tooltip = 'salon_net_income_tooltip';
 
 }

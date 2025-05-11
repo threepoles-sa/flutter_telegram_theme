@@ -1,12 +1,14 @@
 part of '../reports_view.dart';
 
-class FinancialManagementTab extends StatelessWidget {
+class FinancialManagementTab extends StatefulWidget {
+  final String dateFormat;
   final String currency;
   final TextStyle? chartsTextStyle;
   final TextDirection textDirection;
   final TabController tabController;
 
   const FinancialManagementTab({
+    required this.dateFormat,
     required this.currency,
     required this.chartsTextStyle,
     required this.textDirection,
@@ -15,243 +17,563 @@ class FinancialManagementTab extends StatelessWidget {
   });
 
   @override
+  _FinancialManagementTabState createState() => _FinancialManagementTabState();
+}
+
+class _FinancialManagementTabState extends State<FinancialManagementTab>
+    with AutomaticKeepAliveClientMixin {
+  late String currency = widget.currency;
+  late String dateFormat = widget.dateFormat;
+  final EasyRefreshController easyRefreshController = EasyRefreshController();
+  final ScrollController scrollController = ScrollController();
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback(
+      (_) async {
+        final String? error =
+            await context.read<ReportsCubit>().fetchFinancialReport();
+
+        if (error?.isNotBlank ?? false) {
+          context.showErrorSnackBar(
+            message: error ?? LocaleKeys.error_happened.tr(),
+          );
+        }
+      },
+    );
+  }
+
+  @override
+  void didUpdateWidget(covariant FinancialManagementTab oldWidget) {
+    if (oldWidget.dateFormat != widget.dateFormat ||
+        oldWidget.currency != widget.currency) {
+      setState(() {
+        dateFormat = widget.dateFormat;
+        currency = widget.currency;
+      });
+    }
+    super.didUpdateWidget(oldWidget);
+  }
+
+  @override
+  bool get wantKeepAlive => true;
+
+  @override
   Widget build(BuildContext context) {
+    super.build(context);
     final TextTheme textTheme = context.textTheme;
 
     return Column(
       children: <Widget>[
         // History filter
         BlocBuilder<ReportsCubit, ReportsState>(
-          buildWhen: (
-            ReportsState previous,
-            ReportsState current,
-          ) =>
-              previous.generalTabFilterData != current.generalTabFilterData,
-          builder: (BuildContext context, ReportsState state) => ListTile(
-            shape: InputBorder.none,
-            tileColor: kPrimaryColor100,
-            title: Text(
-              LocaleKeys.highest_buying_months.tr(),
-              style: textTheme.titleMedium,
-            ),
-            subtitle: Text(
-              LocaleKeys.months_with_highest_highest_purchase_rate.tr(),
-              style: textTheme.bodyLarge?.copyWith(
-                color: kDarkWhiteColor400,
-              ),
-            ),
-            trailing: SizedBox(
-              width: 100,
-              child: FilterBox(
-                title: LocaleKeys.date.tr(),
-                onTap: () => CustomBottomSheet.filterDatePicker(
-                  context: context,
-                  showPredefinedRanges: true,
-                  periodFilter: state.generalTabFilterData.periodFilter,
-                  startDate: state.generalTabFilterData.startDate,
-                  endDate: state.generalTabFilterData.endDate,
-                  onConfirm: (DateTime? startDate, DateTime? endDate, PeriodFilter? periodFilter, bool isDateFilterFixed, bool isAllMonthsSelected) {
-                    context.read<ReportsCubit>().setGeneralReportFilterData(
-                          state.generalTabFilterData.copyWith(
-                            startDate: startDate,
-                            endDate: endDate,
-                            isDateFilterFixed: isDateFilterFixed,
-                            isAllMonthsSelected: isAllMonthsSelected,
-                            periodFilter: periodFilter,
-                            clearPeriodFilter: periodFilter == null,
-                          ),
-                        );
+          buildWhen: (ReportsState previous, ReportsState current) =>
+              previous.financialTabFilterData != current.financialTabFilterData,
+          builder: (BuildContext context, ReportsState state) {
+            final FilterData filter = state.financialTabFilterData;
+            final DateTime startDate = (filter.periodFilter != null
+                    ? filter.periodFilter!.startDate
+                    : filter.startDate) ??
+                DateTime.now().copyWith(day: 1);
+            final DateTime endDate = (filter.periodFilter != null
+                    ? filter.periodFilter!.endDate
+                    : filter.endDate) ??
+                DateTime.now();
 
-                        
-                  },
+            return ListTile(
+              shape: InputBorder.none,
+              tileColor: kPrimaryColor100,
+              title: Text(
+                LocaleKeys.income_overview.tr(),
+                style: textTheme.titleMedium,
+              ),
+              subtitle: Text(
+                LocaleKeys.income_overview_salon.tr(),
+                style: textTheme.bodyLarge?.copyWith(
+                  color: kDarkWhiteColor400,
                 ),
               ),
-            ),
-          ),
+              trailing: SizedBox(
+                width: 100,
+                child: FilterBox(
+                  margin: EdgeInsets.zero,
+                  isEnabled: true,
+                  title: filter.periodFilter != null
+                      ? filter.periodFilter!.title.tr()
+                      : '${startDate.formatDate(dateFormat: dateFormat)} - ${endDate.formatDate(dateFormat: dateFormat)}',
+                  onTap: () => CustomBottomSheet.filterDatePicker(
+                    context: context,
+                    showPredefinedRanges: true,
+                    maxDate: DateTime.now(),
+                    isDateFilterFixed: filter.isDateFilterFixed,
+                    periodFilter: filter.periodFilter,
+                    startDate: filter.startDate,
+                    endDate: filter.endDate,
+                    onConfirm: (
+                      DateTime? startDate,
+                      DateTime? endDate,
+                      PeriodFilter? periodFilter,
+                      bool isDateFilterFixed,
+                      bool isAllMonthsSelected,
+                    ) =>
+                        context
+                            .read<ReportsCubit>()
+                            .setFinancialReportFilterData(
+                              state.financialTabFilterData.copyWith(
+                                startDate: startDate,
+                                endDate: endDate,
+                                isDateFilterFixed: isDateFilterFixed,
+                                isAllMonthsSelected: isAllMonthsSelected,
+                                periodFilter: periodFilter,
+                                clearPeriodFilter: periodFilter == null,
+                              ),
+                            ),
+                  ),
+                ),
+              ),
+            );
+          },
         ),
+
         Expanded(
-          child: ListView(
-            padding: const EdgeInsets.fromLTRB(
-              12,
-              20,
-              12,
-              80,
-            ),
-            children: <Widget>[
-              // Chart
-              SizedBox(
-                height: 250,
-                child: BlocBuilder<ReportsCubit, ReportsState>(
-                  buildWhen: (
-                    ReportsState previous,
-                    ReportsState current,
-                  ) =>
-                      previous.showingProfitTooltip !=
-                      current.showingProfitTooltip,
-                  builder: (
-                    BuildContext context,
-                    ReportsState state,
-                  ) {
-                    final int showingTooltip = state.showingProfitTooltip;
+          child: EasyRefresh.builder(
+            controller: easyRefreshController,
+            refreshOnStart: false,
+            scrollController: scrollController,
+            resetAfterRefresh: true,
+            callRefreshOverOffset: 100,
+            scrollBehaviorBuilder: (ScrollPhysics? physics) =>
+                const BouncingScrollBehavior(),
+            onRefresh: () async {
+              final String? error =
+                  await context.read<ReportsCubit>().fetchFinancialReport();
 
-                    return BarChart(
-                      BarChartData(
-                        maxY: 500,
-                        extraLinesData: ExtraLinesData(
-                          horizontalLines: <HorizontalLine>[
-                            HorizontalLine(
-                              y: 0,
-                              color: kWhiteColor200,
-                              strokeWidth: 1,
-                            ),
-                            HorizontalLine(
-                              y: 500,
-                              color: kWhiteColor200,
-                              strokeWidth: 1,
-                            ),
-                          ],
-                        ),
-                        borderData: FlBorderData(
-                          show: false,
-                        ),
-                        gridData: FlGridData(
-                          show: true,
-                          drawHorizontalLine: true,
-                          drawVerticalLine: false,
-                          getDrawingHorizontalLine: (double value) =>
-                              const FlLine(
-                            color: kWhiteColor200,
-                            strokeWidth: 1,
-                          ),
-                        ),
-                        titlesData: FlTitlesData(
-                          topTitles: kEmptyAxisTitles,
-                          leftTitles: kEmptyAxisTitles,
-                          rightTitles: AxisTitles(
-                            sideTitles: SideTitles(
-                              showTitles: true,
-                              reservedSize: 28,
-                              getTitlesWidget: (
-                                double value,
-                                TitleMeta meta,
-                              ) =>
-                                  Text(
-                                value.round().toString(),
-                                style: chartsTextStyle,
-                              ),
-                            ),
-                          ),
-                          bottomTitles: AxisTitles(
-                            sideTitles: SideTitles(
-                              showTitles: true,
-                              reservedSize: 28,
-                              getTitlesWidget: (
-                                double value,
-                                TitleMeta meta,
-                              ) =>
-                                  Text(
-                                DateTimeUtils.getWeekDayNameFromIndex(
-                                      weekDay: value.round(),
-                                      languageCode: context.languageCode,
-                                    ) ??
-                                    '',
-                                style: chartsTextStyle,
-                              ),
-                            ),
-                          ),
-                        ),
-                        barGroups: <BarChartGroupData>[
-                          (_ReportsViewState().generateGroupData)(
-                            0,
-                            100,
-                            showingTooltip,
-                          ),
-                          (_ReportsViewState().generateGroupData)(
-                            1,
-                            180,
-                            showingTooltip,
-                          ),
-                          (_ReportsViewState().generateGroupData)(
-                            2,
-                            180,
-                            showingTooltip,
-                          ),
-                          (_ReportsViewState().generateGroupData)(
-                            3,
-                            280,
-                            showingTooltip,
-                          ),
-                          (_ReportsViewState().generateGroupData)(
-                            4,
-                            400,
-                            showingTooltip,
-                          ),
-                          (_ReportsViewState().generateGroupData)(
-                            5,
-                            430,
-                            showingTooltip,
-                          ),
-                          (_ReportsViewState().generateGroupData)(
-                            6,
-                            480,
-                            showingTooltip,
-                          ),
-                        ].reversed.toList(),
-                        barTouchData: BarTouchData(
-                          enabled: true,
-                          touchTooltipData: BarTouchTooltipData(
-                            getTooltipColor: (
-                              BarChartGroupData group,
-                            ) =>
-                                kPrimaryColor200,
-                            tooltipPadding: const EdgeInsets.symmetric(
-                              vertical: 8,
-                              horizontal: 20,
-                            ),
-                            getTooltipItem: (
-                              BarChartGroupData group,
-                              int groupIndex,
-                              BarChartRodData rod,
-                              int rodIndex,
-                            ) =>
-                                BarTooltipItem(
-                              '${rod.toY.toCurrency} $currency',
-                              textTheme.titleSmall!.copyWith(
-                                color: kDarkWhiteColor500,
-                              ),
-                              textDirection: textDirection,
-                            ),
-                          ),
-                          touchCallback: (
-                            FlTouchEvent event,
-                            BarTouchResponse? response,
-                          ) {
-                            if (response != null &&
-                                response.spot != null &&
-                                event is FlTapUpEvent) {
-                              final int x = response.spot!.touchedBarGroup.x;
-
-                              context
-                                  .read<ReportsCubit>()
-                                  .updateShowingProfitTooltip(
-                                    showingTooltip == x ? -1 : x,
-                                  );
-                            }
-                          },
-                          mouseCursorResolver: (
-                            FlTouchEvent event,
-                            BarTouchResponse? response,
-                          ) =>
-                              response == null || response.spot == null
-                                  ? MouseCursor.defer
-                                  : SystemMouseCursors.click,
-                        ),
-                      ),
-                    );
-                  },
+              if (error?.isNotBlank ?? false) {
+                context.showErrorSnackBar(
+                  message: error ?? LocaleKeys.error_happened.tr(),
+                );
+              }
+            },
+            header: ClassicHeader(
+              position: IndicatorPosition.locator,
+              showMessage: false,
+              safeArea: true,
+              clamping: false,
+              spacing: 0,
+              triggerOffset: 46,
+              textBuilder: (
+                BuildContext context,
+                IndicatorState state,
+                String text,
+              ) =>
+                  Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                ),
+                child: Text(
+                  text,
+                  style: textTheme.titleMedium?.copyWith(
+                    color: kDarkWhiteColor500,
+                  ),
                 ),
               ),
-            ],
+              dragText: LocaleKeys.pull_to_refresh.tr(),
+              armedText: LocaleKeys.drop_to_refresh.tr(),
+              readyText: LocaleKeys.refreshing.tr(),
+              processingText: LocaleKeys.refreshing.tr(),
+              processedText: LocaleKeys.refreshed_successfully.tr(),
+              failedText: LocaleKeys.failed_refreshed.tr(),
+              noMoreText: LocaleKeys.no_more_data.tr(),
+              messageText: LocaleKeys.loading.tr(),
+            ),
+            childBuilder: (
+              BuildContext context,
+              ScrollPhysics physics,
+            ) =>
+                CustomScrollView(
+              physics: physics,
+              controller: scrollController,
+              slivers: <Widget>[
+                const HeaderLocator.sliver(clearExtent: false),
+                // Chart
+                SliverToBoxAdapter(
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(12, 60, 12, 0),
+                    child: SizedBox(
+                      height: 250,
+                      child: BlocBuilder<ReportsCubit, ReportsState>(
+                        buildWhen: (
+                          ReportsState previous,
+                          ReportsState current,
+                        ) =>
+                            previous.showingProfitTooltip !=
+                                current.showingProfitTooltip ||
+                            previous.revenueBarChartTabReportStatus !=
+                                current.revenueBarChartTabReportStatus ||
+                            previous.revenueBarChartTabReport !=
+                                current.revenueBarChartTabReport,
+                        builder: (
+                          BuildContext context,
+                          ReportsState state,
+                        ) {
+                          final FinancialReport report =
+                              state.revenueBarChartTabReport ??
+                                  DummyData.financialReport;
+                          final int showingTooltip = state.showingProfitTooltip;
+
+                          return Skeletonizer(
+                            enabled: state
+                                    .revenueBarChartTabReportStatus.isLoading &&
+                                state.revenueBarChartTabReport == null,
+                            child: Skeleton.shade(
+                              child: BarChart(
+                                BarChartData(
+                                  maxY: 400,
+                                  extraLinesData: ExtraLinesData(
+                                    horizontalLines: <HorizontalLine>[
+                                      HorizontalLine(
+                                        y: 0,
+                                        color: kWhiteColor200,
+                                        strokeWidth: 1,
+                                      ),
+                                      HorizontalLine(
+                                        y: 400,
+                                        color: kWhiteColor200,
+                                        strokeWidth: 1,
+                                      ),
+                                    ],
+                                  ),
+                                  borderData: FlBorderData(
+                                    show: false,
+                                  ),
+                                  gridData: FlGridData(
+                                    show: true,
+                                    drawHorizontalLine: true,
+                                    drawVerticalLine: false,
+                                    getDrawingHorizontalLine: (double value) =>
+                                        const FlLine(
+                                      color: kWhiteColor200,
+                                      strokeWidth: 1,
+                                    ),
+                                  ),
+                                  titlesData: FlTitlesData(
+                                    topTitles: kEmptyAxisTitles,
+                                    leftTitles: kEmptyAxisTitles,
+                                    rightTitles: AxisTitles(
+                                      sideTitles: SideTitles(
+                                        showTitles: true,
+                                        reservedSize: 28,
+                                        getTitlesWidget: (
+                                          double value,
+                                          TitleMeta meta,
+                                        ) =>
+                                            Text(
+                                          value.round().toString(),
+                                          style: widget.chartsTextStyle,
+                                        ),
+                                      ),
+                                    ),
+                                    bottomTitles: AxisTitles(
+                                      sideTitles: SideTitles(
+                                        showTitles: true,
+                                        reservedSize: 28,
+                                        getTitlesWidget: (
+                                          double value,
+                                          TitleMeta meta,
+                                        ) =>
+                                            Text(
+                                          DateTimeUtils.getMonthNameFromIndex(
+                                                month: value.round(),
+                                                languageCode:
+                                                    context.languageCode,
+                                              ) ??
+                                              '',
+                                          style: widget.chartsTextStyle,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                  barGroups: <BarChartGroupData>[
+                                    (_ReportsViewState().generateGroupData)(
+                                      0,
+                                      100,
+                                      showingTooltip,
+                                    ),
+                                    (_ReportsViewState().generateGroupData)(
+                                      1,
+                                      180,
+                                      showingTooltip,
+                                    ),
+                                    (_ReportsViewState().generateGroupData)(
+                                      2,
+                                      180,
+                                      showingTooltip,
+                                    ),
+                                    (_ReportsViewState().generateGroupData)(
+                                      3,
+                                      280,
+                                      showingTooltip,
+                                    ),
+                                    (_ReportsViewState().generateGroupData)(
+                                      4,
+                                      400,
+                                      showingTooltip,
+                                    ),
+                                  ],
+                                  barTouchData: BarTouchData(
+                                    enabled: true,
+                                    touchTooltipData: BarTouchTooltipData(
+                                      getTooltipColor: (
+                                        BarChartGroupData group,
+                                      ) =>
+                                          kPrimaryColor200,
+                                      tooltipPadding:
+                                          const EdgeInsets.symmetric(
+                                        vertical: 8,
+                                        horizontal: 20,
+                                      ),
+                                      getTooltipItem: (
+                                        BarChartGroupData group,
+                                        int groupIndex,
+                                        BarChartRodData rod,
+                                        int rodIndex,
+                                      ) =>
+                                          BarTooltipItem(
+                                        '${rod.toY.toCurrency} ${widget.currency}',
+                                        textTheme.titleSmall!.copyWith(
+                                          color: kDarkWhiteColor500,
+                                        ),
+                                        textDirection: widget.textDirection,
+                                      ),
+                                    ),
+                                    touchCallback: (
+                                      FlTouchEvent event,
+                                      BarTouchResponse? response,
+                                    ) {
+                                      if (response != null &&
+                                          response.spot != null &&
+                                          event is FlTapUpEvent) {
+                                        final int x =
+                                            response.spot!.touchedBarGroup.x;
+
+                                        context
+                                            .read<ReportsCubit>()
+                                            .updateShowingProfitTooltip(
+                                              showingTooltip == x ? -1 : x,
+                                            );
+                                      }
+                                    },
+                                    mouseCursorResolver: (
+                                      FlTouchEvent event,
+                                      BarTouchResponse? response,
+                                    ) =>
+                                        response == null ||
+                                                response.spot == null
+                                            ? MouseCursor.defer
+                                            : SystemMouseCursors.click,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          );
+                        },
+                      ),
+                    ),
+                  ),
+                ),
+
+                // Most revenue specialists
+                SliverToBoxAdapter(
+                  child: BlocBuilder<ReportsCubit, ReportsState>(
+                    buildWhen: (ReportsState previous, ReportsState current) =>
+                        previous.usersFinancialReportStatus !=
+                            current.usersFinancialReportStatus ||
+                        previous.usersFinancialReport !=
+                            current.usersFinancialReport,
+                    builder: (BuildContext context, ReportsState state) {
+                      final List<FinancialReport> usersFinancialReport =
+                          state.usersFinancialReport ??
+                              List<FinancialReport>.filled(
+                                5,
+                                DummyData.financialReport,
+                              );
+
+                      return Padding(
+                        padding: const EdgeInsets.fromLTRB(12, 12, 12, 80),
+                        child: InfoCard(
+                          title: Text(
+                            LocaleKeys.most_revenue_specialists.tr(),
+                          ),
+                          body: usersFinancialReport.isEmpty
+                              ? const EmptyDataWidget()
+                              : Column(
+                                  spacing: 16,
+                                  children: usersFinancialReport.map(
+                                    (FinancialReport specialistReport) {
+                                      final User specialist =
+                                          specialistReport.user ?? kNullUser;
+
+                                      return InfoCard(
+                                        isShimmering: state
+                                                .usersFinancialReportStatus
+                                                .isLoading &&
+                                            state.usersFinancialReport == null,
+                                        bodyPadding: EdgeInsets.zero,
+                                        titlePadding:
+                                            const EdgeInsets.symmetric(
+                                          horizontal: 12,
+                                        ),
+                                        title: ListTile(
+                                          contentPadding: EdgeInsets.zero,
+                                          leading: CircleAvatar(
+                                            backgroundColor: kWhiteColor200,
+                                            backgroundImage: specialist
+                                                    .imgUrl.isBlank
+                                                ? kPersonPlaceholder.image
+                                                : CachedNetworkImageProvider(
+                                                    specialist.imgUrl!,
+                                                  ),
+                                          ),
+                                          title: Text(
+                                            specialist.name,
+                                            style:
+                                                textTheme.bodyLarge?.copyWith(
+                                              fontWeight: FontWeight.w500,
+                                            ),
+                                          ),
+                                          subtitle: Text(
+                                            specialist.role.isSupervisor
+                                                ? LocaleKeys.supervisor.tr()
+                                                : LocaleKeys.specialist.tr(),
+                                            style:
+                                                textTheme.bodyLarge?.copyWith(
+                                              color: kDarkWhiteColor400,
+                                            ),
+                                          ),
+                                        ),
+                                        body: Column(
+                                          children: <Widget>[
+                                            SimpleTableRow(
+                                              expanded: true,
+                                              titleWidget:
+                                                  (_ReportsViewState().getItem)(
+                                                textTheme: textTheme,
+                                                title: LocaleKeys.total_income
+                                                    .tr(),
+                                                amount: specialistReport
+                                                    .totalIncome,
+                                                currency: widget.currency,
+                                              ),
+                                              valueWidget:
+                                                  (_ReportsViewState().getItem)(
+                                                textTheme: textTheme,
+                                                title:
+                                                    LocaleKeys.commission.tr(),
+                                                amount: specialistReport
+                                                    .totalPercentagesOfIncome,
+                                                currency: widget.currency,
+                                              ),
+                                            ),
+                                            SimpleTableRow(
+                                              expanded: true,
+                                              isDark: true,
+                                              titleWidget:
+                                                  (_ReportsViewState().getItem)(
+                                                textTheme: textTheme,
+                                                title:
+                                                    LocaleKeys.incentives.tr(),
+                                                amount: specialistReport
+                                                    .totalIncentives,
+                                                currency: widget.currency,
+                                              ),
+                                              valueWidget:
+                                                  (_ReportsViewState().getItem)(
+                                                textTheme: textTheme,
+                                                title:
+                                                    LocaleKeys.deductions.tr(),
+                                                amount: specialistReport
+                                                    .totalDeductions,
+                                                currency: widget.currency,
+                                              ),
+                                            ),
+                                            SimpleTableRow(
+                                              expanded: true,
+                                              titleWidget:
+                                                  (_ReportsViewState().getItem)(
+                                                textTheme: textTheme,
+                                                title:
+                                                    LocaleKeys.purchases.tr(),
+                                                amount: specialistReport
+                                                    .totalPurchases,
+                                                currency: widget.currency,
+                                              ),
+                                              valueWidget:
+                                                  (_ReportsViewState().getItem)(
+                                                textTheme: textTheme,
+                                                title: LocaleKeys.salary.tr(),
+                                                amount: specialistReport
+                                                    .totalSalaries,
+                                                currency: widget.currency,
+                                              ),
+                                            ),
+                                            Padding(
+                                              padding:
+                                                  const EdgeInsets.symmetric(
+                                                vertical: 8.0,
+                                              ),
+                                              child: DashedLine(
+                                                path: Path()..lineTo(500, -1),
+                                                color: kWhiteColor200,
+                                              ),
+                                            ),
+                                            SimpleTableRow(
+                                              expanded: true,
+                                              titleWidget: Row(
+                                                spacing: 6,
+                                                children: <Widget>[
+                                                  // Title
+                                                  Text(
+                                                    LocaleKeys.net_income.tr(),
+                                                    style:
+                                                        textTheme.titleMedium,
+                                                  ),
+
+                                                  // Tooltip
+                                                  CustomTooltip(
+                                                    message: LocaleKeys
+                                                        .specialist_net_income_tooltip
+                                                        .tr(),
+                                                    showDuration:
+                                                        const Duration(
+                                                      seconds: 10,
+                                                    ),
+                                                  ),
+                                                ],
+                                              ),
+                                              valueWidget: MoneyText(
+                                                value:
+                                                    specialistReport.netIncome,
+                                                currency: widget.currency,
+                                                valueStyle:
+                                                    textTheme.titleMedium,
+                                                currencyStyle:
+                                                    textTheme.titleMedium,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      );
+                                    },
+                                  ).toList(),
+                                ),
+                        ),
+                      );
+                    },
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ],

@@ -11,19 +11,23 @@ class ReportsState extends Equatable {
 
   // General Tab
   final FinancialReport? generalTabReport;
+  final RequestStatus generalTabReportStatus;
   final FinancialReport? generalPurchaseTabReport;
-  final RequestStatus generalTabStatus;
+  final RequestStatus generalPurchaseTabReportStatus;
   final FilterData generalTabFilterData;
 
   // Purchases Tab
-  final FinancialReport? purchasesTabReport;
+  final FinancialReport? purchasesBarChartTabReport;
+  final RequestStatus purchasesBarChartTabReportStatus;
   final List<FinancialReport>? usersPurchases;
-  final RequestStatus purchasesTabStatus;
+  final RequestStatus usersPurchasesStatus;
   final FilterData purchasesTabFilterData;
 
   // Financial Tab
-  final FinancialReport? financialTabReport;
-  final RequestStatus financialTabStatus;
+  final FinancialReport? revenueBarChartTabReport;
+  final RequestStatus revenueBarChartTabReportStatus;
+  final List<FinancialReport>? usersFinancialReport;
+  final RequestStatus usersFinancialReportStatus;
   final FilterData financialTabFilterData;
 
   const ReportsState({
@@ -35,17 +39,21 @@ class ReportsState extends Equatable {
     // General Tab
     required this.generalTabFilterData,
     this.generalTabReport,
+    this.generalTabReportStatus = RequestStatus.initial,
     this.generalPurchaseTabReport,
-    this.generalTabStatus = RequestStatus.initial,
+    this.generalPurchaseTabReportStatus = RequestStatus.initial,
     // Purchases Tab
     required this.purchasesTabFilterData,
-    this.purchasesTabReport,
+    this.purchasesBarChartTabReport,
+    this.purchasesBarChartTabReportStatus = RequestStatus.initial,
     this.usersPurchases,
-    this.purchasesTabStatus = RequestStatus.initial,
+    this.usersPurchasesStatus = RequestStatus.initial,
     // Financial Tab
     required this.financialTabFilterData,
-    this.financialTabReport,
-    this.financialTabStatus = RequestStatus.initial,
+    this.revenueBarChartTabReport,
+    this.revenueBarChartTabReportStatus = RequestStatus.initial,
+    this.usersFinancialReport,
+    this.usersFinancialReportStatus = RequestStatus.initial,
   });
 
   ReportsState copyWith({
@@ -56,17 +64,21 @@ class ReportsState extends Equatable {
     int? showingProfitTooltip,
     // General Tab
     FinancialReport? generalTabReport,
+    RequestStatus? generalTabReportStatus,
     FinancialReport? generalPurchaseTabReport,
-    RequestStatus? generalTabStatus,
+    RequestStatus? generalPurchaseTabReportStatus,
     FilterData? generalTabFilterData,
     // Purchases Tab
-    FinancialReport? purchasesTabReport,
+    FinancialReport? purchasesBarChartTabReport,
+    RequestStatus? purchasesBarChartTabReportStatus,
     List<FinancialReport>? usersPurchases,
-    RequestStatus? purchasesTabStatus,
+    RequestStatus? usersPurchasesStatus,
     FilterData? purchasesTabFilterData,
     // Financial Tab
-    FinancialReport? financialTabReport,
-    RequestStatus? financialTabStatus,
+    FinancialReport? revenueBarChartTabReport,
+    RequestStatus? revenueBarChartTabReportStatus,
+    List<FinancialReport>? usersFinancialReport,
+    RequestStatus? usersFinancialReportStatus,
     FilterData? financialTabFilterData,
   }) =>
       ReportsState(
@@ -78,19 +90,30 @@ class ReportsState extends Equatable {
         showingProfitTooltip: showingProfitTooltip ?? this.showingProfitTooltip,
         // General Tab
         generalTabReport: generalTabReport ?? this.generalTabReport,
+        generalTabReportStatus:
+            generalTabReportStatus ?? this.generalTabReportStatus,
         generalPurchaseTabReport:
             generalPurchaseTabReport ?? this.generalPurchaseTabReport,
-        generalTabStatus: generalTabStatus ?? this.generalTabStatus,
+        generalPurchaseTabReportStatus: generalPurchaseTabReportStatus ??
+            this.generalPurchaseTabReportStatus,
         generalTabFilterData: generalTabFilterData ?? this.generalTabFilterData,
         // Purchases Tab
-        purchasesTabReport: purchasesTabReport ?? this.purchasesTabReport,
+        purchasesBarChartTabReport:
+            purchasesBarChartTabReport ?? this.purchasesBarChartTabReport,
+        purchasesBarChartTabReportStatus: purchasesBarChartTabReportStatus ??
+            this.purchasesBarChartTabReportStatus,
         usersPurchases: usersPurchases ?? this.usersPurchases,
-        purchasesTabStatus: purchasesTabStatus ?? this.purchasesTabStatus,
+        usersPurchasesStatus: usersPurchasesStatus ?? this.usersPurchasesStatus,
         purchasesTabFilterData:
             purchasesTabFilterData ?? this.purchasesTabFilterData,
         // Financial Tab
-        financialTabReport: financialTabReport ?? this.financialTabReport,
-        financialTabStatus: financialTabStatus ?? this.financialTabStatus,
+        revenueBarChartTabReport:
+            revenueBarChartTabReport ?? this.revenueBarChartTabReport,
+        revenueBarChartTabReportStatus: revenueBarChartTabReportStatus ??
+            this.revenueBarChartTabReportStatus,
+        usersFinancialReport: usersFinancialReport ?? this.usersFinancialReport,
+        usersFinancialReportStatus:
+            usersFinancialReportStatus ?? this.usersFinancialReportStatus,
         financialTabFilterData:
             financialTabFilterData ?? this.financialTabFilterData,
       );
@@ -104,17 +127,21 @@ class ReportsState extends Equatable {
         showingProfitTooltip,
         // General Tab
         generalTabReport,
+        generalTabReportStatus,
         generalPurchaseTabReport,
-        generalTabStatus,
+        generalPurchaseTabReportStatus,
         generalTabFilterData,
         // Purchases Tab
-        purchasesTabReport,
+        purchasesBarChartTabReport,
+        purchasesBarChartTabReportStatus,
         usersPurchases,
-        purchasesTabStatus,
+        usersPurchasesStatus,
         purchasesTabFilterData,
         // Financial Tab
-        financialTabReport,
-        financialTabStatus,
+        revenueBarChartTabReport,
+        revenueBarChartTabReportStatus,
+        usersFinancialReport,
+        usersFinancialReportStatus,
         financialTabFilterData,
       ];
 }

@@ -806,7 +806,16 @@
   "previous_3_months": "آخر 3 أشهر",
   "general_report": "التقرير العام",
   "overview_of_financial_and_purchases_data": "نظرة عامة على البيانات المالية والمشتريات",
-  "overview_of_financial_and_purchases_data_salon": "نظرة عامة على البيانات المالية والمشتريات في صالونك",
+  "overview_of_financial_and_purchases_data_salon": "نظرة عامة على البيانات المالية والمشتريات لصالونك",
   "total_sales": "إجمالي المبيعات",
-  "commission": "العمولة" 
+  "commission": "العمولة",
+  "total_commissions": "إجمالي العمولات",
+  "overview_of_purchases": "نظرة عامة على المشتريات",
+  "overview_of_purchases_salon": "نظرة عامة على المشتريات لصالونك",
+  "there_is_no_data": "لا توجد بيانات",
+  "most_revenue_specialists": "الأخصائيين الأكثر ربحًا",
+  "income_overview": "نظرة عامة على الدخل",
+  "income_overview_salon": "نظرة عامة على الدخل لصالونك",
+  "specialist_net_income_tooltip": "صافي الدخل = العمولات + الراتب + المكافآت - الخصومات - المشتريات",
+  "salon_net_income_tooltip": "صافي الدخل = إجمالي المبيعات + إجمالي الخصومات - إجمالي العمولات - إجمالي الرواتب - إجمالي المكافآت - إجمالي مشتريات الصالون"
 }

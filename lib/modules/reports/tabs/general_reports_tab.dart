@@ -28,16 +28,17 @@ class _GeneralReportsTabState extends State<GeneralReportsTab>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback(
-      (_) => context
-          .read<ReportsCubit>()
-          .retrieveGeneralReport()
-          .then((String? error) {
-        error.isNotBlank && context.mounted
-            ? context.showErrorSnackBar(
-                message: error ?? LocaleKeys.error_happened.tr(),
-              )
-            : null;
-      }),
+      (_) async {
+        // Fetch the report data when the widget is first built
+        final String? error =
+            await context.read<ReportsCubit>().fetchGeneralReport();
+
+        if (error?.isNotBlank ?? false) {
+          context.showErrorSnackBar(
+            message: error ?? LocaleKeys.error_happened.tr(),
+          );
+        }
+      },
     );
   }
 
@@ -95,8 +96,7 @@ class _GeneralReportsTabState extends State<GeneralReportsTab>
                     ),
                 child: Text(
                   (widget.isForSpecialist
-                          ? LocaleKeys
-                              .overview_of_financial_and_purchases_data
+                          ? LocaleKeys.overview_of_financial_and_purchases_data
                           : LocaleKeys
                               .overview_of_financial_and_purchases_data_salon)
                       .tr(),
@@ -108,11 +108,13 @@ class _GeneralReportsTabState extends State<GeneralReportsTab>
                 child: FilterBox(
                   margin: EdgeInsets.zero,
                   isEnabled: true,
-                  title:
-                      '${startDate.formatDate(dateFormat: dateFormat)} - ${endDate.formatDate(dateFormat: dateFormat)}',
+                  title: filter.periodFilter != null
+                      ? filter.periodFilter!.title.tr()
+                      : '${startDate.formatDate(dateFormat: dateFormat)} - ${endDate.formatDate(dateFormat: dateFormat)}',
                   onTap: () => CustomBottomSheet.filterDatePicker(
                     context: context,
                     showPredefinedRanges: true,
+                    maxDate: DateTime.now(),
                     isDateFilterFixed: filter.isDateFilterFixed,
                     periodFilter: filter.periodFilter,
                     startDate: filter.startDate,
@@ -146,242 +148,256 @@ class _GeneralReportsTabState extends State<GeneralReportsTab>
 
         // Body
         Expanded(
-          child: BlocBuilder<ReportsCubit, ReportsState>(
-            buildWhen: (ReportsState previous, ReportsState current) =>
-                previous.generalTabStatus != current.generalTabStatus ||
-                previous.generalTabReport != current.generalTabReport ||
-                previous.generalPurchaseTabReport !=
-                    current.generalPurchaseTabReport ||
-                previous.generalTabFilterData != current.generalTabFilterData,
-            builder: (BuildContext context, ReportsState state) =>
-                EasyRefresh.builder(
-              controller: easyRefreshController,
-              refreshOnStart: false,
-              scrollController: scrollController,
-              resetAfterRefresh: true,
-              callRefreshOverOffset: 100,
-              scrollBehaviorBuilder: (ScrollPhysics? physics) =>
-                  const BouncingScrollBehavior(),
-              onRefresh: () async {
-                final String? error =
-                    await context.read<ReportsCubit>().retrieveGeneralReport();
+          child: EasyRefresh.builder(
+            controller: easyRefreshController,
+            refreshOnStart: false,
+            scrollController: scrollController,
+            resetAfterRefresh: true,
+            callRefreshOverOffset: 100,
+            scrollBehaviorBuilder: (ScrollPhysics? physics) =>
+                const BouncingScrollBehavior(),
+            onRefresh: () async {
+              final String? error =
+                  await context.read<ReportsCubit>().fetchGeneralReport();
 
-                if (error.isBlank) {
-                  return IndicatorResult.success;
-                } else {
-                  if (context.mounted) {
-                    context.showErrorSnackBar(
-                      message: error ?? LocaleKeys.error_happened.tr(),
-                    );
-                  }
-
-                  return IndicatorResult.fail;
-                }
-              },
-              header: ClassicHeader(
-                position: IndicatorPosition.locator,
-                showMessage: false,
-                safeArea: true,
-                clamping: false,
-                spacing: 0,
-                triggerOffset: 46,
-                textBuilder: (
-                  BuildContext context,
-                  IndicatorState state,
-                  String text,
-                ) =>
-                    Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 12,
-                  ),
-                  child: Text(
-                    text,
-                    style: textTheme.titleMedium?.copyWith(
-                      color: kDarkWhiteColor500,
-                    ),
+              if (error?.isNotBlank ?? false) {
+                context.showErrorSnackBar(
+                  message: error ?? LocaleKeys.error_happened.tr(),
+                );
+                return IndicatorResult.fail;
+              }
+              return IndicatorResult.success;
+            },
+            header: ClassicHeader(
+              position: IndicatorPosition.locator,
+              showMessage: false,
+              safeArea: true,
+              clamping: false,
+              spacing: 0,
+              triggerOffset: 46,
+              textBuilder: (
+                BuildContext context,
+                IndicatorState state,
+                String text,
+              ) =>
+                  Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                ),
+                child: Text(
+                  text,
+                  style: textTheme.titleMedium?.copyWith(
+                    color: kDarkWhiteColor500,
                   ),
                 ),
-                dragText: LocaleKeys.pull_to_refresh.tr(),
-                armedText: LocaleKeys.drop_to_refresh.tr(),
-                readyText: LocaleKeys.refreshing.tr(),
-                processingText: LocaleKeys.refreshing.tr(),
-                processedText: LocaleKeys.refreshed_successfully.tr(),
-                failedText: LocaleKeys.failed_refreshed.tr(),
-                noMoreText: LocaleKeys.no_more_data.tr(),
-                messageText: LocaleKeys.loading.tr(),
               ),
-              childBuilder: (
-                BuildContext context,
-                ScrollPhysics physics,
-              ) =>
-                  BlocBuilder<ReportsCubit, ReportsState>(
-                buildWhen: (
-                  ReportsState previous,
-                  ReportsState current,
-                ) =>
-                    previous.generalTabStatus != current.generalTabStatus ||
-                    previous.generalTabReport != current.generalTabReport ||
-                    previous.generalPurchaseTabReport !=
-                        current.generalPurchaseTabReport ||
-                    previous.generalTabFilterData !=
-                        current.generalTabFilterData,
-                builder: (BuildContext context, ReportsState state) {
-                  final bool isShimmering = state.generalTabStatus.isLoading &&
-                      state.generalTabReport == null;
-                  final FinancialReport report =
-                      state.generalTabReport ?? DummyData.financialReport;
+              dragText: LocaleKeys.pull_to_refresh.tr(),
+              armedText: LocaleKeys.drop_to_refresh.tr(),
+              readyText: LocaleKeys.refreshing.tr(),
+              processingText: LocaleKeys.refreshing.tr(),
+              processedText: LocaleKeys.refreshed_successfully.tr(),
+              failedText: LocaleKeys.failed_refreshed.tr(),
+              noMoreText: LocaleKeys.no_more_data.tr(),
+              messageText: LocaleKeys.loading.tr(),
+            ),
+            childBuilder: (
+              BuildContext context,
+              ScrollPhysics physics,
+            ) =>
+                CustomScrollView(
+              physics: physics,
+              controller: scrollController,
+              slivers: <Widget>[
+                const HeaderLocator.sliver(clearExtent: false),
+                const SliverToBoxAdapter(child: kVerticalSpace),
+                // Purchases summary
+                SliverToBoxAdapter(
+                  child: BlocBuilder<ReportsCubit, ReportsState>(
+                    buildWhen: (ReportsState previous, ReportsState current) =>
+                        previous.generalPurchaseTabReportStatus !=
+                            current.generalPurchaseTabReportStatus ||
+                        previous.generalPurchaseTabReport !=
+                            current.generalPurchaseTabReport,
+                    builder: (BuildContext context, ReportsState state) {
+                      final FinancialReport report =
+                          state.generalPurchaseTabReport ??
+                              DummyData.financialReport;
+                      final bool isShimmering =
+                          state.generalPurchaseTabReportStatus.isLoading &&
+                              state.generalPurchaseTabReport == null;
 
-                  return CustomScrollView(
-                    physics: physics,
-                    controller: scrollController,
-                    slivers: <Widget>[
-                      const HeaderLocator.sliver(clearExtent: false),
-                      const SliverToBoxAdapter(child: kVerticalSpace),
-                      // Purchases summary
-                      SliverToBoxAdapter(
-                        child: InfoCard(
-                          isShimmering: isShimmering,
-                          bodyPadding: EdgeInsets.zero,
-                          title: Text(
-                            LocaleKeys.purchases.tr(),
-                            style: textTheme.titleMedium,
-                          ),
-                          body: Column(
-                            children: <Widget>[
-                              SimpleTableRow(
-                                expanded: true,
-                                titleWidget: (_ReportsViewState().getItem)(
-                                  textTheme: textTheme,
-                                  title: isForSpecialist
-                                      ? LocaleKeys.purchases.tr()
-                                      : LocaleKeys.total_purchases.tr(),
-                                  amount: report.totalPurchases,
-                                  currency: currency,
-                                ),
-                                valueWidget: (_ReportsViewState().getItem)(
-                                  textTheme: textTheme,
-                                  title: LocaleKeys.highest_buying_months.tr(),
-                                  value: report.higherMonths.join(', '),
-                                ),
-                              ),
-                              SimpleTableRow(
-                                expanded: true,
-                                isDark: true,
-                                titleWidget: (_ReportsViewState().getItem)(
-                                  textTheme: textTheme,
-                                  title: LocaleKeys.invoices_number.tr(),
-                                  value: '${report.totalReservations}',
-                                ),
-                                valueWidget: (_ReportsViewState().getItem)(
-                                  textTheme: textTheme,
-                                  title: LocaleKeys.services_number.tr(),
-                                  value: '${report.totalServices}',
-                                ),
-                              ),
-                            ],
-                          ),
+                      return InfoCard(
+                        isShimmering: isShimmering,
+                        bodyPadding: EdgeInsets.zero,
+                        title: Text(
+                          LocaleKeys.purchases.tr(),
+                          style: textTheme.titleMedium,
                         ),
-                      ),
-
-                      // Space
-                      const SliverToBoxAdapter(child: kVerticalSpace),
-
-                      // Financial management
-                      SliverToBoxAdapter(
-                        child: InfoCard(
-                          isShimmering: isShimmering,
-                          bodyPadding: EdgeInsets.zero,
-                          title: Text(
-                            LocaleKeys.financial_management.tr(),
-                            style: textTheme.titleMedium,
-                          ),
-                          body: Column(
-                            children: <Widget>[
-                              SimpleTableRow(
-                                expanded: true,
-                                titleWidget: (_ReportsViewState().getItem)(
-                                  textTheme: textTheme,
-                                  title: LocaleKeys.total_sales.tr(),
-                                  amount: report.totalIncome,
-                                  currency: currency,
-                                ),
-                                valueWidget: (_ReportsViewState().getItem)(
-                                  textTheme: textTheme,
-                                  title: isForSpecialist
-                                      ? LocaleKeys.commission.tr()
-                                      : LocaleKeys.total_percentages.tr(),
-                                  amount: report.totalPercentagesOfIncome,
-                                  currency: currency,
-                                ),
+                        body: Column(
+                          children: <Widget>[
+                            SimpleTableRow(
+                              expanded: true,
+                              titleWidget: (_ReportsViewState().getItem)(
+                                textTheme: textTheme,
+                                title: isForSpecialist
+                                    ? LocaleKeys.purchases.tr()
+                                    : LocaleKeys.total_purchases.tr(),
+                                amount: report.totalPurchases,
+                                currency: currency,
                               ),
-                              SimpleTableRow(
-                                isDark: true,
-                                expanded: true,
-                                titleWidget: (_ReportsViewState().getItem)(
-                                  textTheme: textTheme,
-                                  title: isForSpecialist
-                                      ? LocaleKeys.incentives.tr()
-                                      : LocaleKeys.total_incentives.tr(),
-                                  amount: report.totalIncentives,
-                                  currency: currency,
-                                ),
-                                valueWidget: (_ReportsViewState().getItem)(
-                                  textTheme: textTheme,
-                                  title: isForSpecialist
-                                      ? LocaleKeys.deductions.tr()
-                                      : LocaleKeys.total_deductions.tr(),
-                                  amount: report.totalDeductions,
-                                  currency: currency,
-                                ),
+                              valueWidget: (_ReportsViewState().getItem)(
+                                textTheme: textTheme,
+                                title: LocaleKeys.highest_buying_months.tr(),
+                                value: report.higherMonths.join(', '),
                               ),
-                              SimpleTableRow(
-                                expanded: true,
-                                titleWidget: (_ReportsViewState().getItem)(
-                                  textTheme: textTheme,
-                                  title: isForSpecialist
-                                      ? LocaleKeys.purchases.tr()
-                                      : LocaleKeys.total_purchases.tr(),
-                                  amount: report.totalPurchases,
-                                  currency: currency,
-                                ),
-                                valueWidget: (_ReportsViewState().getItem)(
-                                  textTheme: textTheme,
-                                  title: isForSpecialist
-                                      ? LocaleKeys.salary.tr()
-                                      : LocaleKeys.total_salaries.tr(),
-                                  amount: report.totalSalaries,
-                                  currency: currency,
-                                ),
+                            ),
+                            SimpleTableRow(
+                              expanded: true,
+                              isDark: true,
+                              titleWidget: (_ReportsViewState().getItem)(
+                                textTheme: textTheme,
+                                title: LocaleKeys.invoices_number.tr(),
+                                value: '${report.totalReservations}',
                               ),
-                              Padding(
-                                padding:
-                                    const EdgeInsets.symmetric(vertical: 8.0),
-                                child: DashedLine(
-                                  path: Path()..lineTo(500, -1),
-                                  color: kWhiteColor200,
-                                ),
+                              valueWidget: (_ReportsViewState().getItem)(
+                                textTheme: textTheme,
+                                title: LocaleKeys.services_number.tr(),
+                                value: '${report.totalServices}',
                               ),
-                              SimpleTableRow(
-                                expanded: true,
-                                titleWidget: Text(
-                                  LocaleKeys.net_income.tr(),
-                                  style: textTheme.titleMedium,
-                                ),
-                                valueWidget: MoneyText(
-                                  value: report.netIncome,
-                                  currency: currency,
-                                  valueStyle: textTheme.titleMedium,
-                                  currencyStyle: textTheme.titleMedium,
-                                ),
-                              ),
-                            ],
-                          ),
+                            ),
+                          ],
                         ),
-                      ),
-                    ],
-                  );
-                },
-              ),
+                      );
+                    },
+                  ),
+                ),
+
+                // Space
+                const SliverToBoxAdapter(child: kVerticalSpace),
+
+                // Financial management
+                SliverToBoxAdapter(
+                  child: BlocBuilder<ReportsCubit, ReportsState>(
+                    buildWhen: (ReportsState previous, ReportsState current) =>
+                        previous.generalTabReportStatus !=
+                            current.generalTabReportStatus ||
+                        previous.generalTabReport != current.generalTabReport,
+                    builder: (BuildContext context, ReportsState state) {
+                      final FinancialReport report =
+                          state.generalTabReport ?? DummyData.financialReport;
+                      final bool isShimmering =
+                          state.generalTabReportStatus.isLoading &&
+                              state.generalTabReport == null;
+                      return InfoCard(
+                        isShimmering: isShimmering,
+                        bodyPadding: EdgeInsets.zero,
+                        title: Text(
+                          LocaleKeys.financial_management.tr(),
+                          style: textTheme.titleMedium,
+                        ),
+                        body: Column(
+                          children: <Widget>[
+                            SimpleTableRow(
+                              expanded: true,
+                              titleWidget: (_ReportsViewState().getItem)(
+                                textTheme: textTheme,
+                                title: LocaleKeys.total_sales.tr(),
+                                amount: report.totalIncome,
+                                currency: currency,
+                              ),
+                              valueWidget: (_ReportsViewState().getItem)(
+                                textTheme: textTheme,
+                                title: isForSpecialist
+                                    ? LocaleKeys.commission.tr()
+                                    : LocaleKeys.total_commissions.tr(),
+                                amount: report.totalPercentagesOfIncome,
+                                currency: currency,
+                              ),
+                            ),
+                            SimpleTableRow(
+                              isDark: true,
+                              expanded: true,
+                              titleWidget: (_ReportsViewState().getItem)(
+                                textTheme: textTheme,
+                                title: isForSpecialist
+                                    ? LocaleKeys.incentives.tr()
+                                    : LocaleKeys.total_incentives.tr(),
+                                amount: report.totalIncentives,
+                                currency: currency,
+                              ),
+                              valueWidget: (_ReportsViewState().getItem)(
+                                textTheme: textTheme,
+                                title: isForSpecialist
+                                    ? LocaleKeys.deductions.tr()
+                                    : LocaleKeys.total_deductions.tr(),
+                                amount: report.totalDeductions,
+                                currency: currency,
+                              ),
+                            ),
+                            SimpleTableRow(
+                              expanded: true,
+                              titleWidget: (_ReportsViewState().getItem)(
+                                textTheme: textTheme,
+                                title: isForSpecialist
+                                    ? LocaleKeys.purchases.tr()
+                                    : LocaleKeys.total_purchases.tr(),
+                                amount: report.totalPurchases,
+                                currency: currency,
+                              ),
+                              valueWidget: (_ReportsViewState().getItem)(
+                                textTheme: textTheme,
+                                title: isForSpecialist
+                                    ? LocaleKeys.salary.tr()
+                                    : LocaleKeys.total_salaries.tr(),
+                                amount: report.totalSalaries,
+                                currency: currency,
+                              ),
+                            ),
+                            Padding(
+                              padding:
+                                  const EdgeInsets.symmetric(vertical: 8.0),
+                              child: DashedLine(
+                                path: Path()..lineTo(500, -1),
+                                color: kWhiteColor200,
+                              ),
+                            ),
+                            SimpleTableRow(
+                              expanded: true,
+                              titleWidget: Row(
+                                spacing: 6,
+                                children: <Widget>[
+                                  // Title
+                                  Text(
+                                    LocaleKeys.net_income.tr(),
+                                    style: textTheme.titleMedium,
+                                  ),
+
+                                  // Tooltip
+                                  CustomTooltip(
+                                    message: isForSpecialist
+                                        ? LocaleKeys
+                                            .specialist_net_income_tooltip
+                                            .tr()
+                                        : LocaleKeys.salon_net_income_tooltip
+                                            .tr(),
+                                    showDuration: const Duration(seconds: 10),
+                                  ),
+                                ],
+                              ),
+                              valueWidget: MoneyText(
+                                value: report.netIncome,
+                                currency: currency,
+                                valueStyle: textTheme.titleMedium,
+                                currencyStyle: textTheme.titleMedium,
+                              ),
+                            ),
+                          ],
+                        ),
+                      );
+                    },
+                  ),
+                ),
+              ],
             ),
           ),
         ),

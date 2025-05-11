@@ -3,11 +3,10 @@ import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:salon_template/data/repositories/report_repository.dart';
 import 'package:sharik_app_core/data/models/filter_data.dart';
-import 'package:sharik_app_core/data/models/financial_data.dart';
 import 'package:sharik_app_core/data/models/financial_report.dart';
 import 'package:sharik_app_core/data/models/request_status.dart';
-import 'package:sharik_app_core/data/models/user.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
+import 'package:three_poles_core_app/data/extensions/string_extension.dart';
 
 part 'reports_state.dart';
 
@@ -20,7 +19,6 @@ class ReportsCubit extends Cubit<ReportsState> {
           const ReportsState(
             generalTabFilterData: FilterData(
               periodFilter: PeriodFilter.currentMonth,
-              
               isDateFilterFixed: true,
             ),
             purchasesTabFilterData: FilterData(
@@ -31,7 +29,6 @@ class ReportsCubit extends Cubit<ReportsState> {
               periodFilter: PeriodFilter.currentMonth,
               isDateFilterFixed: true,
             ),
-            generalTabStatus: RequestStatus.loading,
           ),
         );
 
@@ -44,83 +41,7 @@ class ReportsCubit extends Cubit<ReportsState> {
     );
   }
 
-  /// Fetching general report data
-  Future<String?> retrieveGeneralReport() async {
-    emit(state.copyWith(generalTabStatus: RequestStatus.loading));
-    final FilterData filter = state.generalTabFilterData;
-
-    Either<ApiException, FinancialReport>? generalReportResult;
-    Either<ApiException, FinancialReport>? generalPurchasesReportResult;
-
-    final DateTime startDate = (filter.periodFilter != null
-            ? filter.periodFilter!.startDate
-            : filter.startDate) ??
-        DateTime.now().copyWith(day: 1);
-    final DateTime endDate = (filter.periodFilter != null
-            ? filter.periodFilter!.endDate
-            : filter.endDate) ??
-        DateTime.now();
-
-    await Future.delayed(const Duration(seconds: 1));
-
-    await Future.wait(
-      <Future<void>>[
-        _reportRepository
-            .getGeneralPurchasesReport(
-              startDate: startDate,
-              endDate: endDate,
-            )
-            .then(
-              (Either<ApiException, FinancialReport> value) =>
-                  generalReportResult = value,
-            ),
-        _reportRepository
-            .getGeneralReport(
-              startDate: startDate,
-              endDate: endDate,
-            )
-            .then(
-              (Either<ApiException, FinancialReport> value) =>
-                  generalPurchasesReportResult = value,
-            ),
-      ],
-    );
-
-    final bool hasGeneralReportError = generalReportResult?.isLeft() ?? false;
-    final bool hasGeneralPurchasesReportError =
-        generalPurchasesReportResult?.isLeft() ?? false;
-
-    emit(
-      state.copyWith(
-        generalTabStatus:
-            (hasGeneralReportError || hasGeneralPurchasesReportError)
-                ? RequestStatus.failure
-                : RequestStatus.success,
-        generalTabReport: generalReportResult?.fold(
-          (ApiException error) => const FinancialReport(),
-          (FinancialReport report) => report,
-        ),
-        generalPurchaseTabReport: generalPurchasesReportResult?.fold(
-          (ApiException error) => const FinancialReport(),
-          (FinancialReport report) => report,
-        ),
-      ),
-    );
-
-    if (hasGeneralReportError) {
-      return generalReportResult?.fold(
-        (ApiException error) => error.message,
-        (FinancialReport report) => null,
-      );
-    } else if (hasGeneralPurchasesReportError) {
-      return generalPurchasesReportResult?.fold(
-        (ApiException error) => error.message,
-        (FinancialReport report) => null,
-      );
-    }
-    return null;
-  }
-
+  /// Set Purchases report filter data
   void setPurchasesReportFilterData(FilterData filterData) {
     emit(
       state.copyWith(
@@ -129,87 +50,15 @@ class ReportsCubit extends Cubit<ReportsState> {
     );
   }
 
-  /// Fetching purchases report data
-  /// 
-  Future<String?> retrievePurchasesReport() async {
-    emit(state.copyWith(purchasesTabStatus: RequestStatus.loading));
-    final FilterData filter = state.purchasesTabFilterData;
-
-    Either<ApiException, FinancialReport>? purchasesReportResult;
-    Either<ApiException, List<FinancialReport>?>? usersPurchasesResult;
-
-    final DateTime startDate = (filter.periodFilter != null
-            ? filter.periodFilter!.startDate
-            : filter.startDate) ??
-        DateTime.now().copyWith(day: 1);
-    final DateTime endDate = (filter.periodFilter != null
-            ? filter.periodFilter!.endDate
-            : filter.endDate) ??
-        DateTime.now();
-
-    await Future.delayed(const Duration(seconds: 1));
-
-    await Future.wait(
-      <Future<void>>[
-        _reportRepository
-            .getPurchasesBarChartData(
-              startDate: startDate,
-              endDate: endDate,
-              groupBy: GroupBy.day,
-            )
-            .then(
-              (Either<ApiException, FinancialReport> value) =>
-                  purchasesReportResult = value,
-            ),
-        _reportRepository
-            .getUsersPurchases(
-              startDate: startDate,
-              endDate: endDate,
-            )
-            .then(
-              (Either<ApiException, List<FinancialReport>?> value) =>
-                  usersPurchasesResult = value,
-            ),
-      ],
-    );
-
-    final bool hasPurchasesReportError =
-        purchasesReportResult?.isLeft() ?? false;
-    final bool hasUsersPurchasesError =
-        usersPurchasesResult?.isLeft() ?? false;
-
+  /// Set Financial report filter data
+  void setFinancialReportFilterData(FilterData filterData) {
     emit(
       state.copyWith(
-        purchasesTabStatus:
-            (hasPurchasesReportError || hasUsersPurchasesError)
-                ? RequestStatus.failure
-                : RequestStatus.success,
-        purchasesTabReport: purchasesReportResult?.fold(
-          (ApiException error) => const FinancialReport(),
-          (FinancialReport report) => report,
-        ),
-        usersPurchases: usersPurchasesResult?.fold(
-          (ApiException error) => const <FinancialReport>[],
-          (List<FinancialReport>? report) => report,
-        ),
+        financialTabFilterData: filterData,
       ),
     );
-
-    if (hasPurchasesReportError) {
-      return purchasesReportResult?.fold(
-        (ApiException error) => error.message,
-        (FinancialReport report) => null,
-      );
-    } else if (hasUsersPurchasesError) {
-      return usersPurchasesResult?.fold(
-        (ApiException error) => error.message,
-        (List<FinancialReport>? report) => null,
-      );
-    }
-    return null;
   }
 
-  
   void onTabChanged(int index) => emit(state.copyWith(tabIndex: index));
 
   /// Updating current showing tooltip index in purchases chart
@@ -219,4 +68,214 @@ class ReportsCubit extends Cubit<ReportsState> {
   /// Updating current showing tooltip index in profit chart
   void updateShowingProfitTooltip(int index) =>
       emit(state.copyWith(showingProfitTooltip: index));
+
+  /// Fetching General report
+  Future<String?> fetchGeneralReport() async {
+    String? errorMessage;
+
+    await Future.wait(<Future<Null>>[
+      fetchGeneralTabReport().then((String? message) {
+        if (message != null) {
+          errorMessage = message;
+        }
+      }),
+      fetchGeneralPurchaseTabReport().then((String? message) {
+        if (message != null) {
+          errorMessage = message;
+        }
+      }),
+    ]);
+
+    return errorMessage;
+  }
+
+  /// Fetching Purchases report
+  Future<String?> fetchPurchasesReport() async {
+    String? errorMessage;
+
+    await Future.wait(<Future<Null>>[
+      fetchPurchasesBarChartTabReport().then((String? message) {
+        if (message != null) {
+          errorMessage = message;
+        }
+      }),
+      fetchUsersPurchasesTabReport().then((String? message) {
+        if (message != null) {
+          errorMessage = message;
+        }
+      }),
+    ]);
+
+    return errorMessage;
+  }
+
+  /// Fetching Financial report
+  Future<String?> fetchFinancialReport() async {
+    String? errorMessage;
+
+    await Future.wait(<Future<Null>>[
+      fetchRevenueBarChartTabReport().then((String? message) {
+        if (message != null) {
+          errorMessage = message;
+        }
+      }),
+      fetchUsersFinancialReport().then((String? message) {
+        if (message != null) {
+          errorMessage = message;
+        }
+      }),
+    ]);
+
+    return errorMessage;
+  }
+
+  Future<String?> fetchGeneralTabReport() async {
+    emit(state.copyWith(generalTabReportStatus: RequestStatus.loading));
+    final FilterData filter = state.generalTabFilterData;
+    final DateTime startDate = (filter.periodFilter != null
+            ? filter.periodFilter!.startDate
+            : filter.startDate) ??
+        DateTime.now().copyWith(day: 1);
+    final DateTime endDate = (filter.periodFilter != null
+            ? filter.periodFilter!.endDate
+            : filter.endDate) ??
+        DateTime.now();
+    final Either<ApiException, FinancialReport> result =
+        await _reportRepository.getGeneralPurchasesReport(
+      startDate: startDate,
+      endDate: endDate,
+    );
+    emit(state.copyWith(
+      generalTabReportStatus:
+          result.isLeft() ? RequestStatus.failure : RequestStatus.success,
+      generalTabReport: result.fold((_) => null, (FinancialReport r) => r),
+    ));
+    return result.fold((ApiException e) => e.message, (_) => null);
+  }
+
+  Future<String?> fetchGeneralPurchaseTabReport() async {
+    emit(state.copyWith(generalPurchaseTabReportStatus: RequestStatus.loading));
+    final FilterData filter = state.generalTabFilterData;
+    final DateTime startDate = (filter.periodFilter != null
+            ? filter.periodFilter!.startDate
+            : filter.startDate) ??
+        DateTime.now().copyWith(day: 1);
+    final DateTime endDate = (filter.periodFilter != null
+            ? filter.periodFilter!.endDate
+            : filter.endDate) ??
+        DateTime.now();
+    final Either<ApiException, FinancialReport> result =
+        await _reportRepository.getGeneralReport(
+      startDate: startDate,
+      endDate: endDate,
+    );
+    emit(state.copyWith(
+      generalPurchaseTabReportStatus:
+          result.isLeft() ? RequestStatus.failure : RequestStatus.success,
+      generalPurchaseTabReport:
+          result.fold((_) => null, (FinancialReport r) => r),
+    ));
+    return result.fold((ApiException e) => e.message, (_) => null);
+  }
+
+  Future<String?> fetchPurchasesBarChartTabReport() async {
+    emit(state.copyWith(
+        purchasesBarChartTabReportStatus: RequestStatus.loading));
+    final FilterData filter = state.purchasesTabFilterData;
+    final DateTime startDate = (filter.periodFilter != null
+            ? filter.periodFilter!.startDate
+            : filter.startDate) ??
+        DateTime.now().copyWith(day: 1);
+    final DateTime endDate = (filter.periodFilter != null
+            ? filter.periodFilter!.endDate
+            : filter.endDate) ??
+        DateTime.now();
+    final Either<ApiException, FinancialReport> result =
+        await _reportRepository.getPurchasesBarChartData(
+      startDate: startDate,
+      endDate: endDate,
+      groupBy: GroupBy.day,
+    );
+    emit(state.copyWith(
+      purchasesBarChartTabReportStatus:
+          result.isLeft() ? RequestStatus.failure : RequestStatus.success,
+      purchasesBarChartTabReport:
+          result.fold((_) => null, (FinancialReport r) => r),
+    ));
+    return result.fold((ApiException e) => e.message, (_) => null);
+  }
+
+  Future<String?> fetchUsersPurchasesTabReport() async {
+    emit(state.copyWith(usersPurchasesStatus: RequestStatus.loading));
+    final FilterData filter = state.purchasesTabFilterData;
+    final DateTime startDate = (filter.periodFilter != null
+            ? filter.periodFilter!.startDate
+            : filter.startDate) ??
+        DateTime.now().copyWith(day: 1);
+    final DateTime endDate = (filter.periodFilter != null
+            ? filter.periodFilter!.endDate
+            : filter.endDate) ??
+        DateTime.now();
+    final Either<ApiException, List<FinancialReport>> result =
+        await _reportRepository.getUsersPurchases(
+      startDate: startDate,
+      endDate: endDate,
+    );
+    emit(state.copyWith(
+      usersPurchasesStatus:
+          result.isLeft() ? RequestStatus.failure : RequestStatus.success,
+      usersPurchases: result.fold((_) => null, (List<FinancialReport> r) => r),
+    ));
+    return result.fold((ApiException e) => e.message, (_) => null);
+  }
+
+  Future<String?> fetchRevenueBarChartTabReport() async {
+    emit(state.copyWith(revenueBarChartTabReportStatus: RequestStatus.loading));
+    final FilterData filter = state.financialTabFilterData;
+    final DateTime startDate = (filter.periodFilter != null
+            ? filter.periodFilter!.startDate
+            : filter.startDate) ??
+        DateTime.now().copyWith(day: 1);
+    final DateTime endDate = (filter.periodFilter != null
+            ? filter.periodFilter!.endDate
+            : filter.endDate) ??
+        DateTime.now();
+    final Either<ApiException, FinancialReport> result =
+        await _reportRepository.getGeneralReport(
+      startDate: startDate,
+      endDate: endDate,
+    );
+    emit(state.copyWith(
+      revenueBarChartTabReportStatus:
+          result.isLeft() ? RequestStatus.failure : RequestStatus.success,
+      revenueBarChartTabReport:
+          result.fold((_) => null, (FinancialReport r) => r),
+    ));
+    return result.fold((ApiException e) => e.message, (_) => null);
+  }
+
+  Future<String?> fetchUsersFinancialReport() async {
+    emit(state.copyWith(usersFinancialReportStatus: RequestStatus.loading));
+    final FilterData filter = state.financialTabFilterData;
+    final DateTime startDate = (filter.periodFilter != null
+            ? filter.periodFilter!.startDate
+            : filter.startDate) ??
+        DateTime.now().copyWith(day: 1);
+    final DateTime endDate = (filter.periodFilter != null
+            ? filter.periodFilter!.endDate
+            : filter.endDate) ??
+        DateTime.now();
+    final Either<ApiException, List<FinancialReport>> result =
+        await _reportRepository.getUsersGeneralReports(
+      startDate: startDate,
+      endDate: endDate,
+    );
+    emit(state.copyWith(
+      usersFinancialReportStatus:
+          result.isLeft() ? RequestStatus.failure : RequestStatus.success,
+      usersFinancialReport:
+          result.fold((_) => null, (List<FinancialReport> r) => r),
+    ));
+    return result.fold((ApiException e) => e.message, (_) => null);
+  }
 }

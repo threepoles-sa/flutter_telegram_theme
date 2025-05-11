@@ -24,6 +24,8 @@ import 'package:sharik_app_core/data/models/dummy_data.dart';
 import 'package:sharik_app_core/data/models/filter_data.dart';
 import 'package:sharik_app_core/data/models/financial_report.dart';
 import 'package:sharik_app_core/data/models/user.dart';
+import 'package:sharik_app_core/widgets/custom_tooltip.dart';
+import 'package:sharik_app_core/widgets/empty_data_widget.dart';
 import 'package:sharik_app_core/widgets/info_card.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
@@ -48,8 +50,11 @@ class ReportsView extends StatefulWidget {
 class _ReportsViewState extends State<ReportsView>
     with TickerProviderStateMixin {
   final AppServices appServices = GetIt.I<AppServices>();
+  late final bool isForSpecialist =
+      appServices.user?.role.isSpecialist ?? false;
 
-  late TabController tabController = TabController(length: 3, vsync: this);
+  late final TabController tabController =
+      TabController(length: isForSpecialist ? 2 : 3, vsync: this);
 
   BarChartGroupData generateGroupData(
     int x,
@@ -103,41 +108,54 @@ class _ReportsViewState extends State<ReportsView>
         ],
       );
 
-  TabBar tabBar(BuildContext context, int index) => TabBar(
-        isScrollable: false,
-        controller: tabController,
-        indicatorSize: TabBarIndicatorSize.tab,
-        splashFactory: NoSplash.splashFactory,
-        overlayColor: WidgetStateProperty.all<Color>(kPrimaryColor100),
-        labelStyle: context.textTheme.titleMedium?.copyWith(
-          fontWeight: FontWeight.w400,
-        ),
-        unselectedLabelColor: kGrayColor,
-        indicatorColor: kGrayColor,
-        labelColor: kWhiteColor,
-        indicator: kContainerDecoration.copyWith(
-          color: kPrimaryColor,
-          borderRadius: context.isRtl
-              ? BorderRadius.horizontal(
-                  left:
-                      index == 2 ? const Radius.circular(kRadius) : Radius.zero,
-                  right:
-                      index == 0 ? const Radius.circular(kRadius) : Radius.zero,
-                )
-              : BorderRadius.horizontal(
-                  left:
-                      index == 0 ? const Radius.circular(kRadius) : Radius.zero,
-                  right:
-                      index == 2 ? const Radius.circular(kRadius) : Radius.zero,
-                ),
-        ),
-        dividerColor: kPrimaryColor100,
-        tabs: <Widget>[
-          Tab(text: LocaleKeys.general_reports.tr()),
-          Tab(text: LocaleKeys.purchases.tr()),
-          Tab(text: LocaleKeys.financial_management.tr()),
-        ],
-      );
+  BorderRadius _tabBarBorderRadius(
+    BuildContext context,
+    int index,
+    int lastTabIndex,
+  ) {
+    final bool isRtl = context.isRtl;
+    return isRtl
+        ? BorderRadius.horizontal(
+            left: index == lastTabIndex
+                ? const Radius.circular(kRadius)
+                : Radius.zero,
+            right: index == 0 ? const Radius.circular(kRadius) : Radius.zero,
+          )
+        : BorderRadius.horizontal(
+            left: index == 0 ? const Radius.circular(kRadius) : Radius.zero,
+            right: index == lastTabIndex
+                ? const Radius.circular(kRadius)
+                : Radius.zero,
+          );
+  }
+
+  TabBar tabBar(BuildContext context, int index) {
+    final int lastTabIndex = isForSpecialist ? 1 : 2;
+    final List<Tab> tabs = <Tab>[
+      Tab(text: LocaleKeys.general_reports.tr()),
+      Tab(text: LocaleKeys.purchases.tr()),
+      if (!isForSpecialist) Tab(text: LocaleKeys.financial_management.tr()),
+    ];
+    return TabBar(
+      isScrollable: false,
+      controller: tabController,
+      indicatorSize: TabBarIndicatorSize.tab,
+      splashFactory: NoSplash.splashFactory,
+      overlayColor: WidgetStateProperty.all<Color>(kPrimaryColor100),
+      labelStyle: context.textTheme.titleMedium?.copyWith(
+        fontWeight: FontWeight.w400,
+      ),
+      unselectedLabelColor: kGrayColor,
+      indicatorColor: kGrayColor,
+      labelColor: kWhiteColor,
+      indicator: kContainerDecoration.copyWith(
+        color: kPrimaryColor,
+        borderRadius: _tabBarBorderRadius(context, index, lastTabIndex),
+      ),
+      dividerColor: kPrimaryColor100,
+      tabs: tabs,
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -216,8 +234,7 @@ class _ReportsViewState extends State<ReportsView>
                     Padding(
                       padding: horizontalPadding,
                       child: GeneralReportsTab(
-                        isForSpecialist:
-                            appServices.user?.role.isSpecialist ?? false,
+                        isForSpecialist: isForSpecialist,
                         dateFormat: dateFormat,
                         currency: currency,
                       ),
@@ -225,6 +242,7 @@ class _ReportsViewState extends State<ReportsView>
                     Padding(
                       padding: horizontalPadding,
                       child: PurchasesTab(
+                        isForSpecialist: isForSpecialist,
                         dateFormat: dateFormat,
                         currency: currency,
                         chartsTextStyle: chartsTextStyle,
@@ -232,15 +250,17 @@ class _ReportsViewState extends State<ReportsView>
                         tabController: tabController,
                       ),
                     ),
-                    Padding(
-                      padding: horizontalPadding,
-                      child: FinancialManagementTab(
-                        currency: currency,
-                        chartsTextStyle: chartsTextStyle,
-                        textDirection: textDirection,
-                        tabController: tabController,
+                    if (isForSpecialist == false)
+                      Padding(
+                        padding: horizontalPadding,
+                        child: FinancialManagementTab(
+                          dateFormat: dateFormat,
+                          currency: currency,
+                          chartsTextStyle: chartsTextStyle,
+                          textDirection: textDirection,
+                          tabController: tabController,
+                        ),
                       ),
-                    ),
                   ],
                 ),
               );
