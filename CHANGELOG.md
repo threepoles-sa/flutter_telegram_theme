@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.0.30 (2025-05-11)
+
+### Improvements
+
+- Fixed: Account page bugs.
+  
+
 ## 0.0.29 (2025-05-11)
 
 ### Improvements
