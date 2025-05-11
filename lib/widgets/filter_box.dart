@@ -49,13 +49,16 @@ class FilterBox extends StatelessWidget {
                     mainAxisSize: MainAxisSize.min,
                     spacing: 2,
                     children: <Widget>[
-                      Text(
-                        title,
-                        style: context.textTheme.bodyMedium?.copyWith(
-                          color: kDarkWhiteColor500,
+                      Expanded(
+                        child: Text(
+                          title,
+                          style: context.textTheme.bodyMedium?.copyWith(
+                            color: kDarkWhiteColor500,
+                          ),
+                          softWrap: true,
                         ),
                       ),
-                      const Spacer(),
+                      // const Spacer(),
                       const Icon(
                         Icons.expand_more_outlined,
                         size: 18,

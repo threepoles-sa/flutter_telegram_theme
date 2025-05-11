@@ -590,6 +590,7 @@
   "please_fill_out_the_form": "Please fill out the form",
   "reservation_added": "Reservation added",
   "reservation_confirmed": "Reservation confirmed",
+  "reservation_confirmed_successfully": "Reservation confirmed successfully",
   "refreshing": "Refreshing...",
   "refreshed_successfully": "Refreshed successfully",
   "pull_to_refresh": "Pull to refresh",
@@ -800,5 +801,24 @@
   "you_cannot_create_a_completed_reservation_in_the_future": "You cannot create a completed reservation in the future",
   "phone_number_updated_successfully": "Phone number updated successfully",
   "you_must_enter_a_different_phone_number": "You must enter a different phone number",
-  "uncompleted": "Uncompleted"
+  "uncompleted": "Uncompleted",
+  "current_month": "Current month",
+  "previous_30_days": "Previous 30 days",
+  "previous_3_months": "Previous 3 months",
+  "general_report": "General report",
+  "overview_of_financial_and_purchases_data": "Overview of financial and purchases data",
+  "overview_of_financial_and_purchases_data_salon": "Overview of financial and purchases data for your salon",
+  "total_sales": "Total sales",
+  "commission": "Commission",
+  "total_commissions": "Total commissions",
+  "overview_of_purchases": "Overview of purchases",
+  "overview_of_purchases_salon": "Overview of purchases in your salon",
+  "there_is_no_data": "There is no data",
+  "most_revenue_specialists": "Most revenue specialists",
+  "income_overview": "Income overview",
+  "income_overview_salon": "Income overview for your salon",
+  "specialist_net_income_tooltip": "Net income = commissions + salary + incentives - deductions - purchases",
+  "salon_net_income_tooltip": "Net income = Total sales + total discounts - total commissions - total salaries - total incentives - total salon purchases"
+
+  
 }

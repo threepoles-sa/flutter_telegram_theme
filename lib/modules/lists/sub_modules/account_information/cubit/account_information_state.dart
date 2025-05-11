@@ -16,7 +16,6 @@ class AccountInformationState extends Equatable {
   final PlaceGeometry? placeGeometry;
   final bool isPasswordObscure;
 
-
   bool get isThereAnyChanges {
     if (image != null) {
       return true;
@@ -26,8 +25,7 @@ class AccountInformationState extends Equatable {
       return true;
     }
 
-    if (
-        (user.email ?? '') != (email ?? '')) {
+    if ((user.email ?? '') != (email ?? '')) {
       return true;
     }
 
