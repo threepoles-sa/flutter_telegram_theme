@@ -212,6 +212,9 @@ class InvoiceData extends StatelessWidget {
                             supplierNameController.text = value?.name ?? '';
                             supplierPhoneController.text =
                                 value?.phoneNumber ?? '';
+                                logger.i(
+                                  'Supplier name: $value',
+                                );
                             context.read<NewPurchaseCubit>().setSupplier(value);
                             supplierPhoneFocusNode.requestFocus();
                             return value;

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.0.31 (2025-05-12)
+
+### Improvements
+
+- Fixed: Purchases management module bugs.
+
 ## 0.0.30 (2025-05-11)
 
 ### Improvements

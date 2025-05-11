@@ -1,4 +1,5 @@
 import 'package:auto_route/auto_route.dart';
+import 'package:collection/collection.dart';
 import 'package:dartz/dartz.dart' hide State;
 import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:easy_refresh/easy_refresh.dart';
@@ -552,23 +553,21 @@ class _PurchasesManagementViewState extends State<PurchasesManagementView> {
                                                 final Purchase purchase =
                                                     dailyPurchases[dayIndex]![
                                                         i];
+                                                final User createdBy = state
+                                                        .specialists
+                                                        .firstWhereOrNull(
+                                                      (User element) =>
+                                                          element.id ==
+                                                          purchase.creatorId,
+                                                    ) ?? state
+                                                        .specialists.firstOrNull ??
+                                                    kNullUser;
+
                                                 return PurchaseCard(
                                                   currency: currency,
                                                   purchase: purchase,
                                                   timeFormat: timeFormat,
-                                                  user: state.specialists
-                                                          .where(
-                                                            (User element) =>
-                                                                purchase
-                                                                    .beneficiariesIds
-                                                                    .contains(
-                                                              element.id,
-                                                            ),
-                                                          )
-                                                          .firstOrNull ??
-                                                      state.specialists
-                                                          .firstOrNull ??
-                                                      kNullUser,
+                                                  user: user,
                                                   onTap: () =>
                                                       isFunctionActionAccessible(
                                                     action: FunctionAction
@@ -578,20 +577,8 @@ class _PurchasesManagementViewState extends State<PurchasesManagementView> {
                                                               PurchaseDetailsRoute(
                                                                 purchase:
                                                                     purchase,
-                                                                createdBy: state
-                                                                        .specialists
-                                                                        .where(
-                                                                          (User element) => purchase
-                                                                              .beneficiariesIds
-                                                                              .contains(
-                                                                            element.id,
-                                                                          ),
-                                                                        )
-                                                                        .firstOrNull ??
-                                                                    state
-                                                                        .specialists
-                                                                        .firstOrNull ??
-                                                                    kNullUser,
+                                                                createdBy:
+                                                                    createdBy,
                                                                 beneficiaries: state
                                                                     .specialists,
                                                                 onPurchaseUpdated:

@@ -208,9 +208,8 @@ class _PurchaseDetailsViewState extends State<PurchaseDetailsView> {
                                 Padding(
                                   padding: rowPadding,
                                   child: Text(
-                                    widget.createdBy.phoneNumber
-                                            ?.formatPhoneNumber ??
-                                        '',
+                                    widget.createdBy.fullPhoneNumber
+                                        .formatPhoneNumber,
                                     style: textTheme.bodyLarge,
                                     textDirection: TextDirection.ltr,
                                   ),
