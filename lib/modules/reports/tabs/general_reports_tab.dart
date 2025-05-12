@@ -248,7 +248,13 @@ class _GeneralReportsTabState extends State<GeneralReportsTab>
                               valueWidget: (_ReportsViewState().getItem)(
                                 textTheme: textTheme,
                                 title: LocaleKeys.highest_buying_months.tr(),
-                                value: report.higherMonths.join(', '),
+                                value: report.higherMonths
+                                    .map(
+                                      (DateTime date) => date.formatDate(
+                                        dateFormat: kYYMM,
+                                      ),
+                                    )
+                                    .join(', '),
                               ),
                             ),
                             SimpleTableRow(
@@ -257,12 +263,12 @@ class _GeneralReportsTabState extends State<GeneralReportsTab>
                               titleWidget: (_ReportsViewState().getItem)(
                                 textTheme: textTheme,
                                 title: LocaleKeys.invoices_number.tr(),
-                                value: '${report.totalReservations}',
+                                value: '${report.totalPurchasesCount}',
                               ),
                               valueWidget: (_ReportsViewState().getItem)(
                                 textTheme: textTheme,
-                                title: LocaleKeys.services_number.tr(),
-                                value: '${report.totalServices}',
+                                title: LocaleKeys.products_count.tr(),
+                                value: '${report.totalPurchasesCount}',
                               ),
                             ),
                           ],

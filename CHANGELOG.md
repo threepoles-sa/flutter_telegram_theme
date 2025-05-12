@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.0.33 (2025-05-12)
+
+### Improvements
+
+- Financial report connected to the API.
+- Fixed: Purchases management module bugs.
+
 ## 0.0.31 (2025-05-12)
 
 ### Improvements

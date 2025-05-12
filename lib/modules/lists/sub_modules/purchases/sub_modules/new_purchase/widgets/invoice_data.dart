@@ -202,7 +202,8 @@ class InvoiceData extends StatelessWidget {
                           keyboardType: TextInputType.name,
                           suggestions: state.suppliers,
                           textChanged: (String value) {
-                            if (!state.requestStatus.isLoading) {
+                            if (!state.requestStatus.isLoading &&
+                                context.mounted) {
                               context
                                   .read<NewPurchaseCubit>()
                                   .setSupplierName(value);
@@ -212,11 +213,11 @@ class InvoiceData extends StatelessWidget {
                             supplierNameController.text = value?.name ?? '';
                             supplierPhoneController.text =
                                 value?.phoneNumber ?? '';
-                                logger.i(
-                                  'Supplier name: $value',
-                                );
+                            logger.i(
+                              'Supplier name: $value',
+                            );
                             context.read<NewPurchaseCubit>().setSupplier(value);
-                            supplierPhoneFocusNode.requestFocus();
+                            // supplierPhoneFocusNode.requestFocus();
                             return value;
                           },
                           itemFilter: (Supplier? suggestion, String input) {
@@ -339,9 +340,13 @@ class InvoiceData extends StatelessWidget {
                               errorTextDirection:
                                   isRtl ? TextDirection.rtl : null,
                               suggestions: state.suppliers,
-                              textChanged: (String value) => context
-                                  .read<NewPurchaseCubit>()
-                                  .setSupplierPhoneNumber(value),
+                              textChanged: (String value) =>
+                                  !state.requestStatus.isLoading &&
+                                          context.mounted
+                                      ? context
+                                          .read<NewPurchaseCubit>()
+                                          .setSupplierPhoneNumber(value)
+                                      : null,
                               focusNode: supplierPhoneFocusNode,
                               textInputAction: TextInputAction.next,
                               keyboardType: TextInputType.phone,

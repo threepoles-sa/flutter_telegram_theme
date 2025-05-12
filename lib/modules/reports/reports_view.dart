@@ -7,6 +7,7 @@ import 'package:easy_refresh/easy_refresh.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:gap/gap.dart';
 import 'package:get_it/get_it.dart';
 import 'package:responsive_framework/responsive_framework.dart';
 import 'package:salon_template/bloc/user_settings/user_settings_cubit.dart';
@@ -31,6 +32,7 @@ import 'package:skeletonizer/skeletonizer.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:three_poles_core_app/data/extensions/date_time_x.dart';
 import 'package:three_poles_core_app/data/extensions/string_extension.dart';
+import 'package:three_poles_core_app/global.dart';
 import 'package:three_poles_core_app/helper/date_time_utils.dart';
 import 'package:three_poles_core_app/widgets/money_text.dart';
 import 'package:world_countries/world_countries.dart';
@@ -56,24 +58,75 @@ class _ReportsViewState extends State<ReportsView>
   late final TabController tabController =
       TabController(length: isForSpecialist ? 2 : 3, vsync: this);
 
-  BarChartGroupData generateGroupData(
-    int x,
-    int y,
-    int currentShowingTooltip,
-  ) =>
-      BarChartGroupData(
-        x: x,
-        showingTooltipIndicators:
-            currentShowingTooltip == x ? <int>[0] : <int>[],
-        barRods: <BarChartRodData>[
-          BarChartRodData(
-            toY: y.toDouble(),
-            color: kPrimaryColor,
-            width: 28,
-            borderRadius: const BorderRadius.vertical(top: Radius.circular(2)),
+  BarChartGroupData generateGroupData({
+    required int x,
+    required List<double> yValues,
+    required int currentShowingTooltip,
+    double? barWidth,
+  }) {
+    logger.i(
+      'generateGroupData: x: $x, yValues: $yValues, currentShowingTooltip: $currentShowingTooltip',
+    );
+    return BarChartGroupData(
+      x: x,
+      groupVertically: false,
+      barsSpace: 3,
+
+      showingTooltipIndicators: 
+      currentShowingTooltip == x ? <int>[0] : <int>[],
+      barRods: yValues
+          .map(
+            (double y) => BarChartRodData(
+              toY: y,
+              color: kPrimaryColor,
+              width: barWidth,
+              borderRadius:
+                  const BorderRadius.vertical(top: Radius.circular(2)),
+            ),
+          )
+          .toList(),
+    );
+  }
+
+  List<BarChartGroupData> buildBarGroups({
+    required Map<DateTime, double>? report,
+    required int showingTooltip,
+  }) {
+    final int reportLength = report?.length ?? 0;
+    final List<BarChartGroupData> barGroups = <BarChartGroupData>[];
+
+    if (reportLength > 27) {
+      final List<DateTime> sortedKeys = report!.keys.toList()..sort();
+      const int groupSize = 7;
+      for (int i = 0; i < sortedKeys.length; i += groupSize) {
+        final List<double> yValues = sortedKeys
+            .sublist(i, (i + groupSize).clamp(0, sortedKeys.length))
+            .map((d) => report[d] ?? 0)
+            .toList();
+        barGroups.add(
+          (_ReportsViewState().generateGroupData)(
+            x: (i ~/ groupSize) + 1,
+            yValues: yValues,
+            currentShowingTooltip: showingTooltip,
           ),
-        ],
+        );
+      }
+    } else {
+      (report ?? DummyData.financialReport.barChartData)?.forEach(
+        (key, value) {
+          barGroups.add(
+            (_ReportsViewState().generateGroupData)(
+              x: (report?.keys.toList().indexOf(key) ?? 0) + 1,
+              yValues: <double>[value],
+              currentShowingTooltip: showingTooltip,
+              barWidth: reportLength < 14 ? 28 : null,
+            ),
+          );
+        },
       );
+    }
+    return barGroups;
+  }
 
   Widget getItem({
     required TextTheme textTheme,
@@ -155,6 +208,39 @@ class _ReportsViewState extends State<ReportsView>
       dividerColor: kPrimaryColor100,
       tabs: tabs,
     );
+  }
+
+  /// Returns the label for a bar group in a bar chart.
+  /// If the group contains multiple values, returns a range (start - end).
+  /// Otherwise, returns a single date label.
+  String getBarLabel({
+    required int barIndex,
+    required List<BarChartGroupData> barGroups,
+    required Map<DateTime, double>? report,
+    required bool isGroupByDay,
+  }) {
+    if (barGroups.isEmpty || barIndex < 0 || barIndex >= barGroups.length)
+      return '';
+    final group = barGroups[barIndex];
+    if (group.barRods.length > 1 && report != null && report.isNotEmpty) {
+      final sortedKeys = report.keys.toList()..sort();
+      final int groupSize = (sortedKeys.length / barGroups.length).ceil();
+      final int startIdx = barIndex * groupSize;
+      final int endIdx =
+          ((barIndex + 1) * groupSize).clamp(0, sortedKeys.length) - 1;
+      if (startIdx < sortedKeys.length &&
+          endIdx < sortedKeys.length &&
+          startIdx <= endIdx) {
+        final s = sortedKeys[startIdx], e = sortedKeys[endIdx];
+        return '${s.month}/${s.day} - ${e.month}/${e.day}';
+      }
+    } else if (report != null && barIndex < report.keys.length) {
+      final date = report.keys.elementAt(barIndex);
+      return isGroupByDay
+          ? '${date.month}/${date.day}'
+          : '${date.year}/${date.month}';
+    }
+    return '';
   }
 
   @override

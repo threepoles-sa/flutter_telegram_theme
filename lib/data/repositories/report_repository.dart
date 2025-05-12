@@ -1,7 +1,9 @@
 import 'package:easy_localization/easy_localization.dart';
+import 'package:salon_template/data/extensions/date_time_x.dart';
 import 'package:salon_template/data/models/abstracts/abstract_repository.dart';
 import 'package:sharik_app_core/data/models/filter_data.dart';
 import 'package:sharik_app_core/data/models/financial_report.dart';
+import 'package:sharik_app_core/data/models/user.dart';
 import 'package:sharik_app_core/data/translations/locale_keys.g.dart';
 import 'package:three_poles_core_app/data.dart';
 import 'package:three_poles_core_app/global.dart';
@@ -27,14 +29,29 @@ class ReportRepository extends AbstractRepository {
       final Response<dynamic> response = await apiBaseHelper.post(
         endpoint: Endpoints.generalPurchasesReport,
         body: <String, dynamic>{
-          'start_date': startDate,
-          'end_date': endDate,
+          'start': startDate.toLocalServerDateOnlyFormat,
+          'end': endDate.toLocalServerDateOnlyFormat,
         },
       );
 
       if (response.isSuccessful && response.data != null) {
+        final Map<String, dynamic> dataList =
+            response.data['data'] is Map<String, dynamic>
+                ? response.data['data'] as Map<String, dynamic>
+                : <String, dynamic>{};
+
         return Right<ApiException, FinancialReport>(
-          FinancialReport.fromJson(response.data as Map<String, dynamic>),
+          FinancialReport(
+            totalPurchasesCount: dataList['purchases_count'] ?? 0,
+            totalPurchases: dataList['total_amount']?.toDouble() ?? 0,
+            totalPurchasesProductsCount: dataList['products_count'] ?? 0,
+            higherMonths: dataList['months_by_amount'] is List<dynamic>
+                ? (dataList['months_by_amount'] as List<dynamic>)
+                    .map((dynamic e) =>
+                        DateTime.tryParse(e.toString()) ?? DateTime.now())
+                    .toList()
+                : <DateTime>[],
+          ),
         );
       } else {
         return Left<ApiException, FinancialReport>(
@@ -80,14 +97,33 @@ class ReportRepository extends AbstractRepository {
       final Response<dynamic> response = await apiBaseHelper.post(
         endpoint: Endpoints.generalReport,
         body: <String, dynamic>{
-          'start_date': startDate,
-          'end_date': endDate,
+          'start': startDate.toLocalServerDateOnlyFormat,
+          'end': endDate.toLocalServerDateOnlyFormat,
         },
       );
 
       if (response.isSuccessful && response.data != null) {
+        final Map<String, dynamic> dataMap =
+            response.data['data'] is Map<String, dynamic>
+                ? response.data['data'] as Map<String, dynamic>
+                : <String, dynamic>{};
+
         return Right<ApiException, FinancialReport>(
-          FinancialReport.fromJson(response.data as Map<String, dynamic>),
+          FinancialReport(
+            totalIncome:
+                double.tryParse(dataMap['total_income'].toString()) ?? 0,
+            totalPurchases:
+                double.tryParse(dataMap['total_purchases'].toString()) ?? 0,
+            totalIncentives:
+                double.tryParse(dataMap['total_bonuses'].toString()) ?? 0,
+            totalDeductions:
+                double.tryParse(dataMap['total_discounts'].toString()) ?? 0,
+            totalSalaries:
+                double.tryParse(dataMap['total_salaries'].toString()) ?? 0,
+            totalPercentagesOfIncome:
+                double.tryParse(dataMap['total_percentages'].toString()) ?? 0,
+            netIncome: double.tryParse(dataMap['net_profit'].toString()) ?? 0,
+          ),
         );
       } else {
         return Left<ApiException, FinancialReport>(
@@ -130,23 +166,27 @@ class ReportRepository extends AbstractRepository {
     required DateTime endDate,
     required GroupBy groupBy,
   }) async {
+    final String endpoint = Endpoints.purchasesBarChartData;
     try {
       final Response<dynamic> response = await apiBaseHelper.post(
-        endpoint: Endpoints.purchasesBarChartData,
+        endpoint: endpoint,
         body: <String, dynamic>{
-          'start_date': startDate,
-          'end_date': endDate,
+          'start': startDate.toLocalServerDateOnlyFormat,
+          'end': endDate.toLocalServerDateOnlyFormat,
+          'group': groupBy.name,
         },
       );
 
       if (response.isSuccessful && response.data != null) {
-        final List<dynamic> dataList = response.data as List<dynamic>;
-        final Map<int, double> barChartData = <int, double>{};
+        final List<dynamic> dataList = response.data['data'] as List<dynamic>;
+        final Map<DateTime, double> barChartData = <DateTime, double>{};
+
         for (final dynamic data in dataList) {
           final Map<String, dynamic> dataMap = data as Map<String, dynamic>;
-          final int month = dataMap['month'] as int;
-          final double total = dataMap['total'] as double;
-          barChartData[month] = total;
+          final DateTime date =
+              DateTime.tryParse(dataMap['date'].toString()) ?? DateTime.now();
+
+          barChartData[date] = dataMap['total_amount']?.toDouble() ?? 0;
         }
         return Right<ApiException, FinancialReport>(
           FinancialReport(
@@ -156,7 +196,7 @@ class ReportRepository extends AbstractRepository {
       } else {
         return Left<ApiException, FinancialReport>(
           UnknownException(
-            url: Endpoints.purchasesBarChartData,
+            url: endpoint,
             message: LocaleKeys.error_happened.tr(),
           ),
         );
@@ -176,7 +216,7 @@ class ReportRepository extends AbstractRepository {
       );
       return Left<ApiException, FinancialReport>(
         UnknownException(
-          url: Endpoints.purchasesBarChartData,
+          url: endpoint,
           message: LocaleKeys.error_happened.tr(),
         ),
       );
@@ -193,29 +233,40 @@ class ReportRepository extends AbstractRepository {
     required DateTime startDate,
     required DateTime endDate,
   }) async {
+    final String endpoint = Endpoints.usersPurchases;
+
     try {
       final Response<dynamic> response = await apiBaseHelper.post(
-        endpoint: Endpoints.usersPurchases,
+        endpoint: endpoint,
         body: <String, dynamic>{
-          'start_date': startDate,
-          'end_date': endDate,
+          'start': startDate.toLocalServerDateOnlyFormat,
+          'end': endDate.toLocalServerDateOnlyFormat,
         },
       );
 
       if (response.isSuccessful && response.data != null) {
-        final List<dynamic> dataList = response.data as List<dynamic>;
+        final List<dynamic> dataList = response.data['data'] as List<dynamic>;
         final List<FinancialReport> usersPurchases = <FinancialReport>[];
         for (final dynamic data in dataList) {
           final Map<String, dynamic> dataMap = data as Map<String, dynamic>;
           usersPurchases.add(
-            FinancialReport.fromJson(dataMap),
+            FinancialReport(
+              user: User(
+                id: dataMap['id']?.toString(),
+                name: dataMap['name']?.toString() ?? '',
+                imgUrl: dataMap['img']?.toString(),
+                role: UserRole.from(dataMap['role']?.toString() ?? ''),
+              ),
+              totalPurchases:
+                  double.tryParse(dataMap['total_amount'].toString()) ?? 0,
+            ),
           );
         }
         return Right<ApiException, List<FinancialReport>>(usersPurchases);
       } else {
         return Left<ApiException, List<FinancialReport>>(
           UnknownException(
-            url: Endpoints.usersPurchases,
+            url: endpoint,
             message: LocaleKeys.error_happened.tr(),
           ),
         );
@@ -235,7 +286,7 @@ class ReportRepository extends AbstractRepository {
       );
       return Left<ApiException, List<FinancialReport>>(
         UnknownException(
-          url: Endpoints.usersPurchases,
+          url: endpoint,
           message: LocaleKeys.error_happened.tr(),
         ),
       );
@@ -257,19 +308,27 @@ class ReportRepository extends AbstractRepository {
       final Response<dynamic> response = await apiBaseHelper.post(
         endpoint: Endpoints.revenueBarChartData,
         body: <String, dynamic>{
-          'start_date': startDate,
-          'end_date': endDate,
+          'start': startDate.toLocalServerDateOnlyFormat,
+          'end': endDate.toLocalServerDateOnlyFormat,
+          'group': groupBy.name,
         },
       );
 
       if (response.isSuccessful && response.data != null) {
-        final List<dynamic> dataList = response.data as List<dynamic>;
-        final Map<int, double> barChartData = <int, double>{};
+        final List<dynamic> dataList = response.data['data'] as List<dynamic>;
+        final Map<DateTime, double> barChartData = <DateTime, double>{};
+
         for (final dynamic data in dataList) {
           final Map<String, dynamic> dataMap = data as Map<String, dynamic>;
-          final int month = dataMap['month'] as int;
-          final double total = dataMap['total'] as double;
-          barChartData[month] = total;
+          final DateTime date = DateTime.tryParse(
+                dataMap['date'].toString(),
+              ) ??
+              DateTime.now();
+          final double total = double.tryParse(
+                dataMap['total_amount'].toString(),
+              ) ??
+              0;
+          barChartData[date] = total;
         }
         return Right<ApiException, FinancialReport>(
           FinancialReport(
@@ -320,18 +379,38 @@ class ReportRepository extends AbstractRepository {
       final Response<dynamic> response = await apiBaseHelper.post(
         endpoint: Endpoints.usersGeneralReports,
         body: <String, dynamic>{
-          'start_date': startDate,
-          'end_date': endDate,
+          'start': startDate.toLocalServerDateOnlyFormat,
+          'end': endDate.toLocalServerDateOnlyFormat,
         },
       );
 
       if (response.isSuccessful && response.data != null) {
-        final List<dynamic> dataList = response.data as List<dynamic>;
+        final List<dynamic> dataList = response.data['data'] as List<dynamic>;
         final List<FinancialReport> usersReports = <FinancialReport>[];
         for (final dynamic data in dataList) {
           final Map<String, dynamic> dataMap = data as Map<String, dynamic>;
           usersReports.add(
-            FinancialReport.fromJson(dataMap),
+            FinancialReport(
+              user: User(
+                id: dataMap['id']?.toString(),
+                name: dataMap['name']?.toString() ?? '',
+                imgUrl: dataMap['img']?.toString(),
+                role: UserRole.from(dataMap['current_role']?.toString() ?? ''),
+              ),
+              totalIncome:
+                  double.tryParse(dataMap['total_income'].toString()) ?? 0,
+              totalIncentives:
+                  double.tryParse(dataMap['total_bonuses'].toString()) ?? 0,
+              totalDeductions:
+                  double.tryParse(dataMap['total_discounts'].toString()) ?? 0,
+              totalPurchases:
+                  double.tryParse(dataMap['total_purchases'].toString()) ?? 0,
+              totalSalaries:
+                  double.tryParse(dataMap['total_salaries'].toString()) ?? 0,
+              totalPercentagesOfIncome:
+                  double.tryParse(dataMap['total_percentages'].toString()) ?? 0,
+              netIncome: double.tryParse(dataMap['net_profit'].toString()) ?? 0,
+            ),
           );
         }
         return Right<ApiException, List<FinancialReport>>(usersReports);

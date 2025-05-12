@@ -116,19 +116,32 @@ class _FinancialManagementTabState extends State<FinancialManagementTab>
                       PeriodFilter? periodFilter,
                       bool isDateFilterFixed,
                       bool isAllMonthsSelected,
-                    ) =>
-                        context
-                            .read<ReportsCubit>()
-                            .setFinancialReportFilterData(
-                              state.financialTabFilterData.copyWith(
-                                startDate: startDate,
-                                endDate: endDate,
-                                isDateFilterFixed: isDateFilterFixed,
-                                isAllMonthsSelected: isAllMonthsSelected,
-                                periodFilter: periodFilter,
-                                clearPeriodFilter: periodFilter == null,
-                              ),
+                    ) {
+                      final DateTime? startDateX = periodFilter != null
+                          ? periodFilter.startDate
+                          : startDate;
+                      final DateTime? endDateX =
+                          periodFilter != null ? periodFilter.endDate : endDate;
+
+                      final int difference =
+                          endDateX!.difference(startDateX!).inDays;
+
+                      context.read<ReportsCubit>().setFinancialReportFilterData(
+                            state.financialTabFilterData.copyWith(
+                              startDate: startDate,
+                              endDate: endDate,
+                              isDateFilterFixed: isDateFilterFixed,
+                              isAllMonthsSelected: isAllMonthsSelected,
+                              periodFilter: periodFilter,
+                              clearPeriodFilter: periodFilter == null,
+                              groupBy:
+                                  difference > 30 ? GroupBy.month : GroupBy.day,
                             ),
+                          );
+
+                      // Call refresh
+                      easyRefreshController.callRefresh();
+                    },
                   ),
                 ),
               ),
@@ -153,7 +166,9 @@ class _FinancialManagementTabState extends State<FinancialManagementTab>
                 context.showErrorSnackBar(
                   message: error ?? LocaleKeys.error_happened.tr(),
                 );
+                return IndicatorResult.fail;
               }
+              return IndicatorResult.success;
             },
             header: ClassicHeader(
               position: IndicatorPosition.locator,
@@ -209,6 +224,8 @@ class _FinancialManagementTabState extends State<FinancialManagementTab>
                         ) =>
                             previous.showingProfitTooltip !=
                                 current.showingProfitTooltip ||
+                            previous.financialTabFilterData !=
+                                current.financialTabFilterData ||
                             previous.revenueBarChartTabReportStatus !=
                                 current.revenueBarChartTabReportStatus ||
                             previous.revenueBarChartTabReport !=
@@ -217,10 +234,19 @@ class _FinancialManagementTabState extends State<FinancialManagementTab>
                           BuildContext context,
                           ReportsState state,
                         ) {
-                          final FinancialReport report =
-                              state.revenueBarChartTabReport ??
-                                  DummyData.financialReport;
                           final int showingTooltip = state.showingProfitTooltip;
+                          final Map<DateTime, double>? report =
+                              state.revenueBarChartTabReport?.barChartData ??
+                                  DummyData.financialReport.barChartData;
+                          final bool isGroupByDay =
+                              state.financialTabFilterData.groupBy?.isDay ??
+                                  true;
+
+                          final List<BarChartGroupData> barGroups =
+                              (_ReportsViewState().buildBarGroups)(
+                            report: report,
+                            showingTooltip: showingTooltip,
+                          );
 
                           return Skeletonizer(
                             enabled: state
@@ -229,16 +255,10 @@ class _FinancialManagementTabState extends State<FinancialManagementTab>
                             child: Skeleton.shade(
                               child: BarChart(
                                 BarChartData(
-                                  maxY: 400,
                                   extraLinesData: ExtraLinesData(
                                     horizontalLines: <HorizontalLine>[
                                       HorizontalLine(
                                         y: 0,
-                                        color: kWhiteColor200,
-                                        strokeWidth: 1,
-                                      ),
-                                      HorizontalLine(
-                                        y: 400,
                                         color: kWhiteColor200,
                                         strokeWidth: 1,
                                       ),
@@ -281,46 +301,28 @@ class _FinancialManagementTabState extends State<FinancialManagementTab>
                                         getTitlesWidget: (
                                           double value,
                                           TitleMeta meta,
-                                        ) =>
-                                            Text(
-                                          DateTimeUtils.getMonthNameFromIndex(
-                                                month: value.round(),
-                                                languageCode:
-                                                    context.languageCode,
-                                              ) ??
-                                              '',
-                                          style: widget.chartsTextStyle,
-                                        ),
+                                        ) {
+                                          final String label =
+                                              (_ReportsViewState().getBarLabel)(
+                                            barIndex: value.toInt() - 1,
+                                            barGroups: barGroups,
+                                            report: report,
+                                            isGroupByDay: isGroupByDay,
+                                          );
+                                          return SideTitleWidget(
+                                            meta: meta,
+                                            angle: -0.5,
+                                            space: 14,
+                                            child: Text(
+                                              label,
+                                              style: widget.chartsTextStyle,
+                                              textDirection: TextDirection.ltr,
+                                            ),
+                                          );
+                                        },
                                       ),
                                     ),
                                   ),
-                                  barGroups: <BarChartGroupData>[
-                                    (_ReportsViewState().generateGroupData)(
-                                      0,
-                                      100,
-                                      showingTooltip,
-                                    ),
-                                    (_ReportsViewState().generateGroupData)(
-                                      1,
-                                      180,
-                                      showingTooltip,
-                                    ),
-                                    (_ReportsViewState().generateGroupData)(
-                                      2,
-                                      180,
-                                      showingTooltip,
-                                    ),
-                                    (_ReportsViewState().generateGroupData)(
-                                      3,
-                                      280,
-                                      showingTooltip,
-                                    ),
-                                    (_ReportsViewState().generateGroupData)(
-                                      4,
-                                      400,
-                                      showingTooltip,
-                                    ),
-                                  ],
                                   barTouchData: BarTouchData(
                                     enabled: true,
                                     touchTooltipData: BarTouchTooltipData(
@@ -354,14 +356,15 @@ class _FinancialManagementTabState extends State<FinancialManagementTab>
                                       if (response != null &&
                                           response.spot != null &&
                                           event is FlTapUpEvent) {
-                                        final int x =
-                                            response.spot!.touchedBarGroup.x;
+                                        // final spot = response.spot!;
+                                        // final int index = report?.
+                                        // // .showingTooltipIndicators[spot.touchedRodDataIndex];
 
-                                        context
-                                            .read<ReportsCubit>()
-                                            .updateShowingProfitTooltip(
-                                              showingTooltip == x ? -1 : x,
-                                            );
+                                        // context
+                                        //     .read<ReportsCubit>()
+                                        //     .updateShowingProfitTooltip(
+                                        //       showingTooltip == x ? -1 : x,
+                                        //     );
                                       }
                                     },
                                     mouseCursorResolver: (
@@ -373,6 +376,7 @@ class _FinancialManagementTabState extends State<FinancialManagementTab>
                                             ? MouseCursor.defer
                                             : SystemMouseCursors.click,
                                   ),
+                                  barGroups: barGroups,
                                 ),
                               ),
                             ),

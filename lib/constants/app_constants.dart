@@ -595,6 +595,8 @@ const IconData kCreditIcon = FontAwesomeIcons.creditCard;
 const String kDefaultLanguage = 'ar';
 const String kDefaultDateTimeFormat = 'yyyy-MM-dd'; // 2023-12-30
 const String kDefaultTimeFormat = 'h:mm a'; // 12:59 PM
+const String kMMDD = 'MM-dd'; // 12-30
+const String kYYMM = 'yy/MM';
 const List<String> kAvailableDateTimeFormats = <String>[
   'yyyy-MM-dd',
   'dd-MM-yyyy',
@@ -693,7 +695,6 @@ const EdgeInsetsDirectional kVerticalListViewPadding =
   top: 20,
   bottom: 60,
 );
-
 
 const Gap kGap0 = Gap(0);
 const Gap kGap5 = Gap(5);

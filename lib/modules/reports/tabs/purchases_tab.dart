@@ -124,6 +124,15 @@ class _PurchasesTabState extends State<PurchasesTab>
                       bool isDateFilterFixed,
                       bool isAllMonthsSelected,
                     ) {
+                      final DateTime? startDateX = periodFilter != null
+                          ? periodFilter.startDate
+                          : startDate;
+                      final DateTime? endDateX =
+                          periodFilter != null ? periodFilter.endDate : endDate;
+
+                      final int difference =
+                          endDateX!.difference(startDateX!).inDays;
+
                       context.read<ReportsCubit>().setPurchasesReportFilterData(
                             filter.copyWith(
                               startDate: startDate,
@@ -132,6 +141,8 @@ class _PurchasesTabState extends State<PurchasesTab>
                               isAllMonthsSelected: isAllMonthsSelected,
                               periodFilter: periodFilter,
                               clearPeriodFilter: periodFilter == null,
+                              groupBy:
+                                  difference > 30 ? GroupBy.month : GroupBy.day,
                             ),
                           );
 
@@ -156,13 +167,16 @@ class _PurchasesTabState extends State<PurchasesTab>
                 const BouncingScrollBehavior(),
             onRefresh: () async {
               final String? error =
-                  await context.read<ReportsCubit>().fetchGeneralReport();
+                  await context.read<ReportsCubit>().fetchPurchasesReport();
 
               if (error?.isNotBlank ?? false) {
                 context.showErrorSnackBar(
                   message: error ?? LocaleKeys.error_happened.tr(),
                 );
+
+                return IndicatorResult.fail;
               }
+              return IndicatorResult.success;
             },
             header: ClassicHeader(
               position: IndicatorPosition.locator,
@@ -218,6 +232,8 @@ class _PurchasesTabState extends State<PurchasesTab>
                         ) =>
                             previous.showingPurchaseTooltip !=
                                 current.showingPurchaseTooltip ||
+                            previous.purchasesTabFilterData !=
+                                current.purchasesTabFilterData ||
                             previous.purchasesBarChartTabReportStatus !=
                                 current.purchasesBarChartTabReportStatus ||
                             previous.purchasesBarChartTabReport !=
@@ -226,11 +242,19 @@ class _PurchasesTabState extends State<PurchasesTab>
                           BuildContext context,
                           ReportsState state,
                         ) {
-                          final FinancialReport report =
-                              state.purchasesBarChartTabReport ??
-                                  DummyData.financialReport;
+                          final Map<DateTime, double>? report =
+                              state.purchasesBarChartTabReport?.barChartData ??
+                                  DummyData.financialReport.barChartData;
+                          final bool isGroupByDay =
+                              state.purchasesTabFilterData.groupBy?.isDay ??
+                                  true;
                           final int showingTooltip =
                               state.showingPurchaseTooltip;
+                          final List<BarChartGroupData> barGroups =
+                              (_ReportsViewState().buildBarGroups)(
+                            report: report,
+                            showingTooltip: showingTooltip,
+                          );
 
                           return Skeletonizer(
                             enabled: state.purchasesBarChartTabReportStatus
@@ -239,16 +263,10 @@ class _PurchasesTabState extends State<PurchasesTab>
                             child: Skeleton.shade(
                               child: BarChart(
                                 BarChartData(
-                                  maxY: 400,
                                   extraLinesData: ExtraLinesData(
                                     horizontalLines: <HorizontalLine>[
                                       HorizontalLine(
                                         y: 0,
-                                        color: kWhiteColor200,
-                                        strokeWidth: 1,
-                                      ),
-                                      HorizontalLine(
-                                        y: 400,
                                         color: kWhiteColor200,
                                         strokeWidth: 1,
                                       ),
@@ -291,46 +309,28 @@ class _PurchasesTabState extends State<PurchasesTab>
                                         getTitlesWidget: (
                                           double value,
                                           TitleMeta meta,
-                                        ) =>
-                                            Text(
-                                          DateTimeUtils.getMonthNameFromIndex(
-                                                month: value.round(),
-                                                languageCode:
-                                                    context.languageCode,
-                                              ) ??
-                                              '',
-                                          style: widget.chartsTextStyle,
-                                        ),
+                                        ) {
+                                          final String label =
+                                              (_ReportsViewState().getBarLabel)(
+                                            barIndex: value.toInt() - 1,
+                                            barGroups: barGroups,
+                                            report: report,
+                                            isGroupByDay: isGroupByDay,
+                                          );
+                                          return SideTitleWidget(
+                                            meta: meta,
+                                            angle: -0.5,
+                                            space: 14,
+                                            child: Text(
+                                              label,
+                                              style: widget.chartsTextStyle,
+                                              textDirection: TextDirection.ltr,
+                                            ),
+                                          );
+                                        },
                                       ),
                                     ),
                                   ),
-                                  barGroups: <BarChartGroupData>[
-                                    (_ReportsViewState().generateGroupData)(
-                                      0,
-                                      100,
-                                      showingTooltip,
-                                    ),
-                                    (_ReportsViewState().generateGroupData)(
-                                      1,
-                                      180,
-                                      showingTooltip,
-                                    ),
-                                    (_ReportsViewState().generateGroupData)(
-                                      2,
-                                      180,
-                                      showingTooltip,
-                                    ),
-                                    (_ReportsViewState().generateGroupData)(
-                                      3,
-                                      280,
-                                      showingTooltip,
-                                    ),
-                                    (_ReportsViewState().generateGroupData)(
-                                      4,
-                                      400,
-                                      showingTooltip,
-                                    ),
-                                  ],
                                   barTouchData: BarTouchData(
                                     enabled: true,
                                     touchTooltipData: BarTouchTooltipData(
@@ -364,14 +364,16 @@ class _PurchasesTabState extends State<PurchasesTab>
                                       if (response != null &&
                                           response.spot != null &&
                                           event is FlTapUpEvent) {
-                                        final int x =
-                                            response.spot!.touchedBarGroup.x;
+                                        // final spot = response.spot!;
+                                        // final int index = report?.
+                                        // // .showingTooltipIndicators[spot.touchedRodDataIndex];
+                                        // logger.i(
+                                        //   'PurchasesTab: x: $x, showingTooltip: $showingTooltip',
+                                        // );
 
-                                        context
-                                            .read<ReportsCubit>()
-                                            .updateShowingPurchaseTooltip(
-                                              showingTooltip == x ? -1 : x,
-                                            );
+                                        // context
+                                        //     .read<ReportsCubit>()
+                                        //     .updateShowingPurchaseTooltip(0);
                                       }
                                     },
                                     mouseCursorResolver: (
@@ -383,6 +385,7 @@ class _PurchasesTabState extends State<PurchasesTab>
                                             ? MouseCursor.defer
                                             : SystemMouseCursors.click,
                                   ),
+                                  barGroups: barGroups,
                                 ),
                               ),
                             ),
@@ -392,6 +395,8 @@ class _PurchasesTabState extends State<PurchasesTab>
                     ),
                   ),
                 ),
+
+                const SliverGap(20),
 
                 // Most purchasing specialists
                 SliverToBoxAdapter(
@@ -440,10 +445,13 @@ class _PurchasesTabState extends State<PurchasesTab>
                                             leading: Skeleton.shade(
                                               child: CircleAvatar(
                                                 radius: 20,
-                                                backgroundImage:
-                                                    CachedNetworkImageProvider(
-                                                  specialist.imgUrl ?? '',
-                                                ),
+                                                backgroundColor: kWhiteColor200,
+                                                backgroundImage: specialist
+                                                        .imgUrl.isBlank
+                                                    ? kPersonPlaceholder.image
+                                                    : CachedNetworkImageProvider(
+                                                        specialist.imgUrl ?? '',
+                                                      ),
                                               ),
                                             ),
                                             titleTextStyle:
