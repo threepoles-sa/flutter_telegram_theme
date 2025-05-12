@@ -194,11 +194,14 @@ class PurchasesRepository extends AbstractRepository {
           },
 
           // Specialists
-            // Specialists
-            if (filterData?.specialistsIds != null && filterData!.specialistsIds.isNotEmpty)
-            for (int index = 0; index < filterData.specialistsIds.length; index++)
+          // Specialists
+          if (filterData?.specialistsIds != null &&
+              filterData!.specialistsIds.isNotEmpty)
+            for (int index = 0;
+                index < filterData.specialistsIds.length;
+                index++)
               'specialist[$index]': filterData.specialistsIds[index]
-            else if (userId != null)
+          else if (userId != null)
             'specialist[0]': userId,
 
           // Categories

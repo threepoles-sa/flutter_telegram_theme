@@ -5,6 +5,7 @@
 ### Improvements
 
 - Financial report connected to the API.
+- Auto select supplier in the purchase form.
 - Fixed: Purchases management module bugs.
 
 ## 0.0.31 (2025-05-12)
