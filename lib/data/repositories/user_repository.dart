@@ -379,8 +379,15 @@ class UserRepository extends AbstractRepository {
         /// The user data is under the key 'included'.
         /// The salon data is under the key 'data'.
         ///
+        final String userId =
+            response['data']['attributes']['auth']['id'].toString();
         final Map<String, dynamic> userData =
-            response['data']['attributes']['auth'];
+            (response['included'] as List<dynamic>).firstWhereOrNull(
+                  (element) =>
+                      element is Map<String, dynamic> &&
+                      element['id'] == userId,
+                ) ??
+                <String, dynamic>{};
         logger.i('User data: $userData');
 
         return Right<ApiException, Map<String, dynamic>>(<String, dynamic>{
@@ -886,7 +893,7 @@ class UserRepository extends AbstractRepository {
           if (pickedDateRange?.startDate != null &&
               pickedDateRange?.endDate != null)
             'createAt':
-                '${pickedDateRange?.startDate?.toServerDateOnlyFormat},${pickedDateRange?.endDate?.toServerDateOnlyFormat}',
+                '${pickedDateRange?.startDate?.toLocalServerDateOnlyFormat},${pickedDateRange?.endDate?.toLocalServerDateOnlyFormat}',
         },
       ).then(
         (Response<dynamic> value) => value.data ?? <String, dynamic>{},
@@ -946,7 +953,7 @@ class UserRepository extends AbstractRepository {
           if (pickedDateRange?.startDate != null &&
               pickedDateRange?.endDate != null)
             'createAt':
-                '${pickedDateRange?.startDate?.toServerDateOnlyFormat},${pickedDateRange?.endDate?.toServerDateOnlyFormat}',
+                '${pickedDateRange?.startDate?.toLocalServerDateOnlyFormat},${pickedDateRange?.endDate?.toLocalServerDateOnlyFormat}',
         },
       ).then(
         (Response<dynamic> value) => value.data ?? <String, dynamic>{},

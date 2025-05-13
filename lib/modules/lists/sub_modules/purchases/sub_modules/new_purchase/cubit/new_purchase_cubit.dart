@@ -110,7 +110,7 @@ class NewPurchaseCubit extends Cubit<NewPurchaseState> {
   void setSupplierName(String? name) => emit(
         state.copyWith(
           selectedSupplier: Supplier(
-            name: name ?? '',
+            name: (name ?? '').trim(),
             dialCode: state.selectedCountry.phoneCode,
             phoneNumber: state.selectedSupplier?.phoneNumber ?? '',
           ),
@@ -122,7 +122,7 @@ class NewPurchaseCubit extends Cubit<NewPurchaseState> {
           selectedSupplier: Supplier(
             name: state.selectedSupplier?.name ?? '',
             dialCode: state.selectedCountry.phoneCode,
-            phoneNumber: phoneNumber ?? '',
+            phoneNumber: (phoneNumber ?? '').trim(),
           ),
         ),
       );
@@ -146,7 +146,7 @@ class NewPurchaseCubit extends Cubit<NewPurchaseState> {
 
   void setInvoiceNumber(String? invoiceNumber) => emit(
         state.copyWith(
-          invoiceNumber: invoiceNumber,
+          invoiceNumber: invoiceNumber?.trim(),
           clearInvoiceNumber: invoiceNumber == null,
         ),
       );
@@ -213,6 +213,25 @@ class NewPurchaseCubit extends Cubit<NewPurchaseState> {
     emit(state.copyWith(requestStatus: RequestStatus.loading));
     final DateTime purchasedDate = state.purchasedDate ?? DateTime.now();
     final DateTime purchasedTime = state.purchasedTime ?? DateTime.now();
+
+    Supplier? selectedSupplier = state.selectedSupplier;
+
+    // Supplier does not have ID, check if there is a supplier with the same name and phone number
+    if (selectedSupplier != null &&
+        selectedSupplier.id == null &&
+        state.suppliers.isNotEmpty) {
+      final List<Supplier> suppliers = state.suppliers
+          .where(
+            (Supplier element) =>
+                element.name == selectedSupplier?.name &&
+                element.fullPhoneNumber == selectedSupplier?.fullPhoneNumber,
+          )
+          .toList();
+      if (suppliers.isNotEmpty) {
+        selectedSupplier = suppliers.first;
+      }
+    }
+
     final Purchase newPurchase = Purchase(
       creatorId: userId,
       boughtAt: DateTime(
@@ -224,7 +243,7 @@ class NewPurchaseCubit extends Cubit<NewPurchaseState> {
         purchasedTime.second,
       ),
       createdAt: DateTime.now(),
-      supplier: state.selectedSupplier,
+      supplier: selectedSupplier,
       sourceInvoiceId: state.invoiceNumber,
       products: state.products,
       paymentMethod: state.paymentMethod,

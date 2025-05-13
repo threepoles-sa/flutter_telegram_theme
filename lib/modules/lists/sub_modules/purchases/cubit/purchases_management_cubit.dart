@@ -36,14 +36,11 @@ class PurchasesManagementCubit extends Cubit<PurchasesManagementState> {
     this.currentUser, {
     required this.isDemoMode,
   }) : super(
-          PurchasesManagementState(
+          const PurchasesManagementState(
             requestStatus: RequestStatus.loading,
             filterData: PurchaseDataFilter(
-              statuses: const <ElementStatus>[],
+              statuses: <ElementStatus>[],
               sortBy: SortBy.newest,
-              specialistsIds: currentUser.role.isSpecialist
-                  ? <String>[currentUser.id ?? '']
-                  : <String>[],
             ),
           ),
         );
@@ -89,7 +86,12 @@ class PurchasesManagementCubit extends Cubit<PurchasesManagementState> {
             const QueryList<Purchase>(data: <Purchase>[]);
         String? errorMessage;
         await Future.wait(<Future<void>>[
-          _purchasesRepository.getPurchases(filterData: state.filterData).then(
+          _purchasesRepository
+              .getPurchases(
+                userId: currentUser.role.isSpecialist ? currentUser.id : null,
+                filterData: state.filterData,
+              )
+              .then(
                 (Either<ApiException, QueryList<Purchase>> value) => value.fold(
                   (ApiException error) => errorMessage = error.message,
                   (QueryList<Purchase> value) => purchases = value,
@@ -111,20 +113,20 @@ class PurchasesManagementCubit extends Cubit<PurchasesManagementState> {
           (List<void> value) {
             // Attach suppliers to purchases.
             final List<Purchase> purchasesList = <Purchase>[];
-            for (Purchase purchase in purchases.data) {
-              // Skip if supplier is not found.
-              if (purchase.supplier == null) {
-                continue;
+            for (Purchase currentPurchase in purchases.data) {
+              Purchase purchase = currentPurchase;
+
+              // Assign the supplier to the purchase if it exists in the suppliers list.
+              if (purchase.supplier != null) {
+                final Supplier? supplier = suppliers.firstWhereOrNull(
+                  (Supplier element) => element.id == purchase.supplier?.id,
+                );
+                purchase = supplier != null
+                    ? purchase.copyWith(supplier: supplier)
+                    : purchase;
               }
 
-              final Supplier? supplier = suppliers.firstWhereOrNull(
-                (Supplier element) => element.id == purchase.supplier?.id,
-              );
-              purchasesList.add(
-                supplier != null
-                    ? purchase.copyWith(supplier: supplier)
-                    : purchase,
-              );
+              purchasesList.add(purchase);
             }
 
             purchases = purchases.copyWith(data: purchasesList);
@@ -167,6 +169,7 @@ class PurchasesManagementCubit extends Cubit<PurchasesManagementState> {
 
       return await _purchasesRepository
           .getPurchases(
+            userId: currentUser.role.isSpecialist ? currentUser.id : null,
             filterData: state.filterData,
             oldQueryList: state.purchases,
           )

@@ -18,20 +18,18 @@ import 'package:salon_template/data/repositories/user_repository.dart';
 import 'package:salon_template/data/translations/locale_keys.g.dart';
 import 'package:salon_template/helper/custom_bottom_sheet.dart';
 import 'package:salon_template/modules/lists/sub_modules/specialists_management/sub_modules/financial_history/cubit/financial_history_cubit.dart';
-import 'package:salon_template/widgets/borderless_test_field/borderless_text_field.dart';
-import 'package:salon_template/widgets/incentive_card.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
-import 'package:sharik_app_core/widgets/info_card.dart';
-import 'package:salon_template/widgets/toggle_option.dart';
 import 'package:sharik_app_core/data/models/contract.dart';
+import 'package:sharik_app_core/data/models/dummy_data.dart';
+import 'package:sharik_app_core/data/models/filter_data.dart';
 import 'package:sharik_app_core/data/models/incentive.dart';
 import 'package:sharik_app_core/data/models/query_list.dart';
 import 'package:sharik_app_core/data/models/user.dart';
 import 'package:sharik_app_core/helper/custom_snack_bar.dart';
+import 'package:sharik_app_core/widgets/contract_record.dart';
+import 'package:sharik_app_core/widgets/incentive_card.dart';
 import 'package:syncfusion_flutter_datepicker/datepicker.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
-import 'package:three_poles_core_app/helper/date_time_utils.dart';
-import 'package:three_poles_core_app/widgets/money_text.dart';
 import 'package:world_countries/world_countries.dart';
 
 @RoutePage()
@@ -56,6 +54,7 @@ class FinancialHistoryView extends StatefulWidget {
 class _FinancialHistoryViewState extends State<FinancialHistoryView> {
   final AppServices appServices = GetIt.I<AppServices>();
   late final User currentUser;
+  late final bool isAdmin = appServices.user?.role.isAdmin ?? false;
   final PageController pageController = PageController();
   PickerDateRange? localDateRange;
   final EasyRefreshController easyRefreshController = EasyRefreshController();
@@ -96,7 +95,7 @@ class _FinancialHistoryViewState extends State<FinancialHistoryView> {
           child: Container(
             decoration: kContainerDecoration,
             padding: const EdgeInsets.symmetric(vertical: 8),
-            margin: const EdgeInsets.fromLTRB(12, 12, 12, 20),
+            margin: const EdgeInsets.fromLTRB(0, 12, 0, 20),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: <Widget>[
@@ -133,8 +132,6 @@ class _FinancialHistoryViewState extends State<FinancialHistoryView> {
     const EdgeInsetsGeometry contractTextPadding =
         EdgeInsets.symmetric(vertical: 2.0);
 
-    final TextStyle? infoTitleStyle =
-        textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w500);
     final TextStyle? emptyListTextStyle =
         textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w500);
     final TextStyle? emptyListDescriptionTextStyle =
@@ -148,7 +145,7 @@ class _FinancialHistoryViewState extends State<FinancialHistoryView> {
       child: Scaffold(
         appBar: AppBar(
           title: Text(
-            LocaleKeys.record_changes.tr(),
+            LocaleKeys.financial_record.tr(),
           ),
         ),
         body: MultiBlocProvider(
@@ -161,19 +158,32 @@ class _FinancialHistoryViewState extends State<FinancialHistoryView> {
                   apiBaseHelper: GetIt.I<ApiBaseHelper>(),
                 ),
                 widget.specialistId,
-                initialContracts: QueryList<Contract>(
-                  data: widget.initQueryContracts?.data.toList() ??
-                      const <Contract>[],
-                  currentPage: widget.initQueryContracts?.currentPage ?? 0,
-                  lastPage: widget.initQueryContracts?.lastPage ?? 0,
+                initialContracts: widget.initQueryContracts != null
+                    ? QueryList<Contract>(
+                        data: widget.initQueryContracts?.data.toList() ??
+                            const <Contract>[],
+                        currentPage:
+                            widget.initQueryContracts?.currentPage ?? 0,
+                        lastPage: widget.initQueryContracts?.lastPage ?? 0,
+                      )
+                    : null,
+                initialIncentives: widget.initQueryIncentives != null
+                    ? QueryList<Incentive>(
+                        data: widget.initQueryIncentives?.data.toList() ??
+                            const <Incentive>[],
+                        currentPage:
+                            widget.initQueryIncentives?.currentPage ?? 0,
+                        lastPage: widget.initQueryIncentives?.lastPage ?? 0,
+                      )
+                    : null,
+              )..initData().then(
+                  (String? value) => value != null && context.mounted
+                      ? CustomSnackBar.error(
+                          context,
+                          message: value,
+                        )
+                      : null,
                 ),
-                initialIncentives: QueryList<Incentive>(
-                  data: widget.initQueryIncentives?.data.toList() ??
-                      const <Incentive>[],
-                  currentPage: widget.initQueryIncentives?.currentPage ?? 0,
-                  lastPage: widget.initQueryIncentives?.lastPage ?? 0,
-                ),
-              ),
             ),
             BlocProvider<UserSettingsCubit>.value(
               value: GetIt.I<UserSettingsCubit>(),
@@ -211,599 +221,160 @@ class _FinancialHistoryViewState extends State<FinancialHistoryView> {
                         previous.isDateFilterFixed != current.isDateFilterFixed,
                     builder:
                         (BuildContext context, FinancialHistoryState state) =>
-                            Row(
-                      children: <Widget>[
-                        getFilterTab(
-                          textTheme: textTheme,
-                          title: state.isContractShown
-                              ? LocaleKeys.contract_changes.tr()
-                              : LocaleKeys.incentives_and_deductions.tr(),
-                          onPressed: () => CustomBottomSheet.show(
-                            context,
-                            height: 250,
-                            title: LocaleKeys.the_change.tr(),
-                            widget: (BuildContext sheetContext) => Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: <Widget>[
-                                // Title
-                                Padding(
-                                  padding:
-                                      const EdgeInsets.only(top: 36, bottom: 8),
-                                  child: Text(
-                                    LocaleKeys.record_changes.tr(),
-                                    style: textTheme.titleMedium?.copyWith(
-                                      color: kDarkWhiteColor500,
+                            Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                      ),
+                      child: Row(
+                        spacing: 14,
+                        children: <Widget>[
+                          getFilterTab(
+                            textTheme: textTheme,
+                            title: state.isContractShown
+                                ? LocaleKeys.contract_changes.tr()
+                                : LocaleKeys.incentives_and_deductions.tr(),
+                            onPressed: () => CustomBottomSheet.show(
+                              context,
+                              height: 250,
+                              title: LocaleKeys.the_change.tr(),
+                              widget: (BuildContext sheetContext) => Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: <Widget>[
+                                  // Title
+                                  Padding(
+                                    padding: const EdgeInsets.only(
+                                        top: 36, bottom: 8),
+                                    child: Text(
+                                      LocaleKeys.record_changes.tr(),
+                                      style: textTheme.titleMedium?.copyWith(
+                                        color: kDarkWhiteColor500,
+                                      ),
                                     ),
                                   ),
-                                ),
 
-                                // Radio buttons for contracts and incentives
-                                RadioListTile<bool>(
-                                  title: Text(
-                                    LocaleKeys.contract_changes.tr(),
-                                    style: textTheme.bodyLarge,
+                                  // Radio buttons for contracts and incentives
+                                  RadioListTile<bool>(
+                                    title: Text(
+                                      LocaleKeys.contract_changes.tr(),
+                                      style: textTheme.bodyLarge,
+                                    ),
+                                    value: true,
+                                    shape: InputBorder.none,
+                                    groupValue: state.isContractShown,
+                                    contentPadding: EdgeInsets.zero,
+                                    onChanged: (bool? value) {
+                                      appRouter.maybePop();
+                                      pageController.animateToPage(
+                                        value! ? 0 : 1,
+                                        duration: kThemeAnimationDuration,
+                                        curve: Curves.easeInOut,
+                                      );
+
+                                      // Update the state
+                                      context
+                                          .read<FinancialHistoryCubit>()
+                                          .toggleContract(
+                                            value,
+                                          );
+                                    },
                                   ),
-                                  value: true,
-                                  shape: InputBorder.none,
-                                  groupValue: state.isContractShown,
-                                  contentPadding: EdgeInsets.zero,
-                                  onChanged: (bool? value) {
-                                    appRouter.maybePop();
-                                    pageController.animateToPage(
-                                      value! ? 0 : 1,
-                                      duration: kThemeAnimationDuration,
-                                      curve: Curves.easeInOut,
-                                    );
 
-                                    // Update the state
-                                    context
-                                        .read<FinancialHistoryCubit>()
-                                        .toggleContract(
-                                          value,
-                                        );
-                                  },
-                                ),
+                                  RadioListTile<bool>(
+                                    title: Text(
+                                      LocaleKeys.incentives_and_deductions.tr(),
+                                      style: textTheme.bodyLarge,
+                                    ),
+                                    value: false,
+                                    groupValue: state.isContractShown,
+                                    contentPadding: EdgeInsets.zero,
+                                    shape: InputBorder.none,
+                                    onChanged: (bool? value) {
+                                      appRouter.maybePop();
+                                      pageController.animateToPage(
+                                        value! ? 0 : 1,
+                                        duration: kThemeAnimationDuration,
+                                        curve: Curves.easeInOut,
+                                      );
 
-                                RadioListTile<bool>(
-                                  title: Text(
-                                    LocaleKeys.incentives_and_deductions.tr(),
-                                    style: textTheme.bodyLarge,
+                                      // Update the state
+                                      context
+                                          .read<FinancialHistoryCubit>()
+                                          .toggleContract(
+                                            value,
+                                          );
+                                    },
                                   ),
-                                  value: false,
-                                  groupValue: state.isContractShown,
-                                  contentPadding: EdgeInsets.zero,
-                                  shape: InputBorder.none,
-                                  onChanged: (bool? value) {
-                                    appRouter.maybePop();
-                                    pageController.animateToPage(
-                                      value! ? 0 : 1,
-                                      duration: kThemeAnimationDuration,
-                                      curve: Curves.easeInOut,
-                                    );
-
-                                    // Update the state
-                                    context
-                                        .read<FinancialHistoryCubit>()
-                                        .toggleContract(
-                                          value,
-                                        );
-                                  },
-                                ),
-                              ],
+                                ],
+                              ),
                             ),
                           ),
-                        ),
-                        getFilterTab(
-                          textTheme: textTheme,
-                          title: state.dateRange == null
-                              ? LocaleKeys.date.tr()
-                              : '${state.dateRange!.startDate?.formatDate(dateFormat: dateFormat)} - ${state.dateRange!.endDate?.formatDate(dateFormat: dateFormat)}',
-                          onPressed: () {
-                            bool isDateFilterFixed = state.isDateFilterFixed;
-                            bool isAllMonthsSelected =
-                                state.isAllMonthsSelected;
-                            selectedYear.text =
-                                (state.dateRange?.startDate ?? DateTime.now())
-                                    .year
-                                    .toString();
-                            PickerDateRange? dateRange = state.dateRange;
-                            final PageController pageController =
-                                PageController(
-                              initialPage: isDateFilterFixed ? 1 : 0,
-                            );
-
-                            CustomBottomSheet.show(
-                              context,
-                              title: LocaleKeys.date.tr(),
-                              height: 500,
-                              widget: (BuildContext sheetContext) =>
-                                  StatefulBuilder(
-                                builder: (BuildContext context, setState) =>
-                                    Column(
-                                  crossAxisAlignment: CrossAxisAlignment.center,
-                                  children: <Widget>[
-                                    kVerticalSpace,
-
-                                    // Toggle date range or filter by month
-                                    Center(
-                                      child: ToggleButtons(
-                                        isSelected: <bool>[
-                                          !isDateFilterFixed,
-                                          isDateFilterFixed,
-                                        ],
-                                        onPressed: (int index) {
-                                          setState(() {
-                                            isDateFilterFixed = index == 1;
-                                          });
-                                          pageController.animateToPage(
-                                            index,
-                                            duration: kThemeAnimationDuration,
-                                            curve: Curves.easeInOut,
-                                          );
-                                        },
-                                        children: <Widget>[
-                                          ToggleOption(
-                                            title: LocaleKeys.range.tr(),
-                                            isSelected: !isDateFilterFixed,
-                                            minWidth: 120,
-                                          ),
-                                          ToggleOption(
-                                            title: LocaleKeys.months.tr(),
-                                            isSelected: isDateFilterFixed,
-                                            minWidth: 120,
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-
-                                    Expanded(
-                                      child: PageView(
-                                        controller: pageController,
-                                        physics:
-                                            const NeverScrollableScrollPhysics(),
-                                        children: <Widget>[
-                                          // Date range
-                                          SizedBox(
-                                            height: 480,
-                                            child: SfDateRangePicker(
-                                              controller: dateRangeController,
-                                              selectionMode:
-                                                  DateRangePickerSelectionMode
-                                                      .range,
-                                              view: DateRangePickerView.month,
-                                              initialSelectedRange: dateRange,
-                                              showActionButtons: false,
-                                              toggleDaySelection: true,
-                                              showTodayButton: true,
-                                              showNavigationArrow: true,
-                                              maxDate: DateTime.now(),
-                                              headerHeight: 90,
-                                              onSubmit: (Object? value) {
-                                                if (value is PickerDateRange) {
-                                                  dateRange = value;
-                                                }
-                                              },
-                                              onSelectionChanged: (
-                                                DateRangePickerSelectionChangedArgs
-                                                    args,
-                                              ) =>
-                                                  args.value is PickerDateRange
-                                                      ? dateRange = args.value
-                                                      : null,
-                                              headerStyle:
-                                                  DateRangePickerHeaderStyle(
-                                                textAlign: TextAlign.center,
-                                                textStyle: textTheme.titleLarge,
-                                              ),
-                                            ),
-                                          ),
-
-                                          // Fixed month
-                                          Column(
-                                            children: <Widget>[
-                                              // Year field
-                                              Padding(
-                                                padding:
-                                                    const EdgeInsets.symmetric(
-                                                  vertical: 12.0,
-                                                ),
-                                                child: BorderlessTextField(
-                                                  controller: selectedYear,
-                                                  readOnly: true,
-                                                  suffixWidget: const Icon(
-                                                    Icons
-                                                        .calendar_today_outlined,
-                                                    color: kBlackColor,
-                                                  ),
-                                                  onTap: () async {
-                                                    await CustomBottomSheet
-                                                        .show(
-                                                      context,
-                                                      height: 350,
-                                                      confirmText: LocaleKeys
-                                                          .choose
-                                                          .tr(),
-                                                      onConfirm: (
-                                                        BuildContext context,
-                                                      ) {
-                                                        Navigator.of(context)
-                                                            .pop();
-                                                      },
-                                                      widget: (
-                                                        BuildContext
-                                                            sheetContext,
-                                                      ) =>
-                                                          SfDateRangePicker(
-                                                        selectionMode:
-                                                            DateRangePickerSelectionMode
-                                                                .single,
-                                                        view:
-                                                            DateRangePickerView
-                                                                .decade,
-                                                        confirmText: LocaleKeys
-                                                            .choose
-                                                            .tr(),
-                                                        cancelText: LocaleKeys
-                                                            .cancel
-                                                            .tr(),
-                                                        showActionButtons:
-                                                            false,
-                                                        initialSelectedDate:
-                                                            dateRange
-                                                                ?.startDate,
-                                                        allowViewNavigation:
-                                                            false,
-                                                        onSelectionChanged: (
-                                                          DateRangePickerSelectionChangedArgs?
-                                                              dateTimeRange,
-                                                        ) {
-                                                          if (dateTimeRange !=
-                                                              null) {
-                                                            final int year =
-                                                                (dateTimeRange
-                                                                            .value
-                                                                        as DateTime)
-                                                                    .year;
-                                                            selectedYear.text =
-                                                                year.toString();
-                                                            dateRange =
-                                                                PickerDateRange(
-                                                              dateRange
-                                                                  ?.startDate
-                                                                  ?.copyWith(
-                                                                year: year,
-                                                              ),
-                                                              dateRange?.endDate
-                                                                  ?.copyWith(
-                                                                year: year,
-                                                              ),
-                                                            );
-                                                            Navigator.of(
-                                                              context,
-                                                            ).pop();
-                                                          }
-                                                        },
-                                                        onCancel: () {
-                                                          Navigator.of(context)
-                                                              .pop();
-                                                        },
-                                                        rangeTextStyle:
-                                                            textTheme
-                                                                .bodyMedium,
-                                                        maxDate: DateTime.now(),
-                                                      ),
-                                                    );
-                                                  },
-                                                ),
-                                              ),
-
-                                              // Months selector
-                                              // Months
-                                              GridView.builder(
-                                                shrinkWrap: true,
-                                                physics:
-                                                    const NeverScrollableScrollPhysics(),
-                                                itemCount: 12,
-                                                gridDelegate:
-                                                    const SliverGridDelegateWithFixedCrossAxisCount(
-                                                  crossAxisCount: 4,
-                                                  mainAxisSpacing: 1,
-                                                  crossAxisSpacing: 8,
-                                                  childAspectRatio: 16 / 9,
-                                                ),
-                                                itemBuilder: (
-                                                  BuildContext context,
-                                                  int index,
-                                                ) {
-                                                  final String month =
-                                                      DateTimeUtils
-                                                          .months[index];
-                                                  final bool isCurrentMonth =
-                                                      DateTime.now().month ==
-                                                          index + 1;
-                                                  final bool isSelected =
-                                                      dateRange?.startDate
-                                                                  ?.month ==
-                                                              index + 1 &&
-                                                          !isAllMonthsSelected;
-
-                                                  return GestureDetector(
-                                                    onTap: () {
-                                                      dateRange =
-                                                          PickerDateRange(
-                                                        DateTime.now().copyWith(
-                                                          month: index + 1,
-                                                          day: 1,
-                                                          year: int.parse(
-                                                            selectedYear.text,
-                                                          ),
-                                                        ),
-                                                        DateTime.now().copyWith(
-                                                          month: index + 1,
-                                                          day: 30,
-                                                          year: int.parse(
-                                                            selectedYear.text,
-                                                          ),
-                                                        ),
-                                                      );
-
-                                                      isAllMonthsSelected =
-                                                          false;
-                                                      setState(() {});
-                                                    },
-                                                    child: Center(
-                                                      child: Container(
-                                                        width: double.maxFinite,
-                                                        decoration: isSelected
-                                                            ? BoxDecoration(
-                                                                borderRadius:
-                                                                    BorderRadius
-                                                                        .circular(
-                                                                  kBorderRadius,
-                                                                ),
-                                                                color:
-                                                                    kPrimaryColor,
-                                                                border:
-                                                                    Border.all(
-                                                                  color:
-                                                                      kPrimaryColor,
-                                                                ),
-                                                              )
-                                                            : BoxDecoration(
-                                                                borderRadius:
-                                                                    BorderRadius
-                                                                        .circular(
-                                                                  kBorderRadius,
-                                                                ),
-                                                                color:
-                                                                    kWhiteColor100,
-                                                                border:
-                                                                    isCurrentMonth
-                                                                        ? Border
-                                                                            .all(
-                                                                            color:
-                                                                                kPrimaryColor,
-                                                                          )
-                                                                        : null,
-                                                              ),
-                                                        child: Padding(
-                                                          padding:
-                                                              const EdgeInsets
-                                                                  .symmetric(
-                                                            vertical: 8.0,
-                                                            horizontal: 15,
-                                                          ),
-                                                          child: Text(
-                                                            month.tr(),
-                                                            softWrap: false,
-                                                            textAlign: TextAlign
-                                                                .center,
-                                                            style: textTheme
-                                                                .titleSmall
-                                                                ?.copyWith(
-                                                              fontWeight:
-                                                                  FontWeight
-                                                                      .w500,
-                                                              color: isSelected
-                                                                  ? kWhiteColor
-                                                                  : isCurrentMonth
-                                                                      ? kPrimaryColor
-                                                                      : kDarkWhiteColor500,
-                                                            ),
-                                                          ),
-                                                        ),
-                                                      ),
-                                                    ),
-                                                  );
-                                                },
-                                              ),
-
-                                              //Select all months option
-                                              Center(
-                                                child: Container(
-                                                  decoration:
-                                                      isAllMonthsSelected
-                                                          ? BoxDecoration(
-                                                              borderRadius:
-                                                                  const BorderRadius
-                                                                      .all(
-                                                                Radius.circular(
-                                                                  kBorderRadius,
-                                                                ),
-                                                              ),
-                                                              color:
-                                                                  kPrimaryColor,
-                                                              border:
-                                                                  Border.all(
-                                                                color: isAllMonthsSelected
-                                                                    ? kPrimaryColor
-                                                                    : kBlackColor.withOpacity(
-                                                                        0.8,
-                                                                      ),
-                                                              ),
-                                                            )
-                                                          : BoxDecoration(
-                                                              borderRadius:
-                                                                  BorderRadius
-                                                                      .circular(
-                                                                kBorderRadius,
-                                                              ),
-                                                              color:
-                                                                  kWhiteColor100,
-                                                            ),
-                                                  child: GestureDetector(
-                                                    onTap: () {
-                                                      final int year =
-                                                          int.parse(
-                                                        selectedYear.text,
-                                                      );
-                                                      setState(() {
-                                                        dateRange =
-                                                            PickerDateRange(
-                                                          DateTime(
-                                                            year,
-                                                            1,
-                                                            1,
-                                                          ),
-                                                          DateTime(
-                                                            year,
-                                                            12,
-                                                            31,
-                                                          ),
-                                                        );
-                                                        isAllMonthsSelected =
-                                                            !isAllMonthsSelected;
-                                                      });
-                                                    },
-                                                    child: Padding(
-                                                      padding: const EdgeInsets
-                                                          .symmetric(
-                                                        vertical: 8.0,
-                                                        horizontal: 18,
-                                                      ),
-                                                      child: Text(
-                                                        LocaleKeys.all_months
-                                                            .tr(),
-                                                        style: textTheme
-                                                            .titleSmall
-                                                            ?.copyWith(
-                                                          fontWeight:
-                                                              FontWeight.w500,
-                                                          color: isAllMonthsSelected
-                                                              ? kWhiteColor
-                                                              : kDarkWhiteColor500,
-                                                        ),
-                                                      ),
-                                                    ),
-                                                  ),
-                                                ),
-                                              ),
-                                            ],
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-
-                                    // Buttons
-                                    Row(
-                                      children: <Widget>[
-                                        // Apply button
-                                        Expanded(
-                                          flex: 4,
-                                          child: ElevatedButton(
-                                            child: Text(
-                                              LocaleKeys.show_results.tr(),
-                                            ),
-                                            onPressed: () async {
-                                              localDateRange = dateRange;
-                                              appRouter.maybePop();
-
-                                              // Then, call the refresh method, and pass the local filter data to updateReservationGroup
-                                              easyRefreshController.callRefresh(
-                                                force: true,
-                                                scrollController:
-                                                    scrollController,
-                                              );
-                                            },
-                                          ),
-                                        ),
-                                        kHorizontalSpace,
-
-                                        // Reset button
-                                        Expanded(
-                                          flex: 2,
-                                          child: ElevatedButton(
-                                            onPressed: () {
-                                              setState(() {
-                                                dateRange = null;
-                                              });
-                                              dateRangeController
-                                                  .selectedRange = null;
-                                            },
-                                            style:
-                                                elevatedButtonStyle?.copyWith(
-                                              side: WidgetStateProperty.all(
-                                                const BorderSide(
-                                                  color: kWhiteColor300,
-                                                ),
-                                              ),
-                                              backgroundColor:
-                                                  WidgetStateProperty.all(
-                                                kWhiteColor,
-                                              ),
-                                            ),
-                                            child: Text(
-                                              LocaleKeys.reset.tr(),
-                                              style: elevatedButtonStyle
-                                                  ?.textStyle
-                                                  ?.resolve(
-                                                    WidgetState.values.toSet(),
-                                                  )
-                                                  ?.copyWith(
-                                                    color: kDarkWhiteColor500,
-                                                  ),
-                                            ),
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            );
-                          },
-                        ),
-                      ],
+                          getFilterTab(
+                            textTheme: textTheme,
+                            title: state.dateRange == null
+                                ? LocaleKeys.date.tr()
+                                : '${state.dateRange!.startDate?.formatDate(dateFormat: dateFormat)} - ${state.dateRange!.endDate?.formatDate(dateFormat: dateFormat)}',
+                            onPressed: () => CustomBottomSheet.filterDatePicker(
+                              context: context,
+                              maxDate: DateTime.now(),
+                              endDate: state.dateRange?.endDate,
+                              startDate: state.dateRange?.startDate,
+                              isAllMonthsSelected: state.isAllMonthsSelected,
+                              isDateFilterFixed: state.isDateFilterFixed,
+                              onConfirm: (
+                                DateTime? startDate,
+                                DateTime? endDate,
+                                PeriodFilter? periodFilter,
+                                bool isDateFilterFixed,
+                                bool isAllMonthsSelected,
+                              ) {
+                                localDateRange = PickerDateRange(
+                                  startDate,
+                                  endDate,
+                                );
+                                pageController.offset == 0
+                                    ? easyRefreshController.callRefresh(
+                                        force: true,
+                                        scrollController: scrollController,
+                                      )
+                                    : incentivesRefreshController.callRefresh(
+                                        force: true,
+                                        scrollController: scrollController,
+                                      );
+                              },
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
 
                   // Records
                   Expanded(
-                    child: BlocBuilder<FinancialHistoryCubit,
-                        FinancialHistoryState>(
-                      buildWhen: (
-                        FinancialHistoryState previous,
-                        FinancialHistoryState current,
-                      ) =>
-                          previous.queryContracts != current.queryContracts ||
-                          previous.queryIncentives != current.queryIncentives ||
-                          previous.requestStatus != current.requestStatus,
-                      builder:
-                          (BuildContext context, FinancialHistoryState state) {
-                        final List<Contract> contracts =
-                            state.queryContracts.data;
-                        final List<Incentive> incentives =
-                            state.queryIncentives.data;
-                        return PageView(
-                          controller: pageController,
-                          onPageChanged: (int index) => context
-                              .read<FinancialHistoryCubit>()
-                              .toggleContract(
+                    child: PageView(
+                      controller: pageController,
+                      onPageChanged: (int index) =>
+                          context.read<FinancialHistoryCubit>().toggleContract(
                                 index == 0,
                               ),
-                          children: <Widget>[
-                            // Contracts
-                            EasyRefresh.builder(
+                      children: <Widget>[
+                        // Contracts
+                        BlocBuilder<FinancialHistoryCubit,
+                            FinancialHistoryState>(
+                          buildWhen: (
+                            FinancialHistoryState previous,
+                            FinancialHistoryState current,
+                          ) =>
+                              previous.queryContracts !=
+                                  current.queryContracts ||
+                              previous.requestStatus != current.requestStatus,
+                          builder: (
+                            BuildContext context,
+                            FinancialHistoryState state,
+                          ) {
+                            final List<Contract> contracts =
+                                state.queryContracts?.data ?? <Contract>[];
+
+                            return EasyRefresh.builder(
                               controller: easyRefreshController,
                               refreshOnStart: false,
                               scrollController: scrollController,
@@ -812,15 +383,22 @@ class _FinancialHistoryViewState extends State<FinancialHistoryView> {
                               scrollBehaviorBuilder: (ScrollPhysics? physics) =>
                                   const BouncingScrollBehavior(),
                               onRefresh: () async {
-                                final bool isSuccess = await context
+                                final String? errorMessage = await context
                                     .read<FinancialHistoryCubit>()
                                     .initData(
                                       dateRange: localDateRange,
                                     );
 
-                                if (isSuccess) {
+                                if (errorMessage == null) {
                                   return IndicatorResult.success;
                                 } else {
+                                  if (context.mounted) {
+                                    CustomSnackBar.error(
+                                      context,
+                                      message: errorMessage,
+                                    );
+                                  }
+
                                   // Reset filter data from localDateRange to the state's filter data
                                   localDateRange = state.dateRange;
 
@@ -948,7 +526,8 @@ class _FinancialHistoryViewState extends State<FinancialHistoryView> {
                                   ),
                                   ...contracts.isEmpty
                                       ? <Widget>[
-                                          state.requestStatus.isLoading
+                                          state.requestStatus.isLoading &&
+                                                  state.queryContracts == null
                                               ? ResponsiveSliverGridList(
                                                   minItemWidth:
                                                       kMinItemWidthRGL,
@@ -966,7 +545,16 @@ class _FinancialHistoryViewState extends State<FinancialHistoryView> {
                                                   children:
                                                       List<Widget>.generate(
                                                     10,
-                                                    (int i) => kEmptyWidget,
+                                                    (int i) => ContractRecord(
+                                                      contract: DummyData
+                                                          .contracts.first,
+                                                      previousContract: null,
+                                                      margin: EdgeInsets.zero,
+                                                      contractTextPadding:
+                                                          contractTextPadding,
+                                                      currency: currency,
+                                                      isShimmer: true,
+                                                    ),
                                                   ),
                                                 )
                                               : SliverPadding(
@@ -1026,13 +614,20 @@ class _FinancialHistoryViewState extends State<FinancialHistoryView> {
                                                 ),
                                         ]
                                       : <Widget>[
-                                          SliverList(
-                                            delegate:
-                                                SliverChildBuilderDelegate(
-                                              (
-                                                BuildContext context,
-                                                int index,
-                                              ) {
+                                          ResponsiveSliverGridList(
+                                            minItemWidth: kMinItemWidthRGL,
+                                            maxItemsPerRow: kMaxItemsPerRowRGL,
+                                            verticalGridSpacing:
+                                                kVerticalGridSpacingRGL,
+                                            sliverChildBuilderDelegateOptions:
+                                                kSliverChildBuilderDelegateOptionsRGL,
+                                            verticalGridMargin:
+                                                kVerticalGridMargin,
+                                            horizontalGridMargin:
+                                                kHorizontalGridSpacingRGL,
+                                            children: List<Widget>.generate(
+                                              contracts.length,
+                                              (int index) {
                                                 final Contract contract =
                                                     contracts[contracts.length -
                                                         index -
@@ -1041,187 +636,20 @@ class _FinancialHistoryViewState extends State<FinancialHistoryView> {
                                                     previousContract = contracts
                                                         .getPrevious(contract);
 
-                                                return InfoCard(
-                                                  titleBackgroundColor:
-                                                      kPrimaryColor50,
-                                                  margin: const EdgeInsets
-                                                      .symmetric(
-                                                    vertical: 12,
-                                                    horizontal: 12,
-                                                  ),
-                                                  title: Row(
-                                                    mainAxisAlignment:
-                                                        MainAxisAlignment
-                                                            .spaceBetween,
-                                                    children: <Widget>[
-                                                      // Created date & time
-                                                      Text(
-                                                        '${contract.createdTime.formatDate(dateFormat: dateFormat)} | ${contract.createdTime.formatDateToTime(timeFormat: timeFormat)}',
-                                                      ),
-
-                                                      // Contract type
-                                                      Text(
-                                                        contract.type.name.tr(),
-                                                      ),
-                                                    ],
-                                                  ),
-                                                  body: Row(
-                                                    mainAxisAlignment:
-                                                        MainAxisAlignment.start,
-                                                    children: <Widget>[
-                                                      // Before
-                                                      Expanded(
-                                                        flex: 2,
-                                                        child:
-                                                            previousContract ==
-                                                                    null
-                                                                ? Text(
-                                                                    LocaleKeys
-                                                                        .no_previous_contract_changes
-                                                                        .tr(),
-                                                                    style: textTheme
-                                                                        .titleSmall,
-                                                                    maxLines: 3,
-                                                                  )
-                                                                : Column(
-                                                                    crossAxisAlignment:
-                                                                        CrossAxisAlignment
-                                                                            .start,
-                                                                    children: <Widget>[
-                                                                      Padding(
-                                                                        padding:
-                                                                            contractTextPadding,
-                                                                        child:
-                                                                            Text(
-                                                                          LocaleKeys
-                                                                              .before_change
-                                                                              .tr(),
-                                                                          style: textTheme
-                                                                              .bodyLarge
-                                                                              ?.copyWith(
-                                                                            color:
-                                                                                kDarkWhiteColor400,
-                                                                            fontWeight:
-                                                                                FontWeight.w400,
-                                                                          ),
-                                                                        ),
-                                                                      ),
-                                                                      if (!previousContract
-                                                                          .isPercentageOnly)
-                                                                        Padding(
-                                                                          padding:
-                                                                              contractTextPadding,
-                                                                          child:
-                                                                              MoneyText(
-                                                                            currency:
-                                                                                currency,
-                                                                            value:
-                                                                                previousContract.salary,
-                                                                            valueStyle:
-                                                                                textTheme.titleSmall?.copyWith(
-                                                                              fontWeight: FontWeight.w400,
-                                                                            ),
-                                                                          ),
-                                                                        ),
-                                                                      if (!previousContract
-                                                                          .isSalaryOnly)
-                                                                        Padding(
-                                                                          padding:
-                                                                              contractTextPadding,
-                                                                          child:
-                                                                              Text(
-                                                                            '${previousContract.percentage * 100}%',
-                                                                            style:
-                                                                                textTheme.titleSmall?.copyWith(
-                                                                              fontWeight: FontWeight.w400,
-                                                                            ),
-                                                                          ),
-                                                                        ),
-                                                                    ],
-                                                                  ),
-                                                      ),
-
-                                                      // Arrow image
-                                                      Expanded(
-                                                        flex: 2,
-                                                        child: Image.asset(
-                                                          AppStrings
-                                                              .doubleArrowImage,
-                                                          height: 24,
-                                                          width: 24,
-                                                        ),
-                                                      ),
-
-                                                      // After
-                                                      Expanded(
-                                                        flex: 3,
-                                                        child: Column(
-                                                          crossAxisAlignment:
-                                                              CrossAxisAlignment
-                                                                  .start,
-                                                          children: <Widget>[
-                                                            Padding(
-                                                              padding:
-                                                                  contractTextPadding,
-                                                              child: Text(
-                                                                LocaleKeys
-                                                                    .after_change
-                                                                    .tr(),
-                                                                style: textTheme
-                                                                    .bodyLarge
-                                                                    ?.copyWith(
-                                                                  color:
-                                                                      kDarkWhiteColor400,
-                                                                  fontWeight:
-                                                                      FontWeight
-                                                                          .w400,
-                                                                ),
-                                                              ),
-                                                            ),
-                                                            if (!contract
-                                                                .isPercentageOnly)
-                                                              Padding(
-                                                                padding:
-                                                                    contractTextPadding,
-                                                                child:
-                                                                    MoneyText(
-                                                                  currency:
-                                                                      currency,
-                                                                  value: contract
-                                                                      .salary,
-                                                                  valueStyle: textTheme
-                                                                      .titleSmall
-                                                                      ?.copyWith(
-                                                                    fontWeight:
-                                                                        FontWeight
-                                                                            .w400,
-                                                                  ),
-                                                                ),
-                                                              ),
-                                                            if (!contract
-                                                                .isSalaryOnly)
-                                                              Padding(
-                                                                padding:
-                                                                    contractTextPadding,
-                                                                child: Text(
-                                                                  '${contract.percentage * 100}%',
-                                                                  style: textTheme
-                                                                      .titleSmall
-                                                                      ?.copyWith(
-                                                                    fontWeight:
-                                                                        FontWeight
-                                                                            .w400,
-                                                                  ),
-                                                                ),
-                                                              ),
-                                                          ],
-                                                        ),
-                                                      ),
-                                                    ],
-                                                  ),
+                                                return ContractRecord(
+                                                  isActive: index == 0,
+                                                  contract: contract,
+                                                  previousContract:
+                                                      previousContract,
+                                                  margin: EdgeInsets.zero,
+                                                  dateFormat: dateFormat,
+                                                  timeFormat: timeFormat,
+                                                  contractTextPadding:
+                                                      contractTextPadding,
+                                                  currency: currency,
+                                                  isShimmer: false,
                                                 );
                                               },
-                                              childCount: contracts.length,
                                             ),
                                           ),
                                         ],
@@ -1231,10 +659,28 @@ class _FinancialHistoryViewState extends State<FinancialHistoryView> {
                                     ),
                                 ],
                               ),
-                            ),
+                            );
+                          },
+                        ),
 
-                            // Incentives
-                            EasyRefresh.builder(
+                        // Incentives
+                        BlocBuilder<FinancialHistoryCubit,
+                            FinancialHistoryState>(
+                          buildWhen: (
+                            FinancialHistoryState previous,
+                            FinancialHistoryState current,
+                          ) =>
+                              previous.queryIncentives !=
+                                  current.queryIncentives ||
+                              previous.requestStatus != current.requestStatus,
+                          builder: (
+                            BuildContext context,
+                            FinancialHistoryState state,
+                          ) {
+                            final List<Incentive> incentives =
+                                state.queryIncentives?.data ?? <Incentive>[];
+
+                            return EasyRefresh.builder(
                               canLoadAfterNoMore: false,
                               controller: incentivesRefreshController,
                               refreshOnStart: false,
@@ -1244,15 +690,20 @@ class _FinancialHistoryViewState extends State<FinancialHistoryView> {
                               scrollBehaviorBuilder: (ScrollPhysics? physics) =>
                                   const BouncingScrollBehavior(),
                               onRefresh: () async {
-                                final bool isSuccess = await context
+                                final String? errorMessage = await context
                                     .read<FinancialHistoryCubit>()
-                                    .initData(
-                                      dateRange: localDateRange,
-                                    );
+                                    .initData(dateRange: localDateRange);
 
-                                if (isSuccess) {
+                                if (errorMessage == null) {
                                   return IndicatorResult.success;
                                 } else {
+                                  if (context.mounted) {
+                                    CustomSnackBar.error(
+                                      context,
+                                      message: errorMessage,
+                                    );
+                                  }
+
                                   // Reset filter data from localDateRange to the state's filter data
                                   localDateRange = state.dateRange;
 
@@ -1380,7 +831,8 @@ class _FinancialHistoryViewState extends State<FinancialHistoryView> {
                                   ),
                                   ...incentives.isEmpty
                                       ? <Widget>[
-                                          state.requestStatus.isLoading
+                                          state.requestStatus.isLoading &&
+                                                  state.queryIncentives == null
                                               ? ResponsiveSliverGridList(
                                                   minItemWidth:
                                                       kMinItemWidthRGL,
@@ -1398,7 +850,14 @@ class _FinancialHistoryViewState extends State<FinancialHistoryView> {
                                                   children:
                                                       List<Widget>.generate(
                                                     10,
-                                                    (int i) => kEmptyWidget,
+                                                    (int i) => IncentiveCard(
+                                                      currency: currency,
+                                                      dateFormat: dateFormat,
+                                                      incentive: DummyData
+                                                          .incentives.first,
+                                                      padding: EdgeInsets.zero,
+                                                      isShimmer: true,
+                                                    ),
                                                   ),
                                                 )
                                               : SliverPadding(
@@ -1636,10 +1095,10 @@ class _FinancialHistoryViewState extends State<FinancialHistoryView> {
                                     ),
                                 ],
                               ),
-                            ),
-                          ],
-                        );
-                      },
+                            );
+                          },
+                        ),
+                      ],
                     ),
                   ),
                 ],

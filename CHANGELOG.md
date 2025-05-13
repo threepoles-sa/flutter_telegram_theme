@@ -1,5 +1,33 @@
 # Changelog
 
+## 0.0.34 (2025-05-13)
+
+### Improvements
+
+- Enable financial history module for specialists and supervisors.
+
+
+## 0.0.33 (2025-05-12)
+
+### Improvements
+
+- Financial report connected to the API.
+- Auto select supplier in the purchase form.
+- Fixed: Purchases management module bugs.
+
+## 0.0.31 (2025-05-12)
+
+### Improvements
+
+- Fixed: Purchases management module bugs.
+
+## 0.0.30 (2025-05-11)
+
+### Improvements
+
+- Fixed: Account page bugs.
+  
+
 ## 0.0.29 (2025-05-11)
 
 ### Improvements

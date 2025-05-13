@@ -62,6 +62,10 @@ class AccountInformationView extends StatefulWidget {
 }
 
 class _AccountInformationViewState extends State<AccountInformationView> {
+  late User user = widget.user;
+  late Salon salon = widget.salon;
+  late final bool isUserSpecialist = widget.isUserSpecialist;
+
   late final TextEditingController nameController = TextEditingController(
     text: widget.isUserSpecialist ? widget.user.name : widget.salon.name,
   );
@@ -75,10 +79,6 @@ class _AccountInformationViewState extends State<AccountInformationView> {
   );
 
   final TextEditingController commercialRegisterNameController =
-      TextEditingController();
-
-  final TextEditingController newPasswordController = TextEditingController();
-  final TextEditingController passwordVerificationController =
       TextEditingController();
 
   final AppServices appServices = GetIt.I.get<AppServices>();
@@ -109,8 +109,6 @@ class _AccountInformationViewState extends State<AccountInformationView> {
     phoneController.dispose();
     emailController.dispose();
     commercialRegisterNameController.dispose();
-    newPasswordController.dispose();
-    passwordVerificationController.dispose();
     emailFocusNode.dispose();
     confirmFocusNode.dispose();
     super.dispose();
@@ -121,6 +119,10 @@ class _AccountInformationViewState extends State<AccountInformationView> {
     final TextTheme textTheme = appTheme.textTheme;
     final StackRouter appRouter = context.appRouter;
     const EdgeInsets itemPadding = EdgeInsets.symmetric(vertical: 8);
+
+    final TextEditingController newPasswordController = TextEditingController();
+    final TextEditingController passwordVerificationController =
+        TextEditingController();
 
     final GlobalKey<FormState> formKey = GlobalKey<FormState>();
 
@@ -260,15 +262,16 @@ class _AccountInformationViewState extends State<AccountInformationView> {
                           // Validate form
                           if (formKey.currentState?.validate() ?? false) {
                             String? error;
+                            bool isSuccess = false;
                             setState(
                               () => isLoading = true,
                             );
                             // Move to OTP screen
                             await userRepository
                                 .sendOtp(
-                                  dialCode: widget.user.dialCode ?? '',
-                                  phoneNumber: widget.user.phoneNumber ?? '',
-                                  userRole: widget.user.role,
+                                  dialCode: user.dialCode ?? '',
+                                  phoneNumber: user.phoneNumber ?? '',
+                                  userRole: user.role,
                                 )
                                 .then(
                                   (Either<ApiException, String> value) =>
@@ -278,6 +281,9 @@ class _AccountInformationViewState extends State<AccountInformationView> {
                                       message: l.message,
                                     ),
                                     (String otp) async {
+                                      // Unfocus the text fields
+                                      FocusScope.of(sheetContext).unfocus();
+
                                       // Close the bottom sheet
                                       setState(() => isLoading = false);
 
@@ -285,10 +291,9 @@ class _AccountInformationViewState extends State<AccountInformationView> {
                                       await appRouter
                                           .push(
                                         OtpRoute(
-                                          dialCode: widget.user.dialCode ?? '',
-                                          phoneNumber:
-                                              widget.user.phoneNumber ?? '',
-                                          userRole: widget.user.role,
+                                          dialCode: user.dialCode ?? '',
+                                          phoneNumber: user.phoneNumber ?? '',
+                                          userRole: user.role,
                                           otp: otp,
                                           verificationPurpose:
                                               VerificationPurpose
@@ -312,6 +317,8 @@ class _AccountInformationViewState extends State<AccountInformationView> {
                                                         .clear();
                                                     passwordVerificationController
                                                         .clear();
+
+                                                    isSuccess = true;
                                                   },
                                                 ),
                                               ),
@@ -326,7 +333,7 @@ class _AccountInformationViewState extends State<AccountInformationView> {
                                             message: error ??
                                                 LocaleKeys.error_happened.tr(),
                                           );
-                                        } else {
+                                        } else if (isSuccess) {
                                           await Navigator.of(
                                             sheetContext,
                                           ).maybePop();
@@ -409,10 +416,10 @@ class _AccountInformationViewState extends State<AccountInformationView> {
           create: (BuildContext context) => AccountInformationCubit(
             salonRepository,
             userRepository,
-            widget.salon.id ?? '',
-            widget.user.id ?? '',
-            user: widget.user,
-            salon: widget.user.role.isSpecialist ? null : widget.salon,
+            salon.id ?? '',
+            user.id ?? '',
+            user: user,
+            salon: user.role.isSpecialist ? null : salon,
           ),
           child: Padding(
             padding: const EdgeInsets.symmetric(
@@ -506,19 +513,16 @@ class _AccountInformationViewState extends State<AccountInformationView> {
                                         radius: 36,
                                         backgroundColor: kWhiteColor200,
                                         backgroundImage: state.image == null
-                                            ? widget.isUserSpecialist
-                                                ? widget.user.imgUrl == null
+                                            ? isUserSpecialist
+                                                ? user.imgUrl == null
                                                     ? kPersonPlaceholder.image
                                                     : CachedNetworkImageProvider(
-                                                        widget.user.imgUrl ??
-                                                            '',
+                                                        user.imgUrl ?? '',
                                                       )
-                                                : widget.salon.imagePath.isBlank
+                                                : salon.imagePath.isBlank
                                                     ? kPersonPlaceholder.image
                                                     : CachedNetworkImageProvider(
-                                                        widget.salon
-                                                                .imagePath ??
-                                                            '',
+                                                        salon.imagePath ?? '',
                                                       )
                                             : kIsWeb
                                                 ? MemoryImage(
@@ -561,7 +565,7 @@ class _AccountInformationViewState extends State<AccountInformationView> {
                               padding:
                                   const EdgeInsets.only(top: 8, bottom: 14),
                               child: Text(
-                                widget.isUserSpecialist
+                                isUserSpecialist
                                     ? state.user.name
                                     : (state.salon?.name ?? ''),
                                 style: textTheme.titleMedium,
@@ -592,7 +596,7 @@ class _AccountInformationViewState extends State<AccountInformationView> {
                                     emailFocusNode.requestFocus(),
                                 labelWidget: RichText(
                                   text: TextSpan(
-                                    text: widget.isUserSpecialist
+                                    text: isUserSpecialist
                                         ? LocaleKeys.name.tr()
                                         : LocaleKeys.salon_name.tr(),
                                     style: textTheme.bodyMedium?.copyWith(
@@ -615,7 +619,7 @@ class _AccountInformationViewState extends State<AccountInformationView> {
                                 validator: (String? value) =>
                                     FormValidator.required(
                                   value,
-                                  widget.isUserSpecialist
+                                  isUserSpecialist
                                       ? LocaleKeys.enter_your_name.tr()
                                       : LocaleKeys.enter_your_salon_name.tr(),
                                 ),
@@ -744,7 +748,7 @@ class _AccountInformationViewState extends State<AccountInformationView> {
                           ),
 
                           // 5- Location picker (if user is owner)
-                          if (!widget.isUserSpecialist && !kIsWeb)
+                          if (!isUserSpecialist && !kIsWeb)
                             Padding(
                               padding: itemPadding,
                               child: BlocBuilder<AccountInformationCubit,
@@ -986,7 +990,7 @@ class _AccountInformationViewState extends State<AccountInformationView> {
                             ),
 
                           // 6- Commercial register
-                          if (!widget.isUserSpecialist)
+                          if (!isUserSpecialist)
                             Padding(
                               padding: itemPadding,
                               child: BlocBuilder<AccountInformationCubit,
@@ -1388,7 +1392,7 @@ class _AccountInformationViewState extends State<AccountInformationView> {
                             ),
                           ),
 
-                          if (!widget.isUserSpecialist)
+                          if (!isUserSpecialist)
                             // - Delete account button
                             Padding(
                               padding: itemPadding,
@@ -1493,15 +1497,13 @@ class _AccountInformationViewState extends State<AccountInformationView> {
                                                     // Move to OTP screen
                                                     appRouter.push(
                                                       OtpRoute(
-                                                        dialCode: widget.user
-                                                                .dialCode ??
-                                                            '',
-                                                        phoneNumber: widget.user
-                                                                .phoneNumber ??
-                                                            '',
+                                                        dialCode:
+                                                            user.dialCode ?? '',
+                                                        phoneNumber:
+                                                            user.phoneNumber ??
+                                                                '',
                                                         otp: '',
-                                                        userRole:
-                                                            widget.user.role,
+                                                        userRole: user.role,
                                                         verificationPurpose:
                                                             VerificationPurpose
                                                                 .deleteAccount,
@@ -1597,7 +1599,7 @@ class _AccountInformationViewState extends State<AccountInformationView> {
                                 final String trimmedEmail =
                                     emailController.text.trim();
 
-                                if (widget.isUserSpecialist) {
+                                if (isUserSpecialist) {
                                   await context
                                       .read<AccountInformationCubit>()
                                       .updateUser(
@@ -1610,16 +1612,17 @@ class _AccountInformationViewState extends State<AccountInformationView> {
                                         password: null,
                                       )
                                       .then(
-                                        (
-                                          Either<String, User> value,
-                                        ) =>
+                                        (Either<String, User> value) =>
                                             value.fold(
                                           (String l) => CustomSnackBar.error(
                                             context,
                                             message: l,
                                           ),
-                                          (User r) =>
-                                              widget.onUpdated?.call(r, null),
+                                          (User r) {
+                                            user = r;
+                                            return widget.onUpdated
+                                                ?.call(r, null);
+                                          },
                                         ),
                                       );
                                 } else {
@@ -1652,6 +1655,10 @@ class _AccountInformationViewState extends State<AccountInformationView> {
                                             message: error,
                                           ),
                                           (Tuple2<Salon, User> result) {
+                                            // Update the user data
+                                            salon = result.value1;
+                                            user = result.value2;
+
                                             widget.onUpdated?.call(
                                               result.value2,
                                               result.value1,

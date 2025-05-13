@@ -23,7 +23,10 @@ class SpecialistDetailsCubit extends Cubit<SpecialistDetailsState> {
     required User specialist,
     required this.isDemoMode,
   }) : super(
-          SpecialistDetailsState(specialist: specialist),
+          SpecialistDetailsState(
+            specialist: specialist,
+            moduleStatus: RequestStatus.loading,
+          ),
         ) {
     initData();
   }
@@ -34,6 +37,8 @@ class SpecialistDetailsCubit extends Cubit<SpecialistDetailsState> {
         state.copyWith(
           queryContracts: QueryList<Contract>(data: DummyData.contracts),
           queryIncentives: QueryList<Incentive>(data: DummyData.incentives),
+          requestStatus: RequestStatus.success,
+          moduleStatus: RequestStatus.success,
         ),
       );
     } else {
@@ -41,6 +46,11 @@ class SpecialistDetailsCubit extends Cubit<SpecialistDetailsState> {
         getContracts(),
         getIncentives(),
       ]);
+      emit(
+        state.copyWith(
+          moduleStatus: RequestStatus.success,
+        ),
+      );
     }
   }
 
@@ -99,13 +109,14 @@ class SpecialistDetailsCubit extends Cubit<SpecialistDetailsState> {
   }
 
   void updateIncentive(Incentive incentive) {
-    final List<Incentive> incentives = state.queryIncentives.data.toList();
+    final List<Incentive> incentives =
+        state.queryIncentives?.data.toList() ?? <Incentive>[];
     final int index =
         incentives.indexWhere((Incentive e) => e.id == incentive.id);
     incentives[index] = incentive;
     emit(
       state.copyWith(
-        queryIncentives: state.queryIncentives.copyWith(data: incentives),
+        queryIncentives: state.queryIncentives?.copyWith(data: incentives),
       ),
     );
   }
@@ -139,9 +150,7 @@ class SpecialistDetailsCubit extends Cubit<SpecialistDetailsState> {
           .getIncentives(userId: state.specialist.id ?? '')
           .then(
             (Either<ApiException, QueryList<Incentive>> value) => value.fold(
-              (ApiException l) => emit(
-                state.copyWith(),
-              ),
+              (ApiException l) => null,
               (QueryList<Incentive> r) => emit(
                 state.copyWith(
                   queryIncentives: r,
@@ -166,22 +175,26 @@ class SpecialistDetailsCubit extends Cubit<SpecialistDetailsState> {
 
   /// Add new contract in the first index of the list
   void addContract(Contract contract) {
-    final List<Contract> contracts = state.queryContracts.data.toList();
+    final List<Contract> contracts =
+        state.queryContracts?.data.toList() ?? <Contract>[];
     contracts.insert(0, contract);
     emit(
       state.copyWith(
-        queryContracts: state.queryContracts.copyWith(data: contracts),
+        queryContracts: state.queryContracts?.copyWith(data: contracts) ??
+            QueryList<Contract>(data: contracts),
       ),
     );
   }
 
   /// Add new incentive in the first index of the list
   void addIncentive(Incentive incentive) {
-    final List<Incentive> incentives = state.queryIncentives.data.toList();
+    final List<Incentive> incentives =
+        state.queryIncentives?.data.toList() ?? <Incentive>[];
     incentives.insert(0, incentive);
     emit(
       state.copyWith(
-        queryIncentives: state.queryIncentives.copyWith(data: incentives),
+        queryIncentives: state.queryIncentives?.copyWith(data: incentives) ??
+            QueryList<Incentive>(data: incentives),
       ),
     );
   }

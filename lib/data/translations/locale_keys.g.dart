@@ -822,5 +822,7 @@ abstract class  LocaleKeys {
   static const income_overview_salon = 'income_overview_salon';
   static const specialist_net_income_tooltip = 'specialist_net_income_tooltip';
   static const salon_net_income_tooltip = 'salon_net_income_tooltip';
+  static const products_count = 'products_count';
+  static const financial_record = 'financial_record';
 
 }

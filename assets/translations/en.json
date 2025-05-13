@@ -818,7 +818,7 @@
   "income_overview": "Income overview",
   "income_overview_salon": "Income overview for your salon",
   "specialist_net_income_tooltip": "Net income = commissions + salary + incentives - deductions - purchases",
-  "salon_net_income_tooltip": "Net income = Total sales + total discounts - total commissions - total salaries - total incentives - total salon purchases"
-
-  
+  "salon_net_income_tooltip": "Net income = Total sales + total discounts - total commissions - total salaries - total incentives - total salon purchases",
+  "products_count": "Products count",
+  "financial_record": "Financial record"
 }

@@ -37,10 +37,11 @@ final class Endpoints {
   static const String subscription = '$authentication/subscription';
   static const String settings = '/Settings';
 
-  static const String generalReport = '/reports/general';
-  static const String generalPurchasesReport = '/reports/general_purchases';
-  static const String purchasesBarChartData = '/reports/purchases';
-  static const String usersPurchases = '/reports/user_purchases';
-  static const String revenueBarChartData = '/reports/general_bar_chart';
-  static const String usersGeneralReports = '/reports/user_general';
+  static const String financialReport = '/financialReports';
+  static const String generalReport = '$financialReport/generalReports/financialManagement';
+  static const String generalPurchasesReport = '$financialReport/generalReports/purchases/summary';
+  static const String purchasesBarChartData = '$financialReport/purchases/charts';
+  static const String usersPurchases = '$financialReport/purchases/users';
+  static const String revenueBarChartData = '$financialReport/financialManagement/orders/charts';
+  static const String usersGeneralReports = '$financialReport/financialManagement/topSpecialists';
 }

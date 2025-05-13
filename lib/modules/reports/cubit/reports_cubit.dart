@@ -6,7 +6,6 @@ import 'package:sharik_app_core/data/models/filter_data.dart';
 import 'package:sharik_app_core/data/models/financial_report.dart';
 import 'package:sharik_app_core/data/models/request_status.dart';
 import 'package:three_poles_core_app/data/base/api_base.dart';
-import 'package:three_poles_core_app/data/extensions/string_extension.dart';
 
 part 'reports_state.dart';
 
@@ -19,14 +18,17 @@ class ReportsCubit extends Cubit<ReportsState> {
           const ReportsState(
             generalTabFilterData: FilterData(
               periodFilter: PeriodFilter.currentMonth,
+              groupBy: GroupBy.day,
               isDateFilterFixed: true,
             ),
             purchasesTabFilterData: FilterData(
               periodFilter: PeriodFilter.currentMonth,
+              groupBy: GroupBy.day,
               isDateFilterFixed: true,
             ),
             financialTabFilterData: FilterData(
               periodFilter: PeriodFilter.currentMonth,
+              groupBy: GroupBy.day,
               isDateFilterFixed: true,
             ),
           ),
@@ -141,15 +143,17 @@ class ReportsCubit extends Cubit<ReportsState> {
             : filter.endDate) ??
         DateTime.now();
     final Either<ApiException, FinancialReport> result =
-        await _reportRepository.getGeneralPurchasesReport(
+        await _reportRepository.getGeneralReport(
       startDate: startDate,
       endDate: endDate,
     );
-    emit(state.copyWith(
-      generalTabReportStatus:
-          result.isLeft() ? RequestStatus.failure : RequestStatus.success,
-      generalTabReport: result.fold((_) => null, (FinancialReport r) => r),
-    ));
+    emit(
+      state.copyWith(
+        generalTabReportStatus:
+            result.isLeft() ? RequestStatus.failure : RequestStatus.success,
+        generalTabReport: result.fold((_) => null, (FinancialReport r) => r),
+      ),
+    );
     return result.fold((ApiException e) => e.message, (_) => null);
   }
 
@@ -165,22 +169,27 @@ class ReportsCubit extends Cubit<ReportsState> {
             : filter.endDate) ??
         DateTime.now();
     final Either<ApiException, FinancialReport> result =
-        await _reportRepository.getGeneralReport(
+        await _reportRepository.getGeneralPurchasesReport(
       startDate: startDate,
       endDate: endDate,
     );
-    emit(state.copyWith(
-      generalPurchaseTabReportStatus:
-          result.isLeft() ? RequestStatus.failure : RequestStatus.success,
-      generalPurchaseTabReport:
-          result.fold((_) => null, (FinancialReport r) => r),
-    ));
+    emit(
+      state.copyWith(
+        generalPurchaseTabReportStatus:
+            result.isLeft() ? RequestStatus.failure : RequestStatus.success,
+        generalPurchaseTabReport:
+            result.fold((_) => null, (FinancialReport r) => r),
+      ),
+    );
     return result.fold((ApiException e) => e.message, (_) => null);
   }
 
   Future<String?> fetchPurchasesBarChartTabReport() async {
-    emit(state.copyWith(
-        purchasesBarChartTabReportStatus: RequestStatus.loading));
+    emit(
+      state.copyWith(
+        purchasesBarChartTabReportStatus: RequestStatus.loading,
+      ),
+    );
     final FilterData filter = state.purchasesTabFilterData;
     final DateTime startDate = (filter.periodFilter != null
             ? filter.periodFilter!.startDate
@@ -194,14 +203,16 @@ class ReportsCubit extends Cubit<ReportsState> {
         await _reportRepository.getPurchasesBarChartData(
       startDate: startDate,
       endDate: endDate,
-      groupBy: GroupBy.day,
+      groupBy: filter.groupBy ?? GroupBy.day,
     );
-    emit(state.copyWith(
-      purchasesBarChartTabReportStatus:
-          result.isLeft() ? RequestStatus.failure : RequestStatus.success,
-      purchasesBarChartTabReport:
-          result.fold((_) => null, (FinancialReport r) => r),
-    ));
+    emit(
+      state.copyWith(
+        purchasesBarChartTabReportStatus:
+            result.isLeft() ? RequestStatus.failure : RequestStatus.success,
+        purchasesBarChartTabReport:
+            result.fold((_) => null, (FinancialReport r) => r),
+      ),
+    );
     return result.fold((ApiException e) => e.message, (_) => null);
   }
 
@@ -221,11 +232,14 @@ class ReportsCubit extends Cubit<ReportsState> {
       startDate: startDate,
       endDate: endDate,
     );
-    emit(state.copyWith(
-      usersPurchasesStatus:
-          result.isLeft() ? RequestStatus.failure : RequestStatus.success,
-      usersPurchases: result.fold((_) => null, (List<FinancialReport> r) => r),
-    ));
+    emit(
+      state.copyWith(
+        usersPurchasesStatus:
+            result.isLeft() ? RequestStatus.failure : RequestStatus.success,
+        usersPurchases:
+            result.fold((_) => null, (List<FinancialReport> r) => r),
+      ),
+    );
     return result.fold((ApiException e) => e.message, (_) => null);
   }
 
@@ -241,16 +255,19 @@ class ReportsCubit extends Cubit<ReportsState> {
             : filter.endDate) ??
         DateTime.now();
     final Either<ApiException, FinancialReport> result =
-        await _reportRepository.getGeneralReport(
+        await _reportRepository.getRevenueBarChartData(
+      groupBy: filter.groupBy ?? GroupBy.day,
       startDate: startDate,
       endDate: endDate,
     );
-    emit(state.copyWith(
-      revenueBarChartTabReportStatus:
-          result.isLeft() ? RequestStatus.failure : RequestStatus.success,
-      revenueBarChartTabReport:
-          result.fold((_) => null, (FinancialReport r) => r),
-    ));
+    emit(
+      state.copyWith(
+        revenueBarChartTabReportStatus:
+            result.isLeft() ? RequestStatus.failure : RequestStatus.success,
+        revenueBarChartTabReport:
+            result.fold((_) => null, (FinancialReport r) => r),
+      ),
+    );
     return result.fold((ApiException e) => e.message, (_) => null);
   }
 
@@ -270,12 +287,14 @@ class ReportsCubit extends Cubit<ReportsState> {
       startDate: startDate,
       endDate: endDate,
     );
-    emit(state.copyWith(
-      usersFinancialReportStatus:
-          result.isLeft() ? RequestStatus.failure : RequestStatus.success,
-      usersFinancialReport:
-          result.fold((_) => null, (List<FinancialReport> r) => r),
-    ));
+    emit(
+      state.copyWith(
+        usersFinancialReportStatus:
+            result.isLeft() ? RequestStatus.failure : RequestStatus.success,
+        usersFinancialReport:
+            result.fold((_) => null, (List<FinancialReport> r) => r),
+      ),
+    );
     return result.fold((ApiException e) => e.message, (_) => null);
   }
 }

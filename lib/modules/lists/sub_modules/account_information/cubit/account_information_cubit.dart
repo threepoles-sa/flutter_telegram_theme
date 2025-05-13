@@ -197,12 +197,13 @@ class AccountInformationCubit extends Cubit<AccountInformationState> {
               ),
 
         // Updating user information
-        if (salonName != null || email != null)
+        if (salonName != null || email != null || salonLogo != null)
           _userRepository
               .updateUser(
                 userId: _userId,
                 name: salonName,
                 email: email,
+                userImage: salonLogo?.clone(),
               )
               .then(
                 (Either<ApiException, User> value) => value.fold(
