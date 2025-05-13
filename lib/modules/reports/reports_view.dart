@@ -33,7 +33,6 @@ import 'package:three_poles_core_app/data/base/api_base.dart';
 import 'package:three_poles_core_app/data/extensions/date_time_x.dart';
 import 'package:three_poles_core_app/data/extensions/string_extension.dart';
 import 'package:three_poles_core_app/global.dart';
-import 'package:three_poles_core_app/helper/date_time_utils.dart';
 import 'package:three_poles_core_app/widgets/money_text.dart';
 import 'package:world_countries/world_countries.dart';
 
@@ -63,30 +62,25 @@ class _ReportsViewState extends State<ReportsView>
     required List<double> yValues,
     required int currentShowingTooltip,
     double? barWidth,
-  }) {
-    logger.i(
-      'generateGroupData: x: $x, yValues: $yValues, currentShowingTooltip: $currentShowingTooltip',
-    );
-    return BarChartGroupData(
-      x: x,
-      groupVertically: false,
-      barsSpace: 3,
-
-      showingTooltipIndicators: 
-      currentShowingTooltip == x ? <int>[0] : <int>[],
-      barRods: yValues
-          .map(
-            (double y) => BarChartRodData(
-              toY: y,
-              color: kPrimaryColor,
-              width: barWidth,
-              borderRadius:
-                  const BorderRadius.vertical(top: Radius.circular(2)),
-            ),
-          )
-          .toList(),
-    );
-  }
+  }) =>
+      BarChartGroupData(
+        x: x,
+        groupVertically: false,
+        barsSpace: 3,
+        showingTooltipIndicators:
+            currentShowingTooltip == x ? <int>[0] : <int>[],
+        barRods: yValues
+            .map(
+              (double y) => BarChartRodData(
+                toY: y,
+                color: kPrimaryColor,
+                width: barWidth,
+                borderRadius:
+                    const BorderRadius.vertical(top: Radius.circular(2)),
+              ),
+            )
+            .toList(),
+      );
 
   List<BarChartGroupData> buildBarGroups({
     required Map<DateTime, double>? report,
@@ -184,11 +178,7 @@ class _ReportsViewState extends State<ReportsView>
 
   TabBar tabBar(BuildContext context, int index) {
     final int lastTabIndex = isForSpecialist ? 1 : 2;
-    final List<Tab> tabs = <Tab>[
-      Tab(text: LocaleKeys.general_reports.tr()),
-      Tab(text: LocaleKeys.purchases.tr()),
-      if (!isForSpecialist) Tab(text: LocaleKeys.financial_management.tr()),
-    ];
+
     return TabBar(
       isScrollable: false,
       controller: tabController,
@@ -206,7 +196,42 @@ class _ReportsViewState extends State<ReportsView>
         borderRadius: _tabBarBorderRadius(context, index, lastTabIndex),
       ),
       dividerColor: kPrimaryColor100,
-      tabs: tabs,
+      tabs: <Tab>[
+        Tab(
+          child: Center(
+            child: Text(
+              LocaleKeys.general_reports.tr(),
+              overflow: TextOverflow.ellipsis,
+              softWrap: true,
+              maxLines: 2,
+              textAlign: TextAlign.center,
+            ),
+          ),
+        ),
+        Tab(
+          child: Center(
+            child: Text(
+              LocaleKeys.purchases.tr(),
+              overflow: TextOverflow.ellipsis,
+              softWrap: true,
+              maxLines: 2,
+              textAlign: TextAlign.center,
+            ),
+          ),
+        ),
+        if (!isForSpecialist)
+          Tab(
+            child: Center(
+              child: Text(
+                LocaleKeys.financial_management.tr(),
+                overflow: TextOverflow.ellipsis,
+                softWrap: true,
+                maxLines: 2,
+                textAlign: TextAlign.center,
+              ),
+            ),
+          ),
+      ],
     );
   }
 

@@ -4,6 +4,7 @@
 
 ### Improvements
 
+- Fixed: Text overflow issue of the tab bar in the financial report page.
 - Fixed: Manage NavigationCubit & ReservationManagementCubit controller with GetIt.
 
 
