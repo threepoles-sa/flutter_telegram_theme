@@ -893,7 +893,7 @@ class UserRepository extends AbstractRepository {
           if (pickedDateRange?.startDate != null &&
               pickedDateRange?.endDate != null)
             'createAt':
-                '${pickedDateRange?.startDate?.toServerDateOnlyFormat},${pickedDateRange?.endDate?.toServerDateOnlyFormat}',
+                '${pickedDateRange?.startDate?.toLocalServerDateOnlyFormat},${pickedDateRange?.endDate?.toLocalServerDateOnlyFormat}',
         },
       ).then(
         (Response<dynamic> value) => value.data ?? <String, dynamic>{},
@@ -953,7 +953,7 @@ class UserRepository extends AbstractRepository {
           if (pickedDateRange?.startDate != null &&
               pickedDateRange?.endDate != null)
             'createAt':
-                '${pickedDateRange?.startDate?.toServerDateOnlyFormat},${pickedDateRange?.endDate?.toServerDateOnlyFormat}',
+                '${pickedDateRange?.startDate?.toLocalServerDateOnlyFormat},${pickedDateRange?.endDate?.toLocalServerDateOnlyFormat}',
         },
       ).then(
         (Response<dynamic> value) => value.data ?? <String, dynamic>{},

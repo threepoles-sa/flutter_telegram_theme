@@ -4,15 +4,15 @@ class SpecialistDetailsState extends Equatable {
   final RequestStatus moduleStatus;
   final RequestStatus requestStatus;
   final User specialist;
-  final QueryList<Contract> queryContracts;
-  final QueryList<Incentive> queryIncentives;
+  final QueryList<Contract>? queryContracts;
+  final QueryList<Incentive>? queryIncentives;
 
   const SpecialistDetailsState({
     required this.specialist,
     this.moduleStatus = RequestStatus.initial,
     this.requestStatus = RequestStatus.initial,
-    this.queryContracts = const QueryList<Contract>(),
-    this.queryIncentives = const QueryList<Incentive>(),
+    this.queryContracts,
+    this.queryIncentives,
   });
 
   SpecialistDetailsState copyWith({

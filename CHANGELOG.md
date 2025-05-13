@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.0.34 (2025-05-13)
+
+### Improvements
+
+- Enable financial history module for specialists and supervisors.
+
+
 ## 0.0.33 (2025-05-12)
 
 ### Improvements

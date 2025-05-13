@@ -780,6 +780,19 @@ class ListsView extends StatelessWidget {
                             textStyle: titleStyle,
                             icon: Icons.shopping_cart_outlined,
                           ),
+
+                          // 6.3- Financial record
+                          if (isUserSpecialist)
+                            getRowItem(
+                              onTap: () => appRouter.push(
+                                FinancialHistoryRoute(
+                                  specialistId: user.id ?? '',
+                                ),
+                              ),
+                              title: LocaleKeys.financial_record.tr(),
+                              textStyle: titleStyle,
+                              icon: Icons.account_balance_wallet_outlined,
+                            ),
                         ],
                       ),
                     ),

@@ -700,6 +700,7 @@ const Gap kGap0 = Gap(0);
 const Gap kGap5 = Gap(5);
 const Gap kGap8 = Gap(8);
 const Gap kGap10 = Gap(10);
+const Gap kGap14 = Gap(14);
 const Gap kGap15 = Gap(15);
 const Gap kGap20 = Gap(20);
 const Gap kGap25 = Gap(25);
