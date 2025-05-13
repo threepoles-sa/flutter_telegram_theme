@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.0.35 (2025-05-13)
+
+### Improvements
+
+- Fixed: Manage NavigationCubit & ReservationManagementCubit controller with GetIt.
+
+
 ## 0.0.34 (2025-05-13)
 
 ### Improvements
