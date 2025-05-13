@@ -4,6 +4,7 @@
 
 ### Improvements
 
+- Hint message for the salon owner in the contract editing module.
 - Fixed: Text overflow issue of the tab bar in the financial report page.
 - Fixed: Manage NavigationCubit & ReservationManagementCubit controller with GetIt.
 

@@ -820,5 +820,6 @@
   "specialist_net_income_tooltip": "Net income = commissions + salary + incentives - deductions - purchases",
   "salon_net_income_tooltip": "Net income = Total sales + total discounts - total commissions - total salaries - total incentives - total salon purchases",
   "products_count": "Products count",
-  "financial_record": "Financial record"
+  "financial_record": "Financial record",
+  "update_contract_hint": "The contract will be automatically calculated in your financial reports for this month, ensuring the accuracy of your salon's financial data."
 }
