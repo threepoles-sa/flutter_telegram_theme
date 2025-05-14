@@ -44,14 +44,24 @@ class _NewContractViewState extends State<NewContractView> {
   final AppServices appServices = GetIt.I<AppServices>();
   final GlobalKey<FormState> formKey = GlobalKey<FormState>();
 
+  final List<TextInputFormatter> _inputFormatters = <TextInputFormatter>[
+    FilteringTextInputFormatter.allow(
+      RegExp(r'^\d*\.?\d*'),
+    ),
+  ];
+
   @override
   void initState() {
     super.initState();
     salaryController = TextEditingController(
-      text: widget.latestContract?.salary.toString(),
+      text: widget.latestContract?.salary == null ||
+              (widget.latestContract?.salary ?? 0) < 1
+          ? null
+          : widget.latestContract!.salary.toString(),
     );
     percentageController = TextEditingController(
-      text: widget.latestContract?.percentage == null
+      text: widget.latestContract?.percentage == null ||
+              (widget.latestContract?.percentage ?? 0) <= 0
           ? null
           : (widget.latestContract!.percentage * 100).toString(),
     );
@@ -128,11 +138,11 @@ class _NewContractViewState extends State<NewContractView> {
                             onPressed: (int index) {
                               switch (index) {
                                 case 0:
-                                  // Reset percentage
-                                  percentageController.clear();
-                                  context
-                                      .read<NewContractCubit>()
-                                      .setPercentage(0);
+                                  // // Reset percentage
+                                  // percentageController.clear();
+                                  // context
+                                  //     .read<NewContractCubit>()
+                                  //     .setPercentage(0);
                                   context
                                       .read<NewContractCubit>()
                                       .setContractType(
@@ -140,9 +150,9 @@ class _NewContractViewState extends State<NewContractView> {
                                       );
                                   break;
                                 case 1:
-                                  // Reset salary
-                                  salaryController.clear();
-                                  context.read<NewContractCubit>().setSalary(0);
+                                  // // Reset salary
+                                  // salaryController.clear();
+                                  // context.read<NewContractCubit>().setSalary(0);
                                   context
                                       .read<NewContractCubit>()
                                       .setContractType(
@@ -193,79 +203,86 @@ class _NewContractViewState extends State<NewContractView> {
                                   state.contractType
                                       .isSalaryPercentageOfIncome) ...<Widget>[
                                 Expanded(
-                                  child: BorderlessTextField(
-                                    controller: salaryController,
-                                    keyboardType:
-                                        const TextInputType.numberWithOptions(
-                                      decimal: true,
-                                    ),
-                                    inputFormatters: <TextInputFormatter>[
-                                      FilteringTextInputFormatter.digitsOnly,
-                                    ],
-                                    suffixWidget: salaryController.text.isEmpty
-                                        ? null
-                                        : GestureDetector(
-                                            onTap: () {
-                                              context
-                                                  .read<NewContractCubit>()
-                                                  .setSalary(0);
-                                              salaryController.clear();
-                                            },
-                                            child: const Icon(
-                                              Icons.close,
-                                              color: kDarkWhiteColor500,
-                                            ),
-                                          ),
-                                    labelWidget: RichText(
-                                      text: TextSpan(
-                                        text: LocaleKeys.salary.tr(),
-                                        style: textTheme.titleMedium?.copyWith(
-                                          color: kDarkWhiteColor400,
-                                        ),
-                                        children: const <InlineSpan>[
-                                          kMandatoryField,
-                                        ],
+                                  child: Directionality(
+                                    textDirection: TextDirection.ltr,
+                                    child: BorderlessTextField(
+                                      controller: salaryController,
+                                      keyboardType:
+                                          const TextInputType.numberWithOptions(
+                                        decimal: true,
                                       ),
-                                    ),
-                                    prefixWidget: BlocSelector<
-                                        UserSettingsCubit,
-                                        UserSettingsState,
-                                        Currency?>(
-                                      selector: (UserSettingsState state) =>
-                                          state.salonSettings?.currency,
-                                      builder: (
-                                        BuildContext context,
-                                        Currency? currency,
-                                      ) =>
-                                          Padding(
-                                        padding:
-                                            const EdgeInsetsDirectional.only(
-                                          end: 8.0,
-                                        ),
-                                        child: Text(
-                                          currency?.symbol ??
-                                              currency?.code ??
-                                              '',
+                                      inputFormatters: _inputFormatters,
+                                      textAlign: TextAlign.start,
+                                      autofocus: false,
+                                      suffixWidget: salaryController
+                                              .text.isEmpty
+                                          ? null
+                                          : GestureDetector(
+                                              onTap: () {
+                                                context
+                                                    .read<NewContractCubit>()
+                                                    .setSalary(0);
+                                                salaryController.clear();
+                                              },
+                                              child: const Icon(
+                                                Icons.close,
+                                                color: kDarkWhiteColor500,
+                                              ),
+                                            ),
+                                      labelWidget: RichText(
+                                        text: TextSpan(
+                                          text: LocaleKeys.salary.tr(),
                                           style:
                                               textTheme.titleMedium?.copyWith(
                                             color: kDarkWhiteColor400,
                                           ),
+                                          children: const <InlineSpan>[
+                                            kMandatoryField,
+                                          ],
                                         ),
                                       ),
-                                    ),
-                                    onChanged: (String? value) => context
-                                        .read<NewContractCubit>()
-                                        .setSalary(
-                                          double.tryParse(value ?? '') ?? 0,
+                                      prefixWidget: BlocSelector<
+                                          UserSettingsCubit,
+                                          UserSettingsState,
+                                          Currency?>(
+                                        selector: (UserSettingsState state) =>
+                                            state.salonSettings?.currency,
+                                        builder: (
+                                          BuildContext context,
+                                          Currency? currency,
+                                        ) =>
+                                            Padding(
+                                          padding:
+                                              const EdgeInsetsDirectional.only(
+                                            end: 8.0,
+                                          ),
+                                          child: Text(
+                                            currency?.symbol ??
+                                                currency?.code ??
+                                                '',
+                                            style:
+                                                textTheme.titleMedium?.copyWith(
+                                              color: kDarkWhiteColor400,
+                                            ),
+                                          ),
                                         ),
-                                    validator: (String? value) => value.isBlank
-                                        ? LocaleKeys.enter_the_amount.tr()
-                                        : (double.tryParse(value ?? '') ?? 0) <
-                                                1
-                                            ? LocaleKeys
-                                                .add_value_greater_than_zero
-                                                .tr()
-                                            : null,
+                                      ),
+                                      onChanged: (String? value) => context
+                                          .read<NewContractCubit>()
+                                          .setSalary(
+                                            double.tryParse(value ?? '') ?? 0,
+                                          ),
+                                      validator: (String? value) => value
+                                              .isBlank
+                                          ? LocaleKeys.enter_the_amount.tr()
+                                          : (double.tryParse(value ?? '') ??
+                                                      0) <
+                                                  1
+                                              ? LocaleKeys
+                                                  .add_value_greater_than_zero
+                                                  .tr()
+                                              : null,
+                                    ),
                                   ),
                                 ),
                                 if (state
@@ -277,66 +294,85 @@ class _NewContractViewState extends State<NewContractView> {
                               if (state.contractType.isPercentageOnly ||
                                   state.contractType.isSalaryPercentageOfIncome)
                                 Expanded(
-                                  child: BorderlessTextField(
-                                    controller: percentageController,
-                                    keyboardType:
-                                        const TextInputType.numberWithOptions(
-                                      decimal: true,
-                                    ),
-                                    inputFormatters: <TextInputFormatter>[
-                                      FilteringTextInputFormatter.digitsOnly,
-                                    ],
-                                    suffixWidget:
-                                        percentageController.text.isEmpty
-                                            ? null
-                                            : GestureDetector(
-                                                onTap: () {
-                                                  context
-                                                      .read<NewContractCubit>()
-                                                      .setPercentage(0);
-                                                  percentageController.clear();
-                                                },
-                                                child: const Icon(
-                                                  Icons.close,
-                                                  color: kDarkWhiteColor500,
-                                                ),
+                                  child: Directionality(
+                                    textDirection: TextDirection.ltr,
+                                    child: BorderlessTextField(
+                                      controller: percentageController,
+                                      keyboardType:
+                                          const TextInputType.numberWithOptions(
+                                        decimal: true,
+                                      ),
+                                      inputFormatters: _inputFormatters,
+                                      textAlign: TextAlign.start,
+                                      textDirection: TextDirection.ltr,
+                                      autofocus: false,
+                                      suffixWidget: percentageController
+                                              .text.isEmpty
+                                          ? null
+                                          : GestureDetector(
+                                              onTap: () {
+                                                context
+                                                    .read<NewContractCubit>()
+                                                    .setPercentage(0);
+                                                percentageController.clear();
+                                              },
+                                              child: const Icon(
+                                                Icons.close,
+                                                color: kDarkWhiteColor500,
                                               ),
-                                    labelWidget: RichText(
-                                      text: TextSpan(
-                                        text: LocaleKeys.percentage_only.tr(),
-                                        style: textTheme.titleMedium?.copyWith(
-                                          color: kDarkWhiteColor400,
+                                            ),
+                                      labelWidget: RichText(
+                                        text: TextSpan(
+                                          text: LocaleKeys.percentage_only.tr(),
+                                          style:
+                                              textTheme.titleMedium?.copyWith(
+                                            color: kDarkWhiteColor400,
+                                          ),
+                                          children: const <InlineSpan>[
+                                            kMandatoryField,
+                                          ],
                                         ),
-                                        children: const <InlineSpan>[
-                                          kMandatoryField,
-                                        ],
                                       ),
+                                      onChanged: (String? value) => context
+                                          .read<NewContractCubit>()
+                                          .setPercentage(
+                                            (double.tryParse(value ?? '') ??
+                                                    0) /
+                                                100,
+                                          ),
+                                      prefixWidget: Padding(
+                                        padding:
+                                            const EdgeInsetsDirectional.only(
+                                          end: 8.0,
+                                        ),
+                                        child: Text(
+                                          '%',
+                                          style:
+                                              textTheme.titleMedium?.copyWith(
+                                            color: kDarkWhiteColor400,
+                                          ),
+                                        ),
+                                      ),
+                                      validator: (String? value) {
+                                        if (value.isBlank) {
+                                          return LocaleKeys.enter_the_amount
+                                              .tr();
+                                        }
+                                        final double percentage =
+                                            double.tryParse(value ?? '') ?? 0;
+                                        if (percentage < 1) {
+                                          return LocaleKeys
+                                              .add_value_greater_than_zero
+                                              .tr();
+                                        }
+                                        if (percentage > 100) {
+                                          return LocaleKeys
+                                              .add_value_less_than_or_equal_100
+                                              .tr();
+                                        }
+                                        return null;
+                                      },
                                     ),
-                                    onChanged: (String? value) => context
-                                        .read<NewContractCubit>()
-                                        .setPercentage(
-                                          (double.tryParse(value ?? '') ?? 0) /
-                                              100,
-                                        ),
-                                    prefixWidget: Padding(
-                                      padding: const EdgeInsetsDirectional.only(
-                                        end: 8.0,
-                                      ),
-                                      child: Text(
-                                        '%',
-                                        style: textTheme.titleMedium?.copyWith(
-                                          color: kDarkWhiteColor400,
-                                        ),
-                                      ),
-                                    ),
-                                    validator: (String? value) => value.isBlank
-                                        ? LocaleKeys.enter_the_amount.tr()
-                                        : (double.tryParse(value ?? '') ?? 0) <
-                                                1
-                                            ? LocaleKeys
-                                                .add_value_greater_than_zero
-                                                .tr()
-                                            : null,
                                   ),
                                 ),
                             ],
@@ -346,7 +382,7 @@ class _NewContractViewState extends State<NewContractView> {
                         // Hint text
                         Container(
                           padding: const EdgeInsets.all(12),
-                          margin:  const EdgeInsets.only(top: 40),
+                          margin: const EdgeInsets.only(top: 40),
                           decoration: BoxDecoration(
                             borderRadius: kDefaultRadius,
                             color: kBlueColor.withValues(alpha: 0.1),

@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.0.36 (2025-05-14)
+
+### Improvements
+
+- Enhancements on commission & salary fields in the contract editing module.
+
+
 ## 0.0.35 (2025-05-13)
 
 ### Improvements
