@@ -19,6 +19,7 @@ import 'package:salon_template/helper/custom_bottom_sheet.dart';
 import 'package:salon_template/modules/lists/sub_modules/specialists_management/sub_modules/specialist_details/cubit/specialist_details_cubit.dart';
 import 'package:salon_template/routes/app_router.dart';
 import 'package:salon_template/widgets/CustomListTile.dart';
+import 'package:salon_template/widgets/custom_tooltip.dart';
 import 'package:salon_template/widgets/indicator_button.dart';
 import 'package:salon_template/widgets/simple_table_row.dart';
 import 'package:sharik_app_core/data/models/app_settings_enumerate.dart';
@@ -176,9 +177,30 @@ class _SpecialistDetailsViewState extends State<SpecialistDetailsView> {
                             leading: Image.asset(
                               AppStrings.crown,
                             ),
-                            title: Text(
-                              LocaleKeys.supervisor.tr(),
-                              style: textTheme.titleMedium,
+                            title: RichText(
+                              text: TextSpan(
+                                children: <InlineSpan>[
+                                  TextSpan(
+                                    text: LocaleKeys.supervisor.tr(),
+                                    style: textTheme.titleMedium,
+                                  ),
+                                  WidgetSpan(
+                                    alignment: PlaceholderAlignment.middle,
+                                    child: Padding(
+                                      padding: const EdgeInsetsDirectional.only(
+                                        start: 6.0,
+                                      ),
+                                      child: CustomTooltip(
+                                        message: LocaleKeys
+                                            .supervisor_permission_list_hint
+                                            .tr(),
+                                        showDuration:
+                                            const Duration(seconds: 30),
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
                             ),
                             subtitle: Text(
                               LocaleKeys.what_is_supervision.tr(),

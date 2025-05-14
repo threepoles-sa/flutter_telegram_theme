@@ -56,6 +56,7 @@ class _NewIncentiveViewState extends State<NewIncentiveView> {
   final SizedBox verticalSpace = const SizedBox(height: 12);
   final FocusNode valueFocusNode = FocusNode();
   final FocusNode descriptionFocusNode = FocusNode();
+  final Color black04 = Colors.black.withValues(alpha: 0.04);
 
   @override
   void dispose() {
@@ -230,10 +231,7 @@ class _NewIncentiveViewState extends State<NewIncentiveView> {
                                                 height: 40,
                                                 decoration: BoxDecoration(
                                                   shape: BoxShape.circle,
-                                                  color:
-                                                      Colors.black.withOpacity(
-                                                    0.04,
-                                                  ),
+                                                  color: black04,
                                                 ),
                                               ),
                                             ),
@@ -251,10 +249,7 @@ class _NewIncentiveViewState extends State<NewIncentiveView> {
                                                     width: 80,
                                                     height: 16,
                                                     decoration: BoxDecoration(
-                                                      color: Colors.black
-                                                          .withOpacity(
-                                                        0.04,
-                                                      ),
+                                                      color: black04,
                                                       borderRadius:
                                                           const BorderRadius
                                                               .all(

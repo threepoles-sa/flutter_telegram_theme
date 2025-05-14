@@ -822,5 +822,6 @@
   "products_count": "Products count",
   "financial_record": "Financial record",
   "update_contract_hint": "The contract will be automatically calculated in your financial reports for this month, ensuring the accuracy of your salon's financial data.",
-  "add_value_less_than_or_equal_100": "Add value less than or equal 100"
+  "add_value_less_than_or_equal_100": "Add value less than or equal 100",
+  "supervisor_permission_list_hint": "• Add reservations for specialists.\n• Follow up on financial reports for your salon."
 }

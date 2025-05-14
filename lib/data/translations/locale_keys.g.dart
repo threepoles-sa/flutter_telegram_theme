@@ -826,5 +826,6 @@ abstract class  LocaleKeys {
   static const financial_record = 'financial_record';
   static const update_contract_hint = 'update_contract_hint';
   static const add_value_less_than_or_equal_100 = 'add_value_less_than_or_equal_100';
+  static const supervisor_permission_list_hint = 'supervisor_permission_list_hint';
 
 }
