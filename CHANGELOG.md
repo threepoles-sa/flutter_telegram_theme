@@ -5,6 +5,7 @@
 ### Improvements
 
 - Enhancements on commission & salary fields in the contract editing module.
+- Fixed: Adding incentive to specialist is not deserved.
 
 
 ## 0.0.35 (2025-05-13)
