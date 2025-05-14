@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.0.38 (2025-05-14)
+
+### Improvements
+
+- Change "percentage" to "commission" and "incentive" to "bonus".
+
+
+
 ## 0.0.37 (2025-05-14)
 
 ### Improvements

@@ -416,9 +416,9 @@ abstract class  LocaleKeys {
   static const contract_details = 'contract_details';
   static const percentage_of_income_only = 'percentage_of_income_only';
   static const salary_percentage_of_income = 'salary_percentage_of_income';
+  static const income_percentage = 'income_percentage';
   static const salary_only = 'salary_only';
   static const salary = 'salary';
-  static const income_percentage = 'income_percentage';
   static const max_value_is_100 = 'max_value_is_100';
   static const example = 'example';
   static const total_income = 'total_income';
