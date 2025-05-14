@@ -4,7 +4,8 @@
 
 ### Improvements
 
-- Change "percentage" to "commission" and "incentive" to "bonus".
+- Ability to set 0 as a paid amount in the reservation form & purchase form.
+- Change "percentage" to "commission" and "incentive" to "bonus".- Change "percentage" to "commission" and "incentive" to "bonus".
 
 
 
