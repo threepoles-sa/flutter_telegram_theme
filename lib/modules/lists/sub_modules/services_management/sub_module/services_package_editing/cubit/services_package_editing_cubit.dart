@@ -39,6 +39,15 @@ class ServicesPackageEditingCubit extends Cubit<ServicesPackageEditingState> {
   void setServices(List<Service>? services) =>
       emit(state.copyWith(services: services));
 
+  void removeService(String serviceId) {
+    if (state.services != null) {
+      List<Service> updatedServices = state.services!
+          .where((Service service) => service.id != serviceId)
+          .toList();
+      emit(state.copyWith(services: updatedServices));
+    }
+  }
+
   void setPrice(double price) => emit(state.copyWith(price: price));
 
   void setServiceStatus(bool isActive) =>
@@ -112,9 +121,16 @@ class ServicesPackageEditingCubit extends Cubit<ServicesPackageEditingState> {
                 emit(state.copyWith(requestStatus: RequestStatus.failure));
                 return Left<String, ServicesPackage>(l.message);
               },
-              (void r) {
+              (ServicesPackage r) {
                 emit(state.copyWith(requestStatus: RequestStatus.success));
-                return Right<String, ServicesPackage>(servicesPackage);
+
+                return Right<String, ServicesPackage>(
+                  r.copyWith(
+                    orderCount: servicesPackage.orderCount,
+                    order: servicesPackage.order,
+                    services: state.services,
+                  ),
+                );
               },
             ),
           );

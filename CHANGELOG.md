@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.0.37 (2025-05-14)
+
+### Improvements
+
+- Tooltip to demonstrate supervision permissions.
+- Fixed: Update package image.
+
+
 ## 0.0.36 (2025-05-14)
 
 ### Improvements
